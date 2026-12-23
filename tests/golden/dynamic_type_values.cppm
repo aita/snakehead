@@ -58,7 +58,7 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->x = v; }},
+    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->x = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<P>};

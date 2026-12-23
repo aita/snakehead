@@ -736,6 +736,11 @@ let any_reads_as (t : ty) =
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
+(* An __exit__ of dynamic code's: its parameters Anys, not (exc_type, exc, tb) as the C++'s with
+   passes them *)
+let is_dyn_exit (m : meth) =
+  Hashtbl.mem dynamic_mods m.mcls.cmod && m.mname = "__exit__" && List.for_all (fun p -> p.pty = TAny || p.pkind = VarArgs) m.msig.params
+
 (* Set while a typed module's argument is boxed for a function of dynamic code *)
 let boxing_for_dynamic = ref false
 

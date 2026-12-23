@@ -8,6 +8,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
@@ -122,7 +123,7 @@ SNK_ANY_TO(Int, a.kind() == Kind::Int, to_int(a));
 SNK_ANY_TO(bool, a.kind() == Kind::Bool, to_bool(a));
 SNK_ANY_TO(double, a.kind() == Kind::Float, to_float(a));
 SNK_ANY_TO(str, a.kind() == Kind::Str, to_str(a));
-SNK_ANY_TO(list<Any>, a.type() == &ListObject<Any>::descriptor, to_list(a));
+SNK_ANY_TO(list<Any>, any_is_list(a), to_list(a));
 SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
 #undef SNK_ANY_TO
 template <>
@@ -172,6 +173,17 @@ Any box_copy(const list<T>& xs)
     for (const T& x : xs)
         out.append(box(x));
     return box(out);
+}
+// ... a typed list that a field holds
+template <class T>
+Any box_field_list(const list<T>& xs)
+{
+    FieldList* out = make<FieldList>();
+    out->of = shaded(xs.object());
+    list<Any> items = list<Any>::of_object(out);
+    for (const T& x : xs)
+        items.append(box(x));
+    return Any::of_object(&FieldList::descriptor, out);
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
 template <class T, class F>
@@ -301,7 +313,7 @@ Any item(const Any& a, std::int64_t i);
 template <class T, class F>
 list<T> to_list_by(const Any& a, const char* type, F convert)
 {
-    if (a.type() != &ListObject<Any>::descriptor)
+    if (!any_is_list(a))
         expected(a, type);
     list<T> out;
     for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
@@ -325,7 +337,24 @@ struct Field {
     Any (*get)(Object* self);
     void (*set)(Object* self, const Any& v);
     bool immutable = false;   // a deep copy leaves it as it is (a number, a str, an Enum's member)
+    // of a typed list: the list it holds, after making it `set` (not null, of its type) or, with
+    // `fill`, appending set's items to it
+    Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
 };
+template <class T>
+Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
+{
+    if (set != nullptr) {
+        if (set->type != &ListObject<T>::gc_type)
+            return nullptr;
+        const auto l = snakehead::list<T>::of_object(static_cast<ListObject<T>*>(set));
+        if (fill)
+            f.extend(l);
+        else
+            f = stored(self, l);
+    }
+    return f.object();
+}
 
 // A method's parameter, after self: how a call passes it (0 by position or keyword, 1 only by
 // position, 2 only by keyword, 3 *args, a tuple, 4 **kwargs, a dict) and whether it has a default.
@@ -395,6 +424,10 @@ bool register_class(const ClassTable* t);
 bool missing(const Any& a);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
 [[noreturn]] SNAKEHEAD_COLD void not_supported(const char* what);
+// Dynamic code changing (`what`: "append()") the list read from a typed object's field: a TypeError.
+[[noreturn]] SNAKEHEAD_COLD void refuse_field_list(std::string_view what);
+// Whether list.`name`() changes the list.
+bool changes_list(std::string_view name);
 
 // -- function values and iterators of dynamic code on the C++ path ---------------------------
 
@@ -411,6 +444,7 @@ struct FuncInfo {
 struct FuncObj : Object {
     const FuncInfo* info = nullptr;
     Any (*invoke)(FuncObj* self, const Any* args) = nullptr;
+    const Object* (*closure)(const FuncObj* self) = nullptr;   // what it boxes: a variable's is boxed again at each read
 };
 
 template <class Sig>
@@ -423,6 +457,7 @@ struct FnBox final : FuncObj {
     FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(shaded(f_)), thunk(thunk_)
     {
         info = info_;
+        closure = [](const FuncObj* self) { return static_cast<const FnBox*>(self)->f.object(); };
         invoke = [](FuncObj* self, const Any* args) -> Any {
             FnBox* b = static_cast<FnBox*>(self);
             if (b->thunk == nullptr)
@@ -445,6 +480,32 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
 {
     FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
     return Any::of_object(&FnBox<Sig>::descriptor, b);
+}
+
+// The object of a module's function as a value, one for all who read it, as CPython's (h is h):
+// Tag is a type of the function's own, the slot is filled where it is first read.
+struct FuncSlot {
+    std::atomic<FuncObj*> value{nullptr};
+    FuncSlot* next = nullptr;   // of the filled ones, which are roots
+};
+template <class Tag>
+inline FuncSlot function_slot;
+// Keeps `made` in the slot, unless another thread was first; gives the one that is there.
+FuncObj* keep_function(FuncSlot& slot, FuncObj* made);
+template <class Fn>
+struct fn_signature;
+template <class Sig>
+struct fn_signature<fn<Sig>> {
+    using type = Sig;
+};
+template <class Tag, class Fn, class F>
+Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signature<Fn>::type>::Thunk thunk)
+{
+    using Box = FnBox<typename fn_signature<Fn>::type>;
+    FuncObj* o = function_slot<Tag>.value.load(std::memory_order_acquire);
+    if (o == nullptr)
+        o = keep_function(function_slot<Tag>, make<Box>(Fn(f), info, thunk));
+    return Any::of_object(&Box::descriptor, o);
 }
 
 // An iterator of dynamic code: iter(), enumerate(), zip(), reversed() of an Any, and a generator

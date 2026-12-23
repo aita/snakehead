@@ -127,6 +127,27 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+// A typed list (list[int]) of a typed object's field as dynamic code reads it: its items as Anys,
+// and the list they were read from, by which `is`, id() and copy.deepcopy tell it. A change of it
+// would not reach the field: dynamic code's operations refuse one (dynamic.cpp).
+struct FieldList final : ListObject<Any> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* of = nullptr;
+    void trace_fields(Tracer& t) const
+    {
+        ListObject<Any>::trace_fields(t);
+        t.edge(of);
+    }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(of);
+        return ListObject<Any>::trace_from(t, from, max_marks);
+    }
+};
+// its items as a list of its own, for typed code that takes a list[Any]
+list<Any> field_list_items(const Any& a);
 // a type object (snakehead::Any::of_type)
 inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }   // *args
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
@@ -231,8 +252,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where 
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
 {
-    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
+    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]] {
+        if (a.type() == &FieldList::descriptor)
+            return field_list_items(a);
         return detail::raise_unbox(a, "list", where), list<Any>{};
+    }
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
 // A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
@@ -540,6 +564,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> narrow_any_list(const Any& a)
 {
     if (a.type() == &ListObject<Any>::descriptor) [[likely]]
         return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+    if (a.type() == &FieldList::descriptor)
+        return field_list_items(a);
     detail::narrow_any_failed("list", a);
     return list<Any>();
 }

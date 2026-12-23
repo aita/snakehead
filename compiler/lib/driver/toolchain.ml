@@ -378,7 +378,8 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
      SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
      clang allows a fold: a function's frame (Roots) folds over its locals, of which one of
      dynamic code may have more than the default, 256 *)
-  let gen_flags = if generated then [ "-Wno-tautological-compare"; "-fbracket-depth=4096" ] else [] in
+  let gen_flags = if not generated then [] else
+      "-Wno-tautological-compare" :: (match t.kind with Clang _ | Emscripten _ -> [ "-fbracket-depth=4096" ] | Gcc _ | Msvc _ -> []) in
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   (* [bmi] is where a module interface's BMI is written; [bmi_dirs] are the directories the
      compiler looks for the BMIs it imports (default: [bmi]'s). A build's modules are in its

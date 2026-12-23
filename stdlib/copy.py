@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""eneric (shallow and deep) copying operations.
+"""Generic (shallow and deep) copying operations.
 
 Interface summary:
 
@@ -192,7 +192,20 @@ def _deepcopy_object(x, memo):
     memo[id(x)] = y
     for name in __fields__(y):
         if hasattr(y, name):
-            setattr(y, name, _deepcopy(getattr(y, name), memo))
+            held = getattr(y, name)
+            if type(held) is list and __alias__(y, name, y, name):
+                # a typed list, of which held is a copy: two fields that hold one list both get
+                # the list the first one keeps, there before its items are (they may refer to it)
+                key = ("field", id(held))
+                first = memo.get(key)
+                if first is None:
+                    setattr(y, name, [])
+                    memo[key] = (y, name)
+                    __fill__(y, name, [_deepcopy(value, memo) for value in held])
+                else:
+                    __alias__(y, name, first[0], first[1])
+            else:
+                setattr(y, name, _deepcopy(held, memo))
     return y
 
 

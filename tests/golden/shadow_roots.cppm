@@ -64,7 +64,7 @@ struct Quiet : snakehead::Object {
     snakehead::str enter_();
 
     // L172: def __exit__(self, a: object, b: object, c: object) -> None:
-    void exit_(snakehead::Any a, snakehead::Any b, snakehead::Any c);
+    bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -90,7 +90,7 @@ struct Mgr : snakehead::Object {
     Res* enter_();
 
     // L185: def __exit__(self, a: object, b: object, c: object) -> None:
-    void exit_(snakehead::Any a, snakehead::Any b, snakehead::Any c);
+    bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -108,7 +108,7 @@ struct Named : snakehead::Object {
     snakehead::str enter_();
 
     // L207: def __exit__(self, a: object, b: object, c: object) -> None:
-    void exit_(snakehead::Any a, snakehead::Any b, snakehead::Any c);
+    bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

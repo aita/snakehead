@@ -235,6 +235,7 @@ Word executor_new(bool given, std::int64_t workers);
 Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t);
+Word box_field(Word v, const Image* im, std::uint32_t t);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
@@ -401,6 +402,25 @@ void trace_raw_list(snakehead::gc::Object* g, Tracer& t) noexcept
         mark_raw(x);
     o->items.trace_buffer(t);
 }
+// A typed object's typed list as dynamic code reads it: snakehead::FieldList over Words
+struct FieldListW final : ListObject<Word> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* of = nullptr;
+    void trace_fields(Tracer& t) const
+    {
+        ListObject<Word>::trace_fields(t);
+        t.edge(of);
+    }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(of);
+        return ListObject<Word>::trace_from(t, from, max_marks);
+    }
+};
+const GcType FieldListW::gc_type = snakehead::heap_type<FieldListW>();
+const Descriptor FieldListW::descriptor = snakehead::detail::runtime_descriptor<FieldListW>("list", Kind::List);
 inline void hold_raw(list<Word>& l)
 {
     static snakehead::gc::Type v = [] {
@@ -587,6 +607,7 @@ struct Func {
     };
     InPlace<RegType> rtypes;
     struct Image* image = nullptr;
+    mutable Object* value = nullptr;   // the function as a value, once it is read: one object (function_value)
 #if SNAKEHEAD_VM_JIT
     // the JIT's (jit/jit.inc): its code and that code's first byte, and what counts towards it
     mutable const struct jit::FnCode* jit = nullptr;
@@ -3345,7 +3366,7 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type;
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type;
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || o->type == &VDictA::gc_type; }
 
@@ -3928,6 +3949,24 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->self_ = self;
     o->ncap = ncap;
     return o;
+}
+
+// A module's function as a value: one object for all who read it, as CPython's (h is h)
+std::vector<const Func*> read_functions;
+void trace_functions(Tracer& t, void*) noexcept
+{
+    for (const Func* f : read_functions)
+        t.edge(f->value);
+}
+Object* function_value(const Func* f)
+{
+    if (f->value == nullptr) {
+        if (read_functions.empty() && snakehead::gc::add_root_tracer(trace_functions, nullptr) != snakehead::gc::Status::ok)
+            vm_fatal("the register VM could not add its functions' trace");
+        read_functions.push_back(f);
+        f->value = new_fn(f, nullptr, 0);
+    }
+    return f->value;
 }
 
 std::string fn_text(Object* o)
@@ -4840,7 +4879,7 @@ void reflect_vars(Object* o, Word* r)
     d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
     *r = wp(d.object());
     auto put = [&](std::uint32_t i) {
-        const Word v = box_as(fields_of(o)[i], c->image, c->field_types[i]);
+        const Word v = box_field(fields_of(o)[i], c->image, c->field_types[i]);
         dict<str, Word>::of_object(static_cast<VDictS*>(r->p)).set(str(c->fields[i]), v);
     };
     if (c->set_slot >= 0) {   // the fields it set, as it first set them
@@ -5306,7 +5345,7 @@ void reflect_native(int op, Word* a, Word* r)
     Word fv;
     bool found = i >= 0 && read_field(o, static_cast<std::uint32_t>(i), &fv);
     if (i >= 0 && found && op != 1)
-        *r = box_as(fv, c->image, c->field_types[static_cast<std::size_t>(i)]);
+        *r = box_field(fv, c->image, c->field_types[static_cast<std::size_t>(i)]);
     if (i < 0) {
         const std::uint8_t k = member_kind(c, n);
         if (k != 0) {
@@ -5679,6 +5718,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             // R[A] = the function W with the captures R[B], ..., R[B+C-1]
             const Func* f = im->funcrefs[*ip++];
             const std::uint32_t b = opB(ins), n = opC(ins);
+            if (n == 0 && b == 1) {   // a module's function
+                R[a] = wp(function_value(f));
+                break;
+            }
             FnObj* o = new_fn(f, nullptr, n);
             for (std::uint32_t i = 0; i < n; i++)
                 o->caps()[i] = R[b + i];

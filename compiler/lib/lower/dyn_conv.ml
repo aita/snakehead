@@ -6,17 +6,22 @@
 open Hir
 open Cnames
 
+(* [x], or the default [d] where dynamic code left the argument [arg] out *)
+let or_default ~arg t d x = Printf.sprintf "(snakehead::dyn::missing(%s) ? static_cast<%s>(%s) : %s)" arg (cty t) d x
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
   match t with
   | TAny -> Some c
+  (* a Protocol's value is a wrapper of the object here (Protocol_cpp), which dynamic code does not know *)
+  | TClass k | TOptional (TClass k) when is_protocol k -> None
   | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* a typed list: a copy, as the VM's *)
   | TList e when (match e with TInt | TFloat | TBool | TStr | TClass _ | TTuple _ -> box_text e "" <> None | _ -> false) ->
-    Some ("snakehead::dyn::box_copy(" ^ c ^ ")")
+    Some ((if field then "snakehead::dyn::box_field_list(" else "snakehead::dyn::box_copy(") ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
     Some (Printf.sprintf "snakehead::box(static_cast<%s*>(%s))" (cls_cpp k) c)
@@ -45,7 +50,7 @@ let rec to_text (t : ty) (v : string) =
   | TDict (TStr, TAny) -> f "to_dict"
   | TUnion _ when Semantic.Types.dyn_reads_as t ->
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
-  | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None ->
+  | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
   (* a list or a tuple of typed items: a copy, each item converted *)
   | TList e when Semantic.Types.dyn_reads_as t ->
@@ -63,8 +68,9 @@ let rec to_text (t : ty) (v : string) =
    [name] as CPython's errors name it, [params] its parameters where they are known (a module
    function's, a lambda's, a nested def's), [default_of] a parameter's default as C++. The thunk
    converts the bound arguments and calls it; it is null where a parameter or the result is of a
-   type dynamic code does not pass yet, or a default it cannot compute here. *)
-let function_text ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
+   type dynamic code does not pass yet, or a default it cannot compute here. [tag]: a module
+   function's, a C++ type of its own, by which it is one object wherever it is read. *)
+let function_text ?tag ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
   let ps, ret = match fty with TFunc (ps, r) -> (ps, r) | _ -> ([], TAny) in
   let fn_ty = cty fty in
   let info_params = match params with
@@ -84,7 +90,7 @@ let function_text ~(fty : ty) ~(name : string) ~(params : param list option) ~(d
         | Some x ->
           match p with
           | Some ({ pdefault = Some _; _ } as p) ->
-            Option.map (fun d -> Printf.sprintf "(snakehead::dyn::missing(%s) ? %s(%s) : %s)" a (cty t) d x) (default_of p)
+            Option.map (fun d -> or_default ~arg:a t d x) (default_of p)
           | _ -> Some x) ps in
   let call = Printf.sprintf "f(%s)" (String.concat ", " (List.filter_map Fun.id args)) in
   let body =
@@ -94,4 +100,6 @@ let function_text ~(fty : ty) ~(name : string) ~(params : param list option) ~(d
   let thunk = match body with
     | Some b -> Printf.sprintf "[](const %s& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" fn_ty b
     | None -> "nullptr" in
-  Printf.sprintf "snakehead::dyn::function(%s(%s), %s, %s)" fn_ty c info thunk
+  match tag with
+  | Some tag -> Printf.sprintf "snakehead::dyn::module_function<%s, %s>(%s, %s, %s)" tag fn_ty c info thunk
+  | None -> Printf.sprintf "snakehead::dyn::function(%s(%s), %s, %s)" fn_ty c info thunk

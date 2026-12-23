@@ -636,9 +636,6 @@ let is_host_property (m : meth) =
 
 (* A script class's read-only property: a method decorated @property, which a script reads as
    `obj.name` (a call of the method on the object; reflection's step 2 reads it by name). *)
-let is_dyn_exit (m : meth) =
-  m.mname = "__exit__" && List.for_all (fun p -> p.pty = TAny || p.pkind = VarArgs) m.msig.params
-
 let is_user_property (m : meth) =
   m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name "property" -> true | _ -> false) m.mast.decorators
 

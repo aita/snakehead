@@ -98,8 +98,7 @@ SUITES: dict[str, Suite] = {
         **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reconstruct_state", "reconstruct_state_setstate", "reduce_6tuple", "reduce_6tuple_none")},
         **{f"TestCopy.test_{t}": "a class whose methods read a local of the test" for t in ("copy_reduce_ex", "copy_reduce", "deepcopy_reduce_ex", "deepcopy_reduce")},
         **{f"TestCopy.test_{t}": "defines __getattribute__" for t in ("copy_cant", "deepcopy_cant")},
-        **{f"TestCopy.test_{t}": "a function read twice is two values: `is` tells them apart" for t in (
-            "copy_function", "deepcopy_function", "deepcopy_bound_method")},
+        "TestCopy.test_deepcopy_bound_method": "copies a bound method with its object",
         "TestCopy.test_exceptions": "a module as a value", "MiscTestCase.test__all__": "a module as a value",
         "TestCopy.test_copy_atomic": "needs abc.ABCMeta", "TestCopy.test_deepcopy_atomic": "copies a complex",
         "TestCopy.test_copy_bytearray": BYTES, "TestCopy.test_deepcopy_issubclass": "a metaclass",

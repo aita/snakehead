@@ -1012,15 +1012,15 @@ and into fc (x : expr) d =
      let base = temps loc fc caps in
      List.iteri (fun i (v : var) -> abc fc "MOV" (base + i) (reg_of loc fc v) 0) f.captures;
      if f.captures_self <> None then abc fc "MOV" (base + caps - 1) fc.self_reg 0;
-     abc fc "FUNC" d base caps;
+     abc fc "FUNC" d (if caps = 0 then 0 else base) caps;
      (* in a generic function's instance: the closure's instance for the same type arguments *)
      word fc (funcref (if !tsubst = [] then fn_link f else !request_closure loc f))
    | FuncRef f ->
      (* (a host function as a value is a lambda calling it: Check's host_value_lambda) *)
      if f.extern <> None then unsupported loc "a host function as a value in the VM";
-     abc fc "FUNC" d 0 0; word fc (funcref (fn_link f))
+     abc fc "FUNC" d 1 0; word fc (funcref (fn_link f))   (* (1, 0: its one object) *)
    | GenericRef (f, tys) when f.extern = None && f.captures = [] ->
-     abc fc "FUNC" d 0 0; word fc (funcref (!request_func loc f (List.map resolve tys)))
+     abc fc "FUNC" d 1 0; word fc (funcref (!request_func loc f (List.map resolve tys)))
    | BoundMethod (o, m) ->
      let r = expr fc o in
      if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
@@ -3848,7 +3848,14 @@ let compile_dc_init file (c : cls) =
      word fc (funcref (mlink c m))
    | None -> ());
   abc fc "RET0" 0 0 0;
-  emit_func ~link:(dc_init_link c) ~shown:"__init__" ~qual:((generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
+  (* its parameters' names and defaults, for dynamic code's calls of the class (a default_factory's
+     value is none of the image's constants: such a call must pass it) *)
+  let params = if Hashtbl.length Semantic.Types.dynamic_mods = 0 then [] else
+      List.map (fun (p : param) ->
+          if not (Semantic.Decl.is_factory_default p.pdefault) then p
+          else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
+        (Semantic.Decl.dc_init_params c) in
+  emit_func ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:((generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
     ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
 
 (* An object of a plain class of dynamic code carries the attributes set after __init__ (`p.y = 5`)

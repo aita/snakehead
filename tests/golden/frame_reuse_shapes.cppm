@@ -73,7 +73,7 @@ struct Guard : snakehead::Object {
     Guard* enter_();
 
     // L69: def __exit__(self, t: object, v: object, tb: object) -> bool:
-    bool exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb);
+    bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };

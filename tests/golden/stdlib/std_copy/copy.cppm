@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// eneric (shallow and deep) copying operations.
+// Generic (shallow and deep) copying operations.
 //
 // Interface summary:
 //
@@ -139,7 +139,7 @@ snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo);
 // L190: def _deepcopy_object(x, memo):
 snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo);
 
-// L199: def _keep_alive(x, memo):
+// L212: def _keep_alive(x, memo):
 // Keeps a reference to the object x in the memo.
 //
 // Because we remember objects by their id, we have
@@ -150,7 +150,7 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo);
 // the memo itself...
 void _keep_alive(snakehead::Any x, snakehead::Any memo);
 
-// L216: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
+// L229: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
 snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::Any func,
                             snakehead::Any args, snakehead::Any state_ = snakehead::Any(),
                             snakehead::Any listiter = snakehead::Any(),
@@ -160,7 +160,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
 
 export namespace snk::copy {
 
-// L262: def replace(obj: Any, /, **changes: Any) -> Any:
+// L275: def replace(obj: Any, /, **changes: Any) -> Any:
 snakehead::Any replace(snakehead::Any obj, snakehead::dict<snakehead::str, snakehead::Any> changes);
 
 // The module variables that hold references: roots of the collector.

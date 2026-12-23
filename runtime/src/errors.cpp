@@ -605,7 +605,7 @@ void any_repr_into(std::string& out, const Any& a, int depth)
         out += repr(unbox_str(a)).view();
     } else if (depth > 100) {
         out += "...";
-    } else if (a.type() == &ListObject<Any>::descriptor) {
+    } else if (any_is_list(a)) {
         out += '[';
         bool first = true;
         for (const Any& x : unbox_list(a)) {

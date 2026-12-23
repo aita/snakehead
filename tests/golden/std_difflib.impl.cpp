@@ -138,9 +138,8 @@ void main()
     snakehead::Any linejunk = snakehead::Any();
     snakehead::shadow::root<14>(snk_roots_, linejunk);
     snakehead::shadow::safe_point();
-    snakehead::Any charjunk = snakehead::dyn::function(snakehead::fn<bool(snakehead::str, snakehead::str)>(::snk::difflib::IS_CHARACTER_JUNK),
-                                                       []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(),
-                                                       [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? snakehead::str(" \t") : snakehead::dyn::to_str(a[1])))); });
+    snakehead::Any charjunk = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::difflib::IS_CHARACTER_JUNK), &::snk::difflib::IS_CHARACTER_JUNK>, snakehead::fn<bool(snakehead::str,
+                                                                                                                                                                                           snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); });
     snakehead::shadow::root<15>(snk_roots_, charjunk);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::str>* generator_1 = ::snk::difflib::ndiff(tmp_3, tmp_4, linejunk,

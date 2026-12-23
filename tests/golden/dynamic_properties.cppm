@@ -70,7 +70,7 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->x = v; }},
+    {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->x = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Field snk_dyn_P_attrs_[] = {
     {"double", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->double_(); }, &snakehead::dyn::property_set},

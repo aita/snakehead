@@ -57,8 +57,10 @@ WHITESPACE_STR = ' \t\n\r'
 
 
 def _space(s: str, end: int) -> int:
-    # WHITESPACE.match(s, end).end()
+    # WHITESPACE.match(s, end).end(), where an end past the text is its end
     size: int = len(s)
+    if end > size:
+        return size
     while end < size and s[end] in WHITESPACE_STR:
         end += 1
     return end

@@ -122,7 +122,7 @@ void maketrans(const Args& a, list<Any>& pairs)
 {
     auto code = [](char32_t c) { return Any::of_int(static_cast<std::int64_t>(c)); };
     if (a.n == 1) {
-        if (a.pos[0].type() != &ListObject<Any>::descriptor)
+        if (!any_is_list(a.pos[0]))
             bad_type("if you give only one argument to maketrans it must be a dict");
         const list<Any> given = items(a.pos[0]);
         for (std::int64_t i = 0; i + 1 < given.size().value(); i += 2) {

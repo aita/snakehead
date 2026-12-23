@@ -104,11 +104,12 @@ snakehead::str Quiet::enter_()
 }
 
 // L172: def __exit__(self, a: object, b: object, c: object) -> None:
-void Quiet::exit_(snakehead::Any a, snakehead::Any b, snakehead::Any c)
+bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "shadow_roots.py", 172};
-    SNK_FRAME(void);
+    SNK_FRAME(bool);
     SNK_ENTER();
+    return false;
 }
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
@@ -159,11 +160,12 @@ Res* Mgr::enter_()
 }
 
 // L185: def __exit__(self, a: object, b: object, c: object) -> None:
-void Mgr::exit_(snakehead::Any a, snakehead::Any b, snakehead::Any c)
+bool Mgr::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "shadow_roots.py", 185};
-    SNK_FRAME(void);
+    SNK_FRAME(bool);
     SNK_ENTER();
+    return false;
 }
 
 void Mgr::trace_fields(snakehead::Tracer&) const {}
@@ -194,13 +196,15 @@ snakehead::str Named::enter_()
 }
 
 // L207: def __exit__(self, a: object, b: object, c: object) -> None:
-void Named::exit_(snakehead::Any a, snakehead::Any b, snakehead::Any c)
+bool Named::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "shadow_roots.py", 207};
-    SNK_FRAME(void);
+    SNK_FRAME(bool);
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     snakehead::print("exit " + name);
     snakehead::shadow::safe_point();
+    return false;
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const

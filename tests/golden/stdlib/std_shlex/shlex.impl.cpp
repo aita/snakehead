@@ -45,7 +45,7 @@ snakehead::Any Text_::read(snakehead::Any size)
 {
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size), snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, size);
     snakehead::Any chars = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
@@ -62,25 +62,23 @@ snakehead::Any Text_::read(snakehead::Any size)
     snakehead::shadow::root<2>(snk_roots_,
                                chars = snakehead::dyn::eval(snakehead::dyn::Op(44), "", {snk_u, snk_u_1, tmp_1, snakehead::Any()}));
     SNK_CHECK(35);
+    snakehead::Any snk_h_aug_item36_8 = pos;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_aug_item36_8);
     // L36: self.pos += len(chars)
-    snakehead::Any snk_u_2 = pos;
-    snakehead::shadow::root<6>(snk_roots_, snk_u_2);
     snakehead::Int tmp_2 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
                                                                        {chars}));
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     SNK_CHECK(36);
-    snakehead::Any snk_u_3 = snakehead::box(tmp_2);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<6>(snk_roots_,
+                               snk_h_aug_item36_8 = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {snk_h_aug_item36_8, snakehead::box(tmp_2)}));
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {snk_u_2, snk_u_3});
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(36);
-    pos = snakehead::stored<snakehead::Any>(this, tmp_3);
+    pos = snakehead::stored<snakehead::Any>(this, snk_h_aug_item36_8);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_aug_item36_8);
     snakehead::shadow::root<0>(snk_roots_, this);
     return chars;
 }
@@ -707,9 +705,10 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::Any, snakehead::str,
-              snakehead::Any, snakehead::str, snakehead::Any);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::Any, snakehead::Any,
+              snakehead::str, snakehead::str, snakehead::Any, snakehead::Any, snakehead::str,
+              snakehead::str, snakehead::Any, snakehead::str, snakehead::Any, snakehead::str,
+              snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any quoted = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<1>(snk_roots_, quoted);
@@ -1382,12 +1381,15 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                                                    "", {posix}));
                         SNK_CHECK(236);
                         if (!tmp_26) {
-                            // L237: self.token += nextchar
-                            snakehead::Any tmp_27 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                                         {token, nextchar});
+                            snakehead::Any snk_h_aug_item237_24 = token;
+                            snakehead::shadow::root<12>(snk_roots_, snk_h_aug_item237_24);
+                            snakehead::shadow::root<12>(snk_roots_,
+                                                        snk_h_aug_item237_24 = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {snk_h_aug_item237_24, nextchar}));
                             SNK_CHECK(237);
-                            token = snakehead::stored<snakehead::Any>(this, tmp_27);
+                            token = snakehead::stored<snakehead::Any>(this, snk_h_aug_item237_24);
+                            snakehead::shadow::root<12>(snk_roots_, snk_h_aug_item237_24);
                             snakehead::shadow::root<0>(snk_roots_, this);
+                            snakehead::shadow::unroot<12>(snk_roots_);
                             state_ = snakehead::stored<snakehead::Any>(this,
                                                                        snakehead::box(snakehead::str(" ")));
                             snakehead::shadow::root<0>(snk_roots_, this);
@@ -1404,21 +1406,21 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                         //           self.state = nextchar
                         //       else:
                         //           self.token += nextchar
-                        bool tmp_28 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                        bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                    "", {posix}));
                         SNK_CHECK(242);
-                        bool and_5 = tmp_28;
+                        bool and_5 = tmp_27;
                         if (and_5) {
-                            snakehead::str tmp_29 = snakehead::dyn::to_str(nextchar);
+                            snakehead::str tmp_28 = snakehead::dyn::to_str(nextchar);
                             snakehead::shadow::root<3>(snk_roots_, nextchar);
                             SNK_CHECK(242);
-                            and_5 = escape.contains(tmp_29);
+                            and_5 = escape.contains(tmp_28);
                         }
                         if (and_5) {
-                            snakehead::str tmp_30 = snakehead::dyn::to_str(state_);
+                            snakehead::str tmp_29 = snakehead::dyn::to_str(state_);
                             SNK_CHECK(242);
                             and_5 =
-                                    escapedquotes.contains(tmp_30);
+                                    escapedquotes.contains(tmp_29);
                         }
                         if (and_5) {
                             snakehead::shadow::root<2>(snk_roots_, escapedstate = state_);
@@ -1426,12 +1428,15 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                             snakehead::shadow::root<3>(snk_roots_, nextchar);
                             snakehead::shadow::root<0>(snk_roots_, this);
                         } else {
-                            // L247: self.token += nextchar
-                            snakehead::Any tmp_31 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                                         {token, nextchar});
+                            snakehead::Any snk_h_aug_item247_20 = token;
+                            snakehead::shadow::root<13>(snk_roots_, snk_h_aug_item247_20);
+                            snakehead::shadow::root<13>(snk_roots_,
+                                                        snk_h_aug_item247_20 = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {snk_h_aug_item247_20, nextchar}));
                             SNK_CHECK(247);
-                            token = snakehead::stored<snakehead::Any>(this, tmp_31);
+                            token = snakehead::stored<snakehead::Any>(this, snk_h_aug_item247_20);
+                            snakehead::shadow::root<13>(snk_roots_, snk_h_aug_item247_20);
                             snakehead::shadow::root<0>(snk_roots_, this);
+                            snakehead::shadow::unroot<13>(snk_roots_);
                         }
                     }
                 } else {
@@ -1499,20 +1504,20 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                     //                   break   # emit current token
                     //               else:
                     //                   continue
-                    snakehead::str tmp_32 = snakehead::dyn::to_str(state_);
-                    snakehead::shadow::root<12>(snk_roots_, tmp_32);
+                    snakehead::str tmp_30 = snakehead::dyn::to_str(state_);
+                    snakehead::shadow::root<14>(snk_roots_, tmp_30);
                     SNK_CHECK(248);
-                    if (escape.contains(tmp_32)) {
-                        snakehead::shadow::root<12>(snk_roots_, tmp_32);
+                    if (escape.contains(tmp_30)) {
+                        snakehead::shadow::root<14>(snk_roots_, tmp_30);
                         // L249: if not nextchar:      # end of file
                         //           if self.debug >= 2:
                         //               print("shlex: I see EOF in escape state")
                         //           # XXX what error should be raised here?
                         //           raise ValueError("No escaped character")
-                        bool tmp_33 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                        bool tmp_31 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                    "", {nextchar}));
                         SNK_CHECK(249);
-                        if (!tmp_33) {
+                        if (!tmp_31) {
                             if (debug >= 2) {
                                 snakehead::print("shlex: I see EOF in escape state");
                             }
@@ -1523,47 +1528,53 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                         // L256: if (escapedstate in self.quotes and
                         //               nextchar != self.state and nextchar != escapedstate):
                         //           self.token += self.state
-                        snakehead::str tmp_34 = snakehead::dyn::to_str(escapedstate);
-                        snakehead::shadow::root<13>(snk_roots_, tmp_34);
+                        snakehead::str tmp_32 = snakehead::dyn::to_str(escapedstate);
+                        snakehead::shadow::root<15>(snk_roots_, tmp_32);
                         snakehead::shadow::root<2>(snk_roots_, escapedstate);
                         SNK_CHECK(256);
-                        bool and_6 = quotes.contains(tmp_34);
-                        snakehead::shadow::root<13>(snk_roots_, tmp_34);
+                        bool and_6 = quotes.contains(tmp_32);
+                        snakehead::shadow::root<15>(snk_roots_, tmp_32);
                         if (and_6) {
-                            bool tmp_35 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14),
+                            bool tmp_33 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14),
                                                                                        "",
                                                                                        {nextchar, state_}));
                             SNK_CHECK(257);
                             and_6 =
-                                    tmp_35;
+                                    tmp_33;
                         }
                         if (and_6) {
-                            bool tmp_36 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14),
+                            bool tmp_34 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(14),
                                                                                        "",
                                                                                        {nextchar, escapedstate}));
                             SNK_CHECK(257);
-                            and_6 = tmp_36;
+                            and_6 = tmp_34;
                         }
                         if (and_6) {
-                            // L258: self.token += self.state
-                            snakehead::Any tmp_37 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                                         {token, state_});
+                            snakehead::Any snk_h_aug_item258_20 = token;
+                            snakehead::shadow::root<16>(snk_roots_, snk_h_aug_item258_20);
+                            snakehead::shadow::root<16>(snk_roots_,
+                                                        snk_h_aug_item258_20 = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {snk_h_aug_item258_20, state_}));
                             SNK_CHECK(258);
-                            token = snakehead::stored<snakehead::Any>(this, tmp_37);
+                            token = snakehead::stored<snakehead::Any>(this, snk_h_aug_item258_20);
+                            snakehead::shadow::root<16>(snk_roots_, snk_h_aug_item258_20);
                             snakehead::shadow::root<0>(snk_roots_, this);
+                            snakehead::shadow::unroot<16>(snk_roots_);
                         }
-                        // L259: self.token += nextchar
-                        snakehead::Any tmp_38 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                                     {token, nextchar});
-                        snakehead::shadow::unroot<13>(snk_roots_);
+                        snakehead::Any snk_h_aug_item259_16 = token;
+                        snakehead::shadow::root<17>(snk_roots_, snk_h_aug_item259_16);
+                        snakehead::shadow::root<17>(snk_roots_,
+                                                    snk_h_aug_item259_16 = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {snk_h_aug_item259_16, nextchar}));
+                        snakehead::shadow::unroot<15>(snk_roots_);
                         SNK_CHECK(259);
-                        token = snakehead::stored<snakehead::Any>(this, tmp_38);
+                        token = snakehead::stored<snakehead::Any>(this, snk_h_aug_item259_16);
+                        snakehead::shadow::root<17>(snk_roots_, snk_h_aug_item259_16);
                         snakehead::shadow::root<0>(snk_roots_, this);
+                        snakehead::shadow::unroot<17>(snk_roots_);
                         state_ = snakehead::stored<snakehead::Any>(this, escapedstate);
                         snakehead::shadow::root<2>(snk_roots_, escapedstate);
                         snakehead::shadow::root<0>(snk_roots_, this);
                     } else {
-                        snakehead::shadow::root<12>(snk_roots_, tmp_32);
+                        snakehead::shadow::root<14>(snk_roots_, tmp_30);
                         // L261: elif self.state in ('a', 'c'):
                         //           if not nextchar:
                         //               self.state = None   # end of file
@@ -1614,17 +1625,17 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                         //                   break   # emit current token
                         //               else:
                         //                   continue
-                        bool tmp_39 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
+                        bool tmp_35 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
                                                                                    "",
                                                                                    {state_, snakehead::box(snakehead::str("a"))}));
                         SNK_CHECK(261);
-                        bool or_3 = tmp_39;
+                        bool or_3 = tmp_35;
                         if (!or_3) {
-                            bool tmp_40 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
+                            bool tmp_36 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
                                                                                        "",
                                                                                        {state_, snakehead::box(snakehead::str("c"))}));
                             SNK_CHECK(261);
-                            or_3 = tmp_40;
+                            or_3 = tmp_36;
                         }
                         if (or_3) {
                             // L262: if not nextchar:
@@ -1676,11 +1687,11 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                             //               break   # emit current token
                             //           else:
                             //               continue
-                            bool tmp_41 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                            bool tmp_37 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                        "",
                                                                                        {nextchar}));
                             SNK_CHECK(262);
-                            if (!tmp_41) {
+                            if (!tmp_37) {
                                 state_ = snakehead::stored<snakehead::Any>(this, snakehead::Any());
                                 snakehead::shadow::root<0>(snk_roots_, this);
                                 break;
@@ -1731,12 +1742,12 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                 //               break   # emit current token
                                 //           else:
                                 //               continue
-                                snakehead::str tmp_42 = snakehead::dyn::to_str(nextchar);
-                                snakehead::shadow::root<14>(snk_roots_, tmp_42);
+                                snakehead::str tmp_38 = snakehead::dyn::to_str(nextchar);
+                                snakehead::shadow::root<18>(snk_roots_, tmp_38);
                                 snakehead::shadow::root<3>(snk_roots_, nextchar);
                                 SNK_CHECK(265);
-                                if (whitespace.contains(tmp_42)) {
-                                    snakehead::shadow::root<14>(snk_roots_, tmp_42);
+                                if (whitespace.contains(tmp_38)) {
+                                    snakehead::shadow::root<18>(snk_roots_, tmp_38);
                                     if (debug >= 2) {
                                         snakehead::print("shlex: I see whitespace in word state");
                                     }
@@ -1747,23 +1758,23 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                     //           break   # emit current token
                                     //       else:
                                     //           continue
-                                    bool tmp_43 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                    bool tmp_39 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                "",
                                                                                                {token}));
                                     SNK_CHECK(269);
-                                    bool or_4 = tmp_43;
+                                    bool or_4 = tmp_39;
                                     if (!or_4) {
-                                        bool tmp_44 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                        bool tmp_40 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                    "",
                                                                                                    {posix}));
                                         SNK_CHECK(269);
-                                        bool and_7 = tmp_44;
+                                        bool and_7 = tmp_40;
                                         if (and_7) {
-                                            bool tmp_45 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                            bool tmp_41 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                        "",
                                                                                                        {quoted}));
                                             SNK_CHECK(269);
-                                            and_7 = tmp_45;
+                                            and_7 = tmp_41;
                                         }
                                         or_4 = and_7;
                                     }
@@ -1773,7 +1784,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                         continue;
                                     }
                                 } else {
-                                    snakehead::shadow::root<14>(snk_roots_, tmp_42);
+                                    snakehead::shadow::root<18>(snk_roots_, tmp_38);
                                     // L273: elif nextchar in self.commenters:
                                     //           self.instream.readline()
                                     //           self.lineno += 1
@@ -1812,12 +1823,12 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                     //               break   # emit current token
                                     //           else:
                                     //               continue
-                                    snakehead::str tmp_46 = snakehead::dyn::to_str(nextchar);
-                                    snakehead::shadow::root<15>(snk_roots_, tmp_46);
+                                    snakehead::str tmp_42 = snakehead::dyn::to_str(nextchar);
+                                    snakehead::shadow::root<19>(snk_roots_, tmp_42);
                                     snakehead::shadow::root<3>(snk_roots_, nextchar);
                                     SNK_CHECK(273);
-                                    if (commenters.contains(tmp_46)) {
-                                        snakehead::shadow::root<15>(snk_roots_, tmp_46);
+                                    if (commenters.contains(tmp_42)) {
+                                        snakehead::shadow::root<19>(snk_roots_, tmp_42);
                                         snakehead::dyn::eval(snakehead::dyn::Op(36), "readline",
                                                              {instream});
                                         SNK_CHECK(274);
@@ -1828,11 +1839,11 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                         //               break   # emit current token
                                         //           else:
                                         //               continue
-                                        bool tmp_47 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                        bool tmp_43 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                    "",
                                                                                                    {posix}));
                                         SNK_CHECK(276);
-                                        if (tmp_47) {
+                                        if (tmp_43) {
                                             state_ = snakehead::stored<snakehead::Any>(this,
                                                                                        snakehead::box(snakehead::str(" ")));
                                             snakehead::shadow::root<0>(snk_roots_, this);
@@ -1840,23 +1851,23 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                             //           break   # emit current token
                                             //       else:
                                             //           continue
-                                            bool tmp_48 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                            bool tmp_44 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                        "",
                                                                                                        {token}));
                                             SNK_CHECK(278);
-                                            bool or_5 = tmp_48;
+                                            bool or_5 = tmp_44;
                                             if (!or_5) {
-                                                bool tmp_49 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                bool tmp_45 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                            "",
                                                                                                            {posix}));
                                                 SNK_CHECK(278);
-                                                bool and_8 = tmp_49;
+                                                bool and_8 = tmp_45;
                                                 if (and_8) {
-                                                    bool tmp_50 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                    bool tmp_46 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                                "",
                                                                                                                {quoted}));
                                                     SNK_CHECK(278);
-                                                    and_8 = tmp_50;
+                                                    and_8 = tmp_46;
                                                 }
                                                 or_5 = and_8;
                                             }
@@ -1867,7 +1878,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                             }
                                         }
                                     } else {
-                                        snakehead::shadow::root<15>(snk_roots_, tmp_46);
+                                        snakehead::shadow::root<19>(snk_roots_, tmp_42);
                                         // L282: elif self.state == 'c':
                                         //           if nextchar in self.punctuation_chars:
                                         //               self.token += nextchar
@@ -1897,11 +1908,11 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                         //               break   # emit current token
                                         //           else:
                                         //               continue
-                                        bool tmp_51 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
+                                        bool tmp_47 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
                                                                                                    "",
                                                                                                    {state_, snakehead::box(snakehead::str("c"))}));
                                         SNK_CHECK(282);
-                                        if (tmp_51) {
+                                        if (tmp_47) {
                                             // L283: if nextchar in self.punctuation_chars:
                                             //           self.token += nextchar
                                             //       else:
@@ -1909,44 +1920,48 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                             //               self._pushback_chars.append(nextchar)
                                             //           self.state = ' '
                                             //           break
-                                            bool tmp_52 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19),
+                                            bool tmp_48 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19),
                                                                                                        "",
                                                                                                        {nextchar, punctuation_chars()}));
                                             SNK_CHECK(283);
-                                            if (tmp_52) {
-                                                // L284: self.token += nextchar
-                                                snakehead::Any tmp_53 = snakehead::dyn::eval(snakehead::dyn::Op(0),
-                                                                                             "",
-                                                                                             {token, nextchar});
+                                            if (tmp_48) {
+                                                snakehead::Any snk_h_aug_item284_24 = token;
+                                                snakehead::shadow::root<20>(snk_roots_,
+                                                                            snk_h_aug_item284_24);
+                                                snakehead::shadow::root<20>(snk_roots_,
+                                                                            snk_h_aug_item284_24 = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {snk_h_aug_item284_24, nextchar}));
                                                 SNK_CHECK(284);
                                                 token = snakehead::stored<snakehead::Any>(this,
-                                                                                          tmp_53);
+                                                                                          snk_h_aug_item284_24);
+                                                snakehead::shadow::root<20>(snk_roots_,
+                                                                            snk_h_aug_item284_24);
                                                 snakehead::shadow::root<0>(snk_roots_, this);
+                                                snakehead::shadow::unroot<20>(snk_roots_);
                                             } else {
                                                 // L286: if nextchar not in self.whitespace:
                                                 //           self._pushback_chars.append(nextchar)
-                                                snakehead::str tmp_54 = snakehead::dyn::to_str(nextchar);
-                                                snakehead::shadow::root<16>(snk_roots_, tmp_54);
+                                                snakehead::str tmp_49 = snakehead::dyn::to_str(nextchar);
+                                                snakehead::shadow::root<21>(snk_roots_, tmp_49);
                                                 snakehead::shadow::root<3>(snk_roots_, nextchar);
                                                 SNK_CHECK(286);
-                                                if (!whitespace.contains(tmp_54)) {
-                                                    snakehead::shadow::root<16>(snk_roots_, tmp_54);
+                                                if (!whitespace.contains(tmp_49)) {
+                                                    snakehead::shadow::root<21>(snk_roots_, tmp_49);
                                                     // L287: self._pushback_chars.append(nextchar)
-                                                    snakehead::Any tmp_55 = snakehead::dyn::eval(snakehead::dyn::Op(34),
+                                                    snakehead::Any tmp_50 = snakehead::dyn::eval(snakehead::dyn::Op(34),
                                                                                                  "_pushback_chars",
                                                                                                  {snakehead::box(this)});
-                                                    snakehead::shadow::root<17>(snk_roots_, tmp_55);
+                                                    snakehead::shadow::root<22>(snk_roots_, tmp_50);
                                                     snakehead::shadow::root<0>(snk_roots_, this);
                                                     SNK_CHECK(287);
                                                     snakehead::dyn::eval(snakehead::dyn::Op(36),
                                                                          "append",
-                                                                         {tmp_55, nextchar});
-                                                    snakehead::shadow::unroot<17>(snk_roots_);
+                                                                         {tmp_50, nextchar});
+                                                    snakehead::shadow::unroot<22>(snk_roots_);
                                                     SNK_CHECK(287);
                                                 } else {
-                                                    snakehead::shadow::root<16>(snk_roots_, tmp_54);
+                                                    snakehead::shadow::root<21>(snk_roots_, tmp_49);
                                                 }
-                                                snakehead::shadow::unroot<16>(snk_roots_);
+                                                snakehead::shadow::unroot<21>(snk_roots_);
                                                 state_ = snakehead::stored<snakehead::Any>(this,
                                                                                            snakehead::box(snakehead::str(" ")));
                                                 snakehead::shadow::root<0>(snk_roots_, this);
@@ -1974,16 +1989,16 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                             //               break   # emit current token
                                             //           else:
                                             //               continue
-                                            bool tmp_56 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                            bool tmp_51 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                        "",
                                                                                                        {posix}));
                                             SNK_CHECK(290);
-                                            bool and_9 = tmp_56;
+                                            bool and_9 = tmp_51;
                                             if (and_9) {
-                                                snakehead::str tmp_57 = snakehead::dyn::to_str(nextchar);
+                                                snakehead::str tmp_52 = snakehead::dyn::to_str(nextchar);
                                                 snakehead::shadow::root<3>(snk_roots_, nextchar);
                                                 SNK_CHECK(290);
-                                                and_9 = quotes.contains(tmp_57);
+                                                and_9 = quotes.contains(tmp_52);
                                             }
                                             if (and_9) {
                                                 state_ = snakehead::stored<snakehead::Any>(this,
@@ -2010,17 +2025,17 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                 //               break   # emit current token
                                                 //           else:
                                                 //               continue
-                                                bool tmp_58 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                bool tmp_53 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                            "",
                                                                                                            {posix}));
                                                 SNK_CHECK(292);
-                                                bool and_10 = tmp_58;
+                                                bool and_10 = tmp_53;
                                                 if (and_10) {
-                                                    snakehead::str tmp_59 = snakehead::dyn::to_str(nextchar);
+                                                    snakehead::str tmp_54 = snakehead::dyn::to_str(nextchar);
                                                     snakehead::shadow::root<3>(snk_roots_,
                                                                                nextchar);
                                                     SNK_CHECK(292);
-                                                    and_10 = escape.contains(tmp_59);
+                                                    and_10 = escape.contains(tmp_54);
                                                 }
                                                 if (and_10) {
                                                     snakehead::shadow::root<2>(snk_roots_,
@@ -2047,66 +2062,70 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                     //               break   # emit current token
                                                     //           else:
                                                     //               continue
-                                                    snakehead::str tmp_60 = snakehead::dyn::to_str(nextchar);
-                                                    snakehead::shadow::root<18>(snk_roots_, tmp_60);
+                                                    snakehead::str tmp_55 = snakehead::dyn::to_str(nextchar);
+                                                    snakehead::shadow::root<23>(snk_roots_, tmp_55);
                                                     snakehead::shadow::root<3>(snk_roots_,
                                                                                nextchar);
                                                     SNK_CHECK(295);
-                                                    bool or_6 = wordchars.contains(tmp_60);
-                                                    snakehead::shadow::root<18>(snk_roots_, tmp_60);
+                                                    bool or_6 = wordchars.contains(tmp_55);
+                                                    snakehead::shadow::root<23>(snk_roots_, tmp_55);
                                                     if (!or_6) {
-                                                        snakehead::str tmp_61 = snakehead::dyn::to_str(nextchar);
+                                                        snakehead::str tmp_56 = snakehead::dyn::to_str(nextchar);
                                                         snakehead::shadow::root<3>(snk_roots_,
                                                                                    nextchar);
                                                         SNK_CHECK(295);
-                                                        or_6 = quotes.contains(tmp_61);
+                                                        or_6 = quotes.contains(tmp_56);
                                                     }
                                                     if (!or_6) {
                                                         bool and_11 =
                                                                 whitespace_split;
                                                         if (and_11) {
-                                                            bool tmp_62 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(20),
+                                                            bool tmp_57 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(20),
                                                                                                                        "",
                                                                                                                        {nextchar, punctuation_chars()}));
                                                             SNK_CHECK(297);
                                                             and_11 =
-                                                                    tmp_62;
+                                                                    tmp_57;
                                                         }
                                                         or_6 = and_11;
                                                     }
                                                     if (or_6) {
-                                                        // L298: self.token += nextchar
-                                                        snakehead::Any tmp_63 = snakehead::dyn::eval(snakehead::dyn::Op(0),
-                                                                                                     "",
-                                                                                                     {token, nextchar});
+                                                        snakehead::Any snk_h_aug_item298_20 = token;
+                                                        snakehead::shadow::root<24>(snk_roots_,
+                                                                                    snk_h_aug_item298_20);
+                                                        snakehead::shadow::root<24>(snk_roots_,
+                                                                                    snk_h_aug_item298_20 = snakehead::dyn::eval(snakehead::dyn::Op(50), "", {snk_h_aug_item298_20, nextchar}));
                                                         SNK_CHECK(298);
                                                         token = snakehead::stored<snakehead::Any>(this,
-                                                                                                  tmp_63);
+                                                                                                  snk_h_aug_item298_20);
+                                                        snakehead::shadow::root<24>(snk_roots_,
+                                                                                    snk_h_aug_item298_20);
                                                         snakehead::shadow::root<0>(snk_roots_,
                                                                                    this);
+                                                        snakehead::shadow::unroot<24>(snk_roots_);
                                                     } else {
                                                         // L300: if self.punctuation_chars:
                                                         //           self._pushback_chars.append(nextchar)
                                                         //       else:
                                                         //           self.pushback.insert(0, nextchar)
-                                                        bool tmp_64 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                        bool tmp_58 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                                    "",
                                                                                                                    {punctuation_chars()}));
                                                         SNK_CHECK(300);
-                                                        if (tmp_64) {
+                                                        if (tmp_58) {
                                                             // L301: self._pushback_chars.append(nextchar)
-                                                            snakehead::Any tmp_65 = snakehead::dyn::eval(snakehead::dyn::Op(34),
+                                                            snakehead::Any tmp_59 = snakehead::dyn::eval(snakehead::dyn::Op(34),
                                                                                                          "_pushback_chars",
                                                                                                          {snakehead::box(this)});
-                                                            snakehead::shadow::root<19>(snk_roots_,
-                                                                                        tmp_65);
+                                                            snakehead::shadow::root<25>(snk_roots_,
+                                                                                        tmp_59);
                                                             snakehead::shadow::root<0>(snk_roots_,
                                                                                        this);
                                                             SNK_CHECK(301);
                                                             snakehead::dyn::eval(snakehead::dyn::Op(36),
                                                                                  "append",
-                                                                                 {tmp_65, nextchar});
-                                                            snakehead::shadow::unroot<19>(snk_roots_);
+                                                                                 {tmp_59, nextchar});
+                                                            snakehead::shadow::unroot<25>(snk_roots_);
                                                             SNK_CHECK(301);
                                                         } else {
                                                             snakehead::dyn::eval(snakehead::dyn::Op(36),
@@ -2125,23 +2144,23 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                         //           break   # emit current token
                                                         //       else:
                                                         //           continue
-                                                        bool tmp_66 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                        bool tmp_60 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                                    "",
                                                                                                                    {token}));
                                                         SNK_CHECK(307);
-                                                        bool or_7 = tmp_66;
+                                                        bool or_7 = tmp_60;
                                                         if (!or_7) {
-                                                            bool tmp_67 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                            bool tmp_61 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                                        "",
                                                                                                                        {posix}));
                                                             SNK_CHECK(307);
-                                                            bool and_12 = tmp_67;
+                                                            bool and_12 = tmp_61;
                                                             if (and_12) {
-                                                                bool tmp_68 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                                bool tmp_62 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
                                                                                                                            "",
                                                                                                                            {quoted}));
                                                                 SNK_CHECK(307);
-                                                                and_12 = tmp_68;
+                                                                and_12 = tmp_62;
                                                             }
                                                             or_7 = and_12;
                                                         }
@@ -2151,18 +2170,18 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                             continue;
                                                         }
                                                     }
-                                                    snakehead::shadow::unroot<18>(snk_roots_);
+                                                    snakehead::shadow::unroot<23>(snk_roots_);
                                                 }
                                             }
                                         }
                                     }
-                                    snakehead::shadow::unroot<15>(snk_roots_);
+                                    snakehead::shadow::unroot<19>(snk_roots_);
                                 }
-                                snakehead::shadow::unroot<14>(snk_roots_);
+                                snakehead::shadow::unroot<18>(snk_roots_);
                             }
                         }
                     }
-                    snakehead::shadow::unroot<12>(snk_roots_);
+                    snakehead::shadow::unroot<14>(snk_roots_);
                 }
                 snakehead::shadow::unroot<11>(snk_roots_);
             }
@@ -2173,21 +2192,21 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
     snakehead::shadow::root<0>(snk_roots_, this);
     // L313: if self.posix and not quoted and result == '':
     //           result = None
-    bool tmp_69 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+    bool tmp_63 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
                                                                {posix}));
     SNK_CHECK(313);
-    bool and_13 = tmp_69;
+    bool and_13 = tmp_63;
     if (and_13) {
-        bool tmp_70 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+        bool tmp_64 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
                                                                    {quoted}));
         SNK_CHECK(313);
-        and_13 = !tmp_70;
+        and_13 = !tmp_64;
     }
     if (and_13) {
-        bool tmp_71 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+        bool tmp_65 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
                                                                    {result, snakehead::box(snakehead::str(""))}));
         SNK_CHECK(313);
-        and_13 = tmp_71;
+        and_13 = tmp_65;
     }
     if (and_13) {
         snakehead::shadow::root<4>(snk_roots_, result = snakehead::Any());
@@ -2197,30 +2216,30 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
         //           print("shlex: raw token=" + repr(result))
         //       else:
         //           print("shlex: raw token=EOF")
-        bool tmp_72 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+        bool tmp_66 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
                                                                    {result}));
         SNK_CHECK(316);
-        if (tmp_72) {
+        if (tmp_66) {
             // L317: print("shlex: raw token=" + repr(result))
-            snakehead::str tmp_73 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
+            snakehead::str tmp_67 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
                                                                                 "", {result}));
-            snakehead::shadow::root<20>(snk_roots_, tmp_73);
+            snakehead::shadow::root<26>(snk_roots_, tmp_67);
             SNK_CHECK(317);
-            snakehead::print("shlex: raw token=" + tmp_73);
-            snakehead::shadow::unroot<20>(snk_roots_);
+            snakehead::print("shlex: raw token=" + tmp_67);
+            snakehead::shadow::unroot<26>(snk_roots_);
         } else {
             snakehead::print("shlex: raw token=EOF");
         }
     }
     // L320: return result
-    snakehead::Any tmp_74 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
+    snakehead::Any tmp_68 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
                                                  {result, snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
-    snakehead::shadow::root<21>(snk_roots_, tmp_74);
+    snakehead::shadow::root<27>(snk_roots_, tmp_68);
     SNK_CHECK(320);
-    std::variant<snakehead::str, std::monostate> tmp_75 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_74,
+    std::variant<snakehead::str, std::monostate> tmp_69 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_68,
                                                                                                                                  "str | None");
     SNK_CHECK(320);
-    return tmp_75;
+    return tmp_69;
 }
 
 // L322: def sourcehook(self, newfile: Any) -> Any:

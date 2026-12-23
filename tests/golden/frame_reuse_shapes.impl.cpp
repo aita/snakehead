@@ -111,7 +111,7 @@ Guard* Guard::enter_()
 }
 
 // L69: def __exit__(self, t: object, v: object, tb: object) -> bool:
-bool Guard::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
+bool Guard::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "frame_reuse_shapes.py", 69};
     SNK_FRAME(bool);

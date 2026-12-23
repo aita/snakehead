@@ -853,7 +853,7 @@ void PrettyPrinter::_pprint_dict(snakehead::Any object, snakehead::Any stream,
             SNK_CHECK(237);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<9>(snk_roots_,
-                                       items = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted/key", {tmp_7, snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(::snk::pprint::_safe_tuple), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"t", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"_safe_tuple", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); })}));
+                                       items = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted/key", {tmp_7, snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::pprint::_safe_tuple), &::snk::pprint::_safe_tuple>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::pprint::_safe_tuple, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"t", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"_safe_tuple", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); })}));
             snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(237);
             snakehead::shadow::safe_point();
@@ -2464,7 +2464,7 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
             SNK_CHECK(417);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<11>(snk_roots_,
-                                        items = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted/key", {tmp_18, snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(::snk::pprint::_safe_tuple), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"t", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"_safe_tuple", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); })}));
+                                        items = snakehead::dyn::eval(snakehead::dyn::Op(49), "sorted/key", {tmp_18, snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::pprint::_safe_tuple), &::snk::pprint::_safe_tuple>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::pprint::_safe_tuple, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"t", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"_safe_tuple", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); })}));
             snakehead::shadow::unroot<35>(snk_roots_);
             SNK_CHECK(417);
             snakehead::shadow::safe_point();

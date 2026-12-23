@@ -523,7 +523,13 @@ let box_value (x : expr) ((c : C.expr), k) =
     let default_of (p : param) = match p.pdefault with
       | None | Some { e = Local _; _ } -> None
       | Some d -> !lower_default d in
-    C.Id (Dyn_conv.function_text ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+    (* a module's function: one object, whoever reads it (a generator function's C++ is a class) *)
+    let tag = match x.e with
+      | FuncRef { generator = Some _; _ } -> (match x.e with FuncRef f -> Some (func_cpp f) | _ -> None)
+      | FuncRef { extern = None; captures = []; _ } | GenericRef ({ generator = None; _ }, _) ->
+        let c = Cppgen.Emit.expr c in Some (Printf.sprintf "std::integral_constant<decltype(&%s), &%s>" c c)
+      | _ -> None in
+    C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)

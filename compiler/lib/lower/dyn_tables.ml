@@ -55,16 +55,26 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
   let set = match to_text t "v" with
-    | Some x -> Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
+    | Some x ->
+      (* (through the write barrier, as the program's own stores: Lexpr.store_into) *)
+      let x = if is_member_field t || not (holds_references t) then x
+        else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
+        else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
+      Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
     | None -> "nullptr" in
-  Printf.sprintf "    {%s, %s, %s%s}," (c_string name) get set (if self_of <> "" && immutable t then ", true" else "")
+  (* a typed list, which two fields may hold: copy.deepcopy *)
+  let typed_list = match t with TList e -> self_of <> "" && e <> TAny && box_text ~field:true t read <> None | _ -> false in
+  Printf.sprintf "    {%s, %s, %s%s}," (c_string name) get set
+    (if typed_list then
+       Printf.sprintf ", false, [](snakehead::Object* %s, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(%s, %s, set, fill); }" self_of self_of read
+     else if self_of <> "" && immutable t then ", true" else "")
 
 (* Whether a method is a plain instance method (no @staticmethod, @classmethod, @property): the
    others are listed, and calling them stops as not run yet *)
 let plain_method (me : meth) = me.mast.decorators = []
 
 (* A class's table; [default_of] a parameter's default as C++ (Decls.default_text's) *)
-let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string option) (mod_vars : var list) (c : cls) =
+let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> string option) (mod_vars : var list) (c : cls) =
   if not (dynamic c || reached c) then []
   else begin
     let cn = cls_cpp c in
@@ -114,13 +124,13 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
             | Some x ->
               match p.pdefault with
               | None -> Some x
-              | Some _ ->
-                match default_of p with
-                | Some d -> Some (Printf.sprintf "(snakehead::dyn::missing(%s) ? %s(%s) : %s)" a (cty p.pty) d x)
-                | None -> None) ps in
+              | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault)) ps in
       let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) (String.concat ", " (List.filter_map Fun.id args)) in
       let body =
-        if List.mem None args || not (plain_method me) then None
+        if me.mname = "__exit__" && not (Semantic.Types.is_dyn_exit me) then
+          (* a typed one: called as a typed with statement calls it, of the exception (Decls.lower_method_one) *)
+          Some (Printf.sprintf "return snakehead::box(snakehead::detail::call_exit(%s, snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)));" cast)
+        else if List.mem None args || not (plain_method me) then None
         else if me.msig.ret = TNone then Some (call ^ "; return snakehead::Any();")
         else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in
       let fn = match body with
@@ -143,6 +153,10 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
             (String.concat ", " (List.map (fun (p : param) ->
                  Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
                    (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) cparams)) ] in
+    (* (a field's default_factory: the value it makes, a new one each call) *)
+    let ctor_default (p : param) =
+      if not (Semantic.Decl.is_factory_default p.pdefault) then p.pdefault
+      else Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) c.dfields) (fun f -> f.fopts.ffactory_x) in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
         match to_text p.pty a with
@@ -150,10 +164,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           | Some x ->
             match p.pdefault with
             | None -> Some x
-            | Some _ -> (
-              match default_of p with
-              | Some d -> Some (Printf.sprintf "(snakehead::dyn::missing(%s) ? %s(%s) : %s)" a (cty p.pty) d x)
-              | None -> None)) cparams in
+            | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (ctor_default p))) cparams in
     let makes = not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs) in
     let make =
       if not makes then "nullptr"

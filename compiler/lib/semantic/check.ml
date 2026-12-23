@@ -2000,6 +2000,8 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let same = call_rt (runtime (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same end
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
+  (* functions of dynamic code (f is g, f == g), whatever their types *)
+  | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ { ty = TFunc _; _ }; { ty = TFunc _; _ } ] when dynamic_now () -> dyn (dyn_cmpop op) TBool loc xs
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ]
     when (of_dynamic_class x || of_dynamic_class y) && x.ty <> TAny && y.ty <> TAny
          && not ((op = A.Eq || op = A.NotEq) && equal_ty x.ty y.ty) && for_dynamic (fun () -> dyn_boxable xs) ->
@@ -2894,8 +2896,8 @@ and call_builtin_fn fs loc n args kws =
     | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
     | "set" | "hash" | "id" | "map" | "filter" | "object" | "callable" | "frozenset"
     (* the standard modules' own: an object like x with the values of its fields, and the names of
-       those whose values a deep copy copies (stdlib/copy.py) *)
-    | "__clone__" | "__fields__"
+       those whose values a deep copy copies, and a field made another's typed list or that list filled (stdlib/copy.py) *)
+    | "__clone__" | "__fields__" | "__alias__" | "__fill__"
       when dynamic_now () && (Stdmods.in_std_module () || not (String.starts_with ~prefix:"__" n))
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
@@ -7286,6 +7288,9 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     when (match target.desc with
         | A.Subscript (b, { desc = A.Slice _; _ }) -> Dunders.find (check_expr fs b).ty "__getitem__" <> None
         | A.Subscript (b, _) when Dunders.find (check_expr fs b).ty "__getitem__" <> None -> true
+        (* an Any of dynamic code: known when it runs whether += changes it in place (a list's) *)
+        | A.Attribute _ when dynamic_now () -> (check_expr_ fs target).ty = TAny
+        | A.Subscript (b, { desc = d; _ }) when dynamic_now () && (match d with A.Slice _ -> false | _ -> true) && (check_expr_ fs b).ty = TAny -> true
         | _ -> let t = (check_expr fs target).ty in Dunders.check_iop_below loc t op; Dunders.aug t op) -> aug_by_item fs loc target op value
   | _ ->
   (* xs += [x]: the display is a list of xs's type *)
@@ -7320,11 +7325,8 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     let t = local_expr fs var target.loc in
     let r = if op = A.Add then dyn "iadd" TAny loc [ t; v ] else check_binop fs loc op t v in
     one (Assign (var, r))
-  | A.Attribute (_, f) when dynamic_now () && (check_expr_ fs target).ty = TAny ->
-    (* obj.f += v of an Any field: obj.f = obj.f op v *)
-    assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
   | A.Subscript (b, _) when dynamic_now () && (check_expr_ fs b).ty = TAny ->
-    (* v[k] += x of an Any: v[k] = v[k] op x *)
+    (* v[a:b] += x of an Any: v[a:b] = v[a:b] op x (its other targets: aug_by_item) *)
     check_stmt fs { A.s = A.Assign ([ target ], A.mk (A.BinOp (target, op, value)) loc); sloc = loc }
   | A.Name n ->
     let var = match lookup_local fs n with Some v -> v | None -> error loc "%s is used before it is assigned" n in
@@ -7647,6 +7649,8 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
     let all_assign c = List.for_all (fun u -> assignable ~target:c u) tys in
     let t =
       match List.find_opt all_assign tys with
+      (* functions of dynamic code: boxed where they are named, by which each stays the one object it is *)
+      | Some (TFunc _) when dyn_boxable xs -> TAny
       | Some t -> t
       | None -> (
         (* `T` and None: a T | None *)
@@ -10071,7 +10075,8 @@ let module_top menv ~mod_name ~stubs ~root (body : A.stmt list) =
 
 (* Each default_factory of a dataclass's own fields, checked once here: a field outside
    __init__ (init=False) keeps it, as its constructor makes the value; the others are checked
-   again where a call leaves their argument out (fill_factories). The generated __init__
+   again where a call leaves their argument out (fill_factories), and kept for dynamic code's
+   calls of the class (Dyn_tables). The generated __init__
    (cls.dinit) allocates what the former make. *)
 let dc_factories classes =
   let rec inherited = function Some (b : cls) -> (generic_of b).dfields @ inherited b.base | None -> [] in
@@ -10080,7 +10085,7 @@ let dc_factories classes =
           match f.fopts.ffactory with
           | Some fx when not (List.memq f (inherited cls.base)) ->
             let x = factory_value cls f.fty fx in
-            if not f.fopts.finit then f.fopts.ffactory_x <- Some x
+            if not f.fopts.finit || Hashtbl.length dynamic_mods > 0 then f.fopts.ffactory_x <- Some x
           | _ -> ()) cls.dfields;
       match (cls.dinit, List.find_opt (fun (f : field) -> (not f.fopts.finit) && f.fopts.ffactory <> None) cls.dfields) with
       | Some m, Some f -> m.munsafe <- Some { at = f.floc; path = []; root_at = f.floc; root = Effects.dc_factory_allocates f }

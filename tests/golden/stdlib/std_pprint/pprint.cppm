@@ -298,7 +298,7 @@ inline const bool snk_dyn_Output_p_registered_ = snakehead::dyn::register_class(
 
 // the names of class _Text for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Text_p_fields_[] = {
-    {"_parts", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Text_*>(o)->_parts; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Text_*>(o)->_parts = v; }},
+    {"_parts", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Text_*>(o)->_parts; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Text_*>(o)->_parts = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Text_p_params0_[] = {{"text", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Text_p_methods_[] = {
@@ -310,7 +310,7 @@ inline const bool snk_dyn_Text_p_registered_ = snakehead::dyn::register_class(&s
 
 // the names of class _safe_key for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dynp_safe_key_fields_[] = {
-    {"obj", [](snakehead::Object* o) -> snakehead::Any { return static_cast<_safe_key*>(o)->obj; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<_safe_key*>(o)->obj = v; }},
+    {"obj", [](snakehead::Object* o) -> snakehead::Any { return static_cast<_safe_key*>(o)->obj; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<_safe_key*>(o)->obj = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Param snk_dynp_safe_key_params0_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dynp_safe_key_methods_[] = {
@@ -322,15 +322,15 @@ inline const bool snk_dynp_safe_key_registered_ = snakehead::dyn::register_class
 
 // the names of class PrettyPrinter for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_PrettyPrinter_fields_[] = {
-    {"_depth", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_depth; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_depth = v; }},
-    {"_indent_per_level", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_indent_per_level; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_indent_per_level = v; }},
-    {"_width", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_width; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_width = v; }},
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_stream = v; }},
-    {"_readable", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_readable; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_readable = v; }},
-    {"_recursive", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_recursive; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_recursive = v; }},
-    {"_compact", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_compact; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_compact = v; }},
-    {"_sort_dicts", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_sort_dicts; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_sort_dicts = v; }},
-    {"_underscore_numbers", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_underscore_numbers; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_underscore_numbers = v; }},
+    {"_depth", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_depth; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_depth = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_indent_per_level", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_indent_per_level; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_indent_per_level = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_width", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_width; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_width = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_stream = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_readable", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_readable; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_readable = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_recursive", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_recursive; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_recursive = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_compact", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_compact; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_compact = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_sort_dicts", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_sort_dicts; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_sort_dicts = snakehead::stored<snakehead::Any>(o, v); }},
+    {"_underscore_numbers", [](snakehead::Object* o) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_underscore_numbers; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<PrettyPrinter*>(o)->_underscore_numbers = snakehead::stored<snakehead::Any>(o, v); }},
 };
 inline const snakehead::dyn::Param snk_dyn_PrettyPrinter_params0_[] = {{"object", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_PrettyPrinter_params1_[] = {{"object", 0, false}};
@@ -365,7 +365,7 @@ inline const snakehead::dyn::Method snk_dyn_PrettyPrinter_methods_[] = {
     {"_safe_repr", snk_dyn_PrettyPrinter_params14_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<PrettyPrinter*>(o)->_safe_repr(a[0], a[1], a[2], a[3]); }},
 };
 inline const snakehead::dyn::Param snk_dyn_PrettyPrinter_init_[] = {{"indent", 0, true}, {"width", 0, true}, {"depth", 0, true}, {"stream", 0, true}, {"compact", 2, true}, {"sort_dicts", 2, true}, {"underscore_numbers", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_PrettyPrinter_{&PrettyPrinter::descriptor, snk_dyn_PrettyPrinter_fields_, 9, snk_dyn_PrettyPrinter_methods_, 15, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<PrettyPrinter*>(o)->dyn_attrs_; }, snk_dyn_PrettyPrinter_init_, 7, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<PrettyPrinter>(), (snakehead::dyn::missing(a[0]) ? snakehead::Any(snakehead::box(snakehead::Int(1))) : a[0]), (snakehead::dyn::missing(a[1]) ? snakehead::Any(snakehead::box(snakehead::Int(80))) : a[1]), (snakehead::dyn::missing(a[2]) ? std::variant<snakehead::Int, std::monostate>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2], "int | None")), (snakehead::dyn::missing(a[3]) ? snakehead::Any(snakehead::Any()) : a[3]), (snakehead::dyn::missing(a[4]) ? bool(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? bool(true) : snakehead::dyn::to_bool(a[5])), (snakehead::dyn::missing(a[6]) ? bool(false) : snakehead::dyn::to_bool(a[6]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<PrettyPrinter>};
+inline const snakehead::dyn::ClassTable snk_dyn_PrettyPrinter_{&PrettyPrinter::descriptor, snk_dyn_PrettyPrinter_fields_, 9, snk_dyn_PrettyPrinter_methods_, 15, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<PrettyPrinter*>(o)->dyn_attrs_; }, snk_dyn_PrettyPrinter_init_, 7, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<PrettyPrinter>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(80))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2], "int | None")), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[5])), (snakehead::dyn::missing(a[6]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[6]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<PrettyPrinter>};
 inline const bool snk_dyn_PrettyPrinter_registered_ = snakehead::dyn::register_class(&snk_dyn_PrettyPrinter_);
 
 }  // namespace snk::pprint
