@@ -7186,9 +7186,16 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
             | Some { desc = A.Name n; loc } -> Some (declare_var fs loc n (member_ty c enter.msig.ret))
             | Some { loc; _ } -> error loc "only a name is supported after `as`"
           in
+          let start = fs.narrowed in
           let exc = ref !code_ran and fin = ref !code_ran in
           let inner = within (FTry { exc; fin }) (fun () -> nest rest) in
           join [ !exc; !fin ];
+          (* an __exit__ that may return True: the statements after run on from anywhere in the
+             body too, so only what the body's end and every place in it have holds *)
+          if exit.msig.ret <> TNone then begin
+            let ran = if rest = [] then body else [ { A.s = A.With (rest, body); sloc = loc } ] in
+            fs.narrowed <- meet [ fs.narrowed; kill_assigned fs start ran ]
+          end;
           bump ();
           [ mk_stmt (With (m, var, enter, exit, inner)) loc ]
         | _ -> error it.context_expr.loc "%s is not a context manager (__enter__ and __exit__)" c.cname)
