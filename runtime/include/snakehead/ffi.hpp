@@ -302,6 +302,8 @@ SNAKEHEAD_INLINE void called_back()
 }
 // A struct argument of a callback: a copy, as C's own ends with the call
 SNAKEHEAD_RAISES CData* copied_record(const CType& type, const void* from);
+// and a struct result, written where C takes it
+SNAKEHEAD_INLINE void give_record(void* to, const CData* c) { std::memcpy(to, c->data, c->size()); }
 
 // Whether v fits the C integer type T, without an error.
 template <class T>

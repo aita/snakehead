@@ -190,7 +190,7 @@ let callbacks cname ~cpp_name : C.decl list =
       let keep = match f.ret.d with
         | D.Void -> []
         | D.Scalar (_, cpp, _) -> [ Printf.sprintf "snakehead::ffi::store<%s>(reinterpret_cast<unsigned char*>(&result), value, &%s);" cpp (F.type_cpp f.ret) ]
-        | D.Rec _ -> [ "std::memcpy(result, value->data, value->size());" ]
+        | D.Rec _ -> [ "snakehead::ffi::give_record(result, value);" ]
         | _ -> [ Printf.sprintf "result = reinterpret_cast<%s>(value->data);" (D.cpp_name f.ret) ] in
       let body = String.concat " "
           ([ "[&](bool& converting) {" ]
