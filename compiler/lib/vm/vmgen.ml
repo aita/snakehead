@@ -2154,7 +2154,6 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | FloatToInt -> one "F2I"
   | Abs -> one (if kind_of (arg 0).ty = KF then "ABSF" else "ABSI")
   | Round -> native_call "round"
-  | WrapFixed I64 when fixed_width loc (arg 0).ty = None -> into fc (arg 0) d   (* an int is an i64 *)
   | WrapFixed k -> fixed_call fc loc (Option.get (fixed_width loc (TFixed k))) 11 (arg 0) None d
   | StoreFixed F32 -> native_call "fixed.f32"
   | StoreFixed _ -> into fc (arg 0) d

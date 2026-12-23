@@ -2213,8 +2213,11 @@ const NativeEntry native_table[] = {
     // type(x).__name__ of an object (a class's instance or an exception)
     {"set.inplace", NV(x) *r = set_inplace(a[0], a[1], iv(a[2]).value()); NE},
     {"fixed.op", NV(x)
-        const auto x = static_cast<std::int64_t>(iv(a[0]).low_bits()), y = static_cast<std::int64_t>(iv(a[1]).low_bits());
         const std::int64_t code = iv(a[2]).value();
+        // (a shift's count is an int of its own, not wrapped to the width)
+        const bool shift = code >> 4 == 8 || code >> 4 == 9;
+        const auto x = static_cast<std::int64_t>(iv(a[0]).low_bits());
+        const auto y = shift ? iv(a[1]).clamped() : static_cast<std::int64_t>(iv(a[1]).low_bits());
         // a u64 (width 7): an int up to 2**64 - 1, a big one above 2**63 - 1
         *r = (code & 15) == 7 ? wI(Int::from_u64(static_cast<std::uint64_t>(fixed_apply<std::uint64_t>(code >> 4, x, y))))
                               : wi(fixed_op(x, y, code)); NE},
