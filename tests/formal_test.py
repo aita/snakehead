@@ -110,6 +110,7 @@ UNTYPED = {
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
     ("tests/cases/std_json.py", "main"): "no local",
+    ("tests/cases/dict_reversed.py", "$init"): "the iterators of reversed(d)",
     ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
     ("tests/cases/list_starred.py", "main"): "the parts of a display with stars",
     ("tests/cases/next_genexp_order.py", "defaults"): "the part of a next() of a generator expression",
