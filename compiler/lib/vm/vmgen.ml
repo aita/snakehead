@@ -1893,10 +1893,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   match b.bk with
   | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
   | DictSet when is_adict (arg 0).ty ->
-    (* the value first, as CPython evaluates d[k] = v *)
-    let rv = expr fc (arg 2) in
-    let v = reg_local fc rv (arg 2).ty loc in
-    dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box v ]
+    if order = [ 0; 1; 2 ] then dyn "setitem" TNone (List.map2 (fun i x -> if i = 0 then x else any_box x) [ 0; 1; 2 ] args)
+    else
+      (* the value first, as CPython evaluates d[k] = v *)
+      let rv = expr fc (arg 2) in
+      let v = reg_local fc rv (arg 2).ty loc in
+      dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box v ]
   | DelItem when is_adict (arg 0).ty -> dyn "delitem" TNone [ arg 0; any_box (arg 1) ]
   | Len when is_adict (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Runtime when (match b.info.bcall with CMethod "mapping" -> true | _ -> false) && live_view (arg 0).ty -> into fc (view_dict (arg 0)) d
@@ -2088,6 +2090,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
+  | DictSet when order = [ 0; 1; 2 ] ->   (* a comprehension's entry: its key, then its value *)
+    let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in let rv = expr fc (arg 2) in abc fc "DSET" rd rk rv
   | DictSet -> let rv = expr fc (arg 2) in let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in abc fc "DSET" rd rk rv
   | DelItem when base_ty (arg 0).ty = TByteArray -> bytes_native fc loc "b.erase" [ arg 0; arg 1 ] [ 0; 1 ] d
   | DelItem -> (
@@ -2096,10 +2100,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     match base_ty (arg 0).ty with
     | TDict _ -> abc fc "DDEL" rd rk 0
     | TList _ ->
-      let base = temps loc fc 2 in
+      (* (a third argument: list.pop raises what del raises) *)
+      let base = temps loc fc 3 in
       abc fc "MOV" base rd 0;
       abc fc "MOV" (base + 1) rk 0;
-      abx fc "CALLN" base 2;
+      abc fc "MOV" (base + 2) rk 0;
+      abx fc "CALLN" base 3;
       word fc (native "list.pop")
     | t -> unsupported loc "del of a %s item in the VM" (ty_name t))
   | StrOf -> to_str fc (arg 0) d
