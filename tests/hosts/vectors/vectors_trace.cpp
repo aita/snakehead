@@ -17,6 +17,12 @@ const snakehead::Descriptor vectors::Marker::descriptor = snakehead::describe<ve
 const snakehead::GcType vectors::Cell::gc_type = snakehead::heap_type<vectors::Cell>();
 const snakehead::Descriptor vectors::Cell::descriptor = snakehead::describe<vectors::Cell>("Cell", "vectors");
 
+const snakehead::GcType vectors::Shape::gc_type = snakehead::heap_type<vectors::Shape>();
+const snakehead::Descriptor vectors::Shape::descriptor = snakehead::describe<vectors::Shape>("Shape", "vectors");
+
+const snakehead::GcType vectors::Circle::gc_type = snakehead::heap_type<vectors::Circle>();
+const snakehead::Descriptor vectors::Circle::descriptor = snakehead::describe<vectors::Circle, vectors::Shape>("Circle", "vectors");
+
 const snakehead::GcType vectors::Body::gc_type = snakehead::heap_type<vectors::Body>();
 const snakehead::Descriptor vectors::Body::descriptor = snakehead::describe<vectors::Body>("Body", "vectors");
 

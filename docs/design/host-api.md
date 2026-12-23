@@ -248,4 +248,6 @@ for a span, `/` and `<` as rows of the table, `__iter__` of a host's own, `o[k]`
 - Tests besides those above, with `--stress`: a loop whose `at` makes a new wrapper at each step while the body
   allocates; `a + b * c` in a condition, in an argument and in a comprehension. And a script class deriving from a marked
   host class with no operators of its own.
+- `at(i)` serves every 0 <= i < `len()`; an error from it is an error, where CPython would end a loop at an `IndexError`.
+- `eq` and `hash` through a base class: virtual there, or refused by stubgen.
 - `node.pos += v` stores through the setter only, whose C++ field has the write barrier; the caller stores nothing itself.

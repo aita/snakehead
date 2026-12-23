@@ -43,6 +43,7 @@ struct Probe : vectors::Marker {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
+    using snk_host_ = vectors::Marker;
 
     // L39: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(snakehead::str name);

@@ -11,6 +11,9 @@ stubgen(
     functions={
         "pads::Pads::plug": function(allocates=True),
         "pads::Slots::at": function(allocates=True),
-        "pads::Seats::at": function(optional=True),
+        "pads::Seats::at": function(optional=True, noraise=True),
+        # (an index out of range is an IndexError all the same)
+        "pads::Names::at": function(noraise=True),
+        "pads::Seats::len": function(noraise=True),
     },
 )

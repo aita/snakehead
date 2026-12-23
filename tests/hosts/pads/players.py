@@ -3,6 +3,8 @@
 Under tests/corpus_test.py --stress every safe point collects: what a loop holds (the container, an
 item the host made for it) has to be in a root while the body allocates.
 """
+from __future__ import annotations
+
 from pads import Axes, NamedPads, Names, Odd, Pad, Pads, Plain, Seats, Slots
 
 from snakehead import noalloc
@@ -50,6 +52,22 @@ class Deck(Slots):
 
     def last(self) -> int:
         return self[-1].id
+
+
+class Squad(Pads):
+    """Methods with the names of the host's C++ ones, and of an eq() it does not have, are its own."""
+
+    def len(self) -> str:
+        return "squad"
+
+    def at(self, i: int) -> int:
+        return -i
+
+    def eq(self, other: Squad) -> bool:
+        return True
+
+    def hash(self) -> int:
+        return 1
 
 
 class Room:
@@ -162,6 +180,25 @@ def others() -> None:
     print(plain.len(), plain.at(3))
 
 
+def claimed() -> None:
+    """at() claimed @noraise: an index out of range is this program's error, which it may catch."""
+    names, seats = Names(), Seats()
+    for i in (2, 3, -4):
+        try:
+            print(names[i], end=" ")
+            print(seats[i] is None)
+        except IndexError as e:
+            print("IndexError:", e)
+    print([n for n in names], len(seats))
+
+
+def squads() -> None:
+    a, b = Squad(), Squad()
+    a.plug(Pad(1))
+    print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
+    print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
+
+
 def main() -> None:
     basics()
     changing()
@@ -173,6 +210,8 @@ def main() -> None:
     team.plug(Pad(4))
     team.plug(Pad(5))
     print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
+    claimed()
+    squads()
     print(Room().swap(), garbage(5))
     print([Deck(n).last() for n in range(1, 4)], len(Deck()))
     print(ports(2)[2].id)   # IndexError, uncaught

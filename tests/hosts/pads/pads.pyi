@@ -2,7 +2,7 @@
 from collections.abc import Iterator
 from typing import Final
 
-from snakehead import allocates, cpp, reenters, virtual
+from snakehead import allocates, cpp, noraise, reenters, virtual
 
 __cpp_header__: Final = "pads.hpp"
 
@@ -56,6 +56,7 @@ class Names:
     def __len__(self) -> int: ...
 
     @cpp("pads::Names::at")
+    @noraise
     def __getitem__(self, index: int) -> str: ...
 
     def __iter__(self) -> Iterator[str]: ...
@@ -77,9 +78,11 @@ class Axes:
 @cpp("pads::Seats")
 class Seats:
     @cpp("pads::Seats::len")
+    @noraise
     def __len__(self) -> int: ...
 
     @cpp("pads::Seats::at")
+    @noraise
     def __getitem__(self, index: int) -> Pad | None: ...
 
     def __iter__(self) -> Iterator[Pad | None]: ...

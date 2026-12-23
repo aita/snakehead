@@ -8380,11 +8380,6 @@ and return_suspend fs (st : A.stmt) (v : A.expr) =
 (* A script class's new field may not hide a host class's property or method: the script would
    write a field of its own where CPython sets the host's attribute or raises AttributeError. *)
 and no_host_shadow loc (c : cls) f =
-  (* (the runtime finds a host's eq() and hash() by those names) *)
-  (match if f = "eq" || f = "hash" then Dunders.host_special (TClass c) ("__" ^ f ^ "__") else None with
-   | Some { mhost = Some h; mcls; mname; _ } when last_part h.cpp = f ->
-     error loc "%s: the host class %s has a C++ method of that name, its %s: give the field another name" f mcls.cname mname
-   | _ -> ());
   match find_method c f with
   | Some m when is_host_property m && host_setter m <> None ->
     error loc "%s is a property of the host class %s: a field of a subclass cannot hide it (assign it without an annotation)" f m.mcls.cname

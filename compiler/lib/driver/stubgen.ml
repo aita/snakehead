@@ -278,6 +278,7 @@ and cls = { qname : string; name : string; bases : string list; methods : cmetho
                 (** its public constructors (not copying or moving): parameters, their default values
                     (Python literals) and whether it is noexcept *)
             statics : string list;  (** its static data members' names (gc_type, descriptor) *)
+            marker_off : bool;  (** its snakehead_operators is not `= true` *)
             trace_decl : [ `None | `Declared | `Defined ]  (** its trace_fields, which stubgen generates *) }
 
 let str_field j k = match J.member k j with `String s -> s | _ -> ""
@@ -421,6 +422,11 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
             let public_fields = List.rev !public_fields and ctors = List.rev !ctors in
             let statics = List.filter_map (fun f ->
                 if str_field f "kind" = "VarDecl" then Some (str_field f "name") else None) (inner j) in
+            let marker_off = List.exists (fun f ->
+                str_field f "kind" = "VarDecl" && str_field f "name" = "snakehead_operators"
+                && (match List.filter (fun x -> not (String.ends_with ~suffix:"Attr" (str_field x "kind"))) (inner f) with
+                    | [ x ] -> literal x <> Some "True"
+                    | _ -> true)) (inner j) in
             let trace_decl = List.fold_left (fun acc m ->
                 if str_field m "kind" = "CXXMethodDecl" && str_field m "name" = "trace_fields" then
                   if List.exists (fun b -> str_field b "kind" = "CompoundStmt") (inner m) then `Defined else `Declared
@@ -429,7 +435,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
             let complete = bool_field j "completeDefinition" in
             out := List.filter (function Class c -> not (c.qname = qname && not c.complete) | _ -> true) !out;
             if complete || not (List.exists (function Class c -> c.qname = qname | _ -> false) !out) then
-              out := Class { qname; name; bases; methods; complete; fields; public_fields; ctors; statics; trace_decl } :: !out
+              out := Class { qname; name; bases; methods; complete; fields; public_fields; ctors; statics; marker_off; trace_decl } :: !out
           end
         end
       | _ -> ()
@@ -469,16 +475,18 @@ let operators = [
   ("neg", ("__neg__", "R neg() noexcept")) ]
 let arithmetic = [ "add"; "radd"; "sub"; "rsub"; "mul"; "rmul"; "neg" ]
 
-(* Whether [m], a method of [c], has the shape its name asks for *)
-let operator_fits (c : cls) (m : cmethod) =
-  m.m_noexcept && not (m.m_virtual || m.m_static || m.m_reenters_attr)
+(* Whether [m] has the shape its name asks for; [of_]: the names of the class an eq() compares, its own,
+   or the base's whose virtual eq() it overrides. (eq() and hash() may be virtual among the host's
+   classes; a script class overrides neither.) *)
+let operator_fits ~(of_ : string list) (m : cmethod) =
+  m.m_noexcept && not ((m.m_virtual && not (List.mem m.m_name [ "eq"; "hash" ])) || m.m_static || m.m_reenters_attr)
   && (match (m.m_name, m.m_params) with
       | "len", [] -> is_int64 m.m_ret
       | "at", [ (_, t) ] -> is_int64 t && strip m.m_ret <> "void"
       | "eq", [ (_, t) ] ->
         let t = strip t in
         let n = String.length t in
-        strip m.m_ret = "bool" && n > 1 && t.[n - 1] = '*' && List.mem (strip (String.sub t 0 (n - 1))) [ c.name; c.qname ]
+        strip m.m_ret = "bool" && n > 1 && t.[n - 1] = '*' && List.mem (strip (String.sub t 0 (n - 1))) of_
       | "hash", [] -> is_int64 m.m_ret
       | "neg", [] | ("add" | "radd" | "sub" | "rsub" | "mul" | "rmul"), [ _ ] -> strip m.m_ret <> "void"
       | _ -> false)
@@ -590,6 +598,10 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       let r = if optional then r ^ " | None" else r in
       Ok ("(" ^ String.concat ", " ((if self then [ "self" ] else []) @ ps) ^ ") -> " ^ r)
   in
+  List.iter (fun (c : cls) ->
+      if c.marker_off then
+        failwith (Printf.sprintf "%s: %s::%s: write `static constexpr bool %s = true;`, or leave it out" spec.spfile c.qname operator_marker operator_marker))
+    class_decls;
   let rec marked (c : cls) =
     List.mem operator_marker c.statics
     || List.exists (fun bq -> let s = strip bq in
@@ -697,20 +709,39 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               let bad fmt = Printf.ksprintf (fun why -> failwith (Printf.sprintf "%s: %s::%s: %s" spec.spfile c.qname m.m_name why)) fmt in
               if List.length (List.filter (fun (o : cmethod) -> o.m_name = m.m_name) c.methods) > 1 then
                 bad "%s is overloaded, and %s is one method" m.m_name py;
-              if not (operator_fits c m) then
+              (* the host class above it with a method of the name, and the nearest one of all *)
+              let rec above (k : cls) =
+                List.concat_map (fun bq -> let s = strip bq in
+                                  List.concat_map (fun (b : cls) -> if b.qname = s || b.name = s then b :: above b else []) class_decls) k.bases in
+              let bases = above c in
+              let over = List.find_map (fun (b : cls) -> Option.map (fun o -> (b, o)) (List.find_opt (fun (o : cmethod) -> o.m_name = m.m_name) b.methods))
+                  (List.rev bases) in
+              let of_ = match over with Some (b, { m_virtual = true; _ }) when m.m_name = "eq" -> [ b.name; b.qname ] | _ -> [ c.name; c.qname ] in
+              (match bases with
+               | b :: _ when List.mem m.m_name [ "eq"; "hash" ] && over = None ->
+                 bad "%s, its base, has none: a list of %s would compare by identity what a list of %s compares by this one. Declare a virtual %s in %s, in a class with %s"
+                   b.name b.name c.name shape b.name operator_marker
+               | _ -> ());
+              if not (operator_fits ~of_ m) then
                 bad "in a class with %s this is %s, `%s`, not virtual and not static: give a method that is something else another name"
                   operator_marker py shape;
               if m.m_name = "at" && not (has c "len") then bad "%s needs a len(), which its index is tested against" py;
               if m.m_name = "hash" && not (has c "eq") then bad "%s needs an eq(): equal objects have equal hashes" py;
               List.iter (fun bq -> let s = strip bq in
                           List.iter (fun (b : cls) ->
-                              if (b.qname = s || b.name = s) && marked b && has b m.m_name then
-                                bad "%s has a %s already, which is not virtual: a call through %s would not come here" b.name m.m_name b.name)
+                              if (b.qname = s || b.name = s) && marked b && has b m.m_name
+                                 && not (match over with Some (_, o) -> o.m_virtual | None -> false) then
+                                bad "%s has %s already, which is not virtual: a call through %s would not come here" b.name m.m_name b.name)
                             class_decls) c.bases;
               (match List.assoc_opt (c.qname ^ "::" ^ m.m_name) spec.functions with
                | Some s when s.property || s.setter <> None || s.no_override <> None || s.reenters || s.rename <> None ->
                  bad "property=, setter=, no_override=, reenters= and name= do not go with %s" py
                | _ -> ())) c.methods;
+        (* (an override of a base's virtual eq() or hash() is the base's to call: not written again) *)
+        let own = List.filter (fun (m : cmethod) ->
+            not (marked c && List.mem m.m_name [ "eq"; "hash" ]
+                 && List.exists (fun bq -> let s = strip bq in
+                                  List.exists (fun (b : cls) -> (b.qname = s || b.name = s) && has b m.m_name) class_decls) c.bases)) own in
         (* methods are called through snakehead::host_call (SPEC.md 5.2 B17-B19): noexcept,
            @allocates as host functions are; a virtual one is spelled as a script override's
            C++ is, since its arguments pass unconverted *)
@@ -770,8 +801,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                     | Ok p, Ok r ->
                       misconfigured (Printf.sprintf "setter=: %s takes a %s, and the property is a %s" sn p r)
                     | Error e, _ | _, Error e -> misconfigured (Printf.sprintf "setter=: %s: %s" sn e))) in
-              match signature ~defaults:m.m_defaults ~optional ~virtual_:m.m_virtual ~who:mq ?spec_fn ~self:true m.m_params m.m_ret with
-              | Ok _ when m.m_virtual && override_spelling () <> None ->
+              match signature ~defaults:m.m_defaults ~optional ~virtual_:(m.m_virtual && special m = None) ~who:mq ?spec_fn ~self:true m.m_params m.m_ret with
+              | Ok _ when m.m_virtual && special m = None && override_spelling () <> None ->
                 skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, std::int64_t as i64, double, snakehead::str...)"
                         (strip (Option.get (override_spelling ()))))
               | Ok _ when (not m.m_virtual) && not m.m_noexcept ->
@@ -794,7 +825,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                   | Some (py, _) -> (py, s, "") in
                 Some ((if special m <> None then Printf.sprintf "    @cpp(%S)\n" mq else "")
                       ^ (if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
-                      ^ (if m.m_virtual then "    @virtual\n" else "")
+                      ^ (if m.m_virtual && special m = None then "    @virtual\n" else "")
                       ^ (if noraise then (Hashtbl.replace uses "noraise" (); "    @noraise\n") else "")
                       ^ (match no_override with
                          | Some why -> Hashtbl.replace uses "not_overridable" (); Printf.sprintf "    @not_overridable(%S)\n" why

@@ -87,6 +87,26 @@ class Cell:
     def __add__(self, other: int) -> Cell: ...
 
 
+@cpp("vectors::Shape")
+class Shape:
+    size: float
+
+    def __init__(self, size: float = 0.0) -> None: ...
+
+    @cpp("vectors::Shape::eq")
+    @noraise
+    def __eq__(self, other: object) -> bool: ...
+
+    @cpp("vectors::Shape::hash")
+    @noraise
+    def __hash__(self) -> int: ...
+
+
+@cpp("vectors::Circle")
+class Circle(Shape):
+    def __init__(self, size: float = 0.0) -> None: ...
+
+
 @cpp("vectors::Body")
 class Body:
     def __init__(self, pos: Vec | None = None) -> None: ...

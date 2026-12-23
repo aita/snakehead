@@ -3,7 +3,7 @@ index(), remove() and == by __eq__, objects as keys and elements.
 
 The VM refuses this program (tests/vm_test.py): its own containers do not ask a host's __eq__ yet.
 """
-from vectors import Cell, Row, Vec, comparisons
+from vectors import Cell, Circle, Row, Shape, Vec, comparisons
 
 
 def lists() -> None:
@@ -34,8 +34,37 @@ def keys() -> None:
     print(len(marks), Cell(2, 1) in marks, {Cell(1, 2): 1} == {Cell(1, 2): 1}, {Cell(1, 2)} == {Cell(2, 1)})
 
 
+def shapes() -> None:
+    """Compared through the base class: its eq() and hash() are virtual."""
+    a, b, plain = Circle(2.0), Circle(2.0), Shape(2.0)
+    all_: list[Shape] = [plain, a]
+    print(b in all_, Circle(3.0) in all_, all_.count(b), all_.index(b), all_ == [plain, b], all_ == [Shape(2.0), b])
+    first: Shape = a
+    print(first == b, first != b, plain == Shape(2.0), plain == plain)
+    names: dict[Shape, str] = {a: "circle", plain: "shape"}
+    print(names[b], names.get(Shape(2.0), "none"), len({a, b, plain}))
+
+
+class Tile(Cell):
+    """Its own methods called eq and hash are not the host's."""
+
+    def __init__(self, col: int) -> None:
+        super().__init__(col, 0)
+        self.eq = 5
+
+    def hash(self) -> str:
+        return "no"
+
+
+def tiles() -> None:
+    a, b = Tile(1), Tile(1)
+    print(a == b, a in [Tile(2), b], {a: 1}[b], a.eq, a.hash(), len({a, b, Tile(3)}))
+
+
 def main() -> None:
     lists()
+    shapes()
+    tiles()
     keys()
 
 

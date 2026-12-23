@@ -86,6 +86,8 @@ SHAPE_HEADER = """
 #include <cstdint>
 namespace api {
 struct Base { static constexpr bool snakehead_operators = true; std::int64_t len() const noexcept; };
+struct Equal { static constexpr bool snakehead_operators = true; virtual bool eq(Equal* o) const noexcept; };
+struct Fixed { static constexpr bool snakehead_operators = true; bool eq(Fixed* o) const noexcept; };
 struct Shelf%s
 };
 }
@@ -110,7 +112,12 @@ SHAPES = [
     ("a virtual add", OWN + "virtual Shelf* add(Shelf* o) noexcept;", "not virtual and not static"),
     ("two of mul", OWN + "Shelf* mul(double k) noexcept; Shelf* mul(Shelf* o) noexcept;", "mul is overloaded"),
     ("an in-place add", OWN + "Shelf* iadd(Shelf* o) noexcept;", "`a += b` is `a = a + b`, by add()"),
-    ("a base's again", " : Base { std::int64_t len() const noexcept;", "Base has a len already"),
+    ("a virtual eq", OWN + "virtual bool eq(Shelf* o) const noexcept; virtual std::int64_t hash() const noexcept; std::int64_t len() noexcept;", ""),
+    ("an eq its base has not", " : Base { bool eq(Shelf* o) const noexcept;", "Declare a virtual bool eq(C* other) noexcept (C: the class itself) in Base"),
+    ("an eq over a virtual one", " : Equal { std::int64_t len() const noexcept; bool eq(Equal* o) const noexcept override;", ""),
+    ("an eq over one that is not virtual", " : Fixed { bool eq(Shelf* o) const noexcept;", "Fixed has eq already"),
+    ("the marker = false", " { static constexpr bool snakehead_operators = false; std::int64_t len() noexcept;", "= true;`, or leave it out"),
+    ("a base's again", " : Base { std::int64_t len() const noexcept;", "Base has len already"),
 ]
 
 # a function's parameters, what the .snkstub says of it, and the stub's line or stubgen's words

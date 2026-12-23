@@ -99,6 +99,33 @@ struct Cell : snakehead::Object {
     }
 };
 
+// Shapes of several classes compared through their base: its eq() and hash() are virtual, and what a
+// class below writes is found wherever the base's is asked. (Each eq() answers alike from both sides.)
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool snakehead_operators = true;
+
+    double size = 0.0;
+
+    Shape(double size = 0.0) noexcept : size(size) {}
+    void init(double s) noexcept { size = s; }
+    virtual bool eq(Shape* o) const noexcept { return this == o; }
+    virtual std::int64_t hash() const noexcept { return 0; }
+};
+struct Circle : Shape {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    Circle(double size = 0.0) noexcept : Shape(size) {}
+    void init(double s) noexcept { Shape::init(s); }
+    bool eq(Shape* o) const noexcept override
+    {
+        return snakehead::is_instance(o, &Circle::descriptor) && size == o->size;
+    }
+    std::int64_t hash() const noexcept override { return static_cast<std::int64_t>(size); }
+};
+
 // An object that moves: its position is a property, written through set_pos (the reference's barrier
 // is in the host's field).
 struct Body : snakehead::Object {

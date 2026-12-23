@@ -133,12 +133,14 @@ implemented and tested.
     one, and a str is one value, never its characters.
   - The values a call writes out are an array in the caller's frame, in the order they are written: neither a tuple
     nor a list is made, and the call may stand in `@noalloc` code. A list of floats, fixed-width numbers or objects is seen
-    in place; one of strs, ints or bools is converted into a buffer (16 in the frame, more by `malloc`) that is
+    in place, unless it is spread before an argument that may change it (`f(*xs, g(xs))`), where its items are taken
+    first; one of strs, ints or bools is converted into a buffer (16 in the frame, more by `malloc`) that is
     freed after the call (`snakehead::host_items`). An int past 64 bits is an `OverflowError`, and the function is not
     entered. The span is valid for the call only, as a string's view is.
   - Not supported, with an error or a line in the stub's closing comment: a fixed-width `T | list[T]` (a union takes none
     yet; `*args` does), a span the host writes, of a fixed extent, or returned, one of a `@reenters` function (script code
-    could change the list it sees), a tuple for a `T | list[T]`, and such a function taken as a value.
+    could change the list it sees), a tuple for a `T | list[T]`, and a function with `*args` or keyword-only parameters
+    taken as a value (one with `T | list[T]` parameters may be).
     `tests/rejects/host/host_args_*.py`, `tests/stubgen_test.py`.
 - **Host classes with operators** (SPEC.md 5.2 B21; `tests/hosts/vectors`). In a class with the marker of
   the next item:
@@ -161,16 +163,23 @@ implemented and tested.
   - `==` calls `eq` (`__eq__(self, other: object)` in the stub, as mypy asks); lists, tuples, dicts and sets find the
     same object first and then ask it, as CPython's do (`snakehead::py_eq`, `hash_key`). `eq` and `hash` may neither raise nor
     allocate: they are `@noraise`, and one that does is the fatal error "a host broke its contract".
+    A class's own eq() is found by its static type, so a class of the API with `eq` or `hash` whose base in the API
+    has none stops stubgen (a list of the base would compare by identity). Declare both virtual in the base, in a class
+    with the marker, and override them: `virtual bool eq(Shape* o) const noexcept`, `bool eq(Shape* o) const noexcept
+    override`. The left operand's eq() is asked, so they should answer alike from both sides. A script class
+    overrides neither.
     `==` of a `T | None` is an error, as for a class of the program's with an `__eq__`: test it for None first.
   - With `eq` and no `hash` the class is unhashable, as in CPython: a key or an element of it is an error.
   - `x, y = a` of a class with `len` and `at` reads the length (CPython's `ValueError` for another), then the items,
     then assigns.
-  - Two overloads of one operator, and in a script class deriving from the host's an operator the host's has, its
-    reflected or in-place form, or a member named `eq` or `hash`, are errors (`tests/rejects/host/host_operator_*.py`).
+  - A script class deriving from the host's may have methods and fields of the C++ names (`eq`, `at`): they are its
+    own, and the operations go on asking the host's. Two overloads of one operator, and in such a script class an
+    operator the host's has, or its reflected or in-place form, are errors (`tests/rejects/host/host_operator_*.py`).
   - The VM calls the operators and `==` as methods; a host's `eq` inside its own lists, dicts and sets is refused with a
     message (`tests/hosts/vectors/cells.py`).
 - **Host classes as containers** (SPEC.md 5.2 B20; docs/design/host-api.md; `tests/hosts/pads`). A class that
-  declares `static constexpr bool snakehead_operators = true;` (or derives from one that does) has special
+  declares `static constexpr bool snakehead_operators = true;` (or derives from one that does; `= false` is
+  refused) has special
   methods by the names of its C++ methods, and those methods are nothing else: the stub has no `len`
   beside `__len__`.
 
@@ -185,7 +194,10 @@ implemented and tested.
   `@cpp("ns::Pads::len")`; a hand-written stub's special method without `@cpp` is called by no operation, as before.
   `at` returns anything a method may (`optional=True` and `allocates=True` as for a method).
   - `o[i]` is one host call: `len()`, the index put in range (a negative one from the end), then `at(i)` with
-    0 <= i < len(). Out of range is a list's `IndexError`, raised in the caller; `at` is not called.
+    0 <= i < len(). Out of range is a list's `IndexError`, raised in the caller; `at` is not called. (With
+    `at` claimed `noraise=True` too: the claim is of `at` alone.)
+  - `at(i)` serves every i with 0 <= i < `len()`. An error from it, an `IndexError` too, is an error, which a loop and `in`
+    let out; CPython ends a loop at an `IndexError` of `__getitem__`, so a twin's must not raise one there.
   - `for x in o` reads `len()` again and calls `at(k)` at each step, as CPython walks a class by its `__getitem__`:
     a container that shrinks ends the loop, one that grows goes on. No iterator is made, and a loop whose body and
     `at` allocate nothing is allowed in `@noalloc` code and has no shadow stack frame. The loop holds the container

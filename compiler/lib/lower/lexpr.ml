@@ -473,22 +473,33 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
      it), a host call as a non-virtual method's is *)
-  (* (a special method, `@cpp("ns::Pads::len") def __len__`, has a C++ name of its own, written with its
-     class: a script class deriving from that may have a member of the name) *)
-  let named = is_host_special m || (match Hashtbl.find_opt host_unchecked x.cpp with Some u -> u == m | None -> false) in
-  let name = match (super, m.mcls.chost) with _ when named -> x.cpp | true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
+  (* a special method (`@cpp("ns::Pads::len") def __len__`) has a C++ name of its own; it is called on
+     the object as its host class's, since a script class deriving from that may have a member of the name *)
+  let unchecked = Hashtbl.find_opt host_unchecked x.cpp in
+  let on_class = is_host_special m || (match unchecked with Some u -> u == m | None -> false) in
+  let owner () = String.sub x.cpp 0 (String.length x.cpp - String.length (last_part x.cpp) - 2) in
+  let claimed (m : meth) text = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ text ]) else text in
   let is_item = is_host_special m && m.mname = "__getitem__" in
   let target =
     if is_item then begin
-      (* o[i]: the length, the index put in range, the item: one host call *)
-      let len = match Option.bind (find_method m.mcls "__len__") (fun (l : meth) -> l.mhost) with
-        | Some l -> l.cpp
-        | None -> internal "%s: a __getitem__ without a __len__" x.cpp in
-      C.Id (Printf.sprintf "[](const auto& o, std::int64_t i) { return snakehead::host_in_range(i, o->%s()) ? o->%s(i) : decltype(o->%s(i))(); }"
-              len name name)
+      (* o[i]: the length, the index put in range, the item: one host call. An index out of range is this
+         function's own error, not the host's: a claim @noraise is of the host's at() alone *)
+      let len = match find_method m.mcls "__len__" with
+        | Some { mhost = Some l; _ } -> last_part l.cpp
+        | _ -> internal "%s: a __getitem__ without a __len__" x.cpp in
+      let at = last_part x.cpp in
+      let item = match unchecked with
+        | Some ({ mnoraise = Some _; _ } as u) ->
+          Cppgen.Emit.expr (C.Call (claimed u (C.Id (Printf.sprintf "[](%s* p, std::int64_t k) { return p->%s(k); }" (owner ()) at)), [ C.Id "o"; C.Id "i" ]))
+        | _ -> Printf.sprintf "o->%s(i)" at in
+      C.Id (Printf.sprintf "[](%s* o, std::int64_t i) { return snakehead::host_in_range(i, o->%s()) ? %s : decltype(o->%s(i))(); }"
+              (owner ()) len item at)
     end
-    else C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name) in
-  let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
+    else if on_class then
+      claimed m (C.Id (Printf.sprintf "[](%s* o, auto... a) { return o->%s(a...); }" (owner ()) (last_part x.cpp)))
+    else
+      let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
+      claimed m (C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name)) in
   if m.mvirtual && not super then
     if !Lctx.host_trace then C.Call (C.Id "snakehead::host_trace::host_method_virtual", C.Id (c_string x.cpp) :: target :: recv :: List.map fst kargs)
     else C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)

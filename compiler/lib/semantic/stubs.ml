@@ -213,7 +213,14 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                              tests for an exception) *)
                           mnoraise = (if has_decorator "noraise" f.decorators || special && List.mem f.fname [ "__eq__"; "__hash__" ] then Some st.sloc else None);
                           munsafe = None; mhost; mmono = [] } in
-                if special && f.fname = "__getitem__" then Hashtbl.replace host_unchecked cpp { m with mname = last_part cpp };
+                let m =
+                  if not (special && f.fname = "__getitem__") then m
+                  else begin
+                    Hashtbl.replace host_unchecked cpp { m with mname = last_part cpp };
+                    (* o[i] raises an IndexError of its own, whatever at() claims, and what len() may raise *)
+                    let len_claimed = match find_method cls "__len__" with Some { mnoraise = Some _; _ } -> true | _ -> false in
+                    { m with mraises = [ List.assoc "IndexError" Exceptions.classes ]; mnoraise = (if len_claimed then m.mnoraise else None) }
+                  end in
                 cls.methods <- cls.methods @ [ m ])
             | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
               (* a field: the C++ member of that name, read and written directly *)

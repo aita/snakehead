@@ -76,6 +76,25 @@ class Cell:
         return Cell(self.col + other, self.row)
 
 
+class Shape:
+    def __init__(self, size: float = 0.0) -> None:
+        self.size = size
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+    def __hash__(self) -> int:
+        return 0
+
+
+class Circle(Shape):
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Circle) and self.size == other.size
+
+    def __hash__(self) -> int:
+        return int(self.size)
+
+
 class Body:
     def __init__(self, pos: Vec | None = None) -> None:
         self._pos = pos

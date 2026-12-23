@@ -1,5 +1,7 @@
 """Host functions that take several values (controls.hpp): *args, `T | list[T]` parameters, one value
 or a list of them, and keyword-only ones."""
+from collections.abc import Callable
+
 from snakehead import i32, noalloc
 
 from controls import Button, Controls, clamp, count, find, held, sum, total, weigh
@@ -18,6 +20,19 @@ def either(flag: bool) -> str | list[str]:
     if flag:
         return "one"
     return ["two", "three"]
+
+
+def grow(xs: list[str], x: str) -> str:
+    xs.append(x)
+    return "g" + x
+
+
+def forward(controls: Controls, *keys: str, pad: str = "") -> str:
+    return controls.button(*keys, "x", pad=pad).text() + controls.button("y", *keys).text() + controls.button(*keys).text()
+
+
+def add_up(*ns: int) -> int:
+    return sum(0, *ns, 2**40)
 
 
 class Combo(Button):
@@ -84,6 +99,20 @@ def numbers() -> None:
     print(level([1.0, 2.0, 3.0]))
 
 
+def spreads() -> None:
+    """A list is spread where it stands, whatever the arguments after it do to it."""
+    controls = Controls()
+    print(forward(controls, "a", "b", pad="p"), forward(controls))
+    print(add_up(1, 2, 3))
+    names = ["up", "down"]
+    print(controls.button(*names, grow(names, "z")).text(), names)
+    print(controls.button("s", *names, pad=grow(names, "y")).text())
+    print(controls.button(*names, pad=grow(names, "w")).text())   # the only one: read after the keywords
+    print(controls.button("s", pad=names, mouse=grow(names, "v")).text())   # a list is passed as itself
+    f: Callable[[float | list[float], float], float] = total
+    print(f([1.0, 2.0], 2.0), f(4.0, 0.5))
+
+
 def errors() -> None:
     try:
         print(find("a", "", "b"))
@@ -104,6 +133,7 @@ def main() -> None:
     buttons()
     constructors()
     numbers()
+    spreads()
     errors()
 
 

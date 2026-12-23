@@ -52,7 +52,12 @@ let truth (t : ty) = List.find_opt (fun n -> find t n <> None) [ "__bool__"; "__
 (* The first class below [c] with a method [name] of its own. *)
 let rec below (c : cls) name =
   List.find_map (fun (k : cls) ->
-      if List.exists (fun (m : meth) -> m.mname = name) k.methods then Some k else below k name) (generic_of c).subclasses
+      if List.exists (fun (m : meth) -> m.mname = name) k.methods then Some k else below k name)
+    ((generic_of c).subclasses
+     (* (a host class that derives from the host class c: no list of c's has it) *)
+     @ (if c.chost = None then []
+        else List.filter (fun (k : cls) -> k != c && k.chost <> None && subclass k c
+                                           && List.exists (fun (m : meth) -> m.mname = name && is_host_special m) k.methods) !all_classes))
 
 (* Class [k], with its module where it is not [c]'s. *)
 let below_name (k : cls) (c : cls) =

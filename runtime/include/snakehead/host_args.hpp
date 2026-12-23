@@ -95,6 +95,7 @@ private:
         requires(std::is_convertible_v<T, X> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>)
     static X value(T v) { return v; }
     template <class T>
+        requires(!requires(const T& v) { v.slots(); })   // (a tuple_of too is a list)
     void add(const T& v) { ::new (static_cast<void*>(buffer() + n_++)) X(value(v)); }
     template <class T>
     void add(const list<T>& xs)

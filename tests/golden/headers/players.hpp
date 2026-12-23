@@ -23,81 +23,112 @@ namespace snk::players {
 snakehead::Int garbage(snakehead::Int n);
 pads::Pads* ports(snakehead::Int n);
 
-// L37: class Team(NamedPads):
+// L39: class Team(NamedPads):
 // A script class deriving from a host container, with no special methods of its own.
 struct Team : pads::NamedPads {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
+    using snk_host_ = pads::NamedPads;
 
-    // L40: def __init__(self, name: str) -> None:
+    // L42: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(snakehead::str name);
 
-    // L44: def ids(self) -> list[int]:
+    // L46: def ids(self) -> list[int]:
     snakehead::list<snakehead::Int> ids();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L48: class Deck(Slots):
+// L50: class Deck(Slots):
 // One that takes the host class's constructor over.
 struct Deck : pads::Slots {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     using pads::Slots::Slots;   // the host class's constructors (its __init__)
+    using snk_host_ = pads::Slots;
 
-    // L51: def last(self) -> int:
+    // L53: def last(self) -> int:
     SNK_SMALL snakehead::Int last();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L55: class Room:
+// L57: class Squad(Pads):
+// Methods with the names of the host's C++ ones, and of an eq() it does not have, are its own.
+struct Squad : pads::Pads {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    using snk_host_ = pads::Pads;
+
+    // L60: def len(self) -> str:
+    SNK_SMALL snakehead::str len();
+
+    // L63: def at(self, i: int) -> int:
+    SNK_SMALL snakehead::Int at(snakehead::Int i);
+
+    // L66: def eq(self, other: Squad) -> bool:
+    SNK_SMALL bool eq(Squad* other);
+
+    // L69: def hash(self) -> int:
+    SNK_SMALL snakehead::Int hash();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L73: class Room:
 struct Room : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<pads::Pads> pads{};
 
-    // L56: def __init__(self) -> None:
+    // L74: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L59: def swap(self) -> int:
+    // L77: def swap(self) -> int:
     // The container the loop walks is let go of in the body: the loop holds it.
     snakehead::Int swap();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L11: def index(pads: Pads, i: int) -> str:
+// L13: def index(pads: Pads, i: int) -> str:
 snakehead::str index(pads::Pads* pads, snakehead::Int i);
 
-// L18: @noalloc
-// L19: def sum_x(pads: Pads) -> float:
+// L20: @noalloc
+// L21: def sum_x(pads: Pads) -> float:
 double sum_x(pads::Pads* pads);
 
-// L26: def garbage(n: int) -> int:
+// L28: def garbage(n: int) -> int:
 snakehead::Int garbage(snakehead::Int n);
 
-// L30: def ports(n: int) -> Pads:
+// L32: def ports(n: int) -> Pads:
 pads::Pads* ports(snakehead::Int n);
 
-// L68: def basics() -> None:
+// L86: def basics() -> None:
 void basics();
 
-// L86: def changing() -> None:
+// L104: def changing() -> None:
 void changing();
 
-// L105: def as_iterable() -> None:
+// L123: def as_iterable() -> None:
 void as_iterable();
 
-// L118: def made_as_asked() -> None:
+// L136: def made_as_asked() -> None:
 // Items the host makes at each at(): each in a root while the body allocates.
 void made_as_asked();
 
-// L133: def others() -> None:
+// L151: def others() -> None:
 void others();
 
-// L165: def main() -> None:
+// L183: def claimed() -> None:
+// at() claimed @noraise: an index out of range is this program's error, which it may catch.
+void claimed();
+
+// L195: def squads() -> None:
+void squads();
+
+// L202: def main() -> None:
 void main();
 
 }  // namespace snk::players
