@@ -264,11 +264,11 @@ Proof.
   - constructor.
   - apply WT_Local, local_inst. assumption.
   - apply WT_LocalNarrowed; [exact (local_inst _ _ H) | assumption].
-  - eapply WT_LocalMember; [exact (local_inst _ _ H) | apply in_map; assumption |].
-    intros t' Ht' C. apply in_map_iff in Ht' as (u & <- & Hu). rewrite (H1 u Hu (compat_inst n x u C)). reflexivity.
-  - eapply WT_Sub; [eapply WT_LocalMembers; exact (local_inst _ _ H) |]. apply Sub_Unions. intros u Hu.
+  - eapply WT_LocalMember; [exact H | exact (local_inst _ _ H0) | apply in_map; assumption |].
+    intros t' Ht' C. apply in_map_iff in Ht' as (u & <- & Hu). rewrite (H2 u Hu (compat_inst n0 x u C)). reflexivity.
+  - eapply WT_Sub; [eapply WT_LocalMembers; [exact (local_inst _ _ H) | exact H0] |]. apply Sub_Unions. intros u Hu.
     apply filter_In in Hu as [Hu C]. apply in_map_iff in Hu as (w & <- & Hw). apply in_map, filter_In.
-    split; [exact Hw | exact (compat_inst n x w C)].
+    split; [exact Hw | exact (compat_inst n0 x w C)].
   - parts V. apply WT_Arith; [apply (IH _ _ _ H) | apply (IH _ _ _ H0)]; assumption.
   - apply WT_Neg, (IH _ _ _ H V).
   - apply WT_Not, (IH _ _ _ H V).
@@ -363,11 +363,12 @@ Lemma stmts_inst :
 Proof.
   apply (wt_all cl sg locals ret); intros; cbn [inst_stmt map option_map fst snd];
     try match goal with V : virt_s _ = true |- _ => parts V | V : forallb _ (_ :: _) = true |- _ => parts V end.
-  - (* [x = e]: where [e]'s type is a class only once instantiated, the fact it would give is left out *)
-    destruct (is_class t) eqn:C.
-    + destruct t as [| | | | | k | | | | | | |]; try discriminate.
-      change (assign_narrow x (TClass k) n) with (assign_narrow x (inst (TClass k)) n). eapply WT_Assign; [exact (local_inst _ _ H) | apply (expr_inst _ _ _ H0); assumption | exact (sub_inst _ _ H1)].
-    + assert (E : assign_narrow x t n = assign_narrow x (TUnion [inst t]) n) by (unfold assign_narrow; rewrite C; reflexivity).
+  - (* [x = e]: where [e]'s type is an object's or a plain value's only once instantiated, the fact it would give is left out *)
+    assert (C : told x tx t = told x (inst tx) (inst t) \/ told x tx t = []) by (destruct tx; simpl; auto; destruct t; simpl; auto).
+    destruct C as [C | C].
+    + assert (E : assign_narrow x tx t n = assign_narrow x (inst tx) (inst t) n) by (unfold assign_narrow; rewrite C; reflexivity).
+      rewrite E. eapply WT_Assign; [exact (local_inst _ _ H) | apply (expr_inst _ _ _ H0); assumption | exact (sub_inst _ _ H1)].
+    + assert (E : assign_narrow x tx t n = assign_narrow x (inst tx) (TUnion [inst t]) n) by (unfold assign_narrow; rewrite C; destruct (inst tx); reflexivity).
       rewrite E. eapply WT_Assign; [exact (local_inst _ _ H) | |].
       * eapply WT_Sub; [apply (expr_inst _ _ _ H0); assumption | apply Sub_Union; left; reflexivity].
       * apply Sub_Each. constructor; [exact (sub_inst _ _ H1) | constructor].

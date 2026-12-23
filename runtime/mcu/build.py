@@ -20,6 +20,11 @@ links one program. Boards:
 - qemu-mps2: QEMU's mps2-an385 (Cortex-M3), RAM cut to the RP2040's 264 KiB; --run runs it under
   qemu-system-arm, the program's output on stdout and its exit status QEMU's.
 - posix: FreeRTOS's POSIX port on this host (its tasks are threads; one runs at a time).
+- gba: a Game Boy Advance cartridge (program.gba), without FreeRTOS: one thread over
+  runtime/mcu/bare. --run runs it in mGBA's core, without a window (libmgba; boards/gba/gba_run.c).
+  docs/design/consoles.md.
+- ps1: a PlayStation executable (program.exe), without FreeRTOS. --run runs it in a libretro core
+  under OpenBIOS, without a window (boards/ps1/ps1_run.c, boards/ps1/README.md).
 - The Pico (RP2040) builds with the Pico SDK's CMake: runtime/mcu/boards/pico/README.md.
 
 docs/design/microcontroller.md.
@@ -33,8 +38,10 @@ import hashlib
 import os
 import pathlib
 import shutil
+import struct
 import subprocess
 import sys
+from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 RUNTIME = HERE.parent
@@ -47,8 +54,95 @@ COMMON_CXX = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
               "-DSNAKEHEAD_GC_MINI"]
 
 
+# the boards without FreeRTOS (runtime/mcu/bare): one thread, so thread_local is plain storage
+BARE = ("gba", "ps1")
+
+
+def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bool) -> dict[str, Any]:
+    bdir = HERE / "boards" / board
+    bare = HERE / "bare"
+    inc = [f"-I{RUNTIME / 'include'}", f"-I{bdir}", f"-I{bare}", f"-I{HERE / 'freertos'}", f"-I{HERE / 'host'}"]
+    gba = board == "gba"
+    if gba:
+        arch = ["-mcpu=arm7tdmi", "-mthumb"]
+        prefix = "arm-none-eabi-"
+        # of the 256 KiB of slow RAM; the C heap has the rest, of which the VM's loader needs some 35 KiB
+        default_arena = (160 if vm else 208) * 1024
+        sources = [bdir / "start.s", bdir / "memory.s", bdir / "board.c"]
+    else:
+        # (small data through $gp is off: the runtime's objects and the library's need one limit)
+        arch = ["-march=mips1", "-mabi=32", "-EL", "-msoft-float", "-mno-abicalls", "-fno-pic", "-G0"]
+        prefix = "mipsel-none-elf-"
+        default_arena = (384 if vm else 512) * 1024
+        sources = [bdir / "start.s", bdir / "board.c"]
+    defines = [f"-DSNAKEHEAD_GC_MINI_ARENA={arena or default_arena}u"]
+    if measure:
+        defines.append("-DSNAKEHEAD_GC_MINI_MEASURE")
+    return {
+        "cc": prefix + "gcc", "cxx": prefix + "g++", "prefix": prefix,
+        "cflags": arch + ["-Os", "-g", "-ffunction-sections", "-fdata-sections"] + inc + defines,
+        "cxxflags": ["-DSNAKEHEAD_MCU", "-Dthread_local=", "-fno-threadsafe-statics"],
+        "c_sources": sources + [bare / "syscalls.c", bare / "atomic.c"],
+        # the GBA's collector in the fast RAM (32 bits wide, no wait states), as ARM code: link.ld
+        # places its object there by its name
+        "gc_flags": ["-marm", "-O2"] if gba else ["-O2"],
+        "port": bare / "snakehead_bare.cpp", "port_flags": ["-DSNAKEHEAD_BARE_STATS"] if stats else [],
+        "ldflags": arch + ["-nostartfiles", "-T", str(bdir / "link.ld"), "-Wl,--gc-sections"]
+        + (["-specs=nano.specs"] if gba else []) + ["-u", "_printf_float"],
+        # (GCC for mipsel-none-elf links no C library by itself)
+        "libs": ["-lm"] if gba else ["-Wl,--start-group", "-lstdc++", "-lm", "-lc", "-lgcc", "-Wl,--end-group"],
+    }
+
+
+def gba_image(elf: pathlib.Path) -> pathlib.Path:
+    """The cartridge: the ELF's bytes with the header's checksum written (the logo stays blank)."""
+    rom = elf.with_suffix(".gba")
+    subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", str(elf), str(rom)], check=True)
+    data = bytearray(rom.read_bytes())
+    data[0xBD] = (-sum(data[0xA0:0xBD]) - 0x19) & 0xFF
+    rom.write_bytes(data)
+    return rom
+
+
+def gba_runner(out: pathlib.Path) -> pathlib.Path:
+    """boards/gba/gba_run.c built for this machine (needs libmgba's headers)."""
+    src, exe = HERE / "boards" / "gba" / "gba_run.c", out / "gba_run"
+    if not exe.exists() or exe.stat().st_mtime < src.stat().st_mtime:
+        subprocess.run(["cc", "-O2", str(src), "-lmgba", "-o", str(exe)], check=True)
+    return exe
+
+
+def ps1_image(elf: pathlib.Path) -> pathlib.Path:
+    """The PS-X EXE: a header of 2 KiB (the entry, where the program goes and its size), then the
+    program's bytes to a multiple of 2 KiB. The header's text for a console's region stays blank."""
+    raw, exe = elf.with_suffix(".bin"), elf.with_suffix(".exe")
+    subprocess.run(["mipsel-none-elf-objcopy", "-O", "binary", str(elf), str(raw)], check=True)
+    data = raw.read_bytes()
+    data += bytes(-len(data) % 2048)
+    symbols = subprocess.run(["mipsel-none-elf-nm", str(elf)], capture_output=True, text=True, check=True).stdout.split("\n")
+    at = {line.split()[2]: int(line.split()[0], 16) for line in symbols if len(line.split()) == 3}
+    header = bytearray(2048)
+    header[0:8] = b"PS-X EXE"
+    struct.pack_into("<IIII", header, 0x10, at["_start"], 0, at["__text_start"], len(data))
+    struct.pack_into("<I", header, 0x30, at["__stack_top"])
+    exe.write_bytes(bytes(header) + data)
+    return exe
+
+
+def ps1_command(out: pathlib.Path, exe: pathlib.Path) -> list[str]:
+    """boards/ps1/ps1_run.c built for this machine (needs libretro.h), with its core and system ROM."""
+    src, runner = HERE / "boards" / "ps1" / "ps1_run.c", out / "ps1_run"
+    core = os.environ.get("SNAKEHEAD_PS1_CORE", "/usr/lib/x86_64-linux-gnu/libretro/mednafen_psx_libretro.so")
+    rom = os.environ.get("SNAKEHEAD_PS1_ROM")
+    if rom is None:
+        raise SystemExit("build.py: SNAKEHEAD_PS1_ROM names the directory with OpenBIOS (runtime/mcu/boards/ps1/README.md)")
+    if not runner.exists() or runner.stat().st_mtime < src.stat().st_mtime:
+        subprocess.run(["cc", "-O2", "-I/usr/include/libretro-common", str(src), "-ldl", "-o", str(runner)], check=True)
+    return [str(runner), core, rom, str(exe)]
+
+
 def board_setup(board: str, freertos: pathlib.Path, arena: int | None, measure: bool = False,
-                cpu: str = "cortex-m3") -> dict[str, object]:
+                cpu: str = "cortex-m3") -> dict[str, Any]:
     bdir = HERE / "boards" / board
     common_inc = [f"-I{RUNTIME / 'include'}", f"-I{bdir}", f"-I{HERE / 'freertos'}", f"-I{freertos / 'include'}"]
     defines = [] if arena is None else [f"-DSNAKEHEAD_GC_MINI_ARENA={arena}"]
@@ -82,7 +176,7 @@ def board_setup(board: str, freertos: pathlib.Path, arena: int | None, measure: 
             "ldflags": ["-pthread"],
             "libs": ["-lm"],
         }
-    raise SystemExit(f"build.py: no board {board!r} (qemu-mps2, posix)")
+    raise SystemExit(f"build.py: no board {board!r} (qemu-mps2, posix, {', '.join(BARE)})")
 
 
 def kernel_sources(freertos: pathlib.Path) -> list[pathlib.Path]:
@@ -90,9 +184,10 @@ def kernel_sources(freertos: pathlib.Path) -> list[pathlib.Path]:
 
 
 def newest_header() -> float:
-    """The newest of the files a source may include: the runtime's headers, the VM's opcode
-    list and its dynamic operations (an object older than one is compiled again)."""
+    """The newest of the files a source may include: the runtime's headers, the boards' and the
+    host APIs', the VM's opcode list and its dynamic operations (an object older than one is compiled again)."""
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
+    files += list(HERE.rglob("*.hpp")) + list(HERE.rglob("*.h"))
     files += [RUNTIME / "vm" / "vm.hpp", RUNTIME / "vm" / "opcodes.def", RUNTIME / "vm" / "dynamic.inc"]
     return max(f.stat().st_mtime for f in files if f.exists())
 
@@ -104,9 +199,12 @@ def compile_one(args: tuple[list[str], pathlib.Path, pathlib.Path]) -> str:
     cmd, src, obj = args
     if obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, HEADERS):
         return ""
-    r = subprocess.run(cmd + ["-c", str(src), "-o", str(obj)], capture_output=True, text=True)
+    # (under another name until it is whole: a build that is stopped leaves no object to reuse)
+    part = obj.with_suffix(".part")
+    r = subprocess.run(cmd + ["-c", str(src), "-o", str(part)], capture_output=True, text=True)
     if r.returncode != 0:
         return f"{src}:\n{r.stderr}"
+    os.replace(part, obj)
     return ""
 
 
@@ -121,16 +219,21 @@ def main() -> int:
     ap.add_argument("--arena", type=int, default=None, help="the collector's arena in bytes")
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
+    ap.add_argument("--stats", action="store_true",
+                    help="a board without FreeRTOS: the program's time, stack, heap and collections on its output, at its end")
     ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
                     help="qemu-mps2's instruction set: cortex-m0plus builds for ARMv6-M, the RP2040's")
     ap.add_argument("--freertos", default=os.environ.get("FREERTOS_KERNEL_PATH"))
     ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
     profiles.add_arguments(ap, "mcu")
     a = ap.parse_args()
+    bare = a.board in BARE
+    if bare and a.hot_sram is None:
+        a.hot_sram = "off"   # (the dispatch loop is larger than the fast RAM these boards have to spare)
     vm_options = profiles.options(a)
-    if not a.freertos:
+    if not a.freertos and not bare:
         raise SystemExit("build.py: give FreeRTOS's kernel (FREERTOS_KERNEL_PATH or --freertos)")
-    freertos = pathlib.Path(a.freertos).resolve()
+    freertos = pathlib.Path(a.freertos or ".").resolve()
     if a.program is None and not a.vm:
         raise SystemExit("build.py: give a PROGRAM, or --vm (and a PROGRAM for the VM to run)")
     out = pathlib.Path(a.out or f"build-mcu-{a.board}{'-vm' if a.vm else ''}").resolve()
@@ -163,15 +266,18 @@ def main() -> int:
         if not src.exists() or src.read_text() != text:
             src.write_text(text)
 
-    b = board_setup(a.board, freertos, a.arena, a.gc_measure, a.cpu)
-    cflags: list[str] = b["cflags"]  # type: ignore[assignment]
+    b = (bare_setup(a.board, a.arena, a.gc_measure, a.stats, a.vm) if bare
+         else board_setup(a.board, freertos, a.arena, a.gc_measure, a.cpu))
+    cflags: list[str] = b["cflags"]
     jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
-    for src in b["c_sources"]:  # type: ignore[attr-defined]
-        jobs.append(([b["cc"]] + cflags, src, objdir / (src.stem + ".c.o")))  # type: ignore[list-item, operator]
-    cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"]  # type: ignore[operator, list-item]
-    rt = sorted((RUNTIME / "src").glob("*.cpp")) + [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "freertos" / "snakehead_freertos.cpp"]
+    for src in b["c_sources"]:
+        jobs.append(([b["cc"]] + cflags, src, objdir / (src.stem + ".c.o")))
+    cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"]
+    rt = sorted((RUNTIME / "src").glob("*.cpp")) + [
+        RUNTIME / "src" / "gc" / "mini.cpp", b.get("port", HERE / "freertos" / "snakehead_freertos.cpp")]
     for src in rt:
-        jobs.append((cxx + ["-Wno-psabi"], src, objdir / (src.stem + ".rt.o")))
+        extra = b.get("port_flags" if src == b.get("port") else "gc_flags" if src.stem == "mini" else "", [])
+        jobs.append((cxx + ["-Wno-psabi"] + extra, src, objdir / (src.stem + ".rt.o")))
     if a.vm:
         vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi"] + profiles.defines(vm_options, board=True)
         if vm_program:
@@ -180,8 +286,8 @@ def main() -> int:
         for src in (RUNTIME / "vm" / "vm.cpp", HERE / "vm_main.cpp"):
             jobs.append((vm_flags, src, objdir / (src.stem + ".vm.o")))
     for src in sorted(gen.glob("*.cpp")) if not a.vm else []:
-        extra = ["-Dmain=snakehead_program_main"] if src.name.endswith("_main.cpp") else []
-        jobs.append((cxx + extra, src, objdir / (src.stem + ".gen.o")))
+        # (in every source: the program's own main() is declared in a header that _main.cpp includes)
+        jobs.append((cxx + ["-Dmain=snakehead_program_main"], src, objdir / (src.stem + ".gen.o")))
     # (each object named by its command too: other flags, such as another profile, rebuild it)
     jobs = [(cmd, src, obj.with_name(f"{obj.stem}-{hashlib.sha1(' '.join(cmd).encode()).hexdigest()[:8]}{obj.suffix}"))
             for cmd, src, obj in jobs]
@@ -192,7 +298,7 @@ def main() -> int:
         return 1
     exe = out / "program.elf"
     objs = [str(o) for _, _, o in jobs]
-    r = subprocess.run([b["cxx"]] + b["ldflags"] + objs + b["libs"] + ["-o", str(exe)],  # type: ignore[operator]
+    r = subprocess.run([b["cxx"]] + b["ldflags"] + objs + b["libs"] + ["-o", str(exe)],
                        capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
@@ -200,8 +306,9 @@ def main() -> int:
     print(exe)
     if a.vm:
         print(f"vm: {a.profile} ({profiles.describe(vm_options)})", file=sys.stderr)
-    if a.board == "qemu-mps2":
-        size = shutil.which("arm-none-eabi-size")
+    rom = gba_image(exe) if a.board == "gba" else ps1_image(exe) if a.board == "ps1" else exe
+    if a.board != "posix":
+        size = shutil.which(str(b.get("prefix", "arm-none-eabi-")) + "size")
         if size:
             subprocess.run([size, str(exe)], stdout=sys.stderr)
     if not a.run:
@@ -209,6 +316,10 @@ def main() -> int:
     if a.board == "qemu-mps2":
         cmd = ["qemu-system-arm", "-M", "mps2-an385", "-nographic", "-monitor", "none", "-serial", "stdio",
                "-semihosting-config", "enable=on,target=native", "-kernel", str(exe)]
+    elif a.board == "gba":
+        cmd = [str(gba_runner(out)), str(rom)]
+    elif a.board == "ps1":
+        cmd = ps1_command(out, rom)
     else:
         cmd = [str(exe)]
     return subprocess.run(cmd).returncode
