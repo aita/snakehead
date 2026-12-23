@@ -955,7 +955,7 @@ and check_cond fs (e : A.expr) : expr =
     let x = as_bound (check_expr fs e) in
     (* the test's code runs before what it guards (Narrow.code_ran) *)
     count_expr x;
-    if not (silent x && basic_ty x.ty) then incr loud;   (* its own truth too *)
+    if not (silent x && (basic_ty x.ty || container x.ty)) then incr loud;   (* its own truth too *)
     Dunders.check_truth e.loc x.ty;
     match x.ty with
     | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
@@ -2015,9 +2015,9 @@ and check_compare_ fs loc (a : A.expr) ops cs =
     (* a value narrowed already (`a.next = b`, then `if a.next is not None`) is tested as itself,
        as mypy does *)
     let x = match x.e with
-      | NotNone (({ e = Field _; _ } as y), _) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
+      | NotNone (({ e = Field _ | Local _; _ } as y), _) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
       | Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y   (* an Any narrowed already: the box *)
-      | NarrowedAs (({ e = Field _; _ } as y), _, None, _) -> y
+      | NarrowedAs (({ e = Field _ | Local _; _ } as y), _, None, _) -> y
       | Local v when (match v.vty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
         { x with ty = v.vty }
       | _ -> x in
@@ -6661,6 +6661,7 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     if not (equal_ty given (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
       fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed;
     fs.narrowed <- drop_var v.vid fs.narrowed |> List.append (List.filter (fun (id, _) -> id = v.vid) fs.narrowed);
+    Option.iter (fun t -> fs.narrowed <- (assigned_id v.vid, t) :: fs.narrowed) (assigned_narrowing v.vty given);
     (v, value)
   | None ->
     let value = unwiden value in   (* x = i32(3): x is an i32, as mypy infers *)
@@ -7090,7 +7091,10 @@ and check_stmt fs (st : A.stmt) : stmt list =
     | A.Try _ | A.FunctionDef _ | A.ClassDef _ -> Some []
     | _ -> None in
   (match st.s with
-   | A.Assign _ | A.AnnAssign _ | A.AugAssign _ | A.Expr _ | A.Return _ | A.If _ | A.While _ | A.Pass | A.Break | A.Continue | A.Global _ -> ()
+   | A.For _ | A.While _ ->
+     loop_is_quiet := quiet_loop fs st;
+     if not !loop_is_quiet then incr loud
+   | A.Assign _ | A.AnnAssign _ | A.AugAssign _ | A.Expr _ | A.Return _ | A.If _ | A.Pass | A.Break | A.Continue | A.Global _ -> ()
    | _ -> incr loud);
   let saved = !current_unit in
   current_unit := (match head with Some h -> h | None -> W.stmt_exprs st);
@@ -7763,9 +7767,11 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
   if orelse <> [] then error loc "while ... else is not supported yet";
   (* the condition and the body run again after the body: no narrowing the body may undo (nor
      a Literal field's, which a call in the body could) *)
-  fs.narrowed <- drop_lit_fields (kill_assigned fs fs.narrowed body);
+  let start, counted = enter_loop (kill_assigned fs fs.narrowed body) in
+  fs.narrowed <- start;
   (* the test runs again after any pass: anything may have run before it (Narrow.frames) *)
   bump ();
+  counted ();
   let brk = ref !code_ran and cont = ref !code_ran in
   let c, b = within (FLoop { brk; cont }) (fun () ->
       let c = check_cond fs test in
@@ -7924,10 +7930,12 @@ and loop_target fs loc (target : A.expr) (body : A.stmt list) =
 (* A for loop's body, and the loop [make] makes of it: the body runs again after itself, so no
    narrowing it may undo holds in it or after it. *)
 and loop_body fs loc (body : A.stmt list) make =
-  fs.narrowed <- drop_lit_fields (kill_assigned fs fs.narrowed body);
+  let start, counted = enter_loop (kill_assigned fs fs.narrowed body) in
+  fs.narrowed <- start;
   let saved = fs.narrowed in
   (* each pass may follow another: anything may have run before it (Narrow.frames) *)
   bump ();
+  counted ();
   let brk = ref !code_ran and cont = ref !code_ran in
   fs.loops <- fs.loops + 1;
   let b = within (FLoop { brk; cont }) (fun () -> check_block fs body) in
@@ -10261,6 +10269,15 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
   init ();
   constant_getters dummy classes;
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
+  (* a property under the name of a base's field: the base's code, and any that has the object as a
+     base's, would read the field, where CPython calls the getter and the setter *)
+  List.iter (fun ((cls : cls), _, _) ->
+      List.iter (fun (m : meth) ->
+          if is_user_property m then
+            Option.iter (fun (b : cls) ->
+                Option.iter (fun (o : cls) ->
+                    error m.mloc "the property %s of %s has the name of a field of its base class %s: not supported yet (make it a property of %s too)" m.mname cls.cname o.cname o.cname)
+                  (field_owner b m.mname)) cls.base) cls.methods) classes;
   dc_factories classes;
   List.iter (fun (cls, _, _) ->
       (* a Protocol's methods are signatures only *)
