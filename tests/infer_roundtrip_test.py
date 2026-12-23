@@ -153,6 +153,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/int_text_order.py::bad": BY_DESIGN_RAISE_ONLY,
     "tests/cases/dataclass_eq_inherited.py::same": BASE_CLASS_PARAMETER,
     "tests/cases/dynamic_equal_raises.py::nest": DYNAMIC_MODULE,
+    "tests/cases/dynamic_typed_place_keeps.py::keep": DYNAMIC_MODULE,
     "tests/cases/dynamic_equal_raises.py::tuple_nest": DYNAMIC_MODULE,
     "tests/cases/dataclass_eq_false_below.py::same": BASE_CLASS_PARAMETER,
     "tests/cases/exception_in_args_text.py::Wrap.__init__": BASE_CLASS_PARAMETER,

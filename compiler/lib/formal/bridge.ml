@@ -1156,6 +1156,11 @@ and opaque env ls (x : expr) : F.expr option =
       with Outside _ -> None))
   | Some (c, args, order) -> (
     try
+      (* a built-in that gives back one of its arguments, the others constants (the test of a TypedDict's
+         key): of that one alone *)
+      let args, order = match[@warning "-4"] c, Semantic.Escape.gives_back x with
+        | Some (Builtin _), [ y ] when List.for_all (fun (a : expr) -> a == y || match a.e with Int _ | Str _ | Bool _ | None_ -> true | _ -> false) args -> ([ y ], [ 0 ])
+        | _ -> (args, order) in
       let t = ty env x.ty in
       let n = List.length args in
       let perm = order @ List.filter (fun i -> not (List.mem i order)) (List.init n Fun.id) in

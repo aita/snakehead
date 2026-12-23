@@ -112,7 +112,7 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 609 programs, 8712 functions are typed the same, 4806 of them with something to infer and
+Over 610 programs, 8722 functions are typed the same, 4806 of them with something to infer and
 2036 of those with no part typed by the compiler; 60 are not inferred; 130 definitions (240 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
@@ -432,7 +432,7 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
 where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (5109 functions, 49105 expressions; 5070 functions
+and runs the check: every function of the test programs passes (5115 functions, 49117 expressions; 5076 functions
 without big integers, where the literals of one program are errors), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
@@ -570,13 +570,13 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (868
+module as plain Python), as `tests/corpus_test.py` does. The corpus (869
 programs, 5 of them checked but not run) gives: 682 identical to CPython, 31 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 18 rejected by the
 compiler's checker (programs the compiler refuses, exit 1), 19 different, named with why in the test
 (`INTERP_GAPS`: four print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), and 113 not run: they
+`__eq__` that changes the list being searched), and 114 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, host code beyond the trace), reach a value it cannot use, or take more than its 60 s. In a program built with 64-bit ints
@@ -690,12 +690,12 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
-How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 592 programs of
+How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 593 programs of
 `tests/cases`, 309 have every function in the slice and every raise set and frame placement verified, 292 of
 them given the compiler's word for some opaque part and 17 without it. In the
-others the theorems speak of a part of the program, with the rest as opaque parts. Over all 868 test
-programs, 8856 functions are accepted, 4978 of them with opaque parts, and 793 are outside the slice; 2942
-raise sets are verified and 5914 given the compiler's; 8023 frame placements are verified and 833 given the
+others the theorems speak of a part of the program, with the rest as opaque parts. Over all 869 test
+programs, 8864 functions are accepted, 4984 of them with opaque parts, and 795 are outside the slice; 2943
+raise sets are verified and 5921 given the compiler's; 8030 frame placements are verified and 834 given the
 compiler's; none of either is not verified. Of the programs about class
 attributes, inherited generic classes and decorators, 502 functions are accepted and 76 left out: mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.
