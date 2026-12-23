@@ -1327,6 +1327,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       (* the __hash__ @dataclass generates (frozen, or unsafe_hash): of the fields __eq__
          compares, which hash as CPython's tuple of them would agree *)
       need "cstdint";
+      if not c.value then need "variant";   (* std::monostate *)
       let fs = List.filter hash_field (dc_fields c) in
       let args = List.map (fun (f : field) -> call "o" (Semantic.Names.cpp f.fname)) fs in
       [ C.DText "// (the __hash__ @dataclass generates)";
