@@ -458,7 +458,8 @@ targets may be fields, items and nested tuples as well as names (`self.x, self.y
 `xs[i], xs[j] = xs[j], xs[i]`, `a, (b, c) = v`, `for i, (a, b) in ...`, in comprehensions too):
 the checker unpacks the value into hidden locals (`Context.Hidden.unpacked`) and then assigns
 each target from left to right, its own operands (an object, an index) evaluated when it is
-assigned, which is CPython's order. In `__init__` a field assigned so is declared as by
+assigned, which is CPython's order. A name given twice (`_, x, _ = f()`) keeps the last value
+(`tests/cases/unpack_same_name.py`). In `__init__` a field assigned so is declared as by
 `self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from

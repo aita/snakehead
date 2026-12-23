@@ -11236,11 +11236,11 @@ and assign_chained fs loc (targets : A.expr list) (value : A.expr) =
   end
 
 and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
-  (* a, _, _, b = v of dynamic code: a name's last value stays, the others go to hidden names *)
-  let names = if not (dynamic_now ()) then names else
-      List.mapi (fun i (n : A.expr) ->
-          if List.exists (fun (m : A.expr) -> m.desc = n.desc) (List.filteri (fun j _ -> j > i) names) then a_name (Hidden.unpacked n.loc i) n.loc
-          else n) names in
+  (* a, _, _, b = v: a name's last value stays, the others go to hidden names *)
+  let names = List.mapi (fun i (n : A.expr) ->
+      match n.desc with
+      | A.Name x when List.exists (fun (m : A.expr) -> m.desc = A.Name x) (List.filteri (fun j _ -> j > i) names) -> a_name (Hidden.unpacked n.loc i) n.loc
+      | _ -> n) names in
   let one s = [ mk_stmt s loc ] in
   let x = check_expr fs value in
   (* a, b = v of dynamic code: v's values as a tuple of Anys, counted when it runs *)
