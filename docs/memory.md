@@ -574,6 +574,18 @@ what moves entries down in a table finishes the rest of its trace first,
 `gc::before_move_inside`), a long list of ints (its elements are looked at though few are
 references), and the pages of a large freed buffer, given back to the system 512 KiB at a time.
 
+**The rule for a container traced in pieces.** The program runs between two pieces. An operation that
+moves elements without the write barrier (closes a gap, drops dead entries, sorts, makes the table
+anew, takes another's storage) first calls `gc::before_move(object)`, or `gc::before_move_inside(this)`
+from a member of the object, which traces the rest as it stands: an element moved from the part not
+traced yet to the part that is would be freed while the container holds it. One that adds or replaces
+an element stores it through the barrier and needs nothing else, wherever the element goes; nor does
+one that marks an entry dead or drops the last ones. `trace_from`'s position counts places of the array,
+not live entries, and may be past the end of an array that became shorter.
+`tests/runtime/steps_in_pieces.cpp` changes each container during its trace; a new table, or a new
+operation that moves entries, is added there. A container may also leave `trace_from` out: then it is
+traced whole, 10 to 20 ns an element, which with a few thousand elements is well within a step.
+
 Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`, one run each; a list of
 N nodes of which one after another is replaced, then other programs. Longest step in ms of CPU
 time, before and after:
