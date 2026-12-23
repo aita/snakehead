@@ -91,10 +91,35 @@ def _ln(x: int | float) -> float:
     """The natural logarithm of x; an int not above zero is CPython's domain error, whose message
     (for an int) does not name the value, where a float's does."""
     if isinstance(x, int):
-        if x <= 0:
-            raise ValueError("expected a positive input")
-        return _log(float(x))
+        return _log_int(x, 0)
     return _log(x)
+
+
+@cpp("snakehead::math::log2", pure=True)
+def _log2(x: float, /) -> float: ...
+
+
+@cpp("snakehead::math::log10", pure=True)
+def _log10(x: float, /) -> float: ...
+
+
+def _log_by(x: float, which: int) -> float:
+    """The natural logarithm of x (which 0), its base 2 (1) or base 10 one (2)."""
+    return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+
+
+def _log_int(x: int, which: int) -> float:
+    """The logarithm of an int of any size (mathmodule.c's loghelper): of one no float holds, that
+    of its 64 leading bits, as m * 2**e with m from 0.5 to 1, and e times that of 2."""
+    if x <= 0:
+        raise ValueError("expected a positive input")
+    e = _bit_length(x)
+    if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+        return _log_by(float(x), which)
+    m = x >> (e - 64)
+    if m << (e - 64) != x:
+        m |= 1   # (what is cut off, for the rounding of float(m))
+    return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
 
 
 # the int forms first (an int is converted to a float otherwise, and the message names it)
@@ -121,16 +146,26 @@ def log(x: int | float, base: int | float | None = None, /) -> float:
     return _ln(x) / _ln(base)
 
 
-@cpp("snakehead::math::log2", pure=True)
-def log2(x: float, /) -> float:
+@overload
+def log2(x: int, /) -> float: ...
+@overload
+def log2(x: float, /) -> float: ...
+def log2(x: int | float, /) -> float:
     """Return the base 2 logarithm of x."""
-    ...
+    if isinstance(x, int):
+        return _log_int(x, 1)
+    return _log2(x)
 
 
-@cpp("snakehead::math::log10", pure=True)
-def log10(x: float, /) -> float:
+@overload
+def log10(x: int, /) -> float: ...
+@overload
+def log10(x: float, /) -> float: ...
+def log10(x: int | float, /) -> float:
     """Return the base 10 logarithm of x."""
-    ...
+    if isinstance(x, int):
+        return _log_int(x, 2)
+    return _log10(x)
 
 
 @cpp("snakehead::math::log1p", pure=True)

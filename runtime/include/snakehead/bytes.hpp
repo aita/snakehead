@@ -57,7 +57,7 @@ namespace detail {
 // inline so that it is reported at the program's line; bytes(xs) defers its own message.
 SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
 {
-    if (static_cast<std::uint64_t>(v.value()) > 255) [[unlikely]]
+    if (static_cast<std::uint64_t>(v.clamped()) > 255) [[unlikely]]   // (a big int too)
         fault(FaultKind::ValueError, "byte must be in range(0, 256)");   // at the caller's line
     return static_cast<std::uint8_t>(v.value());
 }

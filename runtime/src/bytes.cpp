@@ -320,7 +320,7 @@ bytes bytes::make_ints(const list<Int>& xs)
     std::string out;
     out.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "bytes must be in range(0, 256)", 30);
             return bytes();
         }
@@ -347,7 +347,7 @@ bytearray bytearray::make_ints(const list<Int>& xs)
     bytearray out;
     out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "byte must be in range(0, 256)", 29);
             return out;
         }

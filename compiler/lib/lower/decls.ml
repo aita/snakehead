@@ -707,8 +707,6 @@ let method_prefix (c : cls) (me : meth) =
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
   let is_exit = me.mname = "__exit__" in
-  if is_exit && Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && (me.msig.ret = TAny || List.exists (fun (p : param) -> p.pty = TAny) me.msig.params) then
-    failwith (Printf.sprintf "line %d: dynamic code's __exit__ does not compile to C++ yet (snakehead vm runs it)" me.mloc.line);
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
