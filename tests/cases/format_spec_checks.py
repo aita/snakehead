@@ -16,6 +16,10 @@ def one(k: int, spec: str) -> str:
         return str(e)
 
 
+def mix(h: int, r: str) -> int:
+    return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
+
+
 def main() -> None:
     for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
         print(spec, [one(k, spec) for k in range(4)])
@@ -32,7 +36,7 @@ def main() -> None:
                                     for k in range(4):
                                         r = one(k, a + s + z + h + w + g + p + t)
                                         n += 1
-                                        h1 = (h1 * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
+                                        h1 = mix(h1, r)
     print(n, h1)
 
 

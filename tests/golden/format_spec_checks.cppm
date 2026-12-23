@@ -17,7 +17,10 @@ export namespace snk::format_spec_checks {
 // L4: def one(k: int, spec: str) -> str:
 snakehead::str one(snakehead::Int k, snakehead::str spec);
 
-// L19: def main() -> None:
+// L19: def mix(h: int, r: str) -> int:
+snakehead::Int mix(snakehead::Int h, snakehead::str r);
+
+// L23: def main() -> None:
 void main();
 
 // format_spec_checks.py's top, which the initialisation runs.
@@ -26,7 +29,7 @@ void snk_h_top();
 // The module's initialisation (format_spec_checks.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L39: main()
+// L43: main()
 void snk_h_start();
 
 }  // namespace snk::format_spec_checks
