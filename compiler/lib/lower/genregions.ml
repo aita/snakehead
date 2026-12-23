@@ -239,10 +239,10 @@ let lgen_with fx sx (s : stmt) (m : expr) (v : var option) (enter : meth) (exit_
   let enter_stmt = match v with
     | Some v -> C.ExprS (C.Bin ("=", C.Id v.cname_, call_enter))
     | None -> C.ExprS call_enter in
-  let resume = region_resume fx sx s k ~what:"with:" ~on_unwind:(mgr ^ if Semantic.Cpp_shape.exit_takes_three exit_ then "->exit_(nullptr, nullptr, nullptr)" else "->exit_(nullptr)") (fun fx' sx' -> lblock fx' sx' b) in
+  let resume = region_resume fx sx s k ~what:"with:" ~on_unwind:(mgr ^ if Semantic.Cpp_shape.exit_takes_anys exit_ then "->exit_(snakehead::Any(), snakehead::Any(), snakehead::Any())" else if Semantic.Cpp_shape.exit_takes_three exit_ then "->exit_(nullptr, nullptr, nullptr)" else "->exit_(nullptr)") (fun fx' sx' -> lblock fx' sx' b) in
   let mark = with_src s.id in
   (* __exit__ suppressing what a finally raised cancels the jump the finally interrupted *)
-  let cancel = if exit_.msig.ret = TBool then cancel_jumps fx sx b else [] in
+  let cancel = if exit_returns_truth exit_ then cancel_jumps fx sx b else [] in
   let flag = if cancel = [] then None else Some (fresh fx "suppressed") in
   let exit_call = match flag with
     | None -> C.Call (C.Id "snakehead::exit_with", [ C.Id mgr ])

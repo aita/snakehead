@@ -2140,6 +2140,10 @@ let init_fn env site (m : meth) : F.func =
   let rest = block env ls rest in
   finish env ls ps (ty env (TClass c)) ((pre @ mk :: rest) @ [ F.Return (Some (F.Local s)) ])
 
+(* What the compiler says an opaque part may raise rests on the ranges of the ints of the function it
+   is in (float(n) of an n that may be past a float's range): its body translated with them *)
+let in_ranges (ps : param list) body k = Semantic.Effects.with_ranges ps body (fun () -> k body)
+
 let unit_fn env (u : unit_) : F.func =
   let bounded_of (ps : Syntax.Ast.type_param list) = List.filter_map (fun (p : Syntax.Ast.type_param) -> if p.tbound <> None then Some p.tname else None) ps in
   bounded := (match u with
@@ -2164,7 +2168,7 @@ let unit_fn env (u : unit_) : F.func =
       | t when f.generator = None || env.opq = 3 -> ty env t
       | TGen (_, _, r) | TCoro r -> ty env r
       | _ -> F.TNone in
-    finish env ls ps ret (if f.generator <> None && env.opq = 3 then gen_body env ls f.fsig.ret f.body else block env ls f.body)
+    finish env ls ps ret (if f.generator <> None && env.opq = 3 then gen_body env ls f.fsig.ret f.body else in_ranges f.fsig.params f.body (block env ls))
   | UMeth m ->
     if m.mmono <> [] then outside "a generic method";
     let body = if !tsubst = [] then m.mbody else List.map sub_stmt m.mbody in
@@ -2174,7 +2178,7 @@ let unit_fn env (u : unit_) : F.func =
     ls.self <- Some s;
     let ps = ty env self_ty :: params env ls m.msig in
     let ret = ty env m.msig.ret in
-    finish env ls ps ret (block env ls body)
+    finish env ls ps ret (in_ranges m.msig.params body (block env ls))
   | UInit (m, _) when env.opq = 3 && (match init_fn env heap_site { m with mbody = m.mbody } with _ -> false | exception Outside _ -> true) ->
     (* inference, an __init__ of another shape: an object, the __init__'s statements on it (a
        store of a field seen as any other's), the object *)
@@ -2185,7 +2189,7 @@ let unit_fn env (u : unit_) : F.func =
     ls.self <- Some s;
     let body = block env ls (if !tsubst = [] then m.mbody else List.map sub_stmt m.mbody) in
     finish env ls ps (ty env t) (F.Assign (s, F.X (F.XOpaque (ty env t, [], [], []), [])) :: body @ [ F.Return (Some (F.Local s)) ])
-  | UInit (m, site) -> init_fn env site m
+  | UInit (m, site) -> in_ranges m.msig.params m.mbody (fun _ -> init_fn env site m)
   | UVal kind ->
     (* a function value's function: its object first (the captured values its fields) *)
     let i = match index_of same_fv kind (List.map fst !fv_list) with Some i -> i | None -> outside "a function value the slice did not find" in
@@ -2210,7 +2214,7 @@ let unit_fn env (u : unit_) : F.func =
              F.Assign (c, F.Field (F.Local s, k, j))
            end else F.Assign (local env ls v, F.Field (F.Local s, k, j))) f.captures in
        ignore (fv_fields env kind);
-       finish env ls (F.TClass k :: ps) (ty env f.fsig.ret) (caps @ (if f.generator <> None then gen_body env ls f.fsig.ret f.body else block env ls f.body))
+       finish env ls (F.TClass k :: ps) (ty env f.fsig.ret) (caps @ (if f.generator <> None then gen_body env ls f.fsig.ret f.body else in_ranges f.fsig.params f.body (block env ls)))
      | FRef g ->
        let ps = params env ls g.fsig in
        let args = List.map (fun (p : param) -> F.Local (local env ls p.pvar)) g.fsig.params in

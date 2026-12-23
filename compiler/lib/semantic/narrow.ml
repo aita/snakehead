@@ -30,11 +30,48 @@ let path_id base f =
     Hashtbl.replace path_info id (base, f);
     id
 
+(* The statement that ends an assignment expression's Comp (its assignment to the name, last), by
+   its id, with the name's variable (Check.check_walrus). *)
+let walrus_ends : (int, stmt * var) Hashtbl.t = Hashtbl.create 16
+
+let walrus_var (x : expr) =
+  match x.e with
+  | Comp ((_ :: _ as b), _) ->
+    let last = List.nth b (List.length b - 1) in
+    Option.bind (Hashtbl.find_opt walrus_ends last.id) (fun (s, v) -> if s == last then Some v else None)
+  | _ -> None
+
+(* The reads of the unit being checked that a later `:=` in it overtakes (Ast_walk.overtaken;
+   Check.check_stmt sets it): each is taken into a temporary where it stands (held_read), whatever
+   the checker makes of the expression around it. The Comp's statement is in [held_reads], by its
+   id, with the variable read. *)
+let overtaken : (A.loc * string) list ref = ref []
+
+let is_overtaken loc (n : string) = !overtaken <> [] && List.mem (loc, n) !overtaken
+
+let held_reads : (int, stmt * var) Hashtbl.t = Hashtbl.create 16
+
+let held_var (x : expr) =
+  match x.e with
+  | Comp ([ s ], _) -> Option.bind (Hashtbl.find_opt held_reads s.id) (fun (s', v) -> if s == s' then Some v else None)
+  | _ -> None
+
+let held_read (v : var) (x : expr) =
+  if not (is_overtaken x.loc v.vname) then x
+  else begin
+    let t = new_var (Hidden.held x.loc) x.ty in
+    let s = Guards.mk_stmt (Assign (t, x)) x.loc in
+    Hashtbl.replace held_reads s.id (s, v);
+    { x with e = Comp ([ s ], t) }
+  end
+
 (* The narrowing key of a local or of a field path from a local or self: `x.f`, `self.a.b`
    (each object on the way a field read, narrowed or not). *)
 let rec narrow_key (x : expr) =
   match x.e with
   | Local v -> Some v.vid
+  | Comp _ when held_var x <> None -> Option.map (fun (v : var) -> v.vid) (held_var x)
+  | Comp _ when walrus_var x <> None -> Option.map (fun (v : var) -> v.vid) (walrus_var x)   (* (v := e): v, tested *)
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
   | Comp _ -> Option.bind (own_attribute_read x) narrow_key
@@ -168,6 +205,7 @@ let rec silent (x : expr) =
   | Format ps -> List.for_all (function FLit _ -> true | FValue y | FFixed (y, _) -> basic y) ps
   | Index (y, i) -> silent y && basic i && (match y.ty with TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false)
   | Call (Builtin { bk = Len; _ }, [ y ], _) -> silent y && (y.ty = TStr || container y.ty)
+  | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, [ y ], _) -> silent y   (* a piece of an f-string *)
   | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, [ y ], _) when String.starts_with ~prefix:"std::get<" n -> silent y   (* t[0] of a tuple *)
   | Call (Builtin b, ys, _) -> quiet_builtin b && List.for_all basic ys
   | IsNone (y, _) | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | NotNone (y, _) | UnionGet (y, _) | IsInstance (y, _) | InstanceOf (y, _)
@@ -411,6 +449,43 @@ let unit_allows fs (loc : A.loc) =
 (* the variables of the loops being looked at (quiet_loop), which have no type yet, with theirs *)
 let loop_vars : (string * ty) list ref = ref []
 
+(* -- names an assignment expression binds ---------------------------------------------
+
+   The checker does not check a unit in the order it runs, so what a test before the unit told of
+   a name a `:=` in it binds is dropped at the unit's start (drop_rebound), and again before each
+   later operand of `and`/`or` and each branch of a conditional expression that binds it: only
+   tests inside the unit narrow it then. It is kept where every read of the name is in the
+   value of its only `:=` (`node := node.next`). What the unit restores after such an operand
+   leaves out the names bound so far ([rebound], [restore]). *)
+let rebound : int list ref = ref []
+
+let drop_vars vids narrowed = List.fold_left (fun acc vid -> drop_var vid acc) narrowed vids
+
+(* the names of the statement being checked it dropped something of, for the message *)
+let ended : string list ref = ref []
+
+let drop_rebound fs (es : A.expr list) =
+  if !W.any_walrus then
+    List.iter (fun n ->
+        if not (W.reads_before_walrus n es) then
+          match peek_local fs n with
+          | Some v ->
+            let kept = drop_var v.vid fs.narrowed in
+            if List.compare_lengths kept fs.narrowed <> 0 then ended := n :: !ended;
+            fs.narrowed <- kept
+          | None -> ()) (List.concat_map W.walrus_in es)
+
+let restore fs saved = fs.narrowed <- drop_vars !rebound saved
+
+(* The variables the assignment expressions in [x] bind *)
+let walrus_ids (x : expr) =
+  if not !W.any_walrus then []
+  else
+    List.concat_map (List.concat_map (fold_stmt (fun acc (s : stmt) ->
+        match (s.s, Hashtbl.find_opt walrus_ends s.id) with
+        | Assign (v, _), Some (s', _) when s == s' -> v.vid :: acc
+        | _ -> acc) [])) (comp_blocks x)
+
 (* The type of a name, or of a plain field of one (path_ty, module variables too) *)
 let rec place_ty fs (e : A.expr) =
   match e.desc with
@@ -577,7 +652,9 @@ let read_as_subclass (x : expr) (i, c, d) = mk (NarrowedAs (mk (UnionGet (x, i))
 let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
 
 (* A read of local [v]: as what a test narrowed it to. *)
-let local_expr fs (v : var) loc =
+let rec local_expr fs (v : var) loc = held_read v (local_read fs v loc)
+
+and local_read fs (v : var) loc =
   let shared = v.boxed || is_rebound v || !top_rebound v in
   if shared then Hashtbl.replace shared_vars v.vid ();
   let sure = shared && List.exists (fun (n, _) ->
@@ -700,6 +777,8 @@ let rec narrowings_of fs (c : expr) =
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
     split_in (Option.get (narrow_key x)) ts ms
   (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
+  (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
+  | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
   | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None -> ([ (Option.get (narrow_key x), t) ], [])
   | InstanceOf (_, d) when d.tparams <> [] -> ([], [])   (* a generic class: which instance, nothing says *)
   | InstanceOf (x, d) when narrow_key x <> None -> ([ (Option.get (narrow_key x), TClass d) ], [])
@@ -769,6 +848,7 @@ and in_turn fs side xs =
     | x :: later ->
       fs.narrowed <- acc @ saved;
       let n = side (narrowings_of fs x) in
+      let acc = drop_vars (walrus_ids x) acc in   (* a name this operand binds is another value now *)
       (* a Literal field's narrowing does not hold past a later operand that may run code *)
       let n = if List.exists (exists_expr runs_code) later then drop_lit_fields n else n in
       go (n @ acc) later in
@@ -791,14 +871,15 @@ let rec exits ?(is_exit = fun (_ : A.stmt) -> false) (body : A.stmt list) =
   | { A.s = A.If (_, b, o); _ } :: _ -> exits ~is_exit b && exits ~is_exit o
   | _ -> false
 
-(* Narrowings that survive a block: those of variables the block does not assign. *)
+(* Narrowings that survive a block: those of variables the block does not assign. (peek_local: a name
+   the block binds for itself, a comprehension's, is no capture of the closure being checked.) *)
 let kill_assigned fs narrowed (body : A.stmt list) =
   let names = W.assigned_names body in
   let narrowed = List.filter (fun (id, _) ->
-      not (Hashtbl.fold (fun n () acc -> acc || (match lookup_local fs n with Some v -> v.vid = id | None -> false)) names false))
+      not (Hashtbl.fold (fun n () acc -> acc || (match peek_local fs n with Some v -> v.vid = id | None -> false)) names false))
       narrowed in
   (* fields of those locals, and fields of the names assigned there *)
-  let narrowed = Hashtbl.fold (fun n () acc -> match lookup_local fs n with Some v -> drop_var v.vid acc | None -> acc) names narrowed in
+  let narrowed = Hashtbl.fold (fun n () acc -> match peek_local fs n with Some v -> drop_var v.vid acc | None -> acc) names narrowed in
   List.fold_left (fun acc f -> drop_field f acc) narrowed (W.assigned_fields body)
 
 (* What holds where paths meet, from what holds at the end of each path that runs on ([ends]):

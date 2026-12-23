@@ -46,7 +46,7 @@ let rec has_raising_call (e : expr) =
   match e.e with
   | Call (c, xs, _) -> Effects.callee_raises c <> [] || any xs
   | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || any (c :: xs)
-  | Comp (b, _) -> any (Hir.block_exprs b)
+  | Comp (b, _) -> any (Hir.own_exprs b)
   | _ -> any (Hir.children e)
 
 (* Operands evaluated in Python's order (the lowering's Lexpr.seq_k): one whose evaluation could
@@ -229,12 +229,20 @@ let collect_vars acc (body : stmt list) =
           if v.vglobal <> None || List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
       own_handler_vars acc s)) acc body
 
+(* Whether the C++ exit_ of an __exit__ takes three Anys, as any method of its signature does: dynamic
+   code's, of parameters without annotations, which a call may give any object. The topmost class
+   of the chain says: its overrides are one virtual function. *)
+let rec exit_takes_anys (me : meth) =
+  match Option.bind me.mcls.base (fun b -> find_method b "__exit__") with
+  | Some above -> exit_takes_anys above
+  | None -> Types.is_dyn_exit me
+
 (* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
    (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
    them (detail::call_exit); otherwise the exception alone. One that overrides another or is
    overridden takes all three: they are one virtual function. *)
 let exit_takes_three (me : meth) =
-  me.mvirtual || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
+  me.mvirtual || exit_takes_anys me || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
   match me.msig.params with
   | [ et; _; tb ] ->
     let used = collect_vars [] me.mbody in
@@ -277,6 +285,12 @@ type decision =
   | Param of int  (** the value parameter of the with statement with this id *)
 
 type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t; ranges : Ranges.result Lazy.t }
+
+(* reversed(range(a, z, k)) whose bounds the ranges prove 64-bit: its values are, and they are
+   counted on 64 unsigned bits. Any other may pass 64 bits when it runs. *)
+let reversed_64 (ranges : Ranges.result Lazy.t) (a : expr) (z : expr) =
+  let fits x = Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) x) in
+  (not !Syntax.Int_mode.bigint) || (fits a && fits z)
 
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
@@ -350,8 +364,9 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
                 | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
       in
       (* with big integers, a counter is the variable itself only where its values are 64-bit:
-         a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
-         otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
+         a start that I2's ranges prove 64-bit, or reversed()'s last value (outside a generator
+         its loop too runs as a RangeLoop where the range is past 64 bits when it starts), and a
+         stop that keeps the values 64-bit: one I2 proves inside 64 bits
          (past the last value by a step), or one that only a loop of 2**46 steps or more can
          pass (range(n) of a parameter n), outside a generator: where such a stop is past 64
          bits when the loop starts, the loop runs as a snakehead::RangeLoop instead, the body
@@ -374,7 +389,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with
             | ForRange (v', start, stop, step, _) when v'.vid = vid -> (
               match start.e with
-              | Call (Builtin { bk = RangeLast; _ }, _, _) -> true
+              | Call (Builtin { bk = RangeLast; _ }, a :: z :: _, _) -> (not generator) || reversed_64 ranges a z
               | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start) && values_64 start stop step)
             | _ -> true) stmts true in
       if raw && v.vty = TInt && start_64 && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
@@ -616,7 +631,7 @@ let rec constant_init (x : expr) =
 let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
-  | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
+  | Comp (b, _) -> List.exists reads_self (Hir.own_exprs b)
   | _ -> List.exists reads_self (Hir.children x)
 
 (* A check lowered as statements before the value (i32(x), Color(v)): not in a member
@@ -634,3 +649,9 @@ let private_in md name =
   match Hashtbl.find_opt mod_private md with
   | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
   | None -> false
+
+(* A constant another module keeps private (`_K: Final = 10`), which that module's own code may
+   put into this one's (a default argument): written as its value. *)
+let constant_by_value (k : const) =
+  k.kruntime = None && k.kcls = None && k.kmod <> "" && k.kmod <> !cur_mod && private_in k.kmod (Names.cpp k.kname)
+  && (match k.kty with TInt | TFloat | TBool | TStr -> true | _ -> false)

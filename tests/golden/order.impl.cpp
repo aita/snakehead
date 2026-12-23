@@ -103,7 +103,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "order.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Counter>, snakehead::Int, snakehead::Int,
+              snakehead::Int, Counter*);
     snakehead::stack<Counter> counter_obj;
+    snakehead::shadow::root<0>(snk_roots_, counter_obj);
     // L41: print(pair(trace("a", 1), trace("b", 2)))
     snakehead::Int trace_1 = ::snk::order::trace("a", 1);
     SNK_CHECK(41);
@@ -112,6 +115,7 @@ void main()
     snakehead::Int pair_1 = ::snk::order::pair(trace_1, trace_2);
     SNK_CHECK(41);
     snakehead::print(pair_1);
+    snakehead::shadow::safe_point();
     // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
     snakehead::Int trace_3 = ::snk::order::trace("c", 3);
     SNK_CHECK(42);
@@ -120,22 +124,30 @@ void main()
     snakehead::Int pair_2 = ::snk::order::pair(trace_4, trace_3);
     SNK_CHECK(42);
     snakehead::print(pair_2);
+    snakehead::shadow::safe_point();
     // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
     snakehead::Int trace_5 = ::snk::order::trace("e", 5);
+    snakehead::shadow::root<1>(snk_roots_, trace_5);
     SNK_CHECK(43);
     snakehead::Int trace_6 = ::snk::order::trace("f", 6);
+    snakehead::shadow::root<2>(snk_roots_, trace_6);
     SNK_CHECK(43);
     snakehead::Int trace_7 = ::snk::order::trace("g", 7);
+    snakehead::shadow::root<3>(snk_roots_, trace_7);
     SNK_CHECK(43);
     snakehead::print(snakehead::own::sub<2>(trace_5, trace_6 * trace_7));
+    snakehead::shadow::safe_point();
     Counter* c = snakehead::init(counter_obj.make());
+    snakehead::shadow::root<4>(snk_roots_, c);
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     // L45: c.n += c.bump(5)
     snakehead::Int old_1 = c->n;
     snakehead::Int bump_1 = c->bump(5);
     SNK_CHECK(45);
     c->n = old_1 + bump_1;
     snakehead::print("counter", c->n);
+    snakehead::shadow::safe_point();
     // L47: print(0 < c.bump(1) < 20, c.n)
     bool chain_1 = false;
     snakehead::Int bump_2 = c->bump(1);
@@ -146,6 +158,8 @@ void main()
         chain_1 = tmp_1 < 20;
     }
     snakehead::print(chain_1, c->n);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -162,9 +176,11 @@ void main()
             }
             bool ok = and_1;
             snakehead::print("ok", ok);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<Empty>([&](Empty*) {
             snakehead::print("empty");
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
 }

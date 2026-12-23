@@ -82,6 +82,9 @@ bool count::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"count", "generator_kinds.py", 8};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -89,13 +92,15 @@ bool count::snk_h_step(snakehead::Int& out)
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L10: yield i
-            out = i;
+            snakehead::shadow::root<1>(snk_roots_, out = i);
             state = 1;
             return true;
         case 1:;
@@ -105,6 +110,7 @@ bool count::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -158,17 +164,21 @@ bool words::snk_h_step(snakehead::str& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"words", "generator_kinds.py", 13};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L14: yield "one"
-        out = "one";
+        snakehead::shadow::root<1>(snk_roots_, out = "one");
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 14);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -1072,7 +1082,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
-    Animal* an;
+    Animal* an = nullptr;
     ::snk::generator_kinds::animals* animals_1 = snakehead::make<::snk::generator_kinds::animals>();
     snakehead::shadow::root<8>(snk_roots_, animals_1);
     while (animals_1->snk_h_next(an)) {

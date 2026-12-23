@@ -9,7 +9,9 @@
    What the translation takes as given: an expression no rule looks into (a call, a field, an
    element) has a value of its type's range, or any; what the program does to an int local is one of its
    definitions here. A comprehension's loops stand before the statement that has it, and at both ends of
-   a while's condition: they define their own locals alone. *)
+   a while's condition: they define their own locals alone. An assignment expression (`x := e`) defines
+   one of the function's in the middle of an expression, which no term here says: a function with one is
+   not checked, and counted. *)
 
 open Hir
 open Semantic
@@ -269,10 +271,20 @@ let rec stmt st (s : stmt) : F.stm =
 
 and block st b = seq (List.map (stmt st) b)
 
+(* Whether [body] has an assignment expression: a Comp that ends in an assignment (Check.check_walrus);
+   any other ends in its loop *)
+let assigns_inside body =
+  let found = ref false in
+  List.iter (iter_expr (fun (x : expr) -> match[@warning "-4"] x.e with
+      | Comp (b, _) -> (match[@warning "-4"] List.rev b with { s = Assign _; _ } :: _ -> found := true | _ -> ())
+      | _ -> ())) (block_exprs body);
+  !found
+
 type verdict =
   | Verified of int * int  (** its int locals with a range, its int expressions *)
   | Narrower  (** the locals' ranges hold; an expression's is narrower than the rules give *)
   | Not_verified
+  | Assigns_inside  (** not checked: it has a `:=` *)
 
 let run found body says =
   let st = { found; ids = Hashtbl.create 16; ranges = []; marked = 0; said = []; says } in
@@ -282,6 +294,7 @@ let run found body says =
 let analysed ~(params : param list) body = Ranges.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body
 
 let func ~(params : param list) (body : stmt list) =
+  if assigns_inside body then Some Assigns_inside else
   let go = run (analysed ~params body) body in
   match go true with
   | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) st.ranges), st.marked))
@@ -301,20 +314,23 @@ let report p : string list * bool =
   let vs = check p in
   let funcs, locals, exprs = List.fold_left (fun (f, l, e) (_, v) -> match v with
       | Verified (l', e') -> (f + 1, l + l', e + e')
-      | Narrower | Not_verified -> (f, l, e)) (0, 0, 0) vs in
+      | Narrower | Not_verified | Assigns_inside -> (f, l, e)) (0, 0, 0) vs in
+  let inside = List.length (List.filter (fun (_, v) -> v = Assigns_inside) vs) in
   let failed = List.filter_map (fun (n, v) -> match v with
-      | Verified _ -> None
+      | Verified _ | Assigns_inside -> None
       | Narrower -> Some (n ^ ": AN INT EXPRESSION'S RANGE IS NARROWER THAN THE RULES GIVE")
       | Not_verified -> Some (n ^ ": AN INT LOCAL MAY LEAVE ITS RANGE")) vs in
   let s n = if n = 1 then "" else "s" in
   ((if vs = [] then []
     else [ Printf.sprintf "int ranges: %d function%s verified (%d local%s with a range, %d expression%s)" funcs (s funcs) locals (s locals) exprs (s exprs) ])
+   @ (if inside = 0 then [] else [ Printf.sprintf "int ranges: %d function%s with an assignment expression not checked" inside (s inside) ])
    @ failed, failed = [])
 
 (* The control: how many of the program's ranges the check refuses taken narrower by one, at an end
    that has a bound; the others are wider than the rules give *)
 let control p : string list =
   let func ~params body =
+    if assigns_inside body then None else
     let found = analysed ~params body in
     let st, ok = run found body true in
     if not ok then None

@@ -83,6 +83,16 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 
 
+# Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and
+# another module's function of its name on its line
+FRAMES = {"decorplaces"}
+
+
+def frames(err: str) -> list[tuple[str, str, str]]:
+    """A traceback's frames: each one's file, line and function."""
+    return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
+
+
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
     import cycles, the reports, the inferred and the VM's own cases; not the host programs,
@@ -128,6 +138,9 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         elif name not in CORPUS_KNOWN:
             failures += 1
             print(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+        if name in FRAMES and vm_rc != "timeout" and frames(vm.stderr) != frames(py.stderr):
+            failures += 1
+            print(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
     print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures
@@ -176,6 +189,47 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
         print(f"FAIL verify: an ADDI into a float register was not refused at load (exit {vm.returncode}): {vm.stderr[-500:]}")
         return 1
     print("ok   verify (a register written with a value of another kind is refused at load)")
+    return 0
+
+
+TYPED_DICT_PROGRAM = """# snakehead: dynamic
+class A:
+    def __init__(self) -> None:
+        self.d: dict[KEY, VALUE] = {}
+
+    def m(self) -> dict[KEY, VALUE]:
+        return self.d
+
+    @property
+    def p(self) -> list[dict[KEY, VALUE]]:
+        return [self.d]
+
+
+def f(a):
+    for read in (lambda: a.d, lambda: a.m(), lambda: a.p):
+        try:
+            print(read())
+        except TypeError as e:
+            print(e)
+
+
+f(A())
+"""
+
+
+def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
+    """A typed dict of plain words read by dynamic code (a field, a result, a property): a
+    TypeError, where the values were shown wrongly before."""
+    src = out / "typed_dict.py"
+    for key, value in (("int", "int"), ("str", "int"), ("str", "float"), ("str", "bool"), ("bool", "str")):
+        src.write_text(TYPED_DICT_PROGRAM.replace("KEY", key).replace("VALUE", value))
+        r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
+                           capture_output=True, text=True, env=env, timeout=300)
+        want = f"a dict[{key}, {value}] read by dynamic code is not supported yet: make it a dict[str, Any]\n" * 3
+        if r.stdout != want:
+            print(f"FAIL typed dict: a dict[{key}, {value}] read by dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
+            return 1
+    print("ok   typed dict (one of plain words read by dynamic code is an error)")
     return 0
 
 
@@ -260,6 +314,7 @@ def main() -> int:
         failures += corpus(args.snakehead, shvm, out)
 
     failures += verify_check(args.snakehead, shvm, out, defs)
+    failures += typed_dict_check(args.snakehead.resolve(), env, out)
 
     # the tethered REPL
     cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])

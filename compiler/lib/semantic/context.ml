@@ -90,6 +90,18 @@ module Hidden = struct
 
   let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
 
+  (* a local read before a later operand's `:=` binds it again *)
+  let held (loc : A.loc) = h (Printf.sprintf "held_read%d_%d" loc.line loc.col)
+
+  (* the object and the index of `o.x op= v` and `o[k] op= v`, and the local of `x op= v`, whose v
+     binds a name they read; the value of `o.x = v` whose v does *)
+  let aug_object (loc : A.loc) = h (Printf.sprintf "held_object%d_%d" loc.line loc.col)
+  let aug_index (loc : A.loc) = h (Printf.sprintf "held_index%d_%d" loc.line loc.col)
+  let stored (loc : A.loc) = h (Printf.sprintf "held_value%d_%d" loc.line loc.col)
+
+  (* what an assignment expression gives where its name holds it as another type *)
+  let walrus (loc : A.loc) = h (Printf.sprintf "walrus%d_%d" loc.line loc.col)
+
   (* the text of the factory assigned to a defaultdict's default_factory *)
   let shown_text = h "shown_text"
 
@@ -105,6 +117,13 @@ module Hidden = struct
   (* the function that lambda calls, read when it is made (not the variable, which a later def
      may assign), and the lambda *)
   let shorter_fn (loc : A.loc) = h (Printf.sprintf "shorter_fn_%d_%d" loc.line loc.col)
+
+  (* an Any argument of an overloaded function, and the call's result (Check.overload_by_kind) *)
+  let overload_arg (loc : A.loc) = h (Printf.sprintf "overload_arg_%d_%d" loc.line loc.col)
+  let overload_result (loc : A.loc) = h (Printf.sprintf "overload_result_%d_%d" loc.line loc.col)
+
+  (* a part of an augmented assignment's target, evaluated once (Check.once) *)
+  let aug_target (loc : A.loc) = h (Printf.sprintf "aug_%d_%d" loc.line loc.col)
 
   let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
 
@@ -183,6 +202,9 @@ module Hidden = struct
 
   (* the value of `a and b` / `a or b` of dynamic code: an operand, as CPython gives it *)
   let boolop = h "boolop"
+
+  (* the generator a generator expression of dynamic code gives *)
+  let genexpr = h "genexpr"
 
   let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
 

@@ -242,8 +242,9 @@ and param = { pname : string; pty : ty; pdefault : expr option; pvar : var; pkin
 
 (** How a call passes a parameter: by position or keyword; only by position (before /); only by
     keyword (after * or *args); or *args itself, whose value (a tuple[T, ...]) collects the
-    extra positional arguments *)
-and pkind = Positional | PosOnly | KwOnly | VarArgs
+    extra positional arguments; or **kwargs (dynamic code only), a dict[str, T] of the keyword
+    arguments no parameter names *)
+and pkind = Positional | PosOnly | KwOnly | VarArgs | KwArgs
 
 (* -- variables -------------------------------------------------------------------- *)
 
@@ -372,7 +373,7 @@ and edesc =
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
   | EnumMember of enum_ * int  (** Color.RED: the enum and the member's position *)
   | Comp of stmt list * var
-      (** a comprehension (or any() / all() of a generator expression) where an expression may
+      (** a comprehension (or any() / all() of a generator expression, or `x := e`) where an expression may
           appear: the statements that build the hidden local, then its value *)
   | Bytes of string  (** a bytes literal: its bytes *)
 
@@ -736,6 +737,18 @@ let all_classes : cls list ref = ref []
    the whole program is (Check.recheck_attributes). *)
 let attr_checks : (string * loc * cls * string * cls list) list ref = ref []
 
+(* What an __exit__ may return: a type whose truth runs no code of the program's (an object's own
+   __bool__ would), or the Any of dynamic code. *)
+let exit_truth_known (t : ty) = match t with
+  | TNone | TBool | TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TAny | TLiteral ((TBool | TInt | TStr), _) -> true
+  | _ -> false
+
+(* Whether what an __exit__ returns may be true: not None's nor Literal[False]'s. *)
+let exit_returns_truth (exit_ : meth) = match exit_.msig.ret with
+  | TNone -> false
+  | TLiteral (TBool, ls) -> List.mem (LBool true) ls
+  | _ -> true
+
 (* Whether the __exit__ of a with's manager [m] may swallow the exception that leaves its body: it
    returns a bool, or, in dynamic code, whatever it likes; and [m] is no call of a @contextmanager
    function that every exception passes through (Ctxmgr.passes_on; not a method, which a subclass
@@ -745,7 +758,7 @@ let exit_may_swallow (m : expr) (exit_ : meth) =
     | Call ((Func f | Generic (f, _)), _, _) ->
       Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files f.fmod) ~default:"", f.floc_)
     | _ -> false in
-  match exit_.msig.ret with TBool | TAny -> not passes_on | _ -> false
+  exit_returns_truth exit_ && not passes_on
 
 (* A class's ancestors, nearest first (its base, its base's base...). *)
 let strict_ancestors (c : cls) =
@@ -1296,6 +1309,18 @@ let children (x : expr) =
   | CallValue (c, xs, _) -> c :: xs
   | Pack xs -> List.map fst xs
 
+(* The same operands in the order they are evaluated (a call's: its [order]). `and`, `or`, a
+   chained comparison and a conditional expression may leave their later ones out. *)
+let evaluated (x : expr) =
+  let given xs order =
+    let a = Array.of_list xs in
+    let first = List.filter (fun i -> i >= 0 && i < Array.length a) order in
+    List.map (Array.get a) (first @ List.filter (fun i -> not (List.mem i first)) (List.init (Array.length a) Fun.id)) in
+  match x.e with
+  | Call (_, xs, order) -> given xs order
+  | CallValue (c, xs, order) -> c :: given xs order
+  | _ -> children x
+
 (* An expression and those inside it, outermost first (not into comprehensions or closures). *)
 let rec exists_expr p (x : expr) = p x || List.exists (exists_expr p) (children x)
 let rec iter_expr f (x : expr) = f x; List.iter (iter_expr f) (children x)
@@ -1314,6 +1339,15 @@ let stmt_exprs (s : stmt) =
   | With (m, _, _, _, _) -> [ m ]
   | BaseInit (_, xs, _) -> xs
   | Try _ | Break | Continue | Pass | SuperInit -> []
+
+(* The expressions a statement holds, in the order they are evaluated: a store's value before its
+   target's object and index. *)
+let stmt_operands (s : stmt) =
+  match s.s with
+  | SetField (o, _, _, x) -> [ x; o ]
+  | SetIndex (l, i, x) -> [ x; l; i ]
+  | BaseInit (_, xs, order) -> evaluated { e = CallValue ({ e = None_; ty = TNone; loc = s.sloc }, xs, order); ty = TNone; loc = s.sloc } |> List.tl
+  | _ -> stmt_exprs s
 
 (* The blocks a statement holds itself (a try's: its body, its handlers' bodies, its else, its
    finally). *)
@@ -1342,6 +1376,12 @@ let rec fold_stmt f acc (s : stmt) = List.fold_left (List.fold_left (fold_stmt f
 (* Every expression a block holds, its nested blocks' included. *)
 let rec block_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map block_exprs (sub_blocks s)) b
+
+(* Those of its own statements only, not of the comprehensions' in its expressions: for a walk that
+   goes into a Comp itself, which would meet what is inside n of them 2^n times. *)
+let rec own_exprs (b : stmt list) =
+  List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_exprs (stmt_blocks s)) b
+let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)) (stmt_blocks s)
 
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name

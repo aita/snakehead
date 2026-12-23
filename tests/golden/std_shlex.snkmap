@@ -1,0 +1,320 @@
+snakehead-sourcemap 1
+file shlex.cppm ../../stdlib/shlex.py
+44 27 class _Text:
+68 50 class _NoInput:
+91 63 class shlex:
+file shlex.impl.cpp ../../stdlib/shlex.py
+37 30 def __init__(self, text):
+39 31 self.text = text
+40 32 self.pos = 0
+44 34 def read(self, size):
+51 35 chars = self.text[self.pos:self.pos + size]
+65 36 self.pos += len(chars)
+77 37 return chars
+81 39 def readline(self):
+86 40 end = self.text.find("\n", self.pos)
+96 41 end = len(self.text) if end < 0 else end + 1
+113 42 line = self.text[self.pos:end]
+116 43 self.pos = end
+117 44 return line
+121 46 def close(self):
+138 53 def read(self, size):
+142 54 raise ValueError("a shlex needs a stream or a str to read: there is no standard input")
+147 56 def readline(self):
+150 57 self.read(1)
+155 59 def close(self):
+174 66 def __init__(self, instream: Any = None, infile: Any = None, posix: bool = False,
+185 68 if isinstance(instream, str):
+190 69 instream = _Text(instream)
+195 70 if instream is None:
+196 71 instream = _NoInput()
+199 72 self.instream = instream
+200 73 self.infile = infile
+201 74 self.posix = posix
+202 75 if posix:
+204 76 self.eof = None
+206 78 self.eof = ''
+208 79 self.commenters: str = '#'
+209 80 self.wordchars: str = ('abcdfeghijklmnopqrstuvwxyz'
+214 82 if self.posix:
+218 83 self.wordchars += ('ßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ'
+221 85 self.whitespace: str = ' \t\r\n'
+222 86 self.whitespace_split: bool = False
+223 87 self.quotes: str = '\'"'
+224 88 self.escape: str = '\\'
+225 89 self.escapedquotes: str = '"'
+226 90 self.state = ' '
+227 91 self.pushback = []
+229 92 self.lineno: int = 1
+230 93 self.debug: int = 0
+231 94 self.token = ''
+232 95 self.filestack = []
+234 96 self.source = None
+239 97 if not punctuation_chars:
+243 98 punctuation_chars = ''
+248 99 elif punctuation_chars is True:
+252 100 punctuation_chars = '();<>|&'
+256 101 self._punctuation_chars = punctuation_chars
+265 102 if punctuation_chars:
+269 104 self._pushback_chars = []
+272 106 self.wordchars += '~-./*?='
+274 108 t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
+288 109 self.wordchars = self.wordchars.translate(t)
+302 112 def punctuation_chars(self):
+304 113 return self._punctuation_chars
+309 115 def push_token(self, tok: str) -> None:
+315 117 if self.debug >= 1:
+316 118 print("shlex: pushing token " + repr(tok))
+319 119 self.pushback.insert(0, tok)
+327 121 def push_source(self, newstream: Any, newfile: str | None = None) -> None:
+335 123 if isinstance(newstream, str):
+337 124 newstream = _Text(newstream)
+342 125 self.filestack.insert(0, (self.infile, self.instream, self.lineno))
+345 126 self.infile = newfile
+348 127 self.instream = newstream
+349 128 self.lineno = 1
+350 129 if self.debug:
+351 130 if newfile is not None:
+353 131 print('shlex: pushing to file %s' % (self.infile,))
+359 133 print('shlex: pushing to stream %s' % (self.instream,))
+369 135 def pop_source(self) -> None:
+375 137 self.instream.close()
+378 138 (self.infile, self.instream, self.lineno) = self.filestack.pop(0)
+395 139 if self.debug:
+398 140 print('shlex: popping to %s, line %d' \
+399 141 % (self.instream, self.lineno))
+400 140 print('shlex: popping to %s, line %d' \
+404 142 self.state = ' '
+408 144 def get_token(self) -> str | None:
+421 145 "Get a token from the input stream (or from stack if it's nonempty)"
+446 146 if self.pushback:
+451 147 tok = self.pushback.pop(0)
+455 148 if self.debug >= 1:
+457 149 print("shlex: popping token " + repr(tok))
+467 150 return tok
+481 152 raw = self.read_token()
+488 154 if self.source is not None:
+495 155 while raw == self.source:
+504 156 spec = self.sourcehook(self.read_token())
+514 157 if spec:
+519 158 (newfile, newstream) = spec
+527 159 self.push_source(newstream, newfile)
+540 160 raw = self.get_token()
+557 162 while raw == self.eof:
+570 163 if not self.filestack:
+575 164 return self.eof
+585 166 self.pop_source()
+588 167 raw = self.get_token()
+597 169 if self.debug >= 1:
+602 170 if raw != self.eof:
+608 171 print("shlex: token=" + repr(raw))
+617 173 print("shlex: token=EOF")
+622 174 return raw
+643 176 def read_token(self) -> str | None:
+653 177 quoted = False
+666 178 escapedstate = ' '
+667 179 while True:
+672 180 if self.punctuation_chars and self._pushback_chars:
+689 181 nextchar = self._pushback_chars.pop()
+698 183 nextchar = self.instream.read(1)
+704 184 if nextchar == '\n':
+708 185 self.lineno += 1
+710 186 if self.debug >= 3:
+713 187 print("shlex: in state %r I see character: %r" % (self.state,
+718 189 if self.state is None:
+719 190 self.token = ''        # past end of file
+720 191 break
+841 192 elif self.state == ' ':
+880 193 if not nextchar:
+884 194 self.state = None  # end of file
+885 195 break
+919 196 elif nextchar in self.whitespace:
+925 197 if self.debug >= 2:
+926 198 print("shlex: I see whitespace in whitespace state")
+932 199 if self.token or (self.posix and quoted):
+952 200 break   # emit current token
+954 202 continue
+983 203 elif nextchar in self.commenters:
+989 204 self.instream.readline()
+991 205 self.lineno += 1
+1016 206 elif self.posix and nextchar in self.escape:
+1028 207 escapedstate = 'a'
+1030 208 self.state = nextchar
+1051 209 elif nextchar in self.wordchars:
+1057 210 self.token = nextchar
+1058 211 self.state = 'a'
+1078 212 elif nextchar in self.punctuation_chars:
+1083 213 self.token = nextchar
+1084 214 self.state = 'c'
+1100 215 elif nextchar in self.quotes:
+1108 216 if not self.posix:
+1113 217 self.token = nextchar
+1116 218 self.state = nextchar
+1120 219 elif self.whitespace_split:
+1121 220 self.token = nextchar
+1123 221 self.state = 'a'
+1126 223 self.token = nextchar
+1132 224 if self.token or (self.posix and quoted):
+1153 225 break   # emit current token
+1155 227 continue
+1253 228 elif self.state in self.quotes:
+1258 229 quoted = True
+1264 230 if not nextchar:      # end of file
+1268 231 if self.debug >= 2:
+1269 232 print("shlex: I see EOF in quotes state")
+1272 234 raise ValueError("No closing quotation")
+1288 235 if nextchar == self.state:
+1299 236 if not self.posix:
+1303 237 self.token += nextchar
+1310 238 self.state = ' '
+1312 239 break
+1314 241 self.state = 'a'
+1324 242 elif (self.posix and nextchar in self.escape and self.state
+1338 243 in self.escapedquotes):
+1340 242 elif (self.posix and nextchar in self.escape and self.state
+1341 244 escapedstate = self.state
+1342 245 self.state = nextchar
+1344 247 self.token += nextchar
+1418 248 elif self.state in self.escape:
+1428 249 if not nextchar:      # end of file
+1432 250 if self.debug >= 2:
+1433 251 print("shlex: I see EOF in escape state")
+1436 253 raise ValueError("No escaped character")
+1442 256 if (escapedstate in self.quotes and
+1449 257 nextchar != self.state and nextchar != escapedstate):
+1456 256 if (escapedstate in self.quotes and
+1464 258 self.token += self.state
+1472 259 self.token += nextchar
+1480 260 self.state = escapedstate
+1533 261 elif self.state in ('a', 'c'):
+1595 262 if not nextchar:
+1600 263 self.state = None   # end of file
+1601 264 break
+1649 265 elif nextchar in self.whitespace:
+1655 266 if self.debug >= 2:
+1656 267 print("shlex: I see whitespace in word state")
+1658 268 self.state = ' '
+1664 269 if self.token or (self.posix and quoted):
+1685 270 break   # emit current token
+1687 272 continue
+1729 273 elif nextchar in self.commenters:
+1735 274 self.instream.readline()
+1738 275 self.lineno += 1
+1745 276 if self.posix:
+1750 277 self.state = ' '
+1756 278 if self.token or (self.posix and quoted):
+1777 279 break   # emit current token
+1779 281 continue
+1813 282 elif self.state == 'c':
+1825 283 if nextchar in self.punctuation_chars:
+1830 284 self.token += nextchar
+1842 286 if nextchar not in self.whitespace:
+1849 287 self._pushback_chars.append(nextchar)
+1863 288 self.state = ' '
+1865 289 break
+1889 290 elif self.posix and nextchar in self.quotes:
+1901 291 self.state = nextchar
+1923 292 elif self.posix and nextchar in self.escape:
+1936 293 escapedstate = 'a'
+1938 294 self.state = nextchar
+1957 295 elif (nextchar in self.wordchars or nextchar in self.quotes
+1973 296 or (self.whitespace_split and
+1975 297 nextchar not in self.punctuation_chars)):
+1984 295 elif (nextchar in self.wordchars or nextchar in self.quotes
+1985 298 self.token += nextchar
+1999 300 if self.punctuation_chars:
+2005 301 self._pushback_chars.append(nextchar)
+2017 303 self.pushback.insert(0, nextchar)
+2022 304 if self.debug >= 2:
+2023 305 print("shlex: I see punctuation in word state")
+2025 306 self.state = ' '
+2031 307 if self.token or (self.posix and quoted):
+2052 308 break   # emit current token
+2054 310 continue
+2074 311 result = self.token
+2075 312 self.token = ''
+2078 313 if self.posix and not quoted and result == '':
+2095 314 result = None
+2097 315 if self.debug > 1:
+2102 316 if result:
+2107 317 print("shlex: raw token=" + repr(result))
+2114 319 print("shlex: raw token=EOF")
+2118 320 return result
+2130 322 def sourcehook(self, newfile: Any) -> Any:
+2134 324 raise NotImplementedError("shlex.sourcehook() opens no file here: override it to return (name, stream)")
+2140 326 def error_leader(self, infile: str | None = None, lineno: int | None = None) -> str:
+2148 328 if infile is None:
+2150 329 infile = self.infile
+2160 330 if lineno is None:
+2161 331 lineno = self.lineno
+2165 332 return "\"%s\", line %d: " % (infile, lineno)
+2178 334 def __iter__(self):
+2180 335 return self
+2184 337 def __next__(self) -> str:
+2190 338 token = self.get_token()
+2202 339 if token == self.eof:
+2208 340 raise StopIteration
+2211 341 return token
+2249 344 def split(s: str, comments: bool = False, posix: bool = True) -> list[str]:
+2254 345 """Split the string *s* using shell-like syntax."""
+2258 346 lex = shlex(s, posix=posix)
+2265 347 lex.whitespace_split = True
+2267 348 if not comments:
+2268 349 lex.commenters = ''
+2273 350 return list(lex)
+2285 353 def join(split_command: Any) -> str:
+2289 355 return ' '.join(quote(arg) for arg in split_command)
+2322 358 def quote(s: str) -> str:
+2328 359 """Return a shell-escaped version of the string *s*."""
+2334 360 if not s:
+2335 361 return "''"
+2337 363 safe = True
+2343 364 for c in s.encode("utf-8", "surrogatepass"):
+2354 366 if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c == 64 or c == 37):
+2389 367 safe = False
+2390 368 break
+2395 370 if safe:
+2401 371 return s
+2403 375 return "'" + s.replace("'", "'\"'\"'") + "'"
+2407 0 
+file std_shlex.cppm std_shlex.py
+0 41 main()
+file std_shlex.impl.cpp std_shlex.py
+0 41 main()
+24 7 def tokens(lexer: shlex.shlex) -> list[str]:
+29 8 out: list[str] = []
+34 9 token = lexer.get_token()
+38 10 while token is not None and token != "":
+42 11 out.append(token)
+44 12 token = lexer.get_token()
+51 13 return out
+f 25 52 7 tokens
+55 16 def main() -> None:
+60 17 line = "cp -r 'my file' \"it's here\" a\\ b --to=x # why"
+65 18 words: list[str] = shlex.split(line)
+69 19 print(words)
+73 20 print(shlex.split(line, comments=True))
+79 21 print(shlex.split("a 'b' \"c\"", posix=False))
+83 22 joined: str = shlex.join(["echo", "two words", "", "it's", "x=1", "é"])
+94 23 print(joined, shlex.split(joined))
+101 24 print(shlex.quote("safe-name_1.0"), shlex.quote("a;b"))
+110 25 for bad in ["open 'quote", "end \\"]:
+117 26 try:
+121 27 print(shlex.split(bad))
+l 118 124
+126 29 print(e)
+l 125 127
+128 26 try:
+131 30 lexer = shlex.shlex("a && b; c | d > e", punctuation_chars=True)
+138 31 lexer.whitespace_split = True
+140 32 print(tokens(lexer))
+144 33 lexer = shlex.shlex("one two\nthree", posix=True)
+148 34 first = lexer.get_token()
+151 35 print(first, lexer.lineno)
+154 36 lexer.push_token("back")
+157 37 print(tokens(lexer), lexer.lineno)
+f 56 162 16 main
+165 4 import shlex
+f 166 171 1 <module>
+188 16 def main() -> None:
+193 41 main()

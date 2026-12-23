@@ -154,7 +154,7 @@ public:
 
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
-    SNAKEHEAD_INLINE T operator[](Int index) const { return element(index.value()); }
+    SNAKEHEAD_INLINE T operator[](Int index) const { return element(index.index()); }
     // a machine integer (a literal, a range() counter): as it is, not made an Int and read back
     template <std::signed_integral I>
     SNAKEHEAD_INLINE T operator[](I index) const
@@ -171,7 +171,7 @@ public:
     }
 
     // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
-    SNAKEHEAD_INLINE void set(Int index, T value) const { set_element(index.value(), std::move(value)); }
+    SNAKEHEAD_INLINE void set(Int index, T value) const { set_element(index.index(), std::move(value)); }
     template <std::signed_integral I>
     SNAKEHEAD_INLINE void set(I index, T value) const
     {
@@ -205,7 +205,7 @@ public:
     }
     SNAKEHEAD_INLINE T pop(Int index) const
     {
-        const std::size_t i = position(index, "pop index out of range");
+        const std::size_t i = position(index.value(), o_->items.empty() ? "pop from empty list" : "pop index out of range");
         moving();
         T v = Slot::get(o_->items[i]);
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
@@ -215,7 +215,7 @@ public:
     // del xs[i]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
-        const std::size_t i = position(index, "list assignment index out of range");
+        const std::size_t i = position(index.index(), "list assignment index out of range");
         moving();
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
     }
@@ -299,7 +299,7 @@ public:
                 i = std::max<std::int64_t>(i + n, 0);
             return std::min(i, n);
         };
-        const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
         list out;
         if (a < b)
             out.o_->items.assign(o_->items.begin() + a, o_->items.begin() + b);
@@ -328,7 +328,7 @@ public:
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, const list& values) const
     {
         check_step(step);
-        if (step.value() != 1) {
+        if (step != Int(1)) {
             const std::int64_t count = slice_range(start, stop, step, size().value()).count;
             if (values.size().value() != count) [[unlikely]]
                 fault_slice_size(values.size().value(), count);
@@ -468,7 +468,7 @@ public:
     // at the program's line, before anything is allocated
     static SNAKEHEAD_INLINE std::uint64_t checked_repeat(std::size_t size, Int n)
     {
-        const std::uint64_t count = request_bytes(size, n.value() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
+        const std::uint64_t count = request_bytes(size, n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
         check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
         return count;
     }
@@ -569,10 +569,9 @@ private:
                 return static_cast<std::int64_t>(i);
         return -1;
     }
-    SNAKEHEAD_INLINE std::size_t position(Int index, const char* message) const
+    SNAKEHEAD_INLINE std::size_t position(std::int64_t i, const char* message) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -841,7 +840,7 @@ public:
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
         const std::int64_t n = this->size().value();
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -909,7 +908,7 @@ template <class Tuple>
 SNAKEHEAD_INLINE auto tuple_index(const Tuple& t, Int index)
 {
     constexpr std::int64_t n = static_cast<std::int64_t>(std::tuple_size_v<Tuple>);
-    std::int64_t i = index.value();
+    std::int64_t i = index.index();
     if (i < 0)
         i += n;
     if (i < 0 || i >= n) [[unlikely]]

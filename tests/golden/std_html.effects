@@ -1,0 +1,13 @@
+[../../stdlib/html/entities.py]
+$init: may raise RuntimeError, ValueError; may allocate: line 14 allocates a dict
+[../../stdlib/html/__init__.py]
+escape: noraise; may allocate: line 26 allocates a str
+_number: may raise KeyError, ValueError; may allocate: line 106 allocates a str
+_name: may raise KeyError; may allocate: line 115 allocates a str
+_digits: may raise IndexError; may allocate: line 128 allocates a str
+unescape: may raise IndexError, KeyError, ValueError; may allocate: line 146 allocates a list
+$init: may raise RuntimeError, ValueError; may allocate: line 13 calls $init, which allocates a dict (line 14)
+[std_html.py]
+main: may raise IndexError, KeyError, ValueError; may allocate: line 9 calls escape, which allocates a str (line 26)
+$init: may raise RuntimeError, ValueError; may allocate: line 4 calls $init, which calls $init, which allocates a dict (line 14)
+$start: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 8 calls $init, which calls $init, which calls $init, which allocates a dict (line 14)

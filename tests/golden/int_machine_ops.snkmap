@@ -5,7 +5,7 @@ file int_machine_ops.impl.cpp int_machine_ops.py
 29 11 total = 0
 32 12 for a in range(-7, 8):
 38 13 for b in range(-3, 4):
-40 14 if b != 0:
+39 14 if b != 0:
 42 15 total = total * 3 + a // b + 7 * (a % b)
 50 16 total %= 1000003
 58 17 return total

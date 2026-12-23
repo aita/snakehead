@@ -266,7 +266,9 @@ SNK_SMALL snakehead::str _format_frame(FrameSummary* frame)
 SNK_SMALL snakehead::str _repeated(snakehead::Int count)
 {
     count -= ::snk::traceback::RECURSIVE_CUTOFF_;
-    return snakehead::format("  [Previous line repeated ", count, " more time",
+    SNK_ROOTS(snakehead::ctx(), decltype(count));
+    snakehead::shadow::root<0>(snk_roots_, count);
+    return snakehead::format("  [Previous line repeated ", snakehead::int_text(count), " more time",
                              count > 1 ? "s" : "", "]\n");
 }
 

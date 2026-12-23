@@ -160,6 +160,13 @@ void detail::check_store_entry()
 }
 #endif
 
+void shadow::NoStep::collected_under(const char* name) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "a collection runs under %s, which has no frame because none can (Effects.func_steps)", name);
+    fatal(Fatal::host_contract, text);
+}
+
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle
@@ -172,8 +179,15 @@ namespace {
 void shadow::step()
 {
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
-    if (depth != ctx().rooted_depth)
+    if (depth != ctx().rooted_depth) {
+        // (under a rooted entry the step stays due: a method that allocates and declines at each
+        // call would else put it off for ever)
+        if (ctx().rooted_depth == ~std::uint32_t{0})   // (no rooted entry)
+            snakehead::gc::postpone_step();
+        else
+            snakehead::gc::decline_step();
         return;
+    }
 #if defined(SNAKEHEAD_GC_STRESS)
     // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
     // live); past that, once a quarter of what is live was allocated since the last one, so that a
@@ -186,6 +200,10 @@ void shadow::step()
     snakehead::gc::set_unrooted_frames(0);
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
+    if (!snakehead::gc::step_due()) {
+        snakehead::gc::decline_step();
+        return;
+    }
     snakehead::gc::set_unrooted_frames(0);
     const snakehead::gc::Status status = snakehead::gc::collect_paced(step_ns);
 #endif
@@ -517,7 +535,7 @@ double list_fsum(const list<double>& xs, double start) { return neumaier(xs, 0, 
 
 SliceRange slice_range(Bound start, Bound stop, Int step_, std::int64_t n)
 {
-    std::int64_t step = step_.value();
+    std::int64_t step = step_.clamped();
     constexpr std::int64_t max = INT64_MAX;
     if (step < -max)
         step = -max;   // so that -step does not overflow, as CPython clamps it

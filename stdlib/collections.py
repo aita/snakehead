@@ -673,6 +673,15 @@ class OrderedDict[K, V]:
         self._unlink(self._map.pop(key))
         return value
 
+    def _taken(self, key: K, /) -> dict[int, V]:
+        # The value taken out, under 0, or nothing: od.pop(key, None) is od._taken(key).get(0)
+        # where V has no None of its own (Check.ordered_pop).
+        if key not in self._d:
+            return {}
+        value = self._d.pop(key)
+        self._unlink(self._map.pop(key))
+        return {0: value}
+
     def popitem(self, last: bool = True) -> tuple[K, V]:
         """Remove and return a (key, value) pair from the dictionary.
 

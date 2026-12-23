@@ -264,7 +264,6 @@ void main()
             // L65: while fails(5):
             //          pass
             while (true) {
-                snakehead::shadow::safe_point();
                 bool fails_2 = ::snk::std_traceback_frames::fails(5);
                 SNK_CHECK(65);
                 if (!fails_2)

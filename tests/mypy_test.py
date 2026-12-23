@@ -55,6 +55,8 @@ def main() -> int:
             continue   # a module beside the program shadows (or would shadow) the standard one on
                        # purpose; mypy resolves files named like typing/random/math/sys there, so
                        # these programs are checked by the compiler and the corpus, not here
+        if any(is_dynamic(p) for p in d.rglob("*.py")):
+            continue   # (the modules of dynamic code, as above, and what calls their functions)
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     # import cycles, each from its own directory too (not the one without hints, which
     # cycles_test.py checks the inferred hints of)
@@ -96,7 +98,9 @@ def main() -> int:
         pkg = Path(tmp) / "snakehead_stdlib"
         shutil.copytree(ROOT / "stdlib", pkg)
         (pkg / "__init__.py").write_text("", encoding="utf-8")
-        ok, out = mypy(sorted(p for p in pkg.rglob("*.py") if p.name != "__init__.py" or p.parent != pkg), Path(tmp), [])
+        # (not those of dynamic code, as for tests/cases above)
+        ok, out = mypy(sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
+                       Path(tmp), [])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:
             failed += 1

@@ -45,7 +45,7 @@ inline const snakehead::dyn::Method snk_dyn_L_methods_[] = {
     {"__str__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<L*>(o)->str_()); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<L*>(o)->repr_()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<L>())); }, 0, nullptr, 0};
+inline const snakehead::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<L>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<L>};
 inline const bool snk_dyn_L_registered_ = snakehead::dyn::register_class(&snk_dyn_L_);
 
 }  // namespace snk::dynamic_exception_in_args

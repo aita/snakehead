@@ -11,74 +11,74 @@ file from_iterables.impl.cpp from_iterables.py
 71 27 yield str(i)
 82 28 print("end")
 c 47 87 24 gen
-141 12 for x in self.xs:
-151 13 yield x
-c 133 164 11 Bag_items
-206 8 def __init__(self, xs: list[int]) -> None:
-211 9 self.xs = xs
-f 207 212 8 __init__
-215 11 def items(self) -> Iterator[int]:
-f 216 221 11 items
-224 15 def me(self) -> "Bag":
-229 16 return self
-f 225 230 15 me
-233 19 def pair() -> tuple[int, int]:
-238 20 print("pair")
-239 21 return (3, 4)
-f 234 240 19 pair
-242 60 tuple(map(str, [1, 2])),
-f 243 248 60 <lambda>
-253 35 def main() -> None:
-259 36 print(list(range(3)), list(range(2, 9, 3)), list(range(3, 0, -1)), list(range(0)))
-340 38 tuple(range(3)),
-346 37 print(
-351 39 sorted(set(range(3))),
-357 37 print(
-361 40 sum(range(5)),
-367 37 print(
-372 41 max(range(1, 7)),
-384 42 sorted(range(3, 0, -1)),
-390 37 print(
-396 41 max(range(1, 7)),
-405 44 b = Bag([1, 2, 2])
-409 45 print(list(b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
-483 46 print(list(gen(2)), tuple(gen(2)), sorted(set(gen(3))))
-557 47 print(
-560 49 list(pair()),
-570 47 print(
-573 51 tuple(pair()),
-576 52 sorted(set((1, 1, 2))),
-581 47 print(
+144 12 for x in self.xs:
+156 13 yield x
+c 133 170 11 Bag_items
+212 8 def __init__(self, xs: list[int]) -> None:
+217 9 self.xs = xs
+f 213 218 8 __init__
+221 11 def items(self) -> Iterator[int]:
+f 222 227 11 items
+230 15 def me(self) -> "Bag":
+235 16 return self
+f 231 236 15 me
+239 19 def pair() -> tuple[int, int]:
+244 20 print("pair")
+245 21 return (3, 4)
+f 240 246 19 pair
+248 60 tuple(map(str, [1, 2])),
+f 249 254 60 <lambda>
+259 35 def main() -> None:
+265 36 print(list(range(3)), list(range(2, 9, 3)), list(range(3, 0, -1)), list(range(0)))
+346 38 tuple(range(3)),
+352 37 print(
+357 39 sorted(set(range(3))),
+363 37 print(
+367 40 sum(range(5)),
+373 37 print(
+378 41 max(range(1, 7)),
+390 42 sorted(range(3, 0, -1)),
+396 37 print(
+402 41 max(range(1, 7)),
+411 44 b = Bag([1, 2, 2])
+415 45 print(list(b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
+489 46 print(list(gen(2)), tuple(gen(2)), sorted(set(gen(3))))
+563 47 print(
+566 49 list(pair()),
+576 47 print(
+579 51 tuple(pair()),
 582 52 sorted(set((1, 1, 2))),
-586 53 sorted(set(pair())),
-602 47 print(
-603 53 sorted(set(pair())),
-607 47 print(
-608 51 tuple(pair()),
-621 55 t = (5, 6, 7)
-626 56 print(list(t), sorted(set(t)))
-661 57 print(list("abc"), tuple("añ"), sorted(set("hello")))
-684 59 tuple(x * x for x in range(3)),
-690 58 print(
-695 60 tuple(map(str, [1, 2])),
-697 58 print(
-700 60 tuple(map(str, [1, 2])),
-718 58 print(
-723 61 tuple(reversed([1, 2])),
-725 58 print(
-728 61 tuple(reversed([1, 2])),
-741 58 print(
-746 62 tuple(zip([1], ["a"])),
-748 58 print(
-751 62 tuple(zip([1], ["a"])),
-765 58 print(
-781 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
-821 65 print([list(range(i)) for i in range(3)])
-852 66 n = 4
-854 67 xs = list(range(n))
-869 68 n = 7
-870 69 xs.append(n)
-872 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
-f 254 892 35 main
-895 73 main()
-f 896 903 1 <module>
+587 47 print(
+588 52 sorted(set((1, 1, 2))),
+592 53 sorted(set(pair())),
+608 47 print(
+609 53 sorted(set(pair())),
+613 47 print(
+614 51 tuple(pair()),
+627 55 t = (5, 6, 7)
+632 56 print(list(t), sorted(set(t)))
+667 57 print(list("abc"), tuple("añ"), sorted(set("hello")))
+690 59 tuple(x * x for x in range(3)),
+696 58 print(
+701 60 tuple(map(str, [1, 2])),
+703 58 print(
+706 60 tuple(map(str, [1, 2])),
+724 58 print(
+729 61 tuple(reversed([1, 2])),
+731 58 print(
+734 61 tuple(reversed([1, 2])),
+747 58 print(
+752 62 tuple(zip([1], ["a"])),
+754 58 print(
+757 62 tuple(zip([1], ["a"])),
+771 58 print(
+787 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
+827 65 print([list(range(i)) for i in range(3)])
+858 66 n = 4
+860 67 xs = list(range(n))
+875 68 n = 7
+876 69 xs.append(n)
+878 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
+f 260 898 35 main
+901 73 main()
+f 902 909 1 <module>

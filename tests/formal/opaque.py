@@ -9,7 +9,7 @@ class Box:
 
 def half(x: int) -> float:
     tag = b"half"  # bytes: keeps the function outside the slice
-    return x / 2 + len(tag) - 4
+    return (x % 100) / 2 + len(tag) - 4
 
 
 def keep(b: Box, out: list[Box]) -> bytes:  # bytes: outside the slice

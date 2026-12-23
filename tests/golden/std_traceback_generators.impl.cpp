@@ -95,17 +95,21 @@ bool gen::snk_h_step(snakehead::Int& out)
                                                               15};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L16: yield 1
-        out = 1;
+        snakehead::shadow::root<1>(snk_roots_, out = 1);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 16);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -113,17 +117,19 @@ bool gen::snk_h_step(snakehead::Int& out)
         floordiv_1 = snakehead::Int{};
         if (!snakehead::floordiv(snakehead::Int(10), n, floordiv_1)) {
             snakehead::tb_here(&fn_, 17);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         x = floordiv_1.value();
         // L18: yield x
-        out = x;
+        snakehead::shadow::root<1>(snk_roots_, out = x);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 18);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }

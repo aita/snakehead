@@ -1,0 +1,8 @@
+back: noraise; may allocate: line 7 allocates a list
+by: noraise; may allocate: line 16 allocates a list
+total: noraise; may allocate: line 24 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+reassigned: noraise; may allocate: line 31 allocates a list
+gen: noraise; may allocate: line 40 is a generator, whose call allocates its frame
+main: may raise IndexError; may allocate: line 46 may make an int outside the small range ([2**62, 2**62]), a big int, which allocates
+$init: may raise IndexError; may allocate: line 58 calls main, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 46)
+$start: may raise IndexError; may allocate: line 58 calls $init, which calls main, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 46)

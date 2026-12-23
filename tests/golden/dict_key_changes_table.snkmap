@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file dict_key_changes_table.cppm dict_key_changes_table.py
+21 3 class Box:
+33 12 class Key:
+51 28 class Clear:
+63 37 class Key2:
+file dict_key_changes_table.impl.cpp dict_key_changes_table.py
+69 4 def __init__(self) -> None:
+76 5 self.d: dict[Key, int] = {}
+79 6 self.armed = False
+f 70 80 4 __init__
+83 13 def __init__(self, n: int, name: str) -> None:
+88 14 self.n = n
+89 15 self.name = name
+f 84 90 13 __init__
+93 17 def __eq__(self, other: object) -> bool:
+102 18 if BOX.armed:
+103 19 BOX.armed = False
+104 20 for i in range(200):   # the table is made again while it is searched
+111 21 BOX.d[Key(1000 + i, "x" + str(i))] = i
+121 22 return isinstance(other, Key) and self.n == other.n and self.name == other.name
+f 94 122 17 __eq__
+125 24 def __hash__(self) -> int:
+131 25 return self.n % 8
+f 126 132 24 __hash__
+135 29 def __init__(self) -> None:
+142 30 self.d: dict[Key2, int] = {}
+145 31 self.armed = False
+f 136 146 29 __init__
+149 38 def __init__(self, n: int) -> None:
+154 39 self.n = n
+f 150 155 38 __init__
+158 41 def __eq__(self, other: object) -> bool:
+164 42 if CLEAR.armed:
+165 43 CLEAR.armed = False
+166 44 CLEAR.d.clear()
+168 45 return isinstance(other, Key2) and self.n == other.n
+f 159 169 41 __eq__
+172 47 def __hash__(self) -> int:
+178 48 return 1
+f 173 179 47 __hash__
+182 51 def main() -> None:
+187 52 d = BOX.d
+193 53 for i in range(5):
+200 54 d[Key(8 * i, "k" + str(i))] = i
+206 55 BOX.armed = True
+208 56 print(d.get(Key(32, "k4"), -1), len(d))
+217 57 BOX.armed = True
+219 58 d[Key(40, "new")] = 7
+223 59 print(len(d), d[Key(40, "new")])
+230 60 e = CLEAR.d
+232 61 for i in range(5):
+239 62 e[Key2(i)] = i
+244 63 CLEAR.armed = True
+246 64 print(e.get(Key2(4), -1), len(e))
+255 65 for i in range(5):
+262 66 e[Key2(i)] = i
+267 67 CLEAR.armed = True
+269 68 e[Key2(3)] = 9
+273 69 print(len(e), [k.n for k in e])
+f 183 289 51 main
+292 76 def signs(s: set[float]) -> list[float]:
+299 77 return sorted(s)
+f 293 300 76 signs
+303 9 BOX = Box()
+321 34 CLEAR = Clear()
+328 72 main()
+330 80 a = {0.0, 1.0}
+332 81 b = {-0.0, 1.0}
+334 82 c = {-0.0}
+336 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
+380 84 a &= c
+384 85 print(signs(a))
+389 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+401 87 print(sorted(f))
+f 304 403 1 <module>
+406 9 BOX = Box()

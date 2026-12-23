@@ -199,26 +199,28 @@ snakehead::str Shape::describe()
     snakehead::str tmp_1 = snk_h_get0_names_1[0];
     snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
     SNK_CHECK(45);
-    snakehead::str snk_h_get0_area_unit_1 = snk_h_get0_area_unit();
-    SNK_CHECK(45);
-    Color snk_h_get0_default_color_1 = snk_h_get0_default_color();
-    SNK_CHECK(45);
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::str, Color,
               snakehead::str, std::variant<snakehead::str, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_get0_sides_1);
+    snakehead::Int tmp_2 = snakehead::int_text(snk_h_get0_sides_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_get0_area_unit_1 = snk_h_get0_area_unit();
     snakehead::shadow::root<2>(snk_roots_, snk_h_get0_area_unit_1);
+    SNK_CHECK(45);
+    Color snk_h_get0_default_color_1 = snk_h_get0_default_color();
     snakehead::shadow::root<3>(snk_roots_, snk_h_get0_default_color_1);
-    snakehead::str tmp_2 = snakehead::str(enum_name_(snk_h_get0_default_color_1));
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_CHECK(45);
+    snakehead::str tmp_3 = snakehead::str(enum_name_(snk_h_get0_default_color_1));
+    snakehead::shadow::root<4>(snk_roots_, tmp_3);
     snakehead::shadow::root<3>(snk_roots_, snk_h_get0_default_color_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> snk_h_get0_note_1 = snk_h_get0_note();
     snakehead::shadow::root<5>(snk_roots_, snk_h_get0_note_1);
     SNK_CHECK(45);
-    return snakehead::format(tmp_1, " ", snk_h_get0_sides_1, " ", snk_h_get0_area_unit_1, " ",
-                             tmp_2, " ", ::snk::class_constants::union_text_(snk_h_get0_note_1));
+    return snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_get0_area_unit_1, " ", tmp_3, " ",
+                             ::snk::class_constants::union_text_(snk_h_get0_note_1));
 }
 
 // L48: def info(cls) -> str:

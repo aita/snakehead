@@ -109,13 +109,18 @@ template <class T> bool each<T>::snk_h_step(T& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"each", "generator_generic.py", 17};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_it_1 != x_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x = *x_it_1;
             ++x_it_1;
             if (!SNK_POLL()) {
@@ -123,7 +128,7 @@ template <class T> bool each<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
             // L19: yield x
-            out = x;
+            snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
@@ -133,6 +138,7 @@ template <class T> bool each<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -218,13 +224,18 @@ template <class T> bool last_of<T>::snk_h_step(T& out)
                                                               22};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_it_1 != x_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x = *x_it_1;
             ++x_it_1;
             if (!SNK_POLL()) {
@@ -232,7 +243,7 @@ template <class T> bool last_of<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
             // L24: yield x
-            out = x;
+            snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
@@ -242,6 +253,7 @@ template <class T> bool last_of<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
         // L25: return xs[-1]
         returned = xs[-1];
         state = -1;
@@ -383,6 +395,9 @@ template <class T> bool tagged<T>::snk_h_step(T& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "generator_generic.py", 28};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -394,14 +409,20 @@ template <class T> bool tagged<T>::snk_h_step(T& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -510,6 +531,9 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"pairs", "generator_generic.py", 36};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -523,12 +547,13 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
         i_cut_1 = false;
         snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
         for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L38: yield (ks[i], vs[i])
-            out = std::pair<K, V>{ks[i], vs[i]};
+            snakehead::shadow::root<1>(snk_roots_, out = std::pair<K, V>{ks[i], vs[i]});
             state = 1;
             return true;
         case 1:;
@@ -538,6 +563,7 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -657,13 +683,18 @@ template <class T> bool Bag_each<T>::snk_h_step(T& out)
                                                               45};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_seq_1 = self->items;
         x_it_1 = x_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_it_1 != x_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x = *x_it_1;
             ++x_it_1;
             if (!SNK_POLL()) {
@@ -671,7 +702,7 @@ template <class T> bool Bag_each<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
             // L47: yield x
-            out = x;
+            snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
@@ -681,6 +712,7 @@ template <class T> bool Bag_each<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -772,6 +804,9 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
                                                               49};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -779,7 +814,9 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
         _from_1 = snakehead::Int(0);
         _to_1 = n;
         _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::shadow::safe_point();
         for (; _range_1.next(_); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -788,8 +825,11 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
             inner_1 = self->each();
         case 1:;
             if (snakehead::delegate(inner_1, out)) {
+                snakehead::shadow::root<1>(snk_roots_, out);
                 state = 1;
                 return true;
+            } else {
+                snakehead::shadow::root<1>(snk_roots_, out);
             }
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 51);
@@ -797,6 +837,7 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;

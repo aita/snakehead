@@ -97,76 +97,76 @@ l 246 259
 260 59 try:
 261 64 try:
 266 65 while fails(5):
-l 262 274
-278 68 print(lines(e.__traceback__), names(e))
-l 275 288
-289 64 try:
-290 69 try:
-295 70 for i in range(10 // 0):
-321 71 print(i)
-328 70 for i in range(10 // 0):
-332 71 print(i)
-l 291 336
-340 73 print(lines(e.__traceback__), names(e))
-l 337 350
-351 69 try:
-352 74 try:
-355 75 cleanup(0)
-l 353 357
-361 77 print(lines(e.__traceback__), names(e))
-l 358 371
-372 74 try:
-373 78 try:
-376 79 handler_raises()
-l 374 378
-382 81 print(lines(e.__traceback__), names(e))
-392 82 ctx = e.__context__
-395 83 if ctx is not None:
-397 84 print(lines(ctx.__traceback__), names(ctx))
-l 379 410
-411 78 try:
-412 85 f: Callable[[int], int] = lambda x: 10 // x
-414 86 try:
-417 87 f(0)
-l 415 420
-424 89 print(lines(e.__traceback__), names(e))
-l 421 434
-436 86 try:
-437 90 try:
-440 91 xs = [1]
-442 92 for k in [0, 1, 2]:
-449 93 xs.append(xs[k + 5])
-l 438 453
-457 95 print(lines(e.__traceback__), names(e))
-l 454 467
-468 90 try:
-469 96 e2 = ValueError("fresh")
-472 97 print(e2.__traceback__ is None)
-475 98 try:
-478 99 try:
-482 100 raise e2
-l 479 483
-487 102 raise
-l 484 490
-491 99 try:
-l 476 492
-496 104 print(lines(e.__traceback__))
-l 493 504
-505 98 try:
-506 105 try:
-510 106 raise e2
-l 507 511
-515 108 print(lines(e.__traceback__))
-l 512 523
-524 105 try:
-f 192 525 53 main
-528 4 import traceback
-535 111 main()
-538 112 try:
-540 113 main_x = [1][3]
-l 539 542
-546 115 print(lines(e.__traceback__), names(e))
-l 543 556
-557 112 try:
-f 529 558 1 <module>
-561 4 import traceback
+l 262 273
+277 68 print(lines(e.__traceback__), names(e))
+l 274 287
+288 64 try:
+289 69 try:
+294 70 for i in range(10 // 0):
+320 71 print(i)
+327 70 for i in range(10 // 0):
+331 71 print(i)
+l 290 335
+339 73 print(lines(e.__traceback__), names(e))
+l 336 349
+350 69 try:
+351 74 try:
+354 75 cleanup(0)
+l 352 356
+360 77 print(lines(e.__traceback__), names(e))
+l 357 370
+371 74 try:
+372 78 try:
+375 79 handler_raises()
+l 373 377
+381 81 print(lines(e.__traceback__), names(e))
+391 82 ctx = e.__context__
+394 83 if ctx is not None:
+396 84 print(lines(ctx.__traceback__), names(ctx))
+l 378 409
+410 78 try:
+411 85 f: Callable[[int], int] = lambda x: 10 // x
+413 86 try:
+416 87 f(0)
+l 414 419
+423 89 print(lines(e.__traceback__), names(e))
+l 420 433
+435 86 try:
+436 90 try:
+439 91 xs = [1]
+441 92 for k in [0, 1, 2]:
+448 93 xs.append(xs[k + 5])
+l 437 452
+456 95 print(lines(e.__traceback__), names(e))
+l 453 466
+467 90 try:
+468 96 e2 = ValueError("fresh")
+471 97 print(e2.__traceback__ is None)
+474 98 try:
+477 99 try:
+481 100 raise e2
+l 478 482
+486 102 raise
+l 483 489
+490 99 try:
+l 475 491
+495 104 print(lines(e.__traceback__))
+l 492 503
+504 98 try:
+505 105 try:
+509 106 raise e2
+l 506 510
+514 108 print(lines(e.__traceback__))
+l 511 522
+523 105 try:
+f 192 524 53 main
+527 4 import traceback
+534 111 main()
+537 112 try:
+539 113 main_x = [1][3]
+l 538 541
+545 115 print(lines(e.__traceback__), names(e))
+l 542 555
+556 112 try:
+f 528 557 1 <module>
+560 4 import traceback

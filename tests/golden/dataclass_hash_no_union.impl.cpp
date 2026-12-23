@@ -55,19 +55,16 @@ SNK_SMALL void main()
     static constexpr snakehead::Function fn_{"main", "dataclass_hash_no_union.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<P>, snakehead::stack<P>, snakehead::dict<P*,
-              snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::stack<P>, snakehead::dict<P*, snakehead::Int>);
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<0>(snk_roots_, p_obj);
-    snakehead::stack<P> p_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, p_obj_1);
     snakehead::dict<P*, snakehead::Int> d = snakehead::dict<P*, snakehead::Int>{{snakehead::init_rooted(snakehead::make<P>(), 1, 2),
                                                                                  3}};
-    snakehead::shadow::root<2>(snk_roots_, d);
+    snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::print(d.contains(snakehead::init_rooted(p_obj.make(), 1, 2)),
-                     d[snakehead::init_rooted(p_obj_1.make(), 1, 2)]);
-    snakehead::shadow::unroot<2>(snk_roots_);
+                     d[snakehead::init_rooted(snakehead::make<P>(), 1, 2)]);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

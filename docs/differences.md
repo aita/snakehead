@@ -36,11 +36,27 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
-- An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
-  `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
-  (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).
+- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
+  has written `a ` by then.
+- The repr of values nested in one another, exceptions in exceptions' args included, raises
+  RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
+  its stack does, several times deeper (`tests/cases/exception_text_deep.py`).
+- A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
+  RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
+  `dict.__repr__` goes on over the changed table.
+- `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
+  `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
+  or leads back to the dataclass, or where the object is in a list or a dict: these show the
+  object's class and address.
+- A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
-  `FileNotFoundError` of it, with `errno` and `strerror`, shown as `[Errno 2] nope`.
+  `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
+  code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
+- In typed code a StopIteration raised by the function of a `map()` or a `filter()` ends a loop over it, but
+  for good: a later `next()` of the same iterator gives StopIteration, where CPython's goes on with the
+  source's next element.
+- `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
+  decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
@@ -53,6 +69,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
+  errors: attributes are read and set directly, so CPython would call them and compiled code would
+  not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
+  and they are not called). In dynamic code so are `x.__class__ = C`, `x.__dict__ = d` and a special
+  method taken away by `__iadd__ = None` in a class body (`tests/rejects/dynamic_class_assigned.py`,
+  `dynamic_dunder_none.py`).
 - `cls(...)` and `-> Self` are checked where mypy trusts the program (SPEC.md 8.1 item 31): an argument
   a subclass's `__init__` has another type for is a TypeError before the object is made, and the
   result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
@@ -70,6 +92,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- A list that crosses between typed and dynamic code (`# snakehead: dynamic`) is copied, so a change of
+  the copy does not reach the list it was made of, nor the other way round: a `list[int]` variable
+  passed to a dynamic function that appends to it, a typed function's or property's `list[int]` that is
+  a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
+  typed list read from an object's field, whose change through the copy is a `TypeError`. A
+  `list[Any]` is not copied.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).
@@ -128,8 +156,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   is not CPython's, at its outermost operation (`Types.warn_wrapped`, from `Builtins.int_binop`
   and unary minus: SPEC.md 8.1 item 20).
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
-  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace" and
-  "backslashreplace" are applied). By `Passes.cpython_diffs`
+  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace",
+  "backslashreplace" and "surrogatepass" are applied). By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting
@@ -148,9 +176,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- In dynamic code (`# snakehead: dynamic`), a class whose `__exit__` has a parameter
-  without an annotation, or returns a value without one, is refused by the C++ path (`does not
-  compile to C++ yet`); `snakehead vm` runs it.
+- In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
+  `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
+  TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
+- `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
+  class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
+  `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
 - An exception class's own `__format__`, and a generic exception class's own `__str__` or
   `__repr__`, are refused.
 - Standard modules beyond the supported part (tier 1), each with what it waits on:
@@ -179,6 +210,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython sends); `StopIteration.value`
   (typeshed types it `Any`: it waits on `Any` narrowed where written); a generator nested in
   a method or a generic function, or sharing a variable assigned again or `nonlocal`.
+- Assignment expressions (`x := e`) in a class body, a default value, a decorator or a class's
+  bases, and in a form the checker decides when compiling.
 - Coroutines beyond the supported part (each waits on a decision): async generators and `async
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a

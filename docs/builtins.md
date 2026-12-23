@@ -123,6 +123,31 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   loops come before the statement; elsewhere the HIR holds it as a `Comp` (its statements and
   the hidden local), lowered where it is among the statement's other operands, so Python's
   order of evaluation and short-circuiting (`and`, `or`, `if`-`else`, a `while` condition) hold.
+- An assignment expression `x := e` (PEP 572), wherever CPython's grammar takes one. `x` is an
+  ordinary local (a module variable under `global`, a cell under `nonlocal`), typed by its first
+  binding as any other; the expression has the type of `e`, as mypy gives it. In the HIR it is a
+  `Comp` that assigns `x` and gives it, so there is no node of its own.
+  - **Order.** Each operand has the value it has when CPython evaluates it: `x + (x := 2) + x` is 5
+    where `x` was 1, `x += (x := 5)` adds to the old `x`, and `xs[i] = (i := 2)` stores at 2. The
+    reads that a later `:=` of the statement overtakes are found on the syntax tree, in CPython's
+    order (`Ast_walk.overtaken`), and each is taken into a temporary where it stands
+    (`Narrow.held_read`), so a form the checker rewrites, which may read its operand again or in
+    another order, reads the temporary. `o.x op= v`, `o[k] op= v` and `o.x = v` whose `v` binds a name
+    the target reads are written out first. A read or a `:=` that a form would still run twice is
+    an error, never a wrong value (`semantic/hold.ml`). No other operand gets a temporary, and a program
+    without `:=` is as it was.
+  - **Scope.** In a comprehension it binds in the function around it, in a lambda in the lambda.
+    Rebinding a comprehension's variable, `:=` in a comprehension's iterable or in a comprehension
+    of a class body are CPython's SyntaxErrors, with its messages (`syntax/walrus.ml`).
+  - **Assigned or not.** The definite assignment follows the operands in their order, with one
+    answer where a condition holds and one where it does not: after `if a and (m := f()):`, `m` is
+    assigned in the body, not after the statement. A name bound only in a comprehension is not
+    assigned after it (the iterable may be empty).
+  - **Narrowing.** A test of `(x := e)` tells of `x` what a test of `x` does (`is not None`,
+    `isinstance()`, `==` of a Literal or an Enum). What a test before the statement told of `x` is
+    dropped where the statement binds it, unless every read of `x` there is in the value of its
+    only `:=` (`while (node := node.next) is not None`).
+  - Not supported yet: in a class body, a default value, a decorator or a class's bases.
 - A generator expression as the one argument of `sum`, `min`, `max`, `sorted`, `list`, `set` and
   `str.join`, which take all its elements before doing anything else, is the list (set)
   comprehension it amounts to. `any()` and `all()` (of a generator expression, a list or any
@@ -366,7 +391,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
     the codec meets an error, and an unsupported one is then the LookupError of an unknown
     handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
     catchable.
-  - The handlers "strict" (the default), "ignore", "replace" and "backslashreplace" are applied,
+  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace" and
+    "surrogatepass" (utf-8's: a lone surrogate is its three bytes) are applied,
     for a literal `errors` too (which is compiled to the named path): "ignore" drops
     the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
     and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
@@ -484,8 +510,8 @@ dummies and growth, how each operator builds its result, with `hash()`'s values
 (`detail::element_hash`). So `print(s)`, `str(s)`, `repr(s)` and f-strings show a set in CPython's
 order, `set()` and `frozenset()` when empty; an element's `__hash__` runs once an operation and
 its `__eq__` only against elements of the same hash that are not the same object. A display of
-three constants or more is one frozenset constant CPython merges into a new set, another order
-than adding them gives (`Check.set_display`, `snakehead::set_constant`). Equal constants of a
+three to thirty constants is one frozenset constant CPython merges into a new set, another order
+than adding them gives (`Check.set_display`, `snakehead::set_constant`; a longer one's are added in turn). Equal constants of a
 module are one object there, the first one compiled (a nested function's before those of the code
 around it), so `{1, 9, 17}` can show the order of a `{17, 9, 1}` elsewhere in the file:
 `Ast_walk.shared_sets` finds that one. Two are equal when what is left in them is: the first of
@@ -512,7 +538,8 @@ A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(
 `d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
 get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
 std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a
-default), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
+default); `d.get(k, None)` is the same, and `d.pop(k, None)` gives that type too (`pop_or_none`), where the
+values may not be None themselves (`tests/cases/dict_pop_none.py`), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
 new dict). A set's are `s.add`, `s.remove`, `s.discard`, `s.clear`, `s | s2`, `s & s2`, `s - s2`
 and `sorted(s)`. A list, a set, a frozenset or a `tuple[T, ...]` makes a set (`set(xs)`, a copy
 for a set; `snakehead::set_of`), `set()` and `dict()` are empty where their type is annotated,

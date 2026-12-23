@@ -1,0 +1,7 @@
+fixed: noraise; may allocate: line 14 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+ranged: noraise; may allocate: line 19 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
+caught: noraise; may allocate: line 27 allocates a str
+counted: noraise; may allocate: line 37 allocates a str
+bounded: noraise; may allocate: line 54 allocates a str
+$init: noraise; may allocate: line 43 calls fixed, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 14)
+$start: noraise; may allocate: line 42 calls $init, which calls fixed, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 14)

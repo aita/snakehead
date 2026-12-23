@@ -1,0 +1,17 @@
+tick: may raise KeyError; may allocate: line 11 appends to a list, which can allocate
+K.__init__: noraise; noalloc
+K.__eq__: may raise KeyError; may allocate: line 21 allocates a str
+K.__hash__: may raise KeyError; may allocate: line 25 allocates a str
+K.__str__: may raise KeyError; may allocate: line 29 calls tick, which appends to a list, which can allocate (line 11)
+K.__repr__: may raise KeyError; may allocate: line 32 calls tick, which appends to a list, which can allocate (line 11)
+K.__format__: may raise KeyError; may allocate: line 35 calls tick, which appends to a list, which can allocate (line 11)
+now: may raise KeyError; noalloc
+size: noraise; noalloc
+ints: noraise; may allocate: line 57 allocates a str
+strs: noraise; may allocate: line 61 allocates a str
+bools: noraise; may allocate: line 65 allocates a str
+main: may raise KeyError, ValueError, IndexError; may allocate: line 69 allocates a K object (it escapes: stored in a literal at line 69)
+more: may raise KeyError; may allocate: line 103 allocates a K object (it escapes: stored in a literal at line 103)
+s_of: noraise; may allocate: line 117 allocates a list
+$init: may raise KeyError, ValueError, IndexError; may allocate: line 6 allocates a list
+$start: may raise KeyError, ValueError, IndexError; may allocate: line 6 calls $init, which allocates a list (line 6)

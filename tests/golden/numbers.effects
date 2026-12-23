@@ -1,2 +1,2 @@
-ratio: may raise ZeroDivisionError; noalloc
-main: may raise ZeroDivisionError; noalloc
+ratio: may raise OverflowError, ZeroDivisionError; noalloc
+main: may raise OverflowError, ZeroDivisionError; noalloc

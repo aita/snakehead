@@ -291,41 +291,41 @@ f 1262 1298 290 field
 1306 301 d = {"a" + str(i): fresh(i) for i in range(4)}
 1330 302 n = 0
 1332 303 for k, v in d.items():
-1339 304 d = {"z": ["y"]}
-1341 305 churn(3)
-1343 306 n += len(k) + len(v[0])
-1347 307 return n
-f 1302 1348 300 mapping
-1351 310 def text() -> str:
-1359 311 s = "abc" + str(123456)
-1362 312 out = ""
-1365 313 for c in s:
-1373 314 s = "x"
-1374 315 churn(3)
-1376 316 out += c
-1382 317 return out
-f 1352 1383 310 text
-1386 320 def numbered() -> str:
-1394 321 q = fresh(40)
-1398 322 out = ""
-1401 323 for i, e in enumerate(q):
-1414 324 q = ["other"]
-1415 325 churn(3)
-1417 326 out += e + str(i)
-1422 327 return out
-f 1387 1423 320 numbered
-1426 8 import textwrap
-1447 238 GLOBAL: list[str] = []
-1450 330 print(dead(100, Resource("first")))
-1460 331 print(generators())
-1465 332 print(withs())
-1470 333 print(excepts())
-1475 334 print(calls())
-1480 335 print(bigints())
-1485 336 print(nested(Quiet(), Mgr(), True))
-1494 337 print(text_first(Quiet(), Mgr(), True))
-1504 338 print(replaced())
-1509 339 print(local(), closure(), module_var(), field(Box()))
-1534 340 print(mapping(), text(), numbered())
-f 1427 1547 1 <module>
-1550 8 import textwrap
+1341 304 d = {"z": ["y"]}
+1343 305 churn(3)
+1345 306 n += len(k) + len(v[0])
+1349 307 return n
+f 1302 1350 300 mapping
+1353 310 def text() -> str:
+1361 311 s = "abc" + str(123456)
+1364 312 out = ""
+1367 313 for c in s:
+1375 314 s = "x"
+1376 315 churn(3)
+1378 316 out += c
+1384 317 return out
+f 1354 1385 310 text
+1388 320 def numbered() -> str:
+1396 321 q = fresh(40)
+1400 322 out = ""
+1403 323 for i, e in enumerate(q):
+1416 324 q = ["other"]
+1417 325 churn(3)
+1419 326 out += e + str(i)
+1424 327 return out
+f 1389 1425 320 numbered
+1428 8 import textwrap
+1449 238 GLOBAL: list[str] = []
+1452 330 print(dead(100, Resource("first")))
+1462 331 print(generators())
+1467 332 print(withs())
+1472 333 print(excepts())
+1477 334 print(calls())
+1482 335 print(bigints())
+1487 336 print(nested(Quiet(), Mgr(), True))
+1496 337 print(text_first(Quiet(), Mgr(), True))
+1506 338 print(replaced())
+1511 339 print(local(), closure(), module_var(), field(Box()))
+1536 340 print(mapping(), text(), numbered())
+f 1429 1549 1 <module>
+1552 8 import textwrap

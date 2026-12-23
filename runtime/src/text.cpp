@@ -33,8 +33,17 @@ std::string to_text(const char* s) { return s; }
 std::string to_text(bool v) { return v ? "True" : "False"; }
 std::string to_text(int v) { return to_text(static_cast<std::int64_t>(v)); }
 #if SNAKEHEAD_BIGINT
-// a big one: its decimal digits, CPython's ValueError past 4300 (pending, the text empty)
-std::string to_text(Int v) { return v.is_small() ? to_text(v.value()) : bigint::to_decimal(v.word()); }
+// a big one: its decimal digits. CPython's ValueError past 4300 goes on to the innermost guard at
+// once, as what a __repr__ raises inside a container's text does: no code tests after a text is made.
+std::string to_text(Int v)
+{
+    if (v.is_small())
+        return to_text(v.value());
+    std::string text = bigint::to_decimal(v.word());
+    onward_if_raised();
+    return text;
+}
+void int_text_big(Int v) { (void)to_text(v); }
 #else
 std::string to_text(Int v) { return to_text(v.value()); }
 #endif

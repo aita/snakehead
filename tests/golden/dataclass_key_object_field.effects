@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__eq__: noraise; may allocate: line 14 allocates a str
+K.__hash__: noraise; may allocate: line 18 allocates a str
+main: noraise; may allocate: line 34 allocates a K object (it escapes: passed to F(), which keeps it at line 36)
+$init: noraise; may allocate: line 6 allocates a list
+$start: noraise; may allocate: line 6 calls $init, which allocates a list (line 6)

@@ -142,8 +142,8 @@ snakehead::Int outer2()
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::root<2>(snk_roots_, snk_h_bound_y);
     for (std::int64_t i = 0; i < 3; i++) {
-        snakehead::shadow::safe_point();
         base->value += i;
+        snakehead::shadow::safe_point_big(base->value);
     }
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     snakehead::shadow::root<3>(snk_roots_, fs);

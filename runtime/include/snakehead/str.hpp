@@ -270,7 +270,7 @@ private:
     SNAKEHEAD_INLINE std::int64_t place(Int index) const
     {
         const std::int64_t n = size().value();
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -346,13 +346,14 @@ SNAKEHEAD_COLD bool repeat_overflows(const str& s, std::int64_t times);
 SNAKEHEAD_INLINE str operator*(const str& s, Int times)
 {
     // (at most 4 bytes of CPython's for each UTF-8 byte: within the runtime's limit, no size raises)
-    if (times.value() > 0 &&
-        request_bytes(s.view().size(), static_cast<std::uint64_t>(times.value())) > detail::max_own_bytes) [[unlikely]] {
-        if (detail::repeat_overflows(s, times.value()))
+    const std::int64_t n = times.repeat_count();
+    if (n > 0 &&
+        request_bytes(s.view().size(), static_cast<std::uint64_t>(n)) > detail::max_own_bytes) [[unlikely]] {
+        if (detail::repeat_overflows(s, n))
             fault(FaultKind::OverflowError, "repeated string is too long");
         fault(FaultKind::MemoryError, "");
     }
-    return repeat(s, times.value());
+    return repeat(s, n);
 }
 SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
 
@@ -480,7 +481,7 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
 // f"{x:{w}.{p}f}": a spec made when the program runs, checked then as CPython checks it
 // (ValueError with its message); an empty one formats as str() does.
 namespace detail {
-// why CPython rejects the spec for a value of this kind ('i' int, 'f' float, 's' str), or
+// why CPython rejects the spec for a value of this kind ('i' int, 'b' bool, 'f' float, 's' str), or
 // an empty string
 std::string spec_problem(char kind, std::string_view spec);
 }
@@ -512,20 +513,20 @@ SNAKEHEAD_INLINE str format_str(const str& s, const str& spec)
 }
 SNAKEHEAD_INLINE str format_bool(bool v, const str& spec)
 {
-    check_spec('i', spec);
+    check_spec('b', spec);
     return spec.view().empty() ? str(v ? "True" : "False") : format_bool(v, spec.view());
 }
 // chr(i)
 SNAKEHEAD_INLINE str chr(Int code)
 {
-    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+    if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
         fault(FaultKind::ValueError, "chr() arg not in range(0x110000)");
     return chr_unchecked(code.value());
 }
 // "%c" % code: chr(code), with CPython's OverflowError past the range (chr's is a ValueError)
 SNAKEHEAD_INLINE str percent_chr(Int code)
 {
-    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+    if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
         fault(FaultKind::OverflowError, "%c arg not in range(0x110000)");
     return chr_unchecked(code.value());
 }
@@ -599,6 +600,28 @@ std::uint64_t hash_key(const str& s);
 inline bool key_equal(Int a, Int b) { return a == b; }
 inline bool key_equal(bool a, bool b) { return a == b; }
 inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
+
+namespace detail {
+// Whether hash_key and key_equal of a K run code of the program (an object's __hash__ and
+// __eq__), which may be seen to run, may answer otherwise the next time and may change the very
+// table that is searched. Then an entry keeps its hash, as CPython's do: a key is hashed once by
+// each operation, __eq__ is called only for an equal hash, and an object is equal to itself.
+template <class K>
+inline constexpr bool key_runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K>);
+template <>
+inline constexpr bool key_runs_code<Int> = false;
+template <>
+inline constexpr bool key_runs_code<str> = false;
+template <class... Ts>
+inline constexpr bool key_runs_code<std::variant<Ts...>> = (key_runs_code<Ts> || ...);
+template <>
+inline constexpr bool key_runs_code<std::monostate> = false;
+template <class A, class B>
+inline constexpr bool key_runs_code<std::pair<A, B>> = key_runs_code<A> || key_runs_code<B>;
+template <class... Ts>
+inline constexpr bool key_runs_code<std::tuple<Ts...>> = (key_runs_code<Ts> || ...);
+}  // namespace detail
+
 // a union key: its member's (None's for std::monostate); members of different types differ
 inline std::uint64_t hash_key(std::monostate) { return 0x5bd1e995ULL; }
 inline bool key_equal(std::monostate, std::monostate) { return true; }
@@ -758,6 +781,19 @@ SNAKEHEAD_INLINE void check_key(const std::tuple<Ts...>& t)
 std::string to_text(const str& s);
 std::string to_text(std::int64_t v);
 std::string to_text(Int v);
+// v, an f-string's piece whose text is made after the pieces to its right are evaluated: CPython's
+// ValueError now where it has more than 4300 digits (to_text raises it)
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_COLD void int_text_big(Int v);
+SNAKEHEAD_INLINE Int int_text(Int v)
+{
+    if (!v.is_small()) [[unlikely]]
+        int_text_big(v);
+    return v;
+}
+#else
+SNAKEHEAD_INLINE Int int_text(Int v) { return v; }
+#endif
 std::string to_text(int v);
 std::string to_text(double v);          // repr(): shortest round trip, Python's spelling
 std::string to_text(bool v);

@@ -76,6 +76,7 @@ MODULE_SPELLING = "a class imported both by name and through its module: inferen
 NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
+CALLED_BY_SORT = "a __lt__ only the runtime calls (sort, min), never the program: it is not inferred"
 NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make, or it is a template left uninstantiated): it is not inferred (D7)"
 FORWARD_DEF = "a closure reading a def (or the list of closures) of its enclosing function that comes after it: the def's type must be written, as the later assignment gives the variable its type, so without its hints the read is labelled not supported"
 NESTED_FUNCTIONS ="a nested function (a default from the enclosing scope, or a function value) inference does not fill"
@@ -109,6 +110,7 @@ REFLECTION_ONLY = "a method reached only by name through reflection (reflect.met
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
 BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
 
+INTO_DYNAMIC = "a value given to a dynamic module's Any parameter: only its hint says that its items are boxed (dict[str, Any], list[Any]), so inference types it by its items, which no Any holds"
 LOOPED_FUNCTIONS = "functions called through a loop over a tuple or a list of them: the loop's element type is asked for before their results are inferred"
 SELF_HINT = "a Self hint: inference writes the class the method is written in, which a use of a subclass's result (`Circle(1).set_scale(2).set_radius(3)`), or a result of another method with a written Self, does not fit"
 PROPERTY_SETTER = "a property with a setter: an assignment to it is no call inference follows, so its setter needs hints, and its getter is not inferred apart from it"
@@ -116,12 +118,41 @@ OBJECT_PARAMETER = "by design: a parameter hinted object (__contains__'s): infer
 UNCALLED = "a function the program never calls, or calls only with arguments that do not fit (CPython raises TypeError): it is not inferred (D7)"
 INIT_CALLED_LATER = "an __init__ whose field is read, or whose class is passed on, where the checker comes before the first call that would fill its parameters"
 HIDDEN_NUMBER = "the C++ differs only in a hidden local's number, which counts the variables declared so far: a module variable that inference writes a hint for is declared before the top is checked"
+PARTIAL_BY_WALRUS = "a local that starts as None and gets its value from an assignment expression: only an assignment statement settles its type"
 
 VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_exit_any.py::M.__exit__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit_any.py::T.__exit__": DYNAMIC_MODULE,
+    "tests/cases/exit_returns_int.py::Tries.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_returns_int.py::Text.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_returns_int.py::Items.__exit__": WITH_UNHINTED,
+    "tests/cases/int_text_pieces.py::boom": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/int_text_pieces.py::g": NARROWED_UNIONS,
+    "tests/cases/eq_of_fields.py::Own.__init__": PLACEHOLDER_USE,
+    "tests/cases/eq_of_fields.py::L.__init__:self.head": PARTIAL_TYPES,
+    "tests/cases/eq_of_fields.py::go": NARROWED_UNIONS,
+    "tests/cases/dynamic_exit.py::go": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::noexc": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::fin": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::gen": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::keep": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::Mixed.__exit__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::Bools.__exit__": DYNAMIC_MODULE,
+    "tests/cases/exit_literal.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_literal.py::Loud.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_literal.py::narrowed:x": PARTIAL_TYPES,
+    "tests/cases/generic_hashed.py::uniq": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::inner": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::outer": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::Repo.put": GENERIC_CLASSES,
+    "tests/cases/generic_hashed.py::Bag.add": GENERIC_CLASSES,
+    "tests/cases/int_text_limit.py::W.__exit__": WITH_UNHINTED,
+    "tests/cases/int_text_order.py::bad": BY_DESIGN_RAISE_ONLY,
     "tests/cases/dataclass_eq_inherited.py::same": BASE_CLASS_PARAMETER,
+    "tests/cases/dataclass_eq_false_below.py::same": BASE_CLASS_PARAMETER,
     "tests/cases/exception_in_args_text.py::Wrap.__init__": BASE_CLASS_PARAMETER,
     "tests/cases/module_var_augmented_unassigned.py::f": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::g": LOOPED_FUNCTIONS,
@@ -268,6 +299,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generator_expressions.py::calls": GENERATOR_KINDS,
     "tests/cases/generator_fault_inside.py::Scope.__exit__": WITH_UNHINTED,
     "tests/cases/generator_fault_outside.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_in_method.py::Box.items.g": NESTED_FUNCTIONS,
+    "tests/cases/generator_in_method.py::Box.below.g": NESTED_FUNCTIONS,
+    "tests/cases/std_copy.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/std_copy.py::Counted.__deepcopy__": "called by copy.deepcopy() alone, by name from dynamic code: no call of it types it",
+    "tests/cases/std_graphlib.py::order": INTO_DYNAMIC,
+    "tests/cases/std_json.py::total": BY_DESIGN_ANY,
+    "tests/cases/std_json.py::main:loop": INTO_DYNAMIC,
     "tests/cases/generator_generic.py::each": LINKED_POSITIONS,
     "tests/cases/generator_generic.py::last_of": GENERATOR_KINDS,
     "tests/cases/generator_generic.py::tagged": BY_DESIGN_ONE_INSTANCE,
@@ -439,6 +477,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/parsing.py::Box.__init__": PLACEHOLDER_USE,
     "tests/cases/parsing.py::biggest:best": PARTIAL_TYPES,
     "tests/cases/parsing.py::describe": PLACEHOLDER_USE,
+    "tests/cases/protocol_in_union.py::A.name": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocol_in_union.py::B.name": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocol_in_union.py::f": NARROWED_UNIONS,
+    "tests/cases/protocol_in_union.py::g": BY_DESIGN_PROTOCOL,
     "tests/cases/protocols.py::Square.area": PROTOCOL_CONFORMANCE,
     "tests/cases/protocols.py::Square.scale": PROTOCOL_CONFORMANCE,
     "tests/cases/protocols.py::Circle.area": PROTOCOL_CONFORMANCE,
@@ -801,6 +843,46 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/list_of_containers.py::among": VARARGS,
     "tests/cases/generator_sources.py::c": GENERATOR_KINDS,
     "tests/cases/generator_sources.py::s": GENERATOR_KINDS,
+    "tests/cases/escape_kept_operands.py::Base.__lt__": CALLED_BY_SORT,
+    "tests/cases/escape_kept_operands.py::look_up:d": PARTIAL_TYPES,
+    "tests/cases/escape_kept_operands.py::look_up_twice:d": PARTIAL_TYPES,
+    "tests/cases/exception_args_objects.py::maybe": SUBCLASS_PARAMETER,
+    "tests/cases/exception_args_objects.py::main:d": PARTIAL_TYPES,
+    "tests/cases/exception_args_outlive.py::K.__init__": FIELD_READ_BY_ROOT,
+    "tests/cases/exception_args_outlive.py::g": RECURSION,
+    "tests/cases/exception_args_outlive.py::show": NARROWED_UNIONS,
+    "tests/cases/frame_objects_in_loops.py::Node.__init__": FIELD_READ_BY_ROOT,
+    "tests/cases/frame_objects_in_loops.py::Node.bump": PLACEHOLDER_USE,
+    "tests/cases/frame_objects_in_loops.py::Keeper.__init__:self.last": PARTIAL_TYPES,
+    "tests/cases/frame_objects_in_loops.py::Keeper.__init__:self.all": PARTIAL_TYPES,
+    "tests/cases/frame_objects_in_loops.py::f2:prev": PARTIAL_TYPES,
+    "tests/cases/frame_objects_in_loops.py::f9": WITH_UNHINTED,
+    "tests/cases/frame_objects_in_loops.py::f12:n": PARTIAL_TYPES,
+    "tests/cases/frame_objects_in_loops.py::Ctx.__enter__": WITH_UNHINTED,
+    "tests/cases/frame_objects_in_loops.py::Ctx.__exit__": WITH_UNHINTED,
+    "tests/cases/index_proofs_broken.py::Popper.__enter__": WITH_UNHINTED,
+    "tests/cases/index_proofs_broken.py::Popper.__exit__": WITH_UNHINTED,
+    "tests/cases/index_proofs_broken.py::Popper.__lt__": CALLED_BY_SORT,
+    "tests/cases/int_float_overflow.py::C.__exit__": WITH_UNHINTED,
+    "tests/cases/int_float_overflow.py::more:ys": PARTIAL_TYPES,
+    "tests/cases/int_huge_positions.py::empty_pops:xs": PARTIAL_TYPES,
+    "tests/cases/min_max_empty.py::main:f": PARTIAL_TYPES,
+    "tests/cases/min_max_empty.py::main:t": PARTIAL_TYPES,
+    "tests/cases/narrowing_after_calls.py::A.__init__": FIELD_READ_BY_ROOT,
+    "tests/cases/narrowing_after_calls.py::A.__init__:self.next": PARTIAL_TYPES,
+    "tests/cases/narrowing_after_calls.py::A.clear": PLACEHOLDER_USE,
+    "tests/cases/narrowing_after_calls.py::H.__init__": FIELD_READ_BY_ROOT,
+    "tests/cases/narrowing_after_calls.py::n3": NARROWED_UNIONS,
+    "tests/cases/narrowing_after_calls.py::n5": NARROWED_UNIONS,
+    "tests/cases/narrowing_after_calls.py::n6": NARROWED_UNIONS,
+    "tests/cases/narrowing_after_calls.py::n8": NARROWED_UNIONS,
+    "tests/cases/narrowing_after_calls.py::n9": NARROWED_UNIONS,
+    "tests/cases/narrowing_after_calls.py::n10": NARROWED_UNIONS,
+    "tests/cases/raising_operand_order.py::show": INT_FOR_FLOAT,
+    "tests/cases/text_changes_container.py::World.__init__:self.k": PARTIAL_TYPES,
+    "tests/cases/escape_kept_by_runtime.py::burn": RECURSION,
+    "tests/cases/map_stop_iteration.py::inside": GENERATOR_KINDS,
+    "tests/cases/next_default_order.py::bad": BY_DESIGN_RAISE_ONLY,
     "tests/cases/except_as_paths.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::quiet": NARROWED_UNIONS,
@@ -960,6 +1042,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/functools_cache_calls.py::again": DECORATORS,
     "tests/cases/functools_cache_calls.py::deep": DECORATORS,
     "tests/cases/functools_cache_depth.py::deep": DECORATORS,
+    "tests/cases/optional_equals_none.py::classes": "the first call gives only None, and == of two None is not supported",
+    "tests/cases/optional_equals_none.py::f": "the first call gives only None, and == of two None is not supported",
     "tests/cases/functools_cache_calls.py::fail": DECORATORS,
     "tests/cases/functools_cache_calls.py::maybe": DECORATORS,
     "tests/cases/functools_cache_calls.py::now": DECORATORS,
@@ -1141,6 +1225,27 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/typing_self_more.py::E.of": SELF_HINT,
     "tests/cases/typing_self_more.py::E.tagged": SELF_HINT,
     "tests/cases/typing_self_more.py::P.swap": SELF_HINT,
+    "tests/cases/assignment_expr_idioms.py::attr": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_idioms.py::Lexer.__init__:self.cur": PARTIAL_TYPES,
+    "tests/cases/assignment_expr_narrowing.py::val": UNION_RESULTS,
+    "tests/cases/assignment_expr_narrowing.py::walk": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_narrowing.py::main:w": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_reread.py::P.v": PROPERTY_SETTER,
+    "tests/cases/assignment_expr_shared.py::cells:seen": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_shared.py::chain": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_shared.py::deep": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_suspend.py::g": GENERATOR_KINDS,
+    "tests/cases/assignment_expr_uses.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/assignment_expr_uses.py::Box.swap": GENERIC_CLASSES,
+    "tests/cases/assignment_expr_uses.py::ident": LINKED_POSITIONS,
+    "tests/cases/assignment_expr_uses.py::make": BASE_CLASS_RESULT,
+    "tests/cases/assignment_expr_uses.py::lit": BY_DESIGN_LITERAL,
+    "tests/cases/assignment_expr_uses.py::early": PARTIAL_TYPES,
+    "tests/cases/assignment_expr_uses.py::main:h": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_uses.py::main:z": BY_DESIGN_ANY,
+    "tests/cases/unpack_other_types.py::f": NARROWED_UNIONS,
+    "tests/cases/unpack_other_types.py::g": SUBCLASS_PARAMETER,
+    "tests/cases/unpack_other_types.py::h": NARROWED_UNIONS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

@@ -72,7 +72,7 @@ PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts
           "noalloc": "allocating nothing verified", "noalloc_given": "allocating nothing given the compiler's", "noalloc_not": "allocating nothing not verified",
           "classes": "classes whose fields are set before they are read", "owners": "functions giving integers back early",
           "once": "generic functions checked once", "per_instance": "generic functions checked per instance",
-          "ranged": "functions with their int ranges verified", "range_exprs": "int expressions with a range", "ranged_wrapping": "functions with their int ranges verified, --no-bigint",
+          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_wrapping": "functions with their int ranges verified, --no-bigint",
           "runs": "programs run by the interpreter", "by_expect": "of them held to their expect line",
           "same": "functions inferred the same", "holes": "of them with something to infer", "left": "definitions left to the compiler's inference",
           "cases": "programs of tests/cases", "cases_whole": "of them with every function in the slice and every claim verified",
@@ -87,6 +87,21 @@ INTERP_GAPS = {
     "tests/cases/set_constant_long.py": "a set's order",
     "tests/cases/set_constants_shared.py": "a set's order",
     "tests/cases/set_order.py": "a set's order",
+    "tests/cases/set_constants_long.py": "a set's order",
+    # the interpreter's text and containers, of a runtime that has since learned more of CPython's
+    "tests/cases/bytearray_loop_changes.py": "a bytearray that grows while a loop goes over it: the loop ends at the old length",
+    "tests/cases/bytearray_repr_quotes.py": "a bytearray's repr escapes a quote",
+    "tests/cases/eq_changes_container.py": "an __eq__ that changes the list or dict being searched",
+    "tests/cases/text_changes_container.py": "a __repr__ that changes the list or dict being shown",
+    "tests/cases/fixed_from_big_int.py": "a shift by an int past 64 bits",
+    "tests/cases/float_percent_inf.py": "the % format of a float whose hundredfold is past the range is no inf",
+    "tests/cases/format_fraction_separators.py": "a separator in the digits of a fraction (3.14)",
+    "tests/cases/format_spec_checks.py": "the text of a format specifier's error",
+    "tests/cases/str_padding_huge.py": "a width past 64 bits",
+    "tests/cases/int_float_overflow.py": "float(n) of an n past a float's range is inf, not an OverflowError",
+    "tests/cases/int_text_noraise.py": "the text of an int past 4300 digits is no error",
+    "tests/cases/int_text_pieces.py": "the text of an int past 4300 digits is no error",
+    "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
 }
 
 # The functions the verified inference finds no type for, and what it does not know.
@@ -95,8 +110,17 @@ UNTYPED = {
     ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
+    ("tests/cases/assignment_expr_order.py", "cell"): "no local: a `:=` of a variable shared with a closure",
+    ("tests/cases/assignment_expr_order.py", "inner (value)"): "no local: a `:=` of a variable shared with a closure",
+    ("tests/cases/std_json.py", "main"): "no local",
+    ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
     ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
 }
+
+
+# The functions with a display in `[x] * n` whose element type the compiler takes from where the list goes
+# (Any in dynamic code) and the verified inference from its items; every other type is the same.
+DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("std_difflib.py", "HtmlDiff._convert_flags")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -352,6 +376,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
     # the ranges the compiler gives the ints
     if m := re.search(r"^int ranges: (\d+) functions? verified \((\d+) locals? with a range, (\d+) expressions?\)$", r.stdout, re.M):
         n["ranged"], n["range_locals"], n["range_exprs"] = map(int, m.groups())
+    if m := re.search(r"^int ranges: (\d+) functions? with an assignment expression not checked$", r.stdout, re.M):
+        n["ranged_not"] = int(m.group(1))
     n["trusted_f"] = r.stdout.count("frame placement " + given)
     n["raises_not"] = r.stdout.count("raise set not verified")
     n["frames_not"] = r.stdout.count("frame placement not verified")
@@ -384,7 +410,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
         out += f"FAIL {f.relative_to(ROOT)}: a range with --no-bigint\n{w.stderr}{w.stdout}"
         n["failed"] += 1
     i = infer_check(exe, f)
-    if died(i) or "DIFFERENT" in i.stdout:
+    display = {(f.name, u) for u in re.findall(r"^(.*?): DIFFERENT: a list literal's element type$", i.stdout, re.M)}
+    if died(i) or i.stdout.count(": DIFFERENT") != len(display) or display != {k for k in DISPLAYS if f.parent.name == "cases" and k[0] == f.name}:
         out += f"FAIL {f.relative_to(ROOT)}: the verified inference and the compiler's types differ\n{i.stderr}{i.stdout}"
         n["failed"] += 1
     # snakehead-formal types would stop where the verified inference finds no type (tests/infer's
@@ -421,7 +448,11 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
 # the narrower one; a __repr__ that only raises, which the compiler takes to give a str.
 NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
-            ("class_level_final.py", "Shape.another"), ("exception_in_args_text.py", "Bad.__repr__")}
+            ("class_level_final.py", "Shape.another"), ("exception_in_args_text.py", "Bad.__repr__"),
+            # the instances of a function without hints, one for each call's types
+            ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
+            # a field only a function outside the slice fills: any element type fits what is left
+            ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
@@ -468,7 +499,7 @@ def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
                     n["types"] += int(k)
                     why[verdicts.get(name, "no function of the slice")] += int(k)
                 for name, what in re.findall(r"^(.+?): DIFFERENT: (.*)$", out, re.M):
-                    if (f.name, name) not in NARROWER:
+                    if (f.name, name) not in NARROWER | DISPLAYS:
                         print(f"FAIL {f.relative_to(ROOT)} without its hints: {name}: {what}")
                         failed += 1
     print(f"without hints: {len(programs)} programs, {n['same']} functions typed the same by the verified inference "

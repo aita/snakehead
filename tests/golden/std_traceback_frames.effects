@@ -1,7 +1,7 @@
 [../../stdlib/traceback.py]
-_tb_name: noraise; noalloc
-_tb_filename: noraise; noalloc
-_tb_source: noraise; noalloc
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
 FrameSummary.__init__: may raise IndexError, ValueError; may allocate: line 111 allocates a list
 FrameSummary.__eq__: noraise; noalloc
 FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
