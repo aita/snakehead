@@ -3888,6 +3888,13 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     else if same_class then (
       match x.ty with
       | TClass { value = false; _ } -> mk (IsNone (x, false)) TBool loc   (* evaluated, and never None *)
+      | TClass _ ->
+        (* a value: evaluated into a hidden local, then True *)
+        let hidden name t = let v = new_var name t in Hashtbl.replace fs.local_names name (); Hashtbl.replace fs.vars name v; v in
+        let held = hidden (Hidden.taken loc) x.ty in
+        let first = mk_stmt (Assign (held, x)) loc in
+        let res = hidden (Hidden.taken_items loc) TBool in
+        mk (Comp ([ first; mk_stmt (Assign (res, mk (Bool true) TBool loc)) loc ], res)) TBool loc
       | _ -> error a.loc "isinstance() of a %s, always true, is supported on a name or a field yet" (ty_name x.ty))
     else if x.ty = TAny then begin
       (* an Any: which type its box holds (its descriptor), and the type it narrows to *)
@@ -9287,15 +9294,11 @@ and as_list_arg fs (e : A.expr) =
    arguments first: max(gen(), default=f()). Gives [build] the argument and its position in the
    order of evaluation's; the iterable is made first, held where making it may have an effect. *)
 and taken_after fs loc (e : A.expr) (others : A.expr list) (build : A.expr -> expr) : expr =
-  let rec quiet (x : A.expr) = match x.desc with
-    | A.Constant _ | A.Name _ | A.Lambda _ -> true
-    | A.Attribute (o, _) -> quiet o
-    | A.Tuple xs | A.List xs | A.Set xs -> List.for_all quiet xs
-    | A.UnaryOp (_, x) -> quiet x
-    | A.Call ({ desc = A.Name n; _ }, xs, kws) ->
-      builtin_name fs n && List.mem n [ "range"; "enumerate"; "zip"; "reversed"; "map"; "filter"; "iter"; "len" ]
-      && List.for_all quiet xs && List.for_all (fun (k : A.keyword) -> quiet k.value) kws
-    | A.Call ({ desc = A.Attribute (o, ("items" | "keys" | "values")); _ }, [], []) -> quiet o
+  (* a source whose value and length no other argument can change *)
+  let rec fixed (x : A.expr) = match x.desc with
+    | A.Constant _ | A.UnaryOp (_, { desc = A.Constant _; _ }) -> true
+    | A.Tuple xs | A.List xs | A.Set xs -> List.for_all fixed xs
+    | A.Call ({ desc = A.Name "range"; _ }, xs, []) -> builtin_name fs "range" && List.for_all fixed xs
     | _ -> false in
   let constant (x : A.expr) = match x.desc with A.Constant _ | A.Lambda _ | A.UnaryOp (_, { desc = A.Constant _; _ }) -> true | _ -> false in
   let taken = match e.desc with A.GeneratorExp _ -> true | _ -> iterator_arg fs e in
@@ -9305,22 +9308,36 @@ and taken_after fs loc (e : A.expr) (others : A.expr list) (build : A.expr -> ex
       | Call (f, args, order) -> { c with e = Call (f, args, List.filter (fun i -> i <> 0) order @ [ 0 ]) }
       | _ -> c in
     let source = match e.desc with A.GeneratorExp (_, g :: _) -> g.A.iter | _ -> e in
-    if quiet source then last (build (as_list_arg fs e))
+    if fixed source then last (build (as_list_arg fs e))
     else begin
-      let x = check_expr fs source in
-      let name = Hidden.taken loc in
-      Hashtbl.replace fs.local_names name ();
-      let var = new_var name x.ty in
-      Hashtbl.replace fs.vars name var;
-      let first = mk_stmt (Assign (var, x)) loc in   (* (made first: a statement's id is in the program's order) *)
-      let held = a_name name source.loc in
+      let hold (x : A.expr) =
+        let v = check_expr fs x in
+        let name = Hidden.taken x.loc in
+        Hashtbl.replace fs.local_names name ();
+        let var = new_var name v.ty in
+        Hashtbl.replace fs.vars name var;
+        (mk_stmt (Assign (var, v)) loc, a_name name x.loc) in
+      let call_of f args = A.mk (A.Call (a_name f source.loc, args, [])) source.loc in
+      (* (made first: a statement's id is in the program's order) *)
+      let first, held = match source.desc with
+        | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" ->   (* its bounds *)
+          let holds = List.fold_left (fun hs x -> hs @ [ hold x ]) [] args in
+          (List.map fst holds, call_of "range" (List.map snd holds))
+        | _ ->
+          (* a dict's iterator is made now: it compares the dict's size with the one here *)
+          let source = match (check_expr fs source).ty with
+            | TDict _ when builtin_name fs "iter" -> call_of "iter" [ A.mk (A.Call (A.mk (A.Attribute (source, "keys")) source.loc, [], [])) source.loc ]
+            | TDictView _ when builtin_name fs "iter" -> call_of "iter" [ source ]
+            | _ -> source in
+          let st, held = hold source in
+          ([ st ], held) in
       let e = match e.desc with
         | A.GeneratorExp (v, g :: gs) -> { e with desc = A.GeneratorExp (v, { g with iter = held } :: gs) }
         | _ -> held in
       let call = last (build (as_list_arg fs e)) in
       let res = new_var (Hidden.taken_items loc) call.ty in
       Hashtbl.replace fs.vars (Hidden.taken_items loc) res;
-      { call with e = Comp ([ first; mk_stmt (Assign (res, call)) loc ], res) }
+      { call with e = Comp (first @ [ mk_stmt (Assign (res, call)) loc ], res) }
     end
   end
 
