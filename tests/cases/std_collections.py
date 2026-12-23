@@ -29,7 +29,7 @@ def bfs(g: dict[str, list[str]], start: str) -> list[str]:
     return out
 
 
-def total(q: collections.deque[int]) -> int:
+def total(q: deque[int]) -> int:
     return sum(q)
 
 
@@ -50,7 +50,7 @@ for w in "one two three four".split():
     remember(w)
 print(HISTORY, len(HISTORY))
 print(bfs({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}, "a"))
-print(total(deque([1, 2, 3])))
+print(total(collections.deque([1, 2, 3])))
 drain(deque([(1, "x"), (2, "y")]))
 n = Node("root")
 n.kids.append(Node("kid"))

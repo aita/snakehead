@@ -1,6 +1,5 @@
 """collections.defaultdict from snakehead's standard modules, against CPython's."""
 
-import collections
 from collections import defaultdict, deque
 
 
@@ -43,7 +42,7 @@ def main() -> None:
     f: defaultdict[str, int] = defaultdict(seven)
     f["q"] -= 1
     print(f["q"], f["r"], f == {"q": 6, "r": 7}, f != {"q": 6})
-    lam: collections.defaultdict[str, float] = collections.defaultdict(lambda: 1.5)
+    lam: defaultdict[str, float] = defaultdict(lambda: 1.5)
     print(lam["x"] * 2)
     dd: defaultdict[str, defaultdict[str, int]] = defaultdict(lambda: defaultdict(int))
     dd["a"]["b"] += 5

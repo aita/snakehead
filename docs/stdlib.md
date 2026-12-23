@@ -225,7 +225,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       move any), indexing O(1) anywhere (CPython's O(n) in the middle), and no removed item is
       kept alive. `d.extend(d)` takes the items d had (the compiler calls `_iter_of` for an
       argument of the receiver's class). Not yet: `< <= > >=`.
-      `bench/collections/deque_bench.py` times it against CPython.
+      `bench/collections/deque_bench.py`, nanoseconds per operation, the release build and
+      CPython 3.14.6 in brackets, the best of 18 runs each on one (noisy) cloud machine, clang
+      18: queue 9.2 (40.0), fill_drain 15.4 (61.8), both_ends 10.2 (37.4), window 10.2 (17.6),
+      iterate 28.5 (39.3), index 5.5 (32.1), rotate 4.8 (0.3), objects 11.7 (53.5). A rotate by
+      100 of 1000 items is there counted per item moved: it moves them one by one, CPython a
+      block at a time, and is the one row that is slower.
     - `defaultdict`, `Counter` and `OrderedDict` are dicts in CPython; here each is a class that
       holds one, since a class cannot derive from `dict[K, V]` yet. What the class does not
       define (`get`, `keys`, `items`, `pop`, `setdefault`...) is called on the dict it holds, through

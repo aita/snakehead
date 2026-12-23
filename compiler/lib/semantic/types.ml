@@ -426,6 +426,9 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }
+  | A.Subscript (({ desc = A.Attribute _; _ } as f), args) when W.dotted_name f <> None ->
+    (* module.Class[T], as inference may write a generic class that `import module` gives *)
+    ann_ty menv { e with desc = A.Subscript ({ f with desc = A.Name (Option.get (W.dotted_name f)) }, args) }
   | _ -> error e.loc "unsupported type annotation"
 
 (* Literal[v, ...]: ints, strs, bools or members of one Enum, all of one type (mypy would

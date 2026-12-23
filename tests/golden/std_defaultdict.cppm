@@ -48,109 +48,109 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_defaultdict {
 
-// L7: class P:
+// L6: class P:
 struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    // L8: def __init__(self) -> None:
+    // L7: def __init__(self) -> None:
     void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L12: def seven() -> int:
+// L11: def seven() -> int:
 snakehead::Int seven();
 
-// L17: list
+// L16: list
 struct lambda_closure_0 {
     snakehead::list<snakehead::str> operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L16: def group(words: list[str]) -> defaultdict[int, list[str]]:
+// L15: def group(words: list[str]) -> defaultdict[int, list[str]]:
 ::snk::collections::defaultdict<snakehead::Int, snakehead::list<snakehead::str>>* group(snakehead::list<snakehead::str> words);
 
-// L24: int
+// L23: int
 struct lambda_closure_1 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L39: set
+// L38: set
 struct lambda_closure_2 {
     snakehead::set<snakehead::Int> operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L46: lambda:
+// L45: lambda:
 struct lambda_closure_3 {
     double operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L48: int
+// L47: int
 struct lambda_closure_4 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L48: lambda:
+// L47: lambda:
 struct lambda_closure_5 {
     ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L51: P
+// L50: P
 struct lambda_closure_6 {
     P* operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L54: deque
+// L53: deque
 struct lambda_closure_7 {
     ::snk::collections::deque<snakehead::Int>* operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L63: int
+// L62: int
 struct lambda_closure_8 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L71: int
+// L70: int
 struct lambda_closure_9 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L72: int
+// L71: int
 struct lambda_closure_10 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L82: str
+// L81: str
 struct lambda_closure_11 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L23: def main() -> None:
+// L22: def main() -> None:
 void main();
 
 // std_defaultdict.py's top, which the initialisation runs.
@@ -159,7 +159,7 @@ void snk_h_top();
 // The module's initialisation (std_defaultdict.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import collections from collections import defaultdict
+// L3: from collections import defaultdict
 void snk_h_start();
 
 }  // namespace snk::std_defaultdict

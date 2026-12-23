@@ -668,7 +668,7 @@ f 52 68 14 __repr__
 136 28 q.append(m)
 144 29 return out
 f 86 145 18 bfs
-148 32 def total(q: collections.deque[int]) -> int:
+148 32 def total(q: deque[int]) -> int:
 154 33 return sum(q)
 l 166 177
 l 178 182
@@ -689,7 +689,7 @@ f 225 239 66 <lambda>
 314 50 remember(w)
 319 51 print(HISTORY, len(HISTORY))
 334 52 print(bfs({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}, "a"))
-344 53 print(total(deque([1, 2, 3])))
+344 53 print(total(collections.deque([1, 2, 3])))
 360 54 drain(deque([(1, "x"), (2, "y")]))
 372 55 n = Node("root")
 381 56 n.kids.append(Node("kid"))

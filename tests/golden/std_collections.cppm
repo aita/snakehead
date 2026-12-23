@@ -86,7 +86,7 @@ inline snakehead::Iterator<snakehead::Int>* gen{};
 snakehead::list<snakehead::str> bfs(snakehead::dict<snakehead::str,
                                     snakehead::list<snakehead::str>> g, snakehead::str start);
 
-// L32: def total(q: collections.deque[int]) -> int:
+// L32: def total(q: deque[int]) -> int:
 snakehead::Int total(::snk::collections::deque<snakehead::Int>* q);
 
 // L36: def drain(q: deque[tuple[int, str]]) -> None:

@@ -144,7 +144,7 @@ snakehead::list<snakehead::str> bfs(snakehead::dict<snakehead::str,
     return out_;
 }
 
-// L32: def total(q: collections.deque[int]) -> int:
+// L32: def total(q: deque[int]) -> int:
 snakehead::Int total(::snk::collections::deque<snakehead::Int>* q)
 {
     static constexpr snakehead::Function fn_{"total", "std_collections.py", 32};
@@ -340,7 +340,7 @@ void snk_h_top()
     snakehead::print(bfs_1);
     snakehead::shadow::root<11>(snk_roots_, bfs_1);
     snakehead::shadow::safe_point();
-    // L53: print(total(deque([1, 2, 3])))
+    // L53: print(total(collections.deque([1, 2, 3])))
     ::snk::collections::deque<snakehead::Int>* deque_2 = snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::Int>>(),
                                                                                 snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
                                                                                 std::variant<snakehead::Int,
