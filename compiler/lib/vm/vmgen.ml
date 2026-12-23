@@ -1439,8 +1439,10 @@ and view_set loc (e : expr) =
 (* The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the
    loop's top, the jump out at its end (to patch), and the register of the step's item. The
    step's end adds 1 to w + 1 and takes 1 from w + 2. *)
-and dict_walk_head fc loc w mode (dty : ty) =
-  abc fc "DLEN" (w + 3) w 0;
+and dict_walk_head ?size fc loc w mode (dty : ty) =
+  (match size with
+   | Some r -> abc fc "MOV" (w + 3) r 0   (* its size when iter() made the iterator *)
+   | None -> abc fc "DLEN" (w + 3) w 0);
   abx fc "LOADI" (w + 1) 32768;
   abc fc "MOV" (w + 2) (w + 3) 0;
   let zero = temp loc fc in
@@ -1463,6 +1465,27 @@ and dict_walk_head fc loc w mode (dty : ty) =
   abx fc "CALLN" c 4;
   word fc (native "dict.item_at");
   (top, jf, c)
+
+(* iter() or reversed() of a dict's view ([op]: "dictiter" or "dictrev"): the generator the
+   compiler writes, given the dict, its size now, which each step compares, and for reversed()
+   the end of its entries now: both are the iterator's from its making, as CPython's, not from
+   its first step (a generator runs nothing before that). *)
+and dict_iterator fc loc op (dct : expr) mode y d =
+  let rev = op = "dictrev" in
+  let n = if rev then 3 else 2 in
+  let link = !request_iter loc (op ^ string_of_int mode) (resolve dct.ty :: List.init (n - 1) (fun _ -> TInt)) (List.init n (fun _ -> false)) y in
+  let base = temps loc fc n in
+  into fc dct base;
+  if rev then begin
+    abc fc "MOV" (base + 1) base 0;
+    abx fc "CALLN" (base + 1) 1;
+    word fc (native "dict.end_pos");
+    abc fc "MOV" (base + 2) (base + 1) 0
+  end;
+  abc fc "DLEN" (base + 1) base 0;
+  abc fc "CALL" base n 0;
+  word fc (funcref link);
+  if base <> d then abc fc "MOV" d base 0
 
 (* a bytes or bytearray native (vm.cpp's "b." ones): the arguments in their order, then a word
    flagging those omitted (None, bit i for argument i) *)
@@ -1905,11 +1928,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* reversed() of a view: from the dict's last entry, live, as CPython's reverse iterator *)
     let dct = view_dict (arg 0) in
     let mode = match base_ty (arg 0).ty with TDictView (VKeys, _, _) -> 0 | TDictView (VValues, _, _) -> 1 | _ -> 2 in
-    let link = !request_iter loc ("dictrev" ^ string_of_int mode) [ resolve dct.ty ] [ false ] (match base_ty ty with TIter t -> resolve t | t -> t) in
-    let base = window fc loc [ dct ] [ 0 ] in
-    abc fc "CALL" base 1 0;
-    word fc (funcref link);
-    if base <> d then abc fc "MOV" d base 0
+    dict_iterator fc loc "dictrev" dct mode (match base_ty ty with TIter t -> resolve t | t -> t) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::reversed_view" -> true | _ -> false) ->
     (* a view of a dict the VM keeps as an Any (its keys tuples, say): a list there *)
     let elt = match base_ty ty with TIter t -> t | t -> t in
@@ -2417,12 +2436,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::iter_view" when dict_walked (arg 0) <> None ->
       (* a view of a typed dict, made here: the dict walked by position, live as CPython's *)
       let dct, mode = Option.get (dict_walked (arg 0)) in
-      let t = match base_ty ty with TIter t -> resolve t | t -> t in
-      let link = !request_iter loc ("dictiter" ^ string_of_int mode) [ resolve dct.ty ] [ false ] t in
-      let base = window fc loc [ dct ] [ 0 ] in
-      abc fc "CALL" base 1 0;
-      word fc (funcref link);
-      if base <> d then abc fc "MOV" d base 0
+      dict_iterator fc loc "dictiter" dct mode (match base_ty ty with TIter t -> resolve t | t -> t) d
     | CFunc "snakehead::iter_view" ->
       (* a dict view (a list of its keys, values or items) walked *)
       let t = match base_ty ty with TIter t -> resolve t | t -> t in
@@ -2518,16 +2532,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let rev_list = op = "reversed" && (match args with [ a ] -> (match base_ty a.ty with TList _ -> true | _ -> false) | _ -> false) in
     (* iter() of a typed dict or a view of one: walked by position, as a for loop's *)
     let walked = if op = "iter" then (match args with [ a ] -> dict_walked a | _ -> None) else None in
-    let op, args, owned = match walked with
-      | Some (dct, mode) -> ("dictiter" ^ string_of_int mode, [ dct ], [ false ])
-      | None -> (op, args, owned) in
-    let order = if walked <> None then [ 0 ] else order in
+    (match walked with
+    | Some (dct, mode) -> dict_iterator fc loc "dictiter" dct mode (match base_ty ty with TIter t -> resolve t | t -> t) d
+    | None ->
     let link = !request_iter loc op (List.map (fun (a : expr) -> resolve a.ty) args @ (if rev_list then [ TInt ] else []))
         (owned @ (if rev_list then [ false ] else [])) (match base_ty ty with TIter t -> resolve t | t -> t) in
     let base = if rev_list then (let b = temps loc fc 2 in into fc (arg 0) b; abc fc "LLEN" (b + 1) b 0; b) else window fc loc args order in
     abc fc "CALL" base (List.length args + (if rev_list then 1 else 0)) 0;
     word fc (funcref link);
-    if base <> d then abc fc "MOV" d base 0
+    if base <> d then abc fc "MOV" d base 0)
   | RangeLast -> native_call "range_last"
   | DivMod t ->
     (* divmod(a, b): (a // b, a % b), each operand evaluated once *)
@@ -3560,27 +3573,24 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     t in
   let top = here fc in
   (match op, tys with
-   | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt ] ->
+   | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt; TInt ] ->
      let w = temps loc fc 4 in
      abc fc "MOV" w (p 0) 0;
-     let top, jf, item = dict_walk_head fc loc w (Char.code op.[8] - 48) dt in
+     let top, jf, item = dict_walk_head ~size:(p 1) fc loc w (Char.code op.[8] - 48) dt in
      ends := jf :: !ends;
      abc fc "YIELD" item 0 0;
      abc fc "ADDI" (w + 1) (w + 1) one;
      abc fc "SUBI" (w + 2) (w + 2) one;
      jump_to fc "LOOP" 0 top
-   | ("dictrev0" | "dictrev1" | "dictrev2"), [ dt ] ->
+   | ("dictrev0" | "dictrev1" | "dictrev2"), [ dt; TInt; TInt ] ->
      (* w the dict, w + 1 the position, w + 2 its size when reversed() began *)
      let w = temps loc fc 3 in
      abc fc "MOV" w (p 0) 0;
-     abc fc "DLEN" (w + 2) w 0;
+     abc fc "MOV" (w + 2) (p 1) 0;
      let zero = temp loc fc in
      abx fc "LOADI" zero 32768;
      let c = temps loc fc 4 in
-     abc fc "MOV" c w 0;
-     abx fc "CALLN" c 1;
-     word fc (native "dict.end_pos");
-     abc fc "MOV" (w + 1) c 0;
+     abc fc "MOV" (w + 1) (p 2) 0;
      let top = here fc in
      for k = 0 to 2 do abc fc "MOV" (c + k) (w + k) 0 done;
      abx fc "CALLN" c 3;
