@@ -414,8 +414,12 @@ class Maker:
     def stmt(self, depth: int) -> None:
         self.budget -= 1
         r = self.r.random()
-        if self.budget < 0 or depth > 5 or r < 0.3:
+        if self.budget < 0 or depth > 5 or r < 0.2:
             self.use(depth)
+        elif r < 0.28:
+            self.guarded(depth)
+        elif r < 0.31:
+            self.rescued(depth)
         elif r < 0.45:
             v = self.r.choice(["i", "j", "k", "i", "j", "k", "a", "box.n"])
             n_ = self.r.choice([1, 3, 100, 200])
@@ -438,6 +442,8 @@ class Maker:
                 self.block(depth + 1)
         elif r < 0.64 and self.loops > 0:
             self.line(depth, f"if {self.cond()}:")
+            if self.r.random() < 0.5:
+                self.line(depth + 1, self.r.choice([f"{self.pick('i', 'j', 'k')} = {self.expr()}", f"{self.pick('i', 'j', 'k')} -= {self.r.randint(1, 3)}"]))
             self.line(depth + 1, self.pick("break", "continue", "continue"))
         elif r < 0.66:
             self.line(depth, f"if {self.cond()}:")
@@ -447,18 +453,7 @@ class Maker:
         elif r < 0.80 and self.loops < 3:
             self.loop(depth)
         elif r < 0.92:
-            xs, ys = self.lst(), self.lst()
-            e = self.expr()
-            if self.built:
-                self.line(depth, f"if len({xs}) < 40 and len({ys}) < 40:")
-                depth += 1
-            count = f"min({self.var()}, 30)" if self.built else self.var()
-            self.line(depth, self.r.choice([
-                f"{xs}.append({e})", f"{xs}.append({e})", f"{xs}.pop()", f"{xs}.clear()", f"{xs}.insert({e}, 1)", f"{xs}.extend({ys})", f"del {xs}[0]",
-                f"grow({xs})", f"shrink({xs})", "box.step()", "box.cut()", f"box.xs = {xs}", f"box.n = {e}", "other.n = 9", f"other.xs = {xs}",
-                f"zs = [0] * {count}", f"zs = {xs} + {ys}", f"zs = {xs}[1:]", f"zs = {xs}[:{self.var()}]", f"zs = list({xs})", f"ws = {self.pick('xs', 'ys', 'zs')}",
-                f"zs = [q + 1 for q in {xs}]", f"zs = [q for q in range({count}) if q > 1]", f"{self.pick('xs', 'ys')} = {xs}", "other = box",
-                f"{self.pick('xs', 'zs')} += {ys}", f"{xs}.reverse()", f"{xs}.sort()", f"{xs}[1:2] = {ys}"]))
+            self.change(depth)
         elif r < 0.96:
             self.line(depth, "try:")
             self.block(depth + 1)
@@ -475,6 +470,56 @@ class Maker:
                 self.loops = loops
         else:
             self.use(depth)
+
+    def change(self, depth: int) -> None:
+        """A statement that may change a length, a field or an alias."""
+        xs, ys = self.lst(), self.lst()
+        e = self.expr()
+        if self.built:
+            self.line(depth, f"if len({xs}) < 40 and len({ys}) < 40:")
+            depth += 1
+        count = f"min({self.var()}, 30)" if self.built else self.var()
+        self.line(depth, self.r.choice([
+            f"{xs}.append({e})", f"{xs}.append({e})", f"{xs}.pop()", f"{xs}.clear()", f"{xs}.insert({e}, 1)", f"{xs}.extend({ys})", f"del {xs}[0]",
+            f"grow({xs})", f"shrink({xs})", "box.step()", "box.cut()", f"box.xs = {xs}", f"box.n = {e}", "other.n = 9", f"other.xs = {xs}",
+            f"zs = [0] * {count}", f"zs = {xs} + {ys}", f"zs = {xs}[1:]", f"zs = {xs}[:{self.var()}]", f"zs = list({xs})", f"ws = {self.pick('xs', 'ys', 'zs')}",
+            f"zs = [q + 1 for q in {xs}]", f"zs = [q for q in range({count}) if q > 1]", f"{self.pick('xs', 'ys')} = {xs}", "other = box",
+            f"{self.pick('xs', 'zs')} += {ys}", f"{xs}.reverse()", f"{xs}.sort()", f"{xs}[1:2] = {ys}"]))
+
+    def guarded(self, depth: int) -> None:
+        """An index whose test comes first, with something between them that may undo it."""
+        v, xs = self.var(), self.lst()
+        self.line(depth, self.r.choice([f"if 0 <= {v} < len({xs}):", f"if 0 <= {v} < len({xs}):", f"if len({xs}) > {v} and {v} >= 0:", f"while 0 <= {v} < len({xs}):"]))
+        loop = self.out[-1].lstrip().startswith("while")
+        if loop and self.built:
+            self.line(depth + 1, "tick()")
+        for _ in range(self.r.randint(0, 2)):
+            if self.r.random() < 0.75:
+                self.change(depth + 1)
+            else:
+                w = self.r.choice([v, self.var()])
+                self.line(depth + 1, f"{w} = {self.expr()}")
+        resumed = self.r.random() < 0.15      # each pass takes one from the list
+        if resumed:
+            self.line(depth + 1, f"for q in drain({self.pick(xs, xs, 'ys', 'ws')}):")
+            if self.built:
+                self.line(depth + 2, "tick()")
+        self.line(depth + 1 + resumed, self.r.choice([f"t += {xs}[{v}]", f"{xs}[{v}] = t", f"{xs}[{v}] += 1"]))
+        if loop:
+            self.line(depth + 1, f"{v} += 1")
+
+    def rescued(self, depth: int) -> None:
+        """An index whose test comes before a try that may undo it, read where the try left off."""
+        v, xs = self.var(), self.lst()
+        self.line(depth, f"if 0 <= {v} < len({xs}):")
+        self.line(depth + 1, "try:")
+        if self.r.random() < 0.5:
+            self.line(depth + 2, f"{v} {self.pick('+=', '-=')} {self.r.randint(1, 4)}")
+        else:
+            self.change(depth + 2)
+        self.line(depth + 2, f"t += {self.lst()}[{self.expr()}]")
+        self.line(depth + 1, self.pick("except IndexError:", "finally:"))
+        self.line(depth + 2, f"t += {xs}[{v}]")
 
     def body(self, depth: int) -> None:
         if self.built:
@@ -498,6 +543,10 @@ class Maker:
                 f"{v} in range({stop}, {self.term()}, -1)", f"{v} in range(len({xs}) - 1, -1, -1)", f"{v} in reversed(range({stop}))",
                 f"{v} in reversed(range({self.term()}, {stop}, 2))"]) + ":")
             self.body(depth + 1)
+            if self.r.random() < 0.3:
+                self.line(depth + 1, f"{v} = {self.expr()}")
+            if self.r.random() < 0.4:
+                self.line(depth, f"t += {xs}[{v}]")      # what the loop left in it
         elif r < 0.9:
             self.line(depth, f"for {v}, {self.pick('q', 'a')} in enumerate({xs}):")
             self.body(depth + 1)

@@ -289,9 +289,13 @@ C++ compiler's time hides the difference. The worst made on purpose: 6,000 state
 ints, 238 ms before and 326 ms now; eight `while` loops inside each other, 16 ms and 523 ms, which the
 limits of section 5 bound.
 
-**The tests of the answers.** `tests/relations_test.py --fuzz`, over 15,000 random programs with no wrong
-answer at the end; on the way it found two (a loop's variable after the loop). `--build`: 320 random
-functions compiled with `--assert-ranges` and with AddressSanitizer print what CPython prints.
+**The tests of the answers.** `tests/relations_test.py --fuzz` on 3,000 random programs (17,000 goals proven,
+3.2 million answers tested as they ran): no wrong answer. On the way it found two, both of a loop's
+variable after its loop. Of 23 faults put into the analysis on purpose (an alias forgotten, a
+`continue` not looked at, a handler that starts from the wrong state) it finds 21; of the other two one
+changes no answer it can show (candidates about atoms that change with a pass), and one needs
+`xs[i] += f(xs)`, which it does not write. `--build`: 140 random functions compiled with
+`--assert-ranges` and with AddressSanitizer print what CPython prints.
 
 ## 10. Points for the owner
 
