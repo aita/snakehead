@@ -1059,7 +1059,10 @@ and into fc (x : expr) d =
      word fc (native "object.field_set");
      if w <> d then abc fc "MOV" d w 0
    | NotNone (a, use) ->
-     into fc a d;
+     (* (a union's word in a register of its own: d is of the member's kind) *)
+     let union = union_ok (base_ty a.ty) in
+     let r = if union then temps loc fc 1 else d in
+     into fc a r;
      let kind, text = match use with
        | Attr n -> (1, n)
        | AttrStore n -> (2, n)
@@ -1068,9 +1071,9 @@ and into fc (x : expr) d =
          (0, where ^ "|" ^ py_name x.ty)
        | Raises s -> (3, s)
        | KeyOf -> (4, "") in
-     abc fc "NOTNONE" d kind 0;
+     abc fc "NOTNONE" r kind 0;
      word fc (const_index (KStr text));
-     if union_ok (base_ty a.ty) then member_of_reg fc loc d x.ty d
+     if union then member_of_reg fc loc r x.ty d
    | NarrowedAs (a, c, attr, use) ->
      (* the object if it is a c still; otherwise TypeError, or for None read for an attribute
         (or an attribute only c has) CPython's AttributeError (native "narrowed") *)
