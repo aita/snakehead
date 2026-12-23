@@ -47,8 +47,12 @@ void stopping_point(bool rooted) noexcept;
 // Every other thread stopped, a whole shared cycle, the threads let go. False when the stop was
 // withdrawn, or another thread's came first (this one then stopped for it). At a stopping point.
 bool collect_shared();
-// The shared heap's part of a safe point (rooted): a part of its sweep, a cycle when one is due.
-void shared_step();
+// A safe point's work, its thread's own region's and the shared heap's together, has one budget of time:
+// when it is over (nanoseconds of the clock), and what of it is the region's.
+std::int64_t step_until() noexcept;
+std::int64_t region_share(std::int64_t until) noexcept;
+// The shared heap's part (rooted): a part of its marking or its sweep, a cycle when one is due.
+void shared_step(std::int64_t until);
 
 // The calling thread is in a wait, from here to the end of the scope.
 class Blocked {
@@ -93,10 +97,6 @@ PauseStats pause_stats() noexcept;
 #if defined(SNAKEHEAD_PAUSE_REPORT)
 // (for the benchmarks, bench/threads: on stderr at the program's end)
 void report_pauses();
-// the time a thread spent in one safe point, a wait for a stop's end included
-void note_step(std::uint64_t ns) noexcept;
-// the time one change of a shared object took to shade what it refers to
-void note_change(std::uint64_t ns) noexcept;
 #endif
 
 // -- what threading.py is written on --

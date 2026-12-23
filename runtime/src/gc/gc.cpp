@@ -286,6 +286,7 @@ struct Records {
     /* An object of the heap was promoted since the mark under way started: one that was grey
      * is not the heap's to read any more (left_to_shared()). */
     bool promoted_in_mark = false;
+    bool cuttable = false;  /* the box under way is collect_within()'s */
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
     std::uint64_t allocated_at_step = 0;
@@ -1186,6 +1187,16 @@ void start_sweep(Heap &h, Records &r) noexcept
     }
 }
 
+/* The next stale spare, when it is a large run, given back a part at a time (collect_within()'s):
+ * whether a part was, and there is more. */
+bool trim_stale(Records &r) noexcept
+{
+    if (r.stale.empty() || r.stale.back().second <= medium_max)
+        return false;
+    PageHeader *pg = detail::page_of(r.stale.back().first);
+    return trim_run(pg, pg->run_pages, &pg->used, std::size_t{1} << 19);
+}
+
 /* Up to `budget` stale spares back to the system (-1: all). Returns how many. */
 std::int64_t free_stale(Records &r, std::int64_t budget) noexcept
 {
@@ -1901,7 +1912,55 @@ void plan_step(Heap &h, const Records &r) noexcept
 
 Status step_once() noexcept;
 
+std::atomic<bool> g_cut_steps{false};  /* cut_steps() */
+
+/* collect_within()'s next step: soon enough that a mark and its sweep end well before the
+ * heap has doubled again, and sooner the further what was allocated since is on the way there. */
+constexpr std::uint64_t within_quantum = 16 * 1024, least_quantum = 2 * 1024;
+
+void plan_within(Heap &h, const Records &r) noexcept
+{
+    detail::State &s = h.state;
+    if (!s.marking && !s.sweeping && !walk_pending(h, r) && !owes_mark(h)) {
+        s.step_at = r.allocated_at_cycle + live_floor(r);
+        return;
+    }
+    /* (a mark is due at one live_floor() of allocation; a sweep starts at none) */
+    const std::uint64_t since = s.allocated_bytes - r.allocated_at_cycle;
+    const std::uint64_t due = s.marking ? live_floor(r) : 0;
+    std::uint64_t quantum = within_quantum;
+    for (std::uint64_t late = live_floor(r) / 8; quantum > least_quantum && since > due + late; late *= 2)
+        quantum /= 2;
+    s.step_at = s.allocated_bytes + quantum;
+}
+
 }  // namespace
+
+Status collect_within(std::int64_t ns) noexcept
+{
+    Heap &h = *detail::current;
+    Records &r = records(h);
+    if (r.test_mode)
+        return collect_step();
+    r.cuttable = true;
+    const Settings outer = r.settings;
+    r.settings.slice_objects = 64;  /* (a slice is what a step may go past its time by) */
+    r.settings.slice_marks = 256;
+    r.settings.slice_pages = 1;
+    r.settings.slice_larges = 8;
+    r.settings.slice_frees = 1;
+    const Status st = collect_until(saturating_add(read_clock(r), ns));
+    r.settings = outer;
+    r.cuttable = false;
+    if (st != Status::not_idle)
+        plan_within(h, r);
+    return st;
+}
+
+void cut_steps(bool cut) noexcept
+{
+    g_cut_steps.store(cut, std::memory_order_relaxed);
+}
 
 Status collect_step() noexcept
 {
@@ -1920,18 +1979,8 @@ Status step_once() noexcept
     if (s.unrooted_frames != 0)
         return Status::not_idle;
     Records &r = records(h);
-    const std::uint64_t allocated_since = s.allocated_bytes - r.allocated_at_step;
+    const std::uint64_t since_step = s.allocated_bytes - r.allocated_at_step;
     r.allocated_at_step = s.allocated_bytes;
-#if defined(SNAKEHEAD_THREADS)
-    /* A step here is a pause of its thread, and may hold up a stop of all (shared.hpp): no longer
-     * for what was allocated before the mark was due, and, taken more often than a quantum while the
-     * shared heap is marked, no sooner doubled. */
-    const std::uint64_t since_step = allocated_since < step_quantum ? allocated_since : step_quantum;
-    const std::uint32_t counts = allocated_since >= step_quantum ? 1 : 0;
-#else
-    const std::uint64_t since_step = allocated_since;
-    constexpr std::uint32_t counts = 1;
-#endif
     /* a part of the promotion walk, if any waits */
     if (walk_pending(h, r)) [[unlikely]]
         walk_some(h, r, r.test_mode ? 1 : 256, 1024);
@@ -1941,7 +1990,7 @@ Status step_once() noexcept
         std::int64_t pages = since_step / 4096 > 16 ? static_cast<std::int64_t>(since_step / 4096) : 16;
         if (!r.test_mode) {
             pages <<= (r.sweep_steps / 16 < 24 ? r.sweep_steps / 16 : 24);
-            r.sweep_steps += counts;
+            r.sweep_steps += 1;
         }
         sweep_some(h, r, r.test_mode ? 1 : pages);
         return Status::ok;
@@ -1964,7 +2013,7 @@ Status step_once() noexcept
     if (!r.test_mode) {
         const std::uint32_t doublings = r.mark_steps / 16 < 24 ? r.mark_steps / 16 : 24;
         budget <<= doublings;
-        r.mark_steps += counts;
+        r.mark_steps += 1;
     }
     std::uint64_t logged = 0;
     std::uint64_t traced = 0;
@@ -2376,7 +2425,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     Tracer t = marker(h);
     Status st = Status::ok;
     std::int64_t now = start;
-    while (now < deadline_ns) {
+    while (now < deadline_ns && !(r.cuttable && g_cut_steps.load(std::memory_order_relaxed))) {
         std::uint64_t done = 0;
         std::uint64_t marks = 0;
         if (walk_pending(h, r)) [[unlikely]] {
@@ -2389,7 +2438,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             /* a few stale spares back to the system (each free may wait on the
              * system allocator: their own small budget), then a slice of large
              * objects while any are left, else of pages */
-            const auto released = static_cast<std::uint64_t>(free_stale(r, r.settings.slice_frees));
+            const auto released = r.cuttable && trim_stale(r) ? 0 : static_cast<std::uint64_t>(free_stale(r, r.settings.slice_frees));
             rep.spares_released += released;
             if (released > rep.most_released_in_slice)
                 rep.most_released_in_slice = static_cast<std::uint32_t>(released);
@@ -2453,6 +2502,10 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
                 break;
             continue;
         } else if (mark_due(h, r)) {
+            if (r.cuttable && take_back_some(h, 4)) {
+                now = read_clock(r);
+                continue;
+            }
             /* uncut: the root scan */
             start_mark(h, r);
             const std::int64_t started = read_clock(r);

@@ -120,6 +120,7 @@ struct Owner {
     std::vector<PageHeader *> bits_pages;      /* its pages that have Bits */
     std::atomic<RootCell *> released{nullptr};  /* its roots other threads let go of (T6) */
     std::size_t settle_next = 0;               /* of them, how far the last mark's settling is */
+    std::size_t back_next = 0;                 /* and how far take_back_some() is (0: at none) */
     /* after its end (the boundary's thread only): */
     std::vector<PageHeader *> ended_pages;
     std::uint64_t end_cycle = 0;               /* the cycle counter at its end */
@@ -283,6 +284,25 @@ Bits *ensure_bits(PageHeader *pg, std::uint16_t id) noexcept
     return b;
 }
 
+/* The page's promoted objects that a shared cycle found unreached are the region's own again. */
+void take_back_page(PageHeader *pg) noexcept
+{
+    Bits *b = bits_of(pg);
+    std::uint64_t n = 0;
+    for (std::size_t i = 0; i < bitmap_words; ++i) {
+        if (b->dead[i].load(std::memory_order_acquire) == 0)
+            continue;
+        const std::uint64_t d = b->dead[i].exchange(0, std::memory_order_acq_rel);
+        if (d == 0)
+            continue;
+        b->scanned[i].fetch_and(~d, std::memory_order_acq_rel);
+        b->shared[i].fetch_and(~d, std::memory_order_acq_rel);
+        n += static_cast<std::uint64_t>(std::popcount(d));
+    }
+    if (n != 0)
+        g_counters.demoted_objects.fetch_add(n, std::memory_order_relaxed);
+}
+
 /* After a mark's end, before the next: what the mark left in a page of a region becomes what it
  * says. The promoted objects it did not reach are marked for their region to take back,
  * and the mark's bits cleared. Page by page, outside the stop (settle_some()); a promotion
@@ -383,6 +403,7 @@ void forget_bits(PageHeader *pg) noexcept
         for (std::size_t i = 0; i < w.bits_pages.size(); ++i)
             if (w.bits_pages[i] == pg) {
                 settle_page(w, w.bits_pages.back());  /* (it moves to where the settling may have been) */
+                take_back_page(w.bits_pages.back());  /* (and take_back_some()) */
                 w.bits_pages[i] = w.bits_pages.back();
                 w.bits_pages.pop_back();
                 break;
@@ -1229,36 +1250,30 @@ Access promote_graph(const Object *value) noexcept
 
 namespace {
 
+/* The same, `pages` of the heap's pages at a time, ahead of the mark's start. False: none is left. */
+bool take_back_some(Heap &h, std::uint32_t pages) noexcept
+{
+    if (h.state.id == 0)
+        return false;
+    Owner &w = owner(h.state.id);
+    if (w.back_next == 0 && !w.dead_pending.exchange(false, std::memory_order_acq_rel))
+        return false;
+    lock_owner(w);
+    std::size_t at = w.back_next;
+    for (; pages != 0 && at < w.bits_pages.size(); ++at, --pages)
+        take_back_page(w.bits_pages[at]);
+    w.back_next = at < w.bits_pages.size() ? at : 0;
+    unlock_owner(w);
+    return w.back_next != 0 || w.dead_pending.load(std::memory_order_acquire);
+}
+
 /* At a mark's start: the promoted objects of the heap the last shared cycle
  * found unreached are the heap's own again (this mark does not reach them
  * either, and the sweep frees them after their finalizers). */
 void take_back_unreached(Heap &h) noexcept
 {
-    if (h.state.id == 0)
-        return;
-    Owner &w = owner(h.state.id);
-    if (!w.dead_pending.exchange(false, std::memory_order_acq_rel))
-        return;
-    std::vector<PageHeader *> pages;
-    {
-        std::lock_guard<std::mutex> g(w.lock);
-        pages = w.bits_pages;
+    while (take_back_some(h, ~std::uint32_t{0})) {
     }
-    std::uint64_t n = 0;
-    for (PageHeader *pg : pages) {
-        Bits *b = bits_of(pg);
-        for (std::size_t i = 0; i < bitmap_words; ++i) {
-            if (b->dead[i].load(std::memory_order_acquire) == 0)
-                continue;
-            const std::uint64_t d = b->dead[i].exchange(0, std::memory_order_acq_rel);
-            if (d == 0)
-                continue;
-            b->scanned[i].fetch_and(~d, std::memory_order_acq_rel);
-            b->shared[i].fetch_and(~d, std::memory_order_acq_rel);
-            n += static_cast<std::uint64_t>(std::popcount(d));
-        }
-    }
-    g_counters.demoted_objects.fetch_add(n, std::memory_order_relaxed);
 }
 
 /* Whether the heap owes the shared cycle under way a mark begun after its start. */
@@ -1643,6 +1658,7 @@ void release_owner(Shared &s, std::uint16_t id, Owner &w) noexcept
         std::lock_guard<std::mutex> g(w.lock);
         w.ended_pages.clear();
         w.bits_pages.clear();
+        w.back_next = 0;
         w.queue.clear();
         w.grey.clear();
         w.inbound.clear();
@@ -2151,6 +2167,7 @@ bool close_owner(Heap &h, Records &r) noexcept
             for (PageHeader *pg : w.bits_pages)
                 free_bits(pg);
             w.bits_pages.clear();
+            w.back_next = 0;
             w.queue.clear();
             w.grey.clear();
             w.inbound.clear();

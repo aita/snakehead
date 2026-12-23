@@ -51,6 +51,11 @@
 #include "snakehead/str.hpp"
 #endif
 
+#include "pauses.hpp"
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+#include <ctime>
+#endif
+
 namespace snakehead {
 
 // the built-in types without a heap class of their own (type(3), type(None)...)
@@ -183,22 +188,96 @@ void detail::check_store_entry()
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle
 // point or at the program's end, and the low-memory callback is called there too.
-#if defined(SNAKEHEAD_THREADS) && defined(SNAKEHEAD_PAUSE_REPORT)
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+namespace detail {
 namespace {
-struct StepTime {
-    std::chrono::steady_clock::time_point from = std::chrono::steady_clock::now();
-    ~StepTime()
+std::uint64_t clock_ns(clockid_t which) noexcept
+{
+    timespec t;
+    clock_gettime(which, &t);
+    return static_cast<std::uint64_t>(t.tv_sec) * 1'000'000'000u + static_cast<std::uint64_t>(t.tv_nsec);
+}
+
+// Counts by time, sixteen to each power of two (a figure read from it is at most 1/16 too long).
+struct Times {
+    static constexpr int fine = 16;
+    std::atomic<std::uint64_t> at[64 * fine];
+    std::atomic<std::uint64_t> longest;
+    static int index(std::uint64_t ns) noexcept
     {
-        threading::note_step(static_cast<std::uint64_t>(
-            std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - from).count()));
+        if (ns < fine)
+            return static_cast<int>(ns);
+        const int top = std::bit_width(ns) - 1;
+        return (top - 3) * fine + static_cast<int>((ns >> (top - 4)) - fine);
+    }
+    static std::uint64_t upper(int i) noexcept
+    {
+        if (i < fine)
+            return static_cast<std::uint64_t>(i);
+        const int top = i / fine + 3;
+        return (static_cast<std::uint64_t>(i % fine + fine + 1) << (top - 4)) - 1;
+    }
+    void add(std::uint64_t ns) noexcept
+    {
+        at[index(ns)].fetch_add(1, std::memory_order_relaxed);
+        std::uint64_t was = longest.load(std::memory_order_relaxed);
+        while (ns > was && !longest.compare_exchange_weak(was, ns, std::memory_order_relaxed)) {
+        }
+    }
+    std::uint64_t count() const noexcept
+    {
+        std::uint64_t n = 0;
+        for (const auto& c : at)
+            n += c.load(std::memory_order_relaxed);
+        return n;
+    }
+    // the time that `share` of them took no longer than
+    double ms(double share) const noexcept
+    {
+        const auto need = static_cast<std::uint64_t>(static_cast<double>(count()) * share);
+        std::uint64_t n = 0;
+        for (int i = 0; i < 64 * fine; ++i) {
+            n += at[i].load(std::memory_order_relaxed);
+            if (n > need || (share == 1.0 && n == need))
+                return static_cast<double>(std::min(upper(i), longest.load())) / 1e6;
+        }
+        return static_cast<double>(longest.load()) / 1e6;
     }
 };
+Times wall_times[static_cast<int>(Pause::count)], cpu_times[static_cast<int>(Pause::count)];
 }  // namespace
+
+Timed::Timed(Pause cause) noexcept : cause_(cause), wall_(clock_ns(CLOCK_MONOTONIC)), cpu_(clock_ns(CLOCK_THREAD_CPUTIME_ID)) {}
+void Timed::end() noexcept
+{
+    if (cause_ == Pause::count)
+        return;
+    cpu_times[static_cast<int>(cause_)].add(clock_ns(CLOCK_THREAD_CPUTIME_ID) - cpu_);
+    wall_times[static_cast<int>(cause_)].add(clock_ns(CLOCK_MONOTONIC) - wall_);
+    cause_ = Pause::count;
+}
+
+void report_pauses()
+{
+    static constexpr const char* names[] = {"safe point", "region step", "marking", "helping", "sweeping", "stopped",
+                                            "first stop", "last stop", "full stop", "stop, held", "change"};
+    std::fprintf(stderr, "%-12s %9s | %-39s | %s\n", "ms", "times", "clock: p50, p99, p99.9, longest", "the thread's CPU: the same");
+    for (int i = 0; i < static_cast<int>(Pause::count); ++i) {
+        const Times &w = wall_times[i], &c = cpu_times[i];
+        if (w.count() == 0)
+            continue;
+        std::fprintf(stderr, "%-12s %9llu |", names[i], static_cast<unsigned long long>(w.count()));
+        for (const Times* t : {&w, &c})
+            std::fprintf(stderr, " %9.4f %9.4f %9.4f %9.4f%s", t->ms(0.5), t->ms(0.99), t->ms(0.999),
+                         static_cast<double>(t->longest.load()) / 1e6, t == &w ? " |" : "\n");
+    }
+}
+}  // namespace detail
 #endif
 void shadow::step()
 {
-#if defined(SNAKEHEAD_THREADS) && defined(SNAKEHEAD_PAUSE_REPORT)
-    const StepTime timed;
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    const detail::Timed timed(detail::Pause::step);
 #endif
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
 #if defined(SNAKEHEAD_THREADS)
@@ -220,13 +299,28 @@ void shadow::step()
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
     snakehead::gc::set_unrooted_frames(0);
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    detail::Timed region(detail::Pause::region);
+#endif
+#if defined(SNAKEHEAD_THREADS)
+    // (another thread may wait for this one: a time, and not a part of the work)
+    const std::int64_t until = threading::step_until();
+    const snakehead::gc::Status status = snakehead::gc::collect_within(threading::region_share(until));
+#else
     const snakehead::gc::Status status = snakehead::gc::collect_step();
+#endif
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    region.end();
+#endif
 #endif
     snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
 #if defined(SNAKEHEAD_THREADS)
-    threading::shared_step();
+#if defined(SNAKEHEAD_GC_STRESS)
+    const std::int64_t until = threading::step_until();
+#endif
+    threading::shared_step(until);
 #endif
 }
 

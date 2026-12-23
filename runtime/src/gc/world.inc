@@ -662,6 +662,7 @@ void hand_over(Heap &heap) noexcept
         w.added.clear();
         w.reached.clear();
         w.bits_pages.clear();
+        w.back_next = 0;
         unlock_owner(w);
     }
     for (PageHeader *pg : all) {

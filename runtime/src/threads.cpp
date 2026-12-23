@@ -43,6 +43,15 @@
 #endif
 
 #include "fault_state.hpp"
+#include "pauses.hpp"
+
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+#define SNK_TIMED(name, cause) snakehead::detail::Timed name(snakehead::detail::Pause::cause)
+#define SNK_TIMED_ENDS(name, how) name.how()
+#else
+#define SNK_TIMED(name, cause) static_cast<void>(0)
+#define SNK_TIMED_ENDS(name, how) static_cast<void>(0)
+#endif
 
 namespace snakehead::threading {
 
@@ -178,6 +187,33 @@ void leave_blocked(Record& r) noexcept
     r.state = State::running;
 }
 
+// A stop is over in less time than the system takes to put a thread to sleep and to wake it (some
+// 50 microseconds each way): who waits for one looks again for this long first.
+constexpr std::int64_t look_ns = 50'000;
+
+void pause_a_little() noexcept
+{
+    for (int i = 0; i < 32; ++i) {
+#if defined(__x86_64__) || defined(__i386__)
+        __builtin_ia32_pause();
+#elif defined(__aarch64__) && !defined(_MSC_VER)
+        __asm__ volatile("yield");
+#endif
+    }
+}
+
+// The World's lock held, its stop under way: waits until it is over.
+void wait_out(World& w, std::unique_lock<std::mutex>& hold)
+{
+    hold.unlock();
+    const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(look_ns);
+    while (stop_wanted() && Clock::now() < until)
+        pause_a_little();
+    hold.lock();
+    while (w.stopping)
+        w.resumed.wait(hold);
+}
+
 // Every other thread stopped: true, and the World's lock let go (no thread leaves its stop until
 // resume_world()). False: another thread's stop came first, and is over; or this one was withdrawn.
 bool stop_world(Record& me)
@@ -187,14 +223,15 @@ bool stop_world(Record& me)
     if (w.stopping) {
         me.state = State::stopped;
         w.changed.notify_all();
-        while (w.stopping)
-            w.resumed.wait(hold);
+        wait_out(w, hold);
         me.state = State::running;
         return false;
     }
     w.stopping = true;
     w.withdrawn = false;
+    snakehead::gc::cut_steps(true);
     snakehead::detail::interrupt_state.fetch_or(snakehead::detail::interrupt_stop, std::memory_order_seq_cst);
+    const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(look_ns);
     for (;;) {
         bool all = true;
         for (Record* r = w.first; r != nullptr; r = r->next) {
@@ -207,6 +244,7 @@ bool stop_world(Record& me)
         }
         if (w.withdrawn) {
             snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_stop, std::memory_order_seq_cst);
+            snakehead::gc::cut_steps(false);
             w.stopping = false;
             w.stats.withdrawn += 1;
             w.resumed.notify_all();
@@ -214,7 +252,13 @@ bool stop_world(Record& me)
         }
         if (all)
             return true;
-        w.changed.wait(hold);
+        if (Clock::now() < until) {
+            hold.unlock();
+            pause_a_little();
+            hold.lock();
+        } else {
+            w.changed.wait(hold);
+        }
     }
 }
 
@@ -228,6 +272,7 @@ void resume_world(std::uint64_t waited, std::uint64_t total, Stop why)
     const std::uint32_t over = snakehead::detail::interrupt_stop
                                | (snakehead::gc::shared_mark_under_way() ? 0u : snakehead::detail::interrupt_mark);
     snakehead::detail::interrupt_state.fetch_and(~over, std::memory_order_seq_cst);
+    snakehead::gc::cut_steps(false);
     w.stopping = false;
     PauseStats& s = w.stats;
     s.stops += 1;
@@ -506,14 +551,24 @@ void stopping_point(bool rooted) noexcept
         withdraw(w);
         return;
     }
+    SNK_TIMED(timed, stopped);
     me->state = State::stopped;
     w.changed.notify_all();
-    while (w.stopping)
-        w.resumed.wait(hold);
+    wait_out(w, hold);
     me->state = State::running;
 }
 
 namespace {
+
+// What one safe point gives to the collector.
+constexpr std::int64_t step_ns = 100'000;
+// The next one, while the shared heap is swept or marked, comes within this much allocated.
+constexpr std::uint64_t step_every = 32 * 1024;
+
+std::int64_t now_ns() noexcept
+{
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count();
+}
 
 // The last cycle's sweep, whole, outside a stop (another thread may be doing a part of it).
 void finish_sweep()
@@ -532,19 +587,27 @@ template <class F>
 bool while_stopped(Record& me, Stop why, F&& fn)
 {
     const Clock::time_point asked = Clock::now();
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    using snakehead::detail::Pause;
+    snakehead::detail::Timed whole(why == Stop::begin ? Pause::first_stop : why == Stop::end ? Pause::last_stop : Pause::full_stop);
+#endif
     if (!stop_world(me)) {
+        SNK_TIMED_ENDS(whole, drop);
         const std::uint64_t live = snakehead::gc::shared_live();
         retry_at.store(snakehead::gc::shared_allocated() + (live / 4 > (1u << 18) ? live / 4 : (1u << 18)), std::memory_order_relaxed);
         return false;
     }
     const Clock::time_point stopped_at = Clock::now();
+    SNK_TIMED(held, held);
     snakehead::gc::Region* regions = nullptr;
     for (Record* r = world().first; r != nullptr; r = r->next) {
         r->region = snakehead::gc::Region{r->heap, &enter_region, &leave_region, r, regions};
         regions = &r->region;
     }
     const snakehead::gc::Status status = fn(regions);
+    SNK_TIMED_ENDS(held, end);
     resume_world(ns_between(asked, stopped_at), ns_between(asked, Clock::now()), why);
+    SNK_TIMED_ENDS(whole, end);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
     return true;
@@ -598,6 +661,13 @@ void Import::end(bool ran)
     all.ended.notify_all();
 }
 
+std::int64_t step_until() noexcept { return now_ns() + step_ns; }
+std::int64_t region_share(std::int64_t until) noexcept
+{
+    const std::int64_t left = until - now_ns();
+    return snakehead::gc::shared_mark_under_way() || snakehead::gc::shared_sweep_pending() ? left / 2 : left;
+}
+
 bool collect_shared()
 {
     if (self == nullptr || held_below)
@@ -619,15 +689,19 @@ bool collect_shared()
 
 // (the full stop: under T2 no lock lets the collector read an object another thread uses; and the
 // reference the concurrent marking below is tested against)
-void shared_step()
+void shared_step([[maybe_unused]] std::int64_t until)
 {
     if (self == nullptr || held_below)
         return;
 #if defined(SNAKEHEAD_GC_STRESS)
     (void)collect_shared();
 #else
-    if (snakehead::gc::shared_sweep_pending())
-        (void)snakehead::gc::shared_sweep(4);
+    if (snakehead::gc::shared_sweep_pending()) {
+        SNK_TIMED(timed, sweeping);
+        while (!snakehead::gc::shared_sweep(1) && !stop_wanted() && now_ns() < until) {
+        }
+        snakehead::gc::step_within(step_every);
+    }
     if (snakehead::gc::shared_cycle_due() && snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed))
         (void)collect_shared();
 #endif
@@ -648,9 +722,8 @@ constexpr bool stress = true;
 #else
 constexpr bool stress = false;
 #endif
-// What one safe point gives to the marking, and how soon the next one is.
-constexpr std::int64_t step_ns = 100'000;
-constexpr std::uint64_t step_every = 32 * 1024, hurried_step_every = 8 * 1024;
+// How soon the next safe point is that gives the marking a part.
+constexpr std::uint64_t hurried_step_every = 8 * 1024;
 // What the last stop may trace before it lets the threads go on and is tried again (references: a
 // few tens of microseconds), and how often.
 constexpr std::uint64_t end_marks = 8192;
@@ -699,7 +772,7 @@ void end_marking(Record& me, bool whole)
 
 // A blocked thread's region, marked in its stead for as long as it stays blocked: a step of each.
 // Whether a region still owes its mark (`running`: a running thread's).
-bool help_blocked(Record& me, Clock::time_point until, bool* running)
+bool help_blocked(Record& me, std::int64_t until, bool* running)
 {
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
@@ -714,19 +787,18 @@ bool help_blocked(Record& me, Clock::time_point until, bool* running)
             *running = true;
             continue;
         }
-        if (!r->rooted)
+        if (!r->rooted || now_ns() >= until)
             continue;
         r->claimed = true;   // (it stays in the list, blocked)
         hold.unlock();
+        SNK_TIMED(timed, helping);
         snakehead::gc::Status st;
         {
             snakehead::gc::Heap::Scope in(*r->heap);
             const std::uint32_t frames = snakehead::gc::unrooted_frames();
             snakehead::gc::set_unrooted_frames(0);
             enter_region(r);
-            do
-                st = snakehead::gc::collect_step();
-            while (st == snakehead::gc::Status::ok && snakehead::gc::region_owes_mark(*r->heap) && Clock::now() < until && !stop_wanted());
+            st = snakehead::gc::collect_within(until - now_ns());
             leave_region(r);
             snakehead::gc::set_unrooted_frames(frames);
         }
@@ -739,13 +811,13 @@ bool help_blocked(Record& me, Clock::time_point until, bool* running)
     return owed;
 }
 
-void mark_step(Record& me)
+void mark_step(Record& me, std::int64_t until)
 {
-    const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(step_ns);
+    SNK_TIMED(timed, marking);
     bool done = false;
     do
-        done = snakehead::gc::shared_mark_some(stress ? 1 : 256, stress ? 1 : 1024);
-    while (!stress && !done && !stop_wanted() && Clock::now() < until);
+        done = snakehead::gc::shared_mark_some(stress ? 1 : 64, stress ? 1 : 256);
+    while (!stress && !done && !stop_wanted() && now_ns() < until);
     const bool late = snakehead::gc::shared_allocated() > late_at.load(std::memory_order_relaxed);
     if (stop_wanted() || (!done && !late))
         return;
@@ -761,19 +833,24 @@ void mark_step(Record& me)
 
 }  // namespace
 
-void shared_step()
+void shared_step([[maybe_unused]] std::int64_t until)
 {
     if (self == nullptr || held_below)
         return;
     if (snakehead::gc::shared_mark_under_way()) {
-        mark_step(*self);
+        mark_step(*self, until);
         snakehead::gc::step_within(snakehead::gc::shared_allocated() < hurry_at.load(std::memory_order_relaxed) ? step_every
                                                                                                             : hurried_step_every);
         return;
     }
-    if (snakehead::gc::shared_sweep_pending())
-        (void)snakehead::gc::shared_sweep(4);
-    if (stress || (snakehead::gc::shared_cycle_due() && snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed)))
+    if (snakehead::gc::shared_sweep_pending()) {
+        SNK_TIMED(timed, sweeping);
+        while (!snakehead::gc::shared_sweep(1) && !stop_wanted() && now_ns() < until) {
+        }
+        snakehead::gc::step_within(step_every);
+    }
+    // (the next cycle begins once the last one's sweep is over: it is given its time above)
+    if (stress || (!snakehead::gc::shared_sweep_pending() && snakehead::gc::shared_cycle_due() && snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed)))
         begin_marking(*self);
 }
 
@@ -787,48 +864,13 @@ PauseStats pause_stats() noexcept
 }
 
 #if defined(SNAKEHEAD_PAUSE_REPORT)
-namespace {
-// How many safe points' steps took up to 2^i microseconds.
-std::atomic<std::uint64_t> step_counts[24];
-std::atomic<std::uint64_t> longest_step{0}, longest_change{0};
-}  // namespace
-
-void note_change(std::uint64_t ns) noexcept
-{
-    std::uint64_t was = longest_change.load(std::memory_order_relaxed);
-    while (ns > was && !longest_change.compare_exchange_weak(was, ns, std::memory_order_relaxed)) {
-    }
-}
-
-void note_step(std::uint64_t ns) noexcept
-{
-    int i = 0;
-    while (i < 23 && ns > (std::uint64_t{1000} << i))
-        ++i;
-    step_counts[i].fetch_add(1, std::memory_order_relaxed);
-    std::uint64_t was = longest_step.load(std::memory_order_relaxed);
-    while (ns > was && !longest_step.compare_exchange_weak(was, ns, std::memory_order_relaxed)) {
-    }
-}
-
 void report_pauses()
 {
     const PauseStats s = pause_stats();
-    const auto ms = [](std::uint64_t ns) { return static_cast<double>(ns) / 1e6; };
-    std::fprintf(stderr,
-                 "stops %llu (withdrawn %llu), cycles marked beside the threads %llu (regions marked in their last stop %llu)\n"
-                 "longest stop %.3f ms (of it waiting for the threads: at most %.3f), mean %.3f ms\n"
-                 "longest first stop %.3f ms, last stop %.3f ms, full stop %.3f ms\n",
+    std::fprintf(stderr, "stops %llu (withdrawn %llu), cycles marked beside the threads %llu (regions marked in their last stop %llu)\n",
                  static_cast<unsigned long long>(s.stops), static_cast<unsigned long long>(s.withdrawn),
-                 static_cast<unsigned long long>(s.cycles), static_cast<unsigned long long>(s.marked_in_stop), ms(s.longest_ns),
-                 ms(s.longest_wait_ns), s.stops != 0 ? ms(s.total_ns) / static_cast<double>(s.stops) : 0.0, ms(s.longest_begin_ns),
-                 ms(s.longest_end_ns), ms(s.longest_full_ns));
-    std::fprintf(stderr, "longest change of an object being marked %.3f ms\n", ms(longest_change.load()));
-    std::fprintf(stderr, "longest safe point %.3f ms; safe points that stepped, by time:", ms(longest_step.load()));
-    for (int i = 0; i < 24; ++i)
-        if (const std::uint64_t n = step_counts[i].load())
-            std::fprintf(stderr, " <=%lluus:%llu", static_cast<unsigned long long>(1ull << i), static_cast<unsigned long long>(n));
-    std::fprintf(stderr, "\n");
+                 static_cast<unsigned long long>(s.cycles), static_cast<unsigned long long>(s.marked_in_stop));
+    snakehead::detail::report_pauses();
 }
 #endif
 
@@ -977,9 +1019,8 @@ static_assert(lock_free == snakehead::gc::lock_free && lock_held == snakehead::g
 #if defined(SNAKEHEAD_PAUSE_REPORT)
 void timed_change(const void* p) noexcept
 {
-    const auto from = threading::Clock::now();
+    const Timed timed(Pause::change);
     snakehead::gc::before_change(p);
-    threading::note_change(threading::ns_between(from, threading::Clock::now()));
 }
 #endif
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no

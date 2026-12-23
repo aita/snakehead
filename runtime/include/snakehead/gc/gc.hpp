@@ -956,6 +956,14 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
  * step until the heap is swept. Called between frames. */
 [[nodiscard]] Status collect_step() noexcept;
 
+/* A step of about `ns` of the clock at most, whatever was allocated: of a thread that others may
+ * wait for (a program's threads). What the program allocates beside a mark or a sweep decides
+ * how soon the next step is wanted, not how long it is: a mark that falls behind is stepped more
+ * often. cut_steps(true) ends every such step early, at its next slice (a stop of all threads was
+ * asked for), until cut_steps(false). */
+[[nodiscard]] Status collect_within(std::int64_t ns) noexcept;
+void cut_steps(bool cut) noexcept;
+
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
 
