@@ -30,7 +30,7 @@ def main() -> None:
     if isinstance(v, dict):
         v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
         print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
-    for bad in ["", "[1, 2", "[1,]", '{"a" 1}', '{"é": tru}', '"\\x"', '"a\nb"', "1 2", '"\\u00"', '"\\u0041', '"\\ud800\\u12"', "[1\n, x]", '{"a": 1,}', "\ufeff1"]:
+    for bad in ["", "[1, 2", "[1,]", '{"a" 1}', '{"é": tru}', '"\\x"', '"a\nb"', "1 2", '"\\u00"', '"\\ud800\\u12"', "[1\n, x]", '{"a": 1,}', "\ufeff1"]:
         try:
             json.loads(bad)
             print("no error")

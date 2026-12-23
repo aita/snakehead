@@ -543,7 +543,7 @@ def main() -> int:
     cleared_env = {**env, "SNAKEHEAD_CACHE_DIR": str(cleared)}
     one.write_text("print('a')\n", encoding="utf-8")
     build(args.snakehead, args.cc, one, work / "one_build", cleared_env, form)
-    shutil.rmtree(cleared)
+    shutil.rmtree(cleared, ignore_errors=True)   # (MSVC keeps nothing there)
     for what, text, expected in [("no change", "a", set()), ("an edit", "b", {"one.cpp"} if headers else {"one.cppm", "one.impl.cpp"})]:
         what = f"the shared cache deleted: {what}"
         one.write_text(f"print('{text}')\n", encoding="utf-8")
