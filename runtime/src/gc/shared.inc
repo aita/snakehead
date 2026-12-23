@@ -51,6 +51,8 @@ struct Bits {
     /* the last ended mark (g_marks) this page's bits were settled for: smark and
      * traced cleared, dead made of them (settle_page(); under the owner's lock) */
     std::atomic<std::uint64_t> settled;
+    /* test mode (verify_shared_mark()): smark, set aside */
+    std::uint64_t *saved;
     /* T7's locks, a byte for each cell (shared.hpp, lock_byte()) */
     std::atomic<std::uint8_t> locks[page_size / alignment];
 };
@@ -133,6 +135,10 @@ Owner &owner(std::uint16_t id) noexcept
     return *g_owners[id].load(std::memory_order_acquire);
 }
 
+/* A record's lock, taken and let go by hand. */
+void lock_owner(Owner &w) noexcept { w.lock.lock(); }
+void unlock_owner(Owner &w) noexcept { w.lock.unlock(); }
+
 /* The acknowledgement: the epoch, and the mutators that said they are running. */
 constinit std::atomic<std::uint64_t> g_epoch{1};
 constinit std::atomic<std::uint32_t> g_mutators{0};
@@ -165,6 +171,14 @@ constinit Counters g_counters;
 
 enum class SharedPhase : std::uint8_t { idle, marking, sweeping };
 
+/* An array partway traced by the concurrent marking, and the element it goes on from: a
+ * list's node. */
+struct Partway {
+    Partway *next;
+    Object *object;
+    std::size_t from;
+};
+
 struct Shared {
     std::mutex lock;
     /* the shared space (under the lock) */
@@ -183,8 +197,8 @@ struct Shared {
     detail::Stack grey;
     /* concurrent marking (shared_mark_some()), where several threads trace: grey is their
      * pool, under this lock, with the arrays partway traced and where each goes on */
-    std::mutex pool;
-    std::vector<std::pair<Object *, std::size_t>> partway;
+    std::atomic<std::uint8_t> pool{lock_free};
+    Partway *partway = nullptr;
     std::uint32_t tracers = 0;
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;     /* over pages, then block_pages, then runs */
@@ -206,6 +220,18 @@ Shared &shared() noexcept
     static Shared &s = *new Shared;
     return s;
 }
+
+void lock_space(Shared &s) noexcept { s.lock.lock(); }
+void unlock_space(Shared &s) noexcept { s.lock.unlock(); }
+
+/* h the current heap, until leave_heap() of what this gives. */
+Heap *enter_heap(Heap &h) noexcept
+{
+    Heap *const outer = detail::current;
+    detail::current = &h;
+    return outer;
+}
+void leave_heap(Heap *outer) noexcept { detail::current = outer; }
 
 thread_local Fault g_fault;
 
@@ -418,8 +444,9 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     Bits *b = ensure_bits(c.page, id);
     if (b->settled.load(std::memory_order_acquire) != g_marks.load(std::memory_order_acquire)) [[unlikely]] {
         Owner &w = owner(id);
-        std::lock_guard<std::mutex> g(w.lock);
+        lock_owner(w);
         settle_page(w, c.page);
+        unlock_owner(w);
     }
     /* shaded first: a cycle's mark that ends between the two sees the object
      * either not promoted yet or promoted and marked */
@@ -1563,13 +1590,14 @@ bool settle_some(Shared &s, std::uint64_t budget) noexcept
 {
     bool done = true;
     for_each_owner([&](std::uint16_t, Owner &w) {
-        std::lock_guard<std::mutex> g(w.lock);
+        lock_owner(w);
         while (w.settle_next < w.bits_pages.size() && budget != 0) {
             settle_page(w, w.bits_pages[w.settle_next]);
             w.settle_next += 1;
             budget -= 1;
         }
         done = done && w.settle_next >= w.bits_pages.size();
+        unlock_owner(w);
     });
     if (done)
         s.settling.store(false, std::memory_order_release);

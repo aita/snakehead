@@ -84,7 +84,7 @@ Status each_region(Region *regions, F &&fn) noexcept
 {
     Status st = Status::ok;
     for (Region *r = regions; r != nullptr; r = r->next) {
-        Heap::Scope here(*r->heap);
+        Heap *const outer = enter_heap(*r->heap);
         /* (a frame that holds references in no root is the caller's to refuse) */
         const std::uint32_t frames = r->heap->state.unrooted_frames;
         r->heap->state.unrooted_frames = 0;
@@ -96,10 +96,12 @@ Status each_region(Region *regions, F &&fn) noexcept
         if (r->leave != nullptr)
             r->leave(r->data);
         r->heap->state.unrooted_frames = frames;
+        leave_heap(outer);
     }
     return st;
 }
 
+std::atomic<LockWaitFn> g_lock_wait{nullptr};
 std::atomic<LockWakeFn> g_lock_wake{nullptr};
 
 bool take_lock(std::atomic<std::uint8_t> &b) noexcept
@@ -115,21 +117,40 @@ void drop_lock(std::atomic<std::uint8_t> &b) noexcept
             wake(b);
 }
 
+/* The tracers' pool: a byte like an object's, held for as long as a chunk changes hands. */
+void lock_pool(Shared &s) noexcept
+{
+    while (!take_lock(s.pool)) {
+        if (const LockWaitFn wait = g_lock_wait.load(std::memory_order_acquire)) {
+            wait(s.pool);
+            return;
+        }
+    }
+}
+void unlock_pool(Shared &s) noexcept { drop_lock(s.pool); }
+
 /* Every page with bits that a cycle marks in, once each. */
 template <class F>
 void each_bits_page(F &&fn) noexcept
 {
     for_each_owner([&fn](std::uint16_t, Owner &w) {
-        std::lock_guard<std::mutex> g(w.lock);
+        lock_owner(w);
         for (PageHeader *pg : w.bits_pages)
             fn(pg);
+        unlock_owner(w);
     });
     Shared &s = shared();
-    std::lock_guard<std::mutex> g(s.lock);
-    for (std::vector<PageHeader *> *l : {&s.pages, &s.block_pages, &s.runs})
-        for (PageHeader *pg : *l)
-            if (pg != nullptr)
-                fn(pg);
+    lock_space(s);
+    for (PageHeader *pg : s.pages)
+        if (pg != nullptr)
+            fn(pg);
+    for (PageHeader *pg : s.block_pages)
+        if (pg != nullptr)
+            fn(pg);
+    for (PageHeader *pg : s.runs)
+        if (pg != nullptr)
+            fn(pg);
+    unlock_space(s);
 }
 
 /* Test mode: the full stop's mark, and whether all it reaches was marked by the one that
@@ -137,16 +158,18 @@ void each_bits_page(F &&fn) noexcept
 bool verify_shared_mark(Region *regions, Status *st) noexcept
 {
     Shared &s = shared();
-    std::vector<std::uint64_t> saved;
-    std::map<PageHeader *, std::size_t> at;
-    each_bits_page([&](PageHeader *pg) {
-        at[pg] = saved.size();
-        for (std::atomic<std::uint64_t> &m : bits_of(pg)->smark)
-            saved.push_back(m.exchange(0, std::memory_order_acq_rel));
+    each_bits_page([](PageHeader *pg) {
+        Bits *b = bits_of(pg);
+        b->saved = static_cast<std::uint64_t *>(std::malloc(bitmap_words * sizeof(std::uint64_t)));
+        if (b->saved == nullptr)
+            std::abort();
+        for (std::size_t i = 0; i < bitmap_words; ++i)
+            b->saved[i] = b->smark[i].exchange(0, std::memory_order_acq_rel);
     });
     for_each_owner([](std::uint16_t, Owner &w) {
-        std::lock_guard<std::mutex> g(w.lock);
+        lock_owner(w);
         w.reached.clear();
+        unlock_owner(w);
     });
     trace_shared_roots(s);
     *st = each_region(regions, [](Heap &h) noexcept { return mark_region(h); });
@@ -156,24 +179,28 @@ bool verify_shared_mark(Region *regions, Status *st) noexcept
     } while (!s.grey.empty());
     bool missed = false;
     each_bits_page([&](PageHeader *pg) {
-        const auto found = at.find(pg);
-        if (found == at.end())
-            return;  /* (bits made since, for a region-bound object) */
-        std::size_t k = found->second;
         Bits *b = bits_of(pg);
+        if (b->saved == nullptr)
+            return;  /* (bits made since, for a region-bound object) */
         const bool all = (detail::side_entry(page_index(pg)).load(std::memory_order_acquire) & id_mask) == shared_id;
-        for (std::size_t i = 0; i < bitmap_words; ++i, ++k) {
-            const std::uint64_t reached = b->smark[i].fetch_or(saved[k], std::memory_order_acq_rel);
+        for (std::size_t i = 0; i < bitmap_words; ++i) {
+            const std::uint64_t reached = b->smark[i].fetch_or(b->saved[i], std::memory_order_acq_rel);
             const std::uint64_t of = all ? pg->alloc[i] : b->shared[i].load(std::memory_order_acquire);
-            missed = missed || (reached & of & ~saved[k]) != 0;
+            missed = missed || (reached & of & ~b->saved[i]) != 0;
         }
+        std::free(b->saved);
+        b->saved = nullptr;
     });
     return !missed;
 }
 
 }  // namespace
 
-void set_lock_wake(LockWakeFn fn) noexcept { g_lock_wake.store(fn, std::memory_order_release); }
+void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept
+{
+    g_lock_wait.store(wait, std::memory_order_release);
+    g_lock_wake.store(wake, std::memory_order_release);
+}
 
 bool region_owes_mark(const Heap &heap) noexcept
 {
@@ -219,8 +246,9 @@ void shade_whole(const void *p, bool begun) noexcept
     if (grey.empty())
         return;
     Owner &w = owner(h.state.id);
-    std::lock_guard<std::mutex> g(w.lock);
+    lock_owner(w);
     w.grey.take_all(grey);
+    unlock_owner(w);
 }
 
 }  // namespace
@@ -244,6 +272,49 @@ namespace {
  * at a time is one). */
 constexpr std::size_t own_most = 2;
 
+void push_partway(Partway **list, Object *o, std::size_t from) noexcept
+{
+    auto *p = static_cast<Partway *>(std::malloc(sizeof(Partway)));
+    if (p == nullptr)
+        std::abort();
+    p->next = *list;
+    p->object = o;
+    p->from = from;
+    *list = p;
+}
+
+/* A tracer's list back to the pool (its lock held). */
+void give_partway(Shared &s, Partway *list) noexcept
+{
+    while (list != nullptr) {
+        Partway *p = list;
+        list = p->next;
+        p->next = s.partway;
+        s.partway = p;
+    }
+}
+
+/* A share of the pool into a tracer's own: false when it is empty. */
+bool take_share(Shared &s, detail::Stack *grey, Partway **partway) noexcept
+{
+    lock_pool(s);
+    bool any = true;
+    if (s.partway != nullptr) {
+        Partway *p = s.partway;
+        s.partway = p->next;
+        p->next = *partway;
+        *partway = p;
+    } else {
+        if (s.grey.empty())
+            gather_grey(s);
+        any = !s.grey.empty();
+        if (any)
+            grey->take_chunk(s.grey);
+    }
+    unlock_pool(s);
+    return any;
+}
+
 }  // namespace
 
 bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
@@ -252,40 +323,27 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
     if (s.phase.load(std::memory_order_acquire) != SharedPhase::marking)
         return true;
     detail::Stack grey;          /* this tracer's own */
-    std::vector<Object *> busy;  /* in the middle of an operation: tried again later */
-    std::vector<std::pair<Object *, std::size_t>> partway;
+    detail::Stack busy;          /* in the middle of an operation: tried again later */
+    Partway *partway = nullptr;
+    Partway *stalled = nullptr;  /* (the same, partway traced) */
     SharedTrace ctx{&grey, false};
     Tracer t(*detail::current, Tracer::Mode::shared, &ctx);
-    /* a share of the pool (its lock held): false when it is empty */
-    auto take = [&] {
-        if (!s.partway.empty()) {
-            partway.push_back(s.partway.back());
-            s.partway.pop_back();
-            return true;
-        }
-        if (s.grey.empty())
-            gather_grey(s);
-        if (s.grey.empty())
-            return false;
-        grey.take_chunk(s.grey);
-        return true;
-    };
-    {
-        std::lock_guard<std::mutex> g(s.pool);
-        s.tracers += 1;
-    }
+    lock_pool(s);
+    s.tracers += 1;
+    unlock_pool(s);
     while (objects != 0 && t.marks() < marks) {
         Object *o;
         std::size_t from = 0;
-        if (!partway.empty()) {
-            o = partway.back().first;
-            from = partway.back().second;
-            partway.pop_back();
+        if (partway != nullptr) {
+            Partway *p = partway;
+            partway = p->next;
+            o = p->object;
+            from = p->from;
+            std::free(p);
         } else if (!grey.empty()) {
             o = grey.pop();
         } else {
-            std::lock_guard<std::mutex> g(s.pool);
-            if (!take())
+            if (!take_share(s, &grey, &partway))
                 break;
             continue;
         }
@@ -300,11 +358,9 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
         std::atomic<std::uint8_t> &lock = b->locks[c.index];
         if (!take_lock(lock)) {
             if (from != 0)
-                partway.insert(partway.begin(), {o, from});
+                push_partway(&stalled, o, from);
             else
-                busy.push_back(o);
-            if (grey.empty() && partway.size() == 1)
-                break;
+                busy.push(o);
             continue;
         }
         if (!test_bit(b->traced, c)) {
@@ -319,25 +375,30 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
                 b->traced[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
             else {
                 b->begun[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
-                partway.push_back({o, next});
+                push_partway(&partway, o, next);
             }
         }
         drop_lock(lock);
         if (grey.chunks > own_most) {
-            std::lock_guard<std::mutex> g(s.pool);
+            lock_pool(s);
             while (grey.chunks > 1)
                 s.grey.take_chunk(grey);
+            unlock_pool(s);
         }
     }
-    std::lock_guard<std::mutex> g(s.pool);
+    lock_pool(s);
     s.grey.take_all(grey);
-    for (Object *o : busy)
-        s.grey.push(o);
-    s.partway.insert(s.partway.end(), partway.begin(), partway.end());
+    s.grey.take_all(busy);
+    give_partway(s, partway);
+    give_partway(s, stalled);
     s.tracers -= 1;
-    if (s.partway.empty() && s.grey.empty())
+    if (s.partway == nullptr && s.grey.empty())
         gather_grey(s);
-    return s.partway.empty() && s.grey.empty() && s.tracers == 0;
+    const bool done = s.partway == nullptr && s.grey.empty() && s.tracers == 0;
+    unlock_pool(s);
+    grey.trim(0);
+    busy.trim(0);
+    return done;
 }
 
 Status shared_mark_end(Region *regions, std::uint64_t marks, bool verify, bool *ended, std::uint32_t *in_stop) noexcept
@@ -372,9 +433,12 @@ Status shared_mark_end(Region *regions, std::uint64_t marks, bool verify, bool *
 Status collect_stopped(Region *regions) noexcept
 {
     Shared &s = shared();
-    for (const auto &[o, next] : s.partway)  /* (of concurrent marking, which this ends) */
-        s.grey.push(o);
-    s.partway.clear();
+    while (s.partway != nullptr) {  /* (of concurrent marking, which this ends) */
+        Partway *p = s.partway;
+        s.partway = p->next;
+        s.grey.push(p->object);
+        std::free(p);
+    }
     shared_boundary_begin(true);
     const Status st = each_region(regions, [](Heap &h) noexcept { return mark_region(h); });
     while (shared_marking()) {
@@ -456,24 +520,26 @@ void hand_over(Heap &heap) noexcept
         heap.records = nullptr;
         return;
     }
-    Heap::Scope here(heap);
+    Heap *const outer = enter_heap(heap);
     abandon_mark(heap, r);
     walk_all(heap, r);
     Owner &w = owner(state.id);
     {
         /* (its pages leave the list the settling goes by) */
-        std::lock_guard<std::mutex> g(w.lock);
+        lock_owner(w);
         for (PageHeader *pg : w.bits_pages)
             settle_page(w, pg);
+        unlock_owner(w);
     }
     /* what a shared object refers to of what was bound to the region: data from now on */
     {
         {
-            std::lock_guard<std::mutex> g(w.lock);
+            lock_owner(w);
             r.walk.assign(w.inbound.begin(), w.inbound.end());
             w.inbound.clear();
             w.added.clear();
             w.inbound_count.store(0, std::memory_order_relaxed);
+            unlock_owner(w);
         }
         for (Object *o : r.walk)
             (void)promote_from(o, true);  /* (a local object stays the region's, and goes with it) */
@@ -485,8 +551,9 @@ void hand_over(Heap &heap) noexcept
     state.in_finalizer = true;
     for (Object *o : r.finalizables) {
         if (promoted(o)) {
-            std::lock_guard<std::mutex> g(s.lock);
+            lock_space(s);
             s.finalizables.push_back(o);
+            unlock_space(s);
         } else {
             o->type->finalize(o);
         }
@@ -516,13 +583,14 @@ void hand_over(Heap &heap) noexcept
      * record is free, and with it nothing names the pages but this list */
     detail::Stack grey;
     {
-        std::lock_guard<std::mutex> g(w.lock);
+        lock_owner(w);
         grey.take_all(w.grey);
         w.queue.clear();
         w.queued.store(0, std::memory_order_relaxed);
         w.added.clear();
         w.reached.clear();
         w.bits_pages.clear();
+        unlock_owner(w);
     }
     for (PageHeader *pg : all) {
         Bits *b = bits_of(pg);
@@ -553,7 +621,7 @@ void hand_over(Heap &heap) noexcept
         }
         for (std::size_t i = 0; i < bitmap_words; ++i)
             b->local[i].store(0, std::memory_order_relaxed);
-        std::lock_guard<std::mutex> g(s.lock);
+        lock_space(s);
         /* (its marks of a shared cycle under way stay: the cycle's) */
         pg->handed = handed_whole;
         pg->held = 0;
@@ -571,14 +639,16 @@ void hand_over(Heap &heap) noexcept
             s.block_pages.push_back(pg);
         else
             s.pages.push_back(pg);
+        unlock_space(s);
     }
     if (!grey.empty()) {
         /* (any live record takes them: the cycle gathers every record's) */
         Heap &any = detail::the_default_heap.heap;
         (void)records(any);
         Owner &to = owner(any.state.id);
-        std::lock_guard<std::mutex> g(to.lock);
+        lock_owner(to);
         to.grey.take_all(grey);
+        unlock_owner(to);
     }
     w.tombstoned = w.cycled = false;
     w.untombstoned = 0;
@@ -588,12 +658,14 @@ void hand_over(Heap &heap) noexcept
     w.phase.store(owner_free, std::memory_order_release);
     release_id(state.id);
     {
-        std::lock_guard<std::mutex> g(s.lock);
+        lock_space(s);
         s.released_regions += 1;
+        unlock_space(s);
     }
     state = detail::State{};
     delete heap.records;
     heap.records = nullptr;
+    leave_heap(outer);
 }
 
 }  // namespace snakehead::gc

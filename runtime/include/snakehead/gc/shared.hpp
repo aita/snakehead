@@ -566,11 +566,13 @@ void hand_over(Heap &heap) noexcept;
  * lock a promoted object with (the collector gives it a place and no meaning):
  * null for an object that is not promoted, which no other thread can reach, and
  * for memory outside every heap. p is any address inside the object. */
-/* The byte's values, and what lets its waiters go: set by the runtime that locks
- * with it, called by the collector when it held one that another thread waits for. */
+/* The byte's values, and the runtime's two functions for a thread that has to wait for
+ * one: wait() returns with the byte taken; wake() lets one waiter go, when the byte let
+ * go was lock_waited. The collector calls them (none set: it tries again until it has it). */
 inline constexpr std::uint8_t lock_free = 0, lock_held = 1, lock_waited = 2;
+using LockWaitFn = void (*)(std::atomic<std::uint8_t> &byte) noexcept;
 using LockWakeFn = void (*)(std::atomic<std::uint8_t> &byte) noexcept;
-void set_lock_wake(LockWakeFn fn) noexcept;
+void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept;
 
 namespace detail {
 std::atomic<std::uint8_t> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;

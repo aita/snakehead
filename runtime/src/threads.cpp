@@ -440,7 +440,7 @@ void open_main()
     r->ident = next_ident.fetch_add(1, std::memory_order_relaxed);
     r->name = "MainThread";
 #if !defined(SNAKEHEAD_THREADS_RACY)
-    snakehead::gc::set_lock_wake(&snakehead::detail::lock_wake);
+    snakehead::gc::set_lock_waits(&snakehead::detail::lock_wait, &snakehead::detail::lock_wake);
 #endif
     snakehead::detail::register_kept_states();
     self = r;
