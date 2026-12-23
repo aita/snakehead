@@ -443,6 +443,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_traceback_text.py::down": RECURSION,
     "tests/cases/std_traceback_text.py::chained:e0": NEVER_FILLED,
     "tests/cases/std_traceback_text.py::main:d": NEVER_FILLED,
+    "tests/cases/frame_reuse_shapes.py::Guard.__exit__": WITH_UNHINTED,
     "tests/cases/frame_reuse_loop.py::Acc.__init__": PLACEHOLDER_USE,
     "tests/cases/frame_reuse_loop.py::larger": NARROWED_UNIONS,
     "tests/cases/frame_reuse_loop.py::Sub.__init__": NARROWED_UNIONS,
