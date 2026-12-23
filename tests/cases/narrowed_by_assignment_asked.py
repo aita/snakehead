@@ -77,6 +77,14 @@ def subclass(p: A | None, q: A | int) -> int:
     return p.g()
 
 
+def looked_up(d: dict[int, int], k: int) -> int:
+    x = d.get(k)
+    if x is not None:
+        return x
+    x = k + 1
+    return x
+
+
 def floats(q: float | None) -> float:
     q = 3.0
     return q + 1
@@ -92,3 +100,4 @@ print(
 )
 print(compared(None, None), subclass(None, 1), floats(None))
 displays("a")
+print(looked_up({1: 5}, 1), looked_up({}, 2))

@@ -63,7 +63,11 @@ SNK_SMALL void displays(std::variant<snakehead::Int, snakehead::str> v);
 // L73: def subclass(p: A | None, q: A | int) -> int:
 SNK_SMALL snakehead::Int subclass(A* p, std::variant<A*, snakehead::Int> q);
 
-// L80: def floats(q: float | None) -> float:
+// L80: def looked_up(d: dict[int, int], k: int) -> int:
+SNK_SMALL snakehead::Int looked_up(snakehead::dict<snakehead::Int, snakehead::Int> d,
+                                   snakehead::Int k);
+
+// L88: def floats(q: float | None) -> float:
 SNK_SMALL double floats(std::variant<double, std::monostate> q);
 
 // narrowed_by_assignment_asked.py's top, which the initialisation runs.
@@ -72,7 +76,7 @@ void snk_h_top();
 // The module's initialisation (narrowed_by_assignment_asked.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L85: print(other_side("a"), after("a"), joined("a"), conditional("a"), operands("a"), three(None),) print(compared(None, None), subclass(None, 1), floats(None)) displays("a")
+// L93: print(other_side("a"), after("a"), joined("a"), conditional("a"), operands("a"), three(None),) print(compared(None, None), subclass(None, 1), floats(None)) displays("a") print(looked_up({1: 5}, 1), looked_up({}, 2))
 void snk_h_start();
 
 }  // namespace snk::narrowed_by_assignment_asked

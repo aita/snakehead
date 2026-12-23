@@ -886,10 +886,31 @@ and in_turn fs side xs =
   fs.narrowed <- saved;
   all
 
+(* The locals that hold a match statement's subject, a field path (`match x.e:`): what a case tells
+   of one it tells of the path, as `isinstance(x.e, A)` would. Each with the path's id and an id of
+   its own, in fs.narrowed until something ends the path's narrowings: from then on the two may
+   differ. *)
+let subjects : (int, int * int) Hashtbl.t = Hashtbl.create 8
+
+let note_subject fs (v : var) key =
+  let mark = fresh_neg () in
+  Option.iter (Hashtbl.replace path_info mark) (Hashtbl.find_opt path_info key);
+  Hashtbl.replace subjects v.vid (key, mark);
+  fs.narrowed <- (mark, TNone) :: fs.narrowed
+
+let with_subjects fs narrowed =
+  if Hashtbl.length subjects = 0 then narrowed
+  else
+    List.concat_map (fun (id, t) ->
+        match Hashtbl.find_opt subjects id with
+        | Some (key, mark) when List.mem_assoc mark fs.narrowed -> [ (id, t); (key, t) ]
+        | _ -> [ (id, t) ]) narrowed
+
 (* The narrowings of a test, the unchecked ones too (with_unchecked) where the test itself runs no
    code of the program's *)
 let narrowings fs c =
   let a, b = narrowings_of fs c in
+  let a = with_subjects fs a and b = with_subjects fs b in
   if not (silent c) then (a, b) else (with_unchecked a, with_unchecked b)
 
 (* A block that never runs on past its end: it ends in return, raise, break, continue or sys.exit(). *)

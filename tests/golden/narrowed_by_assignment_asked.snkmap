@@ -62,25 +62,33 @@ f 156 172 68 displays
 184 76 print(p is None, isinstance(q, int))
 186 77 return p.g()
 f 176 189 73 subclass
-192 80 def floats(q: float | None) -> float:
-197 81 q = 3.0
-198 82 return q + 1
-f 193 199 80 floats
-202 85 print(
-215 86 other_side("a"),
-218 87 after("a"),
-225 88 joined("a"),
-230 89 conditional("a"),
-234 90 operands("a"),
-238 91 three(None),
-243 85 print(
-244 86 other_side("a"),
-245 87 after("a"),
-246 88 joined("a"),
-247 89 conditional("a"),
-248 90 operands("a"),
-249 91 three(None),
-252 93 print(compared(None, None), subclass(None, 1), floats(None))
-265 94 displays("a")
-f 203 268 1 <module>
-271 85 print(
+192 80 def looked_up(d: dict[int, int], k: int) -> int:
+198 81 x = d.get(k)
+199 82 if x is not None:
+200 83 return x
+202 84 x = k + 1
+203 85 return x
+f 194 204 80 looked_up
+207 88 def floats(q: float | None) -> float:
+212 89 q = 3.0
+213 90 return q + 1
+f 208 214 88 floats
+217 93 print(
+230 94 other_side("a"),
+233 95 after("a"),
+240 96 joined("a"),
+245 97 conditional("a"),
+249 98 operands("a"),
+253 99 three(None),
+258 93 print(
+259 94 other_side("a"),
+260 95 after("a"),
+261 96 joined("a"),
+262 97 conditional("a"),
+263 98 operands("a"),
+264 99 three(None),
+267 101 print(compared(None, None), subclass(None, 1), floats(None))
+280 102 displays("a")
+284 103 print(looked_up({1: 5}, 1), looked_up({}, 2))
+f 218 299 1 <module>
+302 93 print(

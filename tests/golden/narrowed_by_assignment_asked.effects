@@ -8,6 +8,7 @@ three: noraise; noalloc
 compared: noraise; may allocate: line 65 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
 displays: noraise; may allocate: line 70 allocates a list
 subclass: noraise; noalloc
+looked_up: noraise; may allocate: line 84 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 floats: noraise; noalloc
-$init: noraise; may allocate: line 86 calls other_side, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 19)
-$start: noraise; may allocate: line 85 calls $init, which calls other_side, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 19)
+$init: noraise; may allocate: line 94 calls other_side, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 19)
+$start: noraise; may allocate: line 93 calls $init, which calls other_side, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 19)

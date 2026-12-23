@@ -669,7 +669,9 @@ the whole grammar (tests/parser/cases/match_syntax.py and CPython's own test_pat
 same tree as CPython's `ast`).
 
 - The subject is evaluated once: a local not bound by any pattern is used as it is (and is what
-  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). `match a, b:`
+  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). Of a field
+  (`match x.e:`) the cases narrow the field too, read again in an arm, until what ends the narrowing
+  of `isinstance(x.e, A)` ends it (`Narrow.note_subject`). `match a, b:`
   evaluates each element once and matches the sequence patterns element by element; a tuple
   subject is taken apart once where a case matches its elements.
 - Patterns, each as its test: a literal (`==`, with `isinstance` first on a union: `case 0` of an

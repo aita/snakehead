@@ -8382,7 +8382,7 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let one s = [ mk_stmt s loc ] in
   let c = check_cond fs test in
   let then_n, else_n = narrowings fs c in
-  let then_n = match List.find_opt (fun (e, _) -> e == test) !match_narrowing with Some (_, n) -> n @ then_n | None -> then_n in
+  let then_n = match List.find_opt (fun (e, _) -> e == test) !match_narrowing with Some (_, n) -> with_subjects fs n @ then_n | None -> then_n in
   let saved = fs.narrowed in
   fs.narrowed <- then_n @ saved;
   (* the else branch does not run after the body: it starts from the count of code run before
@@ -9104,7 +9104,17 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
        @ (if need_whole then [ a_assign whole (A.mk (A.Tuple (List.map (fun n -> a_name n subject.loc) names)) subject.loc) loc ] else []),
        whole)
     | _ -> let t = Hidden.subject loc in ([ a_assign t subject loc ], t) in
+  (* `match x.e:`: what the cases tell of the subject they tell of x.e (Narrow.note_subject) *)
+  let held = List.filter_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.Attribute _; _ } as e)) -> Some (n, e)
+      | _ -> None) pre in
   let pre = check_block fs pre in
+  if not (dynamic_now ()) then
+    List.iter (fun (n, e) ->
+        match (lookup_local fs n, narrow_key (check_expr fs e)) with
+        | Some v, Some key when key < 0 -> note_subject fs v key
+        | _ -> ()) held;
   (* (`v = "a"`, then match v: a case for an int may stand there, though it never runs) *)
   List.iter (fun n -> Option.iter (forget_assigned fs) (lookup_local fs n))
     (match Hashtbl.find_opt tuple_elems subj with Some names -> names | None -> [ subj ]);
