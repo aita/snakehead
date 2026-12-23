@@ -555,7 +555,8 @@ a plain read. No `dynamic_cast` anywhere.
 snakehead::Descriptor*` in C++: an object's descriptor (`snakehead::type_of`, `&snakehead::none_type` for
 None); for another value one known when compiling (`&snakehead::int_type`, `&snakehead::list_type`,
 `&snakehead::StrObject::descriptor`...), so the argument must then be a plain read (a name, a field,
-a literal). It has `__name__`, `__qualname__` (the same: classes do not nest) and `__module__`
+a literal); `type(x).__name__` of a union asks which member it holds (`Check.union_type_name`,
+`tests/cases/type_name_union.py`). It has `__name__`, `__qualname__` (the same: classes do not nest) and `__module__`
 (`snakehead::type_attr_name`, `snakehead::type_attr_module`), prints as CPython prints it (`<class
 'int'>`, `<class '__main__.Shape'>`, `<enum 'Color'>`: `snakehead::type_repr`) in `print`, `str()`,
 `repr()` and f-strings, may be held in a local, and compares with `is`, `==` (the same: no

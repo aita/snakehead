@@ -324,6 +324,10 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, ("__name__" | "__qualname__"))
     when dynamic_now () && builtin_name fs "type" && (check_expr fs a).ty = TAny ->
     dyn "builtin:typename" TStr loc [ as_bound (check_expr fs a) ]
+  | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, ("__name__" | "__qualname__"))
+    when (not (dynamic_now ())) && builtin_name fs "type" && W.walrus_in a = []
+         && (match (check_expr fs a).ty with TUnion _ -> true | TOptional t -> (match t with TClass _ -> false | _ -> true) | _ -> false) ->
+    union_type_name fs loc (as_bound (check_expr fs a))
   | A.Attribute (base, attr) -> check_attribute fs loc base attr
   | A.Call ({ desc = A.Name "set"; _ }, [], []) when (match expected with Some (TSet _) -> builtin_name fs "set" | _ -> false) ->
     call_builtin_ SetLit (Option.get expected) loc [] []
@@ -541,21 +545,15 @@ and reflected_binop fs loc op (a : expr) (b : expr) (cb : cls) =
        | _ -> ());
       r)
 
-(* `return NotImplemented` in the method [m] of an operator or of < <= > >=: no other method is left
-   to ask (reflected_binop refuses an operation where one is; of an order, the other operand's
-   mirrored method is taken to decline too), so CPython's TypeError, which names the classes of the
-   operands *)
-and operator_declined fs loc (m : meth) (before, reflected) =
-  let other = match m.msig.params with [ p ] -> p.pvar | _ -> error loc "%s returns NotImplemented and does not take one operand" m.mname in
+(* [out] = type(v).__name__ of the local [v], of type [t]: of a union, by the member it holds *)
+and member_type_name fs loc ~refuse (v : var) (t : ty) out : stmt list =
   let kept = fs.narrowed in
-  let hidden k = Hidden.part (Printf.sprintf "operand_%d" k) loc in
-  let set n v = a_assign n v loc in
-  let str s = A.mk (A.Constant (A.Str s)) loc in
-  let name_of (x : string) =
-    A.mk (A.Attribute (a_call "type" [ a_name x loc ] loc, "__name__")) loc in
-  let rec type_name (v : var) (t : ty) out : stmt list =
+  let set value = check_stmt fs (a_assign out value loc) in
+  let str s = set (A.mk (A.Constant (A.Str s)) loc) in
+  let name () = set (A.mk (A.Attribute (a_call "type" [ a_name v.vname loc ] loc, "__name__")) loc) in
+  let rec go t =
     match t with
-    | TClass _ | TVar _ -> check_stmt fs (set out (name_of v.vname))
+    | TClass _ | TVar _ | TEnum _ -> name ()
     | TUnion _ | TOptional _ ->
       let ts = match t with TUnion ts -> ts | TOptional t -> [ TNone; t ] | _ -> [] in
       let x = mk (Local v) v.vty loc in
@@ -568,20 +566,46 @@ and operator_declined fs loc (m : meth) (before, reflected) =
           [ mk_stmt (If (mk (match t with TNone -> IsNone (x, true) | _ -> IsInstance (x, k)) TBool loc, yes, no)) loc ]
       and member t =
         fs.narrowed <- (v.vid, t) :: List.filter (fun (id, _) -> id <> v.vid) kept;
-        match t with TUnion _ -> assert false | _ -> type_name v t out in
+        match t with TUnion _ -> assert false | _ -> go t in
       chain 0 ts
-    | TNone -> check_stmt fs (set out (str "NoneType"))
-    | TList _ -> check_stmt fs (set out (str "list")) | TDict _ -> check_stmt fs (set out (str "dict"))
-    | TSet _ -> check_stmt fs (set out (str "set")) | TFrozenSet _ -> check_stmt fs (set out (str "frozenset"))
-    | TTuple _ | TTupleOf _ -> check_stmt fs (set out (str "tuple"))
-    | TInt | TFloat | TBool | TStr | TBytes | TByteArray -> check_stmt fs (set out (str (ty_name t)))
-    | TAny -> error loc "`return NotImplemented` in %s where the other operand may be any object is not supported yet: annotate it with the types it may have" m.mname
-    | t -> error loc "`return NotImplemented` where the other operand is a %s is not supported yet" (ty_name t) in
+    | TNone -> str "NoneType"
+    | TList _ -> str "list" | TDict _ -> str "dict" | TSet _ -> str "set" | TFrozenSet _ -> str "frozenset"
+    | TTuple _ | TTupleOf _ -> str "tuple"
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray -> str (ty_name t)
+    | t -> refuse t in
+  let b = go t in
+  fs.narrowed <- kept;
+  b
+
+(* type(x).__name__ of a union's value *)
+and union_type_name fs loc (x : expr) =
+  let v, hold = hold_hidden fs loc "typed" x.loc x in
+  let out = Hidden.part "type_name" x.loc in
+  Hashtbl.replace fs.local_names out ();
+  let named = member_type_name fs loc v v.vty out ~refuse:(fun t -> error loc "type() of a %s, a member of %s, is not supported yet" (ty_name t) (ty_name x.ty)) in
+  mk (Comp (hold :: named, Option.get (lookup_local fs out))) TStr loc
+
+(* `return NotImplemented` in the method [m] of an operator or of < <= > >=: no other method is left
+   to ask (reflected_binop refuses an operation where one is; of an order, the other operand's
+   mirrored method is taken to decline too), so CPython's TypeError, which names the classes of the
+   operands *)
+and operator_declined fs loc (m : meth) (before, reflected) =
+  let other = match m.msig.params with [ p ] -> p.pvar | _ -> error loc "%s returns NotImplemented and does not take one operand" m.mname in
+  let kept = fs.narrowed in
+  let hidden k = Hidden.part (Printf.sprintf "operand_%d" k) loc in
+  let set n v = a_assign n v loc in
+  let str s = A.mk (A.Constant (A.Str s)) loc in
+  let name_of (x : string) =
+    A.mk (A.Attribute (a_call "type" [ a_name x loc ] loc, "__name__")) loc in
+  let type_name v out =
+    member_type_name fs loc v v.vty out ~refuse:(function
+        | TAny -> error loc "`return NotImplemented` in %s where the other operand may be any object is not supported yet: annotate it with the types it may have" m.mname
+        | t -> error loc "`return NotImplemented` where the other operand is a %s is not supported yet" (ty_name t)) in
   let mine, theirs = hidden 0, hidden 1 in
   List.iter (fun h -> Hashtbl.replace fs.local_names h ()) [ mine; theirs ];
   let first = check_stmt fs (set mine (name_of "self")) in
   fs.narrowed <- List.filter (fun (id, _) -> id <> other.vid) kept;
-  let second = type_name other other.vty theirs in
+  let second = type_name other theirs in
   fs.narrowed <- kept;
   let l, r = if reflected then (theirs, mine) else (mine, theirs) in
   let part s = str s and var n = A.mk (A.FormattedValue (a_name n loc, -1, None)) loc in
