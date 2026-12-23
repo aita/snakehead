@@ -331,10 +331,10 @@ void writing()
     f->close();
     SNK_CHECK(47);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"write", "read", "flush", "tell",
-                                                            "readable", "with", "iterate"};
-        snakehead::shadow::root<15>(snk_roots_, snk_held_2);
-        for (snakehead::str what : snk_held_2) {
+        auto&& snk_held_11 = snakehead::list<snakehead::str>{"write", "read", "flush", "tell",
+                                                             "readable", "with", "iterate"};
+        snakehead::shadow::root<15>(snk_roots_, snk_held_11);
+        for (snakehead::str what : snk_held_11) {
             snakehead::shadow::root<16>(snk_roots_, what);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(48);
@@ -554,22 +554,22 @@ void encodings()
     snakehead::shadow::root<0>(snk_roots_, encoding);
     ::snk::io::TextIOWrapper* f;
     {
-        auto&& snk_held_3 = snakehead::list<std::pair<snakehead::str, snakehead::str>>{std::pair<snakehead::str,
-                                                                                       snakehead::str>{"latin-1", "strict"},
-                                                                                       std::pair<snakehead::str,
-                                                                                       snakehead::str>{"ascii", "replace"},
-                                                                                       std::pair<snakehead::str,
-                                                                                       snakehead::str>{"ascii", "backslashreplace"},
-                                                                                       std::pair<snakehead::str,
-                                                                                       snakehead::str>{"utf-8-sig", "strict"},
-                                                                                       std::pair<snakehead::str,
-                                                                                       snakehead::str>{"UTF8", "ignore"},
-                                                                                       std::pair<snakehead::str,
-                                                                                       snakehead::str>{"ascii", "ignore"},
-                                                                                       std::pair<snakehead::str,
-                                                                                       snakehead::str>{"utf-8", "surrogateescape"}};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
-        for (std::pair<snakehead::str, snakehead::str> snk_h_item82_8 : snk_held_3) {
+        auto&& snk_held_12 = snakehead::list<std::pair<snakehead::str, snakehead::str>>{std::pair<snakehead::str,
+                                                                                        snakehead::str>{"latin-1", "strict"},
+                                                                                        std::pair<snakehead::str,
+                                                                                        snakehead::str>{"ascii", "replace"},
+                                                                                        std::pair<snakehead::str,
+                                                                                        snakehead::str>{"ascii", "backslashreplace"},
+                                                                                        std::pair<snakehead::str,
+                                                                                        snakehead::str>{"utf-8-sig", "strict"},
+                                                                                        std::pair<snakehead::str,
+                                                                                        snakehead::str>{"UTF8", "ignore"},
+                                                                                        std::pair<snakehead::str,
+                                                                                        snakehead::str>{"ascii", "ignore"},
+                                                                                        std::pair<snakehead::str,
+                                                                                        snakehead::str>{"utf-8", "surrogateescape"}};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_12);
+        for (std::pair<snakehead::str, snakehead::str> snk_h_item82_8 : snk_held_12) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_item82_8);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(82);
@@ -958,10 +958,10 @@ void encodings()
             snakehead::shadow::root<33>(snk_roots_, read_5);
             SNK_CHECK(112);
             {
-                auto&& snk_held_4 = read_5.chars();
-                snakehead::shadow::root<34>(snk_roots_, snk_held_4);
+                auto&& snk_held_13 = read_5.chars();
+                snakehead::shadow::root<34>(snk_roots_, snk_held_13);
                 snakehead::shadow::safe_point();
-                for (snakehead::str snk_h_v_c_112_14 : snk_held_4) {
+                for (snakehead::str snk_h_v_c_112_14 : snk_held_13) {
                     snakehead::shadow::root<35>(snk_roots_, snk_h_v_c_112_14);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(112);
@@ -981,9 +981,9 @@ void encodings()
     });
     SNK_PASS
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::str>{"nope", "utf-8"};
-        snakehead::shadow::root<36>(snk_roots_, snk_held_5);
-        for (snakehead::str encoding_item_1 : snk_held_5) {
+        auto&& snk_held_14 = snakehead::list<snakehead::str>{"nope", "utf-8"};
+        snakehead::shadow::root<36>(snk_roots_, snk_held_14);
+        for (snakehead::str encoding_item_1 : snk_held_14) {
             snakehead::shadow::root<37>(snk_roots_, encoding_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, encoding = encoding_item_1);
@@ -1153,18 +1153,18 @@ void line_ends()
     snakehead::shadow::root<0>(snk_roots_, newline);
     ::snk::io::TextIOWrapper* f;
     {
-        auto&& snk_held_6 = snakehead::list<std::variant<snakehead::str, std::monostate>>{std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, "\n"},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, "\r"},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, "\r\n"}};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_6);
-        for (std::variant<snakehead::str, std::monostate> newline_item_1 : snk_held_6) {
+        auto&& snk_held_15 = snakehead::list<std::variant<snakehead::str, std::monostate>>{std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, ""},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, "\n"},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, "\r"},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, "\r\n"}};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_15);
+        for (std::variant<snakehead::str, std::monostate> newline_item_1 : snk_held_15) {
             snakehead::shadow::root<3>(snk_roots_, newline_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, newline = newline_item_1);
@@ -1369,14 +1369,14 @@ void line_ends()
     snakehead::shadow::root<24>(snk_roots_, text);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_7 = snakehead::list<std::variant<snakehead::str, std::monostate>>{std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, "\r\n"}};
-        snakehead::shadow::root<25>(snk_roots_, snk_held_7);
-        for (std::variant<snakehead::str, std::monostate> newline_item_2 : snk_held_7) {
+        auto&& snk_held_16 = snakehead::list<std::variant<snakehead::str, std::monostate>>{std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, ""},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, "\r\n"}};
+        snakehead::shadow::root<25>(snk_roots_, snk_held_16);
+        for (std::variant<snakehead::str, std::monostate> newline_item_2 : snk_held_16) {
             snakehead::shadow::root<26>(snk_roots_, newline_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, newline = newline_item_2);
@@ -1714,16 +1714,16 @@ void positions()
         snakehead::shadow::unroot<20>(snk_roots_);
         snakehead::shadow::safe_point();
         {
-            auto&& snk_held_8 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
-                                                                                           snakehead::Int>{3, 1},
-                                                                                           std::pair<snakehead::Int,
-                                                                                           snakehead::Int>{3, 2},
-                                                                                           std::pair<snakehead::Int,
-                                                                                           snakehead::Int>{-1, 0},
-                                                                                           std::pair<snakehead::Int,
-                                                                                           snakehead::Int>{0, 5}};
-            snakehead::shadow::root<21>(snk_roots_, snk_held_8);
-            for (auto [offset, whence] : snk_held_8) {
+            auto&& snk_held_17 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
+                                                                                            snakehead::Int>{3, 1},
+                                                                                            std::pair<snakehead::Int,
+                                                                                            snakehead::Int>{3, 2},
+                                                                                            std::pair<snakehead::Int,
+                                                                                            snakehead::Int>{-1, 0},
+                                                                                            std::pair<snakehead::Int,
+                                                                                            snakehead::Int>{0, 5}};
+            snakehead::shadow::root<21>(snk_roots_, snk_held_17);
+            for (auto [offset, whence] : snk_held_17) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(178);
                 snakehead::try_(
@@ -2274,18 +2274,18 @@ void memory()
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_9 = snakehead::list<std::variant<snakehead::str, std::monostate>>{std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<1>},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, ""},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, "\n"},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, "\r"},
-                                                                                          std::variant<snakehead::str,
-                                                                                          std::monostate>{std::in_place_index<0>, "\r\n"}};
-        snakehead::shadow::root<25>(snk_roots_, snk_held_9);
-        for (std::variant<snakehead::str, std::monostate> newline : snk_held_9) {
+        auto&& snk_held_18 = snakehead::list<std::variant<snakehead::str, std::monostate>>{std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<1>},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, ""},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, "\n"},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, "\r"},
+                                                                                           std::variant<snakehead::str,
+                                                                                           std::monostate>{std::in_place_index<0>, "\r\n"}};
+        snakehead::shadow::root<25>(snk_roots_, snk_held_18);
+        for (std::variant<snakehead::str, std::monostate> newline : snk_held_18) {
             snakehead::shadow::root<26>(snk_roots_, newline);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(210);

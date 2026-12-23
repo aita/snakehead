@@ -126,7 +126,7 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
     snakehead::list<snakehead::str> out_;
     snakehead::Int i = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(mapping), snakehead::list<snakehead::str>, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, mapping);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::shadow::root<2>(snk_roots_, i);
@@ -143,7 +143,9 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
         out_.append(template_.slice(i, j));
         snakehead::shadow::root<2>(snk_roots_, i);
         snakehead::shadow::root<3>(snk_roots_, j);
-        auto [kind, name, k] = _match(j + 1);
+        auto snk_held_1 = _match(j + 1);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        auto& [kind, name, k] = snk_held_1;
         SNK_CHECK(128);
         if (kind == "escaped") {
             out_.append("$");
@@ -219,7 +221,7 @@ bool Template::is_valid()
 {
     SNK_LIB_FRAME(bool);
     snakehead::Int i = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, i);
     std::int64_t n = snakehead::len(template_).value();
     while (i < n) {
@@ -229,7 +231,9 @@ bool Template::is_valid()
         if (j < 0) {
             return true;
         }
-        auto [kind, _name, k] = _match(j + 1);
+        auto snk_held_2 = _match(j + 1);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        auto& [kind, _name, k] = snk_held_2;
         SNK_CHECK(166);
         if (kind == "invalid") {
             return false;
@@ -246,7 +250,8 @@ snakehead::list<snakehead::str> Template::get_identifiers()
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> ids;
     snakehead::Int i = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, ids);
     snakehead::shadow::root<1>(snk_roots_, i);
     std::int64_t n = snakehead::len(template_).value();
@@ -257,7 +262,9 @@ snakehead::list<snakehead::str> Template::get_identifiers()
         if (j < 0) {
             break;
         }
-        auto [kind, name, k] = _match(j + 1);
+        auto snk_held_3 = _match(j + 1);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_3);
+        auto& [kind, name, k] = snk_held_3;
         SNK_CHECK(181);
         if ((kind == "named" || kind == "braced") && !ids.contains(name)) {
             ids.append(name);

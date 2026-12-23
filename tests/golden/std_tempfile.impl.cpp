@@ -103,16 +103,16 @@ void main()
     SNK_CHECK(16);
     snakehead::print(isdir_1, ::snk::tempfile::gettempprefix());
     snakehead::shadow::safe_point();
-    auto snk_held_2 = ::snk::tempfile::mkstemp(std::variant<snakehead::str,
-                                               std::monostate>{std::in_place_index<1>},
-                                               std::variant<snakehead::str,
-                                               std::monostate>{std::in_place_index<1>},
-                                               std::variant<::snk::snakehead_files::PathLike*,
-                                               snakehead::str,
-                                               std::monostate>{std::in_place_index<1>, ::snk::std_tempfile::ROOT},
-                                               false);
-    snakehead::shadow::root<4>(snk_roots_, snk_held_2);
-    auto& [fd, path] = snk_held_2;
+    auto snk_held_17 = ::snk::tempfile::mkstemp(std::variant<snakehead::str,
+                                                std::monostate>{std::in_place_index<1>},
+                                                std::variant<snakehead::str,
+                                                std::monostate>{std::in_place_index<1>},
+                                                std::variant<::snk::snakehead_files::PathLike*,
+                                                snakehead::str,
+                                                std::monostate>{std::in_place_index<1>, ::snk::std_tempfile::ROOT},
+                                                false);
+    snakehead::shadow::root<4>(snk_roots_, snk_held_17);
+    auto& [fd, path] = snk_held_17;
     SNK_CHECK(17);
     // L18: print(shown(path), os.path.dirname(path) == os.path.abspath(ROOT))
     std::tuple<bool, snakehead::Int, bool, bool> shown_1 = ::snk::std_tempfile::shown(path);
@@ -206,9 +206,9 @@ void main()
                                                                                   false);
     SNK_CHECK(24);
     fd = values_1.first;
-    snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+    snakehead::shadow::root<4>(snk_roots_, snk_held_17);
     path = values_1.second;
-    snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+    snakehead::shadow::root<4>(snk_roots_, snk_held_17);
     ::snk::os::close(fd);
     SNK_CHECK(25);
     // L26: print(os.path.basename(path)[:3], path[-4:], len(os.path.basename(path)))

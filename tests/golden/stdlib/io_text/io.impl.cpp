@@ -1019,8 +1019,9 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(file), decltype(mode),
-              std::variant<snakehead::Int, snakehead::str>, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              std::variant<snakehead::Int, snakehead::str>, snakehead::Int,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, file);
     snakehead::shadow::root<2>(snk_roots_, mode);
@@ -1037,30 +1038,35 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
     std::int64_t plus = 0;
     snakehead::Int flags = 0;
     snakehead::shadow::root<4>(snk_roots_, flags);
-    for (snakehead::str c : mode.chars()) {
-        snakehead::shadow::root<5>(snk_roots_, c);
-        if (c == "r") {
-            kinds += 1;
-            snakehead::shadow::root<4>(snk_roots_, flags = flags | snakehead::Int(READ_));
-        } else if (c == "w") {
-            kinds += 1;
-            snakehead::shadow::root<4>(snk_roots_,
-                                       flags = flags | snakehead::Int(WRITE_ | CREATE_ | TRUNC_));
-        } else if (c == "x") {
-            kinds += 1;
-            snakehead::shadow::root<4>(snk_roots_,
-                                       flags = flags | snakehead::Int(WRITE_ | CREATE_ | EXCL_));
-        } else if (c == "a") {
-            kinds += 1;
-            snakehead::shadow::root<4>(snk_roots_,
-                                       flags = flags | snakehead::Int(WRITE_ | CREATE_ | APPEND_));
-        } else if (c == "+") {
-            plus += 1;
-            snakehead::shadow::root<4>(snk_roots_, flags = flags | snakehead::Int(READ_ | WRITE_));
-        } else if (c != "b") {
-            // L368: raise ValueError("invalid mode: " + mode)
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("invalid mode: " + mode)),
-                      368);
+    {
+        auto&& snk_held_1 = mode.chars();
+        snakehead::shadow::root<5>(snk_roots_, snk_held_1);
+        for (snakehead::str c : snk_held_1) {
+            snakehead::shadow::root<6>(snk_roots_, c);
+            if (c == "r") {
+                kinds += 1;
+                snakehead::shadow::root<4>(snk_roots_, flags = flags | snakehead::Int(READ_));
+            } else if (c == "w") {
+                kinds += 1;
+                snakehead::shadow::root<4>(snk_roots_,
+                                           flags = flags | snakehead::Int(WRITE_ | CREATE_ | TRUNC_));
+            } else if (c == "x") {
+                kinds += 1;
+                snakehead::shadow::root<4>(snk_roots_,
+                                           flags = flags | snakehead::Int(WRITE_ | CREATE_ | EXCL_));
+            } else if (c == "a") {
+                kinds += 1;
+                snakehead::shadow::root<4>(snk_roots_,
+                                           flags = flags | snakehead::Int(WRITE_ | CREATE_ | APPEND_));
+            } else if (c == "+") {
+                plus += 1;
+                snakehead::shadow::root<4>(snk_roots_,
+                                           flags = flags | snakehead::Int(READ_ | WRITE_));
+            } else if (c != "b") {
+                // L368: raise ValueError("invalid mode: " + mode)
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("invalid mode: " + mode)),
+                          368);
+            }
         }
     }
     if (kinds != 1 || plus > 1) {
@@ -1068,7 +1074,6 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Must have exactly one of create/read/write/append mode and at most one plus"))),
                   370);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
     _flags = snakehead::stored<snakehead::Int>(this, flags);
     snakehead::shadow::root<4>(snk_roots_, flags);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1076,25 +1081,25 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
     snakehead::shadow::root<0>(snk_roots_, this);
     // L373: fd = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
     snakehead::Int value_1;
-    snakehead::shadow::root<6>(snk_roots_, value_1);
+    snakehead::shadow::root<7>(snk_roots_, value_1);
     if (name.index() == 1) {
         snakehead::Int _open_path_1 = ::snk::io::_open_path(*std::get_if<1>(&name), flags, closefd);
         snakehead::shadow::root<3>(snk_roots_, name);
         SNK_CHECK(373);
-        snakehead::shadow::root<6>(snk_roots_, value_1 = _open_path_1);
+        snakehead::shadow::root<7>(snk_roots_, value_1 = _open_path_1);
     } else {
         snakehead::Int _checked_descriptor_1 = ::snk::io::_checked_descriptor(*std::get_if<0>(&name));
         snakehead::shadow::root<3>(snk_roots_, name);
         SNK_CHECK(373);
-        snakehead::shadow::root<6>(snk_roots_, value_1 = _checked_descriptor_1);
+        snakehead::shadow::root<7>(snk_roots_, value_1 = _checked_descriptor_1);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::Int fd = value_1;
-    snakehead::shadow::root<7>(snk_roots_, fd);
+    snakehead::shadow::root<8>(snk_roots_, fd);
     // L375: self._waits = lib.sys_check(fd)
     snakehead::Int sys_check_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_check_,
                                                                                  fd));
-    snakehead::shadow::root<7>(snk_roots_, fd);
+    snakehead::shadow::root<8>(snk_roots_, fd);
     SNK_CHECK(375);
     _waits = snakehead::stored<snakehead::Int>(this, sys_check_1);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1102,7 +1107,7 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
     snakehead::ffi::CData* file_new_1 = snakehead::host_call_allocating(ffi_fn_snakehead_system_file_new_,
                                                                         fd,
                                                                         closefd ? snakehead::Int(1) : snakehead::Int(0));
-    snakehead::shadow::root<7>(snk_roots_, fd);
+    snakehead::shadow::root<8>(snk_roots_, fd);
     SNK_CHECK(376);
     _file = snakehead::ffi::gc<&ffi_fn_snakehead_system_file_free_>(file_new_1);
     // L377: if lib.file_crowded():
@@ -1110,19 +1115,19 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
     //           # system has no descriptor left (CPython closed them at their last reference)
     //           _request_collection()
     snakehead::Int file_crowded_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_crowded_));
-    snakehead::shadow::root<8>(snk_roots_, file_crowded_1);
+    snakehead::shadow::root<9>(snk_roots_, file_crowded_1);
     SNK_CHECK(377);
     if (file_crowded_1 != 0) {
         snakehead::request_collection();
     }
     _fd = snakehead::stored<snakehead::Int>(this, fd);
-    snakehead::shadow::root<7>(snk_roots_, fd);
+    snakehead::shadow::root<8>(snk_roots_, fd);
     snakehead::shadow::root<0>(snk_roots_, this);
     _closed = false;
     if ((flags & APPEND_) != 0) {
         snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_seek_, fd,
                                                         snakehead::Int(0), snakehead::Int(2)));
-        snakehead::shadow::root<7>(snk_roots_, fd);
+        snakehead::shadow::root<8>(snk_roots_, fd);
         SNK_CHECK(387);
     }
 }
@@ -5530,32 +5535,40 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     snakehead::list<snakehead::str> snk_h_comp_1239_12;
     SNK_ROOTS(snakehead::ctx(), decltype(seen), snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>);
+              snakehead::shadow::ErasedWide, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, seen);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_1239_12);
-    for (auto [snk_h_v_bit_1239_12, snk_h_v_end_1239_12] : snakehead::list<std::pair<snakehead::Int,
-         snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{CR_, "\r"}, std::pair<snakehead::Int, snakehead::str>{LF_, "\n"}, std::pair<snakehead::Int, snakehead::str>{CRLF_, "\r\n"}}) {
-        if ((seen & snk_h_v_bit_1239_12) != 0) {
-            snk_h_comp_1239_12.append(snk_h_v_end_1239_12);
+    {
+        auto&& snk_held_2 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
+                                                                                       snakehead::str>{CR_, "\r"},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::str>{LF_, "\n"},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::str>{CRLF_, "\r\n"}};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        for (auto [snk_h_v_bit_1239_12, snk_h_v_end_1239_12] : snk_held_2) {
+            if ((seen & snk_h_v_bit_1239_12) != 0) {
+                snk_h_comp_1239_12.append(snk_h_v_end_1239_12);
+            }
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::str> found = snk_h_comp_1239_12;
-    snakehead::shadow::root<2>(snk_roots_, found);
+    snakehead::shadow::root<3>(snk_roots_, found);
     snakehead::shadow::unroot<1>(snk_roots_);
     if (snakehead::len(found) == 0) {
-        snakehead::shadow::root<2>(snk_roots_, found);
+        snakehead::shadow::root<3>(snk_roots_, found);
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     } else {
-        snakehead::shadow::root<2>(snk_roots_, found);
+        snakehead::shadow::root<3>(snk_roots_, found);
     }
     if (snakehead::len(found) > 1) {
-        snakehead::shadow::root<2>(snk_roots_, found);
+        snakehead::shadow::root<3>(snk_roots_, found);
         // L1244: raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("newlines: the text has line ends of several kinds, which str | None cannot hold here"))),
                   1244);
     } else {
-        snakehead::shadow::root<2>(snk_roots_, found);
+        snakehead::shadow::root<3>(snk_roots_, found);
     }
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, found[0]};
 }

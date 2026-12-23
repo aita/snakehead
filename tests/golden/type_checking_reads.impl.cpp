@@ -280,9 +280,9 @@ void snk_h_top()
     snakehead::list<double> snk_h_comp_79_6;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_79_6);
     {
-        auto&& snk_held_1 = snakehead::list<double>{1.0, 2.0};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        for (double snk_h_v_pi_79_6 : snk_held_1) {
+        auto&& snk_held_4 = snakehead::list<double>{1.0, 2.0};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_4);
+        for (double snk_h_v_pi_79_6 : snk_held_4) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(79);
             snk_h_comp_79_6.append(snk_h_v_pi_79_6 * 2.0);

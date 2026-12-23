@@ -1381,10 +1381,10 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     snakehead::str p = ::snk::snakehead_files::fspath(name);
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    auto snk_held_1 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
-                                             snakehead::str>{std::in_place_index<1>, p});
-    snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-    auto& [head, tail] = snk_held_1;
+    auto snk_held_13 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
+                                              snakehead::str>{std::in_place_index<1>, p});
+    snakehead::shadow::root<2>(snk_roots_, snk_held_13);
+    auto& [head, tail] = snk_held_13;
     SNK_CHECK(109);
     if (snakehead::len(tail) == 0) {
         // L111: head, tail = path.split(head)
@@ -1392,9 +1392,9 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                                                                     snakehead::str>{std::in_place_index<1>, head});
         SNK_CHECK(111);
         head = values_1.first;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
         tail = values_1.second;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
     }
     snakehead::shadow::safe_point();
     // L112: if head and tail and not path.exists(head):
@@ -1581,43 +1581,46 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
                          std::monostate> path)
 {
     SNK_LIB_FRAME(ScandirIterator*);
-    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str, snakehead::list<DirEntry*>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::list<DirEntry*>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::str p = path.index() == 2 ? "." : ::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
                                                                                 snakehead::str>>(path));
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::unroot<0>(snk_roots_);
-    auto [kinds, names] = ::snk::os::_entries(p);
+    auto snk_held_14 = ::snk::os::_entries(p);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_14);
+    auto& [kinds, names] = snk_held_14;
     SNK_CHECK(264);
     // L265: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     snakehead::list<DirEntry*> snk_h_comp_265_27;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_265_27);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_265_27);
     // L265: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     snakehead::Int snk_h_v_i_265_27_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_265_27_from_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_265_27_from_1);
     snakehead::Int snk_h_v_i_265_27_to_1 = snakehead::len(names);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_265_27_to_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_265_27_to_1);
     std::int64_t snk_h_v_i_265_27_a_1 = 0;
     std::int64_t snk_h_v_i_265_27_b_1 = 0;
     bool snk_h_v_i_265_27_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_265_27_from_1, snk_h_v_i_265_27_to_1, 1, snk_h_v_i_265_27_a_1,
                             snk_h_v_i_265_27_b_1, nullptr, &snk_h_v_i_265_27_cut_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_265_27_from_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_265_27_to_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_265_27_from_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_265_27_to_1);
     if (snk_h_v_i_265_27_cut_1) {
         snakehead::RangeLoop<true> snk_h_v_i_265_27_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_265_27_from_1,
                                                                                          snk_h_v_i_265_27_to_1,
                                                                                          1);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_265_27_range_1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_265_27_from_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_265_27_to_1);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_265_27_range_1);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_265_27_from_1);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_265_27_to_1);
         snakehead::Int snk_h_v_i_265_27_big_1;
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_265_27_big_1);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_265_27_big_1);
         for (; snk_h_v_i_265_27_range_1.next(snk_h_v_i_265_27_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_265_27_big_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_265_27_range_1);
+            snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_265_27_big_1);
+            snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_265_27_range_1);
             // L265: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
             DirEntry* direntry_1 = snakehead::init_rooted(snakehead::make<DirEntry>(), p,
                                                           names[snk_h_v_i_265_27_big_1],

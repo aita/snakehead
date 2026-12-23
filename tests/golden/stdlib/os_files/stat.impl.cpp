@@ -68,7 +68,7 @@ snakehead::str filemode(snakehead::Int mode)
                                                                                                             {S_IFIFO_, "p"}};
     out_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(mode), snakehead::dict<snakehead::Int, snakehead::str>,
-              snakehead::str, snakehead::Int, snakehead::Int);
+              snakehead::str, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::root<1>(snk_roots_, kinds);
     snakehead::str out_ = kinds.get(::snk::stat::S_IFMT_(mode), "?");
@@ -76,31 +76,42 @@ snakehead::str filemode(snakehead::Int mode)
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Int bits;
     snakehead::shadow::root<3>(snk_roots_, bits);
-    for (auto [shift, special, letter] : snakehead::list<std::tuple<snakehead::Int, snakehead::Int,
-         snakehead::str>>{std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{6, S_ISUID_, "s"}, std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{3, S_ISGID_, "s"}, std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{0, S_ISVTX_, "t"}}) {
-        // L106: bits = mode >> shift
-        snakehead::Int rshift_1{};
-        snakehead::shadow::root<4>(snk_roots_, rshift_1);
-        SNK_REQUIRE(snakehead::rshift(mode, shift, rshift_1), 106);
-        snakehead::shadow::root<0>(snk_roots_, mode);
-        snakehead::shadow::root<4>(snk_roots_, rshift_1);
-        snakehead::replace(bits, rshift_1);
-        snakehead::shadow::root<3>(snk_roots_, bits);
-        snakehead::shadow::root<4>(snk_roots_, rshift_1);
-        snakehead::shadow::root<2>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, (bits & 4) != 0 ? snakehead::str("r") : snakehead::str("-")));
-        snakehead::shadow::root<2>(snk_roots_, out_);
-        snakehead::shadow::root<2>(snk_roots_,
-                                   out_ = snakehead::own::append(out_, out_room, (bits & 2) != 0 ? snakehead::str("w") : snakehead::str("-")));
-        snakehead::shadow::root<2>(snk_roots_, out_);
-        if ((mode & special) != 0) {
+    {
+        auto&& snk_held_17 = snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>>{std::tuple<snakehead::Int,
+                                                                                                         snakehead::Int,
+                                                                                                         snakehead::str>{6, S_ISUID_, "s"},
+                                                                                                         std::tuple<snakehead::Int,
+                                                                                                         snakehead::Int,
+                                                                                                         snakehead::str>{3, S_ISGID_, "s"},
+                                                                                                         std::tuple<snakehead::Int,
+                                                                                                         snakehead::Int,
+                                                                                                         snakehead::str>{0, S_ISVTX_, "t"}};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_17);
+        for (auto [shift, special, letter] : snk_held_17) {
+            // L106: bits = mode >> shift
+            snakehead::Int rshift_1{};
+            snakehead::shadow::root<5>(snk_roots_, rshift_1);
+            SNK_REQUIRE(snakehead::rshift(mode, shift, rshift_1), 106);
+            snakehead::shadow::root<0>(snk_roots_, mode);
+            snakehead::shadow::root<5>(snk_roots_, rshift_1);
+            snakehead::replace(bits, rshift_1);
+            snakehead::shadow::root<3>(snk_roots_, bits);
+            snakehead::shadow::root<5>(snk_roots_, rshift_1);
             snakehead::shadow::root<2>(snk_roots_,
-                                       out_ = snakehead::own::append(out_, out_room, (bits & 1) != 0 ? letter : letter.upper()));
+                                       out_ = snakehead::own::append(out_, out_room, (bits & 4) != 0 ? snakehead::str("r") : snakehead::str("-")));
             snakehead::shadow::root<2>(snk_roots_, out_);
-        } else {
             snakehead::shadow::root<2>(snk_roots_,
-                                       out_ = snakehead::own::append(out_, out_room, (bits & 1) != 0 ? snakehead::str("x") : snakehead::str("-")));
+                                       out_ = snakehead::own::append(out_, out_room, (bits & 2) != 0 ? snakehead::str("w") : snakehead::str("-")));
             snakehead::shadow::root<2>(snk_roots_, out_);
+            if ((mode & special) != 0) {
+                snakehead::shadow::root<2>(snk_roots_,
+                                           out_ = snakehead::own::append(out_, out_room, (bits & 1) != 0 ? letter : letter.upper()));
+                snakehead::shadow::root<2>(snk_roots_, out_);
+            } else {
+                snakehead::shadow::root<2>(snk_roots_,
+                                           out_ = snakehead::own::append(out_, out_room, (bits & 1) != 0 ? snakehead::str("x") : snakehead::str("-")));
+                snakehead::shadow::root<2>(snk_roots_, out_);
+            }
         }
     }
     return snakehead::own::share(out_, out_room);

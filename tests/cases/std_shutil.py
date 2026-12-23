@@ -95,8 +95,11 @@ def main() -> None:
         print(sorted(os.listdir(ROOT + "/links")), os.readlink(ROOT + "/links/link"), os.path.islink(ROOT + "/links/linkdir"))
         attempt("dangling", lambda: shutil.copytree(src, ROOT + "/links2"))
         shutil.copytree(src, ROOT + "/links3", ignore_dangling_symlinks=True)
-        print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3/linkdir")))
-        attempt("rmtree of a link", lambda: removed(src + "/linkdir"))
+        print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3")))
+        try:
+            shutil.rmtree(src + "/linkdir")
+        except OSError as e:
+            print("rmtree of a link", type(e).__name__)
         attempt("rmtree of a file", lambda: removed(a))
         shutil.rmtree(src + "/linkdir", onexc=failed)
         shutil.rmtree(ROOT + "/links")

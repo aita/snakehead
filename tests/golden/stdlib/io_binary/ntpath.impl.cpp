@@ -741,12 +741,14 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    auto [drive, root, tail] = ::snk::ntpath::splitroot(p);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
+    auto snk_held_7 = ::snk::ntpath::splitroot(p);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_7);
+    auto& [drive, root, tail] = snk_held_7;
     snakehead::Int i = snakehead::len(tail);
-    snakehead::shadow::root<0>(snk_roots_, i);
+    snakehead::shadow::root<1>(snk_roots_, i);
     while (i > 0 && !snakehead::text_has("\\/", tail.code_at(i - 1))) {
-        snakehead::shadow::root<0>(snk_roots_, i -= 1);
+        snakehead::shadow::root<1>(snk_roots_, i -= 1);
     }
     return {drive + root + tail.slice(0, i).rstrip("\\/"), tail.slice(i, snakehead::len(tail))};
 }

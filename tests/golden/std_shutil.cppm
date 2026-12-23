@@ -109,38 +109,30 @@ struct lambda_closure_4 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L99: lambda:
+// L103: lambda:
 struct lambda_closure_5 {
-    snakehead::str src;
-    snakehead::str operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L100: lambda:
-struct lambda_closure_6 {
     snakehead::str a;
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L108: lambda:
+// L111: lambda:
+struct lambda_closure_6 {
+    snakehead::str operator()();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L113: lambda:
 struct lambda_closure_7 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L110: lambda:
+// L115: lambda:
 struct lambda_closure_8 {
-    snakehead::str operator()();
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L112: lambda:
-struct lambda_closure_9 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;

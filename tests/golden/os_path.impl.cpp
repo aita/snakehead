@@ -49,9 +49,9 @@ void main()
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("USERNAME", "me");
     SNK_CHECK(15);
     {
-        auto&& snk_held_2 = ::snk::os_path::PATHS;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
-        for (snakehead::str p : snk_held_2) {
+        auto&& snk_held_24 = ::snk::os_path::PATHS;
+        snakehead::shadow::root<0>(snk_roots_, snk_held_24);
+        for (snakehead::str p : snk_held_24) {
             snakehead::shadow::root<1>(snk_roots_, p);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
@@ -228,10 +228,10 @@ void main()
     snakehead::list<snakehead::str> none;
     snakehead::shadow::root<24>(snk_roots_, none);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"/a", "b"},
-                                                                             none};
-        snakehead::shadow::root<25>(snk_roots_, snk_held_3);
-        for (snakehead::list<snakehead::str> paths : snk_held_3) {
+        auto&& snk_held_25 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"/a", "b"},
+                                                                              none};
+        snakehead::shadow::root<25>(snk_roots_, snk_held_25);
+        for (snakehead::list<snakehead::str> paths : snk_held_25) {
             snakehead::shadow::root<26>(snk_roots_, paths);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
@@ -264,11 +264,11 @@ void main()
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("V", "val");
     SNK_CHECK(33);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"$V", "${V}", "a$V/b", "$V1", "${none}",
-                                                            "$", "${V", "%V%", "'$V'$V", "$$V",
-                                                            "%none%x", "%%V%"};
-        snakehead::shadow::root<27>(snk_roots_, snk_held_4);
-        for (snakehead::str text : snk_held_4) {
+        auto&& snk_held_26 = snakehead::list<snakehead::str>{"$V", "${V}", "a$V/b", "$V1",
+                                                             "${none}", "$", "${V", "%V%", "'$V'$V",
+                                                             "$$V", "%none%x", "%%V%"};
+        snakehead::shadow::root<27>(snk_roots_, snk_held_26);
+        for (snakehead::str text : snk_held_26) {
             snakehead::shadow::root<28>(snk_roots_, text);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(34);

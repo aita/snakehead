@@ -44,6 +44,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `sys.version_info` is 3.14's, and `sys.platform` the system the program runs on.
 - `sys.stdout.buffer.write()` comes after the text printed before it, as under CPython's `-u`: CPython
   writes the bytes ahead of text that still waits in `sys.stdout`, unless the program flushes it.
+- `shutil.rmtree()` of a link says `Cannot call rmtree on a symbolic link` on every system; CPython's
+  text of it on POSIX is `[Errno None] None: 'path'`.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.

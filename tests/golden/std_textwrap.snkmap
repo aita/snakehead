@@ -13,10 +13,10 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 135 53 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 139 63 prefixed_lines: list[str] = []
 146 64 for line in text.splitlines(True):
-150 65 if (not line.isspace()) if predicate is None else predicate(line):
-160 66 prefixed_lines.append(prefix)
-163 67 prefixed_lines.append(line)
-169 68 return "".join(prefixed_lines)
+153 65 if (not line.isspace()) if predicate is None else predicate(line):
+163 66 prefixed_lines.append(prefix)
+166 67 prefixed_lines.append(line)
+172 68 return "".join(prefixed_lines)
 file std_textwrap.cppm std_textwrap.py
 0 17 main()
 19 12 print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))

@@ -1033,15 +1033,20 @@ snakehead::str Environ::repr_()
     snakehead::Unrooted unrooted_;
     // L157: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
     snakehead::list<snakehead::str> snk_h_comp_157_25;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::str>, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_157_25);
-    for (auto [snk_h_v_key_157_25, snk_h_v_value_157_25] : _data.items()) {
-        snk_h_comp_157_25.append(snakehead::format(snakehead::repr(snk_h_v_key_157_25), ": ",
-                                                   snakehead::repr(snk_h_v_value_157_25)));
+    {
+        auto&& snk_held_7 = _data.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+        for (auto [snk_h_v_key_157_25, snk_h_v_value_157_25] : snk_held_7) {
+            snk_h_comp_157_25.append(snakehead::format(snakehead::repr(snk_h_v_key_157_25), ": ",
+                                                       snakehead::repr(snk_h_v_value_157_25)));
+        }
     }
     snakehead::str shown = snakehead::str(", ").join(snk_h_comp_157_25);
-    snakehead::shadow::root<2>(snk_roots_, shown);
+    snakehead::shadow::root<3>(snk_roots_, shown);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_157_25);
     return snakehead::format("environ({", shown, "})");
 }
@@ -1146,11 +1151,15 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
 void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(other));
+    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, other);
-    for (auto [key, value] : other.items()) {
-        snk_u_ZuZusetitem_Zu(key, value);
-        SNK_CHECK(193);
+    {
+        auto&& snk_held_8 = other.items();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_8);
+        for (auto [key, value] : snk_held_8) {
+            snk_u_ZuZusetitem_Zu(key, value);
+            SNK_CHECK(193);
+        }
     }
 }
 

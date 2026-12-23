@@ -105,9 +105,9 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
         snakehead::shadow::root<2>(snk_roots_, snk_h_item20_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
-        auto snk_held_3 = snk_h_item20_8;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_3);
-        auto& [top, dirs, files] = snk_held_3;
+        auto snk_held_18 = snk_h_item20_8;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_18);
+        auto& [top, dirs, files] = snk_held_18;
         dirs.sort(false);
         snakehead::str name;
         snakehead::shadow::root<5>(snk_roots_, name);
@@ -386,48 +386,29 @@ void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str lambda_closure_5::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 99};
+    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 103};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L99: removed(src + "/linkdir"))
+    // L103: removed(a))
     SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str removed_1 = ::snk::std_shutil::removed(src + "/linkdir");
+    snakehead::str removed_1 = ::snk::std_shutil::removed(a);
     snakehead::shadow::root<0>(snk_roots_, removed_1);
-    SNK_CHECK(99);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     return removed_1;
 }
 
 void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::trace(t, this->src);
+    snakehead::trace(t, this->a);
 }
 
 snakehead::str lambda_closure_6::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 100};
+    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 111};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L100: removed(a))
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str removed_1 = ::snk::std_shutil::removed(a);
-    snakehead::shadow::root<0>(snk_roots_, removed_1);
-    SNK_CHECK(100);
-    snakehead::shadow::safe_point();
-    return removed_1;
-}
-
-void lambda_closure_6::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->a);
-}
-
-snakehead::str lambda_closure_7::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 108};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L108: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
+    // L111: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
     SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str move_1 = ::snk::shutil::move(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/moved.txt"},
@@ -435,7 +416,27 @@ snakehead::str lambda_closure_7::operator()()
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/dir"},
                                                 nullptr);
     snakehead::shadow::root<0>(snk_roots_, move_1);
-    SNK_CHECK(108);
+    SNK_CHECK(111);
+    snakehead::shadow::safe_point();
+    return move_1;
+}
+
+void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+
+snakehead::str lambda_closure_7::operator()()
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 113};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L113: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str move_1 = ::snk::shutil::move(std::variant<::snk::snakehead_files::PathLike*,
+                                                snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/dir"},
+                                                std::variant<::snk::snakehead_files::PathLike*,
+                                                snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/dir/some"},
+                                                nullptr);
+    snakehead::shadow::root<0>(snk_roots_, move_1);
+    SNK_CHECK(113);
     snakehead::shadow::safe_point();
     return move_1;
 }
@@ -444,39 +445,19 @@ void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_8::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 110};
+    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 115};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L110: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str move_1 = ::snk::shutil::move(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/dir"},
-                                                std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/dir/some"},
-                                                nullptr);
-    snakehead::shadow::root<0>(snk_roots_, move_1);
-    SNK_CHECK(110);
-    snakehead::shadow::safe_point();
-    return move_1;
-}
-
-void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
-
-snakehead::str lambda_closure_9::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "std_shutil.py", 112};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L112: removed(ROOT + "/none"))
+    // L115: removed(ROOT + "/none"))
     SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str removed_1 = ::snk::std_shutil::removed(::snk::std_shutil::ROOT + "/none");
     snakehead::shadow::root<0>(snk_roots_, removed_1);
-    SNK_CHECK(112);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
     return removed_1;
 }
 
-void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
 
 // L52: def main() -> None:
 void main()
@@ -705,11 +686,11 @@ void main()
     snakehead::str src = ::snk::std_shutil::ROOT + "/src";
     snakehead::shadow::root<20>(snk_roots_, src);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"one.py", "two.txt", "sub/three.py",
-                                                            "sub/deep/four.txt", "skip/five.py",
-                                                            "n.pyc"};
-        snakehead::shadow::root<21>(snk_roots_, snk_held_4);
-        for (snakehead::str name : snk_held_4) {
+        auto&& snk_held_19 = snakehead::list<snakehead::str>{"one.py", "two.txt", "sub/three.py",
+                                                             "sub/deep/four.txt", "skip/five.py",
+                                                             "n.pyc"};
+        snakehead::shadow::root<21>(snk_roots_, snk_held_19);
+        for (snakehead::str name : snk_held_19) {
             snakehead::shadow::root<22>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(82);
@@ -812,7 +793,7 @@ void main()
                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/links3"},
                                 false, nullptr, nullptr, true, false);
         SNK_CHECK(97);
-        // L98: print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3/linkdir")))
+        // L98: print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3")))
         bool isfile_1 = ::snk::posixpath::isfile(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::Int,
                                                  snakehead::str>{std::in_place_index<2>, ::snk::std_shutil::ROOT + "/links3/link"});
@@ -822,31 +803,43 @@ void main()
         SNK_CHECK(98);
         snakehead::list<snakehead::str> listdir_3 = ::snk::os::listdir(std::variant<::snk::snakehead_files::PathLike*,
                                                                        snakehead::str,
-                                                                       std::monostate>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/links3/linkdir"});
+                                                                       std::monostate>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/links3"});
         snakehead::shadow::root<26>(snk_roots_, listdir_3);
         SNK_CHECK(98);
         snakehead::print(isfile_1, islink_2, snakehead::sorted(listdir_3, false));
         snakehead::shadow::root<26>(snk_roots_, listdir_3);
         snakehead::shadow::unroot<26>(snk_roots_);
         snakehead::shadow::safe_point();
-        ::snk::std_shutil::attempt("rmtree of a link", lambda_closure_5{src});
-        SNK_CHECK(99);
-        ::snk::std_shutil::attempt("rmtree of a file", lambda_closure_6{a});
-        SNK_CHECK(100);
+        snakehead::try_(
+            [&] {
+                SNK_FRAME(void);
+                ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
+                                      snakehead::str>{std::in_place_index<1>, src + "/linkdir"},
+                                      false, nullptr);
+                SNK_CHECK(100);
+            },
+            snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
+                snakehead::print("rmtree of a link",
+                                 snakehead::type_attr_name(snakehead::type_of(e)));
+                snakehead::shadow::safe_point();
+            }));
+        SNK_PASS
+        ::snk::std_shutil::attempt("rmtree of a file", lambda_closure_5{a});
+        SNK_CHECK(103);
         ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>{std::in_place_index<1>, src + "/linkdir"}, false,
                               ::snk::std_shutil::failed);
-        SNK_CHECK(101);
+        SNK_CHECK(104);
         ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/links"},
                               false, nullptr);
-        SNK_CHECK(102);
-        // L103: print(sorted(os.listdir(src + "/sub")))
+        SNK_CHECK(105);
+        // L106: print(sorted(os.listdir(src + "/sub")))
         snakehead::list<snakehead::str> listdir_4 = ::snk::os::listdir(std::variant<::snk::snakehead_files::PathLike*,
                                                                        snakehead::str,
                                                                        std::monostate>{std::in_place_index<1>, src + "/sub"});
         snakehead::shadow::root<27>(snk_roots_, listdir_4);
-        SNK_CHECK(103);
+        SNK_CHECK(106);
         snakehead::print(snakehead::sorted(listdir_4, false));
         snakehead::shadow::root<27>(snk_roots_, listdir_4);
         snakehead::shadow::unroot<27>(snk_roots_);
@@ -854,72 +847,72 @@ void main()
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
-    // L105: print(shutil.move(ROOT + "/b.txt", ROOT + "/moved.txt"), os.path.exists(ROOT + "/b.txt"))
+    // L108: print(shutil.move(ROOT + "/b.txt", ROOT + "/moved.txt"), os.path.exists(ROOT + "/b.txt"))
     snakehead::str move_1 = ::snk::shutil::move(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/b.txt"},
                                                 std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/moved.txt"},
                                                 nullptr);
     snakehead::shadow::root<28>(snk_roots_, move_1);
-    SNK_CHECK(105);
+    SNK_CHECK(108);
     bool exists_1 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
                                              snakehead::Int,
                                              snakehead::str>{std::in_place_index<2>, ::snk::std_shutil::ROOT + "/b.txt"});
-    SNK_CHECK(105);
+    SNK_CHECK(108);
     snakehead::print(move_1, exists_1);
     snakehead::shadow::root<28>(snk_roots_, move_1);
     snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L106: print(shutil.move(ROOT + "/moved.txt", ROOT + "/dir").replace("\\", "/"))
+    // L109: print(shutil.move(ROOT + "/moved.txt", ROOT + "/dir").replace("\\", "/"))
     snakehead::str move_2 = ::snk::shutil::move(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/moved.txt"},
                                                 std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/dir"},
                                                 nullptr);
     snakehead::shadow::root<29>(snk_roots_, move_2);
-    SNK_CHECK(106);
+    SNK_CHECK(109);
     snakehead::print(move_2.replace("\\", "/"));
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::std_shutil::write(::snk::std_shutil::ROOT + "/moved.txt", "x");
-    SNK_CHECK(107);
-    ::snk::std_shutil::attempt("move over", lambda_closure_7{});
-    SNK_CHECK(108);
-    // L109: print(shutil.move(ROOT + "/some/", ROOT + "/dir").replace("\\", "/"), tree(ROOT + "/dir/some"))
+    SNK_CHECK(110);
+    ::snk::std_shutil::attempt("move over", lambda_closure_6{});
+    SNK_CHECK(111);
+    // L112: print(shutil.move(ROOT + "/some/", ROOT + "/dir").replace("\\", "/"), tree(ROOT + "/dir/some"))
     snakehead::str move_3 = ::snk::shutil::move(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/some/"},
                                                 std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/dir"},
                                                 nullptr);
     snakehead::shadow::root<30>(snk_roots_, move_3);
-    SNK_CHECK(109);
+    SNK_CHECK(112);
     snakehead::str snk_u_5 = move_3.replace("\\", "/");
     snakehead::shadow::root<31>(snk_roots_, snk_u_5);
     snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> tree_3 = ::snk::std_shutil::tree(::snk::std_shutil::ROOT + "/dir/some");
-    SNK_CHECK(109);
+    SNK_CHECK(112);
     snakehead::print(snk_u_5, tree_3);
     snakehead::shadow::root<31>(snk_roots_, snk_u_5);
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::std_shutil::attempt("into itself", lambda_closure_8{});
-    SNK_CHECK(110);
-    ::snk::std_shutil::attempt("rmtree none", lambda_closure_9{});
-    SNK_CHECK(112);
+    ::snk::std_shutil::attempt("into itself", lambda_closure_7{});
+    SNK_CHECK(113);
+    ::snk::std_shutil::attempt("rmtree none", lambda_closure_8{});
+    SNK_CHECK(115);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                           snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/none"},
                           true, nullptr);
-    SNK_CHECK(113);
+    SNK_CHECK(116);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                           snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/none"},
                           false, ::snk::std_shutil::failed);
-    SNK_CHECK(114);
+    SNK_CHECK(117);
     ::snk::shutil::usage* usage = ::snk::shutil::disk_usage(std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT});
     snakehead::shadow::root<32>(snk_roots_, usage);
-    SNK_CHECK(116);
-    // L117: print(usage.total >= usage.used > 0, usage.free > 0)
+    SNK_CHECK(119);
+    // L120: print(usage.total >= usage.used > 0, usage.free > 0)
     snakehead::Int tmp_1 = usage->total;
     snakehead::shadow::root<33>(snk_roots_, tmp_1);
     snakehead::Int tmp_2 = usage->used;
@@ -928,21 +921,21 @@ void main()
     snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("COLUMNS", "33");
-    SNK_CHECK(118);
+    SNK_CHECK(121);
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("LINES", "44");
-    SNK_CHECK(119);
-    // L120: print(shutil.get_terminal_size())
+    SNK_CHECK(122);
+    // L123: print(shutil.get_terminal_size())
     ::snk::os::terminal_size* get_terminal_size_1 = ::snk::shutil::get_terminal_size(std::pair<snakehead::Int,
                                                                                      snakehead::Int>{80, 24});
     snakehead::shadow::root<35>(snk_roots_, get_terminal_size_1);
-    SNK_CHECK(120);
+    SNK_CHECK(123);
     snakehead::print(get_terminal_size_1->str_());
     snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::safe_point();
     if (::snk::snakehead_sys::_sys_platform != "win32") {
         ::snk::std_shutil::write(::snk::std_shutil::ROOT + "/bin/tool", "#!/bin/sh\n");
-        SNK_CHECK(122);
-        // L123: print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"))
+        SNK_CHECK(125);
+        // L126: print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"))
         std::variant<snakehead::str, std::monostate> which_1 = ::snk::shutil::which(std::variant<::snk::snakehead_files::PathLike*,
                                                                                     snakehead::str>{std::in_place_index<1>, "tool"},
                                                                                     1,
@@ -950,15 +943,15 @@ void main()
                                                                                     snakehead::str,
                                                                                     std::monostate>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/none:" + ::snk::std_shutil::ROOT + "/bin"});
         snakehead::shadow::root<36>(snk_roots_, which_1);
-        SNK_CHECK(123);
+        SNK_CHECK(126);
         snakehead::print(::snk::std_shutil::union_text_(which_1));
         snakehead::shadow::unroot<36>(snk_roots_);
         snakehead::shadow::safe_point();
         ::snk::os::chmod(std::variant<::snk::snakehead_files::PathLike*,
                          snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/bin/tool"},
                          493);
-        SNK_CHECK(124);
-        // L125: print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"), shutil.which("tool", path=""), shutil.which(ROOT + "/bin/tool"))
+        SNK_CHECK(127);
+        // L128: print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"), shutil.which("tool", path=""), shutil.which(ROOT + "/bin/tool"))
         std::variant<snakehead::str, std::monostate> which_2 = ::snk::shutil::which(std::variant<::snk::snakehead_files::PathLike*,
                                                                                     snakehead::str>{std::in_place_index<1>, "tool"},
                                                                                     1,
@@ -966,7 +959,7 @@ void main()
                                                                                     snakehead::str,
                                                                                     std::monostate>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/none:" + ::snk::std_shutil::ROOT + "/bin"});
         snakehead::shadow::root<37>(snk_roots_, which_2);
-        SNK_CHECK(125);
+        SNK_CHECK(128);
         std::variant<snakehead::str, std::monostate> which_3 = ::snk::shutil::which(std::variant<::snk::snakehead_files::PathLike*,
                                                                                     snakehead::str>{std::in_place_index<1>, "tool"},
                                                                                     1,
@@ -974,7 +967,7 @@ void main()
                                                                                     snakehead::str,
                                                                                     std::monostate>{std::in_place_index<1>, ""});
         snakehead::shadow::root<38>(snk_roots_, which_3);
-        SNK_CHECK(125);
+        SNK_CHECK(128);
         std::variant<snakehead::str, std::monostate> which_4 = ::snk::shutil::which(std::variant<::snk::snakehead_files::PathLike*,
                                                                                     snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/bin/tool"},
                                                                                     1,
@@ -982,7 +975,7 @@ void main()
                                                                                     snakehead::str,
                                                                                     std::monostate>{std::in_place_index<2>});
         snakehead::shadow::root<39>(snk_roots_, which_4);
-        SNK_CHECK(125);
+        SNK_CHECK(128);
         snakehead::print(::snk::std_shutil::union_text_(which_2),
                          ::snk::std_shutil::union_text_(which_3),
                          ::snk::std_shutil::union_text_(which_4));
@@ -991,7 +984,7 @@ void main()
         snakehead::shadow::unroot<39>(snk_roots_);
         snakehead::shadow::safe_point();
     }
-    // L126: print(shutil.which("no such tool"))
+    // L129: print(shutil.which("no such tool"))
     std::variant<snakehead::str, std::monostate> which_5 = ::snk::shutil::which(std::variant<::snk::snakehead_files::PathLike*,
                                                                                 snakehead::str>{std::in_place_index<1>, "no such tool"},
                                                                                 1,
@@ -999,19 +992,19 @@ void main()
                                                                                 snakehead::str,
                                                                                 std::monostate>{std::in_place_index<2>});
     snakehead::shadow::root<40>(snk_roots_, which_5);
-    SNK_CHECK(126);
+    SNK_CHECK(129);
     snakehead::print(::snk::std_shutil::union_text_(which_5));
     snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*,
                           snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT}, false,
                           nullptr);
-    SNK_CHECK(127);
-    // L128: print(os.path.exists(ROOT))
+    SNK_CHECK(130);
+    // L131: print(os.path.exists(ROOT))
     bool exists_2 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
                                              snakehead::Int,
                                              snakehead::str>{std::in_place_index<2>, ::snk::std_shutil::ROOT});
-    SNK_CHECK(128);
+    SNK_CHECK(131);
     snakehead::print(exists_2);
     snakehead::shadow::safe_point();
 }
@@ -1032,7 +1025,7 @@ void snk_h_top()
     ::snk::std_shutil::ROOT = snakehead::stored_global<snakehead::str>("build/std_shutil.tmp");
     snakehead::shadow::safe_point();
     ::snk::std_shutil::main();
-    SNK_CHECK(131);
+    SNK_CHECK(134);
 }
 
 // The module's initialisation (std_shutil.py's top): it runs once, at the first import of the module (again after one that raised).
