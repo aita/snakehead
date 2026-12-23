@@ -343,7 +343,12 @@ runs. `@property` and `@abstractmethod` go above such decorators, `@override` an
 The application is checked after the class, of a lambda that calls the method
 (`Decorate.decorated_method`). Rejected, each by name: a decorator that keeps something (its value would
 be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
-decorator, `__init__`, `__exit__`, generic, generator and async methods, classes inside functions.
+decorator, `__init__`, generic, generator and async methods, classes inside functions.
+
+**`__exit__`'s parameters** are hinted `type[BaseException] | None`, `BaseException | None` and
+`TracebackType | None`, or `object`: an object made of what the `with` gives. `super().__exit__(...)`,
+inside an `__exit__`, gives a base's `object` parameter that `__exit__`'s own parameter, if it does not
+assign it, an exception's class, an exception or a traceback, or None; any other object is rejected.
 
 **`functools.cache` and `lru_cache`** (`maxsize`, an int written there or None; `@lru_cache` alone keeps
 128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict

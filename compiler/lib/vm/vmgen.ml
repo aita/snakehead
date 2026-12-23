@@ -3209,6 +3209,12 @@ and reg_local fc r ty loc =
   Hashtbl.replace fc.vars v.vid r;
   { e = Local v; ty; loc }
 
+(* the class of the exception in register r, as __exit__'s first parameter takes it: an object of
+   the class where it is hinted object *)
+and exit_class fc loc r (p : param) =
+  let cls ty = { e = TypeOf (reg_local fc r (TClass Semantic.Exceptions.base_exc) loc); ty; loc } in
+  if base_ty p.pvar.vty = TAny then any_box (cls TExcType) else cls p.pvar.vty
+
 (* __exit__ on the manager in register m: with the exception in register e as its value, and its
    type and traceback, or with None for all three. Its result into a new register. *)
 and with_exit fc loc m mty (exit_ : meth) (e : int option) =
@@ -3218,7 +3224,7 @@ and with_exit fc loc m mty (exit_ : meth) (e : int option) =
     | Some r when i = 2 ->
       (* its traceback: the exception's (the runtime's entries, as e.__traceback__ reads them) *)
       Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc r p.pvar.vty loc ]
-    | Some r when i = 0 -> { e = TypeOf (reg_local fc r (TClass Semantic.Exceptions.base_exc) loc); ty = p.pvar.vty; loc }
+    | Some r when i = 0 -> exit_class fc loc r p
     | Some r -> reg_local fc r p.pvar.vty loc
     | None -> { e = None_; ty = p.pvar.vty; loc } in
   let args = recv :: List.mapi arg exit_.msig.params in
@@ -3263,7 +3269,7 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   let recv = reg_local fc mreg m.ty loc in
   let args = recv :: List.mapi (fun i (p : param) ->
       if i = 2 then Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc e p.pvar.vty loc ]
-      else if i = 0 then { e = TypeOf (reg_local fc e (TClass Semantic.Exceptions.base_exc) loc); ty = p.pvar.vty; loc }
+      else if i = 0 then exit_class fc loc e p
       else reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
   at_line fc loc;

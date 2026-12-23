@@ -40,6 +40,7 @@ let collect_vars = Semantic.Cpp_shape.collect_vars
 
 (* The C++ name of a parameter a closure shares, whose cell takes the name itself. *)
 let boxed_param_name (v : var) = v.cname_ ^ "_arg"
+let arg_name (v : var) = if v.boxed then boxed_param_name v else v.cname_
 
 let module_names (m : module_) =
   List.concat_map (function
@@ -679,11 +680,15 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
+  (* a parameter of __exit__ hinted `object`: an Any made at the start of what the with gives, the
+     exception's class, the exception or its traceback *)
+  let boxed = if is_exit then List.filter (fun (p : param) -> is_used p && p.pty = TAny) me.msig.params else [] in
+  let given (p : param) = Semantic.Cpp_shape.exit_given p.pvar in
   let params, ret =
     if is_exit then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
-        let named ty (p : param) = ty ^ if is_used p then " " ^ p.pvar.cname_ else "" in
+        let named ty (p : param) = ty ^ if is_used p then " " ^ (if List.memq p boxed then given p else arg_name p.pvar) else "" in
         if Semantic.Cpp_shape.exit_takes_three me then
           ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], "bool")
         else ([ named "snakehead::BaseException*" exc ], "bool")
@@ -695,7 +700,11 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then boxed else me.msig.params) body in
+  let body = List.map (fun (p : param) ->
+      let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
+                                              | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
+      C.s (C.Decl ("snakehead::Any", arg_name p.pvar, C.Eq (C.Call (C.Id "snakehead::box", [ of_object ]))))) boxed @ body in
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
      frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
   let body =

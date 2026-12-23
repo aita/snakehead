@@ -778,8 +778,6 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
         error first.loc "a decorator on a generator or an async method is not supported yet: such a one is not a function value here";
       if List.mem f.fname [ "__init__"; "__new__"; "__del__"; "__post_init__" ] then
         error first.loc "a decorator on %s is not supported yet: what it assigns to self is read from its own code" f.fname;
-      if f.fname = "__exit__" then
-        error first.loc "a decorator on __exit__ is not supported yet: the with statement gives it an exception, which is no object value here";
       if f.type_params <> [] then error first.loc "a decorator on a generic method is not supported yet";
       let last = (List.nth user_ds (List.length user_ds - 1)).loc in
       let named names (d : A.expr) = match d.desc with

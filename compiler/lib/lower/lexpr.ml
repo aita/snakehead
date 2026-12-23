@@ -1599,6 +1599,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
+  let args = match callee, args with
+    | Super m, self :: xs when m.mname = "__exit__" ->
+      self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
+          | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
+          | _ -> x) xs
+    | _ -> args in
   let pre, recv, kargs = lcall_args fx sx callee args order in
   (* a program's exception class made with k positional arguments: they are its args as well
      (Hir.exception_sites), boxed, so each is read twice: held in a temporary unless it is a
@@ -1675,6 +1681,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
       let name = cls_cpp m.mcls ^ "::" ^ method_cpp_name m in
+      let cargs = if m.mname <> "__exit__" then cargs else
+          List.hd cargs :: List.mapi (fun i ((x : expr), c) -> match Semantic.Cpp_shape.exit_argument i x with
+              | Some (Given v) when (List.nth m.msig.params i).pty = TAny -> C.Id (Semantic.Cpp_shape.exit_given v)
+              | _ -> c) (List.combine (List.tl args) (List.tl cargs)) in
       C.Call ((match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
