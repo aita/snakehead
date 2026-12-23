@@ -1,0 +1,10 @@
+C.__init__: noraise; noalloc
+C.__bool__: noraise; noalloc
+clear: noraise; noalloc
+show: noraise; may allocate: line 29 allocates a str
+f: may raise TypeError; may allocate: line 34 allocates a D object (it escapes: stored in a module variable at line 34)
+g: may raise TypeError; may allocate: line 48 makes a function value, which allocates
+compared: noraise; noalloc
+$init: may raise TypeError; may allocate: line 66 calls f, which allocates a D object (it escapes: stored in a module variable at line 34) (line 34)
+$start: may raise TypeError; may allocate: line 18 calls $init, which calls f, which allocates a D object (it escapes: stored in a module variable at line 34) (line 34)
+reset (line 48): noraise; noalloc

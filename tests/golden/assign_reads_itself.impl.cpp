@@ -140,7 +140,8 @@ void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::assign_reads_itself::union_text_(x));
+    snakehead::print(*std::get_if<0>(&x));
+    snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L36: t = (no() or r, r)
