@@ -12116,7 +12116,10 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
   let finish () =
     let menv = menv () in
     let host_imports, all, main, _ = Option.get !top in
-    let public n = match all with Some names -> List.mem n names | None -> not (W.is_private n) in
+    let public n =
+      (* (a class's constant held in a variable of the module is as public as its class) *)
+      let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
+      match all with Some names -> List.mem n names | None -> not (W.is_private n) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in
