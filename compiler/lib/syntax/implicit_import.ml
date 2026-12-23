@@ -5,13 +5,16 @@
 module A = Ast
 module W = Ast_walk
 
-(* `from [m] import [name]` first in [body], after its docstring *)
+(* `from [m] import [name]` first in [body], after its docstring and its __future__ imports *)
 let add ~m name (body : A.stmt list) =
   let at = match body with s :: _ -> { s.A.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> A.no_loc in
   let import = { A.s = A.ImportFrom (Some m, [ { A.aname = name; asname = None; alias_loc = at } ], 0); sloc = at } in
+  let rec future = function
+    | ({ A.s = A.ImportFrom (Some "__future__", _, _); _ } as f) :: rest -> f :: future rest
+    | rest -> import :: rest in
   match body with
-  | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: import :: rest
-  | _ -> import :: body
+  | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: future rest
+  | _ -> future body
 
 (* Whether [body] reads the name [n] anywhere *)
 let reads n (body : A.stmt list) =

@@ -403,6 +403,11 @@ let rec ann_ty menv (e : A.expr) : ty =
       | _ -> cycle_not_ready e.loc n; error e.loc "unknown type %s" n))
   | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
     literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
+  (* os.PathLike[str]: the Protocol of stdlib/os, which is of strs alone *)
+  | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Name "str"; _ })
+    when (match Hashtbl.find_opt menv.globals n with
+        | Some (GClass c) -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ->
+    ann_ty menv { e with desc = A.Name n }
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
     TTupleOf (ann_ty menv t)
@@ -989,6 +994,15 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)))
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
+  | TUnion ts, _ when (match e.ty with
+      | TClass c when not (is_protocol c) ->
+        not (List.exists (function TClass d -> not (is_protocol d) && subclass c d | _ -> false) ts)
+        && List.exists (function TClass d -> is_protocol d && conform_error c d = None | _ -> false) ts
+      | _ -> false) ->
+    (* an object where a union with a Protocol it conforms to is expected (str | os.PathLike[str]) *)
+    let c = match e.ty with TClass c -> c | _ -> assert false in
+    let p = List.find (function TClass d -> is_protocol d && conform_error c d = None | _ -> false) ts in
+    expect_ty loc ~target (expect_ty loc ~target:p e)
   | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
     mk (WidenUnion e) target e.loc   (* a union of some of the members *)
   | TUnion ts, _ when (match List.assq_opt e fctx.narrowed_reads with

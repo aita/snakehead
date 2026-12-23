@@ -424,7 +424,8 @@ argument is `{name, annotation, loc}` (`annotation`: syntax?). A constant is `in
   side-effect levels, the ranges of ints. The compiler computes them again from the document.
 - **The project**: the entry point, host sources and libraries, C code generated for cffi build files
   and their cdefs: a program that uses `snakehead.ffi` is written and analysed, but the C++ made
-  from its document lacks the C functions' declarations.
+  from its document lacks the C functions' declarations. (Not so for the functions of the system that
+  `stdlib/` calls: their build file is the compiler's.)
 
 ## Size and time
 

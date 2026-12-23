@@ -4629,11 +4629,11 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     error loc "a NamedTuple's %s is not supported yet" attr
   | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
   | Some m when implicit_meth m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" && attr <> "__next__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__" ]) then
       error loc "calling %s directly is not supported" attr;
     implicit_method_call fs loc b m args kws
   | Some m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" && attr <> "__next__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__" ]) then
       error loc "calling %s directly is not supported" attr;
     (* a generic class's method on an instance: in its type arguments *)
     let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in

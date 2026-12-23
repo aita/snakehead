@@ -799,7 +799,7 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
 let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
-    if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
+    if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
     if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
     List.iter (fun (d : A.expr) -> match d.desc with A.Name "property" -> error d.loc "a property in a Protocol is not supported yet" | _ -> ()) f.decorators;
     if f.fargs.defaults <> [] then error s.sloc "a default value in a Protocol's method is not supported yet";

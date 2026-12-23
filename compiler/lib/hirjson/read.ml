@@ -763,6 +763,16 @@ let of_string s : string * program =
       let modules = get o "modules" (list (module_ r)) in
       List.iter (fun (m, name, line, shown) ->
           Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files (m ())) name line shown) r.shown;
+      (* the C functions of the system that modules of stdlib/ import: the build file is the
+         compiler's own (Stdmods.build_file), not the project's *)
+      Semantic.Ffi.std_build_file := Semantic.Stdmods.build_file;
+      Semantic.Ffi.of_std := (fun () -> true);
+      List.iter (fun (m : module_) ->
+          if Semantic.Stdmods.is_std_module m.mod_name then
+            match Hashtbl.find_opt mod_files m.mod_name with
+            | Some f when Sys.file_exists f ->
+              Semantic.Ffi.scan ~cname:m.mod_name (Syntax.Parse.module_ (Syntax.Parse.read_file f)).body
+            | _ -> ()) modules;
       let root = get o "root" (fun j -> match List.nth_opt modules (int j) with
           | Some m -> m
           | None | exception Invalid_argument _ -> bad "there is no module %d" (int j)) in
