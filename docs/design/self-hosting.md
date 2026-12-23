@@ -268,13 +268,12 @@ place, a generic table class, functions held in a dict.
 
 | Missing | Without it |
 |---|---|
-| `int.to_bytes`, `struct`: a word's bytes, a float's bits | a loop of shifts; the JSON gives a float's bits |
 | a host function that writes bytes | one function in `hostio`, with its CPython twin |
 | a dict keyed by an object compared by identity (`@dataclass(eq=False)`) | the object's index in the HIR's tables, which each has |
-| `[a, *xs]`, a value from `x and y` or `next(... for ...)`, `sorted()` of tuples that hold a `tuple[T, ...]` | `+`, an `if`, a loop, a key |
-| in the reader (`hir_json.py`): what the effects pass did not read, some 45 keys of functions, methods, classes, fields and variables | to be added |
+| a value from `x and y`, `sorted()` of tuples that hold a `tuple[T, ...]` | `+`, an `if`, a key |
 
-None of them blocks. The work is in the size: 210 arms with a `when`, and 92 C++ names of runtime functions
+`int.to_bytes`, `[a, *xs]`, `next(... for ...)` and the keys of the records that `hir_json.py` did not
+read were in this table, and are done. None of the rest blocks. The work is in the size: 210 arms with a `when`, and 92 C++ names of runtime functions
 matched as strings (hir-json.md, "To decide" 1).
 
 **In what order.** First the image's writer and the types' table, tested on programs of a few functions;
