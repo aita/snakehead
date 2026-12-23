@@ -156,8 +156,8 @@ the optimised build, the one to ship and to time:
   (`-Wl,-mllvm,...`, or `/mllvm:` for lld-link; clang's driver does not pass `-mllvm` on to
   lld-link). `tests/corpus_test.py --release` checks the fault lines of every program in the
   release profile, as the plain run checks them in dev, until a traceback's frames come from
-  constants the compiler writes (P1). The ThinLTO cache (`thinlto-cache/` beside the
-  executable) keeps a link after a body edit from generating the runtime's code again.
+  constants the compiler writes (P1). The ThinLTO cache (in the shared cache,
+  [build.md](build.md)) keeps a link from generating again the code of what did not change, the runtime's most of all.
 - **Each profile builds in its own directory**, `<toolchain>-dev` or `<toolchain>-release` under
   `-o` (`build/clang-18-dev`, `build/msvc-release`), with its own runtime objects and cache, so
   switching profiles throws neither cache away. The profile, its optimisation flags, whether the
