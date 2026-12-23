@@ -64,6 +64,7 @@ SUITES: dict[str, Suite] = {
         "FnmatchTestCase.test_warnings": "needs warnings", "TranslateTestCase.test_translate": RE,
         "TranslateTestCase.test_star_indices_locations": "imports a private name",
     }),
+    "html": Suite(["test_html.py"]),
     "shlex": Suite(["test_shlex.py"], changes=[(r"\bio\.StringIO\b", "unittest.StringIO"),
                                                 (r"(?ms)^if not getattr\(shlex.*(?=^if __name__)", "")], not_run={
         "ShlexTest.testSplitNone": "split() takes a str: the error is Snakehead's TypeError",

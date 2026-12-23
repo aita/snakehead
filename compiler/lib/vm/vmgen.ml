@@ -766,6 +766,9 @@ and vars_of_expr acc (x : expr) =
 
 (* -- expressions ----------------------------------------------------------------------- *)
 
+(* the items of a display put in registers at once; a longer one is filled item by item *)
+let max_display = 64
+
 (* a built-in's name, for the errors that refuse it *)
 let bk_name (b : bkind) =
   match b with
@@ -1093,6 +1096,18 @@ and into fc (x : expr) d =
      into fc b d;
      patch fc j (here fc)
    | Index (a, i) -> index fc loc a i d
+   | ListLit xs when List.length xs > max_display ->
+     (* a long one is appended to item by item: a function has 256 registers *)
+     let elt = elt_of loc x.ty in
+     let l = temp loc fc in
+     abc fc "NEWLIST" l l 0;
+     word fc (storage_kind elt);
+     List.iter (fun (p : expr) ->
+         let saved = fc.top in
+         let r = expr fc p in
+         abc fc (list_op "LAPPEND" elt) l r 0;
+         fc.top <- saved) xs;
+     abc fc "MOV" d l 0
    | ListLit xs ->
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
@@ -1891,6 +1906,18 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | t -> unsupported loc "an Any narrowed to a %s in the VM" (ty_name t) in
   let dyn name rt xs = into fc (Semantic.Builtin_facts.call (Dyn name) rt loc xs) d in
   match b.bk with
+  | DictLit when is_adict ty && List.length args > max_display ->
+    let t = temp loc fc in
+    into fc (Semantic.Builtin_facts.call (Dyn "builtin:dict_of") ty loc []) t;
+    let rec go = function
+      | k :: v :: rest ->
+        let saved = fc.top in
+        into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ reg_local fc t ty loc; any_box k; any_box v ]) (temp loc fc);
+        fc.top <- saved;
+        go rest
+      | _ -> () in
+    go args;
+    abc fc "MOV" d t 0
   | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
   | DictSet when is_adict (arg 0).ty ->
     (* the value first, as CPython evaluates d[k] = v *)
@@ -1918,7 +1945,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let view = match b.info.bcall with CMethod n -> (match n with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items") | _ -> "" in
     into fc (adict_view loc view (arg 0)) d
   | SetLit when is_set ty ->
-    if args = [] then dyn "builtin:set" ty [] else dyn "builtin:set_of" ty (List.map any_box args)
+    if args = [] then dyn "builtin:set" ty []
+    else if List.length args > max_display then dyn "builtin:set" ty [ mk (ListLit (List.map any_box args)) (TList TAny) loc ]
+    else dyn "builtin:set_of" ty (List.map any_box args)
   | Len when is_set (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Sorted when is_set (arg 0).ty ->
     into fc (Semantic.Builtin_facts.call (DynTo ty) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
@@ -2084,7 +2113,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let value_kind = match base_ty ty with TDict (_, v) -> list_kind v + 1 | _ -> 0 in
     abc fc "NEWDICT" t key_kind value_kind;
     let rec go = function
-      | k :: v :: rest -> let rk = expr fc k in let rv = expr fc v in abc fc "DSET" t rk rv; go rest
+      | k :: v :: rest ->
+        let saved = fc.top in
+        let rk = expr fc k in
+        let rv = expr fc v in
+        abc fc "DSET" t rk rv;
+        fc.top <- saved;
+        go rest
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
