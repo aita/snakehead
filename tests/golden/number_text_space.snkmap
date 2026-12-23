@@ -1,0 +1,41 @@
+snakehead-sourcemap 1
+file number_text_space.cppm number_text_space.py
+file number_text_space.impl.cpp number_text_space.py
+19 3 def f(s: str) -> None:
+25 4 r = ""
+31 5 for ch in s:
+40 6 r += str(ord(ch)) + " "
+50 7 try:
+54 8 r += f"int {int(s)} "
+l 51 64
+66 10 r += "int - "
+l 65 69
+70 7 try:
+72 11 try:
+76 12 r += f"int8 {int(s, 8)} "
+l 73 86
+88 14 r += "int8 - "
+l 87 92
+93 11 try:
+95 15 try:
+99 16 r += f"float {float(s)} "
+l 96 107
+109 18 r += "float - "
+l 108 113
+114 15 try:
+116 19 print(r)
+f 20 119 3 f
+122 22 def main() -> None:
+128 23 for c in ["\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\xa0", "\u2028", "\u3000", " ", "\t", "\x0b", "\x0c", "\x00", "\x7f", "\u200b"]:
+140 24 f(c + "12")
+142 25 f("12" + c)
+144 26 f("\xa0" + c + "12")
+146 27 f(c + "\xa0" + "12")
+148 28 f("12" + c + "\xa0")
+150 29 f(c + "٣")
+152 30 f("+" + c + "3")
+154 31 f("٣" + c)
+156 32 f(c)
+f 123 161 22 main
+164 35 main()
+f 165 172 1 <module>

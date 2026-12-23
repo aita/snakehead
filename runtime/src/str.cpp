@@ -1961,6 +1961,10 @@ bool all_ascii(std::string_view text)
     return std::all_of(text.begin(), text.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; });
 }
 
+// The whitespace int() and float() strip: str.isspace's less U+001C to U+001F, which CPython
+// leaves in the ASCII text its C parsers read (Py_ISSPACE has the six of C only).
+bool is_number_space(char32_t c) { return is_space(c) && (c < 0x1C || c > 0x1F); }
+
 int parse_int(std::string_view text, std::int64_t& out)
 {
     if (!all_ascii(text)) {
@@ -1968,7 +1972,7 @@ int parse_int(std::string_view text, std::int64_t& out)
         if (ascii != text)
             return parse_int(ascii, out);
     }
-    const std::string_view t = strip_view(text, true, true, is_space);
+    const std::string_view t = strip_view(text, true, true, is_number_space);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))
@@ -2005,7 +2009,7 @@ int parse_int(std::string_view text, std::int64_t& out)
 Int parse_big(std::string_view text, int base)
 {
     const std::string ascii = all_ascii(text) ? std::string(text) : ascii_digits(text);
-    const std::string_view t = strip_view(ascii, true, true, is_space);
+    const std::string_view t = strip_view(ascii, true, true, is_number_space);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))
@@ -2049,7 +2053,7 @@ int parse_int_base(std::string_view text, int base, std::int64_t& out)
         if (ascii != text)
             return parse_int_base(ascii, base, out);
     }
-    const std::string_view t = strip_view(text, true, true, is_space);
+    const std::string_view t = strip_view(text, true, true, is_number_space);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))
@@ -2129,7 +2133,7 @@ bool parse_float(std::string_view text, double& out)
         if (ascii != text)
             return parse_float(ascii, out);
     }
-    const std::string_view t = strip_view(text, true, true, is_space);
+    const std::string_view t = strip_view(text, true, true, is_number_space);
     std::size_t at = 0;
     bool negative = false;
     if (at < t.size() && (t[at] == '+' || t[at] == '-'))
