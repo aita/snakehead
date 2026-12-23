@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file tuple_of_unions.cppm tuple_of_unions.py
+0 73 main()
+54 9 class A:
+66 14 class B:
+81 18 class Base:
+92 23 class Sub(Base):
+file tuple_of_unions.impl.cpp tuple_of_unions.py
+0 73 main()
+g 25
+g 45
+63 19 def name(self) -> str:
+68 20 return "base"
+f 64 69 19 name
+81 24 def name(self) -> str:
+86 25 return "sub"
+f 82 87 24 name
+103 28 def pair(k: int) -> tuple[str, int | None]:
+108 29 if k == 0:
+109 30 return ("a", None)
+111 31 return "b", k
+f 104 112 28 pair
+115 34 def show(t: tuple[str, A | B | None]) -> str:
+120 35 name, v = t
+124 36 return f"{name}: {v}"
+f 116 125 34 show
+128 39 def maybe(k: int) -> tuple[A | B, str] | None:
+135 40 return None if k == 0 else (B("q"), "s") if k == 1 else (A(k), "t")
+f 129 141 39 maybe
+144 43 def main() -> None:
+150 44 print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
+201 45 xs: list[tuple[int, A | B]] = [(1, A(2))]
+205 46 xs.append((2, B("w")))
+208 47 ys: list[tuple[str, str | None]] = [("k", None), ("l", "v")]
+215 48 ys.append(("m", None))
+218 49 ys.insert(0, ("i", None))
+221 50 d: dict[str, tuple[int, A | None]] = {"x": (1, None)}
+226 51 d["y"] = (2, A(5))
+229 52 d["z"] = (3, None)
+232 53 print(xs, ys, d)
+238 54 print(maybe(0), maybe(1), maybe(2))
+255 55 again = maybe(1)
+260 56 print(None if again is None else again[1], None if len(xs) > 0 else pair(3)[1])
+286 57 t: tuple[int | None, tuple[str, None | float]] = (None, ("n", None))
+292 58 print(t)
+295 59 t = (4, ("n", 2.5))
+298 60 print(t, t == (4, ("n", 2.5)))
+302 61 o: tuple[Base, list[A | B]] = (Sub(), [A(1), B("b")])
+308 62 print(o[0].name(), o[1])
+317 63 ob: list[tuple[int, Base | None]] = [(1, None), (2, Sub())]
+323 64 ob.append((3, Base()))
+325 65 ob.append((4, None))
+328 66 print([(n, None if b is None else b.name()) for n, b in ob])
+351 67 for a, c in ys:
+354 68 if c is None:
+355 69 print(a, "none")
+f 145 358 43 main

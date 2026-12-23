@@ -308,15 +308,28 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.List elts when expected = None && dynamic_now () -> list_lit fs ~expected:(TList TAny) loc elts
   | A.List elts -> list_lit fs ?expected loc elts
   | A.Tuple elts ->
-    (* where a tuple with Any items is expected, those items boxed *)
+    (* where a tuple is expected: its Any items boxed, an item of a union or a `T | None` (None
+       itself), or of a base class, as that type *)
+    let expected = match expected with
+      | Some (TUnion us) -> List.find_opt (function TTuple ts -> List.length ts = List.length elts | _ -> false) us
+      | e -> e in
+    let rec takes = function
+      | TAny | TUnion _ | TOptional _ | TTupleOf _ -> true
+      | TClass c -> generic_of c == c && c.subclasses <> []
+      | TTuple ts -> List.exists takes ts
+      | TList t | TSet t | TFrozenSet t | TDict (_, t) -> takes t
+      | _ -> false in
     let slots = match expected with
-      | Some (TTuple ts) when List.length ts = List.length elts -> List.map (fun t -> if t = TAny then Some t else None) ts
+      | Some (TTuple ts) when List.length ts = List.length elts -> List.map (fun t -> if takes t then Some t else None) ts
       (* a display of dynamic code with nothing expected: a tuple of Anys *)
       | None when dynamic_now () -> List.map (fun _ -> Some TAny) elts
       | _ -> List.map (fun _ -> None) elts in
     let es = List.map2 (fun x slot ->
         match slot with
-        | Some t -> expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x)
+        | Some t ->
+          let y = expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x) in
+          (* (an object of a subclass, or None, is that pointer) *)
+          (match t with TClass _ | TOptional _ when not (equal_ty y.ty t) -> { y with ty = t } | _ -> y)
         | None -> unwiden (check_expr fs x)) elts slots in   (* (u8(1), u8(2)): a tuple[u8, u8], as mypy infers *)
     List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
@@ -494,6 +507,12 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
            && (match (if b.ty = TNone then o.ty else b.ty) with TUnion _ | TOptional _ | TAny -> false | _ -> true) ->
     (* `"b" if c else None`: a str | None, as mypy infers it; each branch as a member *)
     let u = Types.union_ty loc [ (b.loc, b.ty); (o.loc, o.ty) ] in
+    mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
+  | _ when (b.ty = TNone) <> (o.ty = TNone) && (match (if b.ty = TNone then o.ty else b.ty) with TUnion _ | TOptional _ -> true | _ -> false) ->
+    (* `None if c else x` of an x that may be None already, or of a union *)
+    let u = match (if b.ty = TNone then o.ty else b.ty) with
+      | TUnion ts when not (List.mem TNone ts) -> Types.union_ty loc (List.map (fun t -> (loc, t)) (ts @ [ TNone ]))
+      | t -> t in
     mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
   | _ when dynamic_now () && not (equal_ty b.ty o.ty) && dyn_boxable [ b; o ] ->
     (* dynamic code: `x if c else 0` with branches of different types is an Any *)
@@ -1721,12 +1740,13 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   let first = as_bound (check_expr fs a) in
   (* d == {"k": v} of a TypedDict d: the literal is one too *)
   let expected = match first.ty with TClass c when is_typeddict c -> Some first.ty | _ -> None in
-  (* xs == [b] of a list[A] xs: the display is a list[A] too, as mypy types it from the context *)
-  let list_expected = match first.ty with TList (TClass _) -> Some first.ty | _ -> None in
+  (* xs == [b] of a list[A] xs: the display is a list[A] too, as mypy types it from the context;
+     so is a tuple's, t == ("a", None) *)
+  let list_expected = match first.ty with TList (TClass _ | TUnion _ | TTuple _) | TTuple _ when not (dynamic_now ()) -> Some first.ty | _ -> None in
   let xs = first :: List.map (fun (x : A.expr) ->
       match (x.desc, expected, list_expected) with
       | A.Dict _, Some _, _ -> as_bound (check_expr fs ?expected x)
-      | A.List _, _, Some _ -> as_bound (check_expr fs ?expected:list_expected x)
+      | A.List _, _, Some (TList _) | A.Tuple _, _, Some (TTuple _) -> as_bound (check_expr fs ?expected:list_expected x)
       | _ -> as_bound (check_expr fs x)) cs in
   (* a tuple[T, ...] compared with a fixed tuple of Ts: both tuple[T, ...]s, as mypy compares them *)
   let xs = match (ops, xs) with

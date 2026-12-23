@@ -467,6 +467,10 @@ instead, converted at the call ("The host API and the project file").
   equal (`k == 0 or k == "zero"`). A union with members whose values compare equal across
   types (int and float; a NamedTuple and a tuple; two NamedTuples; a set and a frozenset; bytes
   and a bytearray) is rejected.
+- A tuple display where a tuple is expected gives each item its own type there: None and a
+  member's value for an item of a union or a `T | None` (`("a", None)` as a
+  `tuple[str, int | None]`), an object of a subclass for one of a base class. `None if c else x`
+  of an `x` that may be None already, or of a union, is that type with None.
 - `==` and `!=` with a union that holds objects or containers, a recursive one too
   (`Ty = TInt | TList | TFun`, `T | None` of a dataclass): the member first, then the two values
   as `==` on that member compares them (`snakehead::py_eq`: a dataclass by its fields, a list
