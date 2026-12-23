@@ -639,7 +639,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), "clamped"), [])
     else cx in
-  (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset or a
+  (* a set, list, dict or bytearray changes in place (an alias sees it: its operator op=); a frozenset or a
      tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,
      as CPython does *)
   let in_place =
@@ -647,6 +647,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
     | TList _, (Add | Mult) -> true
     | TDict _, BitOr -> true
+    | TByteArray, (Add | Mult) -> true
     | _ -> false in
   let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in
   let combine a b =
