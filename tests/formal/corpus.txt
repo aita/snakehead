@@ -1,36 +1,36 @@
-functions accepted: 8739
-of them with opaque parts: 4901
-outside the slice: 780
-of them rejected for what the checker cannot see: 37
-raise sets verified: 2902
-raise sets given the compiler's: 5837
+functions accepted: 8843
+of them with opaque parts: 4969
+outside the slice: 793
+of them rejected for what the checker cannot see: 40
+raise sets verified: 2939
+raise sets given the compiler's: 5904
 raise sets not verified: 0
-frame placements verified: 7914
-frame placements given the compiler's: 825
+frame placements verified: 8014
+frame placements given the compiler's: 829
 frame placements not verified: 0
 reuses in a loop verified: 26
 reuses in a loop not verified: 0
-side-effect levels verified: 1816
-side-effect levels given the compiler's: 1457
+side-effect levels verified: 1828
+side-effect levels given the compiler's: 1463
 side-effect levels not verified: 0
-allocating nothing verified: 980
-allocating nothing given the compiler's: 1050
+allocating nothing verified: 992
+allocating nothing given the compiler's: 1053
 allocating nothing not verified: 0
-classes whose fields are set before they are read: 1220
+classes whose fields are set before they are read: 1237
 functions giving integers back early: 303
-generic functions checked once: 1052
+generic functions checked once: 1056
 generic functions checked per instance: 33
-functions with their int ranges verified: 5030
-functions with an assignment expression, their int ranges not checked: 91
-int expressions with a range: 48504
-functions with their int ranges verified, --no-bigint: 4991
-programs run by the interpreter: 729
+functions with their int ranges verified: 5099
+functions with an assignment expression, their int ranges not checked: 94
+int expressions with a range: 49043
+functions with their int ranges verified, --no-bigint: 5060
+programs run by the interpreter: 736
 of them held to their expect line: 31
-functions inferred the same: 9395
-of them with something to infer: 3050
+functions inferred the same: 9499
+of them with something to infer: 3083
 definitions left to the compiler's inference: 1
-programs of tests/cases: 579
-of them with every function in the slice and every claim verified: 303
+programs of tests/cases: 591
+of them with every function in the slice and every claim verified: 308
 of these with none given the compiler's word: 17
 of these with no opaque part: 15
 tests/cases/assignment_expr_reread.py: g: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -46,6 +46,9 @@ tests/cases/match_or_nested.py: inner: outside the slice (rejected by the verifi
 tests/cases/match_or_nested.py: two: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_or_nested.py: both: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_or_nested.py: params: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_tested.py: last: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_tested.py: first: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_tested.py: three: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_statements.py: http: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_statements.py: where: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_statements.py: shape: outside the slice (rejected by the verified checker: a match or a while True with no way past it)

@@ -1478,6 +1478,10 @@ val join0 : int list option -> int list option -> int list option
 
 val is_true : expr -> bool
 
+val apart : exc -> exc -> bool
+
+val meets : exc list -> exc list -> bool
+
 val handled : (exc list * stmt list) list -> exc -> bool
 
 val rs : exc list list -> int list -> stmt -> int list option * exc list

@@ -705,3 +705,17 @@ Proof. vm_compute. reflexivity. Qed.
 Example not_known :
   check_func [] [] (opt [If (Compare Lt (Int 1) (Int 2)) [Assign 0 (Int 5)] [Pass]; Return (Some (Local 0))] TInt) = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(** A handler that catches nothing the body raises adds nothing to the raise set; one that may, does. *)
+Definition tried (body : stmt) : func :=
+  {| fparams := []; fextra := []; fret := TNone;
+     fbody := [Try [body] [([StopIteration], [Raise RuntimeError])] [] []] |}.
+
+Example handler_never : Raises.func_raises_ok [[ValueError]] 0 (tried (Raise ValueError)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example handler_of_class : Raises.func_raises_ok [[c7]] 0 (tried (Raise c7)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example handler_runs : Raises.func_raises_ok [[Exception]] 0 (tried (Raise Exception)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example handler_seen : Raises.func_raises_ok [[StopIteration]] 0 (tried (Raise StopIteration)) = false.
+Proof. vm_compute. reflexivity. Qed.

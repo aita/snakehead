@@ -39244,6 +39244,26 @@ let is_true = function
 | Bool b -> b
 | _ -> false
 
+(** val apart : exc -> exc -> bool **)
+
+let rec apart c d =
+  match c with
+  | XB _ ->
+    (match d with
+     | XB _ ->
+       (&&) (negb (existsb (exc_beq d) (exc_mro c)))
+         (negb (existsb (exc_beq c) (exc_mro d)))
+     | _ -> false)
+  | XClass (_, b) -> (match d with
+                      | XB _ -> apart b d
+                      | _ -> false)
+  | _ -> false
+
+(** val meets : exc list -> exc list -> bool **)
+
+let meets rb cs =
+  existsb (fun c -> existsb (fun d -> negb (apart c d)) cs) rb
+
 (** val handled : (exc list * stmt list) list -> exc -> bool **)
 
 let handled hs c =
@@ -39265,12 +39285,13 @@ let rs t0 =
       in go
     in
     let goh =
-      let rec goh a0 = function
+      let rec goh a0 rb = function
       | [] -> (None, [])
       | p0 :: hs' ->
-        let (_, b) = p0 in
+        let (cs, b) = p0 in
         let (o, r) = go a0 b in
-        let (o', r') = goh a0 hs' in ((join0 o o'), (app r r'))
+        let (o', r') = goh a0 rb hs' in
+        ((join0 o o'), (app (if meets rb cs then r else []) r'))
       in goh
     in
     let bk =
@@ -39341,7 +39362,7 @@ let rs t0 =
      | Raise x -> (None, (x :: []))
      | Try (body, hs, orelse, fin) ->
        let (ob, rb) = go a body in
-       let (oh, rh) = goh a hs in
+       let (oh, rh) = goh a rb hs in
        let (oo, ro) =
          match ob with
          | Some ab -> go ab orelse
