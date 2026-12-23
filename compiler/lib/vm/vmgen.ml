@@ -2363,34 +2363,17 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let t = temp loc fc in
     (* C: the values' kind plus 1, so that the collector traces them by it *)
     let value_kind = match base_ty ty with TDict (_, v) -> list_kind v + 1 | _ -> 0 in
-    (* as CPython makes it, where its entries move later depending on it (dict.hpp's display): up to
-       15 items in a table sized for them (B: 2 or 4 more for one of 16 or 32 slots); more, in groups
-       of 17, each after the first a dict of its own merged in *)
-    let items = List.length args / 2 in
-    let made t n = abc fc "NEWDICT" t (key_kind + if n < 6 || n > 15 then 0 else if n < 11 then 2 else 4) value_kind in
-    let rec go t left = function
-      | k :: v :: rest when left > 0 ->
+    abc fc "NEWDICT" t key_kind value_kind;
+    let rec go = function
+      | k :: v :: rest ->
         let saved = fc.top in
         let rk = expr fc k in
         let rv = expr fc v in
         abc fc "DSET" t rk rv;
         fc.top <- saved;
-        go t (left - 1) rest
-      | rest -> rest in
-    made t items;
-    let rec groups = function
-      | [] -> ()
-      | rest ->
-        let saved = fc.top in
-        let base = temps loc fc 2 in
-        made (base + 1) (List.length rest / 2);
-        let rest = go (base + 1) 17 rest in
-        abc fc "MOV" base t 0;
-        abx fc "CALLN" base 2;
-        word fc (native "dict.update");
-        fc.top <- saved;
-        groups rest in
-    groups (go t (if items <= 15 then items else 17) args);
+        go rest
+      | _ -> () in
+    go args;
     abc fc "MOV" d t 0
   | DictSet when List.nth_opt order 0 = Some 0 ->   (* a comprehension's: the key first *)
     let rd = expr fc (arg 0) in

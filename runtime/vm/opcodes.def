@@ -55,7 +55,7 @@ OP(LAPPENDI) OP(LAPPENDF) OP(LAPPENDB) OP(LAPPENDR)
 OP(LLEN)     /* R[A] = len(R[B]) */
 OP(LIN)      /* W type: R[A] = R[B] in R[C] (a list) */
 OP(LSLICE)   /* R[A] = R[B][R[C]:R[C+1]] */
-OP(NEWDICT)  /* R[A] = {} with keys of kind B (0 int, 1 str; 2 or 4 more: a table of 16 or 32 slots) */
+OP(NEWDICT)  /* R[A] = {} with keys of kind B (0 int, 1 str) */
 OP(DGET)     /* R[A] = R[B][R[C]] (KeyError) */
 OP(DSET)     /* R[A][R[B]] = R[C] */
 OP(DIN)      /* R[A] = R[B] in R[C] (a dict) */
