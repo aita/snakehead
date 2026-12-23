@@ -531,6 +531,7 @@ int value_equal(Word a, Word b)
 
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
+    nested_check();
     switch (any_kind(w)) {
     case A_NONE: *out = 0xFCA86420; return true;
     case A_BOOL: *out = w.u == anyw::true_ ? 1 : 0; return true;
@@ -1651,6 +1652,7 @@ bool dyn_compare(DOp op, Word a, Word b);
 // < <= > >= of two lists or two tuples: by their first unequal elements, else their lengths
 bool seq_compare(DOp op, Object* a, Object* b)
 {
+    nested_check();
     auto size = [](Object* o) { return is_tuple_object(o) ? tuple_size(o) : list_size(o); };
     auto at = [](Object* o, std::int64_t i) { return is_tuple_object(o) ? fields_of(o)[i] : any_of_element(o, i); };
     const std::int64_t n = size(a), m = size(b);
@@ -1926,6 +1928,15 @@ bool dyn_compare(DOp op, Word a, Word b)
         case DOp::Lt: return set_used(a.p) < set_used(b.p) && set_issubset(a.p, b);
         default: return set_used(a.p) > set_used(b.p) && set_issuperset(a.p, b);
         }
+    }
+    if (ca != nullptr && ca == cb && ca->dataclass_order) {   // (@dataclass(order=True): as tuples of its fields)
+        for (const std::uint32_t f : ca->eq_fields) {
+            const Word p = box_as(field_value(a.p, f), ca->image, ca->field_types[f]);
+            const Word q = box_as(field_value(b.p, f), ca->image, ca->field_types[f]);
+            if (!any_equal(p, q))
+                return dyn_compare(op, p, q);
+        }
+        return op == DOp::Le || op == DOp::Ge;
     }
     snakehead::dyn::compare_error(op, x, y);
 }
