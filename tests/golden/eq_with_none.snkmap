@@ -7,17 +7,19 @@ g 24
 51 13 def get(k: int) -> A | None:
 58 14 return A(1) if k else None
 f 52 59 13 get
-62 19 def getp(k: int) -> P | None:
-67 20 return P() if k else None
-f 63 68 19 getp
-71 23 a = A(1)
-80 24 p = P()
-82 25 for k in range(2):
-91 26 o = get(k)
-97 27 q = getp(k)
-102 28 print(a == o, o == a, o == None, o != None, None == o, a != o, o == o)
-109 29 print(p == q, q == p, q == None, None != q)
-113 30 xs: list[A | None] = [o, None]
-117 31 print(None in xs, xs.count(None), a in xs, xs.index(None))
-f 72 127 1 <module>
-130 23 a = A(1)
+62 17 def getp(k: int) -> P | None:
+67 18 return P() if k else None
+f 63 68 17 getp
+71 21 def main() -> None:
+80 22 a = A(1)
+83 23 p = P()
+86 24 for k in range(2):
+92 25 o = get(k)
+95 26 q = getp(k)
+98 27 print(a == o, o == a, o == None, o != None, None == o, a != o, o == o)
+104 28 print(p == q, q == p, q == None, None != q)
+109 29 xs: list[A | None] = [o, None]
+113 30 print(None in xs, xs.count(None), a in xs, xs.index(None))
+f 72 129 21 main
+132 33 main()
+f 133 140 1 <module>

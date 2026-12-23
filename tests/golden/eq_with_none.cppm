@@ -37,33 +37,14 @@ struct P : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-inline A* a{};
-inline P* p{};
-inline snakehead::Int k{};
-inline bool snk_h_set_k{};
-inline A* o{};
-inline bool snk_h_set_o{};
-inline P* q{};
-inline bool snk_h_set_q{};
-inline snakehead::list<A*> xs = snakehead::list<A*>::of_object(nullptr);
-inline bool snk_h_set_xs{};
-
 // L13: def get(k: int) -> A | None:
 A* get(snakehead::Int k);
 
-// L19: def getp(k: int) -> P | None:
+// L17: def getp(k: int) -> P | None:
 P* getp(snakehead::Int k);
 
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
-{
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, p);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, o);
-    snakehead::trace(snk_h_tracer, q);
-    snakehead::trace(snk_h_tracer, xs);
-}
+// L21: def main() -> None:
+void main();
 
 // eq_with_none.py's top, which the initialisation runs.
 void snk_h_top();
@@ -71,7 +52,7 @@ void snk_h_top();
 // The module's initialisation (eq_with_none.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L23: a = A(1) p = P() for k in range(2):
+// L33: main()
 void snk_h_start();
 
 }  // namespace snk::eq_with_none

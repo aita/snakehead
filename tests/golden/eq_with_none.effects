@@ -1,4 +1,5 @@
 get: noraise; may allocate: line 14 allocates a A object (it escapes: returned at line 14)
-getp: noraise; may allocate: line 20 allocates a P object (it escapes: returned at line 20)
-$init: may raise ValueError; may allocate: line 23 allocates a A object (it escapes: stored in a module variable at line 23)
-$start: may raise ValueError; may allocate: line 23 calls $init, which allocates a A object (it escapes: stored in a module variable at line 23) (line 23)
+getp: noraise; may allocate: line 18 allocates a P object (it escapes: returned at line 18)
+main: may raise ValueError; may allocate: line 22 allocates a A object (it escapes: passed to a built-in at line 30)
+$init: may raise ValueError; may allocate: line 33 calls main, which allocates a A object (it escapes: passed to a built-in at line 30) (line 22)
+$start: may raise ValueError; may allocate: line 33 calls $init, which calls main, which allocates a A object (it escapes: passed to a built-in at line 30) (line 22)

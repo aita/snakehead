@@ -58,13 +58,74 @@ A* get(snakehead::Int k)
     return k != 0 ? snakehead::init_rooted(snakehead::make<A>(), 1) : nullptr;
 }
 
-// L19: def getp(k: int) -> P | None:
+// L17: def getp(k: int) -> P | None:
 P* getp(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"getp", "eq_with_none.py", 19};
+    static constexpr snakehead::Function fn_{"getp", "eq_with_none.py", 17};
     SNK_FRAME(P*);
     SNK_ENTER();
     return k != 0 ? snakehead::make<P>() : nullptr;
+}
+
+// L21: def main() -> None:
+void main()
+{
+    static constexpr snakehead::Function fn_{"main", "eq_with_none.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<P>, A*, P*, A*, P*, snakehead::list<A*>,
+              snakehead::Int);
+    snakehead::stack<P> p_obj;
+    snakehead::shadow::root<0>(snk_roots_, p_obj);
+    A* a = snakehead::init_rooted(snakehead::make<A>(), 1);
+    snakehead::shadow::root<1>(snk_roots_, a);
+    snakehead::shadow::safe_point();
+    P* p = p_obj.make();
+    snakehead::shadow::root<2>(snk_roots_, p);
+    snakehead::shadow::safe_point();
+    for (std::int64_t k = 0; k < 2; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(24);
+        const std::int64_t k_end_1 = snakehead::range_block_end(k, 2, 1);
+        for (; k < k_end_1; k++) {
+            snakehead::shadow::safe_point();
+            A* o = ::snk::eq_with_none::get(k);
+            snakehead::shadow::root<3>(snk_roots_, o);
+            SNK_CHECK(25);
+            P* q = ::snk::eq_with_none::getp(k);
+            snakehead::shadow::root<4>(snk_roots_, q);
+            SNK_CHECK(26);
+            snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a),
+                             snakehead::py_eq(o, static_cast<A*>(nullptr)),
+                             !snakehead::py_eq(o, static_cast<A*>(nullptr)), nullptr == o,
+                             !snakehead::py_eq(a, o), snakehead::py_eq(o, o));
+            snakehead::shadow::root<1>(snk_roots_, a);
+            snakehead::shadow::root<3>(snk_roots_, o);
+            snakehead::print(p == q, snakehead::py_eq(q, p),
+                             snakehead::py_eq(q, static_cast<P*>(nullptr)), nullptr != q);
+            snakehead::shadow::root<2>(snk_roots_, p);
+            snakehead::shadow::root<4>(snk_roots_, q);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::list<A*> xs{o, nullptr};
+            snakehead::shadow::root<5>(snk_roots_, xs);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            // L30: print(None in xs, xs.count(None), a in xs, xs.index(None))
+            bool snk_u = snakehead::py_contains(xs, nullptr);
+            snakehead::shadow::root<5>(snk_roots_, xs);
+            snakehead::Int snk_u_1 = snakehead::py_count(xs, nullptr);
+            snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<5>(snk_roots_, xs);
+            bool snk_u_2 = snakehead::py_contains(xs, a);
+            snakehead::shadow::root<5>(snk_roots_, xs);
+            snakehead::shadow::root<1>(snk_roots_, a);
+            snakehead::Int tmp_1 = snakehead::py_index(xs, nullptr);
+            snakehead::shadow::root<5>(snk_roots_, xs);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(30);
+            snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1);
+            snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+        }
+    }
 }
 
 // eq_with_none.py's top, which the initialisation runs.
@@ -73,57 +134,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "eq_with_none.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    ::snk::eq_with_none::a = snakehead::stored_global<A*>(snakehead::init_rooted(snakehead::make<A>(),
-                                                                                 1));
+    ::snk::eq_with_none::main();
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
-    ::snk::eq_with_none::p = snakehead::stored_global<P*>(snakehead::make<P>());
-    snakehead::shadow::safe_point();
-    for (std::int64_t k_i_1 = 0; k_i_1 < 2; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(25);
-        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 2, 1);
-        for (; k_i_1 < k_i_1_end_1; k_i_1++) {
-            snakehead::shadow::safe_point();
-            ::snk::eq_with_none::k = k_i_1;
-            ::snk::eq_with_none::snk_h_set_k = true;
-            // L26: o = get(k)
-            A* get_1 = ::snk::eq_with_none::get(::snk::eq_with_none::k);
-            SNK_CHECK(26);
-            ::snk::eq_with_none::o = snakehead::stored_global<A*>(get_1);
-            SNK_CHECK(26);
-            ::snk::eq_with_none::snk_h_set_o = true;
-            // L27: q = getp(k)
-            P* getp_1 = ::snk::eq_with_none::getp(::snk::eq_with_none::k);
-            SNK_CHECK(27);
-            ::snk::eq_with_none::q = snakehead::stored_global<P*>(getp_1);
-            SNK_CHECK(27);
-            ::snk::eq_with_none::snk_h_set_q = true;
-            snakehead::print(snakehead::py_eq(::snk::eq_with_none::a, ::snk::eq_with_none::o),
-                             snakehead::py_eq(::snk::eq_with_none::o, ::snk::eq_with_none::a),
-                             snakehead::py_eq(::snk::eq_with_none::o, static_cast<A*>(nullptr)),
-                             !snakehead::py_eq(::snk::eq_with_none::o, static_cast<A*>(nullptr)),
-                             nullptr == ::snk::eq_with_none::o,
-                             !snakehead::py_eq(::snk::eq_with_none::a, ::snk::eq_with_none::o),
-                             snakehead::py_eq(::snk::eq_with_none::o, ::snk::eq_with_none::o));
-            snakehead::print(::snk::eq_with_none::p == ::snk::eq_with_none::q,
-                             snakehead::py_eq(::snk::eq_with_none::q, ::snk::eq_with_none::p),
-                             snakehead::py_eq(::snk::eq_with_none::q, static_cast<P*>(nullptr)),
-                             nullptr != ::snk::eq_with_none::q);
-            ::snk::eq_with_none::xs = snakehead::stored_global<snakehead::list<A*>>(snakehead::list<A*>{::snk::eq_with_none::o,
-                                                                                                        nullptr});
-            ::snk::eq_with_none::snk_h_set_xs = true;
-            // L31: print(None in xs, xs.count(None), a in xs, xs.index(None))
-            bool snk_u = snakehead::py_contains(::snk::eq_with_none::xs, nullptr);
-            snakehead::Int snk_u_1 = snakehead::py_count(::snk::eq_with_none::xs, nullptr);
-            snakehead::shadow::root<0>(snk_roots_, snk_u_1);
-            bool snk_u_2 = snakehead::py_contains(::snk::eq_with_none::xs, ::snk::eq_with_none::a);
-            snakehead::Int tmp_1 = snakehead::py_index(::snk::eq_with_none::xs, nullptr);
-            SNK_CHECK(31);
-            snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1);
-            snakehead::shadow::root<0>(snk_roots_, snk_u_1);
-        }
-    }
 }
 
 // The module's initialisation (eq_with_none.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -134,23 +147,18 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
-    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;
     }
 }
 
-// L23: a = A(1) p = P() for k in range(2):
+// L33: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::eq_with_none::snk_h_init();
-    SNK_CHECK(23);
+    SNK_CHECK(33);
 }
 
 }  // namespace snk::eq_with_none
