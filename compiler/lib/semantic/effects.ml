@@ -313,6 +313,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
+  | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]

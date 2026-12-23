@@ -324,6 +324,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `range(256)` is a ValueError fault), `bytes(b)` of a bytes or a bytearray, `bytes(s, encoding)`
   and `bytes(s, encoding=..., errors="strict")`; `bytearray(...)` alike. `bytes.fromhex(s)` and
   `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
+- **`n.to_bytes(length=1, byteorder="big", *, signed=False)`** of an int of any size (or a bool), with
+  CPython's errors (`snakehead::int_to_bytes`).
 - **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the

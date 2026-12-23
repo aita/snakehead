@@ -4616,6 +4616,25 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | (TInt | TBool) when attr = "bit_length" ->
     if args <> [] || kws <> [] then error loc "int.bit_length() takes no arguments";
     call_rt (runtime ~fails:false (CFunc "snakehead::int_bit_length")) TInt loc [ (if b.ty = TBool then bool_int b else b) ]
+  | (TInt | TBool) when attr = "to_bytes" ->
+    let kw n = List.find_opt (fun (k : A.keyword) -> k.arg = Some n) kws in
+    List.iter (fun (k : A.keyword) ->
+        if not (List.mem k.arg [ Some "length"; Some "byteorder"; Some "signed" ]) then error k.kloc "int.to_bytes() takes length, byteorder and signed") kws;
+    if List.length args > 2 then error loc "int.to_bytes() takes at most 2 positional arguments (length, byteorder)";
+    let given i n = match List.nth_opt args i, kw n with
+      | Some _, Some k -> error k.kloc "int.to_bytes() got %s twice" n
+      | Some a, None -> Some a
+      | None, k -> Option.map (fun (k : A.keyword) -> k.value) k in
+    let slots = [ (1, given 0 "length", TInt, mk (Int 1L) TInt loc); (2, given 1 "byteorder", TStr, mk (Str "big") TStr loc);
+                  (3, Option.map (fun (k : A.keyword) -> k.value) (kw "signed"), TBool, mk (Bool false) TBool loc) ] in
+    (* evaluated as written *)
+    let written = List.filter_map (fun (i, a, _, _) -> Option.map (fun (a : A.expr) -> ((a.loc.line, a.loc.col), i)) a) slots in
+    let order = 0 :: List.map snd (List.sort compare written) in
+    let xs = List.map (fun (_, a, ty, default) -> match a with
+        | None -> default
+        | Some (a : A.expr) -> expect_ty a.loc ~target:ty (check_expr fs ~expected:ty a)) slots in
+    call_rt_ (runtime ~fails:true ~allocates:"allocates a bytes" (CFunc "snakehead::int_to_bytes")) TBytes loc
+      ((if b.ty = TBool then bool_int b else b) :: xs) (order @ List.filter (fun i -> not (List.mem i order)) [ 1; 2; 3 ])
   | TStr when attr = "encode" -> Bytes_check.str_encode (fun ?expected a -> check_expr fs ?expected a) loc b args kws
   | (TBytes | TByteArray) as t -> Bytes_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr args kws
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws

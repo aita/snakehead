@@ -725,6 +725,8 @@ class Effects:
                 return []
             case "snakehead::sys::setrecursionlimit":
                 return self.err("ValueError", "OverflowError", "RecursionError")
+            case "snakehead::int_to_bytes":
+                return self.err("ValueError", "OverflowError", "MemoryError")
             case "decode_named":
                 return self.err("UnicodeDecodeError", "LookupError", "ValueError")
             case "snakehead::encode_named":
