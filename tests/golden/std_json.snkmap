@@ -206,63 +206,74 @@ l 724 735
 745 254 data = self.data
 746 255 size = self.size
 747 256 values: list[Any] = []
-755 257 pos = self.space(pos)
-759 258 if pos < size and data[pos] == 93:
-760 259 self.end = pos + 1
-763 260 return values
-765 261 while True:
-769 262 values.append(self.item(pos))
-773 263 pos = self.space(self.end)
-775 264 c = data[pos] if pos < size else 0
-777 265 if c == 93:
-778 266 self.end = pos + 1
-780 267 return values
-782 268 if c != 44:
-784 269 raise ScanError("Expecting ',' delimiter", pos)
-787 270 comma = pos
-789 271 pos = self.space(pos + 1)
-791 272 if pos < size and data[pos] == 93:
-793 273 raise ScanError("Illegal trailing comma before end of array", comma)
-805 275 def object(self, pos: int) -> dict[str, Any]:
-809 276 data = self.data
-810 277 size = self.size
-811 278 pairs: dict[str, Any] = {}
-820 279 pos = self.space(pos)
-824 280 c = data[pos] if pos < size else 0
-827 281 if c == 125:
-828 282 self.end = pos + 1
-831 283 return pairs
-833 284 if c != 34:
-835 285 raise ScanError("Expecting property name enclosed in double quotes", pos)
-838 286 while True:
-841 287 key = self.string(pos + 1)
-844 288 key = self.keys.setdefault(key, key)
-846 289 pos = self.space(self.end)
-848 290 if pos >= size or data[pos] != 58:
-850 291 raise ScanError("Expecting ':' delimiter", pos)
-854 292 pairs[key] = self.item(self.space(pos + 1))
-861 293 pos = self.space(self.end)
-863 294 c = data[pos] if pos < size else 0
-864 295 if c == 125:
-865 296 self.end = pos + 1
-867 297 return pairs
-869 298 if c != 44:
-871 299 raise ScanError("Expecting ',' delimiter", pos)
-874 300 comma = pos
-876 301 pos = self.space(pos + 1)
-878 302 c = data[pos] if pos < size else 0
-879 303 if c == 125:
-881 304 raise ScanError("Illegal trailing comma before end of object", comma)
-884 305 if c != 34:
-886 306 raise ScanError("Expecting property name enclosed in double quotes", pos)
-921 32 def _hex_digit(c: int) -> int:
-923 33 if 48 <= c <= 57:
-924 34 return c - 48
-926 35 if 97 <= c <= 102:
-927 36 return c - 87
-929 37 if 65 <= c <= 70:
-930 38 return c - 55
-932 39 return -1
+756 257 pos = self.space(pos)
+760 258 if pos < size and data[pos] == 93:
+761 259 self.end = pos + 1
+764 260 return values
+766 261 while True:
+769 263 c = data[pos] if pos < size else 0
+771 264 if c == 91:
+773 265 values.append(self.array(pos + 1))
+779 266 elif c == 123:
+781 267 values.append(self.object(pos + 1))
+789 269 values.append(self.item(pos))
+794 270 pos = self.space(self.end)
+796 271 c = data[pos] if pos < size else 0
+797 272 if c == 93:
+798 273 self.end = pos + 1
+800 274 return values
+802 275 if c != 44:
+804 276 raise ScanError("Expecting ',' delimiter", pos)
+807 277 comma = pos
+809 278 pos = self.space(pos + 1)
+811 279 if pos < size and data[pos] == 93:
+813 280 raise ScanError("Illegal trailing comma before end of array", comma)
+825 282 def object(self, pos: int) -> dict[str, Any]:
+829 283 data = self.data
+830 284 size = self.size
+831 285 pairs: dict[str, Any] = {}
+841 286 pos = self.space(pos)
+845 287 c = data[pos] if pos < size else 0
+848 288 if c == 125:
+849 289 self.end = pos + 1
+852 290 return pairs
+854 291 if c != 34:
+856 292 raise ScanError("Expecting property name enclosed in double quotes", pos)
+859 293 while True:
+862 294 key = self.string(pos + 1)
+865 295 key = self.keys.setdefault(key, key)
+867 296 pos = self.space(self.end)
+869 297 if pos >= size or data[pos] != 58:
+871 298 raise ScanError("Expecting ':' delimiter", pos)
+874 299 pos = self.space(pos + 1)
+876 300 c = data[pos] if pos < size else 0
+877 301 if c == 91:
+879 302 pairs[key] = self.array(pos + 1)
+886 303 elif c == 123:
+888 304 pairs[key] = self.object(pos + 1)
+897 306 pairs[key] = self.item(pos)
+904 307 pos = self.space(self.end)
+906 308 c = data[pos] if pos < size else 0
+907 309 if c == 125:
+908 310 self.end = pos + 1
+910 311 return pairs
+912 312 if c != 44:
+914 313 raise ScanError("Expecting ',' delimiter", pos)
+917 314 comma = pos
+919 315 pos = self.space(pos + 1)
+921 316 c = data[pos] if pos < size else 0
+922 317 if c == 125:
+924 318 raise ScanError("Illegal trailing comma before end of object", comma)
+927 319 if c != 34:
+929 320 raise ScanError("Expecting property name enclosed in double quotes", pos)
+964 32 def _hex_digit(c: int) -> int:
+966 33 if 48 <= c <= 57:
+967 34 return c - 48
+969 35 if 97 <= c <= 102:
+970 36 return c - 87
+972 37 if 65 <= c <= 70:
+973 38 return c - 55
+975 39 return -1
 file json.decoder.cppm ../../stdlib/json/decoder.py
 44 28 class JSONDecodeError(ValueError):
 86 281 class JSONDecoder:

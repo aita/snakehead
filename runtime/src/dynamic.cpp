@@ -336,6 +336,8 @@ bool unary(Op op, const Any& a, Any& out)
 
 bool format(const Any& a, std::string_view spec, Any& out)
 {
+    if (const Kind k = a.kind(); !spec.empty() && (k == Kind::Int || k == Kind::Bool || k == Kind::Float || k == Kind::Str))
+        check_spec(k == Kind::Int ? 'i' : k == Kind::Bool ? 'b' : k == Kind::Float ? 'f' : 's', str(spec));
     switch (a.kind()) {
     case Kind::Int: out = of_str(format_int(Int(a.int_value()), spec)); return true;
     case Kind::Float: out = of_str(format_float(a.float_value(), spec)); return true;
@@ -378,7 +380,7 @@ bool percent_keys(std::string_view fmt, std::string& plain, std::vector<std::str
 }
 
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
-            const std::function<std::string(std::size_t, bool)>& text)
+            const std::function<std::string(std::size_t, bool)>& text, bool mapping)
 {
     std::string out;
     std::size_t next = 0;
@@ -543,7 +545,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
         }
         }
     }
-    if (next < n)
+    if (next < n && !mapping)
         type_error("not all arguments converted during string formatting");
     return str(std::string_view(out));
 }
@@ -857,6 +859,7 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 
 bool equal(const Any& a, const Any& b);
 bool item_equal(const Any& a, const Any& b);
+std::int64_t range_len(const RangeObj* r);
 
 // -- the classes of dynamic code (dynamic.hpp's ClassTable) --
 
@@ -1367,6 +1370,16 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             *bad = type_name(a);
             return false;
         }
+    }
+    if (is_range(a)) {   // CPython's range_hash: of (len, start, step), None for what does not count
+        const RangeObj* r = range_obj(a);
+        const std::int64_t n = range_len(r);
+        return hash_of(tuple_any(list<Any>{Any::of_int(n), n == 0 ? Any() : Any::of_int(r->start), n <= 1 ? Any() : Any::of_int(r->step)}), out, bad);
+    }
+    if (is_bound(a)) {
+        *out = hash_fix(snakehead::identity_hash(bound_obj(a)->self.object())
+                        ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
     *out = hash_fix(snakehead::identity_hash(identity(a)));
@@ -2057,7 +2070,7 @@ bool equal(const Any& a, const Any& b)
     if (is_native_bound(a) && is_native_bound(b))
         return equal(native_bound(a)->name, native_bound(b)->name) && native_bound(a)->self.object() == native_bound(b)->self.object();
     if (is_bound(a) && is_bound(b))   // the same method of the same object
-        return bound_obj(a)->method == bound_obj(b)->method && equal(bound_obj(a)->self, bound_obj(b)->self);
+        return bound_obj(a)->method == bound_obj(b)->method && bound_obj(a)->self.object() == bound_obj(b)->self.object();
     return a.type() == b.type() && identity(a) == identity(b);
 }
 
@@ -3230,9 +3243,24 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         Any acc = npos == 2 ? x[1] : kw("start", Any::of_int(0));
         if (acc.kind() == Kind::Str)
             type_error("sum() can't sum strings [use ''.join(seq) instead]");
-        for (const Any& v : values_of(x[0]))
+        FloatSum floats;   // while acc is a float: its value
+        if (acc.kind() == Kind::Float)
+            floats.high = acc.float_value();
+        for (const Any& v : values_of(x[0])) {
+            if (acc.kind() == Kind::Float) {
+                if (v.kind() == Kind::Float || is_intlike(v)) {
+                    floats.add(float_of(v));
+                    continue;
+                }
+                acc = Any::of_float(floats.value());
+            }
             acc = eval(Op::Add, "", {acc, v});
-        return acc;
+            if (raised())
+                return acc;
+            if (acc.kind() == Kind::Float)
+                floats = {acc.float_value(), 0};
+        }
+        return acc.kind() == Kind::Float ? Any::of_float(floats.value()) : acc;
     }
     if (name == "min" || name == "max") {
         only({"default", "key"});
@@ -3781,7 +3809,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             }
             return of_str(percent(fmt.view(), static_cast<std::size_t>(items.size().value()),
                                   [&](std::size_t i) { return items[Int(static_cast<std::int64_t>(i))]; },
-                                  [&](std::size_t i, bool rp) { return text(items[Int(static_cast<std::int64_t>(i))], !rp); }));
+                                  [&](std::size_t i, bool rp) { return text(items[Int(static_cast<std::int64_t>(i))], !rp); },
+                                  is_dict(x[1]) || is_list(x[1]) || is_range(x[1])
+                                      || (has_table(x[1]) && find_member(x[1], "__getitem__").method != nullptr)));
         }
         if (binary(o, x[0], x[1], r))
             return r;

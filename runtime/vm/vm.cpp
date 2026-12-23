@@ -2440,6 +2440,7 @@ Word call_function(const Func* f, Word* args, std::uint32_t n);
 Word call_function_pending(const Func* f, Word* args, std::uint32_t n);
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
+int value_equal(Word a, Word b);   // dynamic.inc
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
 #define SNAKEHEAD_VM_C_STACK_MARGIN 3072
 #endif
@@ -3566,6 +3567,8 @@ bool any_equal(Word a, Word b)
         return true;
     if (a.p->type == &StrObject::gc_type)
         return b.p->type == &StrObject::gc_type && as_str(a) == as_str(b);
+    if (const int same = value_equal(a, b); same >= 0)
+        return same > 0;
     if (is_bytes_like(a.p) || is_bytes_like(b.p))   // (a bytes equals a bytearray of its bytes)
         return is_bytes_like(a.p) && is_bytes_like(b.p) && bview(a).view() == bview(b).view();
     if (is_list_object(a.p) && is_list_object(b.p)) {

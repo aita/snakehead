@@ -411,6 +411,28 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
 std::int64_t frozenset_hash(Object* s);
 
 // hash(w), false (and the type in *bad) for an unhashable one
+bool is_bound(Word w) { return any_kind(w) == A_OBJ && w.p->type == &fn_class_gctype() && static_cast<const FnObj*>(w.p)->self_ != nullptr; }
+
+// Whether two objects are equal that are no containers and no class's: ranges of the same values, the
+// same method of the same object; -1 for others
+int value_equal(Word a, Word b)
+{
+    if (is_range(a) && is_range(b)) {
+        const auto *x = static_cast<const DynIter*>(a.p), *y = static_cast<const DynIter*>(b.p);
+        const std::int64_t n = range_len(x);
+        return n == range_len(y) && (n == 0 || (x->index == y->index && (n == 1 || x->step == y->step))) ? 1 : 0;
+    }
+    if (is_bound(a) && is_bound(b)) {
+        const auto *x = static_cast<const FnObj*>(a.p), *y = static_cast<const FnObj*>(b.p);
+        return x->fn == y->fn && x->self_ == y->self_ ? 1 : 0;
+    }
+    if (is_native_bound(a) && is_native_bound(b)) {   // (its value and the method's name)
+        const Word x = static_cast<const DynIter*>(a.p)->src, y = static_cast<const DynIter*>(b.p)->src;
+        return fields_of(x.p)[0].u == fields_of(y.p)[0].u && any_equal(fields_of(x.p)[1], fields_of(y.p)[1]) ? 1 : 0;
+    }
+    return -1;
+}
+
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
     switch (any_kind(w)) {
@@ -484,6 +506,20 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
             *bad = any_type_name(w);
             return false;
         }
+    }
+    if (is_range(w)) {   // CPython's range_hash: of (len, start, step), None for what does not count
+        const auto* r = static_cast<const DynIter*>(o);
+        const std::int64_t n = range_len(r);
+        Object* t = new_tuple(3, TREF_ANY);
+        fields_of(t)[0] = box_int(n);
+        fields_of(t)[1] = n == 0 ? wp(nullptr) : box_int(r->index);
+        fields_of(t)[2] = n <= 1 ? wp(nullptr) : box_int(r->step);
+        return hash_of(wp(t), out, bad);
+    }
+    if (is_bound(w)) {
+        const auto* f = static_cast<const FnObj*>(o);
+        *out = hash_fix(snakehead::identity_hash(f->self_) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(f->fn) >> 4));
+        return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
     *out = hash_fix(snakehead::identity_hash(o));
@@ -1486,7 +1522,10 @@ Word dyn_binary(DOp op, Word a, Word b)
         const std::size_t n = tup ? static_cast<std::size_t>(tuple_size(b.p)) : 1;
         auto item = [&](std::size_t i) { return tup ? fields_of(b.p)[i] : b; };
         return of_str(snakehead::dyn::percent(as_str(a).view(), n, [&](std::size_t i) { return to_any(item(i)); },
-                                              [&](std::size_t i, bool r) { return any_text(item(i), !r); }));
+                                              [&](std::size_t i, bool r) { return any_text(item(i), !r); },
+                                              any_kind(b) == A_OBJ
+                                                  && (is_dict_a(b) || is_dict_s(b.p) || is_list_object(b.p) || is_range(b)
+                                                      || (script_class(b) != nullptr && find_method(script_class(b), "__getitem__") != nullptr))));
     }
     snakehead::Any x = to_any(a), y = to_any(b), r;
     if (snakehead::dyn::binary(op, x, y, r))
@@ -3295,9 +3334,24 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
             throw_text<TypeError>("sum() can't sum strings [use ''.join(seq) instead]");
         Object* l = dyn_aslist(x[0]).p;
         const std::int64_t m = list_size(l);
-        for (std::int64_t i = 0; i < m; i++)
-            acc = dyn_binary(DOp::Add, acc, any_of_element(l, i));
-        return acc;
+        snakehead::dyn::FloatSum floats;   // while acc is a float: its value
+        if (any_kind(acc) == A_FLOAT)
+            floats.high = any_float(acc);
+        for (std::int64_t i = 0; i < m; i++) {
+            Word v = any_of_element(l, i);
+            if (any_kind(acc) == A_FLOAT) {
+                const AnyKind k = any_kind(v);
+                if (k == A_FLOAT || k == A_INT || k == A_BOOL) {
+                    floats.add(k == A_FLOAT ? any_float(v) : dyn_exec(DOp::Float, "", &v, 1).f);
+                    continue;
+                }
+                acc = box_float(floats.value());
+            }
+            acc = dyn_binary(DOp::Add, acc, v);
+            if (any_kind(acc) == A_FLOAT)
+                floats = {any_float(acc), 0};
+        }
+        return any_kind(acc) == A_FLOAT ? box_float(floats.value()) : acc;
     }
     if (name == "min" || name == "max") {
         only({"key", "default"});

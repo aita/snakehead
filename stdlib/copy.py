@@ -79,6 +79,8 @@ def copy(x: Any) -> Any:
 
     if cls is list or cls is dict or cls is set:
         return x.copy()
+    if isinstance(x, BaseException):
+        raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
     if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
         return __clone__(x)
 
@@ -125,6 +127,8 @@ def _deepcopy(x, memo):
     d = id(x)
     if d in memo:
         return memo[d]
+    if isinstance(x, BaseException):
+        raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
 
     if cls is list:
         y = _deepcopy_list(x, memo)

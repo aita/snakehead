@@ -107,14 +107,14 @@ snakehead::Any copy(snakehead::Any x);
 
 namespace snk::copy {
 
-// L97: def _reduced(x, how):
+// L99: def _reduced(x, how):
 snakehead::Any _reduced(snakehead::Any x, snakehead::Any how);
 
 }  // namespace snk::copy
 
 export namespace snk::copy {
 
-// L111: def deepcopy(x: Any, memo: Any = None) -> Any:
+// L113: def deepcopy(x: Any, memo: Any = None) -> Any:
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
@@ -124,22 +124,22 @@ snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo = snakehead::Any()
 
 namespace snk::copy {
 
-// L119: def _deepcopy(x, memo):
+// L121: def _deepcopy(x, memo):
 snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo);
 
-// L161: def _deepcopy_list(x, memo):
+// L165: def _deepcopy_list(x, memo):
 snakehead::Any _deepcopy_list(snakehead::Any x, snakehead::Any memo);
 
-// L170: def _deepcopy_tuple(x, memo):
+// L174: def _deepcopy_tuple(x, memo):
 snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo);
 
-// L182: def _deepcopy_dict(x, memo):
+// L186: def _deepcopy_dict(x, memo):
 snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo);
 
-// L190: def _deepcopy_object(x, memo):
+// L194: def _deepcopy_object(x, memo):
 snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo);
 
-// L212: def _keep_alive(x, memo):
+// L216: def _keep_alive(x, memo):
 // Keeps a reference to the object x in the memo.
 //
 // Because we remember objects by their id, we have
@@ -150,7 +150,7 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo);
 // the memo itself...
 void _keep_alive(snakehead::Any x, snakehead::Any memo);
 
-// L229: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
+// L233: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
 snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::Any func,
                             snakehead::Any args, snakehead::Any state_ = snakehead::Any(),
                             snakehead::Any listiter = snakehead::Any(),
@@ -160,7 +160,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
 
 export namespace snk::copy {
 
-// L275: def replace(obj: Any, /, **changes: Any) -> Any:
+// L279: def replace(obj: Any, /, **changes: Any) -> Any:
 snakehead::Any replace(snakehead::Any obj, snakehead::dict<snakehead::str, snakehead::Any> changes);
 
 // The module variables that hold references: roots of the collector.

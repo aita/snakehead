@@ -820,7 +820,7 @@ let dyn_boxable (xs : expr list) =
 (* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
 let rec dyn_reads_as (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
+  | TAny | TInt | TFloat | TBool | TStr | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
   | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
@@ -835,6 +835,26 @@ and dyn_union_member (t : ty) =
   | TInt | TFloat | TBool | TStr | TNone | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
   | TClass _ -> unboxable t = None
   | _ -> false
+
+(* Values that no copy tells apart: a deep copy leaves a field of them as it is *)
+let rec immutable (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TBytes | TEnum _ | TFixed _ | TLiteral _ | TFunc _ | TType _ -> true
+  | TTuple ts | TUnion ts -> List.for_all immutable ts
+  | TTupleOf t | TOptional t | TFrozenSet t -> immutable t
+  | _ -> false
+
+(* Whether copy.deepcopy copies a field of type [t]: dynamic code reads it and writes it back *)
+let rec deep_copied (t : ty) =
+  has_type_var t   (* not inferred yet *)
+  || immutable t
+  || match t with
+     | TAny | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+     | TClass _ | TOptional (TClass _) -> unboxable t = None
+     | TList e -> (match e with TList _ | TDict _ | TOptional _ | TUnion _ -> false | _ -> dyn_reads_as e && deep_copied e)
+     | TTuple ts -> List.for_all deep_copied ts
+     | TUnion _ -> dyn_reads_as t
+     | _ -> false
 
 let dyn_to loc ~target (e : expr) =
   (* a union: the value checked to be of one of its members' types first *)

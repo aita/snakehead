@@ -259,7 +259,14 @@ class Scanner:
             self.end = pos + 1
             return values
         while True:
-            values.append(self.item(pos))
+            # (an array or an object in it called here: one call a level counts towards the recursion limit)
+            c = data[pos] if pos < size else 0
+            if c == 91:
+                values.append(self.array(pos + 1))
+            elif c == 123:
+                values.append(self.object(pos + 1))
+            else:
+                values.append(self.item(pos))
             pos = self.space(self.end)
             c = data[pos] if pos < size else 0
             if c == 93:
@@ -289,7 +296,14 @@ class Scanner:
             pos = self.space(self.end)
             if pos >= size or data[pos] != 58:
                 raise ScanError("Expecting ':' delimiter", pos)
-            pairs[key] = self.item(self.space(pos + 1))
+            pos = self.space(pos + 1)
+            c = data[pos] if pos < size else 0
+            if c == 91:
+                pairs[key] = self.array(pos + 1)
+            elif c == 123:
+                pairs[key] = self.object(pos + 1)
+            else:
+                pairs[key] = self.item(pos)
             pos = self.space(self.end)
             c = data[pos] if pos < size else 0
             if c == 125:

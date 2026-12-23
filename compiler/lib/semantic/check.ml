@@ -2235,6 +2235,11 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
       let items = List.map (fun (x : A.expr) -> expect_ty x.loc ~target:t (std_float fs t (check_expr fs ~expected:t x))) elts in
       fst (iter_source fs (mk (ListLit items) (TList t) a.loc))
+    | true, TIter t, _ when dynamic_now () && dyn_reads_as (TList t) ->
+      (* dynamic code's Any: its values, taken here, each of the type *)
+      let x = check_expr fs ~expected:(guide ty) a in
+      if x.ty <> TAny && not (dyn_boxable [ x ] && (match x.ty with TList u | TIter u -> not (equal_ty u t) | _ -> true)) then conv ty x
+      else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list*1" TAny a.loc [ to_any a.loc x ])))
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) =
@@ -4473,6 +4478,7 @@ and call_global fs ?expected loc n args kws =
       | "copy", ("copy" | "deepcopy" | "replace"), x :: _ when Stdmods.is_std_module "copy" && not (dynamic_now ()) ->
         (* typeshed's `def copy(x: T) -> T`, which a dynamic module cannot say: a value of the argument's type *)
         let rec given (x : expr) = match x.e with Call (Builtin _, [ y ], _) when x.ty = TAny -> given y | _ -> x.ty in
+        if fn.name = "deepcopy" then deep_fields fs loc (given x);
         (match given x with TAny -> call | t -> for_dynamic (fun () -> dyn_to loc ~target:t call))
       | _ -> call)
   | Some (GClass c) when c.tparams <> [] -> (
@@ -6411,6 +6417,27 @@ and fill_factories (c : cls) (params : param list) (xs : expr list) =
         match List.find_opt (fun f -> f.fname = p.pname) (generic_of c).dfields with
         | Some { fopts = { ffactory = Some fx; _ }; _ } -> factory_value c p.pty fx
         | _ -> assert false) params xs
+
+(* copy.deepcopy of a [t]: an error here where an object of a class it reaches has a field dynamic
+   code does not copy (of a subclass's object, or of one in an Any: the TypeError when it runs) *)
+and deep_fields fs loc (t : ty) =
+  let seen = Hashtbl.create 8 in
+  let rec visit = function
+    | TClass c when c.ckind = CKPlain && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
+                    && not (Hashtbl.mem seen (c.cmod, c.cname)) ->
+      Hashtbl.replace seen (c.cmod, c.cname) ();
+      if not (Hashtbl.mem mctx.in_progress c.cname) then ensure_fields fs.menv c ~reader:fs;
+      if find_method c "__deepcopy__" = None then
+        List.iter (fun (f : field) ->
+            if not (Types.deep_copied f.fty) then
+              error loc "copy.deepcopy() of a %s: its field '%s' of type %s is not copied by dynamic code yet (define __deepcopy__, or copy the object field by field)"
+                c.cname f.fname (ty_name f.fty);
+            visit f.fty) c.fields;
+      Option.iter (fun b -> visit (TClass b)) c.base
+    | TOptional t | TList t | TTupleOf t | TDict (_, t) -> visit t
+    | TTuple ts | TUnion ts -> List.iter visit ts
+    | _ -> () in
+  visit t
 
 and factory_value (c : cls) ty (fx : A.expr) =
   let menv = { globals = Hashtbl.find pctx.module_globals (generic_of c).cmod } in
@@ -9958,7 +9985,7 @@ let import_module menv ~stub_for (names : A.alias list) =
           error a.alias_loc "import %s: No module named '%s'; 'sys' is not a package (CPython's ModuleNotFoundError)" n n
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
-          else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
+          else error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no %s.py beside it)" n n in
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)

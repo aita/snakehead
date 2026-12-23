@@ -109,7 +109,7 @@ struct Scanner : snakehead::Object {
     // L253: def array(self, pos: int) -> list[Any]:
     snakehead::list<snakehead::Any> array(snakehead::Int pos);
 
-    // L275: def object(self, pos: int) -> dict[str, Any]:
+    // L282: def object(self, pos: int) -> dict[str, Any]:
     snakehead::dict<snakehead::str, snakehead::Any> object(snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;

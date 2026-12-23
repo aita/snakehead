@@ -9,6 +9,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
@@ -60,8 +61,21 @@ bool contains(const Any& a, const Any& x, bool& out);
 // (percent_keys: "%(k)s" % d, a dict: the keys, and the format without them, whose values follow
 // one another; false for a format that names none)
 bool percent_keys(std::string_view fmt, std::string& plain, std::vector<std::string>& keys);
+// mapping: the one value is a dict, a list or an object with __getitem__, which may be left over.
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
-            const std::function<std::string(std::size_t, bool)>& text);
+            const std::function<std::string(std::size_t, bool)>& text, bool mapping = false);
+
+// sum() of floats, as CPython 3.14 adds them (Neumaier's compensated sum)
+struct FloatSum {
+    double high = 0, low = 0;
+    void add(double x)
+    {
+        const double t = high + x;
+        low += std::fabs(high) >= std::fabs(x) ? (high - t) + x : (x - t) + high;
+        high = t;
+    }
+    double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
+};
 
 // s.name(args...) of a str (dynamic_str.cpp): the arguments by position, then those by the
 // keywords kw; a tuple among them is a tuple of Anys, join's one argument the list of its

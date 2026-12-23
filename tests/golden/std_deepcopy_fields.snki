@@ -1,0 +1,32 @@
+snakehead-interface 1
+module std_deepcopy_fields (std_deepcopy_fields.py)
+imports copy
+enum Color(Enum): RED = 1, BLUE = 2
+def hello() -> int: may raise RecursionError; noalloc
+class P: heap dataclass
+  field x: int
+  dataclass eq repr; init(x: int = 1)
+class Tree: heap
+  field name: str
+  field up: Tree | None
+  field kids: list[Tree]
+  field c: Color
+  field t: tuple[int, str, float]
+  field tp: tuple[P, int]
+  field tt: tuple[int, ...]
+  field o: int | None
+  field u: int | str
+  field b: bytes
+  field f: Callable[[], int]
+  field any: Any
+  field ps: list[P]
+  field pairs: list[tuple[int, str]]
+  field big: int
+  field fl: list[float]
+  field bs: list[bool]
+  field d: dict[str, Any]
+  def __init__(name: str, up: Tree | None) -> None: may raise RecursionError; may allocate; escapes name, up
+def main() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+cpp-interface 776b53b42ab0d1b5bbc75d5f499ff8bc

@@ -42,13 +42,7 @@ let to_text = Dyn_conv.to_text
 let not_yet what =
   Printf.sprintf "snakehead::dyn::not_supported(%s)" (c_string what)
 
-(* Values that no copy tells apart: a deep copy leaves a field of them as it is *)
-let rec immutable (t : ty) =
-  match t with
-  | TInt | TFloat | TBool | TStr | TNone | TBytes | TEnum _ | TFixed _ | TLiteral _ | TFunc _ | TType _ -> true
-  | TTuple ts | TUnion ts -> List.for_all immutable ts
-  | TTupleOf t | TOptional t | TFrozenSet t -> immutable t
-  | _ -> false
+let immutable = Semantic.Types.immutable
 
 let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
   let get = match box_text ~field:true t read with

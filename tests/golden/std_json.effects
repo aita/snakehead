@@ -13,8 +13,8 @@ Scanner.string: may raise IndexError, ScanError, UnicodeDecodeError, LookupError
 Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 203 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
 Scanner.hex4: may raise ScanError, IndexError; may allocate: line 234 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
 Scanner.item: may raise IndexError, UnicodeDecodeError, LookupError, ValueError, ScanError; may allocate: line 247 calls Scanner.value, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 98)
-Scanner.array: may raise IndexError, UnicodeDecodeError, LookupError, ValueError, ScanError; may allocate: line 256 allocates a list
-Scanner.object: may raise IndexError, ScanError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 278 allocates a dict
+Scanner.array: may raise IndexError, ValueError, ScanError, UnicodeDecodeError, LookupError; may allocate: line 256 allocates a list
+Scanner.object: may raise IndexError, ScanError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 285 allocates a dict
 [../../stdlib/json/decoder.py]
 JSONDecodeError.__init__: noraise; may allocate: line 40 allocates a str
 _space: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 64 allocates a str

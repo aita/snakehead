@@ -1155,6 +1155,12 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   `__clone__(x)`, an object of x's class with the values of its fields and its own dict of the
   attributes set later, and `__fields__(x)`, the names of the fields a deep copy goes through (the
   C++ tables leave out those of immutable types). `x.__class__` is `type(x)`.
+  A typed list in a field reads as a copy (`snakehead::FieldList`, the VM's `FieldListW`) with the
+  list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
+  two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
+  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+- **A module's function as a value** is one object, made where it is first read
+  (`snakehead::dyn::module_function`; the VM's `function_value`), so that `h is h`.
 - **`__eq__`, `__hash__` and `__repr__` that raise** exceptions of the program's, in dynamic code.
 - **`"%(name)s" % d`**, `self.x = x = {}` (one new container for several targets), `a, _, _, b = v`,
   `range()` of a step known when it runs, a loop over a tuple of several types, typed strs, lists and tuples sliced by Anys, objects
