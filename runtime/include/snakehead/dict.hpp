@@ -542,6 +542,19 @@ constexpr bool plain_key<tuple_of<T>> = plain_key<T>;
 template <class... Ts>
 constexpr bool plain_key<std::variant<Ts...>> = ((plain_key<Ts> || std::is_same_v<Ts, std::monostate>) && ...);
 
+// Whether two keys are the same object. Of keys that are not objects themselves (a tuple, a value
+// dataclass) nobody can tell: a pair that is compares its items, by identity first.
+template <class K>
+bool same_key(const K& a, const K& b)
+{
+    if constexpr (std::is_pointer_v<K>)
+        return a == b;
+    else if constexpr (requires { a.same_as(b); })   // (dynamic code's AnyKey)
+        return a.same_as(b);
+    else
+        return false;
+}
+
 // The table under a dict whose keys may run the program's __hash__ and __eq__: CPython 3.14's
 // (Objects/dictobject.c), so that the calls are CPython's. The hash is taken once an operation
 // and kept with the entry, and __eq__ is called only of a key of the same hash that is not the
@@ -561,7 +574,7 @@ struct HashedTable {
     std::int64_t used = 0;             // live entries
     std::int64_t spent = 0;            // entries placed since the index was made (dk_usable, counted up)
     std::size_t front = 0;             // every entry before it is dead: where a walk starts
-    std::uint32_t changes = 0;         // counts what moves entries, for a lookup that an __eq__ interrupts
+    std::uint32_t changes = 0;         // counts the indexes made, for a lookup that an __eq__ interrupts
 
     // The position of key's entry, or -1 (also with an exception pending).
     std::int64_t find(const K& key) const
@@ -583,15 +596,26 @@ struct HashedTable {
             if (at == dummy || entries[static_cast<std::size_t>(at)].hash != h)
                 continue;
             const K held = entries[static_cast<std::size_t>(at)].key;
-            if constexpr (std::is_pointer_v<K>)
-                if (held == key)   // the same object: no __eq__
-                    return at;
+            if (same_key(held, key))   // the same object: no __eq__
+                return at;
             const std::uint32_t before = changes;
             const bool equal = key_equal(held, key);
             if (raised())
                 return -1;
-            if (changes != before || !entries[static_cast<std::size_t>(at)].live)
-                goto again;   // the __eq__ changed the dict
+            // The __eq__ changed the dict: again from the start where CPython starts again, when the
+            // table was made anew or this entry is another (not when others came or went).
+            if (changes != before || static_cast<std::size_t>(at) >= entries.size())
+                goto again;
+            const Entry& e = entries[static_cast<std::size_t>(at)];
+            if (!e.live || e.hash != h)
+                goto again;
+            if constexpr (std::is_pointer_v<K>) {
+                if (e.key != held)
+                    goto again;
+            } else if constexpr (requires { held.replaced_by(held); }) {
+                if (held.replaced_by(e.key))
+                    goto again;
+            }
             if (equal)
                 return at;
         }
@@ -649,7 +673,6 @@ struct HashedTable {
         entries.pop_back();
         used -= 1;
         front = std::min(front, entries.size());
-        changes += 1;
         return e;
     }
 
@@ -726,16 +749,20 @@ private:
 
     void append(const K& key, V value, std::int64_t h)
     {
-        (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its dict's member)
-        (void)stored(this, value);
         if (index.empty() || spent >= usable(index.size()))
             resize(used * 3);
+        // the write barrier (and T7's store entry: the table is its dict's member), after the last
+        // comparison: no code of the program runs between it and the store
+        (void)stored(this, key);
+        (void)stored(this, value);
         entries.push_back(Entry{key, std::move(value), true, h});
         place(static_cast<std::int64_t>(entries.size()) - 1, h);
         used += 1;
     }
 
-    // dictresize: the smallest index of at least `need` slots, without the dead entries
+    // dictresize: the smallest index of at least `need` slots, without the dead entries. The only
+    // place that moves entries: erase_if moves references to lower places, and no code of the
+    // program runs until the last of them has moved.
     void resize(std::int64_t need)
     {
         entries.erase_if([](const Entry& e) { return !e.live; });

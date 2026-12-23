@@ -1252,6 +1252,9 @@ void refuse_nan(const Any& a)
 struct AnyKey {
     Any a;
     void trace_fields(Tracer& t) const { trace(t, a); }
+    // (dict.hpp: the same object; of a number it says no, and == decides)
+    bool same_as(const AnyKey& k) const { return a.object() != nullptr && a.type() == k.a.type() && a.object() == k.a.object(); }
+    bool replaced_by(const AnyKey& k) const { return a.type() != k.a.type() || a.object() != k.a.object(); }
 };
 std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.a, "dict key")); }
 bool key_equal(const AnyKey& x, const AnyKey& y) { return equal(x.a, y.a); }

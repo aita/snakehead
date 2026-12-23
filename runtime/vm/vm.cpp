@@ -221,6 +221,8 @@ namespace {
 struct AnyKey {
     Word w;
     void trace_fields(Tracer& t) const { w.trace_fields(t); }
+    bool same_as(const AnyKey& k) const { return w.u == k.w.u; }   // (dict.hpp: the same object)
+    bool replaced_by(const AnyKey& k) const { return w.u != k.w.u; }
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
