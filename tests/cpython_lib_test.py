@@ -52,6 +52,7 @@ class Suite:
 BYTES = "a bytes cannot be an Any yet"
 COLLECTIONS = "needs collections"
 RE = "needs re"
+PICKLE = "uses the pickle protocol"
 
 SUITES: dict[str, Suite] = {
     "graphlib": Suite(["test_graphlib.py"], {
@@ -63,6 +64,30 @@ SUITES: dict[str, Suite] = {
         "FilterTestCase.test_filter": BYTES, "FilterFalseTestCase.test_filterfalse": BYTES,
         "FnmatchTestCase.test_warnings": "needs warnings", "TranslateTestCase.test_translate": RE,
         "TranslateTestCase.test_star_indices_locations": "imports a private name",
+    }),
+    "copy": Suite(["test_copy.py"], changes=[
+        (r"(?m)^from operator import .*$", "eq, ne = lambda a, b: a == b, lambda a, b: a != b\nlt, le = lambda a, b: a < b, lambda a, b: a <= b\n"
+                                           "gt, ge = lambda a, b: a > b, lambda a, b: a >= b\nattrgetter = lambda name: lambda x: getattr(x, name)")], not_run={
+        **{f"TestCopy.test_{t}": PICKLE for t in (
+            "copy_registry", "deepcopy_registry", "getstate_exc", "copy_inst_getinitargs", "copy_inst_getstate", "copy_inst_setstate", "copy_inst_getstate_setstate",
+            "deepcopy_inst_getinitargs", "deepcopy_inst_getstate", "deepcopy_inst_setstate", "deepcopy_inst_getstate_setstate")},
+        **{f"TestCopy.test_{t}": "derives a class from a built-in type" for t in (
+            "copy_inst_getnewargs", "copy_inst_getnewargs_ex", "deepcopy_inst_getnewargs", "deepcopy_inst_getnewargs_ex", "reduce_4tuple", "reduce_5tuple",
+            "deepcopy_dict_subclass", "copy_list_subclass", "deepcopy_list_subclass", "copy_tuple_subclass", "deepcopy_tuple_subclass")},
+        **{f"TestCopy.test_{t}": "weak references" for t in (
+            "copy_weakref", "deepcopy_weakref", "copy_weakkeydict", "copy_weakvaluedict", "deepcopy_weakkeydict", "deepcopy_weakvaluedict")},
+        **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reconstruct_state", "reconstruct_state_setstate", "reduce_6tuple", "reduce_6tuple_none")},
+        **{f"TestCopy.test_deepcopy_reflexive_{t}": "orders two containers that hold themselves: CPython's RecursionError is a stack overflow here"
+           for t in ("list", "tuple", "dict")},
+        **{f"TestCopy.test_{t}": "a class whose methods read a local of the test" for t in ("copy_reduce_ex", "copy_reduce", "deepcopy_reduce_ex", "deepcopy_reduce")},
+        **{f"TestCopy.test_{t}": "defines __getattribute__" for t in ("copy_cant", "deepcopy_cant")},
+        **{f"TestCopy.test_{t}": "a function read twice is two values: `is` tells them apart" for t in (
+            "copy_function", "deepcopy_function", "deepcopy_bound_method")},
+        "TestCopy.test_exceptions": "a module as a value", "MiscTestCase.test__all__": "a module as a value",
+        "TestCopy.test_copy_atomic": "needs abc.ABCMeta", "TestCopy.test_deepcopy_atomic": "copies a complex",
+        "TestCopy.test_copy_bytearray": BYTES, "TestCopy.test_deepcopy_issubclass": "a metaclass",
+        "TestReplace.test_replace_method": "defines __new__",
+        "TestReplace.test_namedtuple": COLLECTIONS, "TestReplace.test_dataclass": "imports inside the test",
     }),
     "html": Suite(["test_html.py"]),
     "shlex": Suite(["test_shlex.py"], changes=[(r"\bio\.StringIO\b", "unittest.StringIO"),
@@ -135,16 +160,22 @@ def hoisted(text: str) -> str:
     top: list[str] = []
     taken = {n.name for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef))}
     for f in [f for c in tree.body if isinstance(c, ast.ClassDef) for f in c.body if isinstance(f, ast.FunctionDef)]:
-        local = {x.id for x in ast.walk(f) if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store)} | {a.arg for a in f.args.args}
+        local = {x.id for x in ast.walk(f) if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store)} | {a.arg for a in f.args.args} \
+            | {x.name for x in f.body if isinstance(x, ast.FunctionDef)}
         nested = [n for n in f.body if isinstance(n, ast.ClassDef)]
         for n in nested:
             read = {x.id for x in ast.walk(n) if isinstance(x, ast.Name)}
             own = {x.id for x in ast.walk(n) if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store)} \
                 | {a.arg for m in ast.walk(n) if isinstance(m, (ast.FunctionDef, ast.Lambda)) for a in m.args.args}
-            if n.name in taken or read & (local - own):
+            if read & (local - own):
                 continue
-            taken.add(n.name)
             first = min([n.lineno, *(d.lineno for d in n.decorator_list)]) - 1
+            if n.name in taken:   # another method's: a name of its own in this method
+                name = next(f"{n.name}{i}" for i in range(2, 1000) if f"{n.name}{i}" not in taken)
+                for i in range(first, f.end_lineno or f.lineno):
+                    lines[i] = re.sub(rf"\b{n.name}\b(?!')", name, lines[i])
+                taken.add(name)
+            taken.add(n.name)
             top += ["", ""] + [line[n.col_offset:] for line in lines[first:n.end_lineno]]
             for i in range(first, n.end_lineno or n.lineno):
                 lines[i] = ""

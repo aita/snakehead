@@ -768,7 +768,10 @@ bool is_list(const Any& a) { return a.type() == list_desc(); }
 bool is_tuple(const Any& a) { return a.type() == &tuple_type; }
 bool is_seq(const Any& a) { return is_list(a) || is_tuple(a); }
 bool is_sdict(const Any& a) { return a.type() == &DictObject<str, Any>::descriptor; }
-bool is_set(const Any& a) { return a.type() == &SetObj::descriptor; }
+// a frozenset: a set's object under another descriptor, so that its box tells it
+const Descriptor frozenset_desc = detail::runtime_descriptor<SetObj>("frozenset");
+bool is_frozenset(const Any& a) { return a.type() == &frozenset_desc; }
+bool is_set(const Any& a) { return a.type() == &SetObj::descriptor || is_frozenset(a); }
 bool is_range(const Any& a) { return a.type() == &RangeObj::descriptor; }
 bool is_iter(const Any& a) { return a.object() != nullptr && (a.type()->flags & DescFlags::dyn_iterator) != 0; }
 bool is_func(const Any& a) { return a.object() != nullptr && (a.type()->flags & DescFlags::dyn_function) != 0; }
@@ -1196,6 +1199,17 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
         return true;
     }
+    if (is_frozenset(a)) {   // CPython's frozenset_hash (builtins.hpp)
+        std::uint64_t h = 0;
+        for (const SetSlot& e : set_obj(a)->table)
+            if (e.state == 1)
+                h ^= detail::shuffle_bits(static_cast<std::uint64_t>(e.hash));
+        h ^= (static_cast<std::uint64_t>(set_obj(a)->used) + 1) * 1927868237ULL;
+        h ^= (h >> 11) ^ (h >> 25);
+        h = h * 69069U + 907133923ULL;
+        *out = h == ~0ull ? 590923713 : static_cast<std::int64_t>(h);
+        return true;
+    }
     const Kind k = a.kind();
     if (k == Kind::List || k == Kind::Dict || k == Kind::Set || view_kind(a) >= 0) {
         *bad = type_name(a);
@@ -1323,6 +1337,8 @@ SetObj* new_set()
     return s;
 }
 
+// a new set as a frozenset where `like` is one, as a frozenset's operations give
+Any set_like(const Any& like, SetObj* s) { return Any::of_object(is_frozenset(like) ? &frozenset_desc : &SetObj::descriptor, s); }
 Any set_any(SetObj* s) { return Any::of_object(&SetObj::descriptor, s); }
 
 // the slot of key (hash h): its own, or the empty slot that ends the search
@@ -1966,12 +1982,12 @@ void repr_into(std::string& out, const Any& a, int depth)
         out += '}';
     } else if (is_set(a)) {
         if (set_obj(a)->used == 0) {
-            out += "set()";
+            out += is_frozenset(a) ? "frozenset()" : "set()";
             return;
         }
-        out += '{';
+        out += is_frozenset(a) ? "frozenset({" : "{";
         items_into(out, set_list(set_obj(a)), depth);
-        out += '}';
+        out += is_frozenset(a) ? "})" : "}";
     } else if (view_kind(a) >= 0) {
         out += type_name(a);
         out += "([";
@@ -2520,6 +2536,12 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
 Any set_method(const Any& self, std::string_view name, const Any* args, std::size_t n)
 {
     SetObj* so = set_obj(self);
+    if (is_frozenset(self)) {
+        if (!has_builtin_method("frozenset", name))
+            attribute_error(self, name);
+        if (name == "copy" && n == 0)
+            return self;
+    }
     if (name == "add" && n == 1) {
         set_add(so, args[0]);
         return Any();
@@ -2551,24 +2573,24 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
         for (std::size_t i = 0; i < n; i++)
             if (!(is_set(args[i]) && set_obj(args[i]) == so))
                 set_update(r, args[i]);
-        return set_any(r);
+        return set_like(self, r);
     }
     if (name == "intersection") {
         SetObj* r = so;
         for (std::size_t i = 0; i < n; i++)
             r = set_intersection(r, args[i]);
-        return set_any(n == 0 ? set_copy(so) : r);
+        return set_like(self, n == 0 ? set_copy(so) : r);
     }
     if (name == "difference") {
         if (n == 0)
-            return set_any(set_copy(so));
+            return set_like(self, set_copy(so));
         SetObj* r = set_difference(so, args[0]);
         for (std::size_t i = 1; i < n; i++)
             set_difference_update(r, args[i]);
-        return set_any(r);
+        return set_like(self, r);
     }
     if (name == "symmetric_difference" && n == 1)
-        return set_any(set_symmetric_difference(so, is_set(args[0]) ? args[0] : set_any(set_of(args[0]))));
+        return set_like(self, set_symmetric_difference(so, is_set(args[0]) ? args[0] : set_any(set_of(args[0]))));
     if (name == "intersection_update") {
         SetObj* r = so;
         for (std::size_t i = 0; i < n; i++)
@@ -2831,7 +2853,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / set)
         const std::string_view t = str_of(x[1]).view();
-        return Any::of_bool(t == "object" || (t == "tuple" && is_tuple(x[0])) || (t == "range" && is_range(x[0])) || (t == "set" && is_set(x[0])));
+        return Any::of_bool(t == "object" || (t == "tuple" && is_tuple(x[0])) || (t == "range" && is_range(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
+                            || (t == "frozenset" && is_frozenset(x[0])));
     }
     if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
         ADict d;
@@ -2865,6 +2888,44 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (n > 1)
             type_error("set expected at most 1 argument, got " + std::to_string(n));
         return set_any(n == 0 ? new_set() : set_of(x[0]));
+    }
+    if (name == "frozenset") {   // frozenset(), frozenset(iterable): a frozenset is itself
+        only({});
+        if (n > 1)
+            type_error("frozenset expected at most 1 argument, got " + std::to_string(n));
+        if (n == 1 && is_frozenset(x[0]))
+            return x[0];
+        return Any::of_object(&frozenset_desc, n == 0 ? new_set() : set_of(x[0]));
+    }
+    if (name == "__clone__") {
+        if (x[0].type() == &PlainObject::descriptor)
+            return Any::of_object(&PlainObject::descriptor, make<PlainObject>());
+        if (is_iter(x[0]))
+            type_error(std::string("cannot pickle '") + type_name(x[0]) + "' object");
+        if (!has_table(x[0]))   // a value, a type, a function
+            return x[0];
+        const ClassTable* t = table_of(x[0].type());
+        const Any made = t == nullptr || t->clone == nullptr ? Any() : t->clone(x[0].object());
+        if (made.is_none())
+            not_yet(std::string("a copy of a '") + type_name(x[0]) + "'");
+        if (Any* extras = extras_of(made); extras != nullptr && !extras->is_none())
+            *extras = dict_method(*extras, "copy", nullptr, 0);
+        return made;
+    }
+    if (name == "__fields__") {
+        list<Any> names;
+        std::vector<const ClassTable*> chain;
+        for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d))
+                chain.push_back(t);
+        for (auto t = chain.rbegin(); t != chain.rend(); ++t)
+            for (std::uint16_t i = 0; i < (*t)->nfields; i++)
+                if (!(*t)->fields[i].immutable)
+                    names.append(of_str(str((*t)->fields[i].name)));
+        if (const Any* extras = extras_of(x[0]); extras != nullptr && !extras->is_none())
+            for (const Any& k : dict_list(*extras, 0))
+                names.append(k);
+        return list_any(names);
     }
     if (name == "id") {
         only({});
@@ -3332,11 +3393,11 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             case Op::Or: {
                 SetObj* u = set_copy(a);
                 set_update(u, x[1]);
-                return set_any(u);
+                return set_like(x[0], u);
             }
-            case Op::And: return set_any(set_intersection(a, x[1]));
-            case Op::Sub: return set_any(set_difference(a, x[1]));
-            case Op::Xor: return set_any(set_symmetric_difference(a, x[1]));
+            case Op::And: return set_like(x[0], set_intersection(a, x[1]));
+            case Op::Sub: return set_like(x[0], set_difference(a, x[1]));
+            case Op::Xor: return set_like(x[0], set_symmetric_difference(a, x[1]));
             default: break;
             }
         }

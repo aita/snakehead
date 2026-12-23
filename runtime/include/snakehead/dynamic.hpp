@@ -190,6 +190,7 @@ struct Field {
     const char* name;
     Any (*get)(Object* self);
     void (*set)(Object* self, const Any& v);
+    bool immutable = false;   // a deep copy leaves it as it is (a number, a str, an Enum's member)
 };
 
 // A method's parameter, after self: how a call passes it (0 by position or keyword, 1 only by
@@ -225,7 +226,22 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
+    // an object like o, its fields holding the same values (copy.copy); null: of no plain class
+    Any (*clone)(const Object* o) = nullptr;
 };
+template <class T>
+Any clone_object(const Object* o)
+{
+    const T& from = *static_cast<const T*>(o);
+    if constexpr (!std::is_copy_constructible_v<T> || std::is_abstract_v<T>)
+        return Any();
+    else if constexpr (snakehead::detail::has_init<T>) {
+        T* made = make<T>().object;
+        *made = from;
+        return box(static_cast<const Object*>(made));
+    } else
+        return box(static_cast<const Object*>(make<T>(from)));
+}
 
 // Files a class's table (the value is for a static initialiser).
 bool register_class(const ClassTable* t);

@@ -319,6 +319,8 @@ and nested_stmt (s : A.stmt) =
   | _ -> s
 
 and cls (c : A.classdef) : A.classdef =
+  (* class C(object): object is every class's base *)
+  let c = { c with bases = List.filter (fun (b : A.expr) -> b.desc <> A.Name "object") c.bases } in
   let annotated = List.concat_map (fun (s : A.stmt) ->
       match s.s with A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> [ n ] | _ -> []) c.cbody in
   let may_lack = not (List.exists (fun (b : A.expr) -> match b.desc with

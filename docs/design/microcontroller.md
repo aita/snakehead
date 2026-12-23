@@ -1148,6 +1148,11 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   `__init__` are, so that reading it where it was not set is CPython's AttributeError. (In a class
   of exceptions, which has no such attributes, it is a field holding None.)
 - **Methods called on a type** (`dict.fromkeys(xs)`, `str.upper(s)`), and `str.maketrans`.
+- **A copy of an object**, for `copy` alone: two built-ins only the standard modules see,
+  `__clone__(x)`, an object of x's class with the values of its fields and its own dict of the
+  attributes set later, and `__fields__(x)`, the names of the fields a deep copy goes through (the
+  C++ tables leave out those of immutable types). `x.__class__` is `type(x)`.
+- **`__eq__`, `__hash__` and `__repr__` that raise** exceptions of the program's, in dynamic code.
 - **Dynamic values for the `Iterable` parameters of a typed standard module** (`itertools`): a list
   of their items made at the call, so an endless iterator does not end there.
 
@@ -1160,7 +1165,7 @@ inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slice
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
 as CPython 3.14 runs them), `dynamic_spread.py` and `dynamic_values.py` (what library code asked
-for, above), `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
+for, above), `dynamic_frozenset.py`, `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
 added later, `UnboundLocalError`), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,

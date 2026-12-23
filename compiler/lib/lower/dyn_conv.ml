@@ -18,6 +18,8 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TList e when (match e with TInt | TFloat | TBool | TStr | TClass _ -> box_text e "" <> None | _ -> false) ->
     Some ("snakehead::dyn::box_copy(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
+  | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
+    Some (Printf.sprintf "snakehead::box(static_cast<%s*>(%s))" (cls_cpp k) c)
   (* a generator: an iterator of dynamic code over its values *)
   | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c

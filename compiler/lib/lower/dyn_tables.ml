@@ -40,6 +40,14 @@ let to_text = Dyn_conv.to_text
 let not_yet what =
   Printf.sprintf "snakehead::dyn::not_supported(%s)" (c_string what)
 
+(* Values that no copy tells apart: a deep copy leaves a field of them as it is *)
+let rec immutable (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TBytes | TEnum _ | TFixed _ | TLiteral _ | TFunc _ | TType _ -> true
+  | TTuple ts | TUnion ts -> List.for_all immutable ts
+  | TTupleOf t | TOptional t | TFrozenSet t -> immutable t
+  | _ -> false
+
 let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
   let get = match box_text ~field:true t read with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
@@ -47,7 +55,7 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
   let set = match to_text t "v" with
     | Some x -> Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
     | None -> "nullptr" in
-  Printf.sprintf "    {%s, %s, %s}," (c_string name) get set
+  Printf.sprintf "    {%s, %s, %s%s}," (c_string name) get set (if self_of <> "" && immutable t then ", true" else "")
 
 (* Whether a method is a plain instance method (no @staticmethod, @classmethod, @property): the
    others are listed, and calling them stops as not run yet *)
@@ -152,13 +160,16 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
+    let clone =
+      if c.ckind = CKPlain && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
+      then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     let lines =
       [ Printf.sprintf "// the names of class %s for dynamic code (snakehead::dyn::ClassTable)" c.cname ]
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s};"
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make clone;
           Printf.sprintf "inline const bool %s_registered_ = snakehead::dyn::register_class(&%s_);" pre pre ] in
     [ String.concat "\n" lines ]
   end

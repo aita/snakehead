@@ -2607,6 +2607,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
     }
     if (is_set(v)) {   // CPython's set methods (setobject.c), their orders its
         Object* so = v.p;
+        if (is_frozenset_object(so) && !snakehead::dyn::has_builtin_method("frozenset", name))
+            no_method(v, name);
         if (name == "add" && n == 2) {
             set_add(so, args[1]);
             return wp(nullptr);
@@ -3436,6 +3438,51 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
     }
+    if (name == "__clone__") {
+        const VClass* c = script_class(x[0]);
+        if (is_gen(x[0]) || is_dyniter(x[0]))
+            throw_text<TypeError>("cannot pickle '" + std::string(any_type_name(x[0])) + "' object");
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &snakehead::dyn::PlainObject::gc_type)
+            return wp(static_cast<Object*>(make<snakehead::dyn::PlainObject>()));
+        if (c == nullptr)   // a value, a type, a function
+            return x[0];
+        if (c->exception || c->image == nullptr)
+            throw_text<TypeError>("a copy of a '" + std::string(any_type_name(x[0])) + "' is not supported by Snakehead's dynamic code yet");
+        Object* made = new_object(const_cast<VClass*>(c));
+        std::copy_n(fields_of(x[0].p), c->fields.size(), fields_of(made));
+        for (std::size_t i = 0; i < c->fields.size(); i++) {
+            Word& w = fields_of(made)[i];
+            if (w.p == nullptr)
+                continue;
+            if (c->fields[i] == "<attrs>") {   // the attributes set after __init__, and the order of the fields: its own
+                dict<str, Word> own;
+                own.object()->type = dict_variant<str, v_refs>();
+                for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).items())
+                    own.set(k, v);
+                w = wp(own.object());
+            } else if (c->fields[i] == "<order>") {
+                list<Int> own;
+                for (const Int f : list_at<Int>(w.p))
+                    own.append(f);
+                w = wp(own.object());
+            }
+        }
+        return wp(made);
+    }
+    if (name == "__fields__") {
+        list<Word> names;
+        if (const VClass* c = script_class(x[0]))
+            for (std::size_t i = 0; i < c->fields.size(); i++) {
+                const std::string_view f = c->fields[i];
+                if (f == "<attrs>") {
+                    if (fields_of(x[0].p)[i].p != nullptr)
+                        for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(x[0].p)[i].p)).items())
+                            names.append(of_str(k));
+                } else if (!f.starts_with("<"))
+                    names.append(of_str(str(f)));
+            }
+        return wp(names.object());
+    }
     if (name == "id") {
         only({});
         arity(1, 1);
@@ -3480,7 +3527,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool
         const std::string_view t = as_str(x[1]).view();
         return wi(t == "object" || (t == "tuple" && is_tuple_w(x[0])) || (t == "range" && is_range(x[0]))
-                          || (t == "set" && is_set(x[0])) ? 1 : 0);
+                          || (t == "set" && is_set(x[0]) && !is_frozenset_object(x[0].p))
+                          || (t == "frozenset" && is_set(x[0]) && is_frozenset_object(x[0].p)) ? 1 : 0);
     }
     throw_text<TypeError>("the built-in " + std::string(name) + "() of dynamic code is not supported by Snakehead yet");
 }
