@@ -16,8 +16,8 @@ the OCaml printer's, under CPython and compiled. The subset was enough for this 
 workarounds of a line or a few each. Compiled, the printer takes 2.1 times the OCaml's time and
 under half of CPython's; written with `s[i]` on strs, as one would first write it, it was no faster
 than CPython. For the rest of the compiler the costly gaps were `==` on unions of classes and `|`
-patterns with nested parts, both closed since; the recursion limit of 1000 and the parser generator
-are left.
+patterns with nested parts, both closed since, as is the recursion limit of 1000; the parser generator
+is left.
 
 ## What was built
 
@@ -58,9 +58,10 @@ reaches 93% of the port (coverage.py, lines and branches): 94 to 96% of `emit.py
 81% of `cycle_unit.py`. What it leaves out is mostly errors and texts the lowering seldom or never
 writes, so for those lines the port is only read, not proven, equal.
 
-**One known difference:** a tree nested deeper than the recursion limit. A sum of 400 terms and an
-`elif` chain of 300 print the same; a sum of 800 terms and a chain of 600 raise `RecursionError` in
-the port, compiled and under CPython, where the OCaml prints them.
+**The one known difference is gone:** a sum of 800 terms and an `elif` chain of 600 raised
+`RecursionError` in the port, compiled and under CPython. Its programs now begin with
+`sys.setrecursionlimit(100_000)`, and `tests/selfhost_test.py` prints the chain
+and a sum of 400 terms.
 
 ## How it reads against the OCaml
 
@@ -195,9 +196,9 @@ OCaml outside `compiler/lib/cpp` and the generated `c_macros.ml` (50,700 lines w
 regular expression, so they give the size of a gap, not an exact number. Ordered by what each would
 cost in porting the rest.
 
-**Now:** 1, 2, 6, 8, 9, 11 and 12 are closed, in C++ and in the VM; 4 is decided in SPEC.md 4.3, so
-there is a proposal instead ([recursion-limit.md](recursion-limit.md)): the limit can be made settable
-safely with a test of the stack pointer, which cost nothing measurable. 3, 5, 7, 10, 13, 14 and 15 are as
+**Now:** 1, 2, 6, 8, 9, 11 and 12 are closed, in C++ and in the VM, and 4 in C++
+([recursion-limit.md](recursion-limit.md): `sys.setrecursionlimit`, with a test of the stack pointer, which
+cost nothing measurable; the VM has 1001 frames). 3, 5, 7, 10, 13, 14 and 15 are as
 they were. The table is the pilot's.
 
 - 1: a member whose class has an `__eq__` of its own is rejected; a key's members are frozen
@@ -235,8 +236,6 @@ of `RecursionError`, 26 for this port; a compiler is made of such functions. The
 
 ## What it suggests
 
-- **Before porting more**, a way to set the recursion limit, without which the port is a compiler
-  that refuses programs the present one takes: a decision on recursion-limit.md.
 - **The passes over the HIR carry over**, the printer and the effects pass say, at twice to two and a
   half times the OCaml's time. They can be ported and compared one by one, through the HIR's JSON.
 - **The next part to try** would be the end that has no such input yet, the lexer and the parser

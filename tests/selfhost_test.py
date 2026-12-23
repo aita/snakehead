@@ -59,6 +59,16 @@ def programs() -> list[tuple[str, str]]:
     return [(name, file) for file, name in seen.items()]
 
 
+def deep_tree(out: Path) -> tuple[str, str]:
+    """A program whose trees are nested deeper than the default recursion limit: an if with 600
+    elifs, and a sum of 400 terms."""
+    chain = "".join(f"    {'elif' if i else 'if'} n == {i}:\n        return {i * 7}\n" for i in range(600))
+    path = out / "deep.py"
+    path.write_text(f"def pick(n: int) -> int:\n{chain}    return -1\n\n\ndef total(n: int) -> int:\n    return {' + '.join(['n'] * 400)}\n\n\n"
+                    "if __name__ == \"__main__\":\n    print(pick(3), total(2))\n", encoding="utf-8")
+    return ("deep", str(path))
+
+
 def generate(snakehead: Path, out: Path, name: str, file: str, form: str) -> tuple[str, str]:
     """`snakehead cpp` of a program: its error, if any."""
     want = out / "want" / form / name
@@ -170,7 +180,7 @@ def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
 FFI = [(f"ffi_{p.stem}", f"tests/ffi/{p.name}") for p in sorted((ROOT / "tests" / "ffi").glob("*.py")) if not p.stem.endswith("_build")]
 
 
-def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
+def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: list[tuple[str, str]]) -> bool:
     """The effects pass: each function's and method's raise set, in order, and fail flag."""
     d = out / "hir"
     d.mkdir()
@@ -180,7 +190,7 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
         return "" if r.returncode == 0 else f"FAIL snakehead hir {program[0]}: {r.stderr.strip()}"
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        errors = [e for e in pool.map(write, programs() + FFI) if e]
+        errors = [e for e in pool.map(write, corpus + FFI) if e]
     print("".join(f"{e}\n" for e in errors), end="")
     listed = d / "list"
     listed.write_text("".join(f"{p}\n" for p in sorted(d.glob("*.json"))), encoding="utf-8")
@@ -225,13 +235,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         out = (args.keep or Path(tmp)).resolve()
         out.mkdir(parents=True, exist_ok=True)
+        corpus = [*programs(), deep_tree(out)]
         start = time.perf_counter()
         with ThreadPoolExecutor(os.cpu_count()) as pool:
-            tasks = [pool.submit(generate, args.snakehead.resolve(), out, name, file, form) for name, file in programs() for form in FORMS]
+            tasks = [pool.submit(generate, args.snakehead.resolve(), out, name, file, form) for name, file in corpus for form in FORMS]
             errors = {k: e for k, e in (t.result() for t in tasks) if e}
         jobs = []
         rejected = 0
-        for name, _ in programs():
+        for name, _ in corpus:
             for form in FORMS:
                 e = errors.get(f"{form} {name}")
                 if e is None:
@@ -265,7 +276,7 @@ def main() -> int:
                     for what, port in ports.items() for kind, options in (("want", []), ("trees", ["--trees"]))]
             ok &= all([c.result() for c in runs])
         ok &= no_order(args.snakehead.resolve(), ports, out)
-        ok &= effects(args.snakehead.resolve(), effects_ports, out)
+        ok &= effects(args.snakehead.resolve(), effects_ports, out, corpus)
     print("selfhost: the same output" if ok else "selfhost: FAILED")
     return 0 if ok else 1
 
