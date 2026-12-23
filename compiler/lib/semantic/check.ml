@@ -6766,7 +6766,12 @@ and implicit_meth (m : meth) =
 
 and module_menv fs m = match Hashtbl.find_opt pctx.module_globals m with Some g -> { globals = g } | None -> fs.menv
 
-and parse_ty menv text = ann_ty menv (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+(* A type of the inference's records read back; one that names a class [menv]'s module does not
+   import is an error at [at], the place that needs the type *)
+and parse_ty ~at menv text =
+  try ann_ty menv (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+  with Syntax.Diag.Error (l, _) when l.line = 1 ->
+    error at "the type here is %s, and this module does not import a class it names: import it, or write the type as a hint (`ms: list[re.Match[str]] = []` with `import re`)" text
 
 (* The argument types of a call of an implicit template: a written parameter's type (the
    argument checked against it), the argument's own type, or a default's where it is left out. *)
@@ -6788,7 +6793,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
         (* an empty container: its type from another call of the function *)
         let k = "arg@" ^ fkey ^ "#" ^ string_of_int i in
         match Implicit.find_partial k with
-        | Some text -> let t = parse_ty fs.menv text in ignore (check_expr fs ~expected:t a); t
+        | Some text -> let t = parse_ty ~at:a.loc fs.menv text in ignore (check_expr fs ~expected:t a); t
         | None ->
           let other = List.find_map (fun (inst : Implicit.inst) ->
               if inst.fkey = fkey && inst.done_ then
@@ -6805,7 +6810,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
            partial type, as `x = None` is) *)
         let k = "param@" ^ fkey ^ "#" ^ string_of_int i ^ ":" ^ p.pname in
         let given_ty = Option.map (fun a -> (unwiden (check_expr fs a)).ty) given in
-        let recorded = Option.map (parse_ty fs.menv) (Implicit.find_partial k) in
+        let recorded = Option.map (parse_ty ~at:loc fs.menv) (Implicit.find_partial k) in
         (match given_ty with
          | Some t when t <> TNone && not (Implicit.mentions_placeholder t) -> (
            let j = match recorded with Some r -> Implicit.join r t | None -> Implicit.join TNone t in
@@ -6837,7 +6842,7 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
   | Some { done_ = true; ret = Some r; _ } -> r
   | Some _ -> (
     match Implicit.find_guess key with
-    | Some text -> parse_ty menv text
+    | Some text -> parse_ty ~at:loc menv text
     | None -> raise (Implicit.Pending key))
   | None -> (
     match reuse_instance key with
@@ -7077,7 +7082,7 @@ and partial_value fs (value : A.expr) ~key ~(stmt : A.loc) ~target : expr option
     let part kind =
       let k = key ^ "#" ^ kind in
       match Implicit.find_partial k with
-      | Some text -> parse_ty fs.menv text
+      | Some text -> parse_ty ~at:value.loc fs.menv text
       | None -> incr Implicit.unresolved; Implicit.fresh_var "p" (Implicit.PPartial (k, kind)) in
     let t = match value.desc with
       | A.Constant A.None_ -> part "none"
@@ -9211,7 +9216,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     (* the join of what the implicit __init__'s instances assign (mypy's join: T | None, the
        nearest common base), recorded by a later instance *)
     let x = match Implicit.find_partial (key ^ "#join") with
-      | Some text -> let t = parse_ty fs.menv text in { (expect_ty value.loc ~target:t x) with ty = t }
+      | Some text -> let t = parse_ty ~at:value.loc fs.menv text in { (expect_ty value.loc ~target:t x) with ty = t }
       | None -> x in
     if x.ty = TNone then error loc "the type of self.%s is unknown: annotate it (self.%s: T | None = None)" f f;
     let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
