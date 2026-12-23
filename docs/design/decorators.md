@@ -87,6 +87,24 @@ Not chosen: running decorators at compile time in the VM and keeping what they g
 over state would have to be written back as C++ initialisers; the value form does that work at the
 program's start for a few instructions.
 
+**Methods** have the expanded form only. The def becomes a method of its own beside the wrapper, under
+a name that holds the class's and the file's, and the wrapper, whose first parameter is `self`,
+calls it on that object:
+
+```python
+class C:
+    def _decorated_app_C_m(self, x: int) -> int: ...
+    def m(self, x: int) -> int:       # a ParamSpec wrapper; positional-only for a Callable
+        return self._decorated_app_C_m(x)
+```
+
+No other class has a method of that name, so the call reaches this class's def whatever the object's
+class is, and `m` alone is overridden: an override family shares `m`'s signature as before, decorated
+or not. `@property` and `@abstractmethod` stand above the decorators, as in CPython, and go to the
+wrapper. As a value, a decorator's result would be a class attribute that holds a function and
+binds; calling it through a method that forwards would show a frame CPython does not have. So a
+decorator that keeps something is an error on a method.
+
 ## 4. Classes
 
 `@d` on a class is `C = d(C)`. mypy ignores the result: `C` stays the class. So `d` must give back
@@ -104,26 +122,25 @@ dynamic code does not pass on yet), as values.
 
 ## 6. Built, and left
 
-Built: sections 2 to 5, in `compiler/lib/syntax/decorate.ml` (types.md, "Decorators", says what is
+Built: sections 2 to 5, methods included, in `compiler/lib/syntax/decorate.ml` (types.md, "Decorators", says what is
 supported). Measured, a decorator with one comparison around a function of one line, 10^8 calls in
 the release profile: expanded 0.70 s, the two functions written as one by hand 0.70 s, as values
 0.73 s (clang 18; the function's modulo is most of it).
 
-Left, in the order they are to be built: the first two for 0.2, the others for 0.3.
+Left, in the order they are to be built: the first for 0.2, the others for 0.3.
 
-1. **Methods.** `self` is a parameter like another for the expansion, and an override stays one; as
-   values, a class attribute that holds a function must bind. To settle in the work: a stack with
-   `@property`, `@classmethod` or `@staticmethod`, and override families that share one signature.
-2. **`functools.cache` and `lru_cache`**, of functions and then of methods. typeshed gives an object
+1. **`functools.cache` and `lru_cache`**, of functions and then of methods. typeshed gives an object
    of its own (`cache_info()`), callable with any hashable arguments, so mypy checks no argument;
    compiled with the function's own parameters, a call is checked more strictly, which is accepted.
    Each of `cache_info()`, `cache_clear()`, `maxsize` and the bare `@lru_cache` is supported or
    rejected by name. As in CPython: an unhashable argument is a `TypeError`, an exception is not
    cached, the wrapper counts no recursion depth (it is C there), and a method's `self` needs a
    hash and is kept alive by the cache.
-3. **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
+2. **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
    expansion must be made there, or its names written as `module.name`, which the rule on another
    module's private names forbids today.
-4. **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
+3. **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
    give the decorator's variables a module variable each per decorated function. It is compile-time
    only: what the program does stays CPython's.
+4. **On methods**: decorators that keep something, `@staticmethod` and `@classmethod` above a
+   decorator.

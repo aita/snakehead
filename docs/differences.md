@@ -212,7 +212,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
-- Decorators beyond the supported part (types.md, "Decorators"): on methods; a `ParamSpec` decorator
+- Decorators beyond the supported part (types.md, "Decorators"): on a method, one
+  that does more than wrap, and on static and class methods and `__init__`; a `ParamSpec` decorator
   that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of

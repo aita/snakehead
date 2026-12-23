@@ -509,6 +509,38 @@ let expand ~fresh (w : wrapping) consts ~(target : string) ~(shown : string) ~(f
         vararg kwarg w.fparam vararg kwarg;
     { wd with fname = name; decorators = []; body; fargs = a; returns = Option.map ann wd.returns }
 
+(* The wrapper [w] of the method [fd] of the class [cname], whose own def is now the method [target]
+   beside it: a method that calls it as `self.target(...)`. (The name is the class's own, so no
+   subclass's method takes its place there.) *)
+let expand_method ~fresh (w : wrapping) consts ~cname ~target ~shown ~(fd : A.funcdef) name (loc : A.loc) : A.funcdef =
+  let wd = w.wrapper in
+  (* the wrapper's first parameter is the method's self *)
+  let w = match (w.pspec, wd.fargs.posonlyargs @ wd.fargs.args) with
+    | Some _, _ -> w
+    | None, [] -> error loc "%s wraps a function without parameters: a method has self" wd.fname
+    | None, first :: rest ->
+      let body =
+        if first.name = "self" then wd.body
+        else if uses "self" wd.body || List.exists (fun (x : A.arg) -> x.name = "self") rest || binds first.name wd.body then
+          error w.wloc "the first parameter of %s, %s, is self in the method %s.%s, and has another meaning there: not supported yet, name it self"
+            wd.fname first.name cname fd.fname
+        else List.map (Ctxmgr.map_stmt (fun e -> match e.desc with A.Name n when n = first.name -> { e with desc = A.Name "self" } | _ -> e)) wd.body in
+      { w with wrapper = { wd with body; fargs = { wd.fargs with posonlyargs = []; args = { first with name = "self"; annotation = None } :: rest } } } in
+  let g = expand ~fresh w consts ~target ~shown ~fd name loc in
+  let bound (e : A.expr) =
+    match e.desc with
+    | A.Call ({ desc = A.Name n; _ } as f, ({ desc; _ } as self) :: args, kws) when n = target && (match desc with A.Starred _ -> false | _ -> true) ->
+      { e with desc = A.Call ({ f with desc = A.Attribute (self, target) }, args, kws) }
+    | _ -> e in
+  let body = List.map (Ctxmgr.map_stmt bound) g.body in
+  if uses target body then
+    error w.wloc "%s uses %s otherwise than by calling it: on a method (%s.%s) that is not supported yet" wd.fname w.fparam cname fd.fname;
+  (* (a property's getter is written with self alone) *)
+  let fargs = match g.fargs with
+    | { posonlyargs = [ self ]; args = []; _ } as a -> { a with posonlyargs = []; args = [ self ] }
+    | a -> a in
+  { g with body; fargs }
+
 (* -- the module ------------------------------------------------------------------------- *)
 
 let wraps_misused loc = error loc "functools.wraps is supported only as @wraps(f) on a def of a function's body"
@@ -567,6 +599,28 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       match Option.bind (root d) (fun n -> Option.join (Hashtbl.find_opt funcs n)) with
       | Some (g : A.funcdef) -> g.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (g.fargs.posonlyargs @ g.fargs.args @ g.fargs.kwonlyargs)
       | None -> false in
+    (* the arguments of the decorator [d] that its wrapper [w] uses, each a module variable of the
+       parameter's type (written in as constants, a test of one, `if n == 0`, would be decided when
+       compiling): the statements that set them, their names by the parameters', and the wrapper
+       with what reads them at its start *)
+    let arguments fname (d : A.expr) (w : wrapping) consts =
+      let held = List.filter_map (fun (n, t, v) -> if uses n w.wrapper.body then Some (n, fresh (fname ^ "_" ^ n), t, v) else None) consts in
+      (* (their place is the decorator's end, its start being the wrapper's; after the
+         wrapper, whose uses are else taken for theirs: Check.check_init_order) *)
+      let after = { d.A.loc with A.line = d.A.loc.end_line; col = d.A.loc.end_col } in
+      let sets = List.map (fun (_, x, t, v) ->
+          { A.s = A.AnnAssign (A.mk (A.Name x) after, t, Some v, true); sloc = after }) held in
+      (* (one of another type than a number, a str or a bool, `str | None`: read into a local
+         of the wrapper first, which its tests narrow, as they do the closure's variable) *)
+      let read = List.map (fun (n, x, (t : A.expr), _) -> match t.desc with
+          | A.Name ("int" | "float" | "str" | "bool") -> (n, x, None)
+          | _ -> let l = fresh (fname ^ "_" ^ n) in (n, l, Some (l, x, t))) held in
+      let with_locals (g : A.funcdef) =
+        let at_start = match g.body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> d.A.loc in
+        let locals = List.filter_map (fun (_, _, l) -> Option.map (fun (l, x, t) ->
+            { A.s = A.AnnAssign (A.mk (A.Name l) at_start, t, Some (A.mk (A.Name x) at_start), true); sloc = at_start }) l) read in
+        { g with body = locals @ g.body } in
+      (sets, List.map (fun (n, x, _) -> (n, x)) read, with_locals) in
     let decorated ~at_top locals (s : A.stmt) (f : A.funcdef) (user_ds : A.expr list) kept =
       let first = List.hd f.decorators in
       (* the function's place is its first decorator's `@`, a wrapper's its decorator's name: each
@@ -631,32 +685,83 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
           List.fold_left (fun (k, target, (shown, fd), defs) (d, shape) ->
               let w, consts = Result.get_ok shape in
               let name = if k = n then f.fname else fresh f.fname in
-              (* its arguments, each a module variable of the parameter's type: written in as
-                 constants, a test of one (`if n == 0`) would be decided when compiling *)
-              let held = List.filter_map (fun (n, t, v) -> if uses n w.wrapper.body then Some (n, fresh (f.fname ^ "_" ^ n), t, v) else None) consts in
-              (* (their place is the decorator's end, its start being the wrapper's; after the
-                 wrapper, whose uses are else taken for theirs: Check.check_init_order) *)
-              let after = { d.A.loc with A.line = d.A.loc.end_line; col = d.A.loc.end_col } in
-              let sets = List.map (fun (_, x, t, v) ->
-                  { A.s = A.AnnAssign (A.mk (A.Name x) after, t, Some v, true); sloc = after }) held in
-              (* (one of another type than a number, a str or a bool, `str | None`: read into a local
-                 of the wrapper first, which its tests narrow, as they do the closure's variable) *)
-              let read = List.map (fun (n, x, (t : A.expr), _) -> match t.desc with
-                  | A.Name ("int" | "float" | "str" | "bool") -> (n, x, None)
-                  | _ -> let l = fresh (f.fname ^ "_" ^ n) in (n, l, Some (l, x, t))) held in
-              let g = expand ~fresh w (List.map (fun (n, x, _) -> (n, x)) read) ~target ~shown ~fd name d.A.loc in
+              let sets, read, locals_of = arguments f.fname d w consts in
+              let g = expand ~fresh w read ~target ~shown ~fd name d.A.loc in
               Ctxmgr.name_source name d.A.loc.line w.wrapper.fname;
               let check = if w.pspec <> None then []
                 else [ { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name checked_name) d.loc, [ A.mk (A.Call (d, [ A.mk (A.Name target) d.loc ], [])) d.loc ], [])) d.loc); sloc = d.loc } ] in
-              let at_start = match g.body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> d.A.loc in
-              let locals = List.filter_map (fun (_, _, l) -> Option.map (fun (l, x, t) ->
-                  { A.s = A.AnnAssign (A.mk (A.Name l) at_start, t, Some (A.mk (A.Name x) at_start), true); sloc = at_start }) l) read in
-              let g = { g with body = locals @ g.body } in
+              let g = locals_of g in
               (k + 1, name, ((if w.wrapped then shown else w.wrapper.fname), { g with fname = f.fname }),
                defs @ check @ ({ A.s = A.FunctionDef g; sloc = d.A.loc } :: sets)))
             (1, impl, (f.fname, f), []) (List.rev (List.combine user_ds shapes)) in
         def :: defs
       end in
+    (* a method, written into the class as its own def and a method for each wrapper; and what
+       comes after the class: the decorators' arguments, and each application checked, of a lambda
+       that calls the method (a method is no value of its own here) *)
+    let decorated_method ~cname (s : A.stmt) (f : A.funcdef) (user_ds : A.expr list) kept : A.stmt list * A.stmt list =
+      let first = List.hd f.decorators in
+      let at = { s.sloc with A.line = first.loc.line; col = max 0 (first.loc.col - 1) } in
+      if f.is_async || W.contains_yield f.body then
+        error first.loc "a decorator on a generator or an async method is not supported yet: such a one is not a function value here";
+      if List.mem f.fname [ "__init__"; "__new__"; "__del__"; "__post_init__" ] then
+        error first.loc "a decorator on %s is not supported yet: what it assigns to self is read from its own code" f.fname;
+      if f.type_params <> [] then error first.loc "a decorator on a generic method is not supported yet";
+      let last = (List.nth user_ds (List.length user_ds - 1)).loc in
+      let named names (d : A.expr) = match d.desc with
+        | A.Name n | A.Attribute ({ desc = A.Name _; _ }, n) -> List.mem n names | _ -> false in
+      (* those above go to what the decorators give; those next to the def that say something of
+         the method as a whole do too *)
+      let above, below = List.partition (fun (d : A.expr) -> d.loc.line < last.line) kept in
+      let below_all, below = List.partition (named [ "override"; "final" ]) below in
+      List.iter (fun (d : A.expr) ->
+          if named [ "staticmethod"; "classmethod" ] d then
+            error d.loc "a static or class method with a decorator is not supported yet") (above @ below);
+      List.iter (fun (d : A.expr) ->
+          if named [ "property"; "abstractmethod" ] d then
+            error d.loc "put this decorator above the others: here they are given what it makes, not a function") below;
+      List.iter (fun d -> if untyped d then
+              error d.A.loc "an untyped decorator makes %s untyped (mypy --strict: disallow_untyped_decorators): annotate %s"
+                f.fname (Option.value (root d) ~default:"it")) user_ds;
+      let shapes = List.map (fun (d : A.expr) -> match transparent wraps funcs ~later d with
+          | Ok x -> x
+          | Error why -> error d.loc "this decorator on a method is not supported yet: %s (docs/design/decorators.md)" why) user_ds in
+      (* (the class's own name: a subclass's of the same name is in another module; Decl rejects
+         two that are alike even so) *)
+      let own k = fresh (Printf.sprintf "%s_%s_%s" (Filename.remove_extension (Filename.basename !Diag.file)) cname k) in
+      let impl = own f.fname in
+      Ctxmgr.name_source impl at.line f.fname;
+      let def = { A.s = A.FunctionDef { f with fname = impl; decorators = below }; sloc = at } in
+      let n = List.length user_ds in
+      let _, _, _, defs, after =
+        List.fold_left (fun (k, target, (shown, (fd : A.funcdef)), defs, after) ((d : A.expr), (w, consts)) ->
+            let name = if k = n then f.fname else own f.fname in
+            let count (a : A.arguments) = List.length (a.posonlyargs @ a.args) in
+            let given = count w.wrapper.fargs and own = fd.fargs in
+            if w.pspec = None
+            && (given < count own - List.length own.defaults || (given > count own && own.vararg = None)
+                || List.mem None own.kw_defaults) then
+              error d.loc "%s takes a function of %d parameters, and %s.%s has others (self is one)"
+                (Option.value (root d) ~default:"it") (count w.wrapper.fargs) cname f.fname;
+            let sets, read, with_locals = arguments (cname ^ "_" ^ f.fname) d w consts in
+            let g = with_locals (expand_method ~fresh w read ~cname ~target ~shown ~fd name d.loc) in
+            Ctxmgr.name_source name d.loc.line w.wrapper.fname;
+            let g = if k = n then { g with decorators = above @ below_all } else g in
+            let check =
+              if w.pspec <> None then []
+              else begin
+                let l = d.loc in
+                let ps = List.mapi (fun i (x : A.arg) -> { x with name = Printf.sprintf "a%d" i; annotation = None })
+                    (w.wrapper.fargs.posonlyargs @ w.wrapper.fargs.args) in
+                let args = List.map (fun (x : A.arg) -> A.mk (A.Name x.name) l) ps in
+                let call = A.mk (A.Call (A.mk (A.Attribute (List.hd args, target)) l, List.tl args, [])) l in
+                let lambda = A.mk (A.Lambda ({ w.wrapper.fargs with posonlyargs = []; args = ps; defaults = [] }, call)) l in
+                [ { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name checked_name) l, [ A.mk (A.Call (d, [ lambda ], [])) l ], [])) l); sloc = l } ]
+              end in
+            (k + 1, name, ((if w.wrapped then shown else w.wrapper.fname), { g with fname = f.fname }),
+             defs @ [ { A.s = A.FunctionDef g; sloc = d.loc } ], after @ check @ sets))
+          (1, impl, (f.fname, f), [], []) (List.rev (List.combine user_ds shapes)) in
+      (def :: defs, after) in
     (* the class, then each decorator called with it, from the bottom up, at the class statement's
        place in the module's top (an error is the decorator's line's) *)
     let decorated_class (def : A.stmt) cname (user_ds : A.expr list) kept =
@@ -685,6 +790,8 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       let first = (List.hd user_ds).loc in
       { def with sloc = { def.sloc with A.line = first.line; col = max 0 (first.col - 1) } }
       :: List.filter_map (fun (s, _, _) -> s) held @ List.rev_map apply held in
+    (* what the decorated methods of the class being read leave for after it *)
+    let after_class = ref [] in
     let rec block ~at_top ~in_class locals (b : A.stmt list) = List.concat_map (stmt ~at_top ~in_class locals) b
     and stmt ~at_top ~in_class locals (s : A.stmt) =
       match s.s with
@@ -693,18 +800,40 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
         List.iter (fun (x : A.arg) -> Hashtbl.replace own x.name ())
           (f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs @ Option.to_list f.fargs.vararg @ Option.to_list f.fargs.kwarg);
         List.iter (fun (st : A.stmt) -> match st.s with A.FunctionDef g -> Hashtbl.replace own g.fname () | _ -> ()) f.body;
-        let f = { f with body = block ~at_top:false ~in_class:false (own :: locals) f.body } in
-        let f = if at_top || in_class then f else { f with decorators = List.filter (fun d -> not (is_wraps wraps d)) f.decorators } in
+        let f = { f with body = block ~at_top:false ~in_class:None (own :: locals) f.body } in
+        let f = if at_top || in_class <> None then f else { f with decorators = List.filter (fun d -> not (is_wraps wraps d)) f.decorators } in
         let user_ds, kept = List.partition (user locals) f.decorators in
-        if user_ds = [] || in_class then [ { s with s = A.FunctionDef f } ]
-        else decorated ~at_top locals s f user_ds kept
+        (match in_class with
+         | _ when user_ds = [] -> [ { s with s = A.FunctionDef f } ]
+         | None -> decorated ~at_top locals s f user_ds kept
+         | Some (cname, names) ->
+           (* `@x.setter`, or a function of the class body: the checker's to reject *)
+           let ours (d : A.expr) = match root d with Some n -> Hashtbl.mem top n && not (Hashtbl.mem names n) | None -> false in
+           if cname = "" || not (List.for_all ours user_ds) then [ { s with s = A.FunctionDef f } ]
+           else begin
+             let defs, after = decorated_method ~cname s f user_ds kept in
+             after_class := !after_class @ after;
+             defs
+           end)
       | A.ClassDef c ->
         let user_ds, kept = List.partition (user locals) c.cdecorators in
         let user_ds, kept = if at_top then (user_ds, kept) else ([], c.cdecorators) in
-        let def = { s with s = A.ClassDef { c with cdecorators = kept; cbody = block ~at_top:false ~in_class:true locals c.cbody } } in
-        if user_ds = [] then [ def ] else decorated_class def c.cname user_ds kept
+        (* (the names the class body binds hide the module's there; "": a class of a function's
+           or of a block, whose methods' decorators the checker rejects) *)
+        let own = W.assigned_names c.cbody in
+        let saved = !after_class in
+        after_class := [];
+        let cbody = block ~at_top:false ~in_class:(Some ((if at_top && not dynamic then c.cname else ""), own)) locals c.cbody in
+        let def = { s with s = A.ClassDef { c with cdecorators = kept; cbody } } in
+        let after = !after_class in
+        after_class := saved;
+        if user_ds = [] then def :: after
+        else begin
+          let applied = decorated_class def c.cname user_ds kept in
+          List.hd applied :: after @ List.tl applied
+        end
       | _ ->
-        let r = block ~at_top:false ~in_class:false locals in
+        let r = block ~at_top:false ~in_class:None locals in
         [ { s with s = (match s.s with
               | A.If (c, x, o) -> A.If (c, r x, r o)
               | A.While (c, x, o) -> A.While (c, r x, r o)
@@ -713,7 +842,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
               | A.Try (x, hs, o, f) -> A.Try (r x, List.map (fun (h : A.handler) -> { h with hbody = r h.hbody }) hs, r o, r f)
               | A.Match (x, cases) -> A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = r c.mbody }) cases)
               | d -> d) } ] in
-    let body = block ~at_top:true ~in_class:false [] m.body in
+    let body = block ~at_top:true ~in_class:None [] m.body in
     (* `if __name__ == "__main__": main()` of such a one: a block of the module's top, not the
        call of a def *)
     let body = List.map (fun (s : A.stmt) -> match (W.is_main_guard s, s.s) with
@@ -731,7 +860,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
         let check (e : A.expr) =
           (match e.desc with
            | A.Name n when List.mem n specs ->
-             error e.loc "%s takes a ParamSpec's Callable: it is supported only as a decorator of this module's functions (docs/design/decorators.md)" n
+             error e.loc "%s takes a ParamSpec's Callable: it is supported only as a decorator of this module's functions, and of the methods of its classes at the top (docs/design/decorators.md)" n
            | _ -> ());
           e in
         List.map (Ctxmgr.map_stmt check) kept

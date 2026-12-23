@@ -1273,6 +1273,8 @@ let overrides classes =
             if m.mname <> "__init__" then
               match find_method b m.mname with
               | Some bm when own_post_init bm -> ()
+              | Some bm when String.starts_with ~prefix:"_decorated_" m.mname && Syntax.Ctxmgr.source_name m.mname m.mloc.line <> None ->
+                error m.mloc "a decorated method of %s and one of its base class of the same name, in a file of the same name: not supported yet, rename the class" bm.mcls.cname
               | Some bm when bm.mcls.chost = None && is_user_property bm <> is_user_property m ->
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname
                   (if is_user_property bm then "property" else "method") (if is_user_property m then "property" else "method")

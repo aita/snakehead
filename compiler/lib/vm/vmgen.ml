@@ -3393,6 +3393,10 @@ let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
   else Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name
 
+(* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
+let shown_meth (m : meth) =
+  Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mcls.cmod) m.mname m.mloc.line) ~default:m.mname
+
 (* the file of what is being compiled, for the instances it asks for *)
 let cur_file = ref ""
 (* each module's file (an instance's lines are its definition's) *)
@@ -3442,7 +3446,7 @@ let compile_meth ?cls file (m : meth) =
          | None -> unsupported m.mloc "this combination of a constrained generic's type arguments in the VM")
       | _ -> m in
     let fc, n = compile_body ~self:true ~self_ty:(TClass owner) ~ret:m.msig.ret ~params:m.msig.params m.mbody in
-    emit_func ~link ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
+    emit_func ~link ~shown:(shown_meth m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file ~defloc:m.mloc ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
   end
 
@@ -3512,7 +3516,7 @@ let () =
               tsubst := !tsubst @ outer;
               cur_file := file;
               let fc, n = compile_body ~self:true ~self_ty:(TClass self_cls) ~ret:g.msig.ret ~params:g.msig.params g.mbody in
-              emit_func ~link ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
+              emit_func ~link ~shown:(shown_meth m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file ~defloc:m.mloc ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~ret:g.msig.ret fc)))
         pending_instances
     end;

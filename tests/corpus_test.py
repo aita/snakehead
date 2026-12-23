@@ -212,6 +212,8 @@ PROGRAMS += [
     ("decorated", "tests/modules/decorated/decorated.py", "tests/modules/decorated/decorated.py", []),
     # a function on the line of another module's decorator, in a traceback
     ("decorplaces", "tests/modules/decorplaces/decorplaces.py", "tests/modules/decorplaces/decorplaces.py", []),
+    # a decorated method that overrides one of another module's class of the same name
+    ("methmain", "tests/modules/methmain/methmain.py", "tests/modules/methmain/methmain.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)

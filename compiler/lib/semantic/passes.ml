@@ -226,13 +226,14 @@ let cpython_diffs (p : program) =
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
         "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;
     body b in
+  let shown (me : meth) = Option.value (Syntax.Ctxmgr.source_name me.mname me.mloc.line) ~default:me.mname in
   (* the standard modules (stdlib/) are not the program's: their differences are SPEC.md 4.3's *)
   List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       (* the functions that implement a method, by the method's place: Class.method *)
       let method_names = Hashtbl.create 16 in
       List.iter (function
-          | IClass c -> List.iter (fun (me : meth) -> Hashtbl.replace method_names me.mloc (c.cname ^ "." ^ me.mname)) c.methods
+          | IClass c -> List.iter (fun (me : meth) -> Hashtbl.replace method_names me.mloc (c.cname ^ "." ^ shown me)) c.methods
           | IEnum en ->
             List.iter (fun (n, (fn : func)) -> Hashtbl.replace method_names fn.floc_ (en.ename ^ "." ^ n)) en.emethods;
             List.iter (fun (n, fn) -> Option.iter (fun (fn : func) -> Hashtbl.replace method_names fn.floc_ (en.ename ^ "." ^ n)) fn)
@@ -244,7 +245,7 @@ let cpython_diffs (p : program) =
       List.iter (function
           | IFunc fn -> f fn
           | IClass c -> List.iter (fun (me : meth) ->
-              func ~recursive:(Effects.is_script_recursive_meth me) ~loc:me.mloc ~name:(c.cname ^ "." ^ me.mname) me.mast ~generator:false me.mbody) c.methods
+              func ~recursive:(Effects.is_script_recursive_meth me) ~loc:me.mloc ~name:(c.cname ^ "." ^ shown me) me.mast ~generator:false me.mbody) c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((fn : func), _) -> f fn) m.closures;
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)

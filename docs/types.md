@@ -326,11 +326,21 @@ parameter is a parameter's or a result's type for this (its `__name__`, a store 
 expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since its call has no `T` to
 infer.
 
-Not yet: decorators of methods, of generator and async functions (which are not function values),
+**A method** of a class at the module's top takes the decorators that have the expanded form
+(`ParamSpec` ones, and `Callable[[C, int], int]` ones, whose first parameter is `self`). The def is a
+method of its own, `_decorated_<file>_C_m`, and `m` the wrapper, which calls it as `self._decorated_...(x)`:
+the name is the class's own, so an override of `m`, decorated or not, and `super().m(x)` run what CPython
+runs. `@property` and `@abstractmethod` go above such decorators, `@override` and `@final` anywhere.
+The application is checked after the class, of a lambda that calls the method
+(`Decorate.decorated_method`). Rejected, each by name: a decorator that keeps something (its value would
+be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
+decorator, `__init__`, generic, generator and async methods, classes inside functions.
+
+Not yet: decorators of generator and async functions (which are not function values),
 of generic functions with a `ParamSpec`, on overloaded functions;
 `functools.cache` and the others of the standard library.
 
-`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/vm/cases/dynamic_decorators.py`,
+`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/modules/methmain`, `tests/vm/cases/dynamic_decorators.py`,
 `tests/rejects/decorator_*.py`.
 
 ## Generics
