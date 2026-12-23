@@ -2,7 +2,7 @@
 """Random functions on ints, against CPython: the range rules (docs/design/integers.md section 2)
 and the machine arithmetic they choose.
 
-    python tests/ranges_random_test.py [--seed S] [--count N] [--functions F] [-j J] [--release] [--no-assert]
+    python tests/ranges_random_test.py [--seed S] [--count N] [--functions F] [-j J] [--cc clang|gcc] [--release] [--no-assert]
 
 Each program has F functions of nested loops, tests that narrow (comparisons, chains, `and`, `or`),
 constants near 2**31, 2**62, 2**63, masks, shifts, // and %, min, max, abs and len, called with values
@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from oracle import require_oracle
+from seeds import first_seed
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "ranges_random"
@@ -197,19 +198,21 @@ main()
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
-    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--seed", type=first_seed, default=1)
     ap.add_argument("--count", type=int, default=20)
     ap.add_argument("--functions", type=int, default=25)
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("--cc", default="clang")
     ap.add_argument("--release", action="store_true")
     ap.add_argument("--no-assert", action="store_true", help="only the build without --assert-ranges")
     args = ap.parse_args()
     require_oracle("ranges_random_test")
-    BUILD.mkdir(parents=True, exist_ok=True)
+    build = BUILD / f"{args.cc.split('=')[0]}{'-release' if args.release else ''}"
+    build.mkdir(parents=True, exist_ok=True)
 
     def one(job: tuple[int, int]) -> str | None:
         slot, seed = job
-        src = BUILD / f"r{seed}.py"
+        src = build / f"r{seed}.py"
         src.write_text(program(seed, args.functions), encoding="utf-8")
         try:
             want = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, timeout=60, check=False)
@@ -217,8 +220,8 @@ def main() -> int:
             src.unlink()
             return None
         for flags in ([] if args.no_assert else [["--assert-ranges"]]) + [["--release"] if args.release else []]:
-            out = BUILD / f"out{slot}{''.join(flags)}"
-            b = subprocess.run([str(args.snakehead), "build", str(src), "-o", str(out), "-j", "1", "--no-always-raises-warnings", *flags],
+            out = build / f"out{slot}{''.join(flags)}"
+            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(out), "-j", "1", "--no-always-raises-warnings", *flags],
                                capture_output=True, text=True, check=False)
             if b.returncode != 0:
                 return f"seed {seed} {flags}: not built\n{b.stderr[-1500:]}"

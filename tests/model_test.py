@@ -11,7 +11,7 @@ A step draws its numbers from the seed and its own number only (tests/model/rng.
 seed differs, the test drops steps while it still differs and prints the few that are left, with
 the command that runs them.
 
---seed is the first seed, --count how many (the scheduled CI takes the first from the date);
+--seed is the first seed, --count how many (`--seed nightly`: the date's on the scheduled CI, seeds.py);
 --sanitize builds with AddressSanitizer and UBSan (with collection at every safe point and
 freed cells poisoned under --stress); --vm runs the programs on the register VM.
 """
@@ -25,6 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from oracle import require_oracle
+from seeds import first_seed
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "tests" / "model"
@@ -96,7 +97,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*", help="programs of tests/model (default: all)")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
-    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--seed", type=first_seed, default=1)
     ap.add_argument("--count", type=int, default=20)
     ap.add_argument("--steps", type=int, default=1000)
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
@@ -115,7 +116,7 @@ def main() -> int:
     env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": flags, "ASAN_OPTIONS": "detect_leaks=0"}
     if args.stress:
         env["SNAKEHEAD_SHADOW_STACK"] = "live"
-    kind = "-".join([args.cc.split("=")[0], *(k for k in ("release", "sanitize", "stress") if getattr(args, k))])
+    kind = "-".join([args.cc.split("=")[0], *(k for k in ("release", "sanitize", "stress", "vm") if getattr(args, k))])
     shvm = args.shvm
     if args.vm and shvm is None:
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True, check=False)
