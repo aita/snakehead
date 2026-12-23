@@ -940,7 +940,7 @@ let repr_running (c : cls) =
 (* The fields a generated method reads, each read once, atomically, into a local of its name, in a
    program with threads (Lexpr.loaded); after their set bits were tested. *)
 let load_fields (c : cls) (fields : field list) =
-  if c.value || not (Syntax.Threads.atomic ()) then []
+  if c.value || not (Syntax.Threads.atomic_fields ()) then []
   else List.map (fun (f : field) ->
       let n = Semantic.Names.cpp f.fname in
       C.s (C.Decl ("const auto", n, C.Eq (Lexpr.loaded (C.Arrow (C.Id "this", n)))))) fields
@@ -1048,7 +1048,7 @@ let eq_method (c : cls) : C.member =
      `self.x == other.x and ...` reads them (3.13 on; 3.12 builds two tuples first) *)
   (* (a program with threads: this one's field read once, as other_field's is) *)
   let field_eq c (f : field) =
-    if c.value || not (Syntax.Threads.atomic ()) then field_eq c f
+    if c.value || not (Syntax.Threads.atomic_fields ()) then field_eq c f
     else
       let n = Semantic.Names.cpp f.fname in
       C.Call (C.Id (Printf.sprintf "[&](const auto& %s) { return %s; }" n (Cppgen.Emit.expr (field_eq c f))),
@@ -1509,6 +1509,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   Hashtbl.reset includes;
   Hashtbl.reset An.quiet_calls;
   Hashtbl.reset An.asked;
+  Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
   uses_tests := false;
   Hashtbl.reset used_modules;
   enter_mod m.mod_name;

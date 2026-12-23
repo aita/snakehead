@@ -289,7 +289,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         let cv = shaded_store x.ty cv in
         C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
     split pre [ C.s store ]
-  | AugLocal (v, op, x) when Syntax.Threads.atomic () && (v.vglobal <> None || v.boxed) ->
+  | AugLocal (v, op, x) when Syntax.Threads.atomic_fields () && (v.vglobal <> None || v.boxed) ->
     (* one atomic read, the operation, one atomic store (T7: `n += 1` as a whole is not atomic) *)
     let target = if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v) in
     let read = if v.boxed then loaded target else loaded_global target in
@@ -320,7 +320,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
-    if Syntax.Threads.atomic () && (match obj.ty with TClass c -> not c.value | _ -> true) then
+    if Syntax.Threads.atomic_fields () && (match obj.ty with TClass c -> not c.value | _ -> true) then
       let target = field_cpp ~write:true fx co obj f in
       let write cv =
         stores target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
@@ -672,7 +672,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
   let in_place =
     match (target_h.ty, op) with
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
-    | TList _, (Add | Mult) -> true
+    | (TList _ | TByteArray), (Add | Mult) -> true
     | TDict _, BitOr -> true
     | _ -> false in
   let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in

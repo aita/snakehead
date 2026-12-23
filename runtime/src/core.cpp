@@ -668,7 +668,7 @@ double neumaier(const list<double>& xs, std::int64_t from, double f)
 }
 }  // namespace
 
-double list_fsum(const list<double>& xs, double start) { return neumaier(xs, 0, start); }
+double list_fsum(const list<double>& xs, double start) { return neumaier(xs.stable(), 0, start); }
 
 // -- slices ------------------------------------------------------------------------------
 

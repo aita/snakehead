@@ -98,16 +98,16 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
    closure shares is one atomic read (snakehead::load), and each store one atomic store
    (snakehead::store): of a word, or under the object's lock. A read gives a value, so that what
    was tested is what is used. Otherwise the member itself, and an assignment. *)
-let loaded (c : C.expr) = if Syntax.Threads.atomic () then C.Call (C.Id "snakehead::load", [ c ]) else c
-let loaded_global (c : C.expr) = if Syntax.Threads.atomic () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
+let loaded (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load", [ c ]) else c
+let loaded_global (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
 
 let stores (target : C.expr) (cv : C.expr) =
-  if not (Syntax.Threads.atomic ()) then C.ExprS (C.Bin ("=", target, cv))
+  if not (Syntax.Threads.atomic_fields ()) then C.ExprS (C.Bin ("=", target, cv))
   else match target with
     | C.Call (C.Id "snakehead::set_field", args) -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
     | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
 let stores_global (target : C.expr) (cv : C.expr) =
-  if Syntax.Threads.atomic () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
+  if Syntax.Threads.atomic_fields () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
 
 (* A field as a value read ([field_cpp]'s member): of a value class's value, which is this
    thread's copy, the member. *)

@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -370,6 +370,10 @@ def needs_python(py_file: str) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+# (what the text of a program says that is built with --threads=racy too)
+RACY_MARK = "also built with --threads=racy"
+
+
 def uses_threads(py_file: str) -> bool:
     """Whether a program imports threading."""
     path = ROOT / py_file
@@ -563,6 +567,8 @@ def main() -> int:
     ap.add_argument("--sanitize", choices=["thread", "address"],
                     help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
     ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
+    ap.add_argument("--racy", action="store_true",
+                    help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -582,10 +588,12 @@ def main() -> int:
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.threads:
         programs = [p for p in programs if uses_threads(p[1])]
+    if args.racy:
+        programs = [p for p in programs if uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8")]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []))
+            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
@@ -651,7 +659,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)

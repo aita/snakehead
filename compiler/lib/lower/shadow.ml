@@ -92,7 +92,7 @@ let slot_type t =
 let is_access f =
   match f with
   | "snakehead::load" | "snakehead::load_global" | "snakehead::store" | "snakehead::store_global" | "snakehead::store_set_field"
-  | "snakehead::still_object" | "snakehead::set_field" | "snakehead::get_field" | "snakehead::get_field_d" -> Syntax.Threads.atomic ()
+  | "snakehead::still_object" | "snakehead::set_field" | "snakehead::get_field" | "snakehead::get_field_d" -> Syntax.Threads.atomic_fields ()
   | _ -> false
 
 (* The runtime's calls that reach no safe point, and allocate at most an object of a fixed size

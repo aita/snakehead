@@ -273,6 +273,16 @@ public:
         fault_store_index(index.value(), n);
     }
 
+    // The element at i, if the list has one now: the question and the read are one operation.
+    SNAKEHEAD_INLINE bool read_at(std::int64_t i, T& out) const
+    {
+        const Locked hold(o_);
+        if (i < 0 || static_cast<std::uint64_t>(i) >= o_->items.size())
+            return false;
+        out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        return true;
+    }
+
     // (an index proven in range: of a list no other thread can reach, in a program with threads)
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
@@ -906,9 +916,8 @@ list<double> list_as_floats(const list<T>& given)
 // replaces the best only when its key compares less (greater). With default=, an empty list
 // gives it; without, ValueError.
 template <class T, class F>
-T list_min_by_(const list<T>& given, F key)
+T list_min_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
 {
-    const list<T> xs = given.stable();
     const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
@@ -927,9 +936,8 @@ T list_min_by_(const list<T>& given, F key)
     return best;
 }
 template <class T, class F>
-T list_max_by_(const list<T>& given, F key)
+T list_max_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
 {
-    const list<T> xs = given.stable();
     const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
@@ -948,37 +956,43 @@ T list_max_by_(const list<T>& given, F key)
     return best;
 }
 template <class T, class F>
-SNAKEHEAD_INLINE T list_min_by(const list<T>& xs, F key)
+SNAKEHEAD_INLINE T list_min_by(const list<T>& given, F key)
 {
+    const list<T> xs = given.stable();
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "min() iterable argument is empty");
     return list_min_by_(xs, key);
 }
 template <class T, class F>
-SNAKEHEAD_INLINE T list_max_by(const list<T>& xs, F key)
+SNAKEHEAD_INLINE T list_max_by(const list<T>& given, F key)
 {
+    const list<T> xs = given.stable();
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "max() iterable argument is empty");
     return list_max_by_(xs, key);
 }
 template <class T, class F>
-T list_min_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
+T list_min_by(const list<T>& given, F key, std::type_identity_t<T> fallback)
 {
+    const list<T> xs = given.stable();
     return xs.size().value() == 0 ? fallback : list_min_by_(xs, key);
 }
 template <class T, class F>
-T list_max_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
+T list_max_by(const list<T>& given, F key, std::type_identity_t<T> fallback)
 {
+    const list<T> xs = given.stable();
     return xs.size().value() == 0 ? fallback : list_max_by_(xs, key);
 }
 template <class T>
-T list_min_or(const list<T>& xs, std::type_identity_t<T> fallback)
+T list_min_or(const list<T>& given, std::type_identity_t<T> fallback)
 {
+    const list<T> xs = given.stable();
     return xs.size().value() == 0 ? fallback : list_min(xs);
 }
 template <class T>
-T list_max_or(const list<T>& xs, std::type_identity_t<T> fallback)
+T list_max_or(const list<T>& given, std::type_identity_t<T> fallback)
 {
+    const list<T> xs = given.stable();
     return xs.size().value() == 0 ? fallback : list_max(xs);
 }
 

@@ -1,0 +1,5 @@
+snakehead-interface 1
+module time (../../stdlib/time.py)
+imports 
+def sleep(secs: float | int) -> None: may raise ValueError, OverflowError; noalloc
+cpp-interface 177ba56ecb5ebfc87a99741fb6c9329c

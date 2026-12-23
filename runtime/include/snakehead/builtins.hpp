@@ -417,8 +417,8 @@ template <class T>
 frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
-    for (std::int64_t i = 0; i < xs.size().value(); ++i)
-        out.add_(xs.unchecked(i));
+    for (const T& x : xs)
+        out.add_(x);
     return out;
 }
 template <class T>
@@ -435,8 +435,8 @@ template <class T>
 set<T> set_of(const list<T>& xs)
 {
     set<T> out;
-    for (std::int64_t i = 0; i < xs.size().value(); ++i)
-        out.add(xs.unchecked(i));
+    for (const T& x : xs)
+        out.add(x);
     return out;
 }
 // set(d) of a dict, its keys given: CPython sizes the table for them first (set_update_dict)
@@ -656,8 +656,7 @@ struct ListIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        if (at < xs.size().value()) {
-            out = xs.unchecked(at);
+        if (xs.read_at(at, out)) {
             at += 1;
             this->state = 1;
             return true;
@@ -685,8 +684,7 @@ struct ReversedIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        if (at >= 0 && at < xs.size().value()) {
-            out = xs.unchecked(at);
+        if (xs.read_at(at, out)) {
             at -= 1;
             this->state = 1;
             return true;

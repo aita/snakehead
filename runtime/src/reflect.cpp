@@ -150,29 +150,25 @@ std::uint16_t order_stamp(const Object* o, const TypeTable* t, const Member& m)
 // A write of a field that may be read before it is set records it, as snakehead::set_field does,
 // and a write of any field of an object that keeps the order of first assignments stamps it
 // there, as the generated writes do.
+// (In a program with threads the words are read without the lock: load() and store().)
 void mark_set(Object* o, const Member& m)
 {
     const Locked hold(o);
     const TypeTable* t = descriptor_of(o)->members;
     if (t != nullptr && t->order_offset >= 0 && m.order != Member::no_order) {
-        std::uint16_t words[2];
+        const auto word = [](char* at) -> std::uint16_t& { return *reinterpret_cast<std::uint16_t*>(at); };
         char* at_order = reinterpret_cast<char*>(o) + t->order_offset;
         char* at_stamp = at_order + 2 * (1 + m.order);
-        std::memcpy(&words[1], at_stamp, sizeof words[1]);
-        if (words[1] == 0) {
-            std::memcpy(&words[0], at_order, sizeof words[0]);
-            ++words[0];
-            std::memcpy(at_order, &words[0], sizeof words[0]);
-            std::memcpy(at_stamp, &words[0], sizeof words[0]);
+        if (::snakehead::detail::load_word(word(at_stamp)) == 0) {
+            const auto next = static_cast<std::uint16_t>(::snakehead::detail::load_word(word(at_order)) + 1);
+            ::snakehead::detail::store_word(word(at_order), next);
+            ::snakehead::detail::store_word(word(at_stamp), next);
         }
     }
     if (m.set_bit < 0)
         return;
-    std::uint64_t bits;
-    char* at_bits = reinterpret_cast<char*>(o) + m.set_offset;
-    std::memcpy(&bits, at_bits, sizeof bits);
-    bits |= std::uint64_t(1) << m.set_bit;
-    std::memcpy(at_bits, &bits, sizeof bits);
+    std::uint64_t& bits = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(o) + m.set_offset);
+    ::snakehead::detail::store_word(bits, ::snakehead::detail::load_word(bits) | std::uint64_t(1) << m.set_bit);
 }
 
 // An int as a fixed-width integer of this width reads it back: modulo the width, as i32(x) keeps it.
@@ -261,7 +257,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
     // (a member<C>: the C*, whose Object part is at C's offset)
     const auto store_object = [&](char* at, char* c) {
 #if defined(SNAKEHEAD_THREADS)
-        const char* const old = std::atomic_ref<char*>(*reinterpret_cast<char**>(at)).exchange(c, std::memory_order_acq_rel);
+        const char* const old = ::snakehead::detail::word_ref(*reinterpret_cast<char**>(at)).exchange(c, std::memory_order_acq_rel);
         if (old != nullptr)
             ::snakehead::detail::dropping(reinterpret_cast<const Object*>(old + t->cls->object_offset));
 #else

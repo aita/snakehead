@@ -1128,10 +1128,16 @@ public:
             (void)stored(o_, key);
             (void)stored(o_, otherwise);
             o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t h) {
-                if (at >= 0)
+                if (at >= 0) {
                     otherwise = o_->table.entries[static_cast<std::size_t>(at)].value;
-                else
-                    o_->table.put(at, h, key, otherwise);
+                    return;
+                }
+                // (published again: comparing keys may have run code that shared the dict)
+                if constexpr (!detail::plain_key<K>) {
+                    (void)stored(o_, key);
+                    (void)stored(o_, otherwise);
+                }
+                o_->table.put(at, h, key, otherwise);
             });
             return otherwise;
         }
@@ -2274,14 +2280,19 @@ template <class T>
 SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>& x)
 {
     if constexpr (atomic_operations) {
-        const list<T> now = xs.stable();
-        const shadow::Kept<list<T>> kept(now);
-        for (std::int64_t i = 0; i < now.size().value(); i++)
-            if (py_eq(now.unchecked(i), x)) {
-                if (xs.erase_same(i, now.unchecked(i)))
-                    return;
-                break;   // (another thread took it out meanwhile)
-            }
+        for (;;) {
+            const list<T> now = xs.stable();
+            const shadow::Kept<list<T>> kept(now);
+            const std::int64_t n = now.size().value();
+            std::int64_t i = 0;
+            while (i < n && !py_eq(now.unchecked(i), x))
+                ++i;
+            if (i == n)
+                break;
+            if (xs.erase_same(i, now.unchecked(i)))
+                return;
+            // (another thread took it out meanwhile: looked for again)
+        }
         fault(FaultKind::ValueError, "list.remove(x): x not in list");
     }
     for (std::int64_t i = 0; i < xs.size().value(); i++)

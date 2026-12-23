@@ -455,11 +455,27 @@ void trace(Tracer&, const char (&)[N])
 // which a collector that moves the Big rewrites (Tracer::tagged_edge; docs/design/moving_gc.md
 // 4.2a). The Int is the word alone.
 static_assert(sizeof(Int) == sizeof(bigint::word));
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+// A word of an object as the atomic it is laid out as: std::atomic_ref, where the library has it.
+#if defined(__cpp_lib_atomic_ref)
+template <class W>
+SNAKEHEAD_INLINE std::atomic_ref<W> word_ref(W& w) noexcept { return std::atomic_ref<W>(w); }
+#else
+template <class W>
+SNAKEHEAD_INLINE std::atomic<W>& word_ref(W& w) noexcept
+{
+    static_assert(sizeof(std::atomic<W>) == sizeof(W) && alignof(std::atomic<W>) == alignof(W));
+    return reinterpret_cast<std::atomic<W>&>(w);
+}
+#endif
+}  // namespace detail
+#endif
 SNAKEHEAD_INLINE void trace(Tracer& t, const Int& v)
 {
 #if defined(SNAKEHEAD_THREADS)
     // (another thread may be storing into the field)
-    const bigint::word w = std::atomic_ref<bigint::word>(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v))).load(std::memory_order_acquire);
+    const bigint::word w = detail::word_ref(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v))).load(std::memory_order_acquire);
     if (bigint::is_big(w)) [[unlikely]]
         t.mark(reinterpret_cast<const snakehead::gc::Object*>(static_cast<std::uintptr_t>(w - 1)));
     return;
@@ -796,7 +812,7 @@ SNAKEHEAD_INLINE T load_word(const T& f) noexcept
 {
     using W = typename WordOf<sizeof(T)>::type;
     constexpr std::memory_order order = std::is_arithmetic_v<T> ? std::memory_order_relaxed : std::memory_order_acquire;
-    const W w = std::atomic_ref<W>(*reinterpret_cast<W*>(const_cast<T*>(&f))).load(order);
+    const W w = word_ref(*reinterpret_cast<W*>(const_cast<T*>(&f))).load(order);
     alignas(T) unsigned char bytes[sizeof(T)];
     std::memcpy(bytes, &w, sizeof(T));
     return *std::launder(reinterpret_cast<const T*>(bytes));
@@ -814,7 +830,7 @@ SNAKEHEAD_NOINLINE void shade_dropped(const T& v) noexcept
 template <class T, class W>
 SNAKEHEAD_NOINLINE void store_marking(T& f, W w) noexcept
 {
-    const W old = std::atomic_ref<W>(*reinterpret_cast<W*>(&f)).exchange(w, std::memory_order_acq_rel);
+    const W old = word_ref(*reinterpret_cast<W*>(&f)).exchange(w, std::memory_order_acq_rel);
     alignas(T) unsigned char bytes[sizeof(T)];
     std::memcpy(bytes, &old, sizeof(T));
     shade_dropped(*std::launder(reinterpret_cast<const T*>(bytes)));
@@ -835,7 +851,7 @@ SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept
         }
     }
 #endif
-    std::atomic_ref<W>(*reinterpret_cast<W*>(&f)).store(w, order);
+    word_ref(*reinterpret_cast<W*>(&f)).store(w, order);
 }
 #else
 template <class T>

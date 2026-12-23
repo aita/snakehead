@@ -31,6 +31,13 @@ let racy = ref false
 (* T7's atomic operations *)
 let atomic () = !on && not !racy
 
+(* Whether fields and module variables are read and stored as atomics in the module being lowered:
+   in the standard library's modules under racy too, since threading.py's classes, as CPython's, read
+   a field of theirs without the lock (RLock._owner, Event._flag), and a program that synchronises
+   its own use races in none of them. Lifetime: a module's lowering (Decls.lower_module). *)
+let in_library = ref false
+let atomic_fields () = !on && (!in_library || not !racy)
+
 let hidden_call n = Printf.sprintf "$thread_call%d" n
 let most_args = 6
 
