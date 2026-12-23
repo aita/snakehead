@@ -108,6 +108,13 @@ struct lambda_closure_1 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
+// L51: lambda x:
+struct lambda_closure_2 {
+    snakehead::Int operator()(snakehead::Int x);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
 // L40: def main() -> None:
 void main();
 

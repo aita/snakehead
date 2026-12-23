@@ -1,0 +1,64 @@
+snakehead-sourcemap 1
+file dict_changed_in_eq.cppm dict_changed_in_eq.py
+50 8 class K:
+file dict_changed_in_eq.impl.cpp dict_changed_in_eq.py
+34 9 def __init__(self, x: int) -> None:
+39 10 self.x = x
+f 35 40 9 __init__
+43 12 def __repr__(self) -> str:
+50 13 return f"K{self.x}"
+f 44 51 12 __repr__
+54 15 def __eq__(self, other: object) -> bool:
+63 16 print("eq", self.x, end="; ")
+65 17 if DO:
+67 18 DO.pop()()
+77 19 return isinstance(other, K) and self.x == other.x
+f 55 78 15 __eq__
+81 21 def __hash__(self) -> int:
+87 22 return 1
+f 82 88 21 __hash__
+91 25 def pop() -> None:
+97 26 print("pop", D[0].popitem(), end="; ")
+f 92 100 25 pop
+103 29 def pop_all() -> None:
+108 30 while D[0]:
+110 31 pop()
+f 104 113 29 pop_all
+116 34 def add() -> None:
+122 35 D[0][K(50 + len(D[0]))] = 0
+f 117 135 34 add
+138 38 def pop_add() -> None:
+143 39 pop()
+146 40 add()
+f 139 148 38 pop_add
+151 43 def pops_adds() -> None:
+156 44 pop_all()
+159 45 add()
+161 46 add()
+f 152 163 43 pops_adds
+166 49 def drop_first() -> None:
+172 50 for k in D[0]:
+179 51 del D[0][k]
+182 52 break
+f 167 185 49 drop_first
+188 55 def garbage() -> None:
+193 56 xs = [[str(i)] for i in range(20000)]
+210 57 print(len(xs), end="; ")
+f 189 214 55 garbage
+217 60 def main() -> None:
+225 61 for act in [pop, pop_all, add, pop_add, pops_adds, drop_first, garbage]:
+238 62 for x in [1, 3, 9]:
+246 63 d = {K(1): 1, K(2): 2, K(3): 3}
+256 64 print()
+257 65 D[:] = [d]
+261 66 DO[:] = [act]
+265 67 print(d.get(K(x)), d)
+272 68 DO[:] = [act]
+276 69 d[K(x)] = 7
+279 70 print(d)
+f 218 286 60 main
+289 4 D: list["dict[K, int]"] = []
+297 5 DO: list[Callable[[], None]] = []
+299 73 main()
+f 290 301 1 <module>
+304 4 D: list["dict[K, int]"] = []

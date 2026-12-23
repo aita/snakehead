@@ -11,3 +11,4 @@ $init: may raise ValueError; may allocate: line 61 calls main, which allocates a
 $start: may raise ValueError; may allocate: line 61 calls $init, which calls main, which allocates a list (line 41)
 lambda (line 46): noraise; may allocate: line 46 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 51): noraise; noalloc
+lambda (line 51): noraise; noalloc
