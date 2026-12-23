@@ -180,13 +180,16 @@ template <class AnyStr> bool _is_text(AnyStr s);
 template <> inline bool _is_text<snakehead::str>(snakehead::str s);
 template <> inline bool _is_text<snakehead::bytes>(snakehead::bytes s);
 template <class AnyStr> ::snk::re::_engine::State* _state_of(::snk::re::_engine::Program* program,
+                                                             ::snk::re::_engine::State* st,
                                                              AnyStr string, snakehead::Int pos,
                                                              snakehead::Int endpos);
 template <> inline ::snk::re::_engine::State* _state_of<snakehead::str>(::snk::re::_engine::Program* program,
+                                                                        ::snk::re::_engine::State* st,
                                                                         snakehead::str string,
                                                                         snakehead::Int pos,
                                                                         snakehead::Int endpos);
 template <> inline ::snk::re::_engine::State* _state_of<snakehead::bytes>(::snk::re::_engine::Program* program,
+                                                                          ::snk::re::_engine::State* st,
                                                                           snakehead::bytes string,
                                                                           snakehead::Int pos,
                                                                           snakehead::Int endpos);
@@ -239,7 +242,7 @@ template <> inline Pattern<snakehead::bytes>* _compile<snakehead::bytes>(snakehe
 template <class AnyStr> Pattern<AnyStr>* _make(AnyStr pattern, snakehead::str text,
                                                snakehead::Int flags);
 
-constexpr std::int64_t snk_u_ZuFAR = std::int64_t{9223372036854775807};
+constexpr std::int64_t snk_u_ZuFAR = std::int64_t{4611686018427387903};
 constexpr std::int64_t MAXCACHE_ = 512;
 constexpr std::int64_t MAXTEMPLATES_ = 512;
 
@@ -301,12 +304,19 @@ struct Match : snakehead::Object {
     snakehead::Int pos{};
     snakehead::Int endpos{};
     std::variant<snakehead::Int, std::monostate> lastindex{};
-    snakehead::list<std::int64_t> _spans{};
+    std::int64_t _begin{};
+    std::int64_t _start{};
+    std::int64_t _end{};
+    snakehead::list<std::int64_t> _marks{};
 
     void init_(Pattern<AnyStr>* re, AnyStr string, snakehead::Int pos, snakehead::Int endpos,
                ::snk::re::_engine::State* st);
 
     snakehead::Int _index(std::variant<snakehead::Int, snakehead::str> group);
+
+    std::int64_t _from(snakehead::Int i);
+
+    std::int64_t _to(snakehead::Int i);
 
     std::variant<AnyStr, std::monostate> _part(snakehead::Int i);
 
@@ -362,7 +372,10 @@ template <class AnyStr> void Match<AnyStr>::trace_fields(snakehead::Tracer& t) c
     snakehead::trace(t, this->pos);
     snakehead::trace(t, this->endpos);
     snakehead::trace(t, this->lastindex);
-    snakehead::trace(t, this->_spans);
+    snakehead::trace(t, this->_begin);
+    snakehead::trace(t, this->_start);
+    snakehead::trace(t, this->_end);
+    snakehead::trace(t, this->_marks);
 }
 
 template <class AnyStr> const snakehead::GcType Match<AnyStr>::gc_type{sizeof(Match<AnyStr>),
@@ -377,7 +390,7 @@ template <class AnyStr> const snakehead::Descriptor Match<AnyStr>::descriptor{"r
                                                                               0,
                                                                               snakehead::object_offset_of<Match<AnyStr>>};
 
-// L339: class Pattern[AnyStr: (str, bytes)]:
+// L348: class Pattern[AnyStr: (str, bytes)]:
 // Compiled regular expression object.
 template <class AnyStr>
 struct Pattern : snakehead::Object {
@@ -391,6 +404,8 @@ struct Pattern : snakehead::Object {
     bool _istext{};
     snakehead::member<::snk::re::_engine::Program> _program{};
     snakehead::dict<AnyStr, Template_<AnyStr>*> _templates{};
+    snakehead::list<std::int64_t> _nothing{};
+    snakehead::list<::snk::re::_engine::State*> _states{};
 
     void init_(AnyStr pattern, snakehead::Int flags, snakehead::list<snakehead::Int> code,
                snakehead::Int groups, snakehead::dict<snakehead::str, snakehead::Int> names);
@@ -399,30 +414,32 @@ struct Pattern : snakehead::Object {
 
     ::snk::re::_engine::State* _state(AnyStr string, snakehead::Int pos, snakehead::Int endpos);
 
+    void _left(::snk::re::_engine::State* st);
+
     Match<AnyStr>* _found(AnyStr string, snakehead::Int pos, snakehead::Int endpos,
                           ::snk::re::_engine::State* st);
 
     Match<AnyStr>* match(AnyStr string, snakehead::Int pos = 0,
-                         snakehead::Int endpos = std::int64_t{9223372036854775807});
+                         snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     Match<AnyStr>* fullmatch(AnyStr string, snakehead::Int pos = 0,
-                             snakehead::Int endpos = std::int64_t{9223372036854775807});
+                             snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     Match<AnyStr>* search(AnyStr string, snakehead::Int pos = 0,
-                          snakehead::Int endpos = std::int64_t{9223372036854775807});
+                          snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     snakehead::Iterator<Match<AnyStr>*>* finditer(AnyStr string, snakehead::Int pos = 0,
-                                                  snakehead::Int endpos = std::int64_t{9223372036854775807});
+                                                  snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     snakehead::list<snakehead::Any> findall(AnyStr string, snakehead::Int pos = 0,
-                                            snakehead::Int endpos = std::int64_t{9223372036854775807});
+                                            snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     snakehead::list<AnyStr> _findall_texts(AnyStr string, snakehead::Int pos = 0,
-                                           snakehead::Int endpos = std::int64_t{9223372036854775807});
+                                           snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     snakehead::list<snakehead::tuple_of<AnyStr>> _findall_groups(AnyStr string,
                                                                  snakehead::Int pos = 0,
-                                                                 snakehead::Int endpos = std::int64_t{9223372036854775807});
+                                                                 snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     snakehead::list<std::variant<AnyStr, std::monostate>> split(AnyStr string,
                                                                 snakehead::Int maxsplit = 0);
@@ -456,6 +473,8 @@ template <class AnyStr> void Pattern<AnyStr>::trace_fields(snakehead::Tracer& t)
     snakehead::trace(t, this->_istext);
     snakehead::trace(t, this->_program);
     snakehead::trace(t, this->_templates);
+    snakehead::trace(t, this->_nothing);
+    snakehead::trace(t, this->_states);
 }
 
 template <class AnyStr> const snakehead::GcType Pattern<AnyStr>::gc_type{sizeof(Pattern<AnyStr>),
@@ -477,7 +496,7 @@ template <class AnyStr> inline bool key_equal(Pattern<AnyStr>* a,
 inline snakehead::dict<std::pair<snakehead::str, snakehead::Int>, Pattern<snakehead::str>*> _strs = snakehead::dict<std::pair<snakehead::str, snakehead::Int>, Pattern<snakehead::str>*>::of_object(nullptr);
 inline snakehead::dict<std::pair<snakehead::str, snakehead::Int>, Pattern<snakehead::bytes>*> _bytes = snakehead::dict<std::pair<snakehead::str, snakehead::Int>, Pattern<snakehead::bytes>*>::of_object(nullptr);
 
-// L382: def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Iterator[Match[AnyStr]]:
+// L412: def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
 // Return an iterator over all non-overlapping matches for the RE pattern in string.
 //
 // For each match, the iterator returns a match object.
@@ -499,10 +518,9 @@ struct Pattern_finditer final : snakehead::Generator<Match<AnyStr>*, snakehead::
     Match<AnyStr>* found = nullptr;
     ::snk::re::_engine::State* _state_1 = nullptr;
     bool search_1;
-    Match<AnyStr>* _found_1 = nullptr;
 
     Pattern_finditer(Pattern<AnyStr>* self, AnyStr string, snakehead::Int pos = 0,
-                     snakehead::Int endpos = std::int64_t{9223372036854775807});
+                     snakehead::Int endpos = std::int64_t{4611686018427387903});
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Match<AnyStr>*& out);
@@ -539,14 +557,14 @@ template <class AnyStr> bool Pattern_finditer<AnyStr>::snk_h_step(Match<AnyStr>*
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L386: st = self._state(string, pos, endpos)
+        // L416: st = self._state(string, pos, endpos)
         _state_1 = self->_state(string, pos, endpos);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
         st = _state_1;
-        // L387: while st.search():
+        // L417: while st.search():
         //           found = self._found(string, pos, endpos, st)
         //           st.advance()
         //           yield found
@@ -558,15 +576,9 @@ template <class AnyStr> bool Pattern_finditer<AnyStr>::snk_h_step(Match<AnyStr>*
             }
             if (!search_1)
                 break;
-            // L388: found = self._found(string, pos, endpos, st)
-            _found_1 = self->_found(string, pos, endpos, st);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            found = _found_1;
+            found = self->_found(string, pos, endpos, st);
             st->advance();
-            // L390: yield found
+            // L420: yield found
             snakehead::shadow::root<1>(snk_roots_, out = found);
             state = 1;
             return true;
@@ -576,6 +588,7 @@ template <class AnyStr> bool Pattern_finditer<AnyStr>::snk_h_step(Match<AnyStr>*
                 return snakehead::raised_out(this);
             }
         }
+        self->_left(st);
     }
     state = -1;
     return false;
@@ -610,7 +623,6 @@ template <class AnyStr> void Pattern_finditer<AnyStr>::trace_fields(snakehead::T
     snakehead::trace(t, this->found);
     snakehead::trace(t, this->_state_1);
     snakehead::trace(t, this->search_1);
-    snakehead::trace(t, this->_found_1);
 }
 
 template <class AnyStr> const snakehead::GcType Pattern_finditer<AnyStr>::gc_type{sizeof(Pattern_finditer<AnyStr>),
@@ -632,7 +644,7 @@ template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr st
 {
     this->re = re;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(re), decltype(pos), decltype(endpos),
-              decltype(st), snakehead::list<std::int64_t>, snakehead::Int);
+              decltype(st));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, re);
     snakehead::shadow::root<2>(snk_roots_, pos);
@@ -653,31 +665,15 @@ template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr st
                                                                                 std::monostate>{std::in_place_index<0>, st->lastindex} : std::variant<snakehead::Int,
                                                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::list<std::int64_t> spans{snakehead::fixed_sub<std::int64_t>(st->start, st->begin),
-                                        snakehead::fixed_sub<std::int64_t>(st->ptr, st->begin)};
-    snakehead::shadow::root<5>(snk_roots_, spans);
-    snakehead::Int i = 0;
-    snakehead::shadow::root<6>(snk_roots_, i);
-    while (i < re->groups * 2) {
-        std::int64_t a = st->marks[i];
-        std::int64_t b = st->marks[i + 1];
-        if (i + 1 <= st->lastmark && a >= 0 && b >= 0) {
-            spans.append(snakehead::fixed_sub<std::int64_t>(a, st->begin));
-            spans.append(snakehead::fixed_sub<std::int64_t>(b, st->begin));
-        } else {
-            spans.append(static_cast<std::int64_t>(-1));
-            spans.append(static_cast<std::int64_t>(-1));
-        }
-        snakehead::shadow::root<6>(snk_roots_, i += 2);
-    }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    _spans = snakehead::stored<snakehead::list<std::int64_t>>(this, spans);
-    snakehead::shadow::root<5>(snk_roots_, spans);
+    _begin = st->begin;
+    _start = st->start;
+    _end = st->ptr;
+    _marks = snakehead::stored<snakehead::list<std::int64_t>>(this,
+                                                              st->lastmark >= 0 ? st->marks.slice(0, snakehead::Int::from_i128(snakehead::i128(st->lastmark) + 1)) : re->_nothing);
     snakehead::shadow::root<0>(snk_roots_, this);
 }
 
-// L236: def _index(self, group: int | str) -> int:
+// L228: def _index(self, group: int | str) -> int:
 template <class AnyStr> snakehead::Int Match<AnyStr>::_index(std::variant<snakehead::Int,
                                                              snakehead::str> group)
 {
@@ -689,27 +685,63 @@ template <class AnyStr> snakehead::Int Match<AnyStr>::_index(std::variant<snakeh
         i = *std::get_if<0>(&group);
     }
     if (i < 0 || i > re->groups) {
-        // L242: raise IndexError("no such group")
+        // L234: raise IndexError("no such group")
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("no such group"))),
-                  242);
+                  234);
     }
     return i;
 }
 
-// L245: def _part(self, i: int) -> AnyStr | None:
+// L237: def _from(self, i: int) -> i64:
+template <class AnyStr> std::int64_t Match<AnyStr>::_from(snakehead::Int i)
+{
+    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    if (i == 0) {
+        return snakehead::fixed_sub<std::int64_t>(_start, _begin);
+    }
+    snakehead::Int k = snakehead::own::sub<1>(2 * i, snakehead::Int(1));
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    if (k >= snakehead::len(_marks) || _marks[k - 1] < 0 || _marks[k] < 0) {
+        return static_cast<std::int64_t>(-1);
+    }
+    return snakehead::fixed_sub<std::int64_t>(_marks[k - 1], _begin);
+}
+
+// L246: def _to(self, i: int) -> i64:
+template <class AnyStr> std::int64_t Match<AnyStr>::_to(snakehead::Int i)
+{
+    SNK_ROOTS(snakehead::ctx(), decltype(i));
+    snakehead::shadow::root<0>(snk_roots_, i);
+    return snakehead::fixed_sub<std::int64_t>(i == 0 ? _end : _marks[snakehead::own::sub<1>(2 * i, snakehead::Int(1))],
+                                              _begin);
+}
+
+// L250: def _part(self, i: int) -> AnyStr | None:
 template <class AnyStr> std::variant<AnyStr, std::monostate> Match<AnyStr>::_part(snakehead::Int i)
 {
-    std::int64_t a = _spans[2 * i];
+    SNK_LIB_FRAME(std::variant<AnyStr, std::monostate>);
+    SNK_ROOTS(snakehead::ctx(), decltype(i), AnyStr);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    std::int64_t a = _from(i);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_CHECK(251);
     if (a < 0) {
         return std::variant<AnyStr, std::monostate>{std::in_place_index<1>};
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(i));
+    // L254: return _cut(self.string, a, self._to(i))
+    AnyStr string_1 = string;
+    snakehead::shadow::root<1>(snk_roots_, string_1);
+    std::int64_t _to_1 = _to(i);
     snakehead::shadow::root<0>(snk_roots_, i);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(254);
     return std::variant<AnyStr, std::monostate>{std::in_place_index<0>,
-                                                ::snk::re::_cut<AnyStr>(string, a, _spans[snakehead::own::add<1>(2 * i, snakehead::Int(1))])};
+                                                ::snk::re::_cut<AnyStr>(string_1, a, _to_1)};
 }
 
-// L251: def group(self, group: int | str = 0, /) -> AnyStr | Any:
+// L256: def group(self, group: int | str = 0, /) -> AnyStr | Any:
 // Return subgroup(s) of the match by indices or names.
 //
 // For 0 returns the entire match.
@@ -717,21 +749,22 @@ template <class AnyStr> std::variant<AnyStr, std::monostate> Match<AnyStr>::grou
                                                                                   snakehead::str> group)
 {
     SNK_LIB_FRAME(std::variant<AnyStr, std::monostate>);
-    // L255: return self._part(self._index(group))
+    // L260: return self._part(self._index(group))
     snakehead::Int _index_1 = _index(group);
-    SNK_CHECK(255);
+    SNK_CHECK(260);
     std::variant<AnyStr, std::monostate> _part_1 = _part(_index_1);
-    SNK_CHECK(255);
+    SNK_CHECK(260);
     return _part_1;
 }
 
-// L257: def _whole(self) -> AnyStr:
+// L262: def _whole(self) -> AnyStr:
 template <class AnyStr> AnyStr Match<AnyStr>::_whole()
 {
-    return ::snk::re::_cut<AnyStr>(string, _spans[0], _spans[1]);
+    return ::snk::re::_cut<AnyStr>(string, snakehead::fixed_sub<std::int64_t>(_start, _begin),
+                                   snakehead::fixed_sub<std::int64_t>(_end, _begin));
 }
 
-// L261: def _several(self, *groups: int | str) -> tuple[AnyStr | Any, ...]:
+// L266: def _several(self, *groups: int | str) -> tuple[AnyStr | Any, ...]:
 template <class AnyStr> snakehead::tuple_of<std::variant<AnyStr, std::monostate>> Match<AnyStr>::_several(snakehead::tuple_of<std::variant<snakehead::Int,
                                                                                                           snakehead::str>> groups)
 {
@@ -745,31 +778,31 @@ template <class AnyStr> snakehead::tuple_of<std::variant<AnyStr, std::monostate>
     snakehead::shadow::root<2>(snk_roots_, out_);
     for (std::variant<snakehead::Int, snakehead::str> group : groups) {
         snakehead::shadow::root<3>(snk_roots_, group);
-        // L265: out.append(self.group(group))
+        // L270: out.append(self.group(group))
         std::variant<AnyStr, std::monostate> group_1 = this->group(group);
         snakehead::shadow::root<3>(snk_roots_, group);
-        SNK_CHECK(265);
+        SNK_CHECK(270);
         out_.append(group_1);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::to_tuple(out_);
 }
 
-// L268: def __getitem__(self, group: int | str, /) -> AnyStr | Any:
+// L273: def __getitem__(self, group: int | str, /) -> AnyStr | Any:
 // Return self[key].
 template <class AnyStr> std::variant<AnyStr, std::monostate> Match<AnyStr>::snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
                                                                                                  snakehead::str> group)
 {
     SNK_LIB_FRAME(std::variant<AnyStr, std::monostate>);
-    // L270: return self._part(self._index(group))
+    // L275: return self._part(self._index(group))
     snakehead::Int _index_1 = _index(group);
-    SNK_CHECK(270);
+    SNK_CHECK(275);
     std::variant<AnyStr, std::monostate> _part_1 = _part(_index_1);
-    SNK_CHECK(270);
+    SNK_CHECK(275);
     return _part_1;
 }
 
-// L272: def groups(self, default: AnyStr | None = None) -> tuple[AnyStr | Any, ...]:
+// L277: def groups(self, default: AnyStr | None = None) -> tuple[AnyStr | Any, ...]:
 // Return a tuple containing all the subgroups of the match, from 1.
 //
 // default
@@ -779,7 +812,7 @@ template <class AnyStr> snakehead::tuple_of<std::variant<AnyStr, std::monostate>
 {
     SNK_LIB_FRAME(snakehead::tuple_of<std::variant<AnyStr, std::monostate>>);
     snakehead::list<std::variant<AnyStr, std::monostate>> out_;
-    // L278: for i in range(1, self.re.groups + 1):
+    // L283: for i in range(1, self.re.groups + 1):
     //           part = self._part(i)
     //           out.append(default if part is None else part)
     SNK_ROOTS(snakehead::ctx(), decltype(default_), snakehead::list<std::variant<AnyStr,
@@ -810,7 +843,7 @@ template <class AnyStr> snakehead::tuple_of<std::variant<AnyStr, std::monostate>
             std::variant<AnyStr, std::monostate> part = _part(i_big_1);
             snakehead::shadow::root<6>(snk_roots_, part);
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            SNK_CHECK(279);
+            SNK_CHECK(284);
             out_.append(part.index() == 1 ? default_ : part);
             snakehead::shadow::unroot<6>(snk_roots_);
         }
@@ -818,7 +851,7 @@ template <class AnyStr> snakehead::tuple_of<std::variant<AnyStr, std::monostate>
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             std::variant<AnyStr, std::monostate> part = _part(i);
             snakehead::shadow::root<6>(snk_roots_, part);
-            SNK_CHECK(279);
+            SNK_CHECK(284);
             out_.append(part.index() == 1 ? default_ : part);
             snakehead::shadow::unroot<6>(snk_roots_);
         }
@@ -827,7 +860,7 @@ template <class AnyStr> snakehead::tuple_of<std::variant<AnyStr, std::monostate>
     return snakehead::to_tuple(out_);
 }
 
-// L283: def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
+// L288: def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
 // Return a dictionary containing all the named subgroups of the match, keyed by the subgroup name.
 //
 // default
@@ -844,88 +877,106 @@ template <class AnyStr> snakehead::dict<snakehead::str, std::variant<AnyStr, std
     for (auto [name, i] : re->_names.items()) {
         std::variant<AnyStr, std::monostate> part = _part(i);
         snakehead::shadow::root<2>(snk_roots_, part);
-        SNK_CHECK(290);
+        SNK_CHECK(295);
         out_.set(name, part.index() == 1 ? default_ : part);
         snakehead::shadow::unroot<2>(snk_roots_);
     }
     return out_;
 }
 
-// L294: def start(self, group: int | str = 0, /) -> int:
+// L299: def start(self, group: int | str = 0, /) -> int:
 // Return index of the start of the substring matched by group.
 template <class AnyStr> snakehead::Int Match<AnyStr>::start(std::variant<snakehead::Int,
                                                             snakehead::str> group)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L296: return _place(self.string, self._spans[2 * self._index(group)])
+    // L301: return _place(self.string, self._from(self._index(group)))
     AnyStr string_1 = string;
-    snakehead::list<std::int64_t> tmp_1 = _spans;
-    SNK_ROOTS(snakehead::ctx(), AnyStr, snakehead::list<std::int64_t>);
+    SNK_ROOTS(snakehead::ctx(), AnyStr);
     snakehead::shadow::root<0>(snk_roots_, string_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::Int _index_1 = _index(group);
-    SNK_CHECK(296);
-    std::int64_t at = tmp_1[2 * _index_1];
-    snakehead::shadow::unroot<1>(snk_roots_);
-    return ::snk::re::_place<AnyStr>(string_1, at);
+    SNK_CHECK(301);
+    std::int64_t _from_1 = _from(_index_1);
+    SNK_CHECK(301);
+    return ::snk::re::_place<AnyStr>(string_1, _from_1);
 }
 
-// L298: def end(self, group: int | str = 0, /) -> int:
+// L303: def end(self, group: int | str = 0, /) -> int:
 // Return index of the end of the substring matched by group.
 template <class AnyStr> snakehead::Int Match<AnyStr>::end(std::variant<snakehead::Int,
                                                           snakehead::str> group)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L300: return _place(self.string, self._spans[2 * self._index(group) + 1])
-    AnyStr string_1 = string;
-    snakehead::list<std::int64_t> tmp_1 = _spans;
-    SNK_ROOTS(snakehead::ctx(), AnyStr, snakehead::list<std::int64_t>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, string_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::Int _index_1 = _index(group);
-    snakehead::shadow::root<2>(snk_roots_, _index_1);
-    SNK_CHECK(300);
-    snakehead::Int tmp_2 = snakehead::own::add<1>(2 * _index_1, snakehead::Int(1));
-    std::int64_t at = tmp_1[tmp_2];
-    snakehead::shadow::unroot<1>(snk_roots_);
-    return ::snk::re::_place<AnyStr>(string_1, at);
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, AnyStr);
+    snakehead::Int i = _index(group);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_CHECK(305);
+    // L306: return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
+    std::int64_t _from_1 = _from(i);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_CHECK(306);
+    snakehead::Int value_1;
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (_from_1 >= 0) {
+        AnyStr string_1 = string;
+        snakehead::shadow::root<2>(snk_roots_, string_1);
+        std::int64_t _to_1 = _to(i);
+        snakehead::shadow::root<0>(snk_roots_, i);
+        SNK_CHECK(306);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   value_1 = ::snk::re::_place<AnyStr>(string_1, _to_1));
+    } else {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::Int(-1));
+    }
+    return value_1;
 }
 
-// L302: def span(self, group: int | str = 0, /) -> tuple[int, int]:
+// L308: def span(self, group: int | str = 0, /) -> tuple[int, int]:
 // For match object m, return the 2-tuple (m.start(group), m.end(group)).
 template <class AnyStr> std::pair<snakehead::Int, snakehead::Int> Match<AnyStr>::span(std::variant<snakehead::Int,
                                                                                       snakehead::str> group)
 {
     SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::Int>);
-    // L304: i = 2 * self._index(group)
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    snakehead::Int _index_1 = _index(group);
-    SNK_CHECK(304);
-    snakehead::Int i = 2 * _index_1;
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, AnyStr);
+    snakehead::Int i = _index(group);
     snakehead::shadow::root<0>(snk_roots_, i);
-    return {::snk::re::_place<AnyStr>(string, _spans[i]),
-            ::snk::re::_place<AnyStr>(string, _spans[i + 1])};
+    SNK_CHECK(310);
+    std::int64_t a = _from(i);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_CHECK(311);
+    if (a < 0) {
+        return {-1, -1};
+    }
+    // L314: return _place(self.string, a), _place(self.string, self._to(i))
+    snakehead::Int _place_1 = ::snk::re::_place<AnyStr>(string, a);
+    snakehead::shadow::root<1>(snk_roots_, _place_1);
+    AnyStr string_1 = string;
+    snakehead::shadow::root<2>(snk_roots_, string_1);
+    std::int64_t _to_1 = _to(i);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    SNK_CHECK(314);
+    return {_place_1, ::snk::re::_place<AnyStr>(string_1, _to_1)};
 }
 
-// L307: def expand(self, template: AnyStr) -> AnyStr:
+// L316: def expand(self, template: AnyStr) -> AnyStr:
 // Return the string obtained by doing backslash substitution on the string template, as done by the sub() method.
 template <class AnyStr> AnyStr Match<AnyStr>::expand(AnyStr template_)
 {
     SNK_LIB_FRAME(AnyStr);
-    // L309: return self._expand(self.re._template(template))
+    // L318: return self._expand(self.re._template(template))
     Template_<AnyStr>* _template_1 = re->_template(template_);
-    SNK_CHECK(309);
+    SNK_CHECK(318);
     AnyStr _expand_1 = _expand(_template_1);
-    SNK_CHECK(309);
+    SNK_CHECK(318);
     return _expand_1;
 }
 
-// L311: def _expand(self, t: _Template[AnyStr]) -> AnyStr:
+// L320: def _expand(self, t: _Template[AnyStr]) -> AnyStr:
 template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
 {
     SNK_LIB_FRAME(AnyStr);
     snakehead::list<AnyStr> out_{t->literals[0]};
-    // L313: for k in range(len(t.groups)):
+    // L322: for k in range(len(t.groups)):
     //           part = self._part(t.groups[k])
     //           if part is not None:
     //               out.append(part)
@@ -957,7 +1008,7 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
             snakehead::shadow::root<4>(snk_roots_, k_range_1);
             std::variant<AnyStr, std::monostate> part = _part(t->groups[k_big_1]);
             snakehead::shadow::root<6>(snk_roots_, part);
-            SNK_CHECK(314);
+            SNK_CHECK(323);
             if (part.index() != 1) {
                 out_.append(*std::get_if<0>(&part));
                 snakehead::shadow::root<6>(snk_roots_, part);
@@ -969,7 +1020,7 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
         for (std::int64_t k = k_a_1; k < k_b_1; k++) {
             std::variant<AnyStr, std::monostate> part = _part(t->groups[k]);
             snakehead::shadow::root<6>(snk_roots_, part);
-            SNK_CHECK(314);
+            SNK_CHECK(323);
             if (part.index() != 1) {
                 out_.append(*std::get_if<0>(&part));
                 snakehead::shadow::root<6>(snk_roots_, part);
@@ -979,64 +1030,64 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L318: return _joined(self.string, out)
+    // L327: return _joined(self.string, out)
     AnyStr _joined_1 = ::snk::re::_joined<AnyStr>(string, out_);
-    SNK_CHECK(318);
+    SNK_CHECK(327);
     return _joined_1;
 }
 
-// L321: def regs(self) -> tuple[tuple[int, int], ...]:
+// L330: def regs(self) -> tuple[tuple[int, int], ...]:
 template <class AnyStr> snakehead::tuple_of<std::pair<snakehead::Int, snakehead::Int>> Match<AnyStr>::regs()
 {
     SNK_LIB_FRAME(snakehead::tuple_of<std::pair<snakehead::Int, snakehead::Int>>);
-    // L322: return tuple([self.span(i) for i in range(self.re.groups + 1)])
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_322_21;
-    // L322: [self.span(i) for i in range(self.re.groups + 1)])
+    // L331: return tuple([self.span(i) for i in range(self.re.groups + 1)])
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_331_21;
+    // L331: [self.span(i) for i in range(self.re.groups + 1)])
     SNK_ROOTS(snakehead::ctx(), snakehead::list<std::pair<snakehead::Int, snakehead::Int>>,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_322_21);
-    snakehead::Int snk_h_v_i_322_21_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_322_21_from_1);
-    snakehead::Int snk_h_v_i_322_21_to_1 = re->groups + 1;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_322_21_to_1);
-    std::int64_t snk_h_v_i_322_21_a_1 = 0;
-    std::int64_t snk_h_v_i_322_21_b_1 = 0;
-    bool snk_h_v_i_322_21_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_322_21_from_1, snk_h_v_i_322_21_to_1, 1, snk_h_v_i_322_21_a_1,
-                            snk_h_v_i_322_21_b_1, nullptr, &snk_h_v_i_322_21_cut_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_322_21_from_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_322_21_to_1);
-    if (snk_h_v_i_322_21_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_322_21_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_322_21_from_1,
-                                                                                         snk_h_v_i_322_21_to_1,
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_331_21);
+    snakehead::Int snk_h_v_i_331_21_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_331_21_from_1);
+    snakehead::Int snk_h_v_i_331_21_to_1 = re->groups + 1;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_331_21_to_1);
+    std::int64_t snk_h_v_i_331_21_a_1 = 0;
+    std::int64_t snk_h_v_i_331_21_b_1 = 0;
+    bool snk_h_v_i_331_21_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_331_21_from_1, snk_h_v_i_331_21_to_1, 1, snk_h_v_i_331_21_a_1,
+                            snk_h_v_i_331_21_b_1, nullptr, &snk_h_v_i_331_21_cut_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_331_21_from_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_331_21_to_1);
+    if (snk_h_v_i_331_21_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_331_21_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_331_21_from_1,
+                                                                                         snk_h_v_i_331_21_to_1,
                                                                                          1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_322_21_range_1);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_322_21_from_1);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_322_21_to_1);
-        snakehead::Int snk_h_v_i_322_21_big_1;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_322_21_big_1);
-        for (; snk_h_v_i_322_21_range_1.next(snk_h_v_i_322_21_big_1); ) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_322_21_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_322_21_range_1);
-            // L322: [self.span(i) for i in range(self.re.groups + 1)])
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_331_21_range_1);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_331_21_from_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_331_21_to_1);
+        snakehead::Int snk_h_v_i_331_21_big_1;
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_331_21_big_1);
+        for (; snk_h_v_i_331_21_range_1.next(snk_h_v_i_331_21_big_1); ) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_331_21_big_1);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_331_21_range_1);
+            // L331: [self.span(i) for i in range(self.re.groups + 1)])
             std::pair<snakehead::Int, snakehead::Int> span_1 = span(std::variant<snakehead::Int,
-                                                                    snakehead::str>{std::in_place_index<0>, snk_h_v_i_322_21_big_1});
-            SNK_CHECK(322);
-            snk_h_comp_322_21.append(span_1);
+                                                                    snakehead::str>{std::in_place_index<0>, snk_h_v_i_331_21_big_1});
+            SNK_CHECK(331);
+            snk_h_comp_331_21.append(span_1);
         }
     } else {
-        for (std::int64_t snk_h_v_i_322_21 = snk_h_v_i_322_21_a_1; snk_h_v_i_322_21 < snk_h_v_i_322_21_b_1; snk_h_v_i_322_21++) {
-            // L322: [self.span(i) for i in range(self.re.groups + 1)])
+        for (std::int64_t snk_h_v_i_331_21 = snk_h_v_i_331_21_a_1; snk_h_v_i_331_21 < snk_h_v_i_331_21_b_1; snk_h_v_i_331_21++) {
+            // L331: [self.span(i) for i in range(self.re.groups + 1)])
             std::pair<snakehead::Int, snakehead::Int> span_2 = span(std::variant<snakehead::Int,
-                                                                    snakehead::str>{std::in_place_index<0>, snk_h_v_i_322_21});
-            SNK_CHECK(322);
-            snk_h_comp_322_21.append(span_2);
+                                                                    snakehead::str>{std::in_place_index<0>, snk_h_v_i_331_21});
+            SNK_CHECK(331);
+            snk_h_comp_331_21.append(span_2);
         }
     }
-    return snakehead::to_tuple(snk_h_comp_322_21);
+    return snakehead::to_tuple(snk_h_comp_331_21);
 }
 
-// L325: def lastgroup(self) -> str | None:
+// L334: def lastgroup(self) -> str | None:
 // The name of the last matched capturing group.
 template <class AnyStr> std::variant<snakehead::str, std::monostate> Match<AnyStr>::lastgroup()
 {
@@ -1051,7 +1102,7 @@ template <class AnyStr> std::variant<snakehead::str, std::monostate> Match<AnySt
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
 }
 
-// L334: def __repr__(self) -> str:
+// L343: def __repr__(self) -> str:
 template <class AnyStr> snakehead::str Match<AnyStr>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -1060,16 +1111,16 @@ template <class AnyStr> snakehead::str Match<AnyStr>::repr_()
     SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<AnyStr, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, this);
     auto [a, b] = span(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-    SNK_CHECK(335);
-    // L336: return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
+    SNK_CHECK(344);
+    // L345: return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
     std::variant<AnyStr, std::monostate> _part_1 = _part(0);
     snakehead::shadow::root<1>(snk_roots_, _part_1);
-    SNK_CHECK(336);
+    SNK_CHECK(345);
     return snakehead::format("<re.Match object; span=(", a, ", ", b, "), match=",
                              snakehead::str(::snk::re::union_repr_(_part_1)).slice(0, 50), ">");
 }
 
-// L342: def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
+// L351: def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
 template <class AnyStr> void Pattern<AnyStr>::init_(AnyStr pattern, snakehead::Int flags,
                                                     snakehead::list<snakehead::Int> code,
                                                     snakehead::Int groups,
@@ -1104,50 +1155,109 @@ template <class AnyStr> void Pattern<AnyStr>::init_(AnyStr pattern, snakehead::I
     snakehead::shadow::root<0>(snk_roots_, this);
     _istext = ::snk::re::_is_text<AnyStr>(pattern);
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L349: self._program: Program = Program(code, groups, self._istext)
+    // L358: self._program: Program = Program(code, groups, self._istext)
     ::snk::re::_engine::Program* program_1 = snakehead::init_rooted(snakehead::make<::snk::re::_engine::Program>(),
                                                                     code, groups, _istext);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(349);
+    SNK_CHECK(358);
     _program = program_1;
     _templates = snakehead::stored<snakehead::dict<AnyStr, Template_<AnyStr>*>>(this,
                                                                                 snakehead::dict<AnyStr,
                                                                                 Template_<AnyStr>*>());
     snakehead::shadow::root<0>(snk_roots_, this);
+    _nothing = snakehead::stored<snakehead::list<std::int64_t>>(this,
+                                                                snakehead::list<std::int64_t>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    _states = snakehead::stored<snakehead::list<::snk::re::_engine::State*>>(this,
+                                                                             snakehead::list<::snk::re::_engine::State*>());
+    snakehead::shadow::root<0>(snk_roots_, this);
 }
 
-// L353: def groupindex(self) -> dict[str, int]:
+// L364: def groupindex(self) -> dict[str, int]:
 // A dictionary mapping group names to group numbers.
 template <class AnyStr> snakehead::dict<snakehead::str, snakehead::Int> Pattern<AnyStr>::groupindex()
 {
     return _names.copy();
 }
 
-// L357: def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+// L368: def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
 template <class AnyStr> ::snk::re::_engine::State* Pattern<AnyStr>::_state(AnyStr string,
                                                                            snakehead::Int pos,
                                                                            snakehead::Int endpos)
 {
     SNK_LIB_FRAME(::snk::re::_engine::State*);
-    // L358: return _state_of(self._program, string, pos, endpos)
-    ::snk::re::_engine::State* _state_of_1 = ::snk::re::_state_of<AnyStr>(_program, string, pos,
-                                                                          endpos);
-    SNK_CHECK(358);
-    return _state_of_1;
+    ::snk::re::_engine::State* result = nullptr;
+    bool returning = false;
+    SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(pos), decltype(endpos),
+              ::snk::re::_engine::State*, ::snk::re::_engine::State*);
+    snakehead::shadow::root<0>(snk_roots_, string);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, endpos);
+    snakehead::shadow::root<3>(snk_roots_, result);
+    if (snakehead::len(_states) > 0) {
+        ::snk::re::_engine::State* st;
+        snakehead::try_(
+            [&] {
+                SNK_LIB_FRAME(void);
+                // L372: st = self._states.pop()
+                ::snk::re::_engine::State* tmp_1 = _states.pop();
+                SNK_CHECK(372);
+                snakehead::shadow::root<4>(snk_roots_, st = tmp_1);
+            },
+            snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                SNK_LIB_FRAME(void);
+                // L374: return _state_of(self._program, None, string, pos, endpos)
+                ::snk::re::_engine::State* _state_of_1 = ::snk::re::_state_of<AnyStr>(_program,
+                                                                                      nullptr,
+                                                                                      string, pos,
+                                                                                      endpos);
+                SNK_CHECK(374);
+                snakehead::shadow::root<3>(snk_roots_, result = _state_of_1);
+                returning = true;
+            }));
+        SNK_PASS
+        if (returning)
+            return result;
+        // L375: return _state_of(self._program, st, string, pos, endpos)
+        ::snk::re::_engine::State* _state_of_2 = ::snk::re::_state_of<AnyStr>(_program, st, string,
+                                                                              pos, endpos);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        SNK_CHECK(375);
+        return _state_of_2;
+    }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    // L376: return _state_of(self._program, None, string, pos, endpos)
+    ::snk::re::_engine::State* _state_of_3 = ::snk::re::_state_of<AnyStr>(_program, nullptr, string,
+                                                                          pos, endpos);
+    SNK_CHECK(376);
+    return _state_of_3;
 }
-// L360: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+
+// L378: def _left(self, st: State) -> None:
+template <class AnyStr> void Pattern<AnyStr>::_left(::snk::re::_engine::State* st)
+{
+    SNK_ROOTS(snakehead::ctx(), decltype(st));
+    snakehead::shadow::root<0>(snk_roots_, st);
+    st->text = snakehead::stored<snakehead::Any>(st, snakehead::Any());
+    snakehead::shadow::root<0>(snk_roots_, st);
+    if (snakehead::len(_states) < 4) {
+        _states.append(st);
+        snakehead::shadow::root<0>(snk_roots_, st);
+    }
+}
+// L384: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 template <> Match<snakehead::str>* Pattern<snakehead::str>::_found(snakehead::str string,
                                                                    snakehead::Int pos,
                                                                    snakehead::Int endpos,
                                                                    ::snk::re::_engine::State* st);
-// L360: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+// L384: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 template <> Match<snakehead::bytes>* Pattern<snakehead::bytes>::_found(snakehead::bytes string,
                                                                        snakehead::Int pos,
                                                                        snakehead::Int endpos,
                                                                        ::snk::re::_engine::State* st);
 
-// L364: def match(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Match[AnyStr] | None:
+// L388: def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
 // Matches zero or more characters at the beginning of the string.
 template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::match(AnyStr string, snakehead::Int pos,
                                                               snakehead::Int endpos)
@@ -1163,26 +1273,25 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::match(AnyStr string, sna
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, endpos);
-    SNK_CHECK(366);
-    // L367: return self._found(string, pos, endpos, st) if st.match() else None
+    SNK_CHECK(390);
+    // L391: found = self._found(string, pos, endpos, st) if st.match() else None
     bool match_1 = st->match();
-    SNK_CHECK(367);
-    Match<AnyStr>* value_1;
-    if (match_1) {
-        Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);
-        snakehead::shadow::root<0>(snk_roots_, string);
-        snakehead::shadow::root<1>(snk_roots_, pos);
-        snakehead::shadow::root<2>(snk_roots_, endpos);
-        snakehead::shadow::root<3>(snk_roots_, st);
-        SNK_CHECK(367);
-        snakehead::shadow::root<4>(snk_roots_, value_1 = _found_1);
-    } else {
-        snakehead::shadow::root<4>(snk_roots_, value_1 = nullptr);
-    }
-    return value_1;
+    SNK_CHECK(391);
+    Match<AnyStr>* found = match_1 ? _found(string, pos, endpos, st) : nullptr;
+    snakehead::shadow::root<4>(snk_roots_, found);
+    snakehead::shadow::root<0>(snk_roots_, string);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, endpos);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    _left(st);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    return found;
 }
 
-// L369: def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Match[AnyStr] | None:
+// L395: def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
 // Matches against all of the string.
 template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::fullmatch(AnyStr string, snakehead::Int pos,
                                                                   snakehead::Int endpos)
@@ -1198,27 +1307,26 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::fullmatch(AnyStr string,
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, endpos);
-    SNK_CHECK(371);
+    SNK_CHECK(397);
     st->match_all = true;
-    // L373: return self._found(string, pos, endpos, st) if st.match() else None
+    // L399: found = self._found(string, pos, endpos, st) if st.match() else None
     bool match_1 = st->match();
-    SNK_CHECK(373);
-    Match<AnyStr>* value_1;
-    if (match_1) {
-        Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);
-        snakehead::shadow::root<0>(snk_roots_, string);
-        snakehead::shadow::root<1>(snk_roots_, pos);
-        snakehead::shadow::root<2>(snk_roots_, endpos);
-        snakehead::shadow::root<3>(snk_roots_, st);
-        SNK_CHECK(373);
-        snakehead::shadow::root<4>(snk_roots_, value_1 = _found_1);
-    } else {
-        snakehead::shadow::root<4>(snk_roots_, value_1 = nullptr);
-    }
-    return value_1;
+    SNK_CHECK(399);
+    Match<AnyStr>* found = match_1 ? _found(string, pos, endpos, st) : nullptr;
+    snakehead::shadow::root<4>(snk_roots_, found);
+    snakehead::shadow::root<0>(snk_roots_, string);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, endpos);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    _left(st);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    return found;
 }
 
-// L375: def search(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Match[AnyStr] | None:
+// L403: def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
 // Scan through string looking for a match, and return a corresponding match object instance.
 //
 // Return None if no position in the string matches.
@@ -1236,26 +1344,25 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::search(AnyStr string, sn
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, endpos);
-    SNK_CHECK(379);
-    // L380: return self._found(string, pos, endpos, st) if st.search() else None
+    SNK_CHECK(407);
+    // L408: found = self._found(string, pos, endpos, st) if st.search() else None
     bool search_1 = st->search();
-    SNK_CHECK(380);
-    Match<AnyStr>* value_1;
-    if (search_1) {
-        Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);
-        snakehead::shadow::root<0>(snk_roots_, string);
-        snakehead::shadow::root<1>(snk_roots_, pos);
-        snakehead::shadow::root<2>(snk_roots_, endpos);
-        snakehead::shadow::root<3>(snk_roots_, st);
-        SNK_CHECK(380);
-        snakehead::shadow::root<4>(snk_roots_, value_1 = _found_1);
-    } else {
-        snakehead::shadow::root<4>(snk_roots_, value_1 = nullptr);
-    }
-    return value_1;
+    SNK_CHECK(408);
+    Match<AnyStr>* found = search_1 ? _found(string, pos, endpos, st) : nullptr;
+    snakehead::shadow::root<4>(snk_roots_, found);
+    snakehead::shadow::root<0>(snk_roots_, string);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, endpos);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    _left(st);
+    snakehead::shadow::root<3>(snk_roots_, st);
+    return found;
 }
 
-// L382: def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Iterator[Match[AnyStr]]:
+// L412: def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
 // Return an iterator over all non-overlapping matches for the RE pattern in string.
 //
 // For each match, the iterator returns a match object.
@@ -1265,18 +1372,18 @@ template <class AnyStr> snakehead::Iterator<Match<AnyStr>*>* Pattern<AnyStr>::fi
 {
     return snakehead::make<::snk::re::Pattern_finditer<AnyStr>>(this, string, pos, endpos);
 }
-// L392: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> list[Any]:
+// L423: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
 // Return a list of all non-overlapping matches of pattern in string.
 template <> snakehead::list<snakehead::Any> Pattern<snakehead::str>::findall(snakehead::str string,
                                                                              snakehead::Int pos,
                                                                              snakehead::Int endpos);
-// L392: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> list[Any]:
+// L423: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
 // Return a list of all non-overlapping matches of pattern in string.
 template <> snakehead::list<snakehead::Any> Pattern<snakehead::bytes>::findall(snakehead::bytes string,
                                                                                snakehead::Int pos,
                                                                                snakehead::Int endpos);
 
-// L405: def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> list[AnyStr]:
+// L436: def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
 template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_findall_texts(AnyStr string,
                                                                                 snakehead::Int pos,
                                                                                 snakehead::Int endpos)
@@ -1288,10 +1395,10 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_findall_texts(
     ::snk::re::_engine::State* st = _state(string, pos, endpos);
     snakehead::shadow::root<1>(snk_roots_, st);
     snakehead::shadow::root<0>(snk_roots_, string);
-    SNK_CHECK(407);
+    SNK_CHECK(438);
     snakehead::list<AnyStr> out_;
     snakehead::shadow::root<2>(snk_roots_, out_);
-    // L409: while st.search():
+    // L440: while st.search():
     //           if self.groups == 0:
     //               out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
     //           else:
@@ -1299,7 +1406,7 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_findall_texts(
     //           st.advance()
     while (true) {
         bool search_1 = st->search();
-        SNK_CHECK(409);
+        SNK_CHECK(440);
         if (!search_1)
             break;
         if (groups == 0) {
@@ -1307,17 +1414,20 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_findall_texts(
                                                 snakehead::fixed_sub<std::int64_t>(st->start, st->begin),
                                                 snakehead::fixed_sub<std::int64_t>(st->ptr, st->begin)));
         } else {
-            // L413: out.append(_marked(string, st, 0))
+            // L444: out.append(_marked(string, st, 0))
             AnyStr _marked_1 = ::snk::re::_marked<AnyStr>(string, st, 0);
-            SNK_CHECK(413);
+            SNK_CHECK(444);
             out_.append(_marked_1);
         }
         st->advance();
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    _left(st);
+    snakehead::shadow::root<1>(snk_roots_, st);
     return out_;
 }
 
-// L417: def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> list[tuple[AnyStr, ...]]:
+// L449: def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
 template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<AnyStr>::_findall_groups(AnyStr string,
                                                                                                       snakehead::Int pos,
                                                                                                       snakehead::Int endpos)
@@ -1330,10 +1440,10 @@ template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<Any
     ::snk::re::_engine::State* st = _state(string, pos, endpos);
     snakehead::shadow::root<1>(snk_roots_, st);
     snakehead::shadow::root<0>(snk_roots_, string);
-    SNK_CHECK(419);
+    SNK_CHECK(451);
     snakehead::list<snakehead::tuple_of<AnyStr>> out_;
     snakehead::shadow::root<2>(snk_roots_, out_);
-    // L421: while st.search():
+    // L453: while st.search():
     //           parts: list[AnyStr] = []
     //           for i in range(self.groups):
     //               parts.append(_marked(string, st, i))
@@ -1341,12 +1451,12 @@ template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<Any
     //           st.advance()
     while (true) {
         bool search_1 = st->search();
-        SNK_CHECK(421);
+        SNK_CHECK(453);
         if (!search_1)
             break;
         snakehead::list<AnyStr> parts;
         snakehead::shadow::root<3>(snk_roots_, parts);
-        // L423: for i in range(self.groups):
+        // L455: for i in range(self.groups):
         //           parts.append(_marked(string, st, i))
         snakehead::Int i_from_1 = snakehead::Int(0);
         snakehead::shadow::root<4>(snk_roots_, i_from_1);
@@ -1368,16 +1478,16 @@ template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<Any
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<7>(snk_roots_, i_big_1);
                 snakehead::shadow::root<6>(snk_roots_, i_range_1);
-                // L424: parts.append(_marked(string, st, i))
+                // L456: parts.append(_marked(string, st, i))
                 AnyStr _marked_1 = ::snk::re::_marked<AnyStr>(string, st, i_big_1);
-                SNK_CHECK(424);
+                SNK_CHECK(456);
                 parts.append(_marked_1);
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                // L424: parts.append(_marked(string, st, i))
+                // L456: parts.append(_marked(string, st, i))
                 AnyStr _marked_2 = ::snk::re::_marked<AnyStr>(string, st, i);
-                SNK_CHECK(424);
+                SNK_CHECK(456);
                 parts.append(_marked_2);
             }
         }
@@ -1386,10 +1496,13 @@ template <class AnyStr> snakehead::list<snakehead::tuple_of<AnyStr>> Pattern<Any
         snakehead::shadow::unroot<3>(snk_roots_);
         st->advance();
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    _left(st);
+    snakehead::shadow::root<1>(snk_roots_, st);
     return out_;
 }
 
-// L429: def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
+// L462: def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
 // Split string by the occurrences of pattern.
 template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pattern<AnyStr>::split(AnyStr string,
                                                                                                      snakehead::Int maxsplit)
@@ -1403,13 +1516,13 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
     ::snk::re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);
     snakehead::shadow::root<2>(snk_roots_, st);
     snakehead::shadow::root<0>(snk_roots_, string);
-    SNK_CHECK(431);
+    SNK_CHECK(464);
     snakehead::list<std::variant<AnyStr, std::monostate>> out_;
     snakehead::shadow::root<3>(snk_roots_, out_);
     std::int64_t last = st->begin;
     snakehead::Int n = 0;
     snakehead::shadow::root<4>(snk_roots_, n);
-    // L435: while (maxsplit == 0 or n < maxsplit) and st.search():
+    // L468: while (maxsplit == 0 or n < maxsplit) and st.search():
     //           out.append(_cut(string, last - st.begin, st.start - st.begin))
     //           # add groups (if any)
     //           for i in range(self.groups):
@@ -1424,14 +1537,14 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
         bool and_1 = maxsplit == 0 || n < maxsplit;
         if (and_1) {
             bool search_1 = st->search();
-            SNK_CHECK(435);
+            SNK_CHECK(468);
             and_1 = search_1;
         }
         if (!and_1)
             break;
         out_.append(std::variant<AnyStr,
                     std::monostate>{std::in_place_index<0>, ::snk::re::_cut<AnyStr>(string, snakehead::fixed_sub<std::int64_t>(last, st->begin), snakehead::fixed_sub<std::int64_t>(st->start, st->begin))});
-        // L438: for i in range(self.groups):
+        // L471: for i in range(self.groups):
         //           if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
         //               out.append(_marked(string, st, i))
         //           else:
@@ -1458,10 +1571,10 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
                 snakehead::shadow::root<7>(snk_roots_, i_range_1);
                 if (2 * i_big_1 < st->lastmark && st->marks[2 * i_big_1] >= 0 && st->marks[snakehead::own::add<1>(2 * i_big_1,
                                                                                                                   snakehead::Int(1))] >= 0) {
-                    // L440: out.append(_marked(string, st, i))
+                    // L473: out.append(_marked(string, st, i))
                     AnyStr _marked_1 = ::snk::re::_marked<AnyStr>(string, st, i_big_1);
                     snakehead::shadow::root<9>(snk_roots_, _marked_1);
-                    SNK_CHECK(440);
+                    SNK_CHECK(473);
                     out_.append(std::variant<AnyStr,
                                 std::monostate>{std::in_place_index<0>, _marked_1});
                     snakehead::shadow::unroot<9>(snk_roots_);
@@ -1473,10 +1586,10 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
                 if (snakehead::Int(2) * snakehead::Int(i) < st->lastmark && st->marks[snakehead::Int(2) * snakehead::Int(i)] >= 0 && st->marks[snakehead::own::add<1>(snakehead::Int(2) * snakehead::Int(i),
                                                                                                                                                                       snakehead::Int(1))] >= 0) {
-                    // L440: out.append(_marked(string, st, i))
+                    // L473: out.append(_marked(string, st, i))
                     AnyStr _marked_2 = ::snk::re::_marked<AnyStr>(string, st, i);
                     snakehead::shadow::root<10>(snk_roots_, _marked_2);
-                    SNK_CHECK(440);
+                    SNK_CHECK(473);
                     out_.append(std::variant<AnyStr,
                                 std::monostate>{std::in_place_index<0>, _marked_2});
                     snakehead::shadow::unroot<10>(snk_roots_);
@@ -1493,10 +1606,13 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
     snakehead::shadow::unroot<1>(snk_roots_);
     out_.append(std::variant<AnyStr,
                 std::monostate>{std::in_place_index<0>, ::snk::re::_cut<AnyStr>(string, snakehead::fixed_sub<std::int64_t>(last, st->begin), snakehead::fixed_sub<std::int64_t>(st->end, st->begin))});
+    snakehead::shadow::unroot<0>(snk_roots_);
+    _left(st);
+    snakehead::shadow::root<2>(snk_roots_, st);
     return out_;
 }
 
-// L449: def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
+// L483: def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
 template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_split_texts(AnyStr string,
                                                                               snakehead::Int maxsplit)
 {
@@ -1508,13 +1624,13 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_split_texts(An
     ::snk::re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);
     snakehead::shadow::root<2>(snk_roots_, st);
     snakehead::shadow::root<0>(snk_roots_, string);
-    SNK_CHECK(451);
+    SNK_CHECK(485);
     snakehead::list<AnyStr> out_;
     snakehead::shadow::root<3>(snk_roots_, out_);
     std::int64_t last = st->begin;
     snakehead::Int n = 0;
     snakehead::shadow::root<4>(snk_roots_, n);
-    // L455: while (maxsplit == 0 or n < maxsplit) and st.search():
+    // L489: while (maxsplit == 0 or n < maxsplit) and st.search():
     //           out.append(_cut(string, last - st.begin, st.start - st.begin))
     //           n += 1
     //           last = st.ptr
@@ -1523,7 +1639,7 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_split_texts(An
         bool and_1 = maxsplit == 0 || n < maxsplit;
         if (and_1) {
             bool search_1 = st->search();
-            SNK_CHECK(455);
+            SNK_CHECK(489);
             and_1 = search_1;
         }
         if (!and_1)
@@ -1539,35 +1655,38 @@ template <class AnyStr> snakehead::list<AnyStr> Pattern<AnyStr>::_split_texts(An
     snakehead::shadow::unroot<1>(snk_roots_);
     out_.append(::snk::re::_cut<AnyStr>(string, snakehead::fixed_sub<std::int64_t>(last, st->begin),
                                         snakehead::fixed_sub<std::int64_t>(st->end, st->begin)));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    _left(st);
+    snakehead::shadow::root<2>(snk_roots_, st);
     return out_;
 }
 
-// L463: def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
+// L498: def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
 // Return the string obtained by replacing the leftmost non-overlapping occurrences of pattern in string by the replacement repl.
 template <class AnyStr> AnyStr Pattern<AnyStr>::sub(std::variant<snakehead::fn<AnyStr(Match<AnyStr>*)>,
                                                     AnyStr> repl, AnyStr string,
                                                     snakehead::Int count)
 {
     SNK_LIB_FRAME(AnyStr);
-    // L465: return self.subn(repl, string, count)[0]
+    // L500: return self.subn(repl, string, count)[0]
     std::pair<AnyStr, snakehead::Int> subn_1 = subn(repl, string, count);
-    SNK_CHECK(465);
+    SNK_CHECK(500);
     return std::get<0>(subn_1);
 }
-// L467: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
+// L502: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
 // Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost non-overlapping occurrences of pattern with the replacement repl.
 template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::subn(std::variant<snakehead::fn<snakehead::str(Match<snakehead::str>*)>,
                                                                                     snakehead::str> repl,
                                                                                     snakehead::str string,
                                                                                     snakehead::Int count);
-// L467: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
+// L502: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
 // Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost non-overlapping occurrences of pattern with the replacement repl.
 template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes>::subn(std::variant<snakehead::fn<snakehead::bytes(Match<snakehead::bytes>*)>,
                                                                                         snakehead::bytes> repl,
                                                                                         snakehead::bytes string,
                                                                                         snakehead::Int count);
 
-// L501: def _template(self, repl: AnyStr) -> _Template[AnyStr]:
+// L537: def _template(self, repl: AnyStr) -> _Template[AnyStr]:
 template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr repl)
 {
     SNK_LIB_FRAME(Template_<AnyStr>*);
@@ -1582,18 +1701,18 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     }
     auto [literals, groups] = ::snk::re::_parser::parse_template(::snk::re::_decoded<AnyStr>(repl),
                                                                  _istext, this->groups, _names);
-    SNK_CHECK(505);
-    // L506: t = _Template([_encoded(repl, x) for x in literals], groups)
-    snakehead::list<AnyStr> snk_h_comp_506_22;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_506_22);
-    for (snakehead::str snk_h_v_x_506_22 : literals) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_506_22);
-        // L506: [_encoded(repl, x) for x in literals], groups)
-        AnyStr _encoded_1 = ::snk::re::_encoded<AnyStr>(repl, snk_h_v_x_506_22);
-        SNK_CHECK(506);
-        snk_h_comp_506_22.append(_encoded_1);
+    SNK_CHECK(541);
+    // L542: t = _Template([_encoded(repl, x) for x in literals], groups)
+    snakehead::list<AnyStr> snk_h_comp_542_22;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_542_22);
+    for (snakehead::str snk_h_v_x_542_22 : literals) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_542_22);
+        // L542: [_encoded(repl, x) for x in literals], groups)
+        AnyStr _encoded_1 = ::snk::re::_encoded<AnyStr>(repl, snk_h_v_x_542_22);
+        SNK_CHECK(542);
+        snk_h_comp_542_22.append(_encoded_1);
     }
-    Template_<AnyStr>* t = snakehead::init(snakehead::make<Template_<AnyStr>>(), snk_h_comp_506_22,
+    Template_<AnyStr>* t = snakehead::init(snakehead::make<Template_<AnyStr>>(), snk_h_comp_542_22,
                                            groups);
     snakehead::shadow::root<4>(snk_roots_, t);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -1605,16 +1724,16 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     snakehead::shadow::root<4>(snk_roots_, t);
     return t;
 }
-// L512: def __eq__(self, other: object) -> bool:
+// L548: def __eq__(self, other: object) -> bool:
 template <> bool Pattern<snakehead::str>::eq_(Pattern<snakehead::str>* other);
-// L512: def __eq__(self, other: object) -> bool:
+// L548: def __eq__(self, other: object) -> bool:
 template <> bool Pattern<snakehead::bytes>::eq_(Pattern<snakehead::bytes>* other);
-// L517: def __hash__(self) -> int:
+// L553: def __hash__(self) -> int:
 template <> snakehead::Int Pattern<snakehead::str>::hash_();
-// L517: def __hash__(self) -> int:
+// L553: def __hash__(self) -> int:
 template <> snakehead::Int Pattern<snakehead::bytes>::hash_();
 
-// L520: def __repr__(self) -> str:
+// L556: def __repr__(self) -> str:
 template <class AnyStr> snakehead::str Pattern<AnyStr>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -1656,81 +1775,102 @@ template <> inline bool _is_text<snakehead::bytes>(snakehead::bytes s)
 }
 
 template <class AnyStr> ::snk::re::_engine::State* _state_of(::snk::re::_engine::Program* program,
+                                                             ::snk::re::_engine::State* st,
                                                              AnyStr string, snakehead::Int pos,
                                                              snakehead::Int endpos);
 
 template <> inline ::snk::re::_engine::State* _state_of<snakehead::str>(::snk::re::_engine::Program* program,
+                                                                        ::snk::re::_engine::State* st,
                                                                         snakehead::str string,
                                                                         snakehead::Int pos,
                                                                         snakehead::Int endpos)
 {
     SNK_LIB_FRAME(::snk::re::_engine::State*);
-    SNK_ROOTS(snakehead::ctx(), decltype(program), decltype(string), decltype(pos),
-              decltype(endpos));
+    SNK_ROOTS(snakehead::ctx(), decltype(program), decltype(st), decltype(string), decltype(pos),
+              decltype(endpos), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, program);
-    snakehead::shadow::root<1>(snk_roots_, string);
-    snakehead::shadow::root<2>(snk_roots_, pos);
-    snakehead::shadow::root<3>(snk_roots_, endpos);
+    snakehead::shadow::root<1>(snk_roots_, st);
+    snakehead::shadow::root<2>(snk_roots_, string);
+    snakehead::shadow::root<3>(snk_roots_, pos);
+    snakehead::shadow::root<4>(snk_roots_, endpos);
     std::int64_t n = snakehead::len(string).value();
-    snakehead::shadow::root<1>(snk_roots_, string);
-    snakehead::shadow::root<2>(snk_roots_,
-                               pos = snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)));
-    snakehead::shadow::root<2>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, string);
     snakehead::shadow::root<3>(snk_roots_,
+                               pos = snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)));
+    snakehead::shadow::root<3>(snk_roots_, pos);
+    snakehead::shadow::root<4>(snk_roots_,
                                endpos = snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(endpos, n)));
-    snakehead::shadow::root<3>(snk_roots_, endpos);
+    snakehead::shadow::root<4>(snk_roots_, endpos);
     std::int64_t begin = snakehead::re::str_start();
-    std::int64_t start = pos != 0 ? snakehead::re::offset_of_index(string,
-                                                                   pos.value()) : static_cast<std::int64_t>(0);
-    snakehead::shadow::root<1>(snk_roots_, string);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    std::int64_t end = endpos != n ? snakehead::re::offset_of_index(string,
-                                                                    endpos.value()) : snakehead::re::str_size(string);
-    snakehead::shadow::root<1>(snk_roots_, string);
+    std::int64_t start = pos != 0 ? snakehead::fixed_add<std::int64_t>(begin,
+                                                                       snakehead::re::offset_of_index(string, pos.value())) : begin;
+    snakehead::shadow::root<2>(snk_roots_, string);
     snakehead::shadow::unroot<3>(snk_roots_);
-    // L546: return State(program, text_of_str(string), begin, begin + start, begin + end)
-    ::snk::re::_engine::State* state_1 = snakehead::init_rooted(snakehead::make<::snk::re::_engine::State>(),
-                                                                program,
-                                                                snakehead::re::text_of_str(string),
-                                                                begin,
-                                                                snakehead::fixed_add<std::int64_t>(begin, start),
-                                                                snakehead::fixed_add<std::int64_t>(begin, end));
-    snakehead::shadow::root<1>(snk_roots_, string);
-    SNK_CHECK(546);
-    return state_1;
+    std::int64_t end = snakehead::fixed_add<std::int64_t>(begin,
+                                                          endpos != n ? snakehead::re::offset_of_index(string, endpos.value()) : snakehead::re::str_size(string));
+    snakehead::shadow::root<2>(snk_roots_, string);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::Any text = snakehead::re::text_of_str(string);
+    snakehead::shadow::root<5>(snk_roots_, text);
+    snakehead::shadow::root<2>(snk_roots_, string);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    if (st == nullptr) {
+        // L589: return State(program, text, begin, start, end)
+        ::snk::re::_engine::State* state_1 = snakehead::init_rooted(snakehead::make<::snk::re::_engine::State>(),
+                                                                    program, text, begin, start,
+                                                                    end);
+        SNK_CHECK(589);
+        return state_1;
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    st->again(text, begin, start, end);
+    snakehead::shadow::root<5>(snk_roots_, text);
+    return st;
 }
 
 template <> inline ::snk::re::_engine::State* _state_of<snakehead::bytes>(::snk::re::_engine::Program* program,
+                                                                          ::snk::re::_engine::State* st,
                                                                           snakehead::bytes string,
                                                                           snakehead::Int pos,
                                                                           snakehead::Int endpos)
 {
     SNK_LIB_FRAME(::snk::re::_engine::State*);
-    SNK_ROOTS(snakehead::ctx(), decltype(program), decltype(string), decltype(pos),
-              decltype(endpos));
+    SNK_ROOTS(snakehead::ctx(), decltype(program), decltype(st), decltype(string), decltype(pos),
+              decltype(endpos), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, program);
-    snakehead::shadow::root<1>(snk_roots_, string);
-    snakehead::shadow::root<2>(snk_roots_, pos);
-    snakehead::shadow::root<3>(snk_roots_, endpos);
+    snakehead::shadow::root<1>(snk_roots_, st);
+    snakehead::shadow::root<2>(snk_roots_, string);
+    snakehead::shadow::root<3>(snk_roots_, pos);
+    snakehead::shadow::root<4>(snk_roots_, endpos);
     std::int64_t n = snakehead::len(string).value();
-    snakehead::shadow::root<1>(snk_roots_, string);
-    snakehead::shadow::root<2>(snk_roots_,
-                               pos = snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)));
-    snakehead::shadow::root<2>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, string);
     snakehead::shadow::root<3>(snk_roots_,
+                               pos = snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)));
+    snakehead::shadow::root<3>(snk_roots_, pos);
+    snakehead::shadow::root<4>(snk_roots_,
                                endpos = snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(endpos, n)));
-    snakehead::shadow::root<3>(snk_roots_, endpos);
+    snakehead::shadow::root<4>(snk_roots_, endpos);
     std::int64_t begin = snakehead::re::bytes_start();
-    // L549: return State(program, text_of_bytes(string), begin, begin + pos, begin + endpos)
-    ::snk::re::_engine::State* state_1 = snakehead::init_rooted(snakehead::make<::snk::re::_engine::State>(),
-                                                                program,
-                                                                snakehead::re::text_of_bytes(string),
-                                                                begin,
-                                                                snakehead::fixed_add<std::int64_t>(begin, pos.value()),
-                                                                snakehead::fixed_add<std::int64_t>(begin, endpos.value()));
-    snakehead::shadow::root<1>(snk_roots_, string);
-    SNK_CHECK(549);
-    return state_1;
+    std::int64_t start = snakehead::fixed_add<std::int64_t>(begin, pos.value());
+    snakehead::shadow::unroot<3>(snk_roots_);
+    std::int64_t end = snakehead::fixed_add<std::int64_t>(begin, endpos.value());
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::Any text = snakehead::re::text_of_bytes(string);
+    snakehead::shadow::root<5>(snk_roots_, text);
+    snakehead::shadow::root<2>(snk_roots_, string);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    if (st == nullptr) {
+        // L589: return State(program, text, begin, start, end)
+        ::snk::re::_engine::State* state_1 = snakehead::init_rooted(snakehead::make<::snk::re::_engine::State>(),
+                                                                    program, text, begin, start,
+                                                                    end);
+        SNK_CHECK(589);
+        return state_1;
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    st->again(text, begin, start, end);
+    snakehead::shadow::root<5>(snk_roots_, text);
+    return st;
 }
 
 template <class AnyStr> AnyStr _cut(AnyStr string, std::int64_t a, std::int64_t b);
@@ -1865,9 +2005,9 @@ template <> inline snakehead::bytes _encoded<snakehead::bytes>(snakehead::bytes 
                                                                snakehead::str s)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    // L594: return s.encode("latin-1")
+    // L636: return s.encode("latin-1")
     snakehead::bytes tmp_1 = snakehead::encode_latin1(s);
-    SNK_CHECK(594);
+    SNK_CHECK(636);
     return tmp_1;
 }
 
@@ -1875,45 +2015,45 @@ template <> inline snakehead::bytes _encoded<snakehead::bytes>(snakehead::bytes 
 
 export namespace snk::re {
 
-// L600: def match[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
+// L642: def match[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
 // Try to apply the pattern at the start of the string, returning
 // a Match object, or None if no match was found.
 template <class AnyStr> Match<AnyStr>* match(std::variant<Pattern<AnyStr>*, AnyStr> pattern,
                                              AnyStr string, snakehead::Int flags = 0)
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
-    // L603: return compile(pattern, flags).match(string)
+    // L645: return compile(pattern, flags).match(string)
     SNK_ROOTS(snakehead::ctx(), decltype(string), Pattern<AnyStr>*);
     snakehead::shadow::root<0>(snk_roots_, string);
     Pattern<AnyStr>* compile_1 = ::snk::re::compile<AnyStr>(pattern, flags);
     snakehead::shadow::root<1>(snk_roots_, compile_1);
-    SNK_CHECK(603);
-    Match<AnyStr>* match_1 = compile_1->match(string, 0, std::int64_t{9223372036854775807});
+    SNK_CHECK(645);
+    Match<AnyStr>* match_1 = compile_1->match(string, 0, std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, string);
-    SNK_CHECK(603);
+    SNK_CHECK(645);
     return match_1;
 }
 
-// L612: def search[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
+// L654: def search[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Match[AnyStr] | None:
 // Scan through string looking for a match to the pattern, returning
 // a Match object, or None if no match was found.
 template <class AnyStr> Match<AnyStr>* search(std::variant<Pattern<AnyStr>*, AnyStr> pattern,
                                               AnyStr string, snakehead::Int flags = 0)
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
-    // L615: return compile(pattern, flags).search(string)
+    // L657: return compile(pattern, flags).search(string)
     SNK_ROOTS(snakehead::ctx(), decltype(string), Pattern<AnyStr>*);
     snakehead::shadow::root<0>(snk_roots_, string);
     Pattern<AnyStr>* compile_1 = ::snk::re::compile<AnyStr>(pattern, flags);
     snakehead::shadow::root<1>(snk_roots_, compile_1);
-    SNK_CHECK(615);
-    Match<AnyStr>* search_1 = compile_1->search(string, 0, std::int64_t{9223372036854775807});
+    SNK_CHECK(657);
+    Match<AnyStr>* search_1 = compile_1->search(string, 0, std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, string);
-    SNK_CHECK(615);
+    SNK_CHECK(657);
     return search_1;
 }
 
-// L618: def sub[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0, flags: int = 0) -> AnyStr:
+// L660: def sub[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0, flags: int = 0) -> AnyStr:
 // Return the string obtained by replacing the leftmost
 // non-overlapping occurrences of the pattern in string by the
 // replacement repl.  repl can be either a string or a callable;
@@ -1926,7 +2066,7 @@ template <class AnyStr> AnyStr sub(std::variant<Pattern<AnyStr>*, AnyStr> patter
                                    snakehead::Int flags = 0)
 {
     SNK_LIB_FRAME(AnyStr);
-    // L626: return compile(pattern, flags).sub(repl, string, count)
+    // L668: return compile(pattern, flags).sub(repl, string, count)
     SNK_ROOTS(snakehead::ctx(), decltype(repl), decltype(string), decltype(count),
               Pattern<AnyStr>*);
     snakehead::shadow::root<0>(snk_roots_, repl);
@@ -1934,16 +2074,16 @@ template <class AnyStr> AnyStr sub(std::variant<Pattern<AnyStr>*, AnyStr> patter
     snakehead::shadow::root<2>(snk_roots_, count);
     Pattern<AnyStr>* compile_1 = ::snk::re::compile<AnyStr>(pattern, flags);
     snakehead::shadow::root<3>(snk_roots_, compile_1);
-    SNK_CHECK(626);
+    SNK_CHECK(668);
     AnyStr sub_1 = compile_1->sub(repl, string, count);
     snakehead::shadow::root<0>(snk_roots_, repl);
     snakehead::shadow::root<1>(snk_roots_, string);
     snakehead::shadow::root<2>(snk_roots_, count);
-    SNK_CHECK(626);
+    SNK_CHECK(668);
     return sub_1;
 }
 
-// L642: def split[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, maxsplit: int = 0, flags: int = 0) -> list[AnyStr | Any]:
+// L684: def split[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, maxsplit: int = 0, flags: int = 0) -> list[AnyStr | Any]:
 // Split the source string by the occurrences of the pattern,
 // returning a list containing the resulting substrings.  If
 // capturing parentheses are used in pattern, then the text of all
@@ -1958,22 +2098,22 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> sp
                                                                                     snakehead::Int flags = 0)
 {
     SNK_LIB_FRAME(snakehead::list<std::variant<AnyStr, std::monostate>>);
-    // L651: return compile(pattern, flags).split(string, maxsplit)
+    // L693: return compile(pattern, flags).split(string, maxsplit)
     SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(maxsplit), Pattern<AnyStr>*);
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, maxsplit);
     Pattern<AnyStr>* compile_1 = ::snk::re::compile<AnyStr>(pattern, flags);
     snakehead::shadow::root<2>(snk_roots_, compile_1);
-    SNK_CHECK(651);
+    SNK_CHECK(693);
     snakehead::list<std::variant<AnyStr, std::monostate>> split_1 = compile_1->split(string,
                                                                                      maxsplit);
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, maxsplit);
-    SNK_CHECK(651);
+    SNK_CHECK(693);
     return split_1;
 }
 
-// L654: def findall[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> list[Any]:
+// L696: def findall[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> list[Any]:
 // Return a list of all non-overlapping matches in the string.
 //
 // If one or more capturing groups are present in the pattern, return
@@ -1986,20 +2126,20 @@ template <class AnyStr> snakehead::list<snakehead::Any> findall(std::variant<Pat
                                                                 snakehead::Int flags = 0)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
-    // L662: return compile(pattern, flags).findall(string)
+    // L704: return compile(pattern, flags).findall(string)
     SNK_ROOTS(snakehead::ctx(), decltype(string), Pattern<AnyStr>*);
     snakehead::shadow::root<0>(snk_roots_, string);
     Pattern<AnyStr>* compile_1 = ::snk::re::compile<AnyStr>(pattern, flags);
     snakehead::shadow::root<1>(snk_roots_, compile_1);
-    SNK_CHECK(662);
+    SNK_CHECK(704);
     snakehead::list<snakehead::Any> findall_1 = compile_1->findall(string, 0,
-                                                                   std::int64_t{9223372036854775807});
+                                                                   std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, string);
-    SNK_CHECK(662);
+    SNK_CHECK(704);
     return findall_1;
 }
 
-// L665: def finditer[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Iterator[Match[AnyStr]]:
+// L707: def finditer[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], string: AnyStr, flags: int = 0) -> Iterator[Match[AnyStr]]:
 // Return an iterator over all non-overlapping matches in the
 // string.  For each match, the iterator returns a Match object.
 //
@@ -2010,16 +2150,16 @@ template <class AnyStr> snakehead::Iterator<Match<AnyStr>*>* finditer(std::varia
                                                                       snakehead::Int flags = 0)
 {
     SNK_LIB_FRAME(snakehead::Iterator<Match<AnyStr>*>*);
-    // L670: return compile(pattern, flags).finditer(string)
+    // L712: return compile(pattern, flags).finditer(string)
     SNK_ROOTS(snakehead::ctx(), decltype(string), Pattern<AnyStr>*);
     snakehead::shadow::root<0>(snk_roots_, string);
     Pattern<AnyStr>* compile_1 = ::snk::re::compile<AnyStr>(pattern, flags);
     snakehead::shadow::root<1>(snk_roots_, compile_1);
-    SNK_CHECK(670);
-    return compile_1->finditer(string, 0, std::int64_t{9223372036854775807});
+    SNK_CHECK(712);
+    return compile_1->finditer(string, 0, std::int64_t{4611686018427387903});
 }
 
-// L673: def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
+// L715: def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
 // Compile a regular expression pattern, returning a Pattern object.
 template <class AnyStr> Pattern<AnyStr>* compile(std::variant<Pattern<AnyStr>*, AnyStr> pattern,
                                                  snakehead::Int flags)
@@ -2030,20 +2170,20 @@ template <class AnyStr> Pattern<AnyStr>* compile(std::variant<Pattern<AnyStr>*, 
     snakehead::shadow::root<1>(snk_roots_, flags);
     if (pattern.index() == 0) {
         if (flags != 0) {
-            // L677: raise ValueError("cannot process flags argument with a compiled pattern")
+            // L719: raise ValueError("cannot process flags argument with a compiled pattern")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("cannot process flags argument with a compiled pattern"))),
-                      677);
+                      719);
         }
         return *std::get_if<0>(&pattern);
     }
-    // L679: return _compile(pattern, flags)
+    // L721: return _compile(pattern, flags)
     Pattern<AnyStr>* _compile_1 = ::snk::re::_compile<AnyStr>(*std::get_if<1>(&pattern), flags);
     snakehead::shadow::root<0>(snk_roots_, pattern);
-    SNK_CHECK(679);
+    SNK_CHECK(721);
     return _compile_1;
 }
 
-// L688: def escape[AnyStr: (str, bytes)](pattern: AnyStr) -> AnyStr:
+// L730: def escape[AnyStr: (str, bytes)](pattern: AnyStr) -> AnyStr:
 // Escape special characters in a string.
 template <class AnyStr> AnyStr escape(AnyStr pattern)
 {
@@ -2060,10 +2200,10 @@ template <class AnyStr> AnyStr escape(AnyStr pattern)
         out_.append(c);
         snakehead::shadow::root<2>(snk_roots_, c);
     }
-    // L701: return _encoded(pattern, "".join(out))
+    // L743: return _encoded(pattern, "".join(out))
     AnyStr _encoded_1 = ::snk::re::_encoded<AnyStr>(pattern, snakehead::str("").join(out_));
     snakehead::shadow::root<1>(snk_roots_, out_);
-    SNK_CHECK(701);
+    SNK_CHECK(743);
     return _encoded_1;
 }
 
@@ -2071,7 +2211,7 @@ template <class AnyStr> AnyStr escape(AnyStr pattern)
 
 namespace snk::re {
 
-// L714: def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
+// L756: def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
 template <class V> std::pair<snakehead::str, snakehead::Int> _oldest(snakehead::dict<std::pair<snakehead::str,
                                                                      snakehead::Int>, V> cache)
 {
@@ -2079,9 +2219,9 @@ template <class V> std::pair<snakehead::str, snakehead::Int> _oldest(snakehead::
     for (std::pair<snakehead::str, snakehead::Int> key : cache) {
         return key;
     }
-    // L717: raise KeyError("an empty cache")
+    // L759: raise KeyError("an empty cache")
     SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("an empty cache"))),
-              717);
+              759);
 }
 
 template <class AnyStr> Pattern<AnyStr>* _compile(AnyStr pattern, snakehead::Int flags);
@@ -2100,14 +2240,14 @@ template <> inline Pattern<snakehead::str>* _compile<snakehead::str>(snakehead::
     }
     Pattern<snakehead::str>* p = ::snk::re::_make<snakehead::str>(pattern, pattern, flags);
     snakehead::shadow::root<2>(snk_roots_, p);
-    SNK_CHECK(726);
+    SNK_CHECK(768);
     if ((flags & ::snk::re::_constants::SRE_FLAG_DEBUG) == 0) {
         if (snakehead::len(::snk::re::_strs) >= MAXCACHE_) {
-            // L730: del _strs[_oldest(_strs)]
+            // L772: del _strs[_oldest(_strs)]
             std::pair<snakehead::str, snakehead::Int> _oldest_1 = ::snk::re::_oldest<Pattern<snakehead::str>*>(::snk::re::_strs);
-            SNK_CHECK(730);
+            SNK_CHECK(772);
             ::snk::re::_strs.erase(_oldest_1);
-            SNK_CHECK(730);
+            SNK_CHECK(772);
         }
         ::snk::re::_strs.set(std::pair<snakehead::str, snakehead::Int>{pattern, flags}, p);
         snakehead::shadow::root<2>(snk_roots_, p);
@@ -2133,14 +2273,14 @@ template <> inline Pattern<snakehead::bytes>* _compile<snakehead::bytes>(snakehe
     Pattern<snakehead::bytes>* q = ::snk::re::_make<snakehead::bytes>(pattern, text, flags);
     snakehead::shadow::root<3>(snk_roots_, q);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(738);
+    SNK_CHECK(780);
     if ((flags & ::snk::re::_constants::SRE_FLAG_DEBUG) == 0) {
         if (snakehead::len(::snk::re::_bytes) >= MAXCACHE_) {
-            // L741: del _bytes[_oldest(_bytes)]
+            // L783: del _bytes[_oldest(_bytes)]
             std::pair<snakehead::str, snakehead::Int> _oldest_1 = ::snk::re::_oldest<Pattern<snakehead::bytes>*>(::snk::re::_bytes);
-            SNK_CHECK(741);
+            SNK_CHECK(783);
             ::snk::re::_bytes.erase(_oldest_1);
-            SNK_CHECK(741);
+            SNK_CHECK(783);
         }
         ::snk::re::_bytes.set(std::pair<snakehead::str, snakehead::Int>{text, flags}, q);
         snakehead::shadow::root<3>(snk_roots_, q);
@@ -2148,7 +2288,7 @@ template <> inline Pattern<snakehead::bytes>* _compile<snakehead::bytes>(snakehe
     return q;
 }
 
-// L746: def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
+// L788: def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
 template <class AnyStr> Pattern<AnyStr>* _make(AnyStr pattern, snakehead::str text,
                                                snakehead::Int flags)
 {
@@ -2163,21 +2303,21 @@ template <class AnyStr> Pattern<AnyStr>* _make(AnyStr pattern, snakehead::str te
                                                                   flags);
     snakehead::shadow::root<3>(snk_roots_, p);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(747);
+    SNK_CHECK(789);
     snakehead::list<snakehead::Int> code = ::snk::re::_compiler::make_code(p, flags);
     snakehead::shadow::root<4>(snk_roots_, code);
-    SNK_CHECK(748);
+    SNK_CHECK(790);
     if ((flags & ::snk::re::_constants::SRE_FLAG_DEBUG) != 0) {
         snakehead::print();
         ::snk::re::_compiler::dis(code);
-        SNK_CHECK(751);
+        SNK_CHECK(793);
     }
-    // L752: return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
+    // L794: return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
     Pattern<AnyStr>* pattern_1 = snakehead::init_rooted(snakehead::make<Pattern<AnyStr>>(), pattern,
                                                         flags | p->state_->flags, code,
                                                         p->state_->groups() - 1,
                                                         p->state_->groupdict);
-    SNK_CHECK(752);
+    SNK_CHECK(794);
     return pattern_1;
 }
 

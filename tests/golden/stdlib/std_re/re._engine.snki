@@ -82,6 +82,7 @@ class _Linker: heap
   field code: list[int]
   field istext: bool
   field at: int
+  field refers: bool
   def __init__(code: list[int], istext: bool) -> None: noalloc; escapes code, istext
   def set_node(words: list[int], fold: int, negated: bool) -> _Node: may raise ValueError, MemoryError, IndexError; may allocate; escapes words, fold, negated
   def one(i: int) -> _Node: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate
@@ -112,8 +113,13 @@ class Program: heap
   field literal: bool
   field first: bytes
   field set: _Node
+  field run: _Node | None
   def __init__(code: list[int], groups: int, istext: bool) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, KeyError; may allocate; escapes code, groups, istext
 def _mark_alternatives(start: _Node) -> None: may raise IndexError, KeyError, ValueError, MemoryError, KeyboardInterrupt, RecursionError; may allocate; escapes start
+def _follows(table: bytes, c: i64, istext: bool) -> bool: may allocate
+def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64: may allocate; escapes ptr
+def _run_of(node: _Node, istext: bool) -> _Node | None: may raise IndexError; may allocate; escapes node
+def _after_run(st: State, node: _Node, ptr: i64) -> i64: may raise IndexError, ValueError; may allocate; escapes ptr
 def _mark_alternative(alt: _Node) -> None: may raise ValueError, MemoryError, IndexError, KeyboardInterrupt, RecursionError; may allocate
 const _J_NONE: int = 0
 const _J_BRANCH: int = 1
@@ -167,10 +173,11 @@ class State: heap
   field steps: i64
   field top: _Frame
   def __init__(program: Program, text: Any, begin: i64, start: i64, end: i64) -> None: may raise MemoryError; may allocate; escapes program, text, begin, start, end
+  def again(text: Any, begin: i64, start: i64, end: i64) -> None: noalloc; escapes text, begin, start, end
   def reset() -> None: noalloc
   def advance() -> None: may allocate
   def match() -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate
-  def search() -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate
+  def search() -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate
 def _save_marks(st: State, lastmark: i64) -> None: may raise IndexError; may allocate
 def _restore_marks(st: State, lastmark: i64) -> None: may raise IndexError; may allocate
 def _drop_marks(st: State, lastmark: i64) -> None: may raise IndexError, KeyError, ValueError; may allocate
@@ -184,5 +191,5 @@ def _same_group(st: State, node: _Node, ptr: i64) -> i64: may raise IndexError; 
 def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame: may allocate; escapes jump, node, ptr, toplevel
 def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64: may raise IndexError; may allocate; escapes i
 def _match(st: State, node: _Node, toplevel: bool) -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate; escapes node, toplevel
-def _search(st: State) -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate
-cpp-interface 30ba7ba1c75185266aec667d55ea1ce3
+def _search(st: State) -> bool: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate
+cpp-interface e01fb6d8fd91d5fb4e249345b688341f

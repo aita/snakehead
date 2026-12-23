@@ -74,14 +74,26 @@ raw pointer, so a collector that moves objects may run between two reads.
   literal prefix is searched for with the runtime's byte search, one with a first set by a loop
   over its table; the first bytes are found for more patterns than CPython's compiler does it for
   (`(?i)abc`, alternatives), and an alternative whose first byte does not fit is not entered.
+- **A repeat knows what may follow it.** A greedy repeat of one character has the first bytes of the
+  rest of the pattern, where they are known, and tries only the ends that one of them follows. If
+  nothing it repeats is one of them, only the run's end can do: a search for `(\w+)@` that fails
+  there goes on after the run, where CPython's tries each letter of the word (`Program.run`).
+- **What a match runs in is kept** for the pattern's next call (`Pattern._states`): its contexts, its
+  marks. A `Match` copies the marks and works out places when it is asked.
 - **The stack.** `sre_lib.h`'s contexts are objects in a chain, used again when they are left; the
   saved marks are a list of ints. Nothing recurses with the text's length.
 - **Interrupts.** The loops of a standard module have no interrupt check (exceptions.md, "Interrupt
   checks"), so the matcher makes one of its own every 4096 instructions, as CPython's does. A
   `KeyboardInterrupt` leaves the engine as any exception does.
-- The dev profile does not optimise, and the engine is a loop over instructions: it will be many times
-  slower there. If the measurement of step 4 confirms it, the module should be built with `-O1` in
-  the dev profile too, as the runtime could be (question 5).
+- **Speed.** `python bench/re/compare.py` times some fifty uses of the module against CPython, whose
+  engine is C: in the release profile 0.6 of its time (geometric mean; clang 18, x86-64). Most ASCII
+  ones take 0.2 to 0.9 of it; above it, to about 1.5, are a tokenizer's alternatives, a call for each
+  short line, and texts beyond ASCII whose places are asked (a place in such a str is counted from
+  its bytes). The register VM takes 9 times CPython's time.
+- **The dev profile** does not optimise, and the engine is a loop over instructions: 8 times CPython's
+  time there. With `re/_engine.py` alone built with `-O1` it is 2.8 times, and the first build of a
+  program that imports `re` takes 4 seconds more, as the unit cannot use the precompiled header of
+  the others (question 5).
 
 ## 5. What a typed program sees
 
@@ -126,13 +138,26 @@ Until methods can be overloaded, the compiler sends `group()`, `group(0)` and `m
 
 ## 7. Steps
 
+Done, but for the last:
+
 1. Parser and compiler, their code equal to CPython's over the patterns of `test_re.py` and
    `re_tests.py`. 2. The engine. 3. The module. 4. CPython's `test_re` on both paths, a random
    differential test with a reducer, the benchmark. 5. The modules that wait for `re`.
 
+`tests/re_test.py` compares with CPython, compiled and in the VM: the code of every pattern
+`test_re.py` compiles; the matches of every pair of a pattern and a text it uses; and all that the
+module's functions and the methods of `Pattern` and `Match` give (`tests/re/module.py`, which CPython
+runs too) for those pairs and for the calls it makes with a replacement, a count, a pos or an endpos
+(`tests/re/calls.jsonl`, taken by running it: `tests/re/record.py`); then the same of patterns, texts
+and replacements made at random, a difference reduced to a short one. `test_re.py` itself is not a
+typed program. What of it has no counterpart here: `Scanner`, pickling and copying, subclasses of str
+and bytes, memoryviews, weak references, warnings, `\N{...}`, locales other than C's, and its
+tests of CPython's own C code.
+
 ## 8. Questions
 
-Answered: all five as recommended; the first is a rule for every `T | Any` (types.md).
+Answered: the first four as recommended, the first as a rule for every `T | Any` (types.md); the
+fifth has its numbers (section 4).
 
 1. **`group(n)`'s type.** mypy lets a program write `m.group(1).upper()` and `m.group(1) is None`
    alike.

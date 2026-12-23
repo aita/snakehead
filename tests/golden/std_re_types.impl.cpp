@@ -44,7 +44,7 @@ std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(sn
               std::monostate>, snakehead::str, std::variant<snakehead::str, std::monostate>,
               snakehead::str);
     ::snk::re::Match<snakehead::str>* m = ::snk::std_re_types::LINE->match(line, 0,
-                                                                           std::int64_t{9223372036854775807});
+                                                                           std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, m);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
@@ -101,7 +101,7 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(24);
         ::snk::re::Match<snakehead::str>* m = ::snk::std_re_types::LINE->match(line, 0,
-                                                                               std::int64_t{9223372036854775807});
+                                                                               std::int64_t{4611686018427387903});
         snakehead::shadow::root<3>(snk_roots_, m);
         snakehead::shadow::root<2>(snk_roots_, line);
         SNK_CHECK(25);
@@ -172,17 +172,11 @@ snakehead::str number(::snk::re::Match<snakehead::str>* m)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L37: return str(int(m.group()) * 2)
-    SNK_ROOTS(depth_.context(), decltype(m), snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(m), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::str _whole_1 = m->_whole();
-    snakehead::shadow::root<1>(snk_roots_, _whole_1);
+    snakehead::Int tmp_1 = snakehead::parse_int(m->_whole());
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_1 = snakehead::parse_int(_whole_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, _whole_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     return snakehead::to_str(tmp_1 * 2);
@@ -220,9 +214,7 @@ snakehead::Int total(snakehead::str text)
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(42);
                 // L43: n += int(m.group())
-                snakehead::str _whole_1 = m->_whole();
-                SNK_CHECK(43);
-                snakehead::Int tmp_1 = snakehead::parse_int(_whole_1);
+                snakehead::Int tmp_1 = snakehead::parse_int(m->_whole());
                 SNK_CHECK(43);
                 snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, tmp_1));
                 snakehead::shadow::root<0>(snk_roots_, n);
@@ -269,13 +261,10 @@ void groups()
     // L50: whole = [m.group(), m.group(0), m[0]]
     snakehead::str _whole_1 = m->_whole();
     snakehead::shadow::root<1>(snk_roots_, _whole_1);
-    SNK_CHECK(50);
     snakehead::str _whole_2 = m->_whole();
     snakehead::shadow::root<2>(snk_roots_, _whole_2);
-    SNK_CHECK(50);
     snakehead::str _whole_3 = m->_whole();
     snakehead::shadow::root<3>(snk_roots_, _whole_3);
-    SNK_CHECK(50);
     snakehead::list<snakehead::str> whole{_whole_1, _whole_2, _whole_3};
     snakehead::shadow::root<4>(snk_roots_, whole);
     // L51: print("/".join(whole), shout(whole[0]))
@@ -356,12 +345,10 @@ void groups()
     snakehead::shadow::safe_point();
     if (b != nullptr) {
         // L56: print(b.group(), b[0], b.group(1, 2), b.groups(b"-"), b.group(2) is None)
-        snakehead::bytes _whole_4 = b->_whole();
-        snakehead::shadow::root<14>(snk_roots_, _whole_4);
-        SNK_CHECK(56);
-        snakehead::bytes _whole_5 = b->_whole();
-        snakehead::shadow::root<15>(snk_roots_, _whole_5);
-        SNK_CHECK(56);
+        snakehead::bytes snk_u_1 = b->_whole();
+        snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+        snakehead::bytes snk_u_2 = b->_whole();
+        snakehead::shadow::root<15>(snk_roots_, snk_u_2);
         snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>> _several_3 = b->_several(snakehead::tuple_of<std::variant<snakehead::Int,
                                                                                                      snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}});
         snakehead::shadow::root<16>(snk_roots_, _several_3);
@@ -375,16 +362,18 @@ void groups()
                                                                           snakehead::str>{std::in_place_index<0>, 2});
         snakehead::shadow::root<18>(snk_roots_, group_2);
         SNK_CHECK(56);
-        snakehead::print(_whole_4, _whole_5, _several_3, groups_1, group_2.index() == 1);
+        bool snk_u_3 = group_2.index() == 1;
+        snakehead::shadow::unroot<18>(snk_roots_);
+        snakehead::shadow::safe_point();
+        snakehead::print(snk_u_1, snk_u_2, _several_3, groups_1, snk_u_3);
         snakehead::shadow::root<16>(snk_roots_, _several_3);
-        snakehead::shadow::root<14>(snk_roots_, _whole_4);
-        snakehead::shadow::root<15>(snk_roots_, _whole_5);
         snakehead::shadow::root<17>(snk_roots_, groups_1);
+        snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<15>(snk_roots_, snk_u_2);
         snakehead::shadow::unroot<16>(snk_roots_);
+        snakehead::shadow::unroot<17>(snk_roots_);
         snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::unroot<15>(snk_roots_);
-        snakehead::shadow::unroot<18>(snk_roots_);
-        snakehead::shadow::unroot<17>(snk_roots_);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<13>(snk_roots_);
@@ -422,15 +411,9 @@ snakehead::str lambda_closure_1::operator()(::snk::re::Match<snakehead::str>* q)
     static constexpr snakehead::Function fn_{"<lambda>", "std_re_types.py", 111};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L111: q.group())[0].group())
-    SNK_ROOTS(depth_.context(), decltype(q), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(q));
     snakehead::shadow::root<0>(snk_roots_, q);
-    snakehead::str _whole_1 = q->_whole();
-    snakehead::shadow::root<1>(snk_roots_, _whole_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(111);
-    snakehead::shadow::safe_point();
-    return _whole_1;
+    return q->_whole();
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
@@ -855,7 +838,7 @@ void main()
     snakehead::shadow::root<48>(snk_roots_, compile_4);
     SNK_CHECK(98);
     snakehead::list<snakehead::str> ws = compile_4->_findall_texts("one two", 0,
-                                                                   std::int64_t{9223372036854775807});
+                                                                   std::int64_t{4611686018427387903});
     snakehead::shadow::root<49>(snk_roots_, ws);
     SNK_CHECK(98);
     snakehead::print(ws, snakehead::len(ws[0]));
@@ -871,7 +854,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::tuple_of<snakehead::str>> snk_h_part_settled_100_32 = compile_5->_findall_groups("a-1 b-2",
                                                                                                                 0,
-                                                                                                                std::int64_t{9223372036854775807});
+                                                                                                                std::int64_t{4611686018427387903});
     snakehead::shadow::root<51>(snk_roots_, snk_h_part_settled_100_32);
     SNK_CHECK(100);
     // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
@@ -929,7 +912,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_1 = compile_6->_findall_groups("a-1 b-2",
                                                                                                         0,
-                                                                                                        std::int64_t{9223372036854775807});
+                                                                                                        std::int64_t{4611686018427387903});
     snakehead::shadow::root<59>(snk_roots_, _findall_groups_1);
     SNK_CHECK(102);
     for (snakehead::tuple_of<snakehead::str> snk_h_item102_8 : _findall_groups_1) {
@@ -967,7 +950,7 @@ void main()
     snakehead::shadow::root<62>(snk_roots_, compile_7);
     SNK_CHECK(104);
     snakehead::list<snakehead::str> _findall_texts_1 = compile_7->_findall_texts("ab cd", 0,
-                                                                                 std::int64_t{9223372036854775807});
+                                                                                 std::int64_t{4611686018427387903});
     snakehead::shadow::root<63>(snk_roots_, _findall_texts_1);
     SNK_CHECK(104);
     for (snakehead::str w : _findall_texts_1) {
@@ -979,7 +962,7 @@ void main()
     // L106: print(PAIR.findall("a-1 b-2"), PAIR.split("x a-1 y"))
     snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_2 = ::snk::std_re_types::PAIR->_findall_groups("a-1 b-2",
                                                                                                                         0,
-                                                                                                                        std::int64_t{9223372036854775807});
+                                                                                                                        std::int64_t{4611686018427387903});
     snakehead::shadow::root<65>(snk_roots_, _findall_groups_2);
     SNK_CHECK(106);
     snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 = ::snk::std_re_types::PAIR->split("x a-1 y",
@@ -1027,7 +1010,7 @@ void main()
     // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
     snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_3 = ::snk::std_re_types::PAIR->_findall_groups("a-1 b-2",
                                                                                                                         0,
-                                                                                                                        std::int64_t{9223372036854775807});
+                                                                                                                        std::int64_t{4611686018427387903});
     snakehead::shadow::root<72>(snk_roots_, _findall_groups_3);
     SNK_CHECK(109);
     for (snakehead::tuple_of<snakehead::str> snk_h_item109_25_109_10 : _findall_groups_3) {
@@ -1133,7 +1116,7 @@ void main()
     snakehead::shadow::unroot<33>(snk_roots_);
     SNK_CHECK(110);
     snakehead::list<snakehead::str> _findall_texts_2 = compile_8->_findall_texts("3 10 2", 0,
-                                                                                 std::int64_t{9223372036854775807});
+                                                                                 std::int64_t{4611686018427387903});
     snakehead::shadow::root<78>(snk_roots_, _findall_texts_2);
     snakehead::shadow::unroot<77>(snk_roots_);
     SNK_CHECK(110);
@@ -1197,10 +1180,8 @@ void main()
     snakehead::shadow::unroot<81>(snk_roots_);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
-    snakehead::str _whole_1 = tmp_6[0]->_whole();
+    snakehead::print(tmp_6[0]->_whole());
     snakehead::shadow::unroot<84>(snk_roots_);
-    SNK_CHECK(111);
-    snakehead::print(_whole_1);
     snakehead::shadow::safe_point();
 }
 

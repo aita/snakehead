@@ -221,10 +221,7 @@ void functions()
                 snakehead::shadow::root<22>(snk_roots_, snk_h_v_m_17_10);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(17);
-                // L17: [m.group() for m in re.finditer(r"\w+", "It's a test")], [m.start() for m in re.finditer("x*", "axb")])
-                snakehead::str _whole_1 = snk_h_v_m_17_10->_whole();
-                SNK_CHECK(17);
-                snk_h_comp_17_10.append(_whole_1);
+                snk_h_comp_17_10.append(snk_h_v_m_17_10->_whole());
             }
             snakehead::shadow::root<22>(snk_roots_, snk_h_v_m_17_10);
         },
@@ -658,10 +655,7 @@ void wide()
                 snakehead::shadow::root<6>(snk_roots_, snk_h_v_m_50_10);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(50);
-                // L50: [m.group() for m in re.finditer(r"é|語|😀", text)], shown(re.search("(?<=日本)語", text)))
-                snakehead::str _whole_1 = snk_h_v_m_50_10->_whole();
-                SNK_CHECK(50);
-                snk_h_comp_50_10.append(_whole_1);
+                snk_h_comp_50_10.append(snk_h_v_m_50_10->_whole());
             }
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_m_50_10);
         },
@@ -735,14 +729,14 @@ void wide()
     SNK_CHECK(52);
     // L53: print(shown(p.search(text, 14)), shown(p.search(text, 15)), shown(p.search(text, 0, 15)), shown(p.match(text, 14)))
     ::snk::re::Match<snakehead::str>* search_3 = p->search(text, 14,
-                                                           std::int64_t{9223372036854775807});
+                                                           std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, text);
     SNK_CHECK(53);
     snakehead::str shown_3 = ::snk::std_re::shown(search_3);
     snakehead::shadow::root<16>(snk_roots_, shown_3);
     SNK_CHECK(53);
     ::snk::re::Match<snakehead::str>* search_4 = p->search(text, 15,
-                                                           std::int64_t{9223372036854775807});
+                                                           std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, text);
     SNK_CHECK(53);
     snakehead::str shown_4 = ::snk::std_re::shown(search_4);
@@ -755,7 +749,7 @@ void wide()
     snakehead::shadow::root<18>(snk_roots_, shown_5);
     SNK_CHECK(53);
     ::snk::re::Match<snakehead::str>* match_1 = p->match(text, 14,
-                                                         std::int64_t{9223372036854775807});
+                                                         std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -784,7 +778,7 @@ void wide()
     snakehead::shadow::root<20>(snk_roots_, compile_2);
     SNK_CHECK(54);
     ::snk::re::Match<snakehead::str>* search_7 = compile_2->search("ab", 1,
-                                                                   std::int64_t{9223372036854775807});
+                                                                   std::int64_t{4611686018427387903});
     snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(54);
     snakehead::str shown_8 = ::snk::std_re::shown(search_7);
@@ -880,7 +874,7 @@ void of_bytes()
     // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
     snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* generator_1 = p->finditer(snakehead::bytes(std::string_view("a=1 b= \377=3", 10)),
                                                                                         0,
-                                                                                        std::int64_t{9223372036854775807});
+                                                                                        std::int64_t{4611686018427387903});
     snakehead::shadow::root<4>(snk_roots_, generator_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -918,7 +912,7 @@ void of_bytes()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::re::Match<snakehead::bytes>* m = p->search(snakehead::bytes(std::string_view("  key=7", 7)),
-                                                      0, std::int64_t{9223372036854775807});
+                                                      0, std::int64_t{4611686018427387903});
     snakehead::shadow::root<6>(snk_roots_, m);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();

@@ -184,7 +184,7 @@ VERBOSE: Final = RegexFlag.VERBOSE
 X: Final = RegexFlag.VERBOSE
 DEBUG: Final = RegexFlag.DEBUG
 
-_FAR: Final = 9223372036854775807   # sys.maxsize
+_FAR: Final = 4611686018427387903   # past any text, and an int without an object of its own
 
 
 def _flags_text(flags: int) -> str:
@@ -218,20 +218,12 @@ class Match[AnyStr: (str, bytes)]:
         self.endpos: int = endpos   # The index into the string beyond which the RE engine will not go.
         # The integer index of the last matched capturing group.
         self.lastindex: int | None = int(st.lastindex) if st.lastindex >= 0 else None
-        # the groups' places, the whole match's first, -1 for one that took no part: bytes
-        spans: list[i64] = [st.start - st.begin, st.ptr - st.begin]
-        i = 0
-        while i < re.groups * 2:
-            a = st.marks[i]
-            b = st.marks[i + 1]
-            if i + 1 <= st.lastmark and a >= 0 and b >= 0:
-                spans.append(a - st.begin)
-                spans.append(b - st.begin)
-            else:
-                spans.append(i64(-1))
-                spans.append(i64(-1))
-            i += 2
-        self._spans: list[i64] = spans
+        # places in the text: bytes from its object's start (as State has them, _begin its first byte)
+        self._begin: i64 = st.begin
+        self._start: i64 = st.start
+        self._end: i64 = st.ptr
+        # the groups' first and last places in turn, of those up to the last that took part
+        self._marks: list[i64] = st.marks[:int(st.lastmark) + 1] if st.lastmark >= 0 else re._nothing
 
     def _index(self, group: int | str) -> int:
         if isinstance(group, str):
@@ -242,11 +234,24 @@ class Match[AnyStr: (str, bytes)]:
             raise IndexError("no such group")
         return i
 
+    def _from(self, i: int) -> i64:
+        # where group i starts, a byte of the text; -1 where it took no part
+        if i == 0:
+            return self._start - self._begin
+        k = 2 * i - 1
+        if k >= len(self._marks) or self._marks[k - 1] < 0 or self._marks[k] < 0:
+            return i64(-1)
+        return self._marks[k - 1] - self._begin
+
+    def _to(self, i: int) -> i64:
+        # where group i, which took part, ends
+        return (self._end if i == 0 else self._marks[2 * i - 1]) - self._begin
+
     def _part(self, i: int) -> AnyStr | None:
-        a = self._spans[2 * i]
+        a = self._from(i)
         if a < 0:
             return None
-        return _cut(self.string, a, self._spans[2 * i + 1])
+        return _cut(self.string, a, self._to(i))
 
     def group(self, group: int | str = 0, /) -> AnyStr | Any:
         """Return subgroup(s) of the match by indices or names.
@@ -256,7 +261,7 @@ class Match[AnyStr: (str, bytes)]:
 
     def _whole(self) -> AnyStr:
         # group() and group(0), which always took part
-        return _cut(self.string, self._spans[0], self._spans[1])
+        return _cut(self.string, self._start - self._begin, self._end - self._begin)
 
     def _several(self, *groups: int | str) -> tuple[AnyStr | Any, ...]:
         # group() of two or more
@@ -293,16 +298,20 @@ class Match[AnyStr: (str, bytes)]:
 
     def start(self, group: int | str = 0, /) -> int:
         """Return index of the start of the substring matched by group."""
-        return _place(self.string, self._spans[2 * self._index(group)])
+        return _place(self.string, self._from(self._index(group)))
 
     def end(self, group: int | str = 0, /) -> int:
         """Return index of the end of the substring matched by group."""
-        return _place(self.string, self._spans[2 * self._index(group) + 1])
+        i = self._index(group)
+        return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
 
     def span(self, group: int | str = 0, /) -> tuple[int, int]:
         """For match object m, return the 2-tuple (m.start(group), m.end(group))."""
-        i = 2 * self._index(group)
-        return _place(self.string, self._spans[i]), _place(self.string, self._spans[i + 1])
+        i = self._index(group)
+        a = self._from(i)
+        if a < 0:
+            return -1, -1
+        return _place(self.string, a), _place(self.string, self._to(i))
 
     def expand(self, template: AnyStr) -> AnyStr:
         """Return the string obtained by doing backslash substitution on the string template, as done by the sub() method."""
@@ -348,6 +357,8 @@ class Pattern[AnyStr: (str, bytes)]:
         self._istext: bool = _is_text(pattern)
         self._program: Program = Program(code, groups, self._istext)
         self._templates: dict[AnyStr, _Template[AnyStr]] = {}
+        self._nothing: list[i64] = []   # the marks of a match without groups
+        self._states: list[State] = []   # what matches run in, kept for the next ones
 
     @property
     def groupindex(self) -> dict[str, int]:
@@ -355,31 +366,50 @@ class Pattern[AnyStr: (str, bytes)]:
         return dict(self._names)
 
     def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
-        return _state_of(self._program, string, pos, endpos)
+        # one that an earlier call has left (_left), or a new one
+        if len(self._states) > 0:
+            try:
+                st = self._states.pop()
+            except IndexError:   # (another thread took it)
+                return _state_of(self._program, None, string, pos, endpos)
+            return _state_of(self._program, st, string, pos, endpos)
+        return _state_of(self._program, None, string, pos, endpos)
+
+    def _left(self, st: State) -> None:
+        # a call is done with st: the next one takes it (and it holds the text no longer)
+        st.text = None
+        if len(self._states) < 4:
+            self._states.append(st)
 
     def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
         n = len(string)
         return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
 
-    def match(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Match[AnyStr] | None:
+    def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
         """Matches zero or more characters at the beginning of the string."""
         st = self._state(string, pos, endpos)
-        return self._found(string, pos, endpos, st) if st.match() else None
+        found = self._found(string, pos, endpos, st) if st.match() else None
+        self._left(st)
+        return found
 
-    def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Match[AnyStr] | None:
+    def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
         """Matches against all of the string."""
         st = self._state(string, pos, endpos)
         st.match_all = True
-        return self._found(string, pos, endpos, st) if st.match() else None
+        found = self._found(string, pos, endpos, st) if st.match() else None
+        self._left(st)
+        return found
 
-    def search(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Match[AnyStr] | None:
+    def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
         """Scan through string looking for a match, and return a corresponding match object instance.
 
         Return None if no position in the string matches."""
         st = self._state(string, pos, endpos)
-        return self._found(string, pos, endpos, st) if st.search() else None
+        found = self._found(string, pos, endpos, st) if st.search() else None
+        self._left(st)
+        return found
 
-    def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> Iterator[Match[AnyStr]]:
+    def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
         """Return an iterator over all non-overlapping matches for the RE pattern in string.
 
         For each match, the iterator returns a match object."""
@@ -388,8 +418,9 @@ class Pattern[AnyStr: (str, bytes)]:
             found = self._found(string, pos, endpos, st)
             st.advance()
             yield found
+        self._left(st)
 
-    def findall(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> list[Any]:
+    def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
         """Return a list of all non-overlapping matches of pattern in string."""
         # (where the compiler knows the pattern's groups, it calls the function below that has the
         # result's own type)
@@ -402,7 +433,7 @@ class Pattern[AnyStr: (str, bytes)]:
                 out.append(groups)
         return out
 
-    def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> list[AnyStr]:
+    def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
         # findall() of a pattern with no group, or one
         st = self._state(string, pos, endpos)
         out: list[AnyStr] = []
@@ -412,9 +443,10 @@ class Pattern[AnyStr: (str, bytes)]:
             else:
                 out.append(_marked(string, st, 0))
             st.advance()
+        self._left(st)
         return out
 
-    def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 9223372036854775807) -> list[tuple[AnyStr, ...]]:
+    def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
         # findall() of a pattern with more groups
         st = self._state(string, pos, endpos)
         out: list[tuple[AnyStr, ...]] = []
@@ -424,6 +456,7 @@ class Pattern[AnyStr: (str, bytes)]:
                 parts.append(_marked(string, st, i))
             out.append(tuple(parts))
             st.advance()
+        self._left(st)
         return out
 
     def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
@@ -444,6 +477,7 @@ class Pattern[AnyStr: (str, bytes)]:
             last = st.ptr
             st.advance()
         out.append(_cut(string, last - st.begin, st.end - st.begin))
+        self._left(st)
         return out
 
     def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
@@ -458,6 +492,7 @@ class Pattern[AnyStr: (str, bytes)]:
             last = st.ptr
             st.advance()
         out.append(_cut(string, last - st.begin, st.end - st.begin))
+        self._left(st)
         return out
 
     def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
@@ -496,6 +531,7 @@ class Pattern[AnyStr: (str, bytes)]:
         # get segment following last match
         if last < st.end:
             out.append(_cut(string, last - st.begin, st.end - st.begin))
+        self._left(st)
         return _joined(string, out), n
 
     def _template(self, repl: AnyStr) -> _Template[AnyStr]:
@@ -535,18 +571,24 @@ def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
         return False
 
 
-def _state_of[AnyStr: (str, bytes)](program: Program, string: AnyStr, pos: int, endpos: int) -> State:
+def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
     n = len(string)
     pos = max(0, min(pos, n))
     endpos = max(0, min(endpos, n))
     if isinstance(string, str):
         begin = str_start()
-        start = offset_of_index(string, i64(pos)) if pos != 0 else i64(0)
-        end = offset_of_index(string, i64(endpos)) if endpos != n else str_size(string)
-        return State(program, text_of_str(string), begin, begin + start, begin + end)
+        start = begin + offset_of_index(string, i64(pos)) if pos != 0 else begin
+        end = begin + (offset_of_index(string, i64(endpos)) if endpos != n else str_size(string))
+        text = text_of_str(string)
     else:
         begin = bytes_start()
-        return State(program, text_of_bytes(string), begin, begin + pos, begin + endpos)
+        start = begin + i64(pos)
+        end = begin + i64(endpos)
+        text = text_of_bytes(string)
+    if st is None:
+        return State(program, text, begin, start, end)
+    st.again(text, begin, start, end)
+    return st
 
 
 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:

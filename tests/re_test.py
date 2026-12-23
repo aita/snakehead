@@ -11,16 +11,23 @@ line is [KIND, FLAGS, PATTERN], KIND s for a str or b for a bytes pattern, writt
 The matches: tests/re/match.py gives where a pattern matches a text (match, fullmatch and every match
 of finditer, with the groups' spans and lastindex), of the pairs of tests/re/texts.jsonl, those
 test_re.py uses (a line is [KIND, FLAGS, PATTERN, TEXT]), and each must be CPython's.
+The module: tests/re/module.py gives everything the functions of re and the methods of Pattern and
+Match give for a pattern, a text, a replacement, a count, a pos and an endpos: of those pairs, and of
+the other calls test_re.py makes (tests/re/calls.jsonl, by tests/re/record.py). CPython runs the
+same file.
+Long texts (tests/re/long.py) take memory, not the stack.
 With --vm the programs run on the register VM instead.
 
 --random N also compares N patterns made from those at random (--seed S: which): two spliced,
 pieces deleted, doubled or replaced, other flags; and N such patterns with short texts made of
-their characters. A difference is reduced to a short pattern (and text).
+their characters, for the matches and for the module, there with replacements at random too. A
+difference is reduced to a short pattern (and text).
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib
 import io
 import itertools
 import json
@@ -350,6 +357,127 @@ def test_match(command: list[str], count: int, seed: int) -> int:
     return failed
 
 
+# -- the module ------------------------------------------------------------------------------------
+
+Call = tuple[str, int, str, str, str, int, int, int]   # kind, flags, pattern, text, repl, count, pos, endpos
+REPLACEMENTS = ["-", r"\g<0>", r"[\1]", "", r"\n\\", r"\2\1", r"\g<n>x", "\\"]
+
+
+def of_module(call: Call) -> str | None:
+    """CPython's answer, as tests/re/module.py gives it; None of what takes too long."""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    module = importlib.import_module("module")
+    old: object = None
+    warnings.simplefilter("ignore")
+    if hasattr(signal, "SIGALRM"):
+        def stop(*_: object) -> None:
+            raise TooLong
+        old = signal.signal(signal.SIGALRM, stop)
+        signal.setitimer(signal.ITIMER_REAL, 0.3)
+    try:
+        return str(module.line(*call))
+    except (ValueError, OverflowError, RecursionError, TooLong):   # (flags that contradict each other)
+        return None
+    finally:
+        if old is not None:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, old)  # type: ignore[arg-type]
+
+
+def module_lines(command: list[str], calls: list[Call]) -> list[str]:
+    size = 40
+    parts = [calls[i:i + size] for i in range(0, len(calls), size)]
+
+    def ask(part: list[Call]) -> list[str]:
+        args = [x for k, f, p, t, r, *ns in part for x in (k, str(f), chars(p), chars(t), chars(r), *map(str, ns))]
+        return answers(command, args).split("\n")[:-1]
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        lines = [line for part in ex.map(ask, parts) for line in part]
+    if len(lines) != len(calls):
+        sys.exit(f"{len(lines)} answers for {len(calls)} calls")
+    return lines
+
+
+def reduced_call(command: list[str], call: Call) -> Call:
+    """The shortest pattern, text and replacement found that still give another answer."""
+    changed = True
+    while changed:
+        changed = False
+        for part in (2, 3, 4):
+            size = max(1, len(str(call[part])) // 2)
+            while size > 0:
+                text = str(call[part])
+                tries = [(*call[:part], text[:i] + text[i + size:], *call[part + 1:]) for i in range(0, len(text), size)]
+                good = [(t, w) for t in tries if (w := of_module(t)) is not None and not left_out(t[:3])]  # type: ignore[arg-type]
+                wrong = [t for (t, w), line in zip(good, module_lines(command, [t for t, _ in good])) if line != w]  # type: ignore[misc]
+                if wrong:
+                    call = min(wrong, key=lambda t: len(t[part]))  # type: ignore[assignment,arg-type]
+                    changed = True
+                else:
+                    size //= 2
+        for plain in ((*call[:5], 0, 0, FAR), (*call[:6], 0, FAR), (call[0], 0, *call[2:])):
+            if plain != call and (w := of_module(plain)) is not None and module_lines(command, [plain]) != [w]:
+                call = plain
+                changed = True
+    return call
+
+
+def compare_calls(command: list[str], calls: list[Call], what: str) -> int:
+    with ProcessPoolExecutor(os.cpu_count()) as ex:
+        want = list(ex.map(of_module, calls, chunksize=100))
+    good = [(c, w) for c, w in zip(calls, want) if w is not None]
+    failed = 0
+    for (call, w), line in zip(good, module_lines(command, [c for c, _ in good])):
+        if line != w:
+            failed += 1
+            if failed <= 8:
+                call = reduced_call(command, call)
+                print(f"FAIL re of {call}")
+                expected_parts, parts = str(of_module(call)).split("\t"), module_lines(command, [call])[0].split("\t")
+                for a, b in itertools.zip_longest(expected_parts, parts):
+                    if a != b:
+                        print(f"    CPython:   {a}\n    Snakehead: {b}")
+    print(f"what re gives for {len(good) - failed} of {len(good)} {what} is CPython's")
+    return failed
+
+
+def test_long(command: list[str]) -> int:
+    """tests/re/long.py: texts of a megabyte through nested groups, on a stack of 1 MB."""
+    def small_stack() -> None:
+        import resource
+        resource.setrlimit(resource.RLIMIT_STACK, (1 << 20, 1 << 20))
+    want = subprocess.run([sys.executable, HERE / "long.py"], check=True, capture_output=True, text=True).stdout
+    r = subprocess.run(command, capture_output=True, text=True, preexec_fn=None if sys.platform == "win32" else small_stack)
+    if r.stdout != want:
+        print(f"FAIL long.py ({r.returncode})\n--- CPython\n{want}--- Snakehead\n{r.stdout}{r.stderr[-500:]}")
+        return 1
+    print("long texts match as CPython's")
+    return 0
+
+
+def random_call(rng: random.Random, seeds: list[Pair]) -> Call:
+    kind, flags, pattern, text, pos, endpos = random_pair(rng, seeds)
+    repl = "".join(rng.choice([*REPLACEMENTS, "a", "\u00e9", r"\g<", ">", "1", r"\101", r"\x"]) for _ in range(rng.randrange(4)))
+    if rng.random() < 0.05:
+        pos, endpos = rng.randrange(-3, 3), rng.randrange(-3, 9)
+    return (kind, flags, pattern, text, repl, rng.choice([0, 0, 0, 1, 2, -1]), pos, endpos)
+
+
+def test_module(command: list[str], count: int, seed: int) -> int:
+    lines = (HERE / "calls.jsonl").read_text(encoding="ascii").splitlines()
+    calls: list[Call] = [tuple(json.loads(line)) for line in lines]
+    known = pairs()
+    calls += [(k, f, p, t, REPLACEMENTS[i % len(REPLACEMENTS)], i % 3, a, b) for i, (k, f, p, t, a, b) in enumerate(known)]
+    failed = compare_calls(command, [c for c in calls if not left_out(c[:3])], "calls")
+    if count:
+        rng = random.Random(seed)
+        seeds = [p for p in known if 1 < len(p[2]) <= 40 and len(p[3]) <= 60]
+        made = [c for c in (random_call(rng, seeds) for _ in range(count)) if not left_out(c[:3]) and len(c[2]) <= 60]
+        failed += compare_calls(command, made, f"random calls (seed {seed})")
+    return failed
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
@@ -366,6 +494,8 @@ def main() -> int:
     if a.random:
         failed += test_random(command, a.random, a.seed)
     failed += test_match(built(a, HERE / "match.py"), a.random, a.seed)
+    failed += test_module(built(a, HERE / "module.py"), a.random // 2, a.seed)
+    failed += test_long(built(a, HERE / "long.py"))
     return 1 if failed else 0
 
 

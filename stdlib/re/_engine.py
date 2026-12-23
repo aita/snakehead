@@ -335,6 +335,7 @@ class _Linker:
         self.code = code
         self.istext = istext
         self.at = 0   # where block() stopped
+        self.refers = False   # what a group holds is matched again, or asked for
 
     def set_node(self, words: list[int], fold: int, negated: bool) -> _Node:
         node = _Node(i64(_SET))
@@ -509,6 +510,7 @@ class _Linker:
                 i = skip
             elif (op == GROUPREF or op == GROUPREF_IGNORE or op == GROUPREF_UNI_IGNORE
                   or op == GROUPREF_LOC_IGNORE):
+                self.refers = True
                 node = _Node(i64(_GROUPREF))
                 node.arg = i64(code[i + 1] * 2)
                 if op == GROUPREF_UNI_IGNORE:
@@ -519,6 +521,7 @@ class _Linker:
                 ends = _after_ends(ends, node)
             elif op == GROUPREF_EXISTS:
                 # <GROUPREF_EXISTS> <group> <skip> codeyes <JUMP> codeno ...
+                self.refers = True
                 node = _Node(i64(_GROUPREF_EXISTS))
                 node.arg = i64(code[i + 1] * 2)
                 ends = _after_ends(ends, node)
@@ -645,6 +648,7 @@ class Program:
         self.first: bytes = b""
         self.set: _Node = head
         _mark_alternatives(self.node)
+        self.run: _Node | None = _run_of(self.node, istext) if not linker.refers else None
         if code[0] == INFO:
             flags = code[2]
             self.least = i64(code[3])
@@ -685,7 +689,8 @@ class Program:
 
 
 def _mark_alternatives(start: _Node) -> None:
-    """Gives each alternative of the branches reached from a node its first bytes."""
+    """Gives each alternative of the branches reached from a node its first bytes, and each
+    REPEAT_ONE those of what follows it."""
     seen: list[_Node] = [start]
     done: set[int] = set()
     while seen:
@@ -700,12 +705,65 @@ def _mark_alternatives(start: _Node) -> None:
             elif op == _GROUPREF_EXISTS:
                 for alt in node.alts:
                     seen.append(alt.nxt)
-            elif node.sub is not node and op != _REPEAT_ONE and op != _MIN_REPEAT_ONE and op != _POSSESSIVE_REPEAT_ONE:
+            elif op == _REPEAT_ONE:
+                _mark_alternative(node)   # (what may follow it)
+            elif node.sub is not node and op != _MIN_REPEAT_ONE and op != _POSSESSIVE_REPEAT_ONE:
                 seen.append(node.sub)
             node = node.nxt
 
 
+def _follows(table: bytes, c: i64, istext: bool) -> bool:
+    # whether the byte may start what the table is of; the middle of a character does not
+    return _flag(table, c) and not (istext and c & 0xC0 == 0x80)
+
+
+def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
+    """The last place from ptr back to floor at which what follows the REPEAT_ONE may match, or -1
+    where there is none (it needs a character)."""
+    text = st.text
+    istext = st.program.istext
+    table = node.table
+    if ptr >= st.end:
+        ptr = st.end - 1
+    while ptr >= floor:
+        if _follows(table, _load(text, ptr), istext):
+            return ptr
+        ptr -= 1
+    return i64(-1)
+
+
+def _run_of(node: _Node, istext: bool) -> _Node | None:
+    """The repeat a pattern starts with, where nothing it repeats may start what follows it: then
+    a search that fails at a place of a run fails at every later one of it (`(\\w+)@`), as the only
+    end that may do is the run's. (Not for a pattern that refers to what a group holds.)"""
+    while node.op == _MARK:
+        node = node.nxt
+    if node.op != _REPEAT_ONE or node.hi != _NO_LIMIT or (node.sub.op != _SET and node.sub.op != _BYTE):
+        return None
+    one = node.sub
+    for c in range(128 if istext else 256):
+        if one.table[c] != 0 if one.op == _SET else one.arg == c:
+            if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
+                return None
+    return node
+
+
+def _after_run(st: State, node: _Node, ptr: i64) -> i64:
+    """Where a search goes on that failed at ptr, for a pattern with such a repeat first."""
+    text = st.text
+    stop = _count(st, node.sub, ptr, i64(_NO_LIMIT))
+    at = ptr
+    while at < stop and _load(text, at) < 128:
+        at += 1
+    if at < stop and st.program.istext:   # (what its characters above ASCII may start is not known)
+        stop = ptr
+    if stop > ptr:
+        return stop
+    return _after(text, ptr) if st.program.istext else ptr + 1
+
+
 def _mark_alternative(alt: _Node) -> None:
+    alt.arg = i64(-1)
     node = alt.nxt
     while node.op == _MARK:
         node = node.nxt
@@ -786,6 +844,17 @@ class State:
         self.saved: list[i64] = []   # the marks saved
         self.steps: i64 = i64(0)     # (the instructions run, for the interrupt checks)
         self.top: _Frame = _Frame(program.node)
+
+    def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
+        """Ready for another text: as a new one, but for the memory it holds already."""
+        self.text = text
+        self.begin = begin
+        self.start = start
+        self.end = end
+        self.ptr = start
+        self.must_advance = False
+        self.match_all = False
+        self.reset()
 
     def reset(self) -> None:
         self.lastmark = i64(-1)
@@ -1082,10 +1151,12 @@ def _match(st: State, node: _Node, toplevel: bool) -> bool:
                         # tail is empty.  we're finished
                         ret = True
                     else:
-                        if node.nxt.op == _BYTE or node.nxt.op == _TEXT:
-                            # tail starts with a literal. skip positions where
-                            # the rest of the pattern cannot possibly match
-                            ptr = _rfind_byte(text, floor, ptr if ptr < end else end - 1, node.nxt.arg)
+                        # skip positions where the rest of the pattern cannot possibly match: it
+                        # starts with a literal, or with one of some bytes
+                        if node.arg >= 0:
+                            ptr = _rfind_byte(text, floor, ptr if ptr < end else end - 1, node.arg)
+                        elif node.arg == -2:
+                            ptr = _back_to(st, node, floor, ptr)
                         if ptr >= floor:
                             f = _wait(st, i64(_J_REPEAT_ONE), node, ptr, toplevel)
                             f.count = floor
@@ -1338,14 +1409,17 @@ def _match(st: State, node: _Node, toplevel: bool) -> bool:
                 st.lastindex = f.lastindex
                 ptr = f.ptr
                 floor = f.count
-                node = f.node.nxt
+                node = f.node
                 if ptr > floor:
                     ptr = _before(text, ptr) if st.program.istext else ptr - 1
-                    if node.op == _BYTE or node.op == _TEXT:
+                    if node.arg >= 0:
                         ptr = _rfind_byte(text, floor, ptr, node.arg)
+                    elif node.arg == -2:
+                        ptr = _back_to(st, node, floor, ptr)
                     if ptr >= floor:
                         f.ptr = ptr
                         st.top = f
+                        node = node.nxt
                         break
                 if st.repeat is not None:
                     _drop_marks(st, f.lastmark)
@@ -1556,6 +1630,9 @@ def _search(st: State) -> bool:
                 if _match(st, node, False):
                     return True
                 st.reset()
+                if program.run is not None:
+                    ptr = _after_run(st, program.run, ptr)
+                    continue
             ptr = _after(text, ptr) if program.istext else ptr + 1
 
     # general case

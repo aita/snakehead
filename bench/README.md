@@ -37,6 +37,9 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
   tree. Under Snakehead 0.1 a stand-alone program never collected, and the plain row was
   allocation only.
 
+`bench/re/` (`python bench/re/compare.py`) times the module `re` on common patterns against
+CPython's.
+
 `bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
 (docs/memory.md, "A shadow stack, measured"), each program built with and without frames
 (`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).
