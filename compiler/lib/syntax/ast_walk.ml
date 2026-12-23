@@ -436,6 +436,7 @@ let assigned_names (body : A.stmt list) =
     match e.desc with
     | A.Name n -> Hashtbl.replace names n ()
     | A.Tuple es | A.List es -> List.iter target es
+    | A.Starred t -> target t
     | _ -> ()
   in
   let rec stmt (s : A.stmt) =
@@ -470,7 +471,7 @@ let handler_names (body : A.stmt list) =
 (* The field names a body assigns (self.x = ..., p.y += ...). *)
 let rec assigned_fields (body : A.stmt list) =
   let rec target (e : A.expr) =
-    match e.desc with A.Attribute (_, f) -> [ f ] | A.Tuple es | A.List es -> List.concat_map target es | _ -> [] in
+    match e.desc with A.Attribute (_, f) -> [ f ] | A.Tuple es | A.List es -> List.concat_map target es | A.Starred t -> target t | _ -> [] in
   List.concat_map (fun (s : A.stmt) ->
       let own = match s.s with
         | A.Assign (ts, _) -> List.concat_map target ts
@@ -484,6 +485,7 @@ let assignments (body : A.stmt list) name =
     match e.desc with
     | A.Name n -> if n = name then 1 else 0
     | A.Tuple es | A.List es -> List.fold_left (fun a e -> a + target e) 0 es
+    | A.Starred t -> target t
     | _ -> 0 in
   let rec stmt (s : A.stmt) =
     let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
@@ -510,6 +512,7 @@ let binding_sites (body : A.stmt list) name =
     match e.desc with
     | A.Name n -> if n = name then 1 else 0
     | A.Tuple es | A.List es -> List.fold_left (fun a e -> a + target e) 0 es
+    | A.Starred t -> target t
     | _ -> 0 in
   let rec stmt (s : A.stmt) =
     let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in

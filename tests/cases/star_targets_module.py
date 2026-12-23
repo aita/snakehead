@@ -49,3 +49,23 @@ def same[T](xs: list[T]) -> list[T]:
 
 
 print(same([1, 2]), same(["a", "b"]))
+
+
+def rebound() -> int:
+    global first, rest
+    n = len(rest)
+    first, *rest = [n, 7, 8, 9]
+    return n
+
+
+def shared() -> list[int]:
+    a, *rest = [5, 6]
+
+    def read() -> list[int]:
+        return rest
+
+    a, *rest = [6, 7]
+    return read()
+
+
+print(rebound(), first, rest, shared(), rest)

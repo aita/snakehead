@@ -19,9 +19,13 @@ import snakehead;
 export namespace snk::star_targets_module {
 
 inline snakehead::Int first{};
+inline snakehead::list<snakehead::Int> rest = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::str> lead = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::str tail{};
 inline snakehead::Int a{};
 inline bool snk_h_set_a{};
+inline snakehead::list<snakehead::Int> b = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline bool snk_h_set_b{};
 inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::Int i{};
 
@@ -103,12 +107,29 @@ template <class T> snakehead::list<T> same(snakehead::list<T> xs)
     return t;
 }
 
+// L54: def rebound() -> int:
+snakehead::Int rebound();
+
+// L64: def read() -> list[int]:
+struct read_closure_1 {
+    snakehead::Cell<snakehead::list<snakehead::Int>>* rest;
+    snakehead::list<snakehead::Int> operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L61: def shared() -> list[int]:
+snakehead::list<snakehead::Int> shared();
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, first);
+    snakehead::trace(snk_h_tracer, rest);
+    snakehead::trace(snk_h_tracer, lead);
     snakehead::trace(snk_h_tracer, tail);
     snakehead::trace(snk_h_tracer, a);
+    snakehead::trace(snk_h_tracer, b);
     snakehead::trace(snk_h_tracer, xs);
     snakehead::trace(snk_h_tracer, i);
 }
