@@ -1179,7 +1179,10 @@ let rec const_value (e : expr) : int64 option =
   | Neg x when !Syntax.Int_mode.bigint -> (match const_value x with Some v when v <> Int64.min_int -> Some (Int64.neg v) | _ -> None)
   | Neg x -> Option.map Int64.neg (const_value x)   (* -(min_int) wraps to itself *)
   | Arith (op, a, b) -> (
-    match (const_value a, const_value b) with
+    (* (the right operand first: in a chain, n + m + ..., it is the short one, and one that is no
+       constant ends the walk) *)
+    let y = const_value b in
+    match ((if y = None then None else const_value a), y) with
     | Some x, Some y when !Syntax.Int_mode.bigint -> (
       (* with big integers a value past 64 bits is not folded: computed when the program runs *)
       match fold_int_wrapped e.loc op x y with Some (v, false) -> Some v | _ -> None)
@@ -1202,7 +1205,8 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
   | Const k -> (match (k.kint, k.kvalue.e) with Some n, _ -> Some (B.of_int64 n) | None, BigInt b -> Some b | _ -> None)
   | Neg x -> Option.map B.neg (const_big x)
   | Arith (op, a, b) -> (
-    match (const_big a, const_big b) with
+    let y = const_big b in   (* (first, as const_value's) *)
+    match ((if y = None then None else const_big a), y) with
     | Some x, Some y -> (
       let small_count y = match B.to_int y with Some k when k >= 0 -> Some k | _ -> None in
       match op with
