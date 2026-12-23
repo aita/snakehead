@@ -73,6 +73,14 @@ def two(a: Ty, b: Ty) -> int:
             return 0
 
 
+def both(a: Ty, b: Ty) -> str:
+    match a, b:
+        case (TList(x), TList(y)) | (TFun(_, x), TFun(_, y)) | (TPair(x, _, _), TPair(y, _, _)):
+            return f"{x == y}"
+        case _:
+            return "no"
+
+
 def captured_last(t: Ty) -> int:
     n = 100
     match t:
@@ -172,6 +180,7 @@ def main() -> None:
     print(ends(()), ends((s,)), ends((s, i, li)))
     for d in [{"a": [1, 2]}, {"b": [1, 2]}, {"a": [1], "b": [7], "c": [3]}, {"a": [6]}, {"d": [4, 5, 6]}, {"e": [1]}]:
         print(table(d))
+    print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
     print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
 
 

@@ -39,34 +39,37 @@ f 184 231 38 m
 277 57 return v
 f 235 282 50 q
 285 68 def m4(v: K | int) -> str:
-292 70 case K(p, "s") | K(p, "t"):
-299 71 return f"K{p}"
-302 73 return "o"
-f 286 305 68 m4
-308 77 def m5(x: int | str) -> int:
-313 79 case int():
-314 80 return 1
-315 81 case "a":
-316 82 return 0
-318 83 case s:
-319 84 return len(s)
-f 309 321 77 m5
-324 87 def k(x: int | str | None) -> str:
-331 89 case None:
-332 90 return "none"
-334 91 case str():
-335 92 return "str"
-337 93 case 0:
-339 94 return "zero"
-342 95 case 1 | 2:
-344 96 return "small"
-347 97 case n:
-351 98 return str(n * 10)
-f 325 360 87 k
-363 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
-449 61 print(q(Q(1, 2)), q(P(5)), q("s"))
-470 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
-497 101 print(m5(1), m5("a"), m5("hello"))
-518 102 print(k(None), k("q"), k(0), k(2), k(7))
-f 364 555 1 <module>
-558 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+290 69 match v:
+291 70 case K(p, "s") | K(p, "t"):
+323 71 return f"K{p}"
+325 70 case K(p, "s") | K(p, "t"):
+326 73 return "o"
+328 69 match v:
+f 286 330 68 m4
+333 77 def m5(x: int | str) -> int:
+338 79 case int():
+339 80 return 1
+340 81 case "a":
+341 82 return 0
+343 83 case s:
+344 84 return len(s)
+f 334 346 77 m5
+349 87 def k(x: int | str | None) -> str:
+356 89 case None:
+357 90 return "none"
+359 91 case str():
+360 92 return "str"
+362 93 case 0:
+364 94 return "zero"
+367 95 case 1 | 2:
+369 96 return "small"
+372 97 case n:
+376 98 return str(n * 10)
+f 350 385 87 k
+388 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+474 61 print(q(Q(1, 2)), q(P(5)), q("s"))
+495 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
+522 101 print(m5(1), m5("a"), m5("hello"))
+543 102 print(k(None), k("q"), k(0), k(2), k(7))
+f 389 580 1 <module>
+583 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))

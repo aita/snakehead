@@ -27,6 +27,12 @@ snakehead::str TInt::repr_() const
     return snakehead::format("TInt()");
 }
 
+// (the __eq__ @dataclass generates)
+bool TInt::eq_(const TInt& snk_h_other) const
+{
+    return true;
+}
+
 void TInt::trace_fields(snakehead::Tracer&) const {}
 const snakehead::Descriptor TInt::descriptor{"TInt", nullptr, nullptr, "__main__",
                                              snakehead::type_id("__main__", "TInt"),
@@ -36,6 +42,12 @@ const snakehead::Descriptor TInt::descriptor{"TInt", nullptr, nullptr, "__main__
 snakehead::str TStr::repr_() const
 {
     return snakehead::format("TStr()");
+}
+
+// (the __eq__ @dataclass generates)
+bool TStr::eq_(const TStr& snk_h_other) const
+{
+    return true;
 }
 
 void TStr::trace_fields(snakehead::Tracer&) const {}
@@ -58,6 +70,13 @@ snakehead::str TList::repr_() const
         return snakehead::str("...");
     }
     return snakehead::format("TList(item=", union_repr_(item), ")");
+}
+
+// (the __eq__ @dataclass generates)
+bool TList::eq_(const TList* snk_h_other) const
+{
+    snakehead::recursion_guard recursion_depth_;
+    return this == snk_h_other || snakehead::py_eq(item, snk_h_other->item);
 }
 
 void TList::trace_fields(snakehead::Tracer& t) const
@@ -90,6 +109,14 @@ snakehead::str TFun::repr_() const
         return snakehead::str("...");
     }
     return snakehead::format("TFun(params=", params, ", ret=", union_repr_(ret), ")");
+}
+
+// (the __eq__ @dataclass generates)
+bool TFun::eq_(const TFun* snk_h_other) const
+{
+    snakehead::recursion_guard recursion_depth_;
+    return this == snk_h_other || snakehead::py_eq(params,
+                                                   snk_h_other->params) && snakehead::py_eq(ret, snk_h_other->ret);
 }
 
 void TFun::trace_fields(snakehead::Tracer& t) const
@@ -125,6 +152,14 @@ snakehead::str TPair::repr_() const
     return snakehead::format("TPair(a=", union_repr_(a), ", b=", union_repr_(b), ", n=", n, ")");
 }
 
+// (the __eq__ @dataclass generates)
+bool TPair::eq_(const TPair* snk_h_other) const
+{
+    snakehead::recursion_guard recursion_depth_;
+    return this == snk_h_other || snakehead::py_eq(a,
+                                                   snk_h_other->a) && snakehead::py_eq(b, snk_h_other->b) && n == snk_h_other->n;
+}
+
 void TPair::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->a);
@@ -139,11 +174,11 @@ const snakehead::Descriptor TPair::descriptor{"TPair", nullptr, &TPair::gc_type,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<TPair>};
 
-// L89: def __init__(self, tag: str, at: tuple[int, int], xs: list[int]) -> None:
+// L97: def __init__(self, tag: str, at: tuple[int, int], xs: list[int]) -> None:
 void Shape::init_(snakehead::str tag, std::pair<snakehead::Int, snakehead::Int> at,
                   snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"__init__", "match_or_nested.py", 89};
+    static constexpr snakehead::Function fn_{"__init__", "match_or_nested.py", 97};
     SNK_FRAME(void);
     SNK_ENTER();
     this->tag = snakehead::stored<snakehead::str>(this, tag);
@@ -579,10 +614,83 @@ snakehead::Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::varia
     snakehead::unreachable();
 }
 
-// L76: def captured_last(t: Ty) -> int:
+// L76: def both(a: Ty, b: Ty) -> str:
+snakehead::str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
+                    TList*, TPair*, TStr> b)
+{
+    static constexpr snakehead::Function fn_{"both", "match_or_nested.py", 76};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    bool snk_h_matched_77_4 = false;
+    bool snk_h_matched_alt_78_13 = false;
+    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_78_13;
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), std::variant<TFun*, TInt, TList*, TPair*,
+              TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt,
+              TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_x_78_13);
+    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_y_78_13;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_part_capture_y_78_13);
+    if (a.index() == 2 && b.index() == 2) {
+        snakehead::shadow::root<2>(snk_roots_,
+                                   snk_h_part_capture_x_78_13 = (*std::get_if<2>(&a))->item);
+        snakehead::shadow::root<0>(snk_roots_, a);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<3>(snk_roots_,
+                                   snk_h_part_capture_y_78_13 = (*std::get_if<2>(&b))->item);
+        snakehead::shadow::root<1>(snk_roots_, b);
+        snakehead::shadow::safe_point();
+        snk_h_matched_alt_78_13 = true;
+    }
+    snakehead::shadow::safe_point();
+    if (!snk_h_matched_alt_78_13) {
+        if (a.index() == 0 && b.index() == 0) {
+            snakehead::shadow::root<2>(snk_roots_,
+                                       snk_h_part_capture_x_78_13 = (*std::get_if<0>(&a))->ret);
+            snakehead::shadow::root<0>(snk_roots_, a);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<3>(snk_roots_,
+                                       snk_h_part_capture_y_78_13 = (*std::get_if<0>(&b))->ret);
+            snakehead::shadow::root<1>(snk_roots_, b);
+            snakehead::shadow::safe_point();
+            snk_h_matched_alt_78_13 = true;
+        }
+        snakehead::shadow::safe_point();
+    }
+    if (!snk_h_matched_alt_78_13) {
+        if (a.index() == 3 && b.index() == 3) {
+            snakehead::shadow::root<2>(snk_roots_,
+                                       snk_h_part_capture_x_78_13 = (*std::get_if<3>(&a))->a);
+            snakehead::shadow::root<0>(snk_roots_, a);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<3>(snk_roots_,
+                                       snk_h_part_capture_y_78_13 = (*std::get_if<3>(&b))->a);
+            snakehead::shadow::root<1>(snk_roots_, b);
+            snakehead::shadow::safe_point();
+            snk_h_matched_alt_78_13 = true;
+        }
+        snakehead::shadow::safe_point();
+    }
+    if (snk_h_matched_alt_78_13) {
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_78_13;
+        snakehead::shadow::root<4>(snk_roots_, x);
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> y = snk_h_part_capture_y_78_13;
+        snakehead::shadow::root<5>(snk_roots_, y);
+        snk_h_matched_77_4 = true;
+        return snakehead::format(snakehead::py_eq(x, y));
+    }
+    if (!snk_h_matched_77_4) {
+        return "no";
+    }
+    snakehead::unreachable();
+    snakehead::shadow::safe_point();
+}
+
+// L84: def captured_last(t: Ty) -> int:
 snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
-    static constexpr snakehead::Function fn_{"captured_last", "match_or_nested.py", 76};
+    static constexpr snakehead::Function fn_{"captured_last", "match_or_nested.py", 84};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 100;
@@ -592,49 +700,49 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
               TPair*, TStr>);
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, n);
-    bool snk_h_matched_78_4 = false;
-    bool snk_h_matched_alt_79_13 = false;
-    snakehead::Int snk_h_part_capture_n_79_13;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_n_79_13);
+    bool snk_h_matched_86_4 = false;
+    bool snk_h_matched_alt_87_13 = false;
+    snakehead::Int snk_h_part_capture_n_87_13;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_n_87_13);
     if (t.index() == 3) {
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_79_19 = (*std::get_if<3>(&t))->a;
-        snakehead::shadow::root<3>(snk_roots_, snk_h_part_a_79_19);
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_87_19 = (*std::get_if<3>(&t))->a;
+        snakehead::shadow::root<3>(snk_roots_, snk_h_part_a_87_19);
         snakehead::shadow::root<0>(snk_roots_, t);
         snakehead::shadow::safe_point();
-        if (snk_h_part_a_79_19.index() == 2) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_79_25 = (*std::get_if<2>(&snk_h_part_a_79_19))->item;
-            snakehead::shadow::root<4>(snk_roots_, snk_h_part_item_79_25);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_part_a_79_19);
+        if (snk_h_part_a_87_19.index() == 2) {
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_87_25 = (*std::get_if<2>(&snk_h_part_a_87_19))->item;
+            snakehead::shadow::root<4>(snk_roots_, snk_h_part_item_87_25);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_part_a_87_19);
             snakehead::shadow::safe_point();
-            if (snk_h_part_item_79_25.index() == 1) {
+            if (snk_h_part_item_87_25.index() == 1) {
                 snakehead::shadow::root<2>(snk_roots_,
-                                           snk_h_part_capture_n_79_13 = (*std::get_if<3>(&t))->n);
+                                           snk_h_part_capture_n_87_13 = (*std::get_if<3>(&t))->n);
                 snakehead::shadow::root<0>(snk_roots_, t);
                 snakehead::shadow::safe_point();
-                snk_h_matched_alt_79_13 = true;
+                snk_h_matched_alt_87_13 = true;
             }
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::safe_point();
-    if (!snk_h_matched_alt_79_13) {
+    if (!snk_h_matched_alt_87_13) {
         if (t.index() == 3) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_b_79_51 = (*std::get_if<3>(&t))->b;
-            snakehead::shadow::root<5>(snk_roots_, snk_h_part_b_79_51);
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_b_87_51 = (*std::get_if<3>(&t))->b;
+            snakehead::shadow::root<5>(snk_roots_, snk_h_part_b_87_51);
             snakehead::shadow::root<0>(snk_roots_, t);
             snakehead::shadow::safe_point();
-            if (snk_h_part_b_79_51.index() == 2) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_79_57 = (*std::get_if<2>(&snk_h_part_b_79_51))->item;
-                snakehead::shadow::root<6>(snk_roots_, snk_h_part_item_79_57);
-                snakehead::shadow::root<5>(snk_roots_, snk_h_part_b_79_51);
+            if (snk_h_part_b_87_51.index() == 2) {
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_87_57 = (*std::get_if<2>(&snk_h_part_b_87_51))->item;
+                snakehead::shadow::root<6>(snk_roots_, snk_h_part_item_87_57);
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_b_87_51);
                 snakehead::shadow::safe_point();
-                if (snk_h_part_item_79_57.index() == 1) {
+                if (snk_h_part_item_87_57.index() == 1) {
                     snakehead::shadow::root<2>(snk_roots_,
-                                               snk_h_part_capture_n_79_13 = (*std::get_if<3>(&t))->n);
+                                               snk_h_part_capture_n_87_13 = (*std::get_if<3>(&t))->n);
                     snakehead::shadow::root<0>(snk_roots_, t);
                     snakehead::shadow::safe_point();
-                    snk_h_matched_alt_79_13 = true;
+                    snk_h_matched_alt_87_13 = true;
                 }
                 snakehead::shadow::safe_point();
             }
@@ -642,11 +750,11 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
         }
         snakehead::shadow::safe_point();
     }
-    if (snk_h_matched_alt_79_13) {
-        snakehead::shadow::root<1>(snk_roots_, n = snk_h_part_capture_n_79_13);
-        snk_h_matched_78_4 = true;
+    if (snk_h_matched_alt_87_13) {
+        snakehead::shadow::root<1>(snk_roots_, n = snk_h_part_capture_n_87_13);
+        snk_h_matched_86_4 = true;
     }
-    if (!snk_h_matched_78_4) {
+    if (!snk_h_matched_86_4) {
         if (t.index() == 3 && (*std::get_if<3>(&t))->n == 7) {
             snakehead::shadow::root<0>(snk_roots_, t);
             snakehead::shadow::root<1>(snk_roots_, n += 1);
@@ -659,141 +767,141 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
     return n;
 }
 
-// L99: def shapes(s: Shape | None) -> str:
+// L107: def shapes(s: Shape | None) -> str:
 snakehead::str shapes(Shape* s)
 {
-    static constexpr snakehead::Function fn_{"shapes", "match_or_nested.py", 99};
+    static constexpr snakehead::Function fn_{"shapes", "match_or_nested.py", 107};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool snk_h_matched_100_4 = false;
-    bool snk_h_matched_alt_101_13 = false;
-    snakehead::Int snk_h_part_capture_y_101_13;
+    bool snk_h_matched_108_4 = false;
+    bool snk_h_matched_alt_109_13 = false;
+    snakehead::Int snk_h_part_capture_y_109_13;
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::str,
               std::pair<snakehead::Int, snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_y_101_13);
-    snakehead::str snk_h_part_capture_t_101_13;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_t_101_13);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_y_109_13);
+    snakehead::str snk_h_part_capture_t_109_13;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_t_109_13);
     if (snakehead::is<Dot>(s)) {
         snakehead::shadow::root<0>(snk_roots_, s);
-        std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_101_20 = static_cast<Dot*>(s)->at;
-        snakehead::shadow::root<3>(snk_roots_, snk_h_part_at_101_20);
+        std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_109_20 = static_cast<Dot*>(s)->at;
+        snakehead::shadow::root<3>(snk_roots_, snk_h_part_at_109_20);
         snakehead::shadow::root<0>(snk_roots_, s);
         snakehead::shadow::safe_point();
-        auto snk_held_1 = snk_h_part_at_101_20;
+        auto snk_held_1 = snk_h_part_at_109_20;
         snakehead::shadow::root<4>(snk_roots_, snk_held_1);
-        auto& [snk_h_part_item0_101_20, snk_h_part_item1_101_20] = snk_held_1;
-        if (snk_h_part_item0_101_20 == 0) {
+        auto& [snk_h_part_item0_109_20, snk_h_part_item1_109_20] = snk_held_1;
+        if (snk_h_part_item0_109_20 == 0) {
             snakehead::shadow::root<1>(snk_roots_,
-                                       snk_h_part_capture_y_101_13 = snk_h_part_item1_101_20);
+                                       snk_h_part_capture_y_109_13 = snk_h_part_item1_109_20);
             snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_part_capture_t_101_13 = static_cast<Dot*>(s)->tag);
+                                       snk_h_part_capture_t_109_13 = static_cast<Dot*>(s)->tag);
             snakehead::shadow::root<0>(snk_roots_, s);
             snakehead::shadow::safe_point();
-            snk_h_matched_alt_101_13 = true;
+            snk_h_matched_alt_109_13 = true;
         }
     } else {
         snakehead::shadow::root<0>(snk_roots_, s);
     }
     snakehead::shadow::safe_point();
-    if (!snk_h_matched_alt_101_13) {
+    if (!snk_h_matched_alt_109_13) {
         if (s != nullptr) {
-            std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_101_46 = s->at;
-            auto snk_held_2 = snk_h_part_at_101_46;
+            std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_109_46 = s->at;
+            auto snk_held_2 = snk_h_part_at_109_46;
             snakehead::shadow::root<5>(snk_roots_, snk_held_2);
-            auto& [snk_h_part_item0_101_46, snk_h_part_item1_101_46] = snk_held_2;
-            if (snk_h_part_item1_101_46 == 0) {
+            auto& [snk_h_part_item0_109_46, snk_h_part_item1_109_46] = snk_held_2;
+            if (snk_h_part_item1_109_46 == 0) {
                 snakehead::shadow::root<1>(snk_roots_,
-                                           snk_h_part_capture_y_101_13 = snk_h_part_item0_101_46);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_t_101_13 = s->tag);
-                snk_h_matched_alt_101_13 = true;
+                                           snk_h_part_capture_y_109_13 = snk_h_part_item0_109_46);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_t_109_13 = s->tag);
+                snk_h_matched_alt_109_13 = true;
             }
         }
     }
-    if (!snk_h_matched_alt_101_13) {
+    if (!snk_h_matched_alt_109_13) {
         if (s != nullptr && s->tag == "any") {
-            std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_101_88 = s->at;
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_t_101_13 = s->tag);
-            // L101: (_, y)):
-            std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_part_at_101_88;
-            snakehead::Int snk_h_part_ZuZu101_89 = values_1.first;
-            snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_y_101_13 = values_1.second);
-            snk_h_matched_alt_101_13 = true;
+            std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_109_88 = s->at;
+            snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_t_109_13 = s->tag);
+            // L109: (_, y)):
+            std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_part_at_109_88;
+            snakehead::Int snk_h_part_ZuZu109_89 = values_1.first;
+            snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_y_109_13 = values_1.second);
+            snk_h_matched_alt_109_13 = true;
         }
     }
-    if (snk_h_matched_alt_101_13) {
-        snakehead::str t = snk_h_part_capture_t_101_13;
-        snakehead::Int y = snk_h_part_capture_y_101_13;
-        snk_h_matched_100_4 = true;
+    if (snk_h_matched_alt_109_13) {
+        snakehead::str t = snk_h_part_capture_t_109_13;
+        snakehead::Int y = snk_h_part_capture_y_109_13;
+        snk_h_matched_108_4 = true;
         return snakehead::format("axis ", y, " ", t);
     }
-    if (!snk_h_matched_100_4) {
-        bool snk_h_matched_alt_103_13 = false;
-        snakehead::Int snk_h_part_capture_first_103_13;
-        snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_first_103_13);
-        snakehead::Int snk_h_part_capture_last_103_13;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_part_capture_last_103_13);
+    if (!snk_h_matched_108_4) {
+        bool snk_h_matched_alt_111_13 = false;
+        snakehead::Int snk_h_part_capture_first_111_13;
+        snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_first_111_13);
+        snakehead::Int snk_h_part_capture_last_111_13;
+        snakehead::shadow::root<7>(snk_roots_, snk_h_part_capture_last_111_13);
         if (s != nullptr) {
-            snakehead::list<snakehead::Int> snk_h_part_xs_103_22 = s->xs;
-            snakehead::shadow::root<8>(snk_roots_, snk_h_part_xs_103_22);
-            if (snakehead::len(snk_h_part_xs_103_22) >= 2) {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_part_xs_103_22);
+            snakehead::list<snakehead::Int> snk_h_part_xs_111_22 = s->xs;
+            snakehead::shadow::root<8>(snk_roots_, snk_h_part_xs_111_22);
+            if (snakehead::len(snk_h_part_xs_111_22) >= 2) {
+                snakehead::shadow::root<8>(snk_roots_, snk_h_part_xs_111_22);
                 snakehead::shadow::root<6>(snk_roots_,
-                                           snk_h_part_capture_first_103_13 = snk_h_part_xs_103_22[0]);
+                                           snk_h_part_capture_first_111_13 = snk_h_part_xs_111_22[0]);
                 snakehead::shadow::root<7>(snk_roots_,
-                                           snk_h_part_capture_last_103_13 = snk_h_part_xs_103_22[-1]);
-                snk_h_matched_alt_103_13 = true;
+                                           snk_h_part_capture_last_111_13 = snk_h_part_xs_111_22[-1]);
+                snk_h_matched_alt_111_13 = true;
             } else {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_part_xs_103_22);
+                snakehead::shadow::root<8>(snk_roots_, snk_h_part_xs_111_22);
             }
             snakehead::shadow::safe_point();
         }
-        if (!snk_h_matched_alt_103_13) {
+        if (!snk_h_matched_alt_111_13) {
             if (s != nullptr) {
-                snakehead::list<snakehead::Int> snk_h_part_xs_103_52 = s->xs;
-                snakehead::shadow::root<9>(snk_roots_, snk_h_part_xs_103_52);
-                if (snakehead::len(snk_h_part_xs_103_52) == 1) {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_xs_103_52);
+                snakehead::list<snakehead::Int> snk_h_part_xs_111_52 = s->xs;
+                snakehead::shadow::root<9>(snk_roots_, snk_h_part_xs_111_52);
+                if (snakehead::len(snk_h_part_xs_111_52) == 1) {
+                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_xs_111_52);
                     snakehead::shadow::root<6>(snk_roots_,
-                                               snk_h_part_capture_first_103_13 = snk_h_part_xs_103_52[0]);
+                                               snk_h_part_capture_first_111_13 = snk_h_part_xs_111_52[0]);
                     snakehead::shadow::root<7>(snk_roots_,
-                                               snk_h_part_capture_last_103_13 = snk_h_part_xs_103_52[0]);
-                    snk_h_matched_alt_103_13 = true;
+                                               snk_h_part_capture_last_111_13 = snk_h_part_xs_111_52[0]);
+                    snk_h_matched_alt_111_13 = true;
                 } else {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_xs_103_52);
+                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_xs_111_52);
                 }
                 snakehead::shadow::safe_point();
             }
         }
-        if (snk_h_matched_alt_103_13) {
-            snakehead::Int first = snk_h_part_capture_first_103_13;
-            snakehead::Int last = snk_h_part_capture_last_103_13;
-            snk_h_matched_100_4 = true;
+        if (snk_h_matched_alt_111_13) {
+            snakehead::Int first = snk_h_part_capture_first_111_13;
+            snakehead::Int last = snk_h_part_capture_last_111_13;
+            snk_h_matched_108_4 = true;
             return snakehead::format("ends ", first, " ", last);
         }
-        if (!snk_h_matched_100_4) {
-            bool snk_h_matched_alt_105_13 = false;
+        if (!snk_h_matched_108_4) {
+            bool snk_h_matched_alt_113_13 = false;
             if (s == nullptr) {
-                snk_h_matched_alt_105_13 = true;
+                snk_h_matched_alt_113_13 = true;
             }
-            if (!snk_h_matched_alt_105_13) {
+            if (!snk_h_matched_alt_113_13) {
                 if (s != nullptr) {
-                    snakehead::list<snakehead::Int> snk_h_part_xs_105_29 = s->xs;
-                    snakehead::shadow::root<10>(snk_roots_, snk_h_part_xs_105_29);
-                    if (snakehead::len(snk_h_part_xs_105_29) == 0) {
-                        snakehead::shadow::root<10>(snk_roots_, snk_h_part_xs_105_29);
-                        snk_h_matched_alt_105_13 = true;
+                    snakehead::list<snakehead::Int> snk_h_part_xs_113_29 = s->xs;
+                    snakehead::shadow::root<10>(snk_roots_, snk_h_part_xs_113_29);
+                    if (snakehead::len(snk_h_part_xs_113_29) == 0) {
+                        snakehead::shadow::root<10>(snk_roots_, snk_h_part_xs_113_29);
+                        snk_h_matched_alt_113_13 = true;
                     } else {
-                        snakehead::shadow::root<10>(snk_roots_, snk_h_part_xs_105_29);
+                        snakehead::shadow::root<10>(snk_roots_, snk_h_part_xs_113_29);
                     }
                     snakehead::shadow::safe_point();
                 }
             }
-            if (snk_h_matched_alt_105_13) {
-                snk_h_matched_100_4 = true;
+            if (snk_h_matched_alt_113_13) {
+                snk_h_matched_108_4 = true;
                 return "nothing";
             }
         }
@@ -801,11 +909,11 @@ snakehead::str shapes(Shape* s)
     return "never";
 }
 
-// L110: def table(d: dict[str, list[int]]) -> list[int]:
+// L118: def table(d: dict[str, list[int]]) -> list[int]:
 snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
                                       snakehead::list<snakehead::Int>> d)
 {
-    static constexpr snakehead::Function fn_{"table", "match_or_nested.py", 110};
+    static constexpr snakehead::Function fn_{"table", "match_or_nested.py", 118};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
@@ -816,41 +924,41 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
               snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, out_);
-    bool snk_h_matched_112_4 = false;
-    bool snk_h_matched_alt_113_13 = false;
-    snakehead::Int snk_h_part_capture_x_113_13;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_x_113_13);
-    snakehead::Int snk_h_part_capture_y_113_13;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_capture_y_113_13);
+    bool snk_h_matched_120_4 = false;
+    bool snk_h_matched_alt_121_13 = false;
+    snakehead::Int snk_h_part_capture_x_121_13;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_x_121_13);
+    snakehead::Int snk_h_part_capture_y_121_13;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_part_capture_y_121_13);
     if (d.contains("a")) {
-        snakehead::list<snakehead::Int> snk_h_part_value_113_19 = d["a"];
-        snakehead::shadow::root<4>(snk_roots_, snk_h_part_value_113_19);
-        if (snakehead::len(snk_h_part_value_113_19) == 2) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_part_value_113_19);
+        snakehead::list<snakehead::Int> snk_h_part_value_121_19 = d["a"];
+        snakehead::shadow::root<4>(snk_roots_, snk_h_part_value_121_19);
+        if (snakehead::len(snk_h_part_value_121_19) == 2) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_part_value_121_19);
             snakehead::shadow::root<2>(snk_roots_,
-                                       snk_h_part_capture_x_113_13 = snk_h_part_value_113_19[0]);
+                                       snk_h_part_capture_x_121_13 = snk_h_part_value_121_19[0]);
             snakehead::shadow::root<3>(snk_roots_,
-                                       snk_h_part_capture_y_113_13 = snk_h_part_value_113_19[1]);
-            snk_h_matched_alt_113_13 = true;
+                                       snk_h_part_capture_y_121_13 = snk_h_part_value_121_19[1]);
+            snk_h_matched_alt_121_13 = true;
         } else {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_part_value_113_19);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_part_value_121_19);
         }
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::safe_point();
-    if (!snk_h_matched_alt_113_13) {
+    if (!snk_h_matched_alt_121_13) {
         if (d.contains("b")) {
-            snakehead::list<snakehead::Int> snk_h_part_value_113_35 = d["b"];
-            snakehead::shadow::root<5>(snk_roots_, snk_h_part_value_113_35);
-            if (snakehead::len(snk_h_part_value_113_35) == 2) {
-                snakehead::shadow::root<5>(snk_roots_, snk_h_part_value_113_35);
+            snakehead::list<snakehead::Int> snk_h_part_value_121_35 = d["b"];
+            snakehead::shadow::root<5>(snk_roots_, snk_h_part_value_121_35);
+            if (snakehead::len(snk_h_part_value_121_35) == 2) {
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_value_121_35);
                 snakehead::shadow::root<3>(snk_roots_,
-                                           snk_h_part_capture_y_113_13 = snk_h_part_value_113_35[0]);
+                                           snk_h_part_capture_y_121_13 = snk_h_part_value_121_35[0]);
                 snakehead::shadow::root<2>(snk_roots_,
-                                           snk_h_part_capture_x_113_13 = snk_h_part_value_113_35[1]);
-                snk_h_matched_alt_113_13 = true;
+                                           snk_h_part_capture_x_121_13 = snk_h_part_value_121_35[1]);
+                snk_h_matched_alt_121_13 = true;
             } else {
-                snakehead::shadow::root<5>(snk_roots_, snk_h_part_value_113_35);
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_value_121_35);
             }
             snakehead::shadow::safe_point();
         }
@@ -858,82 +966,82 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
     }
     snakehead::Int x;
     snakehead::shadow::root<6>(snk_roots_, x);
-    if (snk_h_matched_alt_113_13) {
-        snakehead::shadow::root<6>(snk_roots_, x = snk_h_part_capture_x_113_13);
-        snakehead::Int y = snk_h_part_capture_y_113_13;
-        snk_h_matched_112_4 = true;
+    if (snk_h_matched_alt_121_13) {
+        snakehead::shadow::root<6>(snk_roots_, x = snk_h_part_capture_x_121_13);
+        snakehead::Int y = snk_h_part_capture_y_121_13;
+        snk_h_matched_120_4 = true;
         snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::list<snakehead::Int>{x, y});
     }
-    if (!snk_h_matched_112_4) {
-        bool snk_h_matched_alt_115_13 = false;
-        snakehead::Int snk_h_part_capture_x_115_13;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_part_capture_x_115_13);
+    if (!snk_h_matched_120_4) {
+        bool snk_h_matched_alt_123_13 = false;
+        snakehead::Int snk_h_part_capture_x_123_13;
+        snakehead::shadow::root<7>(snk_roots_, snk_h_part_capture_x_123_13);
         if (d.contains("a")) {
-            snakehead::list<snakehead::Int> snk_h_part_value_115_19 = d["a"];
-            snakehead::shadow::root<8>(snk_roots_, snk_h_part_value_115_19);
-            if (snakehead::len(snk_h_part_value_115_19) == 1) {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_part_value_115_19);
+            snakehead::list<snakehead::Int> snk_h_part_value_123_19 = d["a"];
+            snakehead::shadow::root<8>(snk_roots_, snk_h_part_value_123_19);
+            if (snakehead::len(snk_h_part_value_123_19) == 1) {
+                snakehead::shadow::root<8>(snk_roots_, snk_h_part_value_123_19);
                 snakehead::shadow::root<7>(snk_roots_,
-                                           snk_h_part_capture_x_115_13 = snk_h_part_value_115_19[0]);
-                snk_h_matched_alt_115_13 = true;
+                                           snk_h_part_capture_x_123_13 = snk_h_part_value_123_19[0]);
+                snk_h_matched_alt_123_13 = true;
             } else {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_part_value_115_19);
+                snakehead::shadow::root<8>(snk_roots_, snk_h_part_value_123_19);
             }
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::safe_point();
-        if (!snk_h_matched_alt_115_13) {
+        if (!snk_h_matched_alt_123_13) {
             if (d.contains("b") && d.contains("c")) {
-                snakehead::list<snakehead::Int> snk_h_part_value_115_32 = d["b"];
-                snakehead::shadow::root<9>(snk_roots_, snk_h_part_value_115_32);
-                if (snakehead::len(snk_h_part_value_115_32) == 1) {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_value_115_32);
+                snakehead::list<snakehead::Int> snk_h_part_value_123_32 = d["b"];
+                snakehead::shadow::root<9>(snk_roots_, snk_h_part_value_123_32);
+                if (snakehead::len(snk_h_part_value_123_32) == 1) {
+                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_value_123_32);
                     snakehead::shadow::root<7>(snk_roots_,
-                                               snk_h_part_capture_x_115_13 = snk_h_part_value_115_32[0]);
-                    snk_h_matched_alt_115_13 = true;
+                                               snk_h_part_capture_x_123_13 = snk_h_part_value_123_32[0]);
+                    snk_h_matched_alt_123_13 = true;
                 } else {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_value_115_32);
+                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_value_123_32);
                 }
                 snakehead::shadow::safe_point();
             }
             snakehead::shadow::safe_point();
         }
-        if (snk_h_matched_alt_115_13) {
-            snakehead::shadow::root<6>(snk_roots_, x = snk_h_part_capture_x_115_13);
+        if (snk_h_matched_alt_123_13) {
+            snakehead::shadow::root<6>(snk_roots_, x = snk_h_part_capture_x_123_13);
             if (x > 5) {
-                snk_h_matched_112_4 = true;
+                snk_h_matched_120_4 = true;
                 snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::list<snakehead::Int>{x});
             }
         }
-        if (!snk_h_matched_112_4) {
-            bool snk_h_matched_alt_117_13 = false;
-            snakehead::list<snakehead::Int> snk_h_part_capture_rest_117_13;
-            snakehead::shadow::root<10>(snk_roots_, snk_h_part_capture_rest_117_13);
+        if (!snk_h_matched_120_4) {
+            bool snk_h_matched_alt_125_13 = false;
+            snakehead::list<snakehead::Int> snk_h_part_capture_rest_125_13;
+            snakehead::shadow::root<10>(snk_roots_, snk_h_part_capture_rest_125_13);
             if (d.contains("c")) {
-                snakehead::shadow::root<10>(snk_roots_, snk_h_part_capture_rest_117_13 = d["c"]);
-                snk_h_matched_alt_117_13 = true;
+                snakehead::shadow::root<10>(snk_roots_, snk_h_part_capture_rest_125_13 = d["c"]);
+                snk_h_matched_alt_125_13 = true;
             }
             snakehead::shadow::safe_point();
-            if (!snk_h_matched_alt_117_13) {
+            if (!snk_h_matched_alt_125_13) {
                 if (d.contains("d")) {
-                    snakehead::list<snakehead::Int> snk_h_part_value_117_33 = d["d"];
-                    snakehead::shadow::root<11>(snk_roots_, snk_h_part_value_117_33);
-                    if (snakehead::len(snk_h_part_value_117_33) >= 1) {
-                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_value_117_33);
+                    snakehead::list<snakehead::Int> snk_h_part_value_125_33 = d["d"];
+                    snakehead::shadow::root<11>(snk_roots_, snk_h_part_value_125_33);
+                    if (snakehead::len(snk_h_part_value_125_33) >= 1) {
+                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_value_125_33);
                         snakehead::shadow::root<10>(snk_roots_,
-                                                    snk_h_part_capture_rest_117_13 = snk_h_part_value_117_33.slice(1, std::int64_t{9223372036854775807}));
+                                                    snk_h_part_capture_rest_125_13 = snk_h_part_value_125_33.slice(1, std::int64_t{9223372036854775807}));
                         snakehead::shadow::safe_point();
-                        snk_h_matched_alt_117_13 = true;
+                        snk_h_matched_alt_125_13 = true;
                     } else {
-                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_value_117_33);
+                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_value_125_33);
                     }
                     snakehead::shadow::safe_point();
                 }
                 snakehead::shadow::safe_point();
             }
-            if (snk_h_matched_alt_117_13) {
-                snakehead::list<snakehead::Int> rest = snk_h_part_capture_rest_117_13;
-                snk_h_matched_112_4 = true;
+            if (snk_h_matched_alt_125_13) {
+                snakehead::list<snakehead::Int> rest = snk_h_part_capture_rest_125_13;
+                snk_h_matched_120_4 = true;
                 snakehead::shadow::root<1>(snk_roots_, out_ = rest);
             }
         }
@@ -941,11 +1049,11 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
     return out_;
 }
 
-// L122: def loop(ts: list[Ty]) -> list[str]:
+// L130: def loop(ts: list[Ty]) -> list[str]:
 snakehead::list<snakehead::str> loop(snakehead::list<std::variant<TFun*, TInt, TList*, TPair*,
                                      TStr>> ts)
 {
-    static constexpr snakehead::Function fn_{"loop", "match_or_nested.py", 122};
+    static constexpr snakehead::Function fn_{"loop", "match_or_nested.py", 130};
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> out_;
@@ -960,73 +1068,73 @@ snakehead::list<snakehead::str> loop(snakehead::list<std::variant<TFun*, TInt, T
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t : ts) {
         snakehead::shadow::root<2>(snk_roots_, t);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(124);
-        bool snk_h_matched_125_8 = false;
-        bool snk_h_matched_alt_126_17 = false;
+        SNK_SAFEPOINT(132);
+        bool snk_h_matched_133_8 = false;
+        bool snk_h_matched_alt_134_17 = false;
         if (t.index() == 2) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_126_23 = (*std::get_if<2>(&t))->item;
-            snakehead::shadow::root<3>(snk_roots_, snk_h_part_item_126_23);
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_134_23 = (*std::get_if<2>(&t))->item;
+            snakehead::shadow::root<3>(snk_roots_, snk_h_part_item_134_23);
             snakehead::shadow::root<2>(snk_roots_, t);
-            if (snk_h_part_item_126_23.index() == 1) {
-                snk_h_matched_alt_126_17 = true;
+            if (snk_h_part_item_134_23.index() == 1) {
+                snk_h_matched_alt_134_17 = true;
             }
         }
-        if (!snk_h_matched_alt_126_17) {
+        if (!snk_h_matched_alt_134_17) {
             if (t.index() == 3) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_126_39 = (*std::get_if<3>(&t))->a;
-                snakehead::shadow::root<4>(snk_roots_, snk_h_part_a_126_39);
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_134_39 = (*std::get_if<3>(&t))->a;
+                snakehead::shadow::root<4>(snk_roots_, snk_h_part_a_134_39);
                 snakehead::shadow::root<2>(snk_roots_, t);
-                if (snk_h_part_a_126_39.index() == 1) {
-                    snk_h_matched_alt_126_17 = true;
+                if (snk_h_part_a_134_39.index() == 1) {
+                    snk_h_matched_alt_134_17 = true;
                 }
             }
         }
-        if (snk_h_matched_alt_126_17) {
-            snk_h_matched_125_8 = true;
+        if (snk_h_matched_alt_134_17) {
+            snk_h_matched_133_8 = true;
             continue;
         }
-        if (!snk_h_matched_125_8) {
-            bool snk_h_matched_alt_128_17 = false;
+        if (!snk_h_matched_133_8) {
+            bool snk_h_matched_alt_136_17 = false;
             if (t.index() == 3) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_128_23 = (*std::get_if<3>(&t))->a;
-                snakehead::shadow::root<5>(snk_roots_, snk_h_part_a_128_23);
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_136_23 = (*std::get_if<3>(&t))->a;
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_a_136_23);
                 snakehead::shadow::root<2>(snk_roots_, t);
-                if (snk_h_part_a_128_23.index() == 2) {
-                    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_128_29 = (*std::get_if<2>(&snk_h_part_a_128_23))->item;
-                    snakehead::shadow::root<6>(snk_roots_, snk_h_part_item_128_29);
-                    snakehead::shadow::root<5>(snk_roots_, snk_h_part_a_128_23);
-                    if (snk_h_part_item_128_29.index() == 4) {
-                        snk_h_matched_alt_128_17 = true;
+                if (snk_h_part_a_136_23.index() == 2) {
+                    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_136_29 = (*std::get_if<2>(&snk_h_part_a_136_23))->item;
+                    snakehead::shadow::root<6>(snk_roots_, snk_h_part_item_136_29);
+                    snakehead::shadow::root<5>(snk_roots_, snk_h_part_a_136_23);
+                    if (snk_h_part_item_136_29.index() == 4) {
+                        snk_h_matched_alt_136_17 = true;
                     }
                 }
             }
-            if (!snk_h_matched_alt_128_17) {
+            if (!snk_h_matched_alt_136_17) {
                 if (t.index() == 0) {
-                    snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_128_51 = (*std::get_if<0>(&t))->params;
-                    snakehead::shadow::root<7>(snk_roots_, snk_h_part_params_128_51);
+                    snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_136_51 = (*std::get_if<0>(&t))->params;
+                    snakehead::shadow::root<7>(snk_roots_, snk_h_part_params_136_51);
                     snakehead::shadow::root<2>(snk_roots_, t);
-                    if (snakehead::len(snk_h_part_params_128_51) == 0) {
-                        snakehead::shadow::root<7>(snk_roots_, snk_h_part_params_128_51);
-                        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_ret_128_55 = (*std::get_if<0>(&t))->ret;
-                        snakehead::shadow::root<8>(snk_roots_, snk_h_part_ret_128_55);
+                    if (snakehead::len(snk_h_part_params_136_51) == 0) {
+                        snakehead::shadow::root<7>(snk_roots_, snk_h_part_params_136_51);
+                        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_ret_136_55 = (*std::get_if<0>(&t))->ret;
+                        snakehead::shadow::root<8>(snk_roots_, snk_h_part_ret_136_55);
                         snakehead::shadow::root<2>(snk_roots_, t);
-                        if (snk_h_part_ret_128_55.index() == 4) {
-                            snk_h_matched_alt_128_17 = true;
+                        if (snk_h_part_ret_136_55.index() == 4) {
+                            snk_h_matched_alt_136_17 = true;
                         }
                     } else {
-                        snakehead::shadow::root<7>(snk_roots_, snk_h_part_params_128_51);
+                        snakehead::shadow::root<7>(snk_roots_, snk_h_part_params_136_51);
                     }
                 }
             }
-            if (snk_h_matched_alt_128_17) {
-                snk_h_matched_125_8 = true;
+            if (snk_h_matched_alt_136_17) {
+                snk_h_matched_133_8 = true;
                 break;
             }
-            if (!snk_h_matched_125_8) {
-                // L131: out.append(inner(t))
+            if (!snk_h_matched_133_8) {
+                // L139: out.append(inner(t))
                 snakehead::str inner_1 = ::snk::match_or_nested::inner(t);
                 snakehead::shadow::root<2>(snk_roots_, t);
-                SNK_CHECK(131);
+                SNK_CHECK(139);
                 out_.append(inner_1);
             }
         }
@@ -1034,15 +1142,15 @@ snakehead::list<snakehead::str> loop(snakehead::list<std::variant<TFun*, TInt, T
     return out_;
 }
 
-// L135: def params(t: Ty) -> str:
+// L143: def params(t: Ty) -> str:
 snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
-    static constexpr snakehead::Function fn_{"params", "match_or_nested.py", 135};
+    static constexpr snakehead::Function fn_{"params", "match_or_nested.py", 143};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool snk_h_matched_136_4 = false;
-    bool snk_h_matched_alt_137_13 = false;
-    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_capture_more_137_13;
+    bool snk_h_matched_144_4 = false;
+    bool snk_h_matched_alt_145_13 = false;
+    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_capture_more_145_13;
     SNK_ROOTS(depth_.context(), decltype(t), snakehead::list<std::variant<TFun*, TInt, TList*,
               TPair*, TStr>>, snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
               std::variant<TFun*, TInt, TList*, TPair*, TStr>,
@@ -1054,115 +1162,115 @@ snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
               TPair*, TStr>, snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
               std::variant<TFun*, TInt, TList*, TPair*, TStr>);
     snakehead::shadow::root<0>(snk_roots_, t);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_more_137_13);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_more_145_13);
     if (t.index() == 0) {
-        snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_137_18 = (*std::get_if<0>(&t))->params;
-        snakehead::shadow::root<2>(snk_roots_, snk_h_part_params_137_18);
+        snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_145_18 = (*std::get_if<0>(&t))->params;
+        snakehead::shadow::root<2>(snk_roots_, snk_h_part_params_145_18);
         snakehead::shadow::root<0>(snk_roots_, t);
         snakehead::shadow::safe_point();
-        if (snakehead::len(snk_h_part_params_137_18) >= 1) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_params_137_18);
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_137_19 = snk_h_part_params_137_18[0];
-            snakehead::shadow::root<3>(snk_roots_, snk_h_part_item_137_19);
-            if (snk_h_part_item_137_19.index() == 1) {
+        if (snakehead::len(snk_h_part_params_145_18) >= 1) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_part_params_145_18);
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_145_19 = snk_h_part_params_145_18[0];
+            snakehead::shadow::root<3>(snk_roots_, snk_h_part_item_145_19);
+            if (snk_h_part_item_145_19.index() == 1) {
                 snakehead::shadow::root<1>(snk_roots_,
-                                           snk_h_part_capture_more_137_13 = snk_h_part_params_137_18.slice(1, std::int64_t{9223372036854775807}).copy());
+                                           snk_h_part_capture_more_145_13 = snk_h_part_params_145_18.slice(1, std::int64_t{9223372036854775807}).copy());
                 snakehead::shadow::safe_point();
-                snk_h_matched_alt_137_13 = true;
+                snk_h_matched_alt_145_13 = true;
             }
             snakehead::shadow::safe_point();
         } else {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_part_params_137_18);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_part_params_145_18);
         }
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::safe_point();
-    if (!snk_h_matched_alt_137_13) {
+    if (!snk_h_matched_alt_145_13) {
         if (t.index() == 0) {
-            snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_137_45 = (*std::get_if<0>(&t))->params;
-            snakehead::shadow::root<4>(snk_roots_, snk_h_part_params_137_45);
+            snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_145_45 = (*std::get_if<0>(&t))->params;
+            snakehead::shadow::root<4>(snk_roots_, snk_h_part_params_145_45);
             snakehead::shadow::root<0>(snk_roots_, t);
             snakehead::shadow::safe_point();
-            if (snakehead::len(snk_h_part_params_137_45) >= 2) {
-                snakehead::shadow::root<4>(snk_roots_, snk_h_part_params_137_45);
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_137_49 = snk_h_part_params_137_45[1];
-                snakehead::shadow::root<5>(snk_roots_, snk_h_part_item_137_49);
-                if (snk_h_part_item_137_49.index() == 1) {
+            if (snakehead::len(snk_h_part_params_145_45) >= 2) {
+                snakehead::shadow::root<4>(snk_roots_, snk_h_part_params_145_45);
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_145_49 = snk_h_part_params_145_45[1];
+                snakehead::shadow::root<5>(snk_roots_, snk_h_part_item_145_49);
+                if (snk_h_part_item_145_49.index() == 1) {
                     snakehead::shadow::root<1>(snk_roots_,
-                                               snk_h_part_capture_more_137_13 = snk_h_part_params_137_45.slice(2, std::int64_t{9223372036854775807}).copy());
+                                               snk_h_part_capture_more_145_13 = snk_h_part_params_145_45.slice(2, std::int64_t{9223372036854775807}).copy());
                     snakehead::shadow::safe_point();
-                    snk_h_matched_alt_137_13 = true;
+                    snk_h_matched_alt_145_13 = true;
                 }
                 snakehead::shadow::safe_point();
             } else {
-                snakehead::shadow::root<4>(snk_roots_, snk_h_part_params_137_45);
+                snakehead::shadow::root<4>(snk_roots_, snk_h_part_params_145_45);
             }
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::safe_point();
     }
-    if (snk_h_matched_alt_137_13) {
-        snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> more = snk_h_part_capture_more_137_13;
+    if (snk_h_matched_alt_145_13) {
+        snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> more = snk_h_part_capture_more_145_13;
         snakehead::shadow::root<6>(snk_roots_, more);
-        snk_h_matched_136_4 = true;
+        snk_h_matched_144_4 = true;
         return snakehead::format("int first ", snakehead::len(more), " ", more);
     }
-    if (!snk_h_matched_136_4) {
-        bool snk_h_matched_alt_139_13 = false;
-        bool snk_h_matched_alt_139_14 = false;
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_139_14;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_part_capture_x_139_14);
+    if (!snk_h_matched_144_4) {
+        bool snk_h_matched_alt_147_13 = false;
+        bool snk_h_matched_alt_147_14 = false;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_147_14;
+        snakehead::shadow::root<7>(snk_roots_, snk_h_part_capture_x_147_14);
         if (t.index() == 0) {
-            snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_139_19 = (*std::get_if<0>(&t))->params;
-            snakehead::shadow::root<8>(snk_roots_, snk_h_part_params_139_19);
+            snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_147_19 = (*std::get_if<0>(&t))->params;
+            snakehead::shadow::root<8>(snk_roots_, snk_h_part_params_147_19);
             snakehead::shadow::root<0>(snk_roots_, t);
             snakehead::shadow::safe_point();
-            if (snakehead::len(snk_h_part_params_139_19) == 1) {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_part_params_139_19);
+            if (snakehead::len(snk_h_part_params_147_19) == 1) {
+                snakehead::shadow::root<8>(snk_roots_, snk_h_part_params_147_19);
                 snakehead::shadow::root<7>(snk_roots_,
-                                           snk_h_part_capture_x_139_14 = snk_h_part_params_139_19[0]);
-                snk_h_matched_alt_139_14 = true;
+                                           snk_h_part_capture_x_147_14 = snk_h_part_params_147_19[0]);
+                snk_h_matched_alt_147_14 = true;
             } else {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_part_params_139_19);
+                snakehead::shadow::root<8>(snk_roots_, snk_h_part_params_147_19);
             }
             snakehead::shadow::safe_point();
         }
         snakehead::shadow::safe_point();
-        if (!snk_h_matched_alt_139_14) {
+        if (!snk_h_matched_alt_147_14) {
             if (t.index() == 3) {
                 snakehead::shadow::root<7>(snk_roots_,
-                                           snk_h_part_capture_x_139_14 = (*std::get_if<3>(&t))->a);
+                                           snk_h_part_capture_x_147_14 = (*std::get_if<3>(&t))->a);
                 snakehead::shadow::root<0>(snk_roots_, t);
                 snakehead::shadow::safe_point();
-                snk_h_matched_alt_139_14 = true;
+                snk_h_matched_alt_147_14 = true;
             }
             snakehead::shadow::safe_point();
         }
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_139_13;
-        snakehead::shadow::root<9>(snk_roots_, snk_h_part_capture_x_139_13);
-        if (snk_h_matched_alt_139_14) {
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_147_13;
+        snakehead::shadow::root<9>(snk_roots_, snk_h_part_capture_x_147_13);
+        if (snk_h_matched_alt_147_14) {
             snakehead::shadow::root<9>(snk_roots_,
-                                       snk_h_part_capture_x_139_13 = snk_h_part_capture_x_139_14);
-            snk_h_matched_alt_139_13 = true;
+                                       snk_h_part_capture_x_147_13 = snk_h_part_capture_x_147_14);
+            snk_h_matched_alt_147_13 = true;
         }
-        if (!snk_h_matched_alt_139_13) {
+        if (!snk_h_matched_alt_147_13) {
             if (t.index() == 2) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_139_54 = (*std::get_if<2>(&t))->item;
-                snakehead::shadow::root<10>(snk_roots_, snk_h_part_item_139_54);
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_147_54 = (*std::get_if<2>(&t))->item;
+                snakehead::shadow::root<10>(snk_roots_, snk_h_part_item_147_54);
                 snakehead::shadow::root<0>(snk_roots_, t);
                 snakehead::shadow::safe_point();
-                if (snk_h_part_item_139_54.index() == 0) {
-                    snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_139_59 = (*std::get_if<0>(&snk_h_part_item_139_54))->params;
-                    snakehead::shadow::root<11>(snk_roots_, snk_h_part_params_139_59);
-                    snakehead::shadow::root<10>(snk_roots_, snk_h_part_item_139_54);
+                if (snk_h_part_item_147_54.index() == 0) {
+                    snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_147_59 = (*std::get_if<0>(&snk_h_part_item_147_54))->params;
+                    snakehead::shadow::root<11>(snk_roots_, snk_h_part_params_147_59);
+                    snakehead::shadow::root<10>(snk_roots_, snk_h_part_item_147_54);
                     snakehead::shadow::safe_point();
-                    if (snakehead::len(snk_h_part_params_139_59) == 2) {
-                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_params_139_59);
+                    if (snakehead::len(snk_h_part_params_147_59) == 2) {
+                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_params_147_59);
                         snakehead::shadow::root<9>(snk_roots_,
-                                                   snk_h_part_capture_x_139_13 = snk_h_part_params_139_59[0]);
-                        snk_h_matched_alt_139_13 = true;
+                                                   snk_h_part_capture_x_147_13 = snk_h_part_params_147_59[0]);
+                        snk_h_matched_alt_147_13 = true;
                     } else {
-                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_params_139_59);
+                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_params_147_59);
                     }
                     snakehead::shadow::safe_point();
                 }
@@ -1170,13 +1278,13 @@ snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
             }
             snakehead::shadow::safe_point();
         }
-        if (snk_h_matched_alt_139_13) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_139_13;
+        if (snk_h_matched_alt_147_13) {
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_147_13;
             snakehead::shadow::root<12>(snk_roots_, x);
-            snk_h_matched_136_4 = true;
+            snk_h_matched_144_4 = true;
             return snakehead::format("one ", union_text_(x));
         }
-        if (!snk_h_matched_136_4) {
+        if (!snk_h_matched_144_4) {
             return "none";
         }
     }
@@ -1184,10 +1292,10 @@ snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
     snakehead::shadow::safe_point();
 }
 
-// L145: def ends(ts: tuple[Ty, ...]) -> str:
+// L153: def ends(ts: tuple[Ty, ...]) -> str:
 snakehead::str ends(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
 {
-    static constexpr snakehead::Function fn_{"ends", "match_or_nested.py", 145};
+    static constexpr snakehead::Function fn_{"ends", "match_or_nested.py", 153};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(ts), std::variant<TFun*, TInt, TList*, TPair*, TStr>,
@@ -1218,10 +1326,10 @@ snakehead::str ends(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*
     snakehead::shadow::safe_point();
 }
 
-// L155: def main() -> None:
+// L163: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "match_or_nested.py", 155};
+    static constexpr snakehead::Function fn_{"main", "match_or_nested.py", 163};
     SNK_FRAME(void);
     SNK_ENTER();
     auto snk_held_3 = std::pair<TInt, TStr>{TInt{}, TStr{}};
@@ -1236,6 +1344,9 @@ void main()
               snakehead::shadow::ErasedWide, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
               snakehead::str, snakehead::str, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>,
+              snakehead::list<snakehead::list<snakehead::str>>, snakehead::shadow::ErasedWide,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, snakehead::list<snakehead::str>,
+              snakehead::shadow::ErasedWide, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
               snakehead::list<snakehead::list<snakehead::Int>>, snakehead::shadow::ErasedWide,
               std::variant<TFun*, TInt, TList*, TPair*, TStr>, snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, std::variant<TFun*, TInt, TList*, TPair*, TStr>);
@@ -1309,21 +1420,21 @@ void main()
                                                                         TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 7)}};
     snakehead::shadow::root<3>(snk_roots_, ts);
     snakehead::shadow::safe_point();
-    // L161: print([ints(t) for t in ts])
-    snakehead::list<bool> snk_h_comp_161_10;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_161_10);
-    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_t_161_10 : ts) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_t_161_10);
+    // L169: print([ints(t) for t in ts])
+    snakehead::list<bool> snk_h_comp_169_10;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_169_10);
+    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_t_169_10 : ts) {
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_t_169_10);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(161);
-        // L161: [ints(t) for t in ts])
-        bool ints_1 = ::snk::match_or_nested::ints(snk_h_v_t_161_10);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_t_161_10);
-        SNK_CHECK(161);
-        snk_h_comp_161_10.append(ints_1);
+        SNK_SAFEPOINT(169);
+        // L169: [ints(t) for t in ts])
+        bool ints_1 = ::snk::match_or_nested::ints(snk_h_v_t_169_10);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_t_169_10);
+        SNK_CHECK(169);
+        snk_h_comp_169_10.append(ints_1);
     }
-    snakehead::print(snk_h_comp_161_10);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_161_10);
+    snakehead::print(snk_h_comp_169_10);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_169_10);
     snakehead::shadow::safe_point();
     std::variant<TFun*, TInt, TList*, TPair*, TStr> t;
     snakehead::shadow::root<6>(snk_roots_, t);
@@ -1331,74 +1442,74 @@ void main()
         snakehead::shadow::root<7>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<6>(snk_roots_, t = t_item_1);
-        SNK_SAFEPOINT(162);
-        // L163: print(inner(t), captured_last(t))
+        SNK_SAFEPOINT(170);
+        // L171: print(inner(t), captured_last(t))
         snakehead::str inner_1 = ::snk::match_or_nested::inner(t);
         snakehead::shadow::root<8>(snk_roots_, inner_1);
         snakehead::shadow::root<6>(snk_roots_, t);
-        SNK_CHECK(163);
+        SNK_CHECK(171);
         snakehead::Int captured_last_1 = ::snk::match_or_nested::captured_last(t);
         snakehead::shadow::root<6>(snk_roots_, t);
-        SNK_CHECK(163);
+        SNK_CHECK(171);
         snakehead::print(inner_1, captured_last_1);
         snakehead::shadow::root<8>(snk_roots_, inner_1);
     }
-    // L164: print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
+    // L172: print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
     snakehead::list<snakehead::str> loop_1 = ::snk::match_or_nested::loop(ts);
     snakehead::shadow::root<9>(snk_roots_, loop_1);
     snakehead::shadow::root<3>(snk_roots_, ts);
-    SNK_CHECK(164);
+    SNK_CHECK(172);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> loop_2 = ::snk::match_or_nested::loop(snakehead::list<std::variant<TFun*,
                                                                           TInt, TList*, TPair*,
                                                                           TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
     snakehead::shadow::root<10>(snk_roots_, loop_2);
-    SNK_CHECK(164);
+    SNK_CHECK(172);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> loop_3 = ::snk::match_or_nested::loop(snakehead::list<std::variant<TFun*,
                                                                           TInt, TList*, TPair*,
                                                                           TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
     snakehead::shadow::root<11>(snk_roots_, loop_3);
-    SNK_CHECK(164);
+    SNK_CHECK(172);
     snakehead::shadow::safe_point();
     snakehead::print(loop_1, loop_2, loop_3);
     snakehead::shadow::root<9>(snk_roots_, loop_1);
     snakehead::shadow::root<10>(snk_roots_, loop_2);
     snakehead::shadow::root<11>(snk_roots_, loop_3);
     snakehead::shadow::safe_point();
-    // L165: for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
+    // L173: for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
     //                  Shape("s", (1, 1), [9]), Shape("s", (1, 1), [])]:
     //           print(shapes(sh))
     Dot* dot_1 = snakehead::init(snakehead::make<Dot>(), "d", std::pair<snakehead::Int,
                                  snakehead::Int>{0, 4}, snakehead::list<snakehead::Int>());
     snakehead::shadow::root<12>(snk_roots_, dot_1);
-    SNK_CHECK(165);
+    SNK_CHECK(173);
     snakehead::shadow::safe_point();
     Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
                                      snakehead::Int>{0, 4},
                                      snakehead::list<snakehead::Int>{1, 2, 3});
     snakehead::shadow::root<13>(snk_roots_, shape_1);
-    SNK_CHECK(165);
+    SNK_CHECK(173);
     snakehead::shadow::safe_point();
     Shape* shape_2 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
                                      snakehead::Int>{5, 0}, snakehead::list<snakehead::Int>());
     snakehead::shadow::root<14>(snk_roots_, shape_2);
-    SNK_CHECK(165);
+    SNK_CHECK(173);
     snakehead::shadow::safe_point();
     Shape* shape_3 = snakehead::init(snakehead::make<Shape>(), "any", std::pair<snakehead::Int,
                                      snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>());
     snakehead::shadow::root<15>(snk_roots_, shape_3);
-    SNK_CHECK(165);
+    SNK_CHECK(173);
     snakehead::shadow::safe_point();
     Shape* shape_4 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
                                      snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>{9});
     snakehead::shadow::root<16>(snk_roots_, shape_4);
-    SNK_CHECK(166);
+    SNK_CHECK(174);
     snakehead::shadow::safe_point();
     Shape* shape_5 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
                                      snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>());
     snakehead::shadow::root<17>(snk_roots_, shape_5);
-    SNK_CHECK(166);
+    SNK_CHECK(174);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_5 = snakehead::list<Shape*>{dot_1, shape_1, shape_2, shape_3,
@@ -1407,18 +1518,18 @@ void main()
         for (Shape* sh : snk_held_5) {
             snakehead::shadow::root<19>(snk_roots_, sh);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(165);
-            // L167: print(shapes(sh))
+            SNK_SAFEPOINT(173);
+            // L175: print(shapes(sh))
             snakehead::str shapes_1 = ::snk::match_or_nested::shapes(sh);
             snakehead::shadow::root<19>(snk_roots_, sh);
-            SNK_CHECK(167);
+            SNK_CHECK(175);
             snakehead::print(shapes_1);
         }
     }
-    // L168: print(shapes(None))
+    // L176: print(shapes(None))
     snakehead::str shapes_2 = ::snk::match_or_nested::shapes(nullptr);
     snakehead::shadow::root<20>(snk_roots_, shapes_2);
-    SNK_CHECK(168);
+    SNK_CHECK(176);
     snakehead::shadow::safe_point();
     snakehead::print(shapes_2);
     snakehead::shadow::root<20>(snk_roots_, shapes_2);
@@ -1441,31 +1552,31 @@ void main()
             snakehead::shadow::root<23>(snk_roots_, t_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<6>(snk_roots_, t = t_item_2);
-            SNK_SAFEPOINT(170);
-            // L171: print(params(t))
+            SNK_SAFEPOINT(178);
+            // L179: print(params(t))
             snakehead::str params_1 = ::snk::match_or_nested::params(t);
             snakehead::shadow::root<6>(snk_roots_, t);
-            SNK_CHECK(171);
+            SNK_CHECK(179);
             snakehead::print(params_1);
         }
     }
-    // L172: print(ends(()), ends((s,)), ends((s, i, li)))
+    // L180: print(ends(()), ends((s,)), ends((s, i, li)))
     snakehead::str ends_1 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
                                                          TInt, TList*, TPair*, TStr>>());
     snakehead::shadow::root<24>(snk_roots_, ends_1);
-    SNK_CHECK(172);
+    SNK_CHECK(180);
     snakehead::shadow::safe_point();
     snakehead::str ends_2 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
                                                          TInt, TList*, TPair*,
                                                          TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
     snakehead::shadow::root<25>(snk_roots_, ends_2);
-    SNK_CHECK(172);
+    SNK_CHECK(180);
     snakehead::shadow::safe_point();
     snakehead::str ends_3 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
                                                          TInt, TList*, TPair*,
                                                          TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}});
     snakehead::shadow::root<26>(snk_roots_, ends_3);
-    SNK_CHECK(172);
+    SNK_CHECK(180);
     snakehead::shadow::safe_point();
     snakehead::print(ends_1, ends_2, ends_3);
     snakehead::shadow::root<24>(snk_roots_, ends_1);
@@ -1489,50 +1600,87 @@ void main()
         for (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d : snk_held_7) {
             snakehead::shadow::root<28>(snk_roots_, d);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(173);
-            // L174: print(table(d))
+            SNK_SAFEPOINT(181);
+            // L182: print(table(d))
             snakehead::list<snakehead::Int> table_1 = ::snk::match_or_nested::table(d);
             snakehead::shadow::root<28>(snk_roots_, d);
-            SNK_CHECK(174);
+            SNK_CHECK(182);
             snakehead::print(table_1);
         }
     }
-    // L175: print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_175_10;
-    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_175_10);
+    // L183: print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_183_10;
+    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_183_10);
     {
-        auto&& snk_held_8 = ts.slice(0, 8);
+        auto&& snk_held_8 = ts.slice(2, 9);
         snakehead::shadow::root<30>(snk_roots_, snk_held_8);
         snakehead::shadow::safe_point();
-        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_a_175_10 : snk_held_8) {
-            snakehead::shadow::root<31>(snk_roots_, snk_h_v_a_175_10);
+        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_a_183_10 : snk_held_8) {
+            snakehead::shadow::root<31>(snk_roots_, snk_h_v_a_183_10);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(175);
-            snakehead::list<snakehead::Int> snk_h_comp_175_11;
-            snakehead::shadow::root<32>(snk_roots_, snk_h_comp_175_11);
+            SNK_SAFEPOINT(183);
+            snakehead::list<snakehead::str> snk_h_comp_183_11;
+            snakehead::shadow::root<32>(snk_roots_, snk_h_comp_183_11);
             {
-                auto&& snk_held_9 = ts.slice(0, 8);
+                auto&& snk_held_9 = ts.slice(2, 9);
                 snakehead::shadow::root<33>(snk_roots_, snk_held_9);
                 for (std::variant<TFun*, TInt, TList*, TPair*,
-                     TStr> snk_h_v_b_175_11 : snk_held_9) {
-                    snakehead::shadow::root<34>(snk_roots_, snk_h_v_b_175_11);
+                     TStr> snk_h_v_b_183_11 : snk_held_9) {
+                    snakehead::shadow::root<34>(snk_roots_, snk_h_v_b_183_11);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(175);
-                    // L175: [two(a, b) for b in ts[:8]] for a in ts[:8]])
-                    snakehead::Int two_1 = ::snk::match_or_nested::two(snk_h_v_a_175_10,
-                                                                       snk_h_v_b_175_11);
-                    snakehead::shadow::root<31>(snk_roots_, snk_h_v_a_175_10);
-                    snakehead::shadow::root<34>(snk_roots_, snk_h_v_b_175_11);
-                    SNK_CHECK(175);
-                    snk_h_comp_175_11.append(two_1);
+                    SNK_SAFEPOINT(183);
+                    // L183: [both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+                    snakehead::str both_1 = ::snk::match_or_nested::both(snk_h_v_a_183_10,
+                                                                         snk_h_v_b_183_11);
+                    snakehead::shadow::root<31>(snk_roots_, snk_h_v_a_183_10);
+                    snakehead::shadow::root<34>(snk_roots_, snk_h_v_b_183_11);
+                    SNK_CHECK(183);
+                    snk_h_comp_183_11.append(both_1);
                 }
             }
-            snk_h_comp_175_10.append(snk_h_comp_175_11);
-            snakehead::shadow::root<32>(snk_roots_, snk_h_comp_175_11);
+            snk_h_comp_183_10.append(snk_h_comp_183_11);
+            snakehead::shadow::root<32>(snk_roots_, snk_h_comp_183_11);
         }
     }
-    snakehead::print(snk_h_comp_175_10);
-    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_175_10);
+    snakehead::print(snk_h_comp_183_10);
+    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_183_10);
+    snakehead::shadow::safe_point();
+    // L184: print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
+    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_184_10;
+    snakehead::shadow::root<35>(snk_roots_, snk_h_comp_184_10);
+    {
+        auto&& snk_held_10 = ts.slice(0, 8);
+        snakehead::shadow::root<36>(snk_roots_, snk_held_10);
+        snakehead::shadow::safe_point();
+        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_a_184_10 : snk_held_10) {
+            snakehead::shadow::root<37>(snk_roots_, snk_h_v_a_184_10);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(184);
+            snakehead::list<snakehead::Int> snk_h_comp_184_11;
+            snakehead::shadow::root<38>(snk_roots_, snk_h_comp_184_11);
+            {
+                auto&& snk_held_11 = ts.slice(0, 8);
+                snakehead::shadow::root<39>(snk_roots_, snk_held_11);
+                for (std::variant<TFun*, TInt, TList*, TPair*,
+                     TStr> snk_h_v_b_184_11 : snk_held_11) {
+                    snakehead::shadow::root<40>(snk_roots_, snk_h_v_b_184_11);
+                    snakehead::shadow::safe_point();
+                    SNK_SAFEPOINT(184);
+                    // L184: [two(a, b) for b in ts[:8]] for a in ts[:8]])
+                    snakehead::Int two_1 = ::snk::match_or_nested::two(snk_h_v_a_184_10,
+                                                                       snk_h_v_b_184_11);
+                    snakehead::shadow::root<37>(snk_roots_, snk_h_v_a_184_10);
+                    snakehead::shadow::root<40>(snk_roots_, snk_h_v_b_184_11);
+                    SNK_CHECK(184);
+                    snk_h_comp_184_11.append(two_1);
+                }
+            }
+            snk_h_comp_184_10.append(snk_h_comp_184_11);
+            snakehead::shadow::root<38>(snk_roots_, snk_h_comp_184_11);
+        }
+    }
+    snakehead::print(snk_h_comp_184_10);
+    snakehead::shadow::root<35>(snk_roots_, snk_h_comp_184_10);
     snakehead::shadow::safe_point();
 }
 

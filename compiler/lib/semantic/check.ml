@@ -7272,7 +7272,16 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
       let first = names (List.hd qs) in
       List.iter (fun (q : A.pattern) -> if names q <> first then error q.ploc "alternative patterns bind different names") qs;
       let compiled = List.map (fun q -> (q, compile path ty q)) qs in
-      if List.exists (fun (_, steps) -> List.exists takes_apart steps) compiled then alternatives path ty compiled first l
+      (* a name is read again under its alternative's tests, which narrow the subject for it; of
+         several tests, their failing narrows nothing for the alternatives after *)
+      let several (_, steps) =
+        let tests = List.filter_map (function MTest e -> Some e | MLet _ -> None) steps in
+        List.length tests > 1
+        && List.exists (fun (e : A.expr) -> match e.desc with
+            | A.Call ({ desc = A.Name "isinstance"; _ }, _, _) | A.Compare (_, [ A.IsNot ], _) -> true
+            | _ -> false) tests in
+      let retold = first = [] || not (List.exists several (List.tl (List.rev compiled))) in
+      if (not retold) || List.exists (fun (_, steps) -> List.exists takes_apart steps) compiled then alternatives path ty compiled first l
       else
       (* each alternative: its tests, and the value of each name it binds *)
       let alts = List.map (fun ((_ : A.pattern), steps) ->

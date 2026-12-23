@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "match_or_nested.py
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::match_or_nested::main, argc, argv, &snk_module_, 179);
+    return snakehead::run_main(snk::match_or_nested::main, argc, argv, &snk_module_, 188);
 }
