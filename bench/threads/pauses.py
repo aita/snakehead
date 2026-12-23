@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """How long the collector stops a program's threads (SPEC.md 5.3 T5): `threads` threads share a
 table of `live` objects, replace parts of it without end, and keep a part to themselves.
 

@@ -255,8 +255,13 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
     `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
+  - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;
+    `start`, `join`, `is_alive`, `run` overridden in a subclass), `Lock`, `RLock`, `Condition`,
+    `Event`, `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
+    last thread does. Not `daemon=`, `kwargs=`, `current_thread()`, `local`, `Semaphore`,
+    `Barrier`, `Timer` or `excepthook`; not on WebAssembly, with `--gc mini` or in the VM.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
-  `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
+  `shutil`, `tempfile`, `signal`, `asyncio`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
   (Jobs), `async def` and `await` of a host API's

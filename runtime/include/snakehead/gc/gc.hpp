@@ -62,30 +62,19 @@
  * thread at a time, and its collector runs on that thread.
  *
  * **Threads and jobs (Snakehead SPEC.md 5.3).**
- * "One thread at a time" is the model of jobs: each job is an
- * isolated world on a Heap of its own, and the caller's heap adopts it at the
- * end (adopt_heap). That is what is built. SPEC.md 5.3 also specifies threads on
- * one shared heap, with no lock that serialises them and data races as in Go.
- * None of that is built here, and what it would need is not designed yet:
- *   - an allocation buffer per thread, so that allocating takes no lock (T4);
- *   - a lock-free release queue with many producers, for a Root unlinked on a
- *     thread that may not use its heap, drained where the collector runs (T6);
- *   - a collection that runs only where every thread's unrooted frames are at a
- *     known point: the global idle point, stopping the world at safe points
- *     (with a shadow stack or a conservative stack scan), or concurrent marking
- *     (T5, open);
- *   - possibly a collector of its own: the shared heap, the job heaps and the
- *     bare-metal collector may each have one, behind a common API where
- *     that helps (C1); the API and the code they share are open (C2, C3).
- * shared.hpp's shared space is region model (promotion between regions'
- * heaps), which jobs do not use; threads, not built yet, are to be its
- * regions (SPEC.md 5.3 T1).
+ * A job is an isolated world on a Heap of its own, and the caller's heap adopts
+ * it at the end (adopt_heap). A thread of a program is a region of shared.hpp
+ * (T1): it allocates in a Heap of its own, with no lock, and what another thread
+ * can reach is promoted into the shared heap, which the threads collect together
+ * (T5; src/gc/world.inc, src/threads.cpp). So a heap is used by one thread at a
+ * time in both, but while every thread is stopped, or while its own is blocked,
+ * when another thread may mark it. Not built: a lock-free release queue for a
+ * Root unlinked on a thread that may not use its heap (T6).
  *
  * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
- * field whose assignment is the write barrier; shared.hpp, the shared heap and
- * promotion, kept as they are until the shared heap is designed again,
- * SPEC.md 5.3). The implementation is one translation unit, src/gc/gc.cpp with
- * space.inc and shared.inc. Its tests are in tests/gc/ (`python
+ * field whose assignment is the write barrier; shared.hpp, the shared heap,
+ * promotion and the threads' cycle, SPEC.md 5.3). The implementation is one
+ * translation unit, src/gc/gc.cpp with space.inc, shared.inc and world.inc. Its tests are in tests/gc/ (`python
  * runtime/tests/gc/build.py` from snakehead/; --sanitize for ASan and UBSan,
  * --tsan for ThreadSanitizer); benchmarks and the promotion model are built by
  * hand (bench/gc/; see each file). A host that does not compile the
@@ -180,8 +169,7 @@
  * Other rules a user keeps:
  *   - A heap is used by one thread at a time, and its collector runs on that
  *     thread (Heap::Scope sets a thread's current heap). This is the model of
- *     Snakehead's jobs; threads on one shared heap are specified in
- *     Snakehead's SPEC.md 5.3 and not built (the comment above).
+ *     Snakehead's jobs and of its threads (the comment above).
  *   - An object's Type is in its header before its constructor runs
  *     (set_constructing()).
  *   - A finalizer may only free what its object owns outside the heap: no
@@ -460,8 +448,7 @@ inline constexpr std::uint64_t space_bytes = std::uint64_t{detail::space_pages} 
 
 /* A heap of collected objects, with its own roots and its own collector. The
  * functions below work on the calling thread's current heap (current_heap()).
- * A heap is used by one thread at a time (the jobs' model; a heap shared by
- * threads is specified, not built: the comment at the top); destroying one (never the current
+ * A heap is used by one thread at a time (the comment at the top); destroying one (never the current
  * heap of any thread; checked when SNAKEHEAD_GC_DEBUG is defined) runs the finalizers
  * of the objects still in it and frees its memory. A Root still linked to it is
  * cut loose (unlinking it later is harmless), but what it holds is gone. */
@@ -490,9 +477,7 @@ union DefaultHeap {
 extern DefaultHeap the_default_heap;
 
 /* The calling thread's current heap. Constant-initialized: reaching it is a
- * thread-local load, with no guard. (On a shared heap, SPEC.md 5.3, several
- * threads would have the same current heap, and what is per thread, the
- * allocation buffer and the unrooted frames, would move out of State.) */
+ * thread-local load, with no guard. */
 #if defined(SNAKEHEAD_GC_MINI)
 /* The mini collector (src/gc/mini.cpp) has one heap, which the program's threads
  * share (they stop for its collections): a plain global. */
@@ -930,9 +915,8 @@ void remove_root_tracer(RootTracerFn fn, void *data) noexcept;
  * under a host entry): while there are any, the collector does nothing. 0 is
  * an idle point. Kept by the binding: it counts its entries, and puts the count
  * back after unwinding. It is the heap's count, so it means "no frame of the one
- * thread using this heap". On a heap shared by threads (SPEC.md 5.3, not built)
- * an idle point would need every thread's count at 0, or the world stopped at
- * safe points (T5, open). */
+ * thread using this heap". (A stop of every thread, SPEC.md 5.3 T5, is the
+ * runtime's: src/threads.cpp.) */
 inline std::uint32_t unrooted_frames() noexcept { return detail::current->state.unrooted_frames; }
 inline void set_unrooted_frames(std::uint32_t n) noexcept { detail::current->state.unrooted_frames = n; }
 

@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 | Path | What |
 |---|---|
-| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3) |
+| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
 | `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
@@ -126,6 +126,12 @@ python tests/runtime_test.py [--sanitize]           # the runtime's own C++ test
 python tests/runtime_test.py --gc-mini[=BYTES]      # the same tests on the mini collector of the microcontrollers (a 4 MiB arena; with
                                                     # SNAKEHEAD_GC_MINI_STRESS=N and SNAKEHEAD_GC_MINI_MOVE=1, collecting and compacting
                                                     # often); a test marked `runtime_test: not gc-mini` is of the precise collector's contract
+python tests/corpus_test.py --threads [--sanitize thread|address] [--stress]
+                                                    # the programs that import threading (tests/cases/threads_*.py); --stress: a cycle
+                                                    # of the shared heap under way at every safe point, each compared with the full stop's
+                                                    # mark; SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_FULL_STOP: the full stop itself
+python runtime/tests/gc/build.py [--tsan]           # the collector alone; test_gc_concurrent.cpp: the marking beside the threads, in
+                                                    # random interleavings, and that each barrier left out is found
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,

@@ -880,10 +880,10 @@ void tb_here(const Function* f, std::int32_t line)
     if (f == nullptr || e == nullptr)
         return;
     Traceback* tb = make<Traceback>();
-    tb->next = stored(tb, e->traceback);
+    tb->next = stored(tb, load(e->traceback));
     tb->function = f;
     tb->line = line;
-    e->traceback = stored(e, tb);
+    store(e->traceback, stored(e, tb));
 }
 
 void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
@@ -1119,12 +1119,12 @@ void set_context(BaseException* e, BaseException* handled)
     BaseException* o = handled;
     for (int steps = 0; o->context != nullptr && steps < 100000; ++steps) {
         if (o->context == e) {
-            o->context = nullptr;
+            store(o->context, nullptr);
             break;
         }
         o = o->context;
     }
-    e->context = stored(e, handled);
+    store(e->context, stored(e, handled));
 }
 
 // The exception object of a fault: of its kind's class, args = (message,) or the given tuple,

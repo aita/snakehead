@@ -1,11 +1,12 @@
-# Collecting the shared heap while threads run (proposed)
+# Collecting the shared heap while threads run
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. Nothing of it is in the runtime or the compiler yet; the
-collector's side was tried with real threads (section 5). It proposes to change one decided point,
-SPEC.md 5.3 T5: 0.3 would stop the threads at safe points instead of waiting for the global idle
-point. SPEC.md is not changed by this note; the text it would take is in section 7.
+A design note for Snakehead 0.3. **Decided and built**: first (b), the stop at safe points, and
+then (c), the marking while the threads run, which is a part of 0.3; the full stop stays as the
+reference (c) is tested against. D2 (b) and D3 (a) were taken with it. SPEC.md 5.3 T5 is the
+decision, section 8 what was built. Sections 1 to 7 are the note as proposed, before any of it
+was built.
 
 ## 1. The question
 
@@ -186,3 +187,54 @@ If D1 (b) is taken, T5's paragraph in SPEC.md 5.3 "Collectors" would begin:
 
 "The limit of the idle point" would then go, and "the collection and T6" in section 10 would name the
 stop.
+
+## 8. What was built
+
+**The cycle** (`snakehead/gc/shared.hpp`, `src/gc/world.inc`, `src/threads.cpp`):
+
+1. *First stop.* The module variables traced, the barriers on. A region's own mark under way is
+   dropped: every region owes one begun after this stop.
+2. *Marking*, at the threads' safe points, about 100 µs each time: chunks of grey objects from a
+   shared pool, any number of threads at once; each region's mark by its own thread, or by
+   another while that one is blocked (its wait's end then waits for the piece to end). A thread
+   steps every 32 KiB it allocates, and every 8 KiB once a quarter of the room is used.
+3. *Last stop*, once no object is grey and no region owes its mark: finalizers of what was not
+   reached, the inbound sets, the sweep's start. Objects shaded since then are traced in it, up to
+   a limit; past it the threads go on and it is tried again.
+4. *After it*, in pieces: the promoted pages' mark bits are turned into "unreached" bits, then the
+   sweeps. A promotion in a page not done yet does that page first.
+
+**Why it is enough.** Take a shared object alive at the last stop. If a chain from a module
+variable reached it at the first stop, the trace finds it, or finds that some link was
+overwritten or removed, which shaded what the link led to. If only a thread's own objects or
+frames led to it, that region's mark, begun later, shades it, unless the thread put it into a
+shared object and let go of it first, and that store shaded it. What a thread takes out of a
+shared object after its region's mark comes from a marked object, whose trace shades it, or whose
+change did. A new object is unshared, and is shaded when it is promoted.
+
+**The barriers' cost** is a test of one flag, in a pointer's store and in a container's operation;
+the flag changes only while all threads are stopped, so one test covers one operation.
+
+**Forced ends.** When the shared heap has doubled since the first stop, the last one is taken as
+things are and marks the rest itself. This is a full pause; it bounds memory. It was not seen in
+the measurements after the marking was made parallel.
+
+**Tests.** `runtime/tests/gc/test_gc_concurrent.cpp` has a script for each barrier and 4000 random
+interleavings of three regions, and checks that a collector with a barrier left out fails. Under the stress
+mode every cycle of a real program is marked twice, and an object the full stop reaches and the
+other mark missed is a fatal error.
+
+**What the building showed.**
+
+- The pause was not in the marking alone. In a cycle with 1 million objects the last stop was still
+  2 to 4 ms with nothing left to trace: it went through the bits of every promoted page. Growing one
+  array of grey objects took 4 ms, and a region's first step was sized by all that was allocated
+  before its mark was due (11 ms).
+- One thread tracing at a time did not keep up with three that allocate.
+- A thread blocked with a large region (a main thread in `join()`) needs its region marked by
+  the others, or each cycle ends in a long last stop.
+- T7's rule for a lock (nothing raised, no user code, no safe point under it) is what lets the
+  collector take it. Under `--threads=racy` there is no such point, so the full stop is used.
+
+**Open.** The bound on 8 cores (SPEC.md 5.3 T5). A host's threads (T6). A thread in a long call into
+C is neither running compiled code nor blocked, and holds a stop up until it returns.

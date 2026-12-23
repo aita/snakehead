@@ -881,8 +881,10 @@ namespace {
  * shared object is as late as that, which the heap's acknowledgement of the
  * cycle waits for (it is given at a mark's end, after the log); and test
  * mode finds a store of another heap's object at the mark's end, not at the
- * store. The shared heap is not in use (SPEC.md 5.3): if it returns,
- * W2's order against the log is to be gone through again. */
+ * store. That is early enough: what the heap's own objects refer to when its
+ * mark ends is shaded by then, and what they are given later is a value its thread
+ * loaded from a marked shared object, whose trace or whose change shades it
+ * (shared.hpp, "the same cycle, marked while the threads run"). */
 bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
 {
     const std::uint16_t id = entry & id_mask;

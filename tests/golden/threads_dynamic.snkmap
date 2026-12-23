@@ -1,0 +1,134 @@
+snakehead-sourcemap 1
+file threading.cppm ../../stdlib/threading.py
+46 77 class Lock:
+85 399 class Thread:
+185 491 def run() -> None:
+198 492 function(a, b)
+210 490 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+213 491 def run() -> None:
+214 493 return run
+file threading.impl.cpp ../../stdlib/threading.py
+37 82 def __init__(self) -> None:
+39 83 self._state: int = 0
+46 85 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+51 90 _check_timeout(blocking, timeout)
+54 91 return _lock_acquire(self, blocking, timeout)
+64 93 def release(self) -> None:
+67 98 _lock_release(self)
+73 100 def locked(self) -> bool:
+75 102 return _lock_locked(self)
+79 104 def __enter__(self) -> bool:
+84 105 return _lock_acquire(self, True, -1.0)
+90 107 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+93 108 _lock_release(self)
+116 407 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+126 415 self._target = target
+130 416 self._name = _newname(_target_name) if name is None else name
+144 417 self._ident: int = 0
+145 418 self._started = False
+146 419 self._done: int = 0
+154 421 def start(self) -> None:
+159 427 if self._started:
+161 428 raise RuntimeError("threads can only be started once")
+164 429 self._started = True
+166 430 self._ident = _thread_start(self, self._name, self.run)
+180 432 def run(self) -> None:
+184 439 target = self._target
+187 440 if target is not None:
+188 441 target()
+200 443 def join(self, timeout: float | None = None) -> None:
+205 450 if not self._started:
+207 451 raise RuntimeError("cannot join thread before it is started")
+210 452 if self._ident == get_ident():
+212 453 raise RuntimeError("cannot join current thread")
+215 454 if timeout is None:
+216 455 _thread_join(self, -1.0)
+220 457 _thread_join(self, max(timeout, 0.0))
+229 460 def name(self) -> str:
+231 462 return self._name
+236 465 def ident(self) -> int | None:
+238 467 return self._ident if self._started else None
+244 469 def is_alive(self) -> bool:
+246 471 return self._started and not _thread_done(self)
+269 34 def get_ident() -> int:
+279 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+289 49 def _lock_release(lock: Lock) -> None: ...
+297 53 def _lock_locked(lock: Lock) -> bool: ...
+303 57 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> int: ...
+313 61 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+323 65 def _thread_done(thread: Thread) -> bool: ...
+329 68 def _check_timeout(blocking: bool, timeout: float) -> None:
+332 69 if not blocking and timeout != -1.0:
+334 70 raise ValueError("can't specify a timeout for a non-blocking call")
+337 71 if timeout < 0 and timeout != -1.0:
+339 72 raise ValueError("timeout value must be a non-negative number")
+342 73 if timeout > TIMEOUT_MAX:
+344 74 raise OverflowError("timeout value is too large")
+350 389 def _newname(target: str) -> str:
+357 391 with _counter_lock:
+358 392 _counter += 1
+360 393 n = _counter
+l 357 362
+363 391 with _counter_lock:
+364 394 if target != "":
+365 395 return f"Thread-{n} ({target})"
+367 396 return f"Thread-{n}"
+375 30 TIMEOUT_MAX: float = 9223372036.0
+378 385 _counter_lock = Lock()
+380 386 _counter: int = 0
+384 30 TIMEOUT_MAX: float = 9223372036.0
+file threads_dynamic.cppm threads_dynamic.py
+0 61 main()
+23 7 class Box:
+file threads_dynamic.impl.cpp threads_dynamic.py
+0 61 main()
+24 8 def __init__(self) -> None:
+31 9 self.value: Any = 0
+35 10 self.items: list[Any] = [0, 1, 2, "one"]
+39 11 self.table: dict[str, Any] = {}
+43 12 self.name = "n0"
+f 25 46 8 __init__
+65 15 def whole(v: Any) -> bool:
+70 17 if v is None:
+71 18 return True
+73 19 if isinstance(v, str):
+75 20 return v in ("one", "two")
+85 21 if isinstance(v, list):
+87 22 a, b = v[0], v[1]
+94 23 return len(v) == 2 and isinstance(a, int) and isinstance(b, int) and a == b
+113 24 return isinstance(v, int) and v in (0, 1, 2)
+f 66 131 15 whole
+134 27 def write(b: Box, who: int) -> None:
+142 28 for i in range(1500):
+144 29 v: Any = who if i % 3 == 0 else [who, who] if i % 3 == 1 else ("one" if who == 1 else "two")
+148 30 b.value = v
+151 31 b.items[i % 4] = v
+153 32 b.table[f"k{i % 10}"] = v
+155 33 setattr(b, "name", f"n{who}")
+f 135 160 27 write
+163 36 def read(b: Box, bad: list[str]) -> None:
+171 37 for i in range(1500):
+179 38 if not whole(b.value):
+182 39 bad.append("value")
+186 40 if not whole(b.items[i % 4]):
+190 41 bad.append("items")
+194 42 if not whole(b.table.get(f"k{i % 10}", 0)):
+198 43 bad.append("table")
+200 44 name = getattr(b, "name")
+202 45 if not (isinstance(name, str) and name in ("n0", "n1", "n2")):
+203 46 bad.append("name")
+f 164 207 36 read
+210 49 def main() -> None:
+215 50 b = Box()
+224 51 bad: list[str] = []
+227 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
+274 53 for t in ts:
+279 54 t.start()
+282 55 for t in ts:
+287 56 t.join()
+290 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
+f 211 295 49 main
+298 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
+f 299 305 1 <module>
+322 49 def main() -> None:
+327 61 main()

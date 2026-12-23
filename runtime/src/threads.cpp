@@ -209,7 +209,9 @@ void resume_world(std::uint64_t waited, std::uint64_t total, Stop why)
 {
     World& w = world();
     std::lock_guard<std::mutex> hold(w.lock);
-    snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_stop, std::memory_order_seq_cst);
+    const std::uint32_t over = snakehead::detail::interrupt_stop
+                               | (snakehead::gc::shared_mark_under_way() ? 0u : snakehead::detail::interrupt_mark);
+    snakehead::detail::interrupt_state.fetch_and(~over, std::memory_order_seq_cst);
     w.stopping = false;
     PauseStats& s = w.stats;
     s.stops += 1;
@@ -609,7 +611,6 @@ void end_marking(Record& me, bool whole)
         w.stats.marked_in_stop += in_stop;
         if (ended) {
             w.stats.cycles += 1;
-            snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_mark, std::memory_order_seq_cst);
         } else {
             cut_ends.fetch_add(1, std::memory_order_relaxed);
         }
@@ -782,7 +783,9 @@ Int detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
     if (start_native(r))
         return ident;
     {
-        std::lock_guard<std::mutex> hold(w.lock);
+        std::unique_lock<std::mutex> hold(w.lock);
+        while (r->claimed)   // (another thread is marking its region)
+            w.resumed.wait(hold);
         unlink(w, r);
     }
     {
