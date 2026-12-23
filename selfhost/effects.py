@@ -171,9 +171,14 @@ def chain_dunders(ops: list[str]) -> list[str]:
 
 
 def union(a: list[Cls], b: list[Cls]) -> list[Cls]:
-    out = a[:]
+    """a and what b adds: a itself where that is nothing, so a set of classes is never changed in place."""
+    out = a
+    copied = False
     for c in b:
         if not any(c is d for d in out):
+            if not copied:
+                out = a[:]
+                copied = True
             out.append(c)
     return out
 
