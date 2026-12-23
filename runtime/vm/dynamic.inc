@@ -2258,6 +2258,22 @@ SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
     return false;
 }
 
+// v[i] = x of a list of Anys and an int within it; false for the rest, dyn_setitem's
+SNAKEHEAD_VM_HOT bool dyn_setitem_fast(const Word* x)
+{
+    if (any_kind(x[0]) != A_OBJ || !anyw::is_int48(x[1]) || x[0].p->type != &ListObject<Word>::gc_type)
+        return false;
+    auto l = list_at<Word>(x[0].p);
+    std::int64_t i = static_cast<std::int64_t>(x[1].u << 16) >> 16;
+    const std::int64_t n = l.size().value();
+    if (i < 0)
+        i += n;
+    if (i < 0 || i >= n)
+        return false;
+    l.set(Int(i), x[2]);
+    return true;
+}
+
 // What a dynamic call in the loop needs of its callee: whether it can be called so with n
 // arguments (D_DIRECT: each from `skip` on of a typed parameter, passed by position, the
 // parameters after them with a constant default), whether an argument is converted
