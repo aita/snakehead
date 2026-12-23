@@ -266,7 +266,8 @@ SAME = ROOT / "tests" / "selfhost_vm_same.txt"
 def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool) -> bool:
     """The VM's generator, on the documents effects() wrote."""
     hir = out / "hir"
-    docs = sorted(hir.glob("*.json"))
+    threads = {name for name, path in programs() if corpus_test.uses_threads(path)}   # (the VM runs one thread)
+    docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads)
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
