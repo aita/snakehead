@@ -51,6 +51,7 @@ same value, wrapped or not. With `--no-bigint` an `int` follows the same rule as
 | Source | Facts |
 |---|---|
 | a type | `u8`: `0 <= x <= 255`, and so on; a length is `0 <= n <= 2**60` |
+| a built-in's result | a byte read from a `bytes` or a `bytearray` (`b[i]`, `for c in b`, `ba.pop()`): `0 <= c <= 255`; `ord()`: `0` to `0x10FFFF`; `find`, `rfind`: at least -1; `index`, `rindex`, `count`, `bit_length()`: at least 0 |
 | a condition, on the branch taken | `a < b`, `<=`, `>`, `>=`, `==`, chains; `and` where it holds, `or` where it does not, `not`; the truth of a container (`while stack:`: its length is at least 1); `!=` where one side is already known to be at most the other |
 | `assert c` | `c` after it |
 | an assignment | the local is that term |

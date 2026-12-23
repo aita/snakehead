@@ -454,6 +454,24 @@ let any_value ?since ?(fresh = false) fn (t : ty) name =
       Option.iter (Hashtbl.replace fn.gone o) since;
       Obj o
 
+(* an int inside constant bounds *)
+let within fn ?lo ?hi name = Num (L.atom (new_atom ?lo ?hi fn name))
+
+(* an item of a container of type [l], of type [t]: a byte is one *)
+let item fn (l : ty) (t : ty) name = match l with
+  | TBytes | TByteArray when t = TInt -> within fn ~lo:0 ~hi:255 name
+  | _ -> any_value fn t name
+
+(* The bounds a built-in's result has whatever its arguments are: a byte taken out, a place found or
+   a count of items (of an empty str one more than the length), a number of bits. *)
+let result_bounds (b : builtin) (args : expr list) : (int * int option) option =
+  match (b.info.bcall, args) with
+  | CMethod "pop", { ty = TByteArray; _ } :: _ -> Some (0, Some 255)
+  | CMethod ("find" | "rfind"), { ty = TStr | TBytes | TByteArray; _ } :: _ -> Some (-1, Some len_max)
+  | CMethod ("index" | "rindex" | "count"), { ty = TStr | TBytes | TByteArray | TList _ | TTupleOf _; _ } :: _ -> Some (0, Some (len_max + 1))
+  | CFunc "snakehead::int_bit_length", _ -> Some (0, None)
+  | _ -> None
+
 (* the length of [o] at [st], where it has a number *)
 let known_len fn (st : state) o = let i = obj fn o in if Touches.resizable i.oty then IMap.find_opt o st.lens else i.fixed
 
@@ -1037,10 +1055,11 @@ let rec ev fn (x : expr) : value =
     match (vl, vi) with
     | Obj o, Num t when indexable l.ty ->
       ask_index fn l i o t;
-      if steady fn o then elem fn (o, t) (fun () -> any_value fn x.ty (fn.text x.loc)) else any ()
+      let one () = item fn l.ty x.ty (fn.text x.loc) in
+      if steady fn o then elem fn (o, t) one else one ()
     | _ ->
       if not (indexable l.ty) then touch fn (Touches.of_expr { x with e = Index ({ l with e = None_ }, { i with e = None_ }) }) ~since:(line x.loc ^ " looks up a key");
-      any ())
+      match l.ty with TBytes | TByteArray -> item fn l.ty x.ty (fn.text x.loc) | _ -> any ())
   | ListLit xs ->
     List.iter (fun y -> ignore (ev fn y)) xs;
     made fn x.ty (fn.text x.loc) (Some (L.const (List.length xs)))
@@ -1151,6 +1170,9 @@ and peek_value fn (x : expr) : value option =
   | _ -> None
 
 and call fn (x : expr) c (xs : expr list) order any : value =
+  let any () = match c with
+    | Builtin b when x.ty = TInt -> (match result_bounds b xs with Some (lo, hi) -> within fn ~lo ?hi (fn.text x.loc) | None -> any ())
+    | _ -> any () in
   let vals = Array.make (List.length xs) Unknown in
   let arr = Array.of_list xs in
   let given = List.sort_uniq compare order in
@@ -1550,8 +1572,8 @@ and stmt fn (s : stmt) =
             | None -> Some fn.cur in
           Option.iter (fun o -> know fn (fun () -> L.plus (L.sub (len_of fn o) t) (-1))) counted;
           bind fn v (match counted with
-              | Some o when steady fn o -> elem fn (o, t) (fun () -> any_value fn v.vty v.vname)
-              | _ -> any_value fn v.vty v.vname);
+              | Some o when steady fn o -> elem fn (o, t) (fun () -> item fn xs.ty v.vty v.vname)
+              | _ -> item fn xs.ty v.vty v.vname);
           block fn body;
           exit)
   | ForIter (v, g, body) ->

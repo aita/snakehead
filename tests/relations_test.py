@@ -367,6 +367,11 @@ class Maker:
         n = self.r.randint(1, 3)
         if self.r.random() < 0.05:
             return self.pick("int(w)", "int(s)", "int(w) + 1")
+        if self.r.random() < 0.06:
+            # a byte, a place, a count: results inside constant bounds
+            xs = self.lst()
+            return self.pick(f"bs[{self.pick('0', '1', '2', '-1', self.var())}]", "bytearray(bs).pop()", f"{xs}.count({self.var()})", f"{xs}.index({self.var()})",
+                             f"'abca'.find('{self.pick('a', 'b', 'q', '')}') + {n}", "'abca'.count('')", "bs.find(9)", f"({self.var()}).bit_length()", f"int({self.var()} > 1)")
         if r < 0.25:
             return t
         if r < 0.45:
@@ -581,6 +586,7 @@ class Maker:
         self.line(1, "t = 0")
         self.line(1, "w = u8(b)")
         self.line(1, "s = i8(c)")
+        self.line(1, "bs = bytes([7, 200, 2])")
         self.line(1, f"i = {self.r.choice(['0', '0', 'a', 'b', 'len(xs)'])}")
         self.line(1, f"j = {self.r.choice(['0', 'len(xs)', 'len(xs) - 1', 'c'])}")
         self.line(1, f"k = {self.r.choice(['0', '1', 'b'])}")

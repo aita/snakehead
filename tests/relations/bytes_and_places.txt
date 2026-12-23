@@ -1,0 +1,151 @@
+line 18, in main: t[data[i] ^ ba[i]]: `data[i] ^ ba[i] < len(t)` is not proven
+1 of 17 list indexes keep their bounds check
+line 11, in main: 0 <= c
+    h1: 0 <= c
+    h2: c + 1 <= 0
+    s1 = h1 + h2
+line 11, in main: c < len(t)
+    h1: c <= 255
+    h2: 256 <= c
+    s1 = h2 + h1
+line 13, in main: 0 <= d
+    h1: 0 <= d
+    h2: d + 1 <= 0
+    s1 = h1 + h2
+line 13, in main: d < len(t)
+    h1: d <= 255
+    h2: 256 <= d
+    s1 = h2 + h1
+line 15, in main: 0 <= e
+    h1: 0 <= $counted14_16
+    h2: $counted14_16 + 1 <= 0
+    s1 = h1 + h2
+line 15, in main: e < len(t)
+    h1: $counted14_16 <= 255
+    h2: 256 <= $counted14_16
+    s1 = h2 + h1
+line 17, in main: 0 <= data[i]
+    h1: 0 <= data[i]
+    h2: data[i] + 1 <= 0
+    s1 = h1 + h2
+line 17, in main: data[i] < len(t)
+    h1: data[i] <= 255
+    h2: 256 <= data[i]
+    s1 = h2 + h1
+line 17, in main: 0 <= i
+    h1: 0 <= the pass of line 16
+    h2: the pass of line 16 + 1 <= 0
+    s1 = h1 + h2
+line 17, in main: i < len(data)
+    h1: the pass of line 16 + 1 <= len(b"abc")
+    h2: len(b"abc") <= the pass of line 16
+    s1 = h1 + h2
+line 18, in main: 0 <= i
+    h1: 0 <= the pass of line 16
+    h2: the pass of line 16 + 1 <= 0
+    s1 = h1 + h2
+line 18, in main: i < len(data)
+    h1: the pass of line 16 + 1 <= len(b"abc")
+    h2: len(b"abc") <= the pass of line 16
+    s1 = h1 + h2
+line 20, in main: 0 <= p
+    h1: 0 <= ba.pop()
+    h2: ba.pop() + 1 <= 0
+    s1 = h1 + h2
+line 20, in main: p < len(t)
+    h1: ba.pop() <= 255
+    h2: 256 <= ba.pop()
+    s1 = h2 + h1
+line 21, in main: 0 <= x
+    h1: 0 <= x
+    h2: x + 1 <= 0
+    s1 = h1 + h2
+line 21, in main: x < len(t)
+    h1: x <= 255
+    h2: 256 <= x
+    s1 = h2 + h1
+line 26, in main: 0 <= n
+    h1: 0 <= s.count("a")
+    h2: s.count("a") + 1 <= 0
+    s1 = h1 + h2
+line 26, in main: n < len(w)
+    h1: s.count("a") <= 4
+    h2: 5 <= s.count("a")
+    s1 = h2 + h1
+line 28, in main: 0 <= k + 1
+    h1: 0 <= s.find("b") + 1
+    h2: s.find("b") + 2 <= 0
+    s1 = h1 + h2
+line 28, in main: k + 1 < len(w)
+    h1: s.find("b") <= 3
+    h2: 4 <= s.find("b")
+    s1 = h2 + h1
+line 31, in main: 0 <= m
+    h1: 0 <= u.index(2)
+    h2: u.index(2) + 1 <= 0
+    s1 = h1 + h2
+line 31, in main: m < len(w)
+    h1: u.index(2) <= 4
+    h2: 5 <= u.index(2)
+    s1 = h2 + h1
+line 34, in main: 0 <= b
+    h1: 0 <= m.bit_length()
+    h2: m.bit_length() + 1 <= 0
+    s1 = h1 + h2
+line 34, in main: b < len(w)
+    h1: m.bit_length() <= 4
+    h2: 5 <= m.bit_length()
+    s1 = h2 + h1
+line 37, in main: 0 <= q
+    h1: 0 <= u.count(2)
+    h2: u.count(2) + 1 <= 0
+    s1 = h1 + h2
+line 37, in main: q < len(w)
+    h1: u.count(2) <= 4
+    h2: 5 <= u.count(2)
+    s1 = h2 + h1
+line 40, in main: 0 <= z + 1
+    h1: 0 <= data.find(b"b") + 1
+    h2: data.find(b"b") + 2 <= 0
+    s1 = h1 + h2
+line 40, in main: z + 1 < len(w)
+    h1: data.find(b"b") <= 3
+    h2: 4 <= data.find(b"b")
+    s1 = h2 + h1
+line 42, in main: 0 <= g[0]
+    h1: 0 <= g[0]
+    h2: g[0] + 1 <= 0
+    s1 = h1 + h2
+line 42, in main: g[0] < len(t)
+    h1: g[0] <= 255
+    h2: 256 <= g[0]
+    s1 = h2 + h1
+line 45, in main: 0 <= o
+    h1: 0 <= ord("a")
+    h2: ord("a") + 1 <= 0
+    s1 = h1 + h2
+line 45, in main: o < len(t)
+    h1: ord("a") <= 255
+    h2: 256 <= ord("a")
+    s1 = h2 + h1
+line 46, in main: 0 < len(data)
+    h1: len(data[1:]) <= len(b"abc")
+    h2: 1 <= len(data[1:])
+    h3: len(b"abc") <= 0
+    s1 = h2 + h1; s2 = s1 + h3
+line 49, in main: 0 <= r2
+    h1: 16*(data[0] // 16) <= data[0]
+    h2: data[0] + 1 <= 16*(data[0] // 16)
+    s1 = h2 + h1
+line 49, in main: r2 < len(w2)
+    h1: data[0] <= 16*(data[0] // 16) + 15
+    h2: 16*(data[0] // 16) + 16 <= data[0]
+    s1 = h1 + h2
+line 51, in main: 0 <= flag
+    h1: 0 <= len(data) > 2
+    h2: len(data) > 2 + 1 <= 0
+    s1 = h1 + h2
+line 51, in main: flag < len(w)
+    h1: len(data) > 2 <= 1
+    h2: 5 <= len(data) > 2
+    s1 = h2 + h1

@@ -140,7 +140,7 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
         out_.append(template_.slice(i, j));
         snakehead::shadow::root<2>(snk_roots_, i);
         snakehead::shadow::root<3>(snk_roots_, j);
-        auto [kind, name, k] = _match(j + 1);
+        auto [kind, name, k] = _match(j.value() + 1);
         SNK_CHECK(128);
         if (kind == "escaped") {
             out_.append("$");
@@ -148,7 +148,7 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
             if (safe) {
                 out_.append("$");
             } else {
-                _invalid(j + 1);
+                _invalid(j.value() + 1);
                 SNK_CHECK(135);
             }
         } else if (mapping.contains(name)) {
@@ -226,7 +226,7 @@ bool Template::is_valid()
         if (j < 0) {
             return true;
         }
-        auto [kind, _name, k] = _match(j + 1);
+        auto [kind, _name, k] = _match(j.value() + 1);
         SNK_CHECK(166);
         if (kind == "invalid") {
             return false;
@@ -254,7 +254,7 @@ snakehead::list<snakehead::str> Template::get_identifiers()
         if (j < 0) {
             break;
         }
-        auto [kind, name, k] = _match(j + 1);
+        auto [kind, name, k] = _match(j.value() + 1);
         SNK_CHECK(181);
         if ((kind == "named" || kind == "braced") && !ids.contains(name)) {
             ids.append(name);
