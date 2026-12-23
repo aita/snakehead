@@ -262,6 +262,7 @@ PROGRAMS += [
     # `global` in functions, methods, a generator and a nested function; `from m import x` of a
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
+    ("tryimport", "tests/modules/tryimport/tryimport.py", "tests/modules/tryimport/tryimport.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),

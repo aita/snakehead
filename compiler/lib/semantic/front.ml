@@ -156,6 +156,29 @@ let cpythons_own =
     "_operator"; "_signal"; "_sitebuiltins"; "_sre"; "_stat"; "_string"; "_symtable"; "_thread"; "_tokenize"; "_tracemalloc"; "_types";
     "_typing"; "_warnings"; "_weakref" ]
 
+(* CPython 3.14's standard modules (sys.stdlib_module_names, without the private ones): an import
+   of one that Snakehead does not have is an error, not CPython's ImportError. *)
+let cpythons_modules =
+  [ "abc"; "annotationlib"; "argparse"; "array"; "ast"; "asyncio"; "atexit"; "base64"; "bdb"; "binascii"; "bisect";
+    "builtins"; "bz2"; "cProfile"; "calendar"; "cmath"; "cmd"; "code"; "codecs"; "codeop"; "collections"; "colorsys";
+    "compileall"; "compression"; "concurrent"; "configparser"; "contextlib"; "contextvars"; "copy"; "copyreg"; "csv";
+    "ctypes"; "curses"; "dataclasses"; "datetime"; "dbm"; "decimal"; "difflib"; "dis"; "doctest"; "email";
+    "encodings"; "ensurepip"; "enum"; "errno"; "faulthandler"; "fcntl"; "filecmp"; "fileinput"; "fnmatch";
+    "fractions"; "ftplib"; "functools"; "gc"; "genericpath"; "getopt"; "getpass"; "gettext"; "glob"; "graphlib";
+    "grp"; "gzip"; "hashlib"; "heapq"; "hmac"; "html"; "http"; "imaplib"; "importlib"; "inspect"; "io"; "ipaddress";
+    "itertools"; "json"; "keyword"; "linecache"; "locale"; "logging"; "lzma"; "mailbox"; "marshal"; "math";
+    "mimetypes"; "mmap"; "modulefinder"; "msvcrt"; "multiprocessing"; "netrc"; "nt"; "ntpath"; "nturl2path";
+    "numbers"; "opcode"; "operator"; "optparse"; "os"; "pathlib"; "pdb"; "pickle"; "pickletools"; "pkgutil";
+    "platform"; "plistlib"; "poplib"; "posix"; "posixpath"; "pprint"; "profile"; "pstats"; "pty"; "pwd"; "py_compile";
+    "pyclbr"; "pydoc"; "pydoc_data"; "pyexpat"; "queue"; "quopri"; "random"; "re"; "readline"; "reprlib"; "resource";
+    "rlcompleter"; "runpy"; "sched"; "secrets"; "select"; "selectors"; "shelve"; "shlex"; "shutil"; "signal"; "site";
+    "smtplib"; "socket"; "socketserver"; "sqlite3"; "sre_compile"; "sre_constants"; "sre_parse"; "ssl"; "stat";
+    "statistics"; "string"; "stringprep"; "struct"; "subprocess"; "symtable"; "sys"; "sysconfig"; "syslog";
+    "tabnanny"; "tarfile"; "tempfile"; "termios"; "textwrap"; "threading"; "time"; "timeit"; "tkinter"; "token";
+    "tokenize"; "tomllib"; "trace"; "traceback"; "tracemalloc"; "tty"; "turtle"; "types"; "typing"; "unicodedata";
+    "unittest"; "urllib"; "uuid"; "venv"; "warnings"; "wave"; "weakref"; "webbrowser"; "winreg"; "winsound";
+    "wsgiref"; "xml"; "xmlrpc"; "zipapp"; "zipfile"; "zipimport"; "zlib"; "zoneinfo" ]
+
 (* The file of module [pyname] in the first of [dirs] that has it, a package's __init__.py
    before a module of the same name, as CPython. *)
 let find_in dirs pyname =
@@ -526,6 +549,59 @@ and load ?again st (u : unit_) =
   std_importer := Stdmods.in_dir u.path;
   Fun.protect ~finally:(fun () -> std_importer := saved) (fun () -> load_unit ?again st u)
 
+(* The module's top with its `try: import m ... except ImportError: ...` decided: a module is there
+   or not when the program is compiled. Where all are, the imports (and the else clause) stand at
+   the top; where one is not, the imports before it and the clause that catches the error. *)
+and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
+  let is_import (s : A.stmt) = match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false in
+  let there loc n =
+    let first = List.hd (String.split_on_char '.' n) in
+    let it = is_builtin st n || find_file st n <> None || is_namespace st n in
+    if (not it) && List.mem first cpythons_modules then
+      error loc "import %s in a try: CPython has this module and Snakehead does not, so the except clause would run here and not there; not supported" n;
+    it in
+  (* the name of the first module of an import that is not there *)
+  let missing (s : A.stmt) = match s.s with
+    | A.Import names -> List.exists (fun (a : A.alias) -> not (there a.alias_loc a.aname)) names
+    | A.ImportFrom (name, _, level) -> not (there s.sloc (from_module u s name level))
+    | _ -> false in
+  let catches (h : A.handler) =
+    let rec named (e : A.expr) = match e.desc with
+      | A.Name ("ImportError" | "ModuleNotFoundError" | "Exception" | "BaseException") -> true
+      | A.Tuple xs -> List.exists named xs
+      | _ -> false in
+    match h.htype with None -> true | Some t -> named t in
+  let inert (s : A.stmt) = match s.s with
+    | A.Pass | A.Expr { desc = A.Constant _; _ } -> true
+    | A.Assign (ts, v) -> List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> true | _ -> false) ts
+                          && (match v.desc with A.Constant _ | A.Name _ -> true | _ -> false)
+    | A.AnnAssign ({ desc = A.Name _; _ }, _, Some { desc = A.Constant _ | A.Name _; _ }, _) -> true
+    | _ -> false in
+  let rec stmt (s : A.stmt) : A.stmt list = match s.s with
+    | A.Try (body, handlers, orelse, final) when List.exists is_import body ->
+      let rec split before = function
+        | (x : A.stmt) :: rest when is_import x -> if missing x then `Missing (x, List.rev before) else split (x :: before) rest
+        | x :: rest when inert x -> split (x :: before) rest
+        | rest -> `There (List.rev before, rest) in
+      (match split [] body with
+       | `Missing (x, before) -> (
+         match List.find_opt catches handlers with
+         | None -> body   (* (the import's own error says that there is no such module) *)
+         | Some h ->
+           if h.hname <> None then error x.sloc "this module is not there, and `except ... as %s` of an import decided when compiling is not supported yet: leave the name out" (Option.get h.hname);
+           let rec raises (s : A.stmt) = match s.s with
+             | A.Raise _ -> error s.sloc "a raise in the except clause of an import that is not there is not supported yet"
+             | A.FunctionDef _ | A.ClassDef _ -> ()
+             | _ -> List.iter (List.iter raises) (W.blocks s) in
+           List.iter raises h.hbody;
+           List.concat_map stmt (before @ h.hbody @ final))
+       | `There (imports, []) -> imports @ List.concat_map stmt (orelse @ final)
+       | `There (imports, rest) ->
+         if List.exists is_import rest then error s.sloc "an import after other code in a try is not supported yet: put the imports first";
+         imports @ [ { s with s = A.Try (rest, handlers, orelse, final) } ])
+    | _ -> [ s ] in
+  { A.body = List.concat_map stmt m.body }
+
 and load_unit ?(again = false) st (u : unit_) =
   let saved_hoisted = st.hoisted in
   st.hoisted <- [];
@@ -550,6 +626,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       Syntax.Walrus.check parsed;
+      let parsed = decided_imports st u parsed in
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
