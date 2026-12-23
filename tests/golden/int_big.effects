@@ -1,11 +1,11 @@
 [../../stdlib/math.py]
-factorial: may raise ValueError; may allocate: line 641 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+factorial: may raise ValueError; may allocate: line 676 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 _gcd2: noraise; noalloc
 gcd: noraise; noalloc
-lcm: may raise ZeroDivisionError; may allocate: line 670 allocates the tuple of *args
+lcm: may raise ZeroDivisionError; may allocate: line 705 allocates the tuple of *args
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 686 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 716 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 721 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 751 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [int_big.py]
 factorial: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates

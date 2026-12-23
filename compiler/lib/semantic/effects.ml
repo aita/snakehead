@@ -294,7 +294,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::delitem_u64" -> [ key_error ]
   | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
-  | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
+  | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
   | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]

@@ -38,6 +38,13 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+double _log_int(snakehead::Int x, snakehead::Int which);
+snakehead::Int _bit_length(snakehead::Int n);
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -63,26 +70,41 @@ SNK_SMALL double _log(double x);
 // L90: def _ln(x: int | float) -> float:
 // The natural logarithm of x; an int not above zero is CPython's domain error, whose message
 // (for an int) does not name the value, where a float's does.
-double _ln(std::variant<double, snakehead::Int> x);
+SNK_SMALL double _ln(std::variant<double, snakehead::Int> x);
+
+// L99: def _log2(x: float, /) -> float:
+SNK_SMALL double _log2(double x);
+
+// L103: def _log10(x: float, /) -> float:
+SNK_SMALL double _log10(double x);
+
+// L106: def _log_by(x: float, which: int) -> float:
+// The natural logarithm of x (which 0), its base 2 (1) or base 10 one (2).
+SNK_SMALL double _log_by(double x, snakehead::Int which);
+
+// L111: def _log_int(x: int, which: int) -> float:
+// The logarithm of an int of any size (mathmodule.c's loghelper): of one no float holds, that
+// of its 64 leading bits, as m * 2**e with m from 0.5 to 1, and e times that of 2.
+double _log_int(snakehead::Int x, snakehead::Int which);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L113: def log(x: int | float, base: int | float | None = None, /) -> float:
+// L138: def log(x: int | float, base: int | float | None = None, /) -> float:
 // log(x, [base=math.e])
 // Return the logarithm of x to the given base.
 //
 // If the base is not specified, returns the natural logarithm (base e) of x.
-SNK_SMALL double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehead::Int,
-                     std::monostate> base = std::variant<double, snakehead::Int,
-                     std::monostate>{std::in_place_index<2>});
+double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehead::Int,
+           std::monostate> base = std::variant<double, snakehead::Int,
+           std::monostate>{std::in_place_index<2>});
 
-// L146: def pow(x: float, y: float, /) -> float:
+// L181: def pow(x: float, y: float, /) -> float:
 // Return x**y (x to the power of y).
 SNK_SMALL double pow(double x, double y);
 
-// L259: def hypot(*coordinates: float) -> float:
+// L294: def hypot(*coordinates: float) -> float:
 // Multidimensional Euclidean distance from the origin to a point.
 //
 // Roughly equivalent to:
@@ -101,57 +123,57 @@ double hypot(snakehead::tuple_of<double> coordinates);
 
 namespace snk::math {
 
-// L311: def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
+// L346: def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
 SNK_SMALL double _vector_norm(snakehead::list<double> vec, double biggest, bool found_nan);
 
-// L345: def _floor(x: float, /) -> int:
+// L380: def _floor(x: float, /) -> int:
 SNK_SMALL snakehead::Int _floor(double x);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L364: def floor(x: int | float, /) -> int:
+// L399: def floor(x: int | float, /) -> int:
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
 SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
 
-// L403: def fabs(x: float, /) -> float:
+// L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
 SNK_SMALL double fabs(double x);
 
-// L419: def fmod(x: float, y: float, /) -> float:
+// L454: def fmod(x: float, y: float, /) -> float:
 // Return fmod(x, y), according to platform C.
 //
 // x % y may differ.
 SNK_SMALL double fmod(double x, double y);
 
-// L448: def ldexp(x: float, i: int, /) -> float:
+// L483: def ldexp(x: float, i: int, /) -> float:
 // Return x * (2**i).
 //
 // This is essentially the inverse of frexp().
 SNK_SMALL double ldexp(double x, snakehead::Int i);
 
-// L517: def isnan(x: float, /) -> bool:
+// L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 SNK_SMALL bool isnan(double x);
 
-// L523: def isinf(x: float, /) -> bool:
+// L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
 SNK_SMALL bool isinf(double x);
 
-// L529: def isfinite(x: float, /) -> bool:
+// L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x);
 
-// L563: def fsum(seq: Iterable[float], /) -> float:
+// L598: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
 double fsum(snakehead::Iterator<double>* seq);
 
-// L636: def factorial(n: int, /) -> int:
+// L671: def factorial(n: int, /) -> int:
 // Find n!.
 snakehead::Int factorial(snakehead::Int n);
 
@@ -159,14 +181,14 @@ snakehead::Int factorial(snakehead::Int n);
 
 namespace snk::math {
 
-// L647: def _gcd2(a: int, b: int, /) -> int:
+// L682: def _gcd2(a: int, b: int, /) -> int:
 SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L650: def gcd(*integers: int) -> int:
+// L685: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
 
@@ -174,7 +196,7 @@ snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
 
 namespace snk::math {
 
-// L675: def _bit_length(n: int) -> int:
+// L710: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
@@ -182,11 +204,11 @@ SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
 export namespace snk::math {
 
-// L680: def isqrt(n: int, /) -> int:
+// L715: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n);
 
-// L697: def comb(n: int, k: int, /) -> int:
+// L732: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates

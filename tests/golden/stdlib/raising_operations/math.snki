@@ -5,8 +5,12 @@ const e: float
 def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def _ln(x: float | int) -> float: may raise ValueError, OverflowError; noalloc
-def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log_by(x: float, which: int) -> float: may raise ValueError, OverflowError; noalloc
+def _log_int(x: int, which: int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x, base
 def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
 def hypot(coordinates: tuple[float, ...]) -> float: may allocate
 def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: noalloc
@@ -26,4 +30,4 @@ def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
 def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 495e9f71f6b8a16fca2fc590748969ac
+cpp-interface 1d3143c21e0b9a699be02a96791d19da

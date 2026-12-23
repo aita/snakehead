@@ -1,96 +1,96 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-44 636 def factorial(n: int, /) -> int:
-50 638 if n < 0:
-52 639 raise ValueError("factorial() not defined for negative values")
-55 640 r = 1
-59 641 for i in range(2, n + 1):
-80 642 r *= i
-88 643 return r
-96 647 def _gcd2(a: int, b: int, /) -> int: ...
-107 650 def gcd(*integers: int) -> int:
-109 653 g = 0
-110 654 for a in integers:
-111 655 g = _gcd2(g, a)
-113 656 return g
-118 659 def lcm(*integers: int) -> int:
-122 662 for a in integers:
-124 663 if a == 0:
-125 664 return 0
-128 668 r = 1
-129 669 for a in integers:
-132 670 q = r // gcd(r, a)
-136 671 r = (-q if q < 0 else q) * abs(a)
-138 672 return r
-147 675 def _bit_length(n: int) -> int:
-149 677 return n.bit_length()
-158 680 def isqrt(n: int, /) -> int:
-165 682 if n < 0:
-167 683 raise ValueError("isqrt() argument must be nonnegative")
-170 684 if n == 0:
-171 685 return 0
-173 686 c = (_bit_length(n) - 1) // 2
-176 687 a = 1
-178 688 d = 0
-186 689 for s in reversed(range(_bit_length(c))):
-208 690 prev = d
-213 691 d = c >> s
-218 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-236 690 prev = d
-241 691 d = c >> s
-246 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-259 694 return a - 1 if a > n // a else a
-276 697 def comb(n: int, k: int, /) -> int:
-286 710 if n < 0:
-288 711 raise ValueError("n must be a non-negative integer")
-291 712 if k < 0:
-293 713 raise ValueError("k must be a non-negative integer")
-296 714 if k > n:
-297 715 return 0
-299 716 k = min(k, n - k)
-300 721 factors = [n - k + j for j in range(1, k + 1)]
-337 722 composite = [False] * (k + 1)
-339 723 first = n - k + 1
-362 724 for p in range(2, k + 1):
-382 725 if composite[p]:
-383 726 continue
-385 727 m = 2 * p
-386 728 while m <= k:
-387 729 composite[m] = True
-388 730 m += p
-390 731 e = 0
-392 732 q = k
-393 733 while q > 0:
-394 734 q //= p
-397 735 e += q
-400 736 j = (p - first % p) % p   # the first factor p divides; then every p-th
-406 737 while e > 0:
-410 738 while e > 0 and factors[j] % p == 0:
-419 739 factors[j] //= p
-422 740 e -= 1
-425 741 j += p
-430 725 if composite[p]:
-431 726 continue
-433 727 m = 2 * p
-434 728 while m <= k:
-435 729 composite[m] = True
-436 730 m += p
-438 731 e = 0
-440 732 q = k
-441 733 while q > 0:
-442 734 q //= p
-445 735 e += q
-448 736 j = (p - first % p) % p   # the first factor p divides; then every p-th
-454 737 while e > 0:
-458 738 while e > 0 and factors[j] % p == 0:
-467 739 factors[j] //= p
-470 740 e -= 1
-473 741 j += p
-477 742 r = 1
-478 743 for f in factors:
-479 744 r *= f
-481 745 return r
+44 671 def factorial(n: int, /) -> int:
+50 673 if n < 0:
+52 674 raise ValueError("factorial() not defined for negative values")
+55 675 r = 1
+59 676 for i in range(2, n + 1):
+80 677 r *= i
+88 678 return r
+96 682 def _gcd2(a: int, b: int, /) -> int: ...
+107 685 def gcd(*integers: int) -> int:
+109 688 g = 0
+110 689 for a in integers:
+111 690 g = _gcd2(g, a)
+113 691 return g
+118 694 def lcm(*integers: int) -> int:
+122 697 for a in integers:
+124 698 if a == 0:
+125 699 return 0
+128 703 r = 1
+129 704 for a in integers:
+132 705 q = r // gcd(r, a)
+136 706 r = (-q if q < 0 else q) * abs(a)
+138 707 return r
+147 710 def _bit_length(n: int) -> int:
+149 712 return n.bit_length()
+158 715 def isqrt(n: int, /) -> int:
+165 717 if n < 0:
+167 718 raise ValueError("isqrt() argument must be nonnegative")
+170 719 if n == 0:
+171 720 return 0
+173 721 c = (_bit_length(n) - 1) // 2
+176 722 a = 1
+178 723 d = 0
+186 724 for s in reversed(range(_bit_length(c))):
+208 725 prev = d
+213 726 d = c >> s
+218 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+236 725 prev = d
+241 726 d = c >> s
+246 727 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+259 729 return a - 1 if a > n // a else a
+276 732 def comb(n: int, k: int, /) -> int:
+286 745 if n < 0:
+288 746 raise ValueError("n must be a non-negative integer")
+291 747 if k < 0:
+293 748 raise ValueError("k must be a non-negative integer")
+296 749 if k > n:
+297 750 return 0
+299 751 k = min(k, n - k)
+300 756 factors = [n - k + j for j in range(1, k + 1)]
+337 757 composite = [False] * (k + 1)
+339 758 first = n - k + 1
+362 759 for p in range(2, k + 1):
+382 760 if composite[p]:
+383 761 continue
+385 762 m = 2 * p
+386 763 while m <= k:
+387 764 composite[m] = True
+388 765 m += p
+390 766 e = 0
+392 767 q = k
+393 768 while q > 0:
+394 769 q //= p
+397 770 e += q
+400 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+406 772 while e > 0:
+410 773 while e > 0 and factors[j] % p == 0:
+419 774 factors[j] //= p
+422 775 e -= 1
+425 776 j += p
+430 760 if composite[p]:
+431 761 continue
+433 762 m = 2 * p
+434 763 while m <= k:
+435 764 composite[m] = True
+436 765 m += p
+438 766 e = 0
+440 767 q = k
+441 768 while q > 0:
+442 769 q //= p
+445 770 e += q
+448 771 j = (p - first % p) % p   # the first factor p divides; then every p-th
+454 772 while e > 0:
+458 773 while e > 0 and factors[j] % p == 0:
+467 774 factors[j] //= p
+470 775 e -= 1
+473 776 j += p
+477 777 r = 1
+478 778 for f in factors:
+479 779 r *= f
+481 780 return r
 485 46 inf: Final = float("inf")
 494 47 nan: Final = float("nan")
 501 46 inf: Final = float("inf")

@@ -440,18 +440,18 @@ let rec pointer_reference = function
   | TOptional t -> pointer_reference t
   | _ -> false
 
-(* The result of d.get(k): the value's type with None. An object type is the same pointer
+(* The result of d.get(k) and d.pop(k, None): the value's type with None. An object type is the same pointer
    (TOptional); a value is a union with None (a std::variant in C++). Only the value types
    Types.union_ty admits, and objects, have a representation the runtime can return. *)
-let get_optional loc (v : ty) =
+let get_optional ?(what = "get() with one argument") loc (v : ty) =
   if pointer_reference v then union_ty loc [ (loc, v); (loc, TNone) ]
   else
     match v with
     | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
       union_ty loc [ (loc, v); (loc, TNone) ]
     | _ ->
-      error loc "get() with one argument of a dict whose values are %s is not supported yet: pass a default (d.get(k, default))"
-        (ty_name v)
+      error loc "%s of a dict whose values are %s is not supported yet: pass a default of the values' type"
+        what (ty_name v)
 
 (* The methods of dict, set and str Snakehead supports: by receiver, name and number of
    arguments, their parameter types, result, whether they write the receiver and
@@ -473,6 +473,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "copy", 0 -> Some ([], TDict (k, v), false, false)
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, v), "pop_or_none", 1 -> Some ([ k ], get_optional ~what:"pop() with None as the default" loc v, true, false)   (* d.pop(k, None) *)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "popitem", 0 -> Some ([], TTuple [ k; v ], true, true)
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
@@ -521,7 +522,7 @@ let container_method ~loc t name nargs =
 let container_arg_read t name nargs i =
   match (t, name, nargs, i) with
   | TList _, ("pop" | "remove" | "index" | "count"), 1, 0 | TList _, "insert", 2, 0 -> true
-  | TDict _, ("get" | "pop"), _, 0 -> true
+  | TDict _, ("get" | "pop" | "pop_or_none"), _, 0 -> true
   | TSet _, ("remove" | "discard"), 1, 0 -> true
   | TStr, ("zfill" | "center" | "ljust" | "rjust"), _, 0 -> true
   | _ -> false

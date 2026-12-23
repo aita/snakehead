@@ -2,10 +2,14 @@
 sqrt: may raise ValueError, OverflowError; noalloc
 exp: may raise ValueError, OverflowError; noalloc
 _log: may raise ValueError, OverflowError; noalloc
-_ln: may raise ValueError, OverflowError; noalloc
-log: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
 pow: may raise ValueError, OverflowError; noalloc
-hypot: noraise; may allocate: line 273 allocates a list
+hypot: noraise; may allocate: line 308 allocates a list
 _vector_norm: noraise; noalloc
 _floor: may raise ValueError, OverflowError; noalloc
 floor: may raise ValueError, OverflowError; noalloc
@@ -15,13 +19,13 @@ ldexp: may raise ValueError, OverflowError; noalloc
 isnan: noraise; noalloc
 isinf: noraise; noalloc
 isfinite: noraise; noalloc
-fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 568 allocates a list
-factorial: may raise ValueError; may allocate: line 641 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 603 allocates a list
+factorial: may raise ValueError; may allocate: line 676 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 _gcd2: noraise; noalloc
 gcd: noraise; noalloc
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 686 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 716 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 721 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 751 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [raising_operations.py]
 op: may raise OverflowError, ZeroDivisionError, IndexError, KeyError, ValueError, MemoryError, TypeError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 13 allocates a str
