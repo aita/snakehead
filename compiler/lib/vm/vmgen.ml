@@ -3283,15 +3283,14 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
       else reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
   at_line fc loc;
-  handling fc loc e (fun () -> call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r);
+  (* dynamic code's: whatever it returned, by its truth (asked while the exception is still handled) *)
+  let t = if base_ty exit_.msig.ret = TAny then temp loc fc else r in
+  handling fc loc e (fun () ->
+      call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r;
+      if t <> r then into fc (Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]) t);
   (* a true result swallows it: on after the with *)
   (match base_ty exit_.msig.ret with
-   | TBool -> let j = jump fc "JT" r in abc fc "RERAISE" e 0 0; patch fc j (here fc)
-   | TAny ->
-     (* dynamic code's: whatever it returned, by its truth *)
-     let t = temp loc fc in
-     into fc (Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]) t;
-     let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
+   | TBool | TAny -> let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
    | _ -> abc fc "RERAISE" e 0 0);
   fc.top <- saved;
   patch fc over (here fc)
