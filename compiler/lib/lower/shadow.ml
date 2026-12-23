@@ -220,13 +220,15 @@ let safe_point_fn = "snakehead::shadow::safe_point"
 let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 
 (* A range or a with's manager the lowering wrote as an expression that makes it (a list
-   display, a call): held by C++ alone (the range-for's hidden variable, with_'s parameter)
+   display, a call, an operator): held by C++ alone (the range-for's hidden variable, with_'s parameter)
    while the body runs. Bound to a local of its own first, in a block with the statement, so
    that a slot keeps it. *)
 let hoisted = ref 0
 
 let hoist (x : C.stmt) : C.stmt list =
-  let made (e : C.expr) = calls e || (match e with C.Braced _ -> true | _ -> false) in
+  (* (xs + ys, xs * 2, a | b: an operator makes a new container too) *)
+  let rec made (e : C.expr) =
+    calls e || (match e with C.Braced _ | C.Bin _ -> true | C.Cond (_, a, b) -> made a || made b | _ -> false) in
   let fresh () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted in
   let bind e k =
     let v = fresh () in
