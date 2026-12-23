@@ -119,6 +119,15 @@ outward everywhere; the uncaught report gives `Type: arg` for one
 `str`, `int`, `float`, `bool` or `None` argument only (E3); a tuple clause's `as` variable has
 the classes' nearest common base as its type.
 
+**The text of an int past 4300 digits** (`str(n)`, `print(n)`, an f-string's piece, the same inside a
+container's or a dataclass's repr) raises CPython's ValueError as those text dunders do: `to_text(Int)`
+sends it to the innermost guard at once (`onward_if_raised`), so the code that makes texts has no test
+and it is in no raise set. An f-string makes each piece's text before the next piece is evaluated:
+where a later piece may have effects or raise, an int not proven to fit in 64 bits is tested in its
+place (`snakehead::int_text`). `@noraise` refuses it (`Effects.check_noraise_texts`) unless the int is
+of a fixed width, a constant, or in a range the rules of 3.3 prove. The text of an exception whose args
+hold such an int is not looked at by that check.
+
 **What is built (C2: exception objects and statements).** `e.args` is a
 `tuple[Any, ...]` (`snakehead::exception_args`, `()` made at its first read). A class of the
 program's with no `__init__` takes any positional arguments, boxed, as its args

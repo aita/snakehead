@@ -135,7 +135,7 @@ let dyn2_ops =
 
 let natives_known =
   [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.pop_t"; "dict.pop_none"; "dict.no_key"; "dict.popitem"; "list.clear"; "list.copy"; "list.extend";
+    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.pop_t"; "dict.pop_none"; "dict.no_key"; "dict.popitem"; "list.clear"; "list.copy"; "list.erase"; "list.extend";
     "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
     "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
     "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
@@ -1332,6 +1332,7 @@ and union_member fc loc (a : expr) m d =
   match base_ty m with
   | TNone -> abc fc "LOADNIL" d 0 0
   | TUnion _ | TOptional _ -> into fc a d   (* a member that is a union itself: the same Any *)
+  | TClass c when is_protocol c -> into fc a d   (* the object itself, of any class that conforms *)
   | TClass c when not c.cbuiltin -> let r = expr fc a in abc fc "UNBOX" d r 3; word fc (classref c); word fc 0
   | _ -> let r = expr fc a in abc fc "UNBOX" d r 2; word fc (type_index loc m); word fc 0
 
@@ -1830,7 +1831,7 @@ and call fc loc ty callee args order d =
   | Builtin b -> builtin fc loc ty b args order d
 
 and ctor ?(site = -1) fc loc (c : cls) args order d =
-  if is_exception_class c && (c.cbuiltin || find_method c "__init__" = None) then begin
+  if is_exception_class c && (c.cbuiltin || init_source c = `None) then begin
     (* a built-in exception, or a script one without an __init__: made from its message *)
     let unbox (e : expr) = match e.e with Call (Builtin { bk = AnyBox; _ }, [ x ], _) -> x | _ -> e in
     match List.map unbox args with
@@ -2300,7 +2301,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | FloatToInt -> one "F2I"
   | Abs -> one (if kind_of (arg 0).ty = KF then "ABSF" else "ABSI")
   | Round -> native_call "round"
-  | WrapFixed I64 when (match (arg 0).e with Int _ -> true | _ -> false) -> into fc (arg 0) d   (* a literal of 64 bits: itself *)
+  | WrapFixed I64 when (match (arg 0).e with Int _ -> true | _ -> false)   (* a literal of 64 bits: itself *)
+                      || (fixed_width loc (arg 0).ty = None && not !Syntax.Int_mode.bigint) -> into fc (arg 0) d   (* an int is an i64 *)
   | WrapFixed k -> fixed_call fc loc (Option.get (fixed_width loc (TFixed k))) 11 (arg 0) None d
   | StoreFixed F32 -> native_call "fixed.f32"
   | StoreFixed _ -> into fc (arg 0) d
@@ -2344,7 +2346,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abc fc "MOV" base rd 0;
       abc fc "MOV" (base + 1) rk 0;
       abx fc "CALLN" base 2;
-      word fc (native "list.pop")
+      word fc (native "list.erase")
     | t -> unsupported loc "del of a %s item in the VM" (ty_name t))
   | StrOf -> to_str fc (arg 0) d
   | ReprOf -> let r = expr fc (arg 0) in abc fc "REPR" d r 0; word fc (type_index loc (arg 0).ty)
@@ -2588,6 +2590,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abx fc "CALLN" base 3;
       word fc (native "module_var");
       into fc (arg 0) d
+    | CFunc "snakehead::int_text" -> into fc (arg 0) d   (* the VM makes each piece's text in its turn *)
     | CFunc "snakehead::free_var" ->
       let base = temps loc fc 3 in
       into fc (arg 1) base;
@@ -2752,9 +2755,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
      | "next" -> abc fc "LOADNIL" sent 0 0; resume 0
      | "next_or" ->
        abc fc "LOADNIL" sent 0 0;
+       (* the default is evaluated before the iterator is asked *)
+       let otherwise = expr fc (arg 1) in
        resume 1;
        let j = jump fc "JF" (base + 1) in
-       into fc (arg 1) base;
+       abc fc "MOV" base otherwise 0;
        let over = jump fc "JMP" 0 in
        patch fc j (here fc);
        (* next(g, d) of a union of what g yields and d's type: the value yielded boxed *)
@@ -3089,7 +3094,33 @@ and stmt fc (s : stmt) =
      fc.loops <- List.tl fc.loops;
      patch fc jf (here fc);
      List.iter (fun j -> patch fc j (here fc)) lp.breaks
-   | ForList (v, e, body) when (match base_ty e.ty with TBytes | TByteArray -> true | _ -> false) ->
+   | ForList (v, e, body) when base_ty e.ty = TByteArray ->
+     (* by position, the length read again at each step: the body may change the bytearray *)
+     let seq = temp loc fc in
+     into fc e seq;
+     let i = temp loc fc in
+     abx fc "LOADI" i 32768;
+     let one = temp loc fc in
+     abx fc "LOADI" one (1 + 32768);
+     let w = temps loc fc 2 in
+     let top = here fc in
+     abc fc "MOV" w seq 0;
+     abx fc "CALLN" w 1;
+     word fc (native "b.len");
+     let jf = here fc in
+     abc fc "JFLTI" i w 0;
+     word fc 0;
+     abc fc "MOV" w seq 0;
+     abc fc "MOV" (w + 1) i 0;
+     abx fc "CALLN" w 2;
+     word fc (native "b.get");
+     (match v.vglobal with
+      | None -> abc fc "MOV" (reg_of loc fc v) w 0
+      | Some _ -> abx fc "SETG" w (global_index loc v));
+     loop_body fc body ~cont:(fun () -> abc fc "ADDI" i i one) ~top;
+     patch fc jf (here fc);
+     patch_breaks fc
+   | ForList (v, e, body) when base_ty e.ty = TBytes ->
      (* each byte as an int: over list(b) *)
      let l = Semantic.Builtin_facts.(call_rt (runtime ~allocates:"allocates a list" (CMethod "to_list"))) (TList TInt) e.loc [ e ] in
      stmt fc { s with s = ForList (v, l, body) }
@@ -3458,13 +3489,16 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   let r = temp loc fc in
   at_line fc loc;
   (* dynamic code's: whatever it returned, by its truth (asked while the exception is still handled) *)
-  let t = if base_ty exit_.msig.ret = TAny then temp loc fc else r in
+  let returned = base_ty exit_.msig.ret in
+  let t = match returned with TBool | TNone -> r | _ -> temp loc fc in
   handling fc loc e (fun () ->
       call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r;
-      if t <> r then into fc (Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]) t);
+      if t <> r then
+        into fc (if returned = TAny then Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]
+                 else Semantic.Builtins.bool_of loc (reg_local fc r returned loc)) t);
   (* a true result swallows it: on after the with *)
-  (match base_ty exit_.msig.ret with
-   | TBool | TAny -> let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
+  (match returned with
+   | _ when Hir.exit_returns_truth exit_ -> let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
    | _ -> abc fc "RERAISE" e 0 0);
   fc.top <- saved;
   patch fc over (here fc)

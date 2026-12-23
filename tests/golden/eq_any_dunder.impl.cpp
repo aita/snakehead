@@ -139,7 +139,8 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Ne>, snakehead::stack<Ne>, snakehead::stack<Box>,
               snakehead::stack<Box>, snakehead::stack<Box>, snakehead::stack<Box>,
               snakehead::stack<Box>, snakehead::stack<Box>, Key*, Key*, Key*, snakehead::set<Key*>,
-              snakehead::dict<Key*, snakehead::Int>, snakehead::list<Key*>, snakehead::Int,
+              snakehead::dict<Key*, snakehead::Int>, snakehead::Int, std::variant<snakehead::Int,
+              std::monostate>, snakehead::Int, snakehead::list<Key*>, snakehead::Int,
               snakehead::Int, Ne*, Ne*);
     snakehead::stack<Ne> ne_obj;
     snakehead::shadow::root<0>(snk_roots_, ne_obj);
@@ -195,9 +196,14 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::set<Key*> s = snakehead::set<Key*>{a};
     snakehead::shadow::root<11>(snk_roots_, s);
-    snakehead::print(s.contains(b), s.contains(c));
+    // L41: print(b in s, c in s)
+    bool snk_u = s.contains(b);
     snakehead::shadow::root<9>(snk_roots_, b);
+    snakehead::shadow::safe_point();
+    bool snk_u_1 = s.contains(c);
     snakehead::shadow::root<10>(snk_roots_, c);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::safe_point();
     s.discard(b);
     snakehead::shadow::root<9>(snk_roots_, b);
@@ -207,61 +213,80 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::dict<Key*, snakehead::Int> d = snakehead::dict<Key*, snakehead::Int>{{a, 1}};
     snakehead::shadow::root<12>(snk_roots_, d);
-    snakehead::print(d.contains(b), d[b], ::snk::eq_any_dunder::union_text_(d.get_or_none(b)),
-                     snakehead::len(d));
+    // L45: print(b in d, d[b], d.get(b), len(d))
+    bool snk_u_2 = d.contains(b);
     snakehead::shadow::root<9>(snk_roots_, b);
     snakehead::shadow::safe_point();
+    snakehead::Int snk_u_3 = d[b];
+    snakehead::shadow::root<13>(snk_roots_, snk_u_3);
+    std::variant<snakehead::Int, std::monostate> snk_u_4 = d.get_or_none(b);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<9>(snk_roots_, b);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_5 = snakehead::len(d);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_5);
+    snakehead::print(snk_u_2, snk_u_3, ::snk::eq_any_dunder::union_text_(snk_u_4), snk_u_5);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_5);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::safe_point();
     d.set(b, 2);
-    snakehead::print(snakehead::len(d), d[a]);
+    // L47: print(len(d), d[a])
+    snakehead::Int snk_u_6 = snakehead::len(d);
+    snakehead::Int snk_u_7 = d[a];
     snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::print(snk_u_6, snk_u_7);
     snakehead::shadow::safe_point();
     snakehead::list<Key*> xs{a, c};
-    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::root<16>(snk_roots_, xs);
     // L49: print(b in xs, xs.index(b), xs.count(b))
-    bool snk_u = snakehead::py_contains(xs, b);
-    snakehead::shadow::root<13>(snk_roots_, xs);
+    bool snk_u_8 = snakehead::py_contains(xs, b);
+    snakehead::shadow::root<16>(snk_roots_, xs);
     snakehead::shadow::root<9>(snk_roots_, b);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::py_index(xs, b);
-    snakehead::shadow::root<14>(snk_roots_, tmp_1);
-    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::root<17>(snk_roots_, tmp_1);
+    snakehead::shadow::root<16>(snk_roots_, xs);
     snakehead::shadow::root<9>(snk_roots_, b);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_1 = snakehead::py_count(xs, b);
-    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::Int snk_u_9 = snakehead::py_count(xs, b);
+    snakehead::shadow::root<18>(snk_roots_, snk_u_9);
+    snakehead::shadow::root<16>(snk_roots_, xs);
     snakehead::shadow::root<9>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, tmp_1, snk_u_1);
-    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<14>(snk_roots_, tmp_1);
+    snakehead::print(snk_u_8, tmp_1, snk_u_9);
+    snakehead::shadow::root<18>(snk_roots_, snk_u_9);
+    snakehead::shadow::root<17>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::py_remove(xs, b);
     snakehead::shadow::root<9>(snk_roots_, b);
-    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::root<16>(snk_roots_, xs);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(xs), xs[0]->v);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    // L51: print(len(xs), xs[0].v)
+    snakehead::Int snk_u_10 = snakehead::len(xs);
+    snakehead::Int snk_u_11 = xs[0]->v;
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::print(snk_u_10, snk_u_11);
     snakehead::shadow::safe_point();
     Ne* n1 = snakehead::init(ne_obj.make(), 1);
-    snakehead::shadow::root<16>(snk_roots_, n1);
+    snakehead::shadow::root<19>(snk_roots_, n1);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     Ne* n2 = snakehead::init(ne_obj_1.make(), 1);
-    snakehead::shadow::root<17>(snk_roots_, n2);
+    snakehead::shadow::root<20>(snk_roots_, n2);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     // L54: print(n1 != n2, n1 == n2)
     bool ne_3 = n1->ne_(snakehead::box(n2));
-    snakehead::shadow::root<17>(snk_roots_, n2);
+    snakehead::shadow::root<20>(snk_roots_, n2);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     bool eq_3 = n1->eq_(snakehead::box(n2));
-    snakehead::shadow::root<17>(snk_roots_, n2);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<20>(snk_roots_, n2);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::print(ne_3, eq_3);
@@ -282,12 +307,22 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(eq_4, eq_5, ne_4);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::py_contains(snakehead::list<Box*>{snakehead::init_rooted(snakehead::make<Box>(), b)}, snakehead::init_rooted(snakehead::make<Box>(), a)),
-                     snakehead::py_eq(snakehead::list<Key*>{a}, snakehead::list<Key*>{b}),
-                     snakehead::py_eq(std::pair<Key*, snakehead::Int>{a, 1}, std::pair<Key*, snakehead::Int>{b, 1}),
-                     snakehead::py_eq(snakehead::dict<snakehead::Int, Key*>{{1, a}}, snakehead::dict<snakehead::Int, Key*>{{1, b}}));
+    // L56: print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+    bool snk_u_12 = snakehead::py_contains(snakehead::list<Box*>{snakehead::init_rooted(snakehead::make<Box>(), b)},
+                                           snakehead::init_rooted(snakehead::make<Box>(), a));
+    snakehead::shadow::safe_point();
+    bool snk_u_13 = snakehead::py_eq(snakehead::list<Key*>{a}, snakehead::list<Key*>{b});
+    snakehead::shadow::safe_point();
+    bool snk_u_14 = snakehead::py_eq(std::pair<Key*, snakehead::Int>{a, 1}, std::pair<Key*,
+                                     snakehead::Int>{b, 1});
+    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::Int, Key*> tmp_2 = snakehead::dict<snakehead::Int, Key*>{{1, a}};
     snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::dict<snakehead::Int, Key*> tmp_3 = snakehead::dict<snakehead::Int, Key*>{{1, b}};
     snakehead::shadow::unroot<9>(snk_roots_);
+    bool snk_u_15 = snakehead::py_eq(tmp_2, tmp_3);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_12, snk_u_13, snk_u_14, snk_u_15);
     snakehead::shadow::safe_point();
 }
 

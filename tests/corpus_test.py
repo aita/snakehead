@@ -175,6 +175,16 @@ PROGRAMS += [
     ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
+    # classes below another module's generic one, keyed by a third module's classes
+    ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
+    ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
+    ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
+    ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),
+    # a module named as a C macro
+    ("macromod", "tests/modules/macromod/macromod.py", "tests/modules/macromod/macromod.py", []),
+    # default values made of another module's private constants
+    ("privateconst", "tests/modules/privateconst/privateconst.py", "tests/modules/privateconst/privateconst.py", []),
     # classes below another module's, declared after its functions are checked
     ("subclassed", "tests/modules/subclassed/main.py", "tests/modules/subclassed/main.py", []),
     # a module beside the program shadows the standard one of that name, but not for the
@@ -246,6 +256,7 @@ PROGRAMS += [
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
+    ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
@@ -277,7 +288,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
              for d, p in [("plain", "plain.py"), ("classes", "classes.py"), ("cyclepkg", "cyclepkg"), ("fncycle", "fncycle.py"),
                           ("rex", "rex.py"), ("selfimp", "selfimp.py"), ("infer", "infer.py"), ("three", "three.py"),
                           ("initpkg", "initpkg.py"), ("ownlate", "ownlate.py"), ("applyok", "applyok.py"),
-                          ("method", "method.py"), ("methodfrom", "methodfrom.py")]]
+                          ("method", "method.py"), ("methodfrom", "methodfrom.py"), ("submodules", "submodules.py")]]
 # reads of a module still initialising, checked where they run (PR 4c): CPython's errors where
 # a name is not bound yet (a read at a top, through a call, a callback or a subclass's method),
 # caught in a package's modules, a variable copied by `from m import x` (D6), one assigned inside
@@ -571,6 +582,10 @@ MINI_ARENA = 256 << 10
 # threads, SPEC.md 5.3).
 STORE_ENTRY_NOT_RUN: dict[str, str] = {
     "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
+    "std_json": "json.encoder finds circular references by id()",
+    "std_pprint": "pprint finds recursion by id()",
+    "vm_dynamic_compat_objects": "the hash of a bound method, by its self's identity",
+    "vm_dynamic_function_identity": "id() of a module's function",
 }
 
 # Programs that --stress does not run, and why
@@ -605,7 +620,8 @@ MINI_ARENA_NEEDS = {
     "dynamic_equal_raises": 4 << 20,   # a tuple nested 80,000 deep
 }
 
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
+# (-Wno-reserved-module-identifier: a module of the program may be named _scan)
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Wno-reserved-module-identifier"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
@@ -786,7 +802,8 @@ def main() -> int:
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
-                           else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
+                           else "known difference (SPEC.md 8.1 item 1)" if stdout_known
+                           else f"DIFFERENT ({first_difference(r.stdout, py.stdout)[:300].replace('|', '/')})")
             report_text = "" if not compared or not py_report else (
                 "known difference (SPEC.md 8.1 item 3: RecursionError at 200)" if depth_known
                 else "known difference (CodeView)" if known and same[3]

@@ -1,0 +1,18 @@
+K.__init__: noraise; noalloc
+K.__repr__: noraise; may allocate: line 12 allocates a str
+K.__hash__: noraise; noalloc
+K.__eq__: noraise; noalloc
+SK.__repr__: noraise; may allocate: line 23 allocates a str
+T.__init__: noraise; noalloc
+T.__str__: noraise; may allocate: line 31 allocates a str
+T.__repr__: noraise; may allocate: line 34 allocates a str
+Bad.__init__: noraise; noalloc
+Bad.__repr__: may raise LookupError; may allocate: line 54 appends to a list, which can allocate
+Deep.__repr__: noraise; noalloc
+Own.__init__: noraise; noalloc
+bad: may raise LookupError; may allocate: line 72 allocates a Bad object (it escapes: stored in the exception's args at line 72)
+maybe: noraise; may allocate: line 86 allocates a MyErr object (an exception)
+held: noraise; may allocate: line 90 allocates a list
+main: may raise LookupError; may allocate: line 94 allocates a K object (it escapes: stored in the exception's args at line 94)
+$init: may raise LookupError; may allocate: line 58 allocates a list
+$start: may raise LookupError; may allocate: line 58 calls $init, which allocates a list (line 58)

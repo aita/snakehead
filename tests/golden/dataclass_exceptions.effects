@@ -1,0 +1,3 @@
+More.__repr__: noraise; may allocate: line 20 allocates a str
+$init: noraise; may allocate: line 23 allocates a Ex object (an exception)
+$start: noraise; may allocate: line 23 calls $init, which allocates a Ex object (an exception) (line 23)

@@ -752,20 +752,74 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       Buffer.contents t) spec.trace_output in
   (Buffer.contents b, trace)
 
+(* -- the text of annotations --------------------------------------------------------- *)
+
+(* The JSON dump of clang 17 to 20 has an AnnotateAttr without its text ("snakehead::allocates");
+   the plain dump of every version has it, whatever macro wrote the attribute. Both dumps walk the
+   tree alike, so the nth annotation of one is the nth of the other. *)
+
+(* The texts of the annotations in clang's plain dump, in its order: the rest of the line after
+   the attribute's address and place. *)
+let annotation_texts file =
+  let mark = "-AnnotateAttr 0x" in
+  In_channel.with_open_bin file (fun ic ->
+      let rec go acc =
+        match In_channel.input_line ic with
+        | None -> List.rev acc
+        | Some l when contains l mark ->
+          go ((match String.index_opt l '"' with Some i -> String.sub l i (String.length l - i) | None -> "") :: acc)
+        | Some _ -> go acc in
+      go [])
+
+(* [json] with the text of each annotation that has none, from [texts] (asked only then). *)
+let with_annotations (json : Yojson.Safe.t) ~texts ~src : Yojson.Safe.t =
+  (* no text: no string but the ones every node has *)
+  let bare = List.for_all (function (("id" | "kind"), _) -> true | (_, `String _) -> false | _ -> true) in
+  let is_annotation kvs = List.assoc_opt "kind" kvs = Some (`String "AnnotateAttr") in
+  let count = ref 0 and missing = ref false in
+  let rec look : Yojson.Safe.t -> unit = function
+    | `Assoc kvs ->
+      if is_annotation kvs then (incr count; if bare kvs then missing := true);
+      List.iter (fun (_, v) -> look v) kvs
+    | `List l -> List.iter look l
+    | _ -> () in
+  look json;
+  if not !missing then json
+  else begin
+    let found = texts () in
+    if List.length found <> !count || List.mem "" found then
+      failwith (Printf.sprintf "%s: stubgen cannot read the text of its annotations ([[clang::annotate(...)]]) from this clang's dumps (%d in one, %d in the other): name what they say in the .snkstub, functions={\"ns::f\": function(allocates=True)}"
+                  src !count (List.length found));
+    let left = ref found in
+    let rec fill : Yojson.Safe.t -> Yojson.Safe.t = function
+      | `Assoc kvs when is_annotation kvs ->
+        let text = List.hd !left in
+        left := List.tl !left;
+        `Assoc (("annotation", `String text) :: List.map (fun (k, v) -> (k, fill v)) kvs)
+      | `Assoc kvs -> `Assoc (List.map (fun (k, v) -> (k, fill v)) kvs)
+      | `List l -> `List (List.map fill l)
+      | j -> j in
+    fill json
+  end
+
 (* -- running clang ------------------------------------------------------------------ *)
 
 let generate (spec : P.stubspec) ~clang ~extra_args : string * string option =
   let src = match (spec.header, spec.module_interface) with Some h, _ -> h | _, Some m -> m | _ -> assert false in
   let lang = match spec.header with Some _ -> [ "-x"; "c++"; "-Wno-pragma-once-outside-header" ] | None -> [] in
-  let args = Toolchain.clang_flags @ [ "-fsyntax-only"; "-Xclang"; "-ast-dump=json" ] @ lang @ extra_args @ spec.clang_args @ [ src ] in
-  let tmp = Filename.temp_file "snakehead-ast" ".json" in
-  let fd = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o644 in
-  let pid = Unix.create_process clang (Array.of_list (clang :: args)) Unix.stdin fd Unix.stderr in
-  let _, status = Unix.waitpid [] pid in
-  Unix.close fd;
-  (match status with Unix.WEXITED 0 -> () | _ -> Sys.remove tmp; failwith ("clang could not read " ^ src));
-  let json = Yojson.Safe.from_file tmp in
-  Sys.remove tmp;
+  (* clang's dump of the source ([kind]: the option), read by [f] from its file *)
+  let dump kind f =
+    let args = Toolchain.clang_flags @ [ "-fsyntax-only"; "-fno-color-diagnostics"; "-Xclang"; kind ] @ lang @ extra_args @ spec.clang_args @ [ src ] in
+    let tmp = Filename.temp_file "snakehead-ast" ".txt" in
+    Fun.protect ~finally:(fun () -> Sys.remove tmp) (fun () ->
+        let fd = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o644 in
+        let pid = Unix.create_process clang (Array.of_list (clang :: args)) Unix.stdin fd Unix.stderr in
+        let _, status = Unix.waitpid [] pid in
+        Unix.close fd;
+        (match status with Unix.WEXITED 0 -> () | _ -> failwith ("clang could not read " ^ src));
+        f tmp) in
+  let json = dump "-ast-dump=json" Yojson.Safe.from_file in
+  let json = with_annotations json ~texts:(fun () -> dump "-ast-dump" annotation_texts) ~src in
   let decls = collect json ~module_mode:(spec.module_interface <> None) ~namespace:spec.namespace in
   if spec.header <> None && spec.namespace = None then failwith (spec.spfile ^ ": a header needs namespace=");
   render spec decls

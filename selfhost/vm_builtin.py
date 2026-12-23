@@ -547,10 +547,12 @@ def generator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], d: int)
             code.word(0)
         case "next_or":
             code.abc(LOADNIL, sent, 0, 0)
+            # the default is evaluated before the iterator is asked
+            otherwise = expr(g, code, args[1])
             code.abc(RESUME, base, gen, sent)
             code.word(1)
             j = code.jump(JF, base + 1)
-            into(g, code, args[1], base)
+            code.abc(MOV, base, otherwise, 0)
             over = code.jump(JMP, 0)
             code.patch(j, code.here())
             # next(g, d) of a union of what g yields and d's type: the value yielded boxed
@@ -696,7 +698,7 @@ def del_item(g: Gen, code: Code, line: int, c: Expr, k: Expr, d: int) -> None:
             base = code.temps(2, line)
             code.abc(MOV, base, rd, 0)
             code.abc(MOV, base + 1, rk, 0)
-            native(g, code, base, 2, "list.pop")
+            native(g, code, base, 2, "list.erase")
         case _:
             raise Unsupported("del of an item of this in the VM", line)
 
@@ -1053,7 +1055,7 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
         native_call(g, code, line, known, args, order, d)
         return
     match name:
-        case "snakehead::Int":
+        case "snakehead::Int" | "snakehead::int_text":  # (the VM makes each piece of a print's text in its turn)
             into(g, code, args[0], d)
         case "snakehead::abs_int":
             one(g, code, ABSI, args[0], d)

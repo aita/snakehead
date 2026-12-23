@@ -3,6 +3,6 @@ fail_list: may raise StopIteration; may allocate: line 15 allocates a list
 runs: may raise RuntimeError, ValueError, StopIteration; may allocate: line 19 allocates a list
 big: noraise; noalloc
 none_raised: noraise; may allocate: line 61 allocates a list
-half: noraise; may allocate: line 65 allocates a list
-$init: may raise ValueError; may allocate: line 68 allocates a list
-$start: may raise ValueError; may allocate: line 68 calls $init, which allocates a list (line 68)
+half: may raise OverflowError; may allocate: line 65 allocates a list
+$init: may raise OverflowError, ValueError; may allocate: line 68 allocates a list
+$start: may raise OverflowError, ValueError; may allocate: line 68 calls $init, which allocates a list (line 68)

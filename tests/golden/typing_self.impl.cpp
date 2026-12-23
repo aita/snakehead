@@ -949,7 +949,7 @@ void main()
     // L150: print([n.name for n in a.chain()], len(a.twins()))
     snakehead::list<snakehead::str> snk_h_comp_150_10;
     snakehead::shadow::root<30>(snk_roots_, snk_h_comp_150_10);
-    Shape* snk_h_v_n_150_10;
+    Shape* snk_h_v_n_150_10 = nullptr;
     ::snk::typing_self::Shape_chain* Shape_chain_1 = snakehead::make<::snk::typing_self::Shape_chain>(a);
     snakehead::shadow::root<32>(snk_roots_, Shape_chain_1);
     while (Shape_chain_1->snk_h_next(snk_h_v_n_150_10)) {

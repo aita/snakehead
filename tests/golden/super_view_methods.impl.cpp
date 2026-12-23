@@ -6,6 +6,7 @@
 module;
 
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module super_view_methods;
@@ -465,7 +466,7 @@ void main()
     SNK_ROOTS(depth_.context(), B*, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::super_view_methods::B_items*, snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::str, snakehead::dict<snakehead::str, snakehead::Int>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_41_11);
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_41_11);
@@ -515,11 +516,13 @@ void main()
                                                                                                          1}};
     snakehead::shadow::root<7>(snk_roots_, d);
     {
-        auto&& snk_held_1 = d.items();
-        snakehead::shadow::root<8>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = d.items();
+        snakehead::shadow::root<8>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<9>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(44);
             snakehead::print(k, v);
         }

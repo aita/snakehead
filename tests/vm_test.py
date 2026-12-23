@@ -194,6 +194,47 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     return 0
 
 
+TYPED_DICT_PROGRAM = """# snakehead: dynamic
+class A:
+    def __init__(self) -> None:
+        self.d: dict[KEY, VALUE] = {}
+
+    def m(self) -> dict[KEY, VALUE]:
+        return self.d
+
+    @property
+    def p(self) -> list[dict[KEY, VALUE]]:
+        return [self.d]
+
+
+def f(a):
+    for read in (lambda: a.d, lambda: a.m(), lambda: a.p):
+        try:
+            print(read())
+        except TypeError as e:
+            print(e)
+
+
+f(A())
+"""
+
+
+def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
+    """A typed dict of plain words read by dynamic code (a field, a result, a property): a
+    TypeError, where the values were shown wrongly before."""
+    src = out / "typed_dict.py"
+    for key, value in (("int", "int"), ("str", "int"), ("str", "float"), ("str", "bool"), ("bool", "str")):
+        src.write_text(TYPED_DICT_PROGRAM.replace("KEY", key).replace("VALUE", value))
+        r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
+                           capture_output=True, text=True, env=env, timeout=300)
+        want = f"a dict[{key}, {value}] read by dynamic code is not supported yet: make it a dict[str, Any]\n" * 3
+        if r.stdout != want:
+            print(f"FAIL typed dict: a dict[{key}, {value}] read by dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
+            return 1
+    print("ok   typed dict (one of plain words read by dynamic code is an error)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -275,6 +316,7 @@ def main() -> int:
         failures += corpus(args.snakehead, shvm, out)
 
     failures += verify_check(args.snakehead, shvm, out, defs)
+    failures += typed_dict_check(args.snakehead.resolve(), env, out)
 
     # the tethered REPL
     cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])

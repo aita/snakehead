@@ -159,6 +159,7 @@ NATIVES_KNOWN = {
     "list.clear": True,
     "list.copy": True,
     "list.erase_slice": True,
+    "list.erase": True,
     "list.extend": True,
     "list.insert": True,
     "list.irepeat": True,

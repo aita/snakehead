@@ -100,8 +100,9 @@ snakehead::str A::go(Color c, V* v)
     snakehead::list<Color> fs{c, Color::RED};
     snakehead::shadow::root<2>(snk_roots_, fs);
     // L44: return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
-    snakehead::Int tmp_1 = ::snk::names_hidden_by_members::LIMIT + LIMIT;
+    snakehead::Int tmp_1 = snakehead::int_text(::snk::names_hidden_by_members::LIMIT + LIMIT);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_2 = "mod" + NAME;
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
@@ -125,7 +126,8 @@ snakehead::str A::go(Color c, V* v)
     snakehead::shadow::root<10>(snk_roots_, free_1);
     SNK_CHECK(44);
     return snakehead::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c, " ", tmp_5, " ",
-                             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ", free_1, " ",
+                             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ",
+                             snakehead::int_text(free_1), " ",
                              v->eq_(snakehead::init_rooted(v_obj.make(), 1)), " ",
                              snakehead::mod(7.5, 2.0), " ", snakehead::floordiv(7.5, 2.0));
 }

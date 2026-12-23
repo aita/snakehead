@@ -259,7 +259,7 @@ void main()
     // L84: print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
     snakehead::list<snakehead::Int> snk_h_comp_84_90;
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_84_90);
-    D* snk_h_v_d_84_90;
+    D* snk_h_v_d_84_90 = nullptr;
     // L84: [d.n for d in ds])
     snakehead::Iterator<D*>* _iter_1 = ds->snk_u_ZuZuiter_Zu();
     SNK_CHECK(84);

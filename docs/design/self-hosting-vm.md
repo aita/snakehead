@@ -9,7 +9,7 @@ HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 672 of the 705 programs' images, each byte for byte the OCaml's, under CPython and
+`selfhost/vmgen.py` makes 752 of the 785 programs' images, each byte for byte the OCaml's, under CPython and
 compiled. Of the other 33 it refuses 28 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
 `reflect.fields()`, whose record classes no document describes, and one as the OCaml does.
 
@@ -19,8 +19,8 @@ left to right), which had to be read out of each arm. That was the hard part; it
 One difference was a fault of the OCaml: a traceback in the VM took a function's name from another module's function
 on the same line.
 
-**Time**: 0.23 to 0.26 s for the 672 images (6.9 MB), 2.2 s under CPython; expected were 0.2 to 0.3 s. The OCaml
-took 0.14 s for 629 images (5.5 MB), measured before; per byte the port takes about 1.4 times as long. No part leads: the
+**Time**: 0.24 to 0.25 s for the 752 images (7.4 MB), 2.4 s under CPython; expected were 0.2 to 0.3 s. The OCaml
+took 0.14 s for 629 images (5.5 MB), measured before; per byte the port takes about 1.3 times as long. No part leads: the
 functions' code is 60%, their records 12%, the collector's work spread over both. 5% is `defassign.py`, which the OCaml counts to
 the checker.
 

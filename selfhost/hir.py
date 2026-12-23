@@ -562,6 +562,7 @@ class Arith:
     op: str
     left: "Expr"
     right: "Expr"
+    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -640,6 +641,7 @@ class Format:
 @dataclass(eq=False)
 class ToFloat:
     value: "Expr"
+    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -981,11 +983,11 @@ def children(x: Expr) -> list[Expr]:
     match x.e:
         case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(xs):
             return xs
-        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y, _) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
             return [y]
         case NotNone(y, _) | BoundMethod(y, _):
             return [y]
-        case Arith(_, a, b) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
+        case Arith(_, a, b, _) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
             return [a, b]
         case IfExp(a, b, c):
             return [a, b, c]
@@ -1136,3 +1138,14 @@ def field_may_be_unset(c: Cls, name: str) -> bool:
         if b is None or b.builtin or b.host:
             return False
         g = generic_of(b)
+
+
+def exit_returns_truth(leave: Meth) -> bool:
+    """Whether what an __exit__ returns may be true: not None's nor Literal[False]'s."""
+    match leave.result:
+        case TNone():
+            return False
+        case TLiteral(TBool(), values):
+            return "bool True" in values
+        case _:
+            return True

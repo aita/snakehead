@@ -54,10 +54,9 @@ def holds_any(t: Ty) -> bool:
 class Texts:
     def __init__(self, p: Program) -> None:
         self.program = p
-        self.held: list[
-            Meth
-        ] = []  # those of the exceptions another's args may hold (`raise B(e)`), whose text is part of its own
-        self.holds_exceptions = False
+        self.held: list[Meth] = []  # those of the objects an exception's args may hold (`raise B(e)`)
+        self.held_classes: list[Cls] = []  # what the args of the program's exceptions hold
+        self.holds_anything = False  # an Any among them
         self.noted = False  # note_program() ran
 
     def classes_in(self, t: Ty) -> list[Cls]:
@@ -97,7 +96,7 @@ class Texts:
     def of(self, x: Expr) -> list[Meth]:
         """str(e) or repr(e) of an exception by its args, where a class of the program below the
         static one has its own __str__ or __repr__: the methods the runtime finds by the object's
-        class; and those of the exceptions its args may hold."""
+        class; and those of the objects its args may hold."""
         match x.e:
             case Call(CBuiltin(Builtin(cpp="snakehead::exception_str" | "snakehead::exception_str_or_none")), [y]):
                 name = "__str__"
@@ -120,31 +119,52 @@ class Texts:
         ]
         return below + [m for m in self.held if not any(m is o for o in below)]
 
-    def holds_exception(self, x: Expr) -> bool:
-        return holds_any(x.ty) or any(is_exception_class(c) for c in self.classes_in(x.ty))
-
     def note_held(self) -> None:
-        if not self.holds_exceptions:
-            return
         self.held = [
             m
             for k in reversed(self.program.declared)
-            if not k.builtin and is_exception_class(k)
+            if not k.builtin and (self.holds_anything or any(subclass(k, c) for c in self.held_classes))
             for m in k.methods
             if m.name == "__str__" or m.name == "__repr__"
         ]
 
+    def note_call(self, x: Expr) -> None:
+        """A call that makes an exception, or gives one its args."""
+        match x.e:
+            case Call(CCtor(c), args):
+                self.note_args(generic_of(c), args)
+            case Call(CBuiltin(Builtin(cpp="snakehead::set_exception_args")), args):
+                self.hold(args[1:])
+            case Call(CBuiltin(Builtin(cpp=name)), args):
+                if name.startswith("snakehead::exception_with<") or name == "snakehead::system_exit":
+                    self.hold(args)
+            case _:
+                pass
+
     def note_args(self, c: Cls, args: list[Expr]) -> None:
-        """An exception made with these arguments."""
-        if is_exception_class(c) and any(self.holds_exception(a) for a in args):
-            self.holds_exceptions = True
+        """A c made with these arguments."""
+        if is_exception_class(c):
+            self.hold(args)
+
+    def hold(self, xs: list[Expr]) -> None:
+        for x in xs:
+            t = x.ty
+            match x.e:
+                case Call(CBuiltin(Builtin("any_box")), [y]):
+                    t = y.ty
+                case _:
+                    pass
+            if holds_any(t):
+                self.holds_anything = True
+            else:
+                self.add_classes(t, self.held_classes)
 
     def note_program(self) -> None:
         """What a pass without a walk of its own asks first."""
         if self.noted:
             return
         self.noted = True
-        if any(m.name in ("__str__", "__repr__") for c in self.program.declared if is_exception_class(c) for m in c.methods):
+        if any(m.name in ("__str__", "__repr__") for c in self.program.declared for m in c.methods):
             for mod in self.program.modules:
                 for f in mod.funcs + mod.closures + mod.method_closures:
                     self.note_block(f.body)
@@ -166,10 +186,6 @@ class Texts:
                 self.note_block(b)
 
     def note_expr(self, x: Expr) -> None:
-        match x.e:
-            case Call(CCtor(c), args):
-                self.note_args(generic_of(c), args)
-            case _:
-                pass
+        self.note_call(x)
         for y in children(x):
             self.note_expr(y)

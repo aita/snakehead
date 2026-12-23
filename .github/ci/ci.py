@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("main", "0.2")
+FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
 
 LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
@@ -129,6 +129,7 @@ JOBS = [
         py("tests/cache_test.py"),
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
+        py("tests/stubgen_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
     ]),
@@ -156,6 +157,17 @@ JOBS = [
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # random operations and programs against CPython, of fixed seeds
+    Job("random-clang", FULL, LLVM, [
+        py("tests/model_test.py", "--seed", "1", "--count", "100"),
+        py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
+    ]),
+    Job("random-gcc", FULL, GCC, [
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
+    ]),
     # Linux, GCC (the header form)
     Job("runtime-gcc", FULL, GCC, [
         py("tests/runtime_test.py", "--cc", "gcc"),

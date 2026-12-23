@@ -55,6 +55,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Generators | [docs/concurrency.md](docs/concurrency.md) |
 | Coroutines and tasks | [docs/concurrency.md](docs/concurrency.md) |
 | Jobs | [docs/concurrency.md](docs/concurrency.md) |
+| Releases, tags and branches | [docs/releases.md](docs/releases.md) |
 | Differences from CPython (documented) | [docs/differences.md](docs/differences.md) |
 | CPython's own tests: how far Snakehead is | [docs/cpython-survey.md](docs/cpython-survey.md) |
 | Warnings | [docs/differences.md](docs/differences.md) |

@@ -956,7 +956,9 @@ may raise what the Protocol method does not declare (a Protocol declares nothing
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
 methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol. `isinstance(x,
+values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
+object `isinstance(x, C)` of the union would not see). `isinstance(x,
 P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
 (the classes that conform to P, which `conform_error` decides, as a membership on
 `snakehead::Descriptor`) is the hook the RTTI work can fill.

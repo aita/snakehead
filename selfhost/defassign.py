@@ -57,6 +57,7 @@ from hir import (
     Yield,
     YieldFrom,
     children,
+    exit_returns_truth,
     stmt_blocks,
     stmt_exprs,
 )
@@ -505,11 +506,8 @@ class Unbound:
 
 
 def exit_may_swallow(manager: Expr, leave: Meth) -> bool:
-    match leave.result:
-        case TBool() | TAny():
-            pass
-        case _:
-            return False
+    if not exit_returns_truth(leave):
+        return False
     match manager.e:
         case Call(CFunc(f) | CGeneric(f, _)):
             return not f.exceptions_pass

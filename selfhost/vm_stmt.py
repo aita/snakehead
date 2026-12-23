@@ -61,6 +61,7 @@ from hir import (
     With,
     Yield,
     YieldFrom,
+    exit_returns_truth,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop
@@ -543,10 +544,40 @@ def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: li
     code.patch_here(loop.breaks)
 
 
+def for_bytearray(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -> None:
+    """By position, the length read again at each step: the body may change the bytearray."""
+    seq = code.temp(line)
+    into(g, code, x, seq)
+    i = code.temp(line)
+    code.abx(LOADI, i, BIAS)
+    one = code.temp(line)
+    code.abx(LOADI, one, 1 + BIAS)
+    w = code.temps(2, line)
+    top = code.here()
+    code.abc(MOV, w, seq, 0)
+    native(g, code, w, 1, "b.len")
+    jf = code.jump_words(JFLTI, i, w, 0)
+    code.abc(MOV, w, seq, 0)
+    code.abc(MOV, w + 1, i, 0)
+    native(g, code, w, 2, "b.get")
+    step_var(g, code, line, v, w)
+    loop = open_loop(code)
+    stmts(g, code, body)
+    code.patch_here(loop.conts)
+    code.abc(ADDI, i, i, one)
+    code.jump_to(LOOP, 0, top)
+    code.loops.pop()
+    code.patch(jf, code.here())
+    code.patch_here(loop.breaks)
+
+
 def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -> None:
     walked = dict_walked(x)
     if walked is not None:
         for_dict(g, code, line, v, walked[0], walked[1], body)
+        return
+    if is_bytearray(x.ty):
+        for_bytearray(g, code, line, v, x, body)
         return
     if is_bytes(x.ty):
         # each byte as an int: over list(b)
@@ -829,24 +860,23 @@ def with_(g: Gen, code: Code, line: int, x: Expr, target: Var | None, enter: Met
     args = exit_args(g, code, line, manager, x.ty, leave, e)
     r = code.temp(line)
     code.at_line(line)
-    swallows = False
+    # whatever it returned, by its truth, asked while the exception is still handled
+    returned = base_ty(leave.result)
     t = r
-    match base_ty(leave.result):
-        case TAny():
-            swallows = True
-            t = code.temp(line)
-        case TBool():
-            swallows = True
-        case _:
+    match returned:
+        case TBool() | TNone():
             pass
+        case _:
+            t = code.temp(line)
     previous = handling_enter(g, code, line, e)
     first = code.here()
     method_call(g, code, line, leave, leave.is_virtual, args, list(range(len(args))), r)
     if t != r:
-        # (dynamic code's: whatever it returned, by its truth, asked while the exception is still handled)
-        into(g, code, dyn("truth", BOOL, line, [code.reg_local(r, ANY, line)]), t)
+        value = code.reg_local(r, returned, line)
+        truth = dyn("truth", BOOL, line, [value]) if returned == ANY else Expr(Test("truth", value), BOOL, line)
+        into(g, code, truth, t)
     handling_end(g, code, line, previous, first)
-    if swallows:
+    if exit_returns_truth(leave):
         # a true result swallows it: on after the with
         j = code.jump(JT, t)
         code.abc(RERAISE, e, 0, 0)

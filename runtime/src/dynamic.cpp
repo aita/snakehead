@@ -19,7 +19,7 @@
 #endif
 
 namespace snakehead {
-extern bool (*dyn_repr_hook)(std::string& out, const Any& a);
+std::string any_repr_text(const Any& a);   // errors.cpp
 
 const GcType FieldList::gc_type = heap_type<FieldList>();
 const Descriptor FieldList::descriptor = detail::runtime_descriptor<FieldList>("list", Kind::List);
@@ -459,7 +459,10 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
                 if (!is_intlike(w))
                     type_error("* wants int");
                 *star = true;
-                return int_of(w);
+                const std::int64_t given = int_of(w);
+                if (most == INT32_MAX && (given > INT32_MAX || given < INT32_MIN))   // a precision
+                    fault(FaultKind::OverflowError, "Python int too large to convert to C int");
+                return given == INT64_MIN ? 0 : given;   // (its negation is no width: none)
             }
             std::int64_t v = 0;
             bool any = false;
@@ -1219,13 +1222,14 @@ const Descriptor SeqIter::descriptor = iter_descriptor<SeqIter>("iterator");
 struct RangeIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    std::int64_t cur = 0, left = 0, step = 1;
+    std::int64_t cur = 0, step = 1;
+    std::uint64_t left = 0;
     bool next(Any& out) override
     {
-        if (left <= 0)
+        if (left == 0)
             return false;
         out = Any::of_int(cur);
-        cur += step;
+        cur = range_at(cur, step, 1);   // (past the last value it may wrap: not read)
         left--;
         return true;
     }
@@ -1238,9 +1242,13 @@ struct EnumIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Any it;
-    std::int64_t n = 0;
+    Any n;   // the next count: an int of any size
     bool next(Any& out) override;
-    void trace_fields(Tracer& t) const { trace(t, it); }
+    void trace_fields(Tracer& t) const
+    {
+        trace(t, it);
+        trace(t, n);
+    }
 };
 const GcType EnumIter::gc_type = heap_type<EnumIter>();
 const Descriptor EnumIter::descriptor = iter_descriptor<EnumIter>("enumerate");
@@ -1365,7 +1373,7 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 // deeply: a caller that goes on after a false tests raised() first.
 bool equal(const Any& a, const Any& b);
 bool item_equal(const Any& a, const Any& b);
-std::int64_t range_len(const RangeObj* r);
+std::uint64_t range_len(const RangeObj* r);
 
 // Whether a walk of nested values (==, <, hash, repr) must end here, RecursionError pending: the
 // native stack is nearly used up. The depth counts nothing in it, as in CPython's.
@@ -1751,7 +1759,9 @@ bool compare_dunder_call(Op op, const Any& a, const Any& b, bool& out)
     if (!has_table(a) && !has_table(b))
         return false;
     Any r;
-    if (dunder(a, names[i], &b, 1, r) || dunder(b, swapped[i], &a, 1, r)) {
+    // (the right operand's first where its class is a proper subclass of the left one's)
+    const bool below = has_table(a) && has_table(b) && a.type() != b.type() && is_instance(b.object(), a.type());
+    if ((below && dunder(b, swapped[i], &a, 1, r)) || dunder(a, names[i], &b, 1, r) || (!below && dunder(b, swapped[i], &a, 1, r))) {
         out = raised() ? false : r.kind() == Kind::Bool ? r.bool_value() : !r.is_none();
         return true;
     }
@@ -1807,8 +1817,9 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound(v)->name;
         return true;
     }
+    const bool exception = v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor);
     if (!has_table(v)) {
-        if (number_attr(v, name, out))
+        if (exception ? exception_attr(v.object(), name, out) : number_attr(v, name, out))
             return true;
         if (!has_builtin_method(type_name(v), name))
             return false;
@@ -1849,7 +1860,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         detail::catching_faults(get, nullptr);
         return true;
     }
-    return false;
+    return exception && exception_attr(v.object(), name, out);
 }
 
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
@@ -1875,7 +1886,6 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x)
 }
 
 // hash(a): false, and *bad the type's name, for an unhashable one
-std::int64_t range_len(const RangeObj* r);
 
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
@@ -1921,8 +1931,8 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     }
     if (is_range(a)) {   // the tuple (length, first, step), None for what an empty or a one-value range has not
         const RangeObj* r = range_obj(a);
-        const std::int64_t n = range_len(r);
-        const list<Any> t{Any::of_int(n), n == 0 ? Any() : Any::of_int(r->start), n <= 1 ? Any() : Any::of_int(r->step)};
+        const std::uint64_t n = range_len(r);
+        const list<Any> t{Any::of_int(range_size(n)), n == 0 ? Any() : Any::of_int(r->start), n <= 1 ? Any() : Any::of_int(r->step)};
         return hash_of(tuple_any(t), out, bad);
     }
     const Kind k = a.kind();
@@ -2443,19 +2453,7 @@ bool set_issuperset(SetObj* so, const Any& other)
 
 // -- ranges and iterators --
 
-// how many steps from lo to before hi (hi - lo may not fit in 64 signed bits)
-std::int64_t distance(std::int64_t lo, std::int64_t hi, std::int64_t step)
-{
-    const std::uint64_t n = (static_cast<std::uint64_t>(hi) - static_cast<std::uint64_t>(lo) - 1) / static_cast<std::uint64_t>(step);
-    return n >= INT64_MAX ? INT64_MAX : static_cast<std::int64_t>(n) + 1;
-}
-
-std::int64_t range_len(const RangeObj* r)
-{
-    if (r->step > 0)
-        return r->start < r->stop ? distance(r->start, r->stop, r->step) : 0;
-    return r->start > r->stop ? distance(r->stop, r->start, -r->step) : 0;
-}
+std::uint64_t range_len(const RangeObj* r) { return range_count(r->start, r->stop, r->step); }
 
 // an iterator over the values of a list (or a tuple: its list of Anys), read live
 Any seq_iter(const Any& items)
@@ -2486,7 +2484,8 @@ bool EnumIter::next(Any& out)
     Any v;
     if (!next_of(it, v))
         return false;
-    out = tuple_any(list<Any>{Any::of_int(n++), v});
+    out = tuple_any(list<Any>{n, v});
+    n = shaded(Any::of_int(n.int_value() + Int(1)));
     return true;
 }
 
@@ -2522,6 +2521,8 @@ bool MapIter::next(Any& out)
     }
     const std::size_t n = static_cast<std::size_t>(args.size().value());
     out = call_value(f, "", static_cast<ListObject<Any>*>(args.object())->items.begin(), n);
+    if (raised_is<StopIteration>())   // the end of a loop over it (which may go on after it, as CPython's)
+        return take_raised(), false;
     return !raised();
 }
 
@@ -2529,6 +2530,8 @@ bool FilterIter::next(Any& out)
 {
     while (next_of(it, out)) {
         const Any kept = f.is_none() ? out : call_value(f, "", &out, 1);
+        if (raised_is<StopIteration>())
+            return take_raised(), false;
         if (raised())
             return false;
         if (truth(kept))
@@ -2664,9 +2667,9 @@ list<Any> values_of(const Any& v)
         out = dict_list(view_dict(v), view_kind(v));
     } else if (is_range(v)) {
         const RangeObj* r = range_obj(v);
-        const std::int64_t n = range_len(r);
-        for (std::int64_t i = 0; i < n; i++)
-            out.append(Any::of_int(r->start + i * r->step));
+        const std::uint64_t n = range_len(r);
+        for (std::uint64_t i = 0; i < n; i++)
+            out.append(Any::of_int(range_at(r->start, r->step, i)));
     } else if (is_iter(v)) {
         for (Any x; next_of(v, x);)
             out.append(x);
@@ -2710,10 +2713,11 @@ bool equal(const Any& a, const Any& b)
         const list<Any> x = list_of(a), y = list_of(b);
         if (x.size() != y.size())
             return false;
-        for (std::int64_t i = 0; i < x.size().value(); i++)
+        // (an element's __eq__ may change the lengths: read again, as CPython)
+        for (std::int64_t i = 0; i < x.size().value() && i < y.size().value(); i++)
             if (!item_equal(x[Int(i)], y[Int(i)]))
                 return false;
-        return true;
+        return x.size() == y.size();
     }
     if (is_dict(a) && is_dict(b)) {
         if (dict_len(a) != dict_len(b))
@@ -2731,7 +2735,7 @@ bool equal(const Any& a, const Any& b)
         return set_obj(a)->used == set_obj(b)->used && set_issubset(set_obj(a), b);
     if (is_range(a) && is_range(b)) {   // the same values
         const RangeObj *x = range_obj(a), *y = range_obj(b);
-        const std::int64_t n = range_len(x);
+        const std::uint64_t n = range_len(x);
         return n == range_len(y) && (n == 0 || (x->start == y->start && (n == 1 || x->step == y->step)));
     }
     if (a.type() == &unbound_desc || b.type() == &unbound_desc)
@@ -2805,26 +2809,9 @@ void items_into(std::string& out, const list<Any>& items)
     }
 }
 
-void repr_into(std::string& out, const Any& a)
+// a list's, a tuple's or a dict's repr
+void container_into(std::string& out, const Any& a)
 {
-    if (nested_too_deep())
-        return;
-    [[maybe_unused]] const nested_count depth;
-    if (known(a)) {
-        out += any_repr_text(a);
-        return;
-    }
-    const ClassTable* const dataclass = has_table(a) ? generated_by(a, "__repr__", data_repr) : nullptr;
-    if (a.kind() == Kind::Type) {
-        out += snakehead::type_repr(a.type_value()).view();
-        return;
-    }
-    // one that holds itself, as CPython's Py_ReprEnter shows it
-    std::optional<repr_guard> under_way;
-    if ((is_seq(a) || is_dict(a) || dataclass != nullptr) && under_way.emplace(a.object()).running()) {
-        out += dataclass != nullptr ? "..." : is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
-        return;
-    }
     if (is_list(a)) {
         out += '[';
         items_into(out, list_of(a));
@@ -2834,7 +2821,7 @@ void repr_into(std::string& out, const Any& a)
         out += '(';
         items_into(out, items);
         out += items.size().value() == 1 ? ",)" : ")";
-    } else if (is_dict(a)) {
+    } else {
         out += '{';
         bool first = true;
         for (const Any& kv : dict_list(a, 2)) {
@@ -2849,6 +2836,23 @@ void repr_into(std::string& out, const Any& a)
                 return;
         }
         out += '}';
+    }
+}
+
+void repr_into(std::string& out, const Any& a)
+{
+    if (nested_too_deep())
+        return;
+    if (a.kind() == Kind::Type) {
+        out += snakehead::type_repr(a.type_value()).view();
+        return;
+    }
+    if (is_list(a) || is_tuple(a) || is_dict(a)) {
+        repr_guard guard(identity(a));   // (one that holds itself)
+        if (guard.running())
+            out += is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
+        else
+            container_into(out, a);
     } else if (is_set(a)) {
         if (set_obj(a)->used == 0) {
             out += is_frozenset(a) ? "frozenset()" : "set()";
@@ -2866,23 +2870,6 @@ void repr_into(std::string& out, const Any& a)
         const RangeObj* r = range_obj(a);
         out += "range(" + std::to_string(r->start) + ", " + std::to_string(r->stop);
         out += r->step == 1 ? ")" : ", " + std::to_string(r->step) + ")";
-    } else if (dataclass != nullptr) {
-        out += type_name(a);
-        out += '(';
-        const char* sep = "";
-        for (std::uint16_t i = 0; i < dataclass->ndata; i++) {
-            const DataField& f = dataclass->data[i];
-            if ((f.in & data_repr) == 0)
-                continue;
-            out += sep;
-            out += f.name;
-            out += '=';
-            sep = ", ";
-            repr_into(out, find_field(a, f.name)->get(a.object()));
-            if (raised())
-                return;
-        }
-        out += ')';
     } else if (Any r; has_table(a) && dunder(a, "__repr__", nullptr, 0, r)) {
         if (!raised())
             out += str_of(r).view();
@@ -2908,11 +2895,12 @@ void repr_into(std::string& out, const Any& a)
         out += " of ";
         repr_into(out, b->self);
         out += '>';
+    } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
+        out += any_repr_text(a);   // (its args may hold values made here: with the hook)
     } else {   // (object.__repr__: any_repr_text without the hook, which would come back here)
-        const auto hook = dyn_repr_hook;
-        dyn_repr_hook = nullptr;
+        const auto hook = set_dynamic_repr(nullptr);
         out += any_repr_text(a);
-        dyn_repr_hook = hook;
+        set_dynamic_repr(hook);
     }
 }
 
@@ -2953,13 +2941,15 @@ std::int64_t index_in(const Any& at, std::int64_t n, const char* what)
     return i;
 }
 
-std::int64_t need_int(const Any& x)
+// x where an int is needed: itself, or what its __index__ gives
+Any need_intlike(const Any& x)
 {
     const Any a = indexed(x);
     if (!is_intlike(a))
         type_error(quoted(a) + " object cannot be interpreted as an integer");
-    return int_of(a);
+    return a;
 }
+std::int64_t need_int(const Any& x) { return int_of(need_intlike(x)); }
 
 // a slice's start or stop (None: the end), and its step (None: 1), as CPython takes them
 Bound slice_bound(const Any& a) { return bound_of(indexed(a)); }
@@ -2991,8 +2981,7 @@ bool contains_any(const Any& c, const Any& x)
         const RangeObj* r = range_obj(c);
         if (!is_intlike(x))
             return contains_any(list_any(values_of(c)), x);
-        const std::int64_t d = int_of(x) - r->start, n = range_len(r);
-        return n > 0 && d % r->step == 0 && d / r->step >= 0 && d / r->step < n;
+        return range_holds(int_val(x), r->start, r->step, range_len(r));
     }
     if (const int k = view_kind(c); k >= 0) {   // a key; a value; a (key, value) pair
         const Any d = view_dict(c);
@@ -3031,7 +3020,7 @@ std::int64_t length(const Any& a)
     if (view_kind(a) >= 0)
         return dict_len(view_dict(a));
     if (is_range(a))
-        return range_len(range_obj(a));
+        return range_len_of(range_len(range_obj(a)));
     Any r;
     if (unary(Op::Len, a, r))
         return r.int_value().value();
@@ -3042,7 +3031,7 @@ std::int64_t length(const Any& a)
 
 Any arithmetic(Op o, const Any& a, const Any& b, bool in);
 Any inplace(Op o, const Any& a, const Any& b);
-Any range_slice(const RangeObj* r, const Bound& lo, const Bound& hi, std::int64_t step);
+Any range_slice(const RangeObj* r, const Bound& lo, const Bound& hi, Int step);
 SetObj* view_and(const Any& a, const Any& b);
 bool callable(const Any& f);
 
@@ -3283,10 +3272,8 @@ struct FormatArgs {
         key_error(of_str(str(name)));
     }
     Any attr(const Any& v, std::string_view name) { return eval(Op::GetAttr, name, {v}); }
-    Any item(const Any& v, std::string_view key, bool index)
-    {
-        return eval(Op::GetItem, "", {v, index ? Any::of_int(Int(static_cast<std::int64_t>(std::stoll(std::string(key))))) : of_str(str(key))});
-    }
+    Any item(const Any& v, std::string_view key) { return eval(Op::GetItem, "", {v, of_str(str(key))}); }
+    Any item(const Any& v, std::int64_t index) { return eval(Op::GetItem, "", {v, Any::of_int(Int(index))}); }
     std::string text(const Any& v, char conversion, const std::string& s)
     {
         if (conversion == 'a')
@@ -3986,18 +3973,12 @@ Any new_range(std::int64_t start, std::int64_t stop, std::int64_t step)
     return Any::of_object(&RangeObj::descriptor, r);
 }
 
-// what range_slice clamps a slice's bounds to, as PySlice_AdjustIndices
-Any range_slice(const RangeObj* r, const Bound& lo, const Bound& hi, std::int64_t step)
+Any range_slice(const RangeObj* r, const Bound& lo, const Bound& hi, Int step)
 {
-    const std::int64_t n = range_len(r);
-    auto place = [&](const Bound& b, std::int64_t otherwise) {
-        if (!b.given)
-            return otherwise;
-        const std::int64_t v = b.value < 0 ? b.value + n : b.value;
-        return step < 0 ? std::clamp<std::int64_t>(v, -1, n - 1) : std::clamp<std::int64_t>(v, 0, n);
-    };
-    const std::int64_t from = place(lo, step < 0 ? n - 1 : 0), to = place(hi, step < 0 ? -1 : n);
-    return new_range(r->start + from * r->step, r->start + to * r->step, r->step * step);
+    std::int64_t v[3];
+    if (!range_slice_of(r->start, r->step, range_len(r), lo, hi, step, v))
+        fault(FaultKind::OverflowError, range_past_64);
+    return new_range(v[0], v[1], v[2]);
 }
 
 // -- built-ins --
@@ -4327,8 +4308,12 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (npos > 3)
             type_error("range expected at most 3 arguments, got " + std::to_string(npos));
         std::int64_t v[3] = {0, 0, 1};
-        for (std::size_t i = 0; i < npos; i++)
-            v[npos == 1 ? 1 : i] = need_int(x[i]);
+        for (std::size_t i = 0; i < npos; i++) {
+            const Int n = int_val(need_intlike(x[i]));
+            if (n != Int(n.clamped()))
+                fault(FaultKind::OverflowError, range_past_64);
+            v[npos == 1 ? 1 : i] = n.value();
+        }
         if (v[2] == 0)
             fault(FaultKind::ValueError, "range() arg 3 must not be zero");
         return new_range(v[0], v[1], v[2]);
@@ -4352,11 +4337,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (npos + s.nkw > 2)
             type_error("enumerate() takes at most 2 arguments (" + std::to_string(npos + s.nkw) + " given)");
         arity(1, 2);
-        const std::int64_t i = need_int(npos == 2 ? x[1] : kw("start", Any::of_int(0)));
+        const Any start = need_intlike(npos == 2 ? x[1] : kw("start", Any::of_int(0)));
         const Any src = make_iter(x[0]);
         EnumIter* e = make<EnumIter>();
         e->it = shaded(src);
-        e->n = i;
+        e->n = shaded(Any::of_int(int_val(start)));
         return Any::of_object(&EnumIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(e)));
     }
     if (name == "zip") {
@@ -4508,6 +4493,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         arity(1, 1);
         return chr_any(indexed(x[0]));
     }
+    if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
+        const Any a = need_intlike(x[0]);
+        return a.kind() == Kind::Bool ? Any::of_int(int_val(a)) : a;
+    }
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});
         arity(1, 1);
@@ -4586,6 +4575,21 @@ Any pow_mod(const Any& b, const Any& e, const Any& m)
         if (!is_intlike(*v))
             type_error("pow() 3rd argument not allowed unless all arguments are integers");
     return Any::of_int(snakehead::pow_mod(int_val(b), int_val(e), int_val(m)));
+}
+
+bool exception_attr(Object* o, std::string_view name, Any& out)
+{
+    const tuple_of<Any> args = exception_args(static_cast<BaseException*>(o));
+    if (name == "args") {
+        out = box(args);
+        return true;
+    }
+    const std::int64_t at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : -1;
+    if (at < 0 || !is_instance(o, &OSError::descriptor))
+        return false;
+    const std::int64_t n = args.size().value();
+    out = n >= 2 && n <= 5 && at < n ? args[at] : Any();
+    return true;
 }
 
 bool number_attr(const Any& x, std::string_view name, Any& out)
@@ -4761,7 +4765,7 @@ bool register_class(const ClassTable* t)
     }
     class_table_slot(t->type) = t;
     nclass_tables++;
-    dyn_repr_hook = repr_dynamic;   // print() of a list holding its objects
+    set_dynamic_repr(repr_dynamic);   // print() of a list holding its objects
     return true;
 }
 
@@ -4819,7 +4823,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 {
     const Any* x = args.begin();
     const std::size_t n = args.size();
-    dyn_repr_hook = repr_dynamic;   // an exception's args may hold the values made here
+    set_dynamic_repr(repr_dynamic);   // an exception's args may hold the values made here
     dyn_dict_hook = str_dict;
     Any r;
     switch (op) {
@@ -4903,7 +4907,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (is_range(x[0])) {
             const RangeObj* rg = range_obj(x[0]);
-            return Any::of_int(rg->start + index_in(x[1], range_len(rg), "range object") * rg->step);
+            if (!is_intlike(x[1]))
+                type_error(std::string("range indices must be integers or slices, not ") + type_name(x[1]));
+            Int value;
+            if (!range_item(int_val(x[1]), rg->start, rg->step, range_len(rg), value))
+                fault(FaultKind::IndexError, "range object index out of range");
+            return Any::of_int(value);
         }
         if (dunder(x[0], "__getitem__", x + 1, 1, r))
             return r;
@@ -4940,7 +4949,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (is_tuple(x[0]))
             return tuple_any(list_of(x[0]).slice(lo, hi, step));
         if (is_range(x[0]))
-            return range_slice(range_obj(x[0]), lo, hi, step.value());
+            return range_slice(range_obj(x[0]), lo, hi, step);
         if (known(x[0]) || is_dict(x[0]) || is_set(x[0]))
             not_subscriptable(x[0]);
         not_yet(std::string("a slice of a '") + type_name(x[0]) + "'");
@@ -5180,3 +5189,9 @@ dict<str, Any> to_dict(const Any& a)
 }
 
 }  // namespace snakehead::dyn
+
+namespace snakehead::detail {
+
+bool exit_suppresses(BaseException* e, const Any& result) { return e != nullptr && dyn::as_bool(result); }
+
+}  // namespace snakehead::detail

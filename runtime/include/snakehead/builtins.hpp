@@ -66,7 +66,7 @@ std::int64_t hash_double(double v);   // not a nan
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
 {
     expect_clear();
-    const double r = detail::round_digits(x, ndigits.value());
+    const double r = detail::round_digits(x, ndigits.clamped());
     if (std::isinf(r) && !std::isinf(x)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "rounded value too large to represent"), 0.0;
     return r;
@@ -80,7 +80,8 @@ inline Int round_int_digits(Int n, Int ndigits)
 {
     if (ndigits.sign() >= 0)
         return n;
-    if (!ndigits.is_small() || ndigits.value() < -100000)   // 10 ** k beyond any int that exists
+    // 10 ** k is above 2 ** (3 * k): past 2 * abs(n) the answer is 0, however large k is
+    if (!ndigits.is_small() || -ndigits.value() > bigint::bit_length(n.word()) / 3 + 1)
         return 0;
     const Int p = ipow(Int(10), -ndigits.value());
     Int q = floordiv(n, p);
@@ -225,7 +226,13 @@ std::int64_t hash_binary(const bytes& b);
 }  // namespace detail
 SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
 // hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
-SNAKEHEAD_INLINE Int hash_result(Int h) { return h == Int(-1) ? Int(-2) : h; }
+// (and one past 64 bits hashed as an int)
+SNAKEHEAD_INLINE Int hash_result(Int h)
+{
+    if (h.clamped() != h) [[unlikely]]
+        h = hash_int(h);
+    return h == Int(-1) ? Int(-2) : h;
+}
 
 namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
@@ -337,31 +344,15 @@ public:
         return out;
     }
     // ==: the same elements
-    friend bool operator==(const frozenset& a, const frozenset& b)
-    {
-        if (a.size() != b.size())
-            return false;
-        bool same = true;
-        a.each([&](const T& item) { same = same && b.contains(item); });
-        return same;
-    }
+    friend bool operator==(const frozenset& a, const frozenset& b) { return a.set_() == b.set_(); }
     // a <= b: a is a subset of b (issubset); a < b a proper one
-    friend bool operator<=(const frozenset& a, const frozenset& b)
-    {
-        bool sub = true;
-        a.each([&](const T& item) { sub = sub && b.contains(item); });
-        return sub;
-    }
+    friend bool operator<=(const frozenset& a, const frozenset& b) { return a.size() <= b.size() && a.set_().within(b.set_()); }
     friend bool operator<(const frozenset& a, const frozenset& b) { return a.size() < b.size() && a <= b; }
     friend bool operator>=(const frozenset& a, const frozenset& b) { return b <= a; }
     friend bool operator>(const frozenset& a, const frozenset& b) { return b < a; }
-    bool isdisjoint(const frozenset& b) const
-    {
-        bool none = true;
-        each([&](const T& item) { none = none && !b.contains(item); });
-        return none;
-    }
+    bool isdisjoint(const frozenset& b) const { return (set_() & b.set_()).size() == Int(0); }
 
+    // each element, and with its table's hash
     template <class F>
     void each(F&& f) const
     {
@@ -381,6 +372,8 @@ public:
     void trace_fields(Tracer& t) const { t.edge(o_); }
 
 private:
+    // the table's other class, and back: a set no program sees
+    set<T> set_() const { return set<T>::of_object(o_); }
     SetObject<T>* o_;
 };
 
@@ -664,6 +657,12 @@ bool truthy(T* p)
 {
     return p != nullptr;
 }
+// what an __exit__ returned, where it is no bool (errors.hpp's call_exit)
+template <class T>
+bool exit_suppresses(BaseException* e, const T& result)
+{
+    return e != nullptr && truthy(result);
+}
 }  // namespace detail
 
 // iter(xs) of a list: CPython's list iterator, which reads the element at its next index
@@ -847,15 +846,28 @@ Iterator<std::pair<K, V>>* reversed_view(const dict_items<K, V>& v)
     return make<ReversedViewIter<dict_items<K, V>, std::pair<K, V>>>(v);
 }
 
+namespace detail {
+// Whether the function of a map() or a filter() raised StopIteration: the iterator's end, as a loop
+// over it takes it in CPython. Its args are kept for a next() (Iterator::stop_args).
+inline bool stopped_by_function(Object* owner, Object*& args)
+{
+    if (!raised_is<StopIteration>())
+        return false;
+    args = stored(owner, take_raised()->args_);
+    return true;
+}
+}  // namespace detail
+
 // map(f, *sources): f of the next element of each source, until one of them ends (the
-// sources taken in order, as CPython takes them). f may raise: the exception is pending
-// when next() gives false.
+// sources taken in order, as CPython takes them) or f raises StopIteration. Another exception of
+// f is pending when next() gives false.
 template <class F, class R, class... S>
 struct MapIter final : Iterator<R> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     F f;
     std::tuple<S...> sources;
+    Object* stop = nullptr;   // the args of f's StopIteration
     explicit MapIter(F fn, S... srcs) : f(fn), sources(srcs...) {}
     bool next(R& out) override
     {
@@ -873,8 +885,10 @@ struct MapIter final : Iterator<R> {
     void trace_fields(Tracer& t) const
     {
         trace(t, f);
+        t.edge(stop);
         std::apply([&](const auto&... s) { (detail::trace_source(t, s), ...); }, sources);
     }
+    Object* stop_args() override { return stop; }
 
 private:
     template <std::size_t... I>
@@ -891,7 +905,13 @@ private:
             return false;
         }
         out = f(std::get<I>(xs)...);
-        return !raised();
+        if (!raised()) [[likely]]
+            return true;
+        if (detail::stopped_by_function(this, stop)) {
+            this->state = -1;
+            std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
+        }
+        return false;
     }
 };
 template <class F, class R, class... S>
@@ -1029,6 +1049,7 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     static const Descriptor descriptor;
     F f;
     S source;
+    Object* stop = nullptr;   // the args of f's StopIteration
     explicit FilterIter(F fn, S src) : f(fn), source(src) {}
     bool next(T& out) override
     {
@@ -1047,8 +1068,13 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
                 keep = detail::truthy(out);
             else {
                 keep = detail::truthy(f(out));
-                if (raised())
+                if (raised()) [[unlikely]] {
+                    if (detail::stopped_by_function(this, stop)) {
+                        this->state = -1;
+                        detail::close_source(source);
+                    }
                     return false;
+                }
             }
             if (keep)
                 return true;
@@ -1060,8 +1086,10 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     {
         if constexpr (!std::is_same_v<F, std::nullptr_t>)
             trace(t, f);
+        t.edge(stop);
         detail::trace_source(t, source);
     }
+    Object* stop_args() override { return stop; }
 };
 template <class F, class S>
 const GcType FilterIter<F, S>::gc_type = heap_type<FilterIter<F, S>>();
@@ -1083,6 +1111,8 @@ Iterator<detail::source_t<S>>* filter_true(S source)
 namespace detail {
 void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base, bool* cut);
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count);
+Int range_last_big(Int start, Int stop, Int step);
+bool range_past_big(Int start, Int stop, Int step);
 }  // namespace detail
 
 // A range() loop's bounds as its 64-bit counter runs them (big integers on: either may be past
@@ -1188,18 +1218,13 @@ SNAKEHEAD_INLINE bool range_cut(bool cut)
 #endif
 
 // reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one
-// the range gives (start when it gives none: the loop, counted by range_count, runs not at
-// all and never reads it). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
+// the range gives (start - step when it gives none, the stop of the loop back). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
 // so a range across most of the 64-bit span gives CPython's value too.
 SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
 {
 #if SNAKEHEAD_BIGINT
-    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]] {
-        std::int64_t last = 0;
-        std::uint64_t count = 0;
-        detail::range_reversed_big(start, stop, step, last, count);
-        return last;
-    }
+    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]]
+        return detail::range_last_big(start, stop, step);
 #endif
     const auto a = static_cast<std::uint64_t>(start.value()), b = static_cast<std::uint64_t>(stop.value());
     const auto s = static_cast<std::uint64_t>(step.value());
@@ -1208,8 +1233,17 @@ SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
         const std::uint64_t k = step.value() > 0 ? (b - a - 1) / s : (a - b - 1) / (std::uint64_t(0) - s);
         return static_cast<std::int64_t>(a + k * s);
     }
-    return start;
+    return start - step;
 }
+
+#if SNAKEHEAD_BIGINT
+// Whether a value of range(start, stop, step) is past 64 bits (or how many there are): the loop
+// over reversed() of it is then a RangeLoop.
+SNAKEHEAD_INLINE bool range_past(Int start, Int stop, Int step)
+{
+    return !(start.is_small() && stop.is_small()) && detail::range_past_big(start, stop, step);
+}
+#endif
 
 // The number of values of range(start, stop, step), on 64 unsigned bits (at most 2**64 - 1):
 // reversed(range(...)) counts its loop down by it.

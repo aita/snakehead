@@ -37,9 +37,30 @@ let rec callee_level = function
     | Some m -> Option.value (Hashtbl.find_opt func_levels (key_meth m)) ~default:Heap
     | None -> Pure)
 
+(* The methods the runtime runs in the operation [e] itself on the objects its operands (or its
+   result) hold: text, comparison and hash (Effects.runtime_calls_raises names the same). *)
+and run_by_runtime (e : expr) : meth list =
+  let of_ names (x : expr) =
+    List.concat_map (fun c -> List.concat_map (fun n ->
+        List.filter_map (function Callgraph.M m | V m -> Some m | F _ | S _ -> None) (Effects.runtime_dunder c n)) names)
+      (Effects.classes_in x.ty) in
+  let text = of_ Effects.text_dunders and keys = of_ ("__ne__" :: Effects.key_dunders) in
+  match e.e with
+  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.concat_map text xs
+  | Call (Builtin _, xs, _) -> List.concat_map keys (e :: xs)
+  | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> text y | FLit _ -> []) ps
+  | Compare (_, a, b) -> keys a @ keys b
+  | Chain (xs, _) -> List.concat_map keys xs
+  | Index (({ ty = TDict _; _ }), k) -> keys k
+  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> keys a
+  | _ -> []
+
 and expr_level (e : expr) : level = Settled.ask level_answers e (fun () -> level_of_expr e)
 
 and level_of_expr (e : expr) : level =
+  List.fold_left (fun acc m -> max_level acc (callee_level (Method m))) (own_level e) (run_by_runtime e)
+
+and own_level (e : expr) : level =
   let sub xs = List.fold_left (fun acc x -> max_level acc (expr_level x)) Pure xs in
   match e.e with
   | Call (Builtin _, xs, _) when List.exists (fun (x : expr) -> match x.ty with TFunc _ -> true | _ -> false) xs ->
@@ -105,6 +126,7 @@ let reads_of (body : stmt list) =
      | Call (c, _, _) -> callee c
      | Operator (_, _, m, _, _) -> meth m
      | _ -> ());
+    List.iter meth (run_by_runtime x);
     List.iter e (children x) in
   let rec st (s : stmt) =
     (match s.s with BaseInit (m, _, _) -> meth m | _ -> ());

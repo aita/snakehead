@@ -1,59 +1,59 @@
 snakehead-sourcemap 1
 file super_view_methods.cppm super_view_methods.py
 0 49 main()
-20 6 class A:
-34 18 class B(A):
-51 7 def items(self) -> Iterator[int]:
-74 14 def values(self) -> Iterator[float]:
-97 19 def items(self) -> Iterator[int]:
+21 6 class A:
+35 18 class B(A):
+52 7 def items(self) -> Iterator[int]:
+75 14 def values(self) -> Iterator[float]:
+98 19 def items(self) -> Iterator[int]:
 file super_view_methods.impl.cpp super_view_methods.py
 0 49 main()
-55 8 yield 1
-66 9 yield 2
-c 42 79 7 A_items
-134 15 yield 0.5
-c 121 147 14 A_values
-195 20 for x in super().items():
-200 21 yield x * 10
-c 189 218 19 B_items
-235 20 for x in super().items():
-c 222 262 19 B_items
-314 7 def items(self) -> Iterator[int]:
-f 315 320 7 items
-323 11 def keys(self) -> list[str]:
-328 12 return ["a", "b"]
-f 324 329 11 keys
-332 14 def values(self) -> Iterator[float]:
-f 333 338 14 values
-341 19 def items(self) -> Iterator[int]:
-f 342 347 19 items
-350 23 def total(self) -> int:
-355 24 t = 0
-363 25 for x in super().items():
-377 26 t += x
-l 371 380
-l 381 385
-386 25 for x in super().items():
-387 27 return t
-f 351 388 23 total
-391 29 def names(self) -> str:
-397 30 out = ""
-403 31 for k in super().keys():
-411 32 out += k
-415 33 return out
-f 392 416 29 names
-419 35 def halves(self) -> list[float]:
-424 36 return [v for v in super().values()]
-l 438 445
-l 446 450
-f 420 453 35 halves
-456 39 def main() -> None:
-461 40 b = B()
-462 41 tens = [x for x in b.items()]
-l 474 485
-l 486 490
-497 42 print(b.total(), tens, b.names(), b.halves())
-514 43 d = {"x": 1}
-517 44 for k, v in d.items():
-524 45 print(k, v)
-f 457 527 39 main
+56 8 yield 1
+67 9 yield 2
+c 43 80 7 A_items
+135 15 yield 0.5
+c 122 148 14 A_values
+196 20 for x in super().items():
+201 21 yield x * 10
+c 190 219 19 B_items
+236 20 for x in super().items():
+c 223 263 19 B_items
+315 7 def items(self) -> Iterator[int]:
+f 316 321 7 items
+324 11 def keys(self) -> list[str]:
+329 12 return ["a", "b"]
+f 325 330 11 keys
+333 14 def values(self) -> Iterator[float]:
+f 334 339 14 values
+342 19 def items(self) -> Iterator[int]:
+f 343 348 19 items
+351 23 def total(self) -> int:
+356 24 t = 0
+364 25 for x in super().items():
+378 26 t += x
+l 372 381
+l 382 386
+387 25 for x in super().items():
+388 27 return t
+f 352 389 23 total
+392 29 def names(self) -> str:
+398 30 out = ""
+404 31 for k in super().keys():
+412 32 out += k
+416 33 return out
+f 393 417 29 names
+420 35 def halves(self) -> list[float]:
+425 36 return [v for v in super().values()]
+l 439 446
+l 447 451
+f 421 454 35 halves
+457 39 def main() -> None:
+462 40 b = B()
+463 41 tens = [x for x in b.items()]
+l 475 486
+l 487 491
+498 42 print(b.total(), tens, b.names(), b.halves())
+515 43 d = {"x": 1}
+518 44 for k, v in d.items():
+527 45 print(k, v)
+f 458 530 39 main

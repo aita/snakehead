@@ -900,6 +900,8 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
             code.abc(LOADNIL, d, 0, 0)
         case TUnion() | TOptional():
             into(g, code, a, d)  # a member that is a union itself: the same Any
+        case TClass(c) if generic_of(g.program.classes[c]).kind == "protocol":
+            into(g, code, a, d)  # the object itself, of any class that conforms
         case TClass(c) if not g.program.classes[c].builtin:
             r = expr(g, code, a)
             code.abc(UNBOX, d, r, 3)
@@ -1450,8 +1452,18 @@ def argument_type(g: Gen, line: int, m: Meth, args: list[Expr], name: str) -> Ty
     raise Unsupported("a generic __init__ whose type parameter no argument gives in the VM", line)
 
 
+def has_init(c: Cls) -> bool:
+    """Whether making an object runs an __init__: its own, an inherited one, or one a dataclass generates."""
+    k: Cls | None = generic_of(c)
+    while k is not None:
+        if k.dataclass or own_init(k) is not None:
+            return True
+        k = None if k.base is None else generic_of(k.base)
+    return False
+
+
 def construct(g: Gen, code: Code, line: int, c: Cls, leading: int, args: list[Expr], order: list[int], d: int) -> None:
-    if is_exception_class(c) and (c.builtin or find_method(c, "__init__") is None):
+    if is_exception_class(c) and (c.builtin or not has_init(c)):
         new_exception(g, code, line, c, args, order, d)
     else:
         new_object(g, code, line, c, leading, args, order, d)

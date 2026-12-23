@@ -447,9 +447,9 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // KeyError's __str__, BaseException's __repr__), and the same of an exception or None. A value
 // in args is shown as CPython shows it for None, bool, int, float, str, list, dict and an
 // exception (by its class's own __str__ or __repr__ where it has one, whose raise is left
-// pending: Effects.exception_texts names those methods); an object of another class as
-// object.__repr__ does, with its address: a __repr__ of its own is not called (the runtime cannot
-// reach it through the box).
+// pending: Effects.exception_texts names those methods); so is an object of another class, where
+// the compiler registered them (Effects.held_classes), and else as object.__repr__ does, with its
+// address (a generic class's, a dataclass's whose fields have no text or lead back to it).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
@@ -458,7 +458,15 @@ str format_exception(const BaseException* e);
 // each exception class that defines __str__, a function calling it, beside its descriptor.
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+// repr() of a value only dynamic code makes, held in an exception's args: false where the engine
+// (dynamic.cpp, the VM) does not know it either
+using DynamicReprFn = bool (*)(std::string& out, const Any& a);
+DynamicReprFn set_dynamic_repr(DynamicReprFn f);
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
+// The same of another class whose objects an exception's args may hold
+using ObjectTextFn = str (*)(Object*);
+bool register_object_str(const Descriptor* cls, ObjectTextFn call);
+bool register_object_repr(const Descriptor* cls, ObjectTextFn call);
 // str(e) and repr(e) by the object's class: its own __str__ (__repr__) where it has one, called as
 // any function of the program is (its raise goes on); by its args otherwise. For a use whose
 // static class has none, a class below it, maybe in a module that imports the use's, having one.
@@ -681,6 +689,14 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool reraise()
     BaseException* e = handling();
     raise(e != nullptr ? e : no_active_exception());
     return e != nullptr;
+}
+
+// The __exit__ of dynamic code on the class of the exception leaving the block, the exception and
+// its traceback, each None where it is null (errors.hpp's run_exit).
+template <class Manager>
+decltype(auto) detail::run_exit_boxed(Manager* manager, const Descriptor* type, BaseException* e, Traceback* tb)
+{
+    return manager->exit_(box(type), box(static_cast<const Object*>(e)), box(static_cast<const Object*>(tb)));
 }
 
 }  // namespace snakehead

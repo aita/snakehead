@@ -31,11 +31,11 @@ def f1(a: N) -> int:
             t += 1
         ys = [1, k]
         p = (k, t)
-        s = str(k) + f"{t}-{k:3}"
+        s = str(k) + f"{a.name}-{k:3}"
         m = min(k, t) + max(1, k, 3)
         if 0 < k < 10:
             t += m
-        print(k, t, s, len(ys), p[0])
+        print(k, s, len(ys), p[0] > 0)
         return cur.n + t
     return 0
 

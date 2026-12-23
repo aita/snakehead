@@ -1,0 +1,16 @@
+World.__init__: noraise; may allocate: line 5 allocates a list
+World.act: may raise ValueError, AssertionError; may allocate: line 12 makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates
+Item.__init__: noraise; noalloc
+Item.__repr__: may raise ValueError, AssertionError; may allocate: line 39 calls World.act, which makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates (line 12)
+Item.__hash__: noraise; noalloc
+Item.__eq__: noraise; noalloc
+Item.key: may raise ValueError, AssertionError; may allocate: line 49 calls World.act, which makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates (line 12)
+attempt: may raise ValueError, AssertionError; may allocate: line 56 allocates a str
+main: may raise AssertionError; may allocate: line 104 allocates a list
+$init: may raise AssertionError; may allocate: line 31 allocates a World object (it escapes: stored in a module variable at line 31)
+$start: may raise AssertionError; may allocate: line 31 calls $init, which allocates a World object (it escapes: stored in a module variable at line 31) (line 31)
+lambda (line 69): may raise ValueError, AssertionError; may allocate: line 69 calls Item.key, which calls World.act, which makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates (line 12)
+lambda (line 71): may raise ValueError, AssertionError; may allocate: line 71 calls Item.key, which calls World.act, which makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates (line 12)
+lambda (line 73): may raise ValueError, AssertionError; may allocate: line 73 calls Item.key, which calls World.act, which makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates (line 12)
+lambda (line 75): may raise ValueError, AssertionError; may allocate: line 75 calls Item.key, which calls World.act, which makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates (line 12)
+lambda (line 79): may raise ValueError, AssertionError; may allocate: line 79 calls Item.key, which calls World.act, which makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates (line 12)

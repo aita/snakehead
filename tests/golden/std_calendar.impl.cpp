@@ -143,15 +143,25 @@ void main()
     ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 = snakehead::make<::snk::calendar::Calendar_iterweekdays>(snakehead::init(snakehead::make<::snk::calendar::Calendar>(),
                                                                                                                                               3));
     snakehead::shadow::root<10>(snk_roots_, Calendar_iterweekdays_1);
-    while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_d_20_48)) {
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_d_20_48);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(20);
-        snk_h_comp_20_48.append(snk_h_v_d_20_48);
-    }
-    snakehead::shadow::root<9>(snk_roots_, snk_h_v_d_20_48);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_d_20_48)) {
+                snakehead::shadow::root<9>(snk_roots_, snk_h_v_d_20_48);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(20);
+                snk_h_comp_20_48.append(snk_h_v_d_20_48);
+            }
+            snakehead::shadow::root<9>(snk_roots_, snk_h_v_d_20_48);
+            SNK_CHECK(20);
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(Calendar_iterweekdays_1);
+            snakehead::shadow::root<10>(snk_roots_, Calendar_iterweekdays_1);
+            snakehead::shadow::safe_point();
+        }));
     snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(20);
+    SNK_PASS
     snakehead::print(snk_u_4, snk_h_comp_20_48);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_20_48);
     snakehead::shadow::root<7>(snk_roots_, snk_u_4);
@@ -230,7 +240,6 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::calendar::snk_h_init();
-    SNK_CHECK(4);
     snakehead::shadow::safe_point();
 }
 

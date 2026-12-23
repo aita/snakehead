@@ -1,0 +1,9 @@
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+Loud.__enter__: noraise; noalloc
+Loud.__exit__: noraise; noalloc
+after: may raise ValueError; may allocate: line 26 makes an int that has no range (`int("a")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+narrowed: may raise ValueError; may allocate: line 34 makes an int that has no range (`int("b")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+loud: may raise ValueError; may allocate: line 41 makes an int that has no range (`int(text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: may raise ValueError; may allocate: line 44 calls after, which makes an int that has no range (`int("a")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)
+$start: may raise ValueError; may allocate: line 44 calls $init, which calls after, which makes an int that has no range (`int("a")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)

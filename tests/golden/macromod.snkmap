@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file EDOM_.cppm EDOM.py
+17 5 class Err:
+file EDOM_.impl.cpp EDOM.py
+17 6 def __init__(self, n: int) -> None:
+22 7 self.n = n
+f 18 23 6 __init__
+38 1 def code() -> int:
+43 2 return 2
+f 39 44 1 code
+file macromod.cppm macromod.py
+file macromod.impl.cpp macromod.py
+21 3 import EDOM
+28 5 print(EDOM.code(), EDOM.Err(4).n)
+f 22 33 1 <module>
+36 3 import EDOM

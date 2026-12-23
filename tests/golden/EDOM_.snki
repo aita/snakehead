@@ -1,0 +1,8 @@
+snakehead-interface 1
+module EDOM_ (EDOM.py)
+imports 
+def code() -> int: may raise RecursionError; noalloc
+class Err: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+cpp-interface ff2d2cf0973375f4221cfb46adde35cc

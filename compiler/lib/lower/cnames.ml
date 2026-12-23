@@ -37,6 +37,10 @@ let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_de
 let includes : (string, unit) Hashtbl.t = Hashtbl.create 8
 let need h = Hashtbl.replace includes h ()
 
+(* what taking a tuple of type [t] apart needs, where the module does not name the type: another
+   module's function gave it *)
+let need_parts (t : ty) = match t with TTuple [ _; _ ] -> need "utility" | TTuple _ -> need "tuple" | _ -> ()
+
 (* whether the module calls fixed_overflow_ (i32(x) and the like) *)
 let fixed_helper = ref false
 
