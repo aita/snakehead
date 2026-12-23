@@ -40,8 +40,19 @@ struct NoValue {
 };
 
 // The trace in pieces of a table (ListObject::trace_from): its blocks, then its entries from `from`, as
-// many as max_marks. In a program with threads the trace of a shared one holds its lock, which the
-// other threads wait for. What moves entries down calls snakehead::gc::before_move_inside() first.
+// many as max_marks. The program runs between two pieces, and changes the table. The rule for each
+// operation of a table:
+// - one that moves an entry without the write barrier (drops the dead ones, closes a gap, sorts, makes
+//   the table anew, takes another's storage) calls snakehead::gc::before_move_inside(this) before it
+//   writes anything: the rest of the table is traced then, as it stands. An entry moved from the part
+//   not traced yet to the part that is would be freed while the table holds it;
+// - one that adds an entry or replaces a key or a value, anywhere, stores it through the barrier
+//   (shaded, stored), and one that marks an entry dead or drops the last ones does nothing more.
+// In a program with threads the trace of a shared table holds its lock, which the other threads wait
+// for, and an operation that moves entries of one calls shifting(this) as well.
+// `from` counts places of the array that is traced, never live entries, and may be past the end of an
+// array that became shorter. A table with no trace_from is traced whole, in one piece that no step
+// can cut: 10 to 20 ns an entry.
 template <class Entries, class Index>
 std::size_t trace_entries(const Entries& entries, const Index& index, Tracer& t, std::size_t from, std::uint64_t max_marks)
 {
