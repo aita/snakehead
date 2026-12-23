@@ -351,9 +351,9 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
     case snakehead::Kind::List:
         if ((t->flags & FieldType::any_elems) == 0)
             return Status::unwritable;
-        if (v.type() != &ListObject<Any>::descriptor)
+        if (!any_is_list(v))
             return Status::wrong_type;
-        store(*reinterpret_cast<list<Any>*>(p), stored(p, list<Any>::of_object(static_cast<ListObject<Any>*>(v.object()))));
+        store(*reinterpret_cast<list<Any>*>(p), stored(p, unbox_list(v)));
         return Status::ok;
     case snakehead::Kind::Dict:
         if ((t->flags & FieldType::any_elems) == 0)

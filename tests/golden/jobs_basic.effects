@@ -2,7 +2,7 @@ Overflow.__init__: noraise; noalloc
 squares: noraise; may allocate: line 28 allocates a list
 tally: noraise; may allocate: line 32 allocates a list
 collatz: may raise Overflow; may allocate: line 40 makes an int that has no range (`n` has no range), which may be a big int, which allocates
-label: noraise; may allocate: line 48 allocates a str
-weigh: may raise IndexError; may allocate: line 52 allocates a list
+label: may raise OverflowError; may allocate: line 48 allocates a str
+weigh: may raise OverflowError, IndexError; may allocate: line 52 allocates a list
 nothing: noraise; may allocate: line 57 allocates a list
-main: may raise ValueError, RuntimeError, Overflow, IndexError; may allocate: line 62 makes an executor, which allocates
+main: may raise ValueError, RuntimeError, Overflow, OverflowError, IndexError; may allocate: line 62 makes an executor, which allocates

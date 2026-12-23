@@ -485,7 +485,7 @@ snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
             snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
             snakehead::shadow::root<6>(snk_roots_, j_from_1);
             snakehead::shadow::root<7>(snk_roots_, j_to_1);
-            if (j_cut_1) {
+            {
                 snakehead::RangeLoop<true> j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1,
                                                                                   1);
                 snakehead::shadow::root<8>(snk_roots_, j_range_1);
@@ -503,19 +503,6 @@ snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
                                                    count = snakehead::own::add<1>(count, snakehead::Int(1)));
                     }
                 }
-            } else {
-                for (std::int64_t j = j_a_1; j < j_b_1; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(81);
-                    const std::int64_t j_end_2 = snakehead::range_block_end(j, j_b_1, 1);
-                    for (; j < j_end_2; j++) {
-                        snakehead::shadow::safe_point();
-                        if (xs.unchecked(j) < xs.unchecked(i_big_1.value())) {
-                            snakehead::shadow::root<1>(snk_roots_,
-                                                       count = snakehead::own::add<1>(count, snakehead::Int(1)));
-                        }
-                    }
-                }
             }
         }
         snakehead::shadow::safe_point();
@@ -531,8 +518,8 @@ snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
                     SNK_SAFEPOINT(81);
                     const std::int64_t j_end_1 = snakehead::range_block_end(j, i, 1);
                     for (; j < j_end_1; j++) {
-                        snakehead::shadow::safe_point();
                         if (xs.unchecked(j) < xs.unchecked(i)) {
+                            snakehead::shadow::safe_point();
                             snakehead::shadow::root<1>(snk_roots_,
                                                        count = snakehead::own::add<1>(count, snakehead::Int(1)));
                         }

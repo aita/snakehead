@@ -1746,19 +1746,28 @@ std::int64_t hash(word a)
     return static_cast<std::int64_t>(x);
 }
 
-double to_double(word a)
+bool fits_double(word a, double& out)
 {
-    if (!is_big(a))
-        return static_cast<double>(is_bool(a) ? (a == true_word) : small_value(a));   // correctly rounded
+    if (!is_big(a)) {
+        out = static_cast<double>(is_bool(a) ? (a == true_word) : small_value(a));   // correctly rounded
+        return true;
+    }
     const View v(a);
     std::int64_t e = 0;
     const double x = frexp_mag(v.m, e);
-    if (e > DBL_MAX_EXP) {
-        raise_kind(FaultKind::OverflowError, "int too large to convert to float");
-        return 0.0;
-    }
+    if (e > DBL_MAX_EXP)
+        return false;
     const double r = std::ldexp(x, static_cast<int>(e));
-    return v.sign < 0 ? -r : r;
+    out = v.sign < 0 ? -r : r;
+    return true;
+}
+
+double to_double(word a)
+{
+    double r = 0.0;
+    if (!fits_double(a, r))
+        raise_kind(FaultKind::OverflowError, "int too large to convert to float");
+    return r;
 }
 
 // long_true_divide
@@ -1933,12 +1942,28 @@ std::int64_t big_to_i64(bigint::word w)
     fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
 }
 
+double big_to_float(bigint::word w)
+{
+    double r = 0.0;
+    if (!bigint::fits_double(w, r)) [[unlikely]]
+        fault(FaultKind::OverflowError, "int too large to convert to float");
+    return r;
+}
+
 std::int64_t big_to_index(bigint::word w)
 {
     std::int64_t v = 0;
     if (bigint::to_i64(w, v))
         return v;
     fault(FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+}
+
+std::int64_t big_to_count(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
 }
 
 void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)

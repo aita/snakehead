@@ -39,6 +39,9 @@ bool counted::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"counted", "int_big.py", 56};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -46,13 +49,15 @@ bool counted::snk_h_step(snakehead::Int& out)
         i_from_1 = a;
         i_to_1 = b;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 3);
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L58: yield i
-            out = i;
+            snakehead::shadow::root<1>(snk_roots_, out = i);
             state = 1;
             return true;
         case 1:;
@@ -62,6 +67,7 @@ bool counted::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -116,6 +122,9 @@ bool wide::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"wide", "int_big.py", 61};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -123,13 +132,15 @@ bool wide::snk_h_step(snakehead::Int& out)
         i_from_1 = a;
         i_to_1 = b;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, std::int64_t{4611686018427387904});
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L65: yield i
-            out = i;
+            snakehead::shadow::root<1>(snk_roots_, out = i);
             state = 1;
             return true;
         case 1:;
@@ -139,6 +150,7 @@ bool wide::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -863,6 +875,10 @@ void main()
                      snakehead::format(snakehead::format_int(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }()), "#b")));
     snakehead::shadow::safe_point();
     // L112: print(float(BIG), BIG / 3, int(1e30), int("9" * 40), int("-0x" + "f" * 20, 16), round(BIG, -25))
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), 3, truediv_1),
+                112);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::to_int(1e30);
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     SNK_CHECK(112);
@@ -875,8 +891,7 @@ void main()
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::to_float(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
-                     snakehead::truediv(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), 3),
-                     tmp_1, tmp_2, tmp_3,
+                     truediv_1, tmp_1, tmp_2, tmp_3,
                      snakehead::round_int_digits(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), -25));
     snakehead::shadow::root<7>(snk_roots_, tmp_1);
     snakehead::shadow::root<8>(snk_roots_, tmp_2);

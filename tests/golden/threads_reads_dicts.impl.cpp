@@ -634,7 +634,7 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                     bad.append("key");
                 }
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
         bool there = snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->numbers).contains(i) || snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->texts).contains(name) || snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->pairs).contains(i);
         snakehead::shadow::root<5>(snk_roots_, i);
         snakehead::shadow::root<6>(snk_roots_, name);

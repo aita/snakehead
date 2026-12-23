@@ -32,7 +32,7 @@ is a C++ module must then be rejected with the error that says so, and is skippe
 builds only the header form, so it is tested as with --no-modules.
 
 --stress (clang or GCC) builds them with the shadow stack's frames and safe points, a whole
-collection at each (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live and
+collection at each (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check and
 SNAKEHEAD_GC_STRESS, as tests/corpus_test.py --stress), without the cache, in a directory of
 their own.
 """
@@ -111,7 +111,7 @@ def main() -> int:
     helpers = 0
     files = args.shard.of(sorted((ROOT / "tests" / "expect").glob("*/*.py")))
     if args.stress:
-        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "check")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
         os.environ["SNAKEHEAD_CLANG_FLAGS"] = " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), "-DSNAKEHEAD_GC_STRESS"]).strip()
     env = dict(os.environ)

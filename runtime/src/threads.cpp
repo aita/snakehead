@@ -1035,8 +1035,10 @@ void loop_stop()
     if (threading::stop_wanted())
         threading::stopping_point(rooted);
     // (the region's mark, which a loop that allocates nothing would come to no safe point for)
-    if (rooted && threading::current() != nullptr && snakehead::gc::region_owes_mark(snakehead::gc::current_heap()))
+    if (rooted && threading::current() != nullptr && snakehead::gc::region_owes_mark(snakehead::gc::current_heap())) {
+        snakehead::gc::step_within(0);   // (step() takes a step that is due alone)
         shadow::step();
+    }
 }
 
 #if !defined(SNAKEHEAD_THREADS_RACY)

@@ -499,12 +499,12 @@ void add_closure_0::operator()(snakehead::Int k)
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
             snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(99);
         }
         snakehead::shadow::safe_point();
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(99);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {

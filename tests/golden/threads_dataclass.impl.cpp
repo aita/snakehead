@@ -183,14 +183,15 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
         SNK_SAFEPOINT(24);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
             if (k == 0) {
+                snakehead::shadow::safe_point();
                 snakehead::load(q->a).set(snakehead::mod64(i, 3),
                                           snakehead::list<snakehead::Int>{i, i});
                 snakehead::load(q->b).set("k", snakehead::list<snakehead::Int>{i});
                 snakehead::store(q->p,
                                  snakehead::init_rooted(snakehead::make<P>(), snakehead::small(i), snakehead::small(i), snakehead::list<snakehead::str>{"t"}));
             } else if (k == 1) {
+                snakehead::shadow::safe_point();
                 snakehead::load(r->a).set(snakehead::mod64(i, 3),
                                           snakehead::list<snakehead::Int>{i, i});
                 snakehead::load(r->b).set("k", snakehead::list<snakehead::Int>{i});
@@ -198,6 +199,7 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
                 snakehead::load(snakehead::load(r->p)->tags).pop();
                 SNK_CHECK(33);
             } else if (k == 2) {
+                snakehead::shadow::safe_point();
                 if (q->eq_(r)) {
                     snakehead::shadow::root<1>(snk_roots_, r);
                     n += 1;
@@ -214,6 +216,7 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
                     n += 1;
                 }
             } else {
+                snakehead::shadow::safe_point();
                 if (r->eq_(q)) {
                     snakehead::shadow::root<0>(snk_roots_, q);
                     n += 1;

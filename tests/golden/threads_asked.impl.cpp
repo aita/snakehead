@@ -305,10 +305,11 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
             SNK_PASS
             for (snakehead::Int x : xs.each_asked(xs_own_1)) {
                 snakehead::shadow::root<7>(snk_roots_, x);
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(76);
                 if (x != 7) {
                     snakehead::shadow::root<2>(snk_roots_, bad += 1);
+                    snakehead::shadow::safe_point_big(bad);
+                    snakehead::shadow::root<2>(snk_roots_, bad);
                 }
             }
         }
@@ -361,10 +362,11 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
                 SNK_PASS
                 for (snakehead::Int x : xs.each_asked(xs_own_1)) {
                     snakehead::shadow::root<7>(snk_roots_, x);
-                    snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(76);
                     if (x != 7) {
                         snakehead::shadow::root<2>(snk_roots_, bad += 1);
+                        snakehead::shadow::safe_point_big(bad);
+                        snakehead::shadow::root<2>(snk_roots_, bad);
                     }
                 }
             }

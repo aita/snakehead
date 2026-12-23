@@ -53,11 +53,13 @@ struct ByteView {
 };
 
 namespace detail {
+SNAKEHEAD_INLINE bool is_byte(Int v) { return v.is_small() && static_cast<std::uint64_t>(v.value()) <= 255; }
+
 // CPython's ValueError for an int that is no byte (a bytearray's store, append, `in`), raised
 // inline so that it is reported at the program's line; bytes(xs) defers its own message.
 SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
 {
-    if (static_cast<std::uint64_t>(v.clamped()) > 255) [[unlikely]]   // (a big int too)
+    if (!is_byte(v)) [[unlikely]]
         fault(FaultKind::ValueError, "byte must be in range(0, 256)");   // at the caller's line
     return static_cast<std::uint8_t>(v.value());
 }
@@ -91,13 +93,13 @@ std::string bytes_hex(std::string_view s);
 std::string bytes_fromhex(std::string_view text);   // a str's UTF-8: ValueError at a non-hex digit
 std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::int64_t maxsplit);
 std::vector<std::string_view> bytes_split(std::string_view s, std::string_view separator, std::int64_t maxsplit);
-std::string bytes_repr(std::string_view s);   // b'...', as CPython writes it
+std::string bytes_repr(std::string_view s, bool array = false);   // b'...', as CPython writes it (array: inside bytearray())
 str decode_utf8(std::string_view s);    // UnicodeDecodeError as CPython raises it
 str decode_ascii(std::string_view s);
 str decode_latin1(std::string_view s);
 // b.decode(encoding, errors) with a codec named when the program runs: the name looked up
 // as CPython's codec registry looks it up (LookupError for one not known), the error handler
-// only when the codec meets an error ("strict", "ignore", "replace" and "backslashreplace" are
+// only when the codec meets an error ("strict", "ignore", "replace", "backslashreplace" and "surrogatepass" are
 // applied; any other name is LookupError then), ValueError for an embedded NUL in either
 str decode_named(std::string_view s, const str& encoding, const str& errors);
 std::int64_t compare_bytes(std::string_view a, std::string_view b);
@@ -564,7 +566,7 @@ public:
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
     {
         check_step(step);
-        if (step.clamped() != 1) {
+        if (step != Int(1)) {
             if (values.size == 0) {   // CPython deletes the positions (a list raises instead)
                 erase_stepped(start, stop, step);
                 return;
@@ -780,6 +782,10 @@ inline std::string repr_text(const bytearray& b) { return to_text(b); }
 Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
+namespace detail {
+template <>
+inline constexpr bool key_runs_code<bytes> = false;
+}  // namespace detail
 
 // id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
 inline Int id_of(const bytearray& b)

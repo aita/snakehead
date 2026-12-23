@@ -21,19 +21,19 @@ c 77 122 13 keeper
 c 180 198 22 reader
 205 26 print("reader sees", len(sink), sink[0].value if sink else -1)
 c 202 207 22 reader
-222 23 try:
-c 211 238 22 reader
-291 33 def main() -> None:
-298 34 print(next(later))
-305 35 k = keeper(41)
-307 36 print(next(k))
-314 37 j = keeper(42)
-316 38 print(next(j))
-324 39 raise KeyError("the end")
-f 292 326 33 main
-329 29 saved: list[Box] = []
-336 30 later = reader(saved)
-f 330 337 1 <module>
-340 29 saved: list[Box] = []
-359 33 def main() -> None:
-364 43 main()
+225 23 try:
+c 211 247 22 reader
+300 33 def main() -> None:
+307 34 print(next(later))
+314 35 k = keeper(41)
+316 36 print(next(k))
+323 37 j = keeper(42)
+325 38 print(next(j))
+333 39 raise KeyError("the end")
+f 301 335 33 main
+338 29 saved: list[Box] = []
+345 30 later = reader(saved)
+f 339 346 1 <module>
+349 29 saved: list[Box] = []
+368 33 def main() -> None:
+373 43 main()

@@ -625,7 +625,6 @@ void main()
     bool snk_h_comp_133_10 = true;
     for (::snk::threading::Thread* snk_h_v_t_133_10 : ts) {
         snakehead::shadow::root<23>(snk_roots_, snk_h_v_t_133_10);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(133);
         if (!snk_h_v_t_133_10->is_alive()) {
             snk_h_comp_133_10 = false;

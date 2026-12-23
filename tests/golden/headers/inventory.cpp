@@ -69,13 +69,18 @@ bool counts::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"counts", "inventory.py", 41};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         s_seq_1 = stocks;
         s_it_1 = s_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (s_it_1 != s_seq_1.end()) {
+            snakehead::shadow::safe_point();
             s = *s_it_1;
             ++s_it_1;
             if (!SNK_POLL()) {
@@ -83,7 +88,7 @@ bool counts::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L43: yield s.count
-            out = s->count;
+            snakehead::shadow::root<1>(snk_roots_, out = s->count);
             state = 1;
             return true;
         case 1:;
@@ -93,6 +98,7 @@ bool counts::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -183,6 +189,9 @@ bool guarded::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "inventory.py", 46};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -194,14 +203,20 @@ bool guarded::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;

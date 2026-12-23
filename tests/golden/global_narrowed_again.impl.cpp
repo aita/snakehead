@@ -185,6 +185,8 @@ snakehead::Int member()
     SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, result);
     if (::snk::global_narrowed_again::V.index() == 0) {
         ::snk::global_narrowed_again::other();
         SNK_CHECK(76);
@@ -194,16 +196,20 @@ snakehead::Int member()
                 // L78: return V + 1
                 SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_again::V, nullptr, "int", "int|str"),
                             78);
-                result = *std::get_if<0>(&::snk::global_narrowed_again::V) + 1;
+                snakehead::shadow::root<0>(snk_roots_,
+                                           result = *std::get_if<0>(&::snk::global_narrowed_again::V) + 1);
+                snakehead::shadow::safe_point();
                 returning = true;
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
                 returning = false;
                 snakehead::print("TypeError");
+                snakehead::shadow::safe_point();
             }));
         snakehead::onward_if_raised();
         if (returning)
             return result;
+        snakehead::shadow::safe_point();
     }
     return 0;
 }

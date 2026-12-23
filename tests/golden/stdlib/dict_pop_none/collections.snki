@@ -71,7 +71,7 @@ class OrderedDict: heap
   def __iter__() -> Iterator[K]: noalloc; escapes self
   def __reversed__() -> Iterator[K]: noalloc; escapes self
   def __contains__(key: K) -> bool: may raise ValueError; noalloc
-  def __getitem__(key: K) -> V: may raise KeyError, ValueError; noalloc
+  def __getitem__(key: K) -> V: may raise KeyError, ValueError; noalloc; escapes key
   def __setitem__(key: K, value: V) -> None: may raise ValueError; may allocate; escapes key, value
   def __delitem__(key: K) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes key
   def __repr__() -> str: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
@@ -83,7 +83,7 @@ class OrderedDict: heap
   def pop(key: K, default: tuple[V, ...]) -> V: may raise ValueError, IndexError, KeyError; may allocate; escapes key
   def _taken(key: K) -> dict[int, V]: may raise ValueError, IndexError, KeyError; may allocate; escapes key
   def popitem(last: bool) -> tuple[K, V]: may raise KeyError, ValueError, IndexError; may allocate
-  def move_to_end(key: K, last: bool) -> None: may raise KeyError, ValueError; may allocate
+  def move_to_end(key: K, last: bool) -> None: may raise KeyError, ValueError; may allocate; escapes key
   def setdefault(key: K, default: V) -> V: may raise ValueError, KeyError; may allocate; escapes key, default
   def copy() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
   def __copy__() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
@@ -128,4 +128,4 @@ class Counter: heap
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; noalloc; escapes self
-cpp-interface f11b87f5a72156bec80a1d921f9e2083
+cpp-interface da2247b3f183fff181ac3c354b6711c2

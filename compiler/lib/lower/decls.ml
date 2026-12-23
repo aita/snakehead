@@ -295,7 +295,7 @@ let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param li
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+    Fuse.statements (Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
@@ -589,7 +589,9 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     if not (Shadow.enabled ()) then body
     else
       let () = uses_tests := true in
-      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(f.unsafe <> None || Semantic.Effects.may_stop_func f)
+      (* by what it allocates, not by what steps: a call of it is no quiet one, and its locals, the fields of the
+         generator, are traced with the object *)
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:true
         ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
@@ -705,7 +707,7 @@ let method_prefix (c : cls) (me : meth) =
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
-  let is_exit = me.mname = "__exit__" in
+  let is_exit = me.mname = "__exit__" && not (Semantic.Types.is_dyn_exit me) in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
@@ -1370,7 +1372,20 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_exception_%s(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
                    var what what cn cn (method_cpp_name me)) ]
     | _ -> [] in
-  let exc_str = exc_text "str" @ exc_text "repr" in
+  (* the same of a class whose objects the args of an exception may hold, which its text shows
+     (Effects.held_classes); a dataclass's generated __repr__ too *)
+  let held_text what =
+    let own = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
+      | Some me when List.memq (generic_of c) !Semantic.Effects.held_classes -> Some (method_cpp_name me)
+      | None when what = "repr" && gen_repr c && Semantic.Effects.held_by_generated c -> Some "repr_"
+      | _ -> None in
+    match own with
+    | Some name when head = "" && (not c.value) && not (Hir.subclass c Semantic.Exceptions.base_exc) ->
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_object_%s(&%s::descriptor, [](snakehead::Object* o) -> snakehead::str { return static_cast<%s*>(o)->%s(); });"
+                   var what what cn cn name) ]
+    | _ -> [] in
+  let exc_str = exc_text "str" @ exc_text "repr" @ held_text "str" @ held_text "repr" in
   let defs = List.concat_map (fun me ->
       if out_of_line || me.mmono <> [] then snd (lower_method ~out_of_line m src c me) else []) methods in
   (* reflection's member table (step 1b), once the program reflects: before the
@@ -1758,9 +1773,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
   let pieces =
-    let default_of (p : param) = match p.pdefault with
+    let default_of = function
       | None | Some { e = Local _; _ } -> None
-      | Some d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e) in
+      | Some d -> (match lexpr (const_fctx ()) top_sx d with
+          | [], e -> Some (Cppgen.Emit.expr e)
+          | _ -> None) in   (* (statements before it) *)
     match List.concat_map (function
         | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
         | _ -> []) m.items with

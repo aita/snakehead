@@ -7,6 +7,6 @@ file dataclass_hash_no_union.impl.cpp dataclass_hash_no_union.py
 g 28
 g 34
 53 12 def main() -> None:
-64 13 d = {P(1, 2): 3}
-68 14 print(P(1, 2) in d, d[P(1, 2)])
-f 54 72 12 main
+61 13 d = {P(1, 2): 3}
+65 14 print(P(1, 2) in d, d[P(1, 2)])
+f 54 69 12 main

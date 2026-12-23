@@ -7,7 +7,7 @@
    docs/design/hir-json.md, which specifies the format and changes with it. *)
 
 let name = "snakehead-hir"
-let version = 6
+let version = 8
 
 (* The names of the constant constructors, each type's in one list the reader searches; the
    writer's functions below match every constructor, and compiler/tests/hirjson reads each back. *)
@@ -44,8 +44,8 @@ let ekind = function
 let ekinds = [ EPlain; EIntEnum; EStrEnum; EFlag; EIntFlag ]
 
 let pkind = function
-  | Positional -> "positional" | PosOnly -> "positional_only" | KwOnly -> "keyword_only" | VarArgs -> "var_args"
-let pkinds = [ Positional; PosOnly; KwOnly; VarArgs ]
+  | Positional -> "positional" | PosOnly -> "positional_only" | KwOnly -> "keyword_only" | VarArgs -> "var_args" | KwArgs -> "var_keywords"
+let pkinds = [ Positional; PosOnly; KwOnly; VarArgs; KwArgs ]
 
 let level = function Pure -> "pure" | Ordered -> "ordered" | Heap -> "heap"
 let levels = [ Pure; Ordered; Heap ]

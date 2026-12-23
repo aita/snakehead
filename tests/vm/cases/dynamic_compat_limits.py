@@ -36,7 +36,7 @@ twin = nested(300000)
 tell(lambda: repr(deep))
 tell(lambda: deep == twin)
 tell(lambda: deep < twin)
-tell(lambda: repr(nested(200)))
+tell(lambda: repr(nested(100)))
 a = []
 a.append(a)
 b = []

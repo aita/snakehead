@@ -166,6 +166,7 @@ void Spins::wait()
     SNK_ENTER();
     double t = 0.0;
     while (snakehead::load_global(::snk::threads_roots::GATE)->locked()) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
         t += 0.5;
     }

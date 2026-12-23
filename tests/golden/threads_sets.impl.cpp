@@ -547,8 +547,8 @@ void changes_closure_0::operator()()
     snakehead::set<snakehead::Int> snk_h_comp_104_20;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_104_20);
     for (std::int64_t snk_h_v_i_104_20 = 0; snk_h_v_i_104_20 < 600; snk_h_v_i_104_20++) {
-        snakehead::shadow::safe_point();
         if (snakehead::mod64(snk_h_v_i_104_20, 5) != 0) {
+            snakehead::shadow::safe_point();
             snk_h_comp_104_20.add(snk_h_v_i_104_20);
         }
     }
@@ -652,8 +652,8 @@ void main()
         for (; snk_h_v_k_82_11 < snk_h_v_k_82_11_end_1; snk_h_v_k_82_11++) {
             snakehead::shadow::safe_point();
             for (std::int64_t snk_h_v_i_82_11 = 0; snk_h_v_i_82_11 < 50; snk_h_v_i_82_11++) {
-                snakehead::shadow::safe_point();
                 if (snakehead::mod64(250 + snk_h_v_i_82_11, 3) != 0) {
+                    snakehead::shadow::safe_point();
                     snk_h_comp_82_11.append(snakehead::small(snk_h_v_k_82_11 * 10000 + snk_h_v_i_82_11),
                                             snakehead::Asked{snk_h_comp_82_11_own_1});
                 }

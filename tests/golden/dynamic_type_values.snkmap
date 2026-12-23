@@ -14,9 +14,9 @@ f 52 67 11 make
 86 16 print(t.__name__, t)
 95 17 print(type(Q(1)) is t, t == Q, t is P)
 111 18 print(make(P, 3).x)
-124 19 print([P, Q])
-133 20 d = {P: 1, Q: 2}
-141 21 print(d[Q])
-150 22 print(hasattr(t, "nothing"))
-f 71 166 1 <module>
-169 0 
+123 19 print([P, Q])
+127 20 d = {P: 1, Q: 2}
+135 21 print(d[Q])
+144 22 print(hasattr(t, "nothing"))
+f 71 159 1 <module>
+162 0 

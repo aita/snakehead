@@ -513,7 +513,7 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                                     &snk_h_v_x_104_12_cut_2);
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_x_104_12_from_2);
             snakehead::shadow::root<8>(snk_roots_, snk_h_v_x_104_12_to_2);
-            if (snk_h_v_x_104_12_cut_2) {
+            {
                 snakehead::RangeLoop<true> snk_h_v_x_104_12_range_2 = snakehead::RangeLoop<true>(snk_h_v_x_104_12_from_2,
                                                                                                  snk_h_v_x_104_12_to_2,
                                                                                                  1);
@@ -533,23 +533,6 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                                                    nullptr);
                     SNK_CHECK(104);
                     snk_h_comp_104_12.append(node_1);
-                }
-            } else {
-                for (std::int64_t snk_h_v_x_104_12 = snk_h_v_x_104_12_a_2; snk_h_v_x_104_12 < snk_h_v_x_104_12_b_2; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(104);
-                    const std::int64_t snk_h_v_x_104_12_end_2 = snakehead::range_block_end(snk_h_v_x_104_12,
-                                                                                           snk_h_v_x_104_12_b_2,
-                                                                                           1);
-                    for (; snk_h_v_x_104_12 < snk_h_v_x_104_12_end_2; snk_h_v_x_104_12++) {
-                        snakehead::shadow::safe_point();
-                        // L104: [Node(x * y, None) for x in range(w)] for y in range(h)]
-                        Node* node_2 = snakehead::init(snakehead::make<Node>(),
-                                                       snakehead::Int(snk_h_v_x_104_12) * snk_h_v_y_104_11_big_1,
-                                                       nullptr);
-                        SNK_CHECK(104);
-                        snk_h_comp_104_12.append(node_2);
-                    }
                 }
             }
             snk_h_comp_104_11.append(snk_h_comp_104_12);
@@ -595,11 +578,11 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(104);
                         // L104: [Node(x * y, None) for x in range(w)] for y in range(h)]
-                        Node* node_3 = snakehead::init(snakehead::make<Node>(),
+                        Node* node_2 = snakehead::init(snakehead::make<Node>(),
                                                        snk_h_v_x_104_12_big_1 * snakehead::Int(snk_h_v_y_104_11),
                                                        nullptr);
                         SNK_CHECK(104);
-                        snk_h_comp_104_12.append(node_3);
+                        snk_h_comp_104_12.append(node_2);
                     }
                 } else {
                     for (std::int64_t snk_h_v_x_104_12 = snk_h_v_x_104_12_a_1; snk_h_v_x_104_12 < snk_h_v_x_104_12_b_1; ) {
@@ -611,11 +594,11 @@ snakehead::Int grids(snakehead::Int w, snakehead::Int h)
                         for (; snk_h_v_x_104_12 < snk_h_v_x_104_12_end_1; snk_h_v_x_104_12++) {
                             snakehead::shadow::safe_point();
                             // L104: [Node(x * y, None) for x in range(w)] for y in range(h)]
-                            Node* node_4 = snakehead::init(snakehead::make<Node>(),
+                            Node* node_3 = snakehead::init(snakehead::make<Node>(),
                                                            snakehead::Int(snk_h_v_x_104_12) * snakehead::Int(snk_h_v_y_104_11),
                                                            nullptr);
                             SNK_CHECK(104);
-                            snk_h_comp_104_12.append(node_4);
+                            snk_h_comp_104_12.append(node_3);
                         }
                     }
                 }

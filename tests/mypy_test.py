@@ -96,7 +96,9 @@ def main() -> int:
         pkg = Path(tmp) / "snakehead_stdlib"
         shutil.copytree(ROOT / "stdlib", pkg)
         (pkg / "__init__.py").write_text("", encoding="utf-8")
-        ok, out = mypy(sorted(p for p in pkg.rglob("*.py") if p.name != "__init__.py" or p.parent != pkg), Path(tmp), [])
+        # (not those of dynamic code, as for tests/cases above)
+        ok, out = mypy(sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
+                       Path(tmp), [])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:
             failed += 1

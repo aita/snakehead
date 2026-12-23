@@ -390,17 +390,17 @@ f 409 423 100 poll
 616 131 for t in ts:
 621 132 t.start()
 625 133 print(all(t.is_alive() for t in ts), ready.is_set())
-637 134 ready.set()
-640 135 for t in ts:
-645 136 t.join()
-651 137 print(sum(len(s) for s in seen))
-f 427 667 106 main
-670 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-679 63 ACCOUNT = Account()
-687 64 COUNT = 0
-688 65 COUNT_LOCK = Lock()
-690 66 WORDS: set[str] = set()
-f 671 693 1 <module>
-696 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-712 106 def main() -> None:
-717 141 main()
+636 134 ready.set()
+639 135 for t in ts:
+644 136 t.join()
+650 137 print(sum(len(s) for s in seen))
+f 427 666 106 main
+669 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+678 63 ACCOUNT = Account()
+686 64 COUNT = 0
+687 65 COUNT_LOCK = Lock()
+689 66 WORDS: set[str] = set()
+f 670 692 1 <module>
+695 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+711 106 def main() -> None:
+716 141 main()

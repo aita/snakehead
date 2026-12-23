@@ -484,7 +484,6 @@ void main()
     // L67: while len(f) > 3:
     //          f.popitem()
     while (true) {
-        snakehead::shadow::safe_point();
         snakehead::Int _len_3 = f->snk_u_ZuZulen_Zu();
         SNK_CHECK(67);
         if (!(_len_3 > 3))

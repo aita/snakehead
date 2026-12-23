@@ -165,23 +165,29 @@ bool explicit_::snk_h_step(snakehead::Int& out)
                                                               "generator_stop_iteration.py", 30};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L31: yield 1
-        out = 1;
+        snakehead::shadow::root<1>(snk_roots_, out = 1);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 31);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L32: raise StopIteration("explicit")
         snakehead::raise(snakehead::exception_with<snakehead::StopIteration>(snakehead::box(snakehead::str("explicit"))));
+        snakehead::shadow::safe_point();
         snakehead::tb_here(&fn_, 32);
+        snakehead::shadow::safe_point();
         state = -1;
         return snakehead::raised_out(this);
     }
@@ -233,27 +239,32 @@ bool thrown::snk_h_step(snakehead::Int& out)
                                                               "generator_stop_iteration.py", 35};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L36: yield 1
-        out = 1;
+        snakehead::shadow::root<1>(snk_roots_, out = 1);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 36);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L37: yield 2
-        out = 2;
+        snakehead::shadow::root<1>(snk_roots_, out = 2);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 37);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }

@@ -199,7 +199,7 @@ void main()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(63);
-    Point* p;
+    Point* p = nullptr;
     // L65: for p in each([Point(1), Point(2)]):
     //          print(p, p.x)
     Point* point_1 = snakehead::init(snakehead::make<Point>(), 1);

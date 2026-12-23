@@ -66,7 +66,7 @@ program runs a whole shared cycle at its end, a fatal error if a store passed th
 (docs/memory.md). Its builds go to their own directories too.
 
 With --stress (clang or GCC) the programs keep their references in the shadow stack and collect at
-every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live, unless the environment
+every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check, unless the environment
 names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
 (SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Built without the cache,
 in their own directories.
@@ -252,6 +252,11 @@ PROGRAMS += [
     # `global` in functions, methods, a generator and a nested function; `from m import x` of a
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
+    ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
+    ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
+    # names bound by := at a module's top, read and rebound across modules
+    ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
     # importing its own submodule (from . import inner), and names.kin's submodule importing
     # its sibling while the package is still loading (from . import b, import names.kin.b)
@@ -477,6 +482,9 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # dynamic code reads a typed field's list as a copy, whose change is refused (docs/stdlib.md)
+    "dyntyped_refusals": ("append() here would change a copy: dynamic code reads the typed list of an object's field as a copy "
+                          "(change it in typed code, or assign the field a new list)\n10 [3, 2, 9] True\n", "0 [3, 2, 9] True\n"),
     # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
     "nan_elements_dynamic": (
         "False none gone False False\n"
@@ -579,6 +587,10 @@ STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
 }
 
+# Under --no-bigint: the programs with threads that use ints past 64 bits
+NO_BIGINT_NOT_RUN = {
+    "threads_faults": "its errors are those of an index past 64 bits",
+}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
@@ -605,7 +617,8 @@ MINI_ARENA_NEEDS = {
     "int_divide_big": 2 << 20,
 }
 
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
+# (-Wno-reserved-module-identifier: a module of the program may be named _scan)
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Wno-reserved-module-identifier"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
@@ -629,7 +642,7 @@ def main() -> int:
                     help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
     ap.add_argument("--stress", action="store_true",
-                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=live; clang and GCC)")
+                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
     ap.add_argument("--sanitize", choices=["thread", "address"],
                     help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
     ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
@@ -668,7 +681,7 @@ def main() -> int:
     if args.stress:
         # the shadow stack's frames and safe points in the generated code, each safe point a
         # whole collection, freed cells poisoned
-        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "check")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
     if defines:
         if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):
@@ -698,6 +711,9 @@ def main() -> int:
             continue
         if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
+            continue
+        if args.no_bigint and program in NO_BIGINT_NOT_RUN:
+            rows.append(f"| {program} | | not run under --no-bigint: {NO_BIGINT_NOT_RUN[program]} | | | |")
             continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
@@ -807,7 +823,7 @@ def main() -> int:
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
                            else "known difference (SPEC.md 8.1 item 1)" if stdout_known
-                           else f"DIFFERENT ({first_difference(r.stdout, py.stdout)})")
+                           else f"DIFFERENT ({first_difference(r.stdout, py.stdout)[:300].replace('|', '/')})")
             report_text = "" if not compared or not py_report else (
                 "known difference (SPEC.md 8.1 item 3: RecursionError at 200)" if depth_known
                 else "known difference (CodeView)" if known and same[3]

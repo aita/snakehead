@@ -14,13 +14,13 @@ class Account: heap
   field lock: Lock
   field history: list[tuple[int, str]]
   def __init__(owner: str) -> None: may raise RecursionError; may allocate; escapes owner
-  def pay(n: int, who: str) -> None: may raise KeyboardInterrupt, RuntimeError, AssertionError, RecursionError; may allocate; escapes n, who
+  def pay(n: int, who: str) -> None: may raise KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, RecursionError; may allocate; escapes n, who
 class Worker(threading.Thread): heap
   field account: Account
   field n: int
   field seen: dict[str, int]
   def __init__(account: Account, n: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes account, n
-  def run() -> None: may raise KeyboardInterrupt, RuntimeError, AssertionError, RecursionError; may allocate
+  def run() -> None: may raise KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, RecursionError; may allocate
 class Queue: heap
   field items: list[str]
   field size: int

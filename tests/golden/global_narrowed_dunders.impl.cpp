@@ -493,7 +493,6 @@ snakehead::Int truth_while(snakehead::Int w)
         // L191: while bag:
         //           return cur.k
         while (true) {
-            snakehead::shadow::safe_point();
             bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();
             SNK_CHECK(191);
             if (!_bool_1)
@@ -671,10 +670,11 @@ SNK_SMALL snakehead::Int equal(snakehead::Int w)
         // L253: return (1 if bag == bag else 0) + cur.k
         bool eq_1 = ::snk::global_narrowed_dunders::bag->eq_(::snk::global_narrowed_dunders::bag);
         SNK_CHECK(253);
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 253);
         snakehead::shadow::safe_point();
-        return (eq_1 ? snakehead::Int(1) : snakehead::Int(0)) +
-               snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
+        snakehead::Int tmp_1 = eq_1 ? snakehead::Int(1) : snakehead::Int(0);
+        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 253);
+        snakehead::Int tmp_2 = snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
+        return tmp_1 + tmp_2;
     }
     return 0;
 }

@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("main", "0.2")
+FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
 
 LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
@@ -114,6 +114,7 @@ JOBS = [
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
     # Linux, clang 18
+    Job("dynamic-tables", FULL, LLVM, [py("tests/dynamic_tables_test.py", sharded=True)]),
     Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
     Job("runtime-clang-variants", FULL, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
@@ -151,6 +152,7 @@ JOBS = [
     corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
     corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
@@ -170,6 +172,17 @@ JOBS = [
     Job("threads-gcc", FULL, GCC, [
         py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
         py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),
+    ]),
+    # random operations and programs against CPython, of fixed seeds
+    Job("random-clang", FULL, LLVM, [
+        py("tests/model_test.py", "--seed", "1", "--count", "100"),
+        py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
+    ]),
+    Job("random-gcc", FULL, GCC, [
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
     ]),
     # Linux, GCC (the header form)
     Job("runtime-gcc", FULL, GCC, [

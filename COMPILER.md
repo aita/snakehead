@@ -18,6 +18,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | The build cache | [docs/build.md](docs/build.md) |
 | Programs of several modules | [docs/modules.md](docs/modules.md) |
 | Standard modules | [docs/stdlib.md](docs/stdlib.md) |
+| Porting a module of CPython's Lib | [docs/stdlib-port.md](docs/stdlib-port.md) |
 | The host API and the project file | [docs/hosts.md](docs/hosts.md) |
 | snakehead.ffi | [docs/hosts.md](docs/hosts.md) |
 
@@ -54,6 +55,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Generators | [docs/concurrency.md](docs/concurrency.md) |
 | Coroutines and tasks | [docs/concurrency.md](docs/concurrency.md) |
 | Jobs | [docs/concurrency.md](docs/concurrency.md) |
+| Releases, tags and branches | [docs/releases.md](docs/releases.md) |
 | Differences from CPython (documented) | [docs/differences.md](docs/differences.md) |
 | CPython's own tests: how far Snakehead is | [docs/cpython-survey.md](docs/cpython-survey.md) |
 | Warnings | [docs/differences.md](docs/differences.md) |

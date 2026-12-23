@@ -466,11 +466,6 @@ template <std::size_t N>
 void trace(Tracer&, const char (&)[N])
 {
 }
-#if SNAKEHEAD_BIGINT
-// a big int's Big (a small one refers to nothing), as an edge: the word is the Big's address + 1,
-// which a collector that moves the Big rewrites (Tracer::tagged_edge; docs/design/moving_gc.md
-// 4.2a). The Int is the word alone.
-static_assert(sizeof(Int) == sizeof(bigint::word));
 #if defined(SNAKEHEAD_THREADS)
 namespace detail {
 // A word of an object as the atomic it is laid out as: std::atomic_ref, where the library has it.
@@ -487,6 +482,11 @@ SNAKEHEAD_INLINE std::atomic<W>& word_ref(W& w) noexcept
 #endif
 }  // namespace detail
 #endif
+#if SNAKEHEAD_BIGINT
+// a big int's Big (a small one refers to nothing), as an edge: the word is the Big's address + 1,
+// which a collector that moves the Big rewrites (Tracer::tagged_edge; docs/design/moving_gc.md
+// 4.2a). The Int is the word alone.
+static_assert(sizeof(Int) == sizeof(bigint::word));
 SNAKEHEAD_INLINE void trace(Tracer& t, const Int& v)
 {
 #if defined(SNAKEHEAD_THREADS)
@@ -1830,6 +1830,7 @@ public:
     }
     R operator()(A... a) const { return o_->call(a...); }
     void trace_fields(Tracer& t) const { t.edge(o_); }
+    const Object* object() const { return o_; }   // the closure it refers to
 
 private:
     FnObject<R, A...>* o_ = nullptr;

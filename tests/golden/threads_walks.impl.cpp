@@ -513,7 +513,7 @@ void walk(snakehead::list<snakehead::str> bad)
             snakehead::shadow::root<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(54);
-            Node* n;
+            Node* n = nullptr;
             ::snk::threads_walks::of_list* of_list_2 = snakehead::make<::snk::threads_walks::of_list>(snakehead::load_global(::snk::threads_walks::BOX));
             snakehead::shadow::root<6>(snk_roots_, of_list_2);
             while (of_list_2->snk_h_next(n)) {
@@ -563,7 +563,7 @@ void walk(snakehead::list<snakehead::str> bad)
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
                 snakehead::shadow::safe_point();
-                Node* n;
+                Node* n = nullptr;
                 ::snk::threads_walks::of_list* of_list_1 = snakehead::make<::snk::threads_walks::of_list>(snakehead::load_global(::snk::threads_walks::BOX));
                 snakehead::shadow::root<9>(snk_roots_, of_list_1);
                 while (of_list_1->snk_h_next(n)) {

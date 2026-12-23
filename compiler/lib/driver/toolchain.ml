@@ -7,11 +7,8 @@
 (* -Wno-reserved-module-identifier: a module named std and digits (std2.py) keeps its name, which
    clang reserves for the standard library's modules; the escaped module names (Front.escaped:
    main.py is snk_u_main) are not reserved *)
-let gcc_flags = [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
-
-(* -fbracket-depth: a fold over the slots of a wide frame (a module with more than 256 globals),
-   which GCC has no limit on, and no such option *)
-let clang_flags = gcc_flags @ [ "-fbracket-depth=65536" ]
+let clang_flags =
+  [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
 
 let msvc_flags =
   [ "/nologo"; "/std:c++20"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3" ]
@@ -383,8 +380,11 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     ?(generated = false) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
      wrote whose C++ is a tautology (x == x of an object or an Enum value); before
-     SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror) *)
-  let gen_flags = if generated then [ "-Wno-tautological-compare" ] else [] in
+     SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
+     clang allows a fold: a function's frame (Roots) folds over its locals, of which one of
+     dynamic code, or a module of many globals, may have more than the default, 256 *)
+  let gen_flags = if not generated then [] else
+      "-Wno-tautological-compare" :: (match t.kind with Clang _ | Emscripten _ -> [ "-fbracket-depth=65536" ] | Gcc _ | Msvc _ -> []) in
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   (* [bmi] is where a module interface's BMI is written; [bmi_dirs] are the directories the
      compiler looks for the BMIs it imports (default: [bmi]'s). A build's modules are in its
@@ -418,7 +418,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = (if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else []) @ int_mode_defines "-D" in
-    [ step exe (gcc_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
     let debug = (if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else []) @ int_mode_defines "-D" in

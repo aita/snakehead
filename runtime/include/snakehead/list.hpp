@@ -685,7 +685,7 @@ public:
     // at the program's line, before anything is allocated
     static SNAKEHEAD_INLINE std::uint64_t checked_repeat(std::size_t size, Int n)
     {
-        const std::uint64_t count = request_bytes(size, n.value() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
+        const std::uint64_t count = request_bytes(size, n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
         check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
         return count;
     }
@@ -1210,7 +1210,7 @@ public:
     Int size() const { return static_cast<std::int64_t>(this->object()->items.size()); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
-        const std::int64_t n = size().value();
+        const std::int64_t n = this->size().value();
         std::int64_t i = index.index();
         if (i < 0)
             i += n;

@@ -173,8 +173,9 @@ namespace detail {
 // its value when it fits 64 bits; otherwise OverflowError, as a fault (int.cpp's neighbour,
 // errors.cpp), CPython's text for a Py_ssize_t.
 SNAKEHEAD_COLD std::int64_t big_to_i64(bigint::word w);
-// The same for x[n]: CPython's IndexError.
-SNAKEHEAD_COLD std::int64_t big_to_index(bigint::word w);
+SNAKEHEAD_COLD std::int64_t big_to_index(bigint::word w);   // as index() and repeat_count() below
+SNAKEHEAD_COLD std::int64_t big_to_count(bigint::word w);
+double big_to_float(bigint::word w);         // as to_float() below
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -194,6 +195,39 @@ SNAKEHEAD_INLINE bool word_sub(std::int64_t a, std::int64_t b, std::int64_t& r)
     r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a) - static_cast<std::uint64_t>(b));
     return ((a ^ b) & (a ^ r)) >= 0;
 #endif
+}
+// a + b and a - b of two words: false when one of them is a big one's, or the result is. With b
+// a constant (n += 1) the sum's own low bit is a's, so that a small word is in no second
+// register, and what is asked of the result next finds its tag known.
+SNAKEHEAD_INLINE bool small_add(std::int64_t a, std::int64_t b, std::int64_t& r)
+{
+#if defined(__GNUC__) || defined(__clang__)
+    if (__builtin_constant_p(b) && (b & 1) == 0) {
+        if (word_add(a, b, r)) [[likely]]
+            if ((r & 1) == 0) [[likely]]
+                return true;
+        return false;
+    }
+#endif
+    if (((a | b) & 1) == 0) [[likely]]
+        if (word_add(a, b, r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
+            return true;
+    return false;
+}
+SNAKEHEAD_INLINE bool small_sub(std::int64_t a, std::int64_t b, std::int64_t& r)
+{
+#if defined(__GNUC__) || defined(__clang__)
+    if (__builtin_constant_p(b) && (b & 1) == 0) {
+        if (word_sub(a, b, r)) [[likely]]
+            if ((r & 1) == 0) [[likely]]
+                return true;
+        return false;
+    }
+#endif
+    if (((a | b) & 1) == 0) [[likely]]
+        if (word_sub(a, b, r)) [[likely]]
+            return true;
+    return false;
 }
 SNAKEHEAD_INLINE bool word_mul(std::int64_t a, std::int64_t b, std::int64_t& r)
 {
@@ -256,8 +290,10 @@ public:
     // The value as a machine integer: a big one that does not fit 64 bits is an OverflowError
     // fault (detail::big_to_i64).
     SNAKEHEAD_INLINE constexpr std::int64_t value() const { return is_small() ? bigint::small_value(w_) : detail::big_to_i64(w_); }
-    // The same of the n in x[n], where it is an IndexError.
+    // The value as an index (xs[n]) and as a repeat count (s * n, bytes(n)): what CPython raises
+    // for one that does not fit is an IndexError and an OverflowError of another text.
     SNAKEHEAD_INLINE constexpr std::int64_t index() const { return is_small() ? bigint::small_value(w_) : detail::big_to_index(w_); }
+    SNAKEHEAD_INLINE constexpr std::int64_t repeat_count() const { return is_small() ? bigint::small_value(w_) : detail::big_to_count(w_); }
     // The value clamped to 64 bits (a slice's bound, which CPython clamps the same way).
     inline std::int64_t clamped() const
     {
@@ -275,17 +311,15 @@ public:
     friend SNAKEHEAD_INLINE Int operator+(Int a, Int b)
     {
         std::int64_t r;
-        if (((a.w_ | b.w_) & 1) == 0) [[likely]]
-            if (detail::word_add(a.w_, b.w_, r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-                return of_word(r);
+        if (detail::small_add(a.w_, b.w_, r)) [[likely]]
+            return of_word(r);
         return of_word(bigint::add(a.w_, b.w_));
     }
     friend SNAKEHEAD_INLINE Int operator-(Int a, Int b)
     {
         std::int64_t r;
-        if (((a.w_ | b.w_) & 1) == 0) [[likely]]
-            if (detail::word_sub(a.w_, b.w_, r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-                return of_word(r);
+        if (detail::small_sub(a.w_, b.w_, r)) [[likely]]
+            return of_word(r);
         return of_word(bigint::sub(a.w_, b.w_));
     }
     friend SNAKEHEAD_INLINE Int operator*(Int a, Int b)
@@ -448,17 +482,15 @@ SNAKEHEAD_INLINE Int settle(Int r, const Int& a, const Int& b) noexcept
 template <unsigned M> SNAKEHEAD_INLINE Int add(const Int& a, const Int& b)
 {
     std::int64_t r;
-    if (((a.word() | b.word()) & 1) == 0) [[likely]]
-        if (detail::word_add(a.word(), b.word(), r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-            return Int::of_word(r);
+    if (detail::small_add(a.word(), b.word(), r)) [[likely]]
+        return Int::of_word(r);
     return Int::of_word(detail::own_op(a.word(), b.word(), detail::OwnOp::Add, M));
 }
 template <unsigned M> SNAKEHEAD_INLINE Int sub(const Int& a, const Int& b)
 {
     std::int64_t r;
-    if (((a.word() | b.word()) & 1) == 0) [[likely]]
-        if (detail::word_sub(a.word(), b.word(), r)) [[likely]]   // (two tests: joined, clang keeps the flag in a register)
-            return Int::of_word(r);
+    if (detail::small_sub(a.word(), b.word(), r)) [[likely]]
+        return Int::of_word(r);
     return Int::of_word(detail::own_op(a.word(), b.word(), detail::OwnOp::Sub, M));
 }
 template <unsigned M> SNAKEHEAD_INLINE Int mul(const Int& a, const Int& b)
@@ -811,11 +843,12 @@ public:
         requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
-    inline constexpr std::int64_t index() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
     static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }
     static inline constexpr Int of_size(std::size_t n) { return static_cast<std::int64_t>(n); }
     inline constexpr bool is_small() const { return true; }
+    inline constexpr std::int64_t index() const { return v_; }
+    inline constexpr std::int64_t repeat_count() const { return v_; }
     inline std::int64_t clamped() const { return v_; }
     inline std::uint64_t low_bits() const { return static_cast<std::uint64_t>(v_); }
     inline int sign() const { return (v_ > 0) - (v_ < 0); }
@@ -1270,12 +1303,14 @@ SNAKEHEAD_INLINE bool cmp_ge(A a, B b) { const int r = cmp3_(a, b); return r == 
 
 // float(i)
 #if SNAKEHEAD_BIGINT
-// float(i): OverflowError "int too large to convert to float" past a float's range
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE double to_float(Int i)
+// float(i): the OverflowError fault "int too large to convert to float" past a float's range. A
+// jump, not a pending error: an int becomes a float in the middle of an expression, where the
+// generated code makes no test.
+SNAKEHEAD_INLINE double to_float(Int i)
 {
     if (i.is_small()) [[likely]]
         return static_cast<double>(i.value());
-    return bigint::to_double(i.word());
+    return detail::big_to_float(i.word());
 }
 #else
 inline double to_float(Int i) { return static_cast<double>(i.value()); }

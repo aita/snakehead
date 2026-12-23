@@ -127,13 +127,42 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+// A typed list (list[int]) of a typed object's field as dynamic code reads it: its items as Anys,
+// and the list they were read from, by which `is`, id() and copy.deepcopy tell it. A change of it
+// would not reach the field: dynamic code's operations refuse one (dynamic.cpp).
+struct FieldList final : ListObject<Any> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* of = nullptr;
+    inline void trace_fields(Tracer& t) const
+    {
+        ListObject<Any>::trace_fields(t);
+        t.edge(of);
+    }
+    inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(of);
+        return ListObject<Any>::trace_from(t, from, max_marks);
+    }
+};
+// its items as a list of its own, for typed code that takes a list[Any]
+list<Any> field_list_items(const Any& a);
 // a type object (snakehead::Any::of_type)
+inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }   // *args
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.
 inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
+}
+// a union's value, by the member it holds (an element of a tuple: zip_longest's)
+template <class... Ts>
+    requires ((requires (const Ts& x) { box(x); }) && ...)
+inline Any box(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) { return box(x); }, v);
 }
 // A tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
 // KeyError keeps the key itself and not its repr text. An element Any cannot box (a
@@ -242,12 +271,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where 
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
 {
-    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
+    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]] {
+        if (a.type() == &FieldList::descriptor)
+            return field_list_items(a);
         return detail::raise_unbox(a, "list", where), list<Any>{};
+    }
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
+// A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
+// all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
+extern bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out);
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
+    if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
+        if (dict<str, Any> copy; dyn_dict_hook != nullptr && dyn_dict_hook(a, copy))
+            return copy;
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
@@ -409,9 +447,9 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // KeyError's __str__, BaseException's __repr__), and the same of an exception or None. A value
 // in args is shown as CPython shows it for None, bool, int, float, str, list, dict and an
 // exception (by its class's own __str__ or __repr__ where it has one, whose raise is left
-// pending: Effects.exception_texts names those methods); an object of another class as
-// object.__repr__ does, with its address: a __repr__ of its own is not called (the runtime cannot
-// reach it through the box).
+// pending: Effects.exception_texts names those methods); so is an object of another class, where
+// the compiler registered them (Effects.held_classes), and else as object.__repr__ does, with its
+// address (a generic class's, a dataclass's whose fields have no text or lead back to it).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
@@ -421,6 +459,10 @@ str format_exception(const BaseException* e);
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
+// The same of another class whose objects an exception's args may hold
+using ObjectTextFn = str (*)(Object*);
+bool register_object_str(const Descriptor* cls, ObjectTextFn call);
+bool register_object_repr(const Descriptor* cls, ObjectTextFn call);
 // str(e) and repr(e) by the object's class: its own __str__ (__repr__) where it has one, called as
 // any function of the program is (its raise goes on); by its args otherwise. For a use whose
 // static class has none, a class below it, maybe in a module that imports the use's, having one.
@@ -555,6 +597,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> narrow_any_list(const Any& a)
 {
     if (a.type() == &ListObject<Any>::descriptor) [[likely]]
         return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+    if (a.type() == &FieldList::descriptor)
+        return field_list_items(a);
     detail::narrow_any_failed("list", a);
     return list<Any>();
 }

@@ -73,7 +73,9 @@ or a script reads `__traceback__`, turns them into C++ lines with `llvm-symboliz
 under `EMSDK`, else the first on the PATH; what an address counts from differs between its
 versions, so the runtime checks it with a line of its own) and those into Python lines and their
 source text with the `.snkmap` beside the `.js`, as the native toolchains do with their debug
-information (SPEC.md 4.4). Where that cannot run (a browser, no symboliser), the runtime
+information (SPEC.md 4.4). So a function of the program that the compiler marks for inlining elsewhere (`SNK_SMALL`: a
+small one) is not marked here: V8 has no frame for a function inlined into its caller, and in the release profile the
+traceback lost a caller. Where that cannot run (a browser, no symboliser), the runtime
 reports a fault's generated function and wasm offset; `snakehead run` turns the
 offset into the C++ line with Emscripten's `emsymbolizer` and that into the Python line with
 the source map, so the report reads as on the native toolchains; it rewrites

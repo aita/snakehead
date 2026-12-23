@@ -52,7 +52,6 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
             SNK_FRAME(void);
             for (snakehead::Int i : items) {
                 snakehead::shadow::root<2>(snk_roots_, i);
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(10);
                 if (i < 0) {
                     continue;
@@ -61,6 +60,8 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
                     break;
                 }
                 snakehead::shadow::root<1>(snk_roots_, total += i);
+                snakehead::shadow::safe_point_big(total);
+                snakehead::shadow::root<1>(snk_roots_, total);
             }
             while (true) {
                 SNK_SAFEPOINT(16);

@@ -605,26 +605,28 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
     let kf = pch ^ ".key" in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = key in
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
     (* the header the PCH is compiled from stays where the PCH is cached: a PCH records the path of its
        source and clang refuses it once that file is gone, which a build directory (or a temporary one)
-       does not survive *)
+       does not survive (nor one that was written again since: its key holds the file's time) *)
     let src = match cache with
       | Some c -> Toolchain.mkdir_p c; Filename.concat c "snakehead-pch.hpp"
       | None -> Filename.concat dir "snakehead-pch.hpp" in
     write_if_changed src preamble;
+    let made = (Unix.stat src).Unix.st_mtime in
+    let stamp = Printf.sprintf "%s\nheader %.6f" key made in
+    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp in
     let publish () =
       match cache with Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch") | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
          let cf = Filename.concat c "snakehead-pch.pch" in
-         if Sys.file_exists cf then begin
+         if Sys.file_exists cf && (Unix.stat cf).Unix.st_mtime >= made then begin
            copy_file_atomic cf pch;
-           if Sys.file_exists pch then Toolchain.write_file_atomic kf key
+           if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());
       if not (usable ()) && Sys.file_exists kf then Sys.remove kf
@@ -637,7 +639,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
       (match steps with
        | step :: _ ->
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
-                        ~on_success:(fun () -> Toolchain.write_file_atomic kf key; publish ()) step ])
+                        ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp; publish ()) step ])
        | [] -> (None, []))
   | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
 
@@ -719,6 +721,16 @@ let up_to_date obj key =
 let unmark obj = let kf = obj ^ ".key" in if Sys.file_exists kf then Sys.remove kf
 
 let mark_built obj key = Toolchain.write_file_atomic (obj ^ ".key") key
+
+(* A module interface's BMI is found by the module's name, and an object by the program's or the
+   module's: two programs of one directory, each with a module of the same name, write one BMI and
+   may have an object each. So <module>.bmi.key says whose BMI is there: the object and its key.
+   It is removed before the BMI is written, and written once the object is there. *)
+let bmi_key_file ~dir src = Filename.concat dir (Filename.remove_extension (Filename.basename src) ^ ".bmi.key")
+let bmi_stamp obj key = Filename.basename obj ^ "\n" ^ key
+let bmi_is_of ~dir src obj key =
+  let kf = bmi_key_file ~dir src in
+  Sys.file_exists kf && Syntax.Parse.read_file kf = bmi_stamp obj key
 
 (* The headers a unit read (the compiler's dependency file, beside the object), kept as
    "DIGEST PATH" lines in <object>.deps: an object is also rebuilt when one of them changed
@@ -929,13 +941,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let jobs_rev = ref [] in
     let compile ~key ?(interface = false) ?(generated = true) ?bmi_name ?pch ~waits src obj =
       all_objs := obj :: !all_objs;
-      if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src) then begin
+      let has_bmi = interface && modules in
+      if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src
+              && (not has_bmi || bmi_is_of ~dir src obj key)) then begin
         unmark obj;
+        if has_bmi then (let kf = bmi_key_file ~dir src in if Sys.file_exists kf then Sys.remove kf);
         compiled := true;
         let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated src obj in
         let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
         jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
-                                       ~waits ~on_success:(fun () -> write_deps t obj; mark_built obj key) steps) !jobs_rev
+                                       ~waits ~on_success:(fun () ->
+                                           write_deps t obj; mark_built obj key;
+                                           if has_bmi then Toolchain.write_file_atomic (bmi_key_file ~dir src) (bmi_stamp obj key)) steps) !jobs_rev
       end;
       obj in
     (* what every object depends on: the toolchain and its profile, the build's form, the runtime and the host's
