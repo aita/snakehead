@@ -1502,7 +1502,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   Cnames.set_closure_names (List.filter_map (fun (f : func) ->
       if List.exists (fun (g, _) -> g == f) !seen then None
       else begin
-        let name = Printf.sprintf "%s_closure_%d" (Semantic.Context.func_cname f) !n in
+        let name = Printf.sprintf "%s_closure_%d" (closure_base f) !n in
         incr n;
         seen := (f, name) :: !seen;
         Some (f, name)

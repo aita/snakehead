@@ -379,8 +379,8 @@ class Tokenizer:
         if char == "\\":
             index += 1
             if index >= len(self.string):
-                raise PatternError("bad escape (end of pattern)",
-                                   self.string, len(self.string) - 1)
+                pattern: str | bytes = self.string if self.istext else self.string.encode("latin-1")
+                raise PatternError("bad escape (end of pattern)", pattern, len(self.string) - 1)
             char += self.string[index]
         self.index = index + 1
         self.next = char
@@ -442,7 +442,7 @@ class Tokenizer:
 
     def error(self, msg: str, offset: int = 0) -> PatternError:
         if not self.istext:
-            msg = _ascii(msg)
+            return PatternError(_ascii(msg), self.string.encode("latin-1"), self.tell() - offset)
         return PatternError(msg, self.string, self.tell() - offset)
 
     def checkgroupname(self, name: str, offset: int) -> None:
@@ -1048,7 +1048,8 @@ def parse(string: str, istext: bool, flags: int = 0) -> SubPattern:
 
     for g in state.grouprefpos:
         if g >= state.groups():
-            raise PatternError(f"invalid group reference {g}", string, state.grouprefpos[g])
+            pattern: str | bytes = string if istext else string.encode("latin-1")
+            raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
 
     if flags & SRE_FLAG_DEBUG != 0:
         p.dump()

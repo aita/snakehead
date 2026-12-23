@@ -793,6 +793,13 @@ class State:
         self.repeat = None
         self.saved.clear()
 
+    def advance(self) -> None:
+        """After a match: the next search starts at its end, and an empty match there is no match
+        again where this one was empty."""
+        self.must_advance = self.ptr == self.start
+        self.start = self.ptr
+        self.reset()
+
     def match(self) -> bool:
         self.ptr = self.start
         return _match(self, self.program.node, True)

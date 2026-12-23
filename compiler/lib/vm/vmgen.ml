@@ -3889,7 +3889,7 @@ let emit_class (c : cls) =
   let b = Buffer.create 128 in
   str b (class_link c);
   str b g.cname;
-  str b (match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p | None -> "__main__");
+  str b (match Hir.class_module c with Some p -> p | None -> "__main__");
   str b (exc_type_name c);
   let base_link = match base_of c with Some bc -> class_link bc | None -> "" in
   str b base_link;

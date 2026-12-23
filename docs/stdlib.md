@@ -297,10 +297,17 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
     `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
-  - `re` (being built: [design/re.md](design/re.md)): the parser and the compiler of patterns, CPython
-    3.14's ported (`re/_parser.py`, `re/_compiler.py`), whose code is CPython's word for word
-    (`tests/re_test.py`), and the matching engine (`re/_engine.py`, from `sre_lib.h`), whose matches are.
-    The module has no functions yet.
+  - `re` ([design/re.md](design/re.md)): CPython 3.14's module. The parser and the compiler of patterns
+    are ported (`re/_parser.py`, `re/_compiler.py`), their code CPython's word for word
+    (`tests/re_test.py`), and so is the matching engine (`re/_engine.py`, from `sre_lib.h`).
+    `Pattern` and `Match` are generic over str and bytes, with typeshed's types: what a group
+    holds is a `str | Any` (types.md, "T | Any"), `group()` and `m[0]` a str. `findall()` gives
+    `list[Any]`, as typeshed says, but for a pattern written in the call, or bound once to a name
+    (`re.compile()` of one too), the compiler counts the groups (`Re_groups`) and it gives a
+    `list[str]`, or a `list[tuple[str, ...]]` with two groups or more; `split()` of one without
+    groups gives a `list[str]`. A variable or a result annotated with another type mypy accepts
+    (`list[tuple[str, str]]`) takes it, each item tested. `tests/cases/std_re.py`,
+    `std_re_types.py`.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
@@ -389,6 +396,7 @@ module was the root.
 | `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object) and keeps its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
 | `traceback` | `format_exception`, `format_exc`, `format_exception_only`, `format_tb`, `format_list`, `print_exception`, `print_exc`, `print_tb`, `print_list`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `format_exception_only` takes an exception, not its class; `format_list` and `print_list` take `extract_tb`'s list; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `print_last` (it reads `sys.last_exc`), the stack functions, `clear_frames`, `TracebackException` |
 | `copy` | | | `copy` (a function of every container type: overloads), `deepcopy` (reflection) | |
+| `re` | all of it but the last columns: the functions, `Pattern`, `Match`, the flags, `PatternError` | `group()` of several and `group(0)`, `findall()` and `split()` are typed by what the call says (above) | `\N{NAME}` (it needs `unicodedata`); in a job (the cache is a module variable); a `Pattern` kept in a module variable is out of a job's reach too | `Scanner`, `template()`; pickling and copying a `Pattern`; the FutureWarning of a possible nested set and the DeprecationWarning of `count` and `maxsplit` by position |
 | `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
 | `statistics` | `median_low`, `median_high`, `mode`, `multimode`, `fmean`, `StatisticsError` (a `stdlib/` module) | `mode` and `multimode` take the values a dict keys on (ints, floats, strs, bools), not every hashable value; `fmean` has no weights | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `median` (an int or a float result: overloads), `quantiles` (a type by the arguments) | |
 | `json` | | | `loads`, `dumps` (values as `Any`) | |

@@ -55,12 +55,19 @@ let hidden_cpp s = Semantic.Names.cpp (Semantic.Names.hidden s)
    makes it unique in the module. *)
 let closure_names : (func * string) list ref = ref []
 
+(* the name a closure's C++ name starts with: without the underscore at the end of one that is a C++
+   keyword (double_), as C++ keeps names with two in a row for itself *)
+let closure_base (f : func) =
+  let n = Semantic.Context.func_cname f in
+  let rec stop i = if i > 0 && n.[i - 1] = '_' then stop (i - 1) else i in
+  String.sub n 0 (stop (String.length n))
+
 let set_closure_names xs = closure_names := xs
 
 let closure_struct (f : func) =
   match List.find_opt (fun (g, _) -> g == f) !closure_names with
   | Some (_, n) -> n
-  | None -> Printf.sprintf "%s_closure_%d_%d" (Semantic.Context.func_cname f) f.floc_.line f.floc_.col
+  | None -> Printf.sprintf "%s_closure_%d_%d" (closure_base f) f.floc_.line f.floc_.col
 
 (* A closure's ordinal within the module, if it has one: a stable identity for the facts its
    lowering reads (B6). *)

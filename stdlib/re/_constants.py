@@ -36,19 +36,20 @@ class PatternError(Exception):
         colno: The column corresponding to pos (may be None)
     """
 
-    def __init__(self, msg: str, pattern: str | None = None, pos: int | None = None) -> None:
+    def __init__(self, msg: str, pattern: str | bytes | None = None, pos: int | None = None) -> None:
         self.msg = msg
-        self.pattern = pattern
+        self.pattern: str | bytes | None = pattern
         self.pos = pos
         self.lineno: int | None = None
         self.colno: int | None = None
         if pattern is not None and pos is not None:
             msg = f"{msg} at position {pos}"
-            lineno = pattern.count("\n", 0, pos) + 1
-            colno = pos - pattern.rfind("\n", 0, pos)
+            text = pattern if isinstance(pattern, str) else pattern.decode("latin-1")
+            lineno = text.count("\n", 0, pos) + 1
+            colno = pos - text.rfind("\n", 0, pos)
             self.lineno = lineno
             self.colno = colno
-            if "\n" in pattern:
+            if "\n" in text:
                 msg = f"{msg} (line {lineno}, column {colno})"
         super().__init__(msg)
 

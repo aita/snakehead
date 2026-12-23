@@ -623,9 +623,15 @@ let is_rebound (v : var) = match v.vglobal with Some m -> Hashtbl.mem rebound_va
    inventory.StockError); not the first module's, which runs as __main__. *)
 let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8
 
+(* ... as its classes say it *)
+let class_module (c : cls) =
+  match Hashtbl.find_opt mod_pynames c.cmod with
+  | Some "re._constants" -> Some "re"   (* re.PatternError's own __module__ = "re" *)
+  | m -> m
+
 (* A class's name as CPython prints an uncaught exception of it. *)
 let exc_type_name (c : cls) =
-  match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p ^ "." ^ c.cname | None -> c.cname
+  match class_module c with Some p -> p ^ "." ^ c.cname | None -> c.cname
 
 (* Each host class's Python module (its stub's), by its C++ name. Lifetime: the process (a
    stub is read once). *)
@@ -675,7 +681,7 @@ let py_module_of (c : cls) =
   match c.chost with
   | Some q -> Option.value (Hashtbl.find_opt host_pymods q) ~default:""
   | None when c.cbuiltin -> "builtins"
-  | None -> Option.value (Hashtbl.find_opt mod_pynames c.cmod) ~default:"__main__"
+  | None -> Option.value (class_module c) ~default:"__main__"
 
 (* A type id as the runtime makes it (snakehead::type_id): FNV-1a, 64 bits, of "module.name". *)
 let type_id md name =

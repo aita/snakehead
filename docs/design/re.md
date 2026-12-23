@@ -3,7 +3,8 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 The design of `stdlib/re/`, for Snakehead 0.3. **Decided** marks what the owner decided;
-the rest is proposed, with the question to answer named in section 8.
+the rest was proposed, with the questions of section 8. What a program sees of the module is in
+[stdlib.md](../stdlib.md).
 
 ## 1. Sources
 
@@ -97,7 +98,7 @@ raw pointer, so a collector that moves objects may run between two reads.
 | `split -> list[S \| Any]` | as `group(n)` |
 | `sub(repl: S \| Callable[[Match[S]], S], ...)` | the same |
 
-The language needs, for these signatures (probed; each is an error today that says so):
+The language needed, for these signatures (each done, but for the overloads):
 
 1. `bytes` as a constraint of a type parameter, and in a union;
 2. a generic class's instance in a union (`str | Pattern[str]`);
@@ -105,7 +106,10 @@ The language needs, for these signatures (probed; each is an error today that sa
 4. overloaded methods (`group`, `groups`, `__getitem__`);
 5. `bytes` and tuples stored as `Any` (`findall` of a pattern with two groups or more).
 
-None of them is needed before step 3 of the work (section 7).
+Until methods can be overloaded, the compiler sends `group()`, `group(0)` and `m[0]` to
+`Match._whole`, `group(a, b, ...)` to `Match._several` (`Check.match_group`), and `findall()` and
+`split()` of a pattern whose groups it knows to `Pattern._findall_texts`, `_findall_groups` and
+`_split_texts` (`Check.re_find`): each has its result's own type.
 
 ## 6. Smaller points
 
@@ -114,7 +118,8 @@ None of them is needed before step 3 of the work (section 7).
 - **`\N{NAME}`** needs `unicodedata`, which is not supported: a `PatternError` that says so.
 - **`FutureWarning`** ("Possible nested set") is not given: there is no `warnings` module. **`re.DEBUG`**
   prints the tree and the code as CPython does.
-- **The cache** is CPython's, two dicts of 512 and 256 entries.
+- **The cache** is a dict of 512 entries for str patterns and one for bytes, the oldest dropped, as
+  CPython's larger one does. (CPython's second, of 256, saves it moving an entry to the end.)
 - **A constant pattern compiled with the program**: later, and optional. The parser and the compiler
   run once for each pattern (step 4 measures them). Snakehead's compiler is in OCaml and these
   modules are in Snakehead, so it would need a second port or the VM inside the build.
@@ -127,7 +132,7 @@ None of them is needed before step 3 of the work (section 7).
 
 ## 8. Questions
 
-The recommendations are what the work goes on with; the owner may still decide otherwise on 1 and 2.
+Answered: all five as recommended; the first is a rule for every `T | Any` (types.md).
 
 1. **`group(n)`'s type.** mypy lets a program write `m.group(1).upper()` and `m.group(1) is None`
    alike.

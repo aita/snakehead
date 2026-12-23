@@ -811,6 +811,7 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
         call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
       | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
   | TClass c, _ when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "indexing a FrameSummary"
+  | _, A.Constant (A.Int "0") when match_group v "group" [ i ] [] <> None -> method_call fs loc i v "_whole" [] []   (* m[0] *)
   | TClass c, _ when Dunders.find v.ty "__getitem__" <> None -> dunder fs loc v c "__getitem__" [ i ] ~order:[ 0; 1 ]
   | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
     error loc "Value of type \"%s\" is not indexable: a dict view is not a list (list(view) is one)" (ty_name v.ty)
@@ -2594,7 +2595,99 @@ and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
   let as_value (x : expr) = match x.ty with TEnum en when name = "len" && is_flag en -> x | _ -> enum_as_value x in
   if List.mem name [ "len"; "int"; "float"; "abs"; "bool"; "ord"; "chr" ] then List.map as_value xs else xs
 
+(* The function of the module re a call's [f] names *)
+and re_function fs (f : A.expr) =
+  match f.desc with
+  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> (
+    match global_of fs n with
+    | Some (GFunc fn) when fn.fmod = "re" && Stdmods.is_std_module fn.fmod -> Some fn.name
+    | _ -> None)
+  | _ -> None
+
+(* typeshed's overloads of Match.group(): the whole match, group() and group(0), is no `T | Any`;
+   several groups at once are a tuple. The method of Match that gives each. *)
+and match_group (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
+  match b.ty, attr with
+  | TClass c, "group" when kws = [] && (generic_of c).cname = "Match" && (generic_of c).cmod = "re" && Stdmods.is_std_module c.cmod -> (
+    match args with
+    | [] | [ { desc = A.Constant (A.Int "0"); _ } ] -> Some ("_whole", [])
+    | _ :: _ :: _ -> Some ("_several", args)
+    | _ -> None)
+  | _ -> None
+
+(* The one value a name is bound to where the program reads it: a local's of this function, or a
+   module variable's *)
+and name_value fs n =
+  let top = match !top_scope with Some t -> t == fs | None -> false in
+  if Hashtbl.mem fs.local_names n && not top then Re_groups.single_value fs.body_ast n
+  else if lookup_local fs n <> None && not top then None
+  else Re_groups.single_value !W.module_body n
+
+(* The groups of the pattern [p] gives re's functions (Re_groups), a literal or a name bound to one,
+   or to re.compile() of one; None where nothing says *)
+and pattern_groups fs ~flags (p : A.expr) =
+  match p.desc with
+  | A.Constant (A.Str s | A.Bytes s) -> Re_groups.count ~flags s
+  | A.Name n -> Option.bind (name_value fs n) (fun (v : A.expr) -> match v.desc with
+      | A.Name _ -> None
+      | _ -> pattern_groups fs ~flags v)
+  | A.Call (f, a :: more, kws) when re_function fs f = Some "compile" ->
+    pattern_groups fs ~flags:(flags || more <> [] || kws <> []) a
+  | _ -> None
+
+(* The method of Pattern that gives findall()'s or split()'s result ([attr]) of its own type for a
+   pattern of that many groups *)
+and typed_find attr = function
+  | Some (0 | 1) when attr = "findall" -> Some "_findall_texts"
+  | Some _ when attr = "findall" -> Some "_findall_groups"
+  | Some 0 when attr = "split" -> Some "_split_texts"
+  | _ -> None
+
+(* re.findall(p, s), re.split(p, s) of a pattern whose groups are known: p compiled, then that
+   method called *)
+and re_find fs name (args : A.expr list) (kws : A.keyword list) : (A.expr * A.expr list * A.keyword list) option =
+  let kw n = List.find_opt (fun (k : A.keyword) -> k.arg = Some n) kws in
+  let plain = List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
+              && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws in
+  let at = if name = "split" then 3 else 2 in   (* the place of flags *)
+  match args with
+  | p :: rest when plain && List.length args <= at + 1 -> (
+    let flags = match List.nth_opt args at, kw "flags" with Some f, _ -> [ f ] | None, Some k -> [ k.value ] | None, None -> [] in
+    match typed_find name (pattern_groups fs ~flags:(flags <> []) p) with
+    | None -> None
+    | Some meth ->
+      let compile = Names.hidden "re_compile" in
+      (match Option.bind (Hashtbl.find_opt pctx.module_globals "re") (fun g -> Hashtbl.find_opt g "compile") with
+       | Some g ->
+         Hashtbl.replace fs.menv.globals compile g;
+         let made = A.mk (A.Call (A.mk (A.Name compile) p.loc, p :: flags, [])) p.loc in
+         Some (A.mk (A.Attribute (made, meth)) p.loc, List.filteri (fun i _ -> i < at - 1) rest,
+               List.filter (fun (k : A.keyword) -> k.arg <> Some "flags") kws)
+       | None -> None))
+  | _ -> None
+
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
+  match f.desc with
+  | _ when expected = Some (TList TAny) -> check_call_ fs ?expected loc f args kws   (* xs: list[Any] = re.findall(...) *)
+  | A.Name _ when (match re_function fs f with Some (("findall" | "split") as n) -> re_find fs n args kws <> None | _ -> false) ->
+    let f, args, kws = Option.get (re_find fs (Option.get (re_function fs f)) args kws) in
+    check_call_ fs ?expected loc f args kws
+  | A.Attribute (p, (("findall" | "split") as n))
+    when (match p.desc with A.Name _ | A.Call _ -> true | _ -> false)
+         && Hashtbl.mem pctx.module_globals "re" && typed_find n (compiled_groups fs p) <> None ->
+    check_call_ fs ?expected loc { f with desc = A.Attribute (p, Option.get (typed_find n (compiled_groups fs p))) } args kws
+  | _ -> check_call_ fs ?expected loc f args kws
+
+(* ... of a Pattern: re.compile() of a literal, or a name bound to one *)
+and compiled_groups fs (p : A.expr) =
+  let made (v : A.expr) = match v.desc with
+    | A.Call (f, _ :: _, _) when re_function fs f = Some "compile" -> pattern_groups fs ~flags:false v
+    | _ -> None in
+  match p.desc with
+  | A.Name n -> Option.bind (name_value fs n) made
+  | _ -> made p
+
+and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
   match f.desc with
   (* a built-in the checker calls itself, whatever the program's names are *)
   | A.Name n when Hidden.builtin_named n <> None ->
@@ -4667,6 +4760,7 @@ and cffi_unknown loc cm m attr =
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   let b = settle (Attr attr) b in
   let b = attribute_read (as_bound b) attr in
+  let attr, args = Option.value (match_group b attr args kws) ~default:(attr, args) in
   let kws = match b.ty with TList _ when attr = "sort" -> no_none_key kws | _ -> kws in
   (* an IntEnum or StrEnum member has its value's methods too *)
   let b = match b.ty with

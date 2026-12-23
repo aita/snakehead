@@ -393,6 +393,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (get k))))   (* a root: the barrier *)
              else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), get k)))) vs)
     end
+  | ExprStmt { e = Widen ({ e = Call _; _ } as x); _ } -> lstmt_ fx sx { s with s = ExprStmt x }   (* the value is not read *)
   | ExprStmt x -> (
     match x.e with
     | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
@@ -411,7 +412,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                  :: (if raises_call x then [ check_stmt fx sx ] else []))
     | Call (callee, args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
-      split pre (C.s (C.ExprS ce) :: (if raises_call x then [ check_stmt fx sx ] else []))
+      (* (a temporary's machine integer, dropped: xs.pop() of a list[i64]) *)
+      let unused = match (ce, x.ty) with C.Id _, TFixed _ -> true | _ -> false in
+      split pre ((if unused then [] else [ C.s (C.ExprS ce) ]) @ (if raises_call x then [ check_stmt fx sx ] else []))
     | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
       let pre, ce, _ = lcall_value fx sx x in
       split pre [ C.s (C.ExprS ce); check_stmt fx sx ]

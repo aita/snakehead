@@ -70,7 +70,7 @@ def golden_path(golden_dir: Path, program: str, name: str) -> Path:
     """Where a generated file is kept: a standard module's (stdlib/) under the program's name in
     stdlib/, since each program reaches other parts of it."""
     stem = name.split(".")[0]
-    if stem != program and (ROOT / "stdlib" / (stem + ".py")).exists():
+    if stem != program and any((ROOT / "stdlib" / x).exists() for x in (stem + ".py", stem)):
         return golden_dir / "stdlib" / program / name
     return golden_dir / name
 
