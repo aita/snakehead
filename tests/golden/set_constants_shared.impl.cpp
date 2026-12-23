@@ -8,6 +8,9 @@
 module;
 
 #include <cstdint>
+#include <string_view>
+#include <tuple>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module set_constants_shared;
@@ -217,6 +220,61 @@ void snk_h_top()
                      snakehead::set<snakehead::Int>{8, 16, ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())},
                      snakehead::set<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}}; return snakehead::bigint::constant_int(k); }()), 16, 8},
                      snakehead::set<snakehead::Int>{8, 16, ([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}}; return snakehead::bigint::constant_int(k); }())});
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296}, 9, 17}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296}, 9, 17}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{10000000000000000}, 9, 1}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{10000000000000000}, 9, 1}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{1099511627776}, 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{1099511627776}, 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296000000000}, 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{4294967296000000000}, 8, 16}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({(-std::int64_t{9223372036854775807} - 1), 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({(-std::int64_t{9223372036854775807} - 1), 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{-2305843009213693952}, 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{-2305843009213693952}, 8, 16}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<double>({static_cast<double>(std::int64_t{1152921504606846976}) + 1.0, 8.0, 16.0}),
+                     snakehead::set_constant<double>({static_cast<double>(std::int64_t{1152921504606846976}) + 1.0, 8.0, 16.0}),
+                     snakehead::set_constant<double>({snakehead::truediv(std::int64_t{9007199254740992}, 2), 8.0, 16.0}),
+                     snakehead::set_constant<double>({snakehead::truediv(std::int64_t{9007199254740992}, 2), 8.0, 16.0}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::str>({snakehead::str("a") * 3, "b", "c"}),
+                     snakehead::set_constant<snakehead::str>({snakehead::str("a") * 3, "b", "c"}),
+                     snakehead::set_constant<snakehead::str>({snakehead::format("a"), "b", "c"}),
+                     snakehead::set_constant<snakehead::str>({snakehead::format("a"), "b", "c"}),
+                     snakehead::set_constant<snakehead::str>({snakehead::str("a") * 0, "b", "c"}),
+                     snakehead::set_constant<snakehead::str>({snakehead::str("a") * 0, "b", "c"}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::str>({snakehead::str("abc").slice(0, 2),
+                                                              "x",
+                                                              "y"}), snakehead::set_constant<snakehead::str>({snakehead::str("abc").slice(0, 2), "x", "y"}), snakehead::set_constant<snakehead::str>({
+            snakehead::str("abc")[-1], "x", "y"}), snakehead::set_constant<snakehead::str>({
+            snakehead::str("abc")[-1], "x", "y"}), snakehead::set_constant<snakehead::str>({snakehead::str("abc").slice(1, snakehead::len("abc")),
+                                                                                            "x",
+                                                                                            "y"}), snakehead::set_constant<snakehead::str>({snakehead::str("abc").slice(1, snakehead::len("abc")), "x", "y"}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<std::pair<snakehead::Int,
+                     snakehead::Int>>({snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}), std::pair<snakehead::Int, snakehead::Int>{3, 4}, std::pair<snakehead::Int, snakehead::Int>{5, 6}}),
+                     snakehead::set_constant<std::pair<snakehead::Int,
+                     snakehead::Int>>({snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}), std::pair<snakehead::Int, snakehead::Int>{3, 4}, std::pair<snakehead::Int, snakehead::Int>{5, 6}}),
+                     snakehead::set_constant<snakehead::Int>({std::get<1>(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}), 4, 5}),
+                     snakehead::set_constant<snakehead::Int>({std::get<1>(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}), 4, 5}));
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::set_constant<snakehead::Int>({
+            snakehead::bytes(std::string_view("ab",
+                                              2))[0], 8, 16}), snakehead::set_constant<snakehead::Int>({
+            snakehead::bytes(std::string_view("ab",
+                                              2))[0], 8, 16}), snakehead::py_eq(snakehead::set<snakehead::str>{snakehead::str("a") * 5000, "b", "c"}, snakehead::set<snakehead::str>{"c", "b"}), snakehead::set_constant<snakehead::str>({
+            snakehead::str("éa")[0], "b", "c"}), snakehead::set_constant<snakehead::str>({snakehead::str("éa").slice(0, 1),
+                                                                                           "b",
+                                                                                           "c"}));
     snakehead::shadow::safe_point();
 }
 
