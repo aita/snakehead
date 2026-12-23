@@ -62,6 +62,13 @@ let comp_form (e : A.expr) =
 
 (* comp_form for a comprehension a statement lowers to loops: not a dict comprehension of dynamic
    code, which is the VM's dict of any keys (check_expr's A.DictComp case) *)
+(* A generator expression run as a comprehension: its first iterable's conditions begin with this
+   marker, found by identity (Check.desugar_comp takes it out; its loops are a generator's body) *)
+let genexp_mark = A.mk (A.Constant (A.Bool true)) A.no_loc
+let as_genexp : A.comprehension list -> A.comprehension list = function
+  | g :: rest -> { g with ifs = genexp_mark :: g.ifs } :: rest
+  | [] -> []
+
 let comp_form_stmt (e : A.expr) =
   match e.desc with
   | A.DictComp _ | A.SetComp _ when dynamic_now () -> None
@@ -300,7 +307,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     builtin_frozenset fs ?expected loc args kws
   | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None && not (dynamic_now ()) ->
     error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
-  | A.Call ({ desc = A.Name "next"; _ }, [ g; d ], []) when expected = Some TFloat && builtin_name fs "next" && not (dynamic_now ()) ->
+  | A.Call ({ desc = A.Name "next"; _ }, [ g; d ], []) when (match expected with Some (TFloat | TOptional TFloat) -> true | Some (TUnion ts) -> List.mem TFloat ts && not (List.mem TInt ts) | _ -> false)
+         && builtin_name fs "next" && not (dynamic_now ()) ->
     builtin_next fs ~float:true loc [ g; d ] []
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
   | A.BinOp (a, op, b) -> check_binop_expr fs ?expected loc a op b
@@ -3109,7 +3117,7 @@ and call_builtin_fn fs loc n args kws =
       let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set" ] in
       let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
       if genexp && not eager then None else
-      let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp (e, cs) -> { a with desc = A.ListComp (e, cs) } | _ -> a) args in
+      let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> genexp_as_list a | _ -> a) args in
       let xs = List.map (fun a -> as_bound (check_expr fs a)) args in
       let ks = List.map (fun (k : A.keyword) -> (Option.get k.arg, as_bound (check_expr fs k.value))) kws in
       let all = xs @ List.map snd ks in
@@ -3212,7 +3220,7 @@ and call_builtin_fn fs loc n args kws =
     check_expr fs (genexp_as_list (List.hd args))
   | "set" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) -> (
     match (List.hd args).desc with
-    | A.GeneratorExp (x, gens) -> no_super_in_genexp (List.hd args); comp_of fs loc `Set [ x ] gens
+    | A.GeneratorExp (x, gens) -> no_super_in_genexp (List.hd args); comp_of fs loc `Set [ x ] (as_genexp gens)
     | _ -> assert false)
   | ("bytes" | "bytearray") as n ->
     let t = if n = "bytes" then TBytes else TByteArray in
@@ -3525,7 +3533,7 @@ and next_of_genexp fs ~float loc (g : A.expr) x gens (d : A.expr option) =
       else
         let v, s = hold "default" d.loc e in
         (held @ [ s ], Some (mk (Local v) e.ty d.loc), iter) in
-  let pre, name = desugar_comp fs ~expected:None loc `First [ x ] ({ first with iter } :: others) in
+  let pre, name = desugar_comp fs ~expected:None loc `First [ x ] (as_genexp ({ first with iter } :: others)) in
   let pre = before @ pre in
   let res = Hashtbl.find fs.vars name in
   let first = mk (Local res) res.vty loc in
@@ -3592,15 +3600,15 @@ and hold_iterable fs hold (it : A.expr) =
 
 (* The loops of a generator expression ([pre], as desugar_comp gives them) as the body of the
    generator CPython makes of it (PEP 479): a StopIteration that leaves it is a RuntimeError with
-   the original as its cause; not one of the first iterable's own evaluation, before the generator
-   runs, which goes on as it is. *)
-and genexp_body fs loc (pre : stmt list) =
+   the original as its cause. Not one of the first iterable's own evaluation, before the generator
+   runs, nor of its consumer's work ([running], set around that: consumer): it goes on as it is. *)
+and genexp_body fs loc ~running ~running_id (pre : stmt list) =
   let calls (x : expr) = match x.e with
     | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ | Operator _ -> true
     | Call (Builtin _, xs, _) -> List.exists (fun (x : expr) -> classes_in_ty [] x.ty <> [] || x.ty = TAny || (match x.ty with TFunc _ -> true | _ -> false)) xs
     | Call _ -> true
-    | Compare (_, a, _) | Not a -> classes_in_ty [] a.ty <> []
-    | Format _ -> List.exists (fun (y : expr) -> classes_in_ty [] y.ty <> []) (children x)
+    | Compare _ | Chain _ | Not _ | Format _ | Index _ | Arith _ | Neg _ ->
+      List.exists (fun (y : expr) -> classes_in_ty [] y.ty <> []) (children x)
     | _ -> false in
   let runs (e : expr) = exists_expr calls e in
   let body_runs b = List.exists (exists_stmt (fun s -> List.exists runs (stmt_exprs s))) b in
@@ -3613,7 +3621,7 @@ and genexp_body fs loc (pre : stmt list) =
       | ForRange (_, a, b, _, _) -> runs a || runs b
       | _ -> false in
     let stop = Exceptions.find "StopIteration" in
-    let e = new_var (Hidden.part "stop" loc) (TClass stop) in
+    let e = new_var (Hidden.genexp_stop loc) (TClass stop) in
     Hashtbl.replace fs.local_names e.vname ();
     Hashtbl.replace fs.vars e.vname e;
     let narrowed = fs.narrowed in
@@ -3622,16 +3630,18 @@ and genexp_body fs loc (pre : stmt list) =
         (Some (a_name e.vname loc)) in
     fs.narrowed <- narrowed;
     let flag, l, first =
-      if not own then ([], l, [])
+      if not own && !running = None then ([], l, [])
       else begin
-        let v, s = hold_hidden fs loc "started" loc (mk (Bool false) TBool loc) in
+        let v = match !running with Some v -> v | None -> new_var (Hidden.part "running" loc) TBool in
+        Hashtbl.replace fs.vars v.vname v;
         let started = mk_stmt (Assign (v, mk (Bool true) TBool loc)) loc in
         let l = match l.s with
           | ForList (x, i, b) -> { l with s = ForList (x, i, started :: b) }
           | ForIter (x, i, b) -> { l with s = ForIter (x, i, started :: b) }
           | ForRange (x, a, z, k, b) -> { l with s = ForRange (x, a, z, k, started :: b) }
           | _ -> l in
-        ([ s ], l, [ mk_stmt (If (mk (Not (mk (Local v) TBool loc)) TBool loc, [ mk_stmt (Raise (None, Some e)) loc ], [])) loc ])
+        ([ { s = Assign (v, mk (Bool false) TBool loc); id = running_id; sloc = loc } ], l,
+         [ mk_stmt (If (mk (Not (mk (Local v) TBool loc)) TBool loc, [ mk_stmt (Raise (None, Some e)) loc ], [])) loc ])
       end in
     let handler = { htype = stop; hclasses = [ stop ]; hvar = Some e; hunbind = None; hbody = first @ raised; hloc = loc } in
     List.rev rest @ flag @ [ mk_stmt (Try ([ l ], [ handler ], [], [])) loc ]
@@ -7631,13 +7641,38 @@ and comp_answer fs (cs : comp_state) loc (elt : A.expr) =
   let one s = [ mk_stmt s loc ] in
   (* any(): the first true element ends the loops with True; all(): the first false one
      with False *)
+  let held, elt = match (cs.cs_running, elt.desc) with
+    | None, _ | _, (A.BoolOp _ | A.UnaryOp (A.Not, _) | A.Compare _) -> ([], elt)
+    | Some _, _ ->
+      let x = check_expr fs elt in
+      if Dunders.truth x.ty = None then ([], elt)
+      else let v, s = hold_hidden fs loc "truth" elt.loc x in ([ s ], a_name v.vname elt.loc) in
   let c = check_cond fs elt in
   let res = match !(cs.cs_result) with
     | Some r -> r
     | None -> let r = new_var cs.cs_name TBool in cs.cs_result := Some r; r in
   let found = cs.cs_kind = `Any in
   let c = if found then c else mk (Not c) TBool c.loc in
-  one (If (c, [ mk_stmt (Assign (res, mk (Bool found) TBool loc)) loc; mk_stmt Break loc ], []))
+  let answer b = [ mk_stmt (Assign (res, mk (Bool b) TBool loc)) loc; mk_stmt Break loc ] in
+  if held = [] then one (If (c, answer found, []))
+  else held @ consumer fs cs loc (fun () -> one (If (c, answer found, [])))
+
+(* What the consumer of a generator expression does with an element ([make]'s statements), the
+   generator suspended: a StopIteration of its own is not the generator's *)
+and consumer fs (cs : comp_state) loc make =
+  match cs.cs_running with
+  | None -> make ()
+  | Some running ->
+    let v = match !running with
+      | Some v -> v
+      | None ->
+        let v = new_var (Hidden.part "running" cs.cs_loc) TBool in
+        running := Some v;
+        v in
+    let set b = mk_stmt (Assign (v, mk (Bool b) TBool loc)) loc in
+    let off = set false in
+    let does = make () in
+    (off :: does) @ [ set true ]
 
 (* After an inner loop of any() or all(): the outer one breaks too once the answer is known *)
 and comp_done (cs : comp_state) loc =
@@ -7684,6 +7719,11 @@ and comp_append fs (cs : comp_state) loc =
       cs.cs_result := Some r;
       r in
   let target = mk (Local res) res.vty loc in
+  (* a set's __hash__ and __eq__ of an element: its consumer's work, once the element is made *)
+  let runs_code = cs.cs_running <> None && cs.cs_kind = `Set && List.exists (fun (x : expr) -> classes_in_ty [] x.ty <> []) xs in
+  let held, xs = if not runs_code then ([], xs)
+    else List.split (List.map (fun (x : expr) ->
+        let v, s = hold_hidden fs loc "element" x.loc x in (s, mk (Local v) x.ty x.loc)) xs) in
   let stmt = match (res.vty, xs) with
     | TList t, [ x ] -> ExprStmt (call_builtin Append TNone loc [ target; expect_ty x.loc ~target:t x ])
     | TSet t, [ x ] -> ExprStmt (call_rt_ (container_method_info res.vty "add" ~nargs:1 ~ret:TNone ~writes:true ~fails:false) TNone loc [ target; expect_ty x.loc ~target:t x ] [ 0; 1 ])
@@ -7691,7 +7731,7 @@ and comp_append fs (cs : comp_state) loc =
       (* the key, then the value, as CPython evaluates them *)
       ExprStmt (call_builtin_ DictSet TNone loc [ target; expect_ty k.loc ~target:kt k; expect_ty v.loc ~target:vt v ] [ 0; 1; 2 ])
     | _ -> assert false in
-  pre @ one stmt @ (if cs.cs_kind = `First then one Break else [])
+  pre @ (if runs_code then held @ consumer fs cs loc (fun () -> one stmt) else one stmt) @ (if cs.cs_kind = `First then one Break else [])
 
 (* super().__init__(...) in __init__ *)
 and super_init fs loc (st : A.stmt) =
@@ -9516,12 +9556,11 @@ and comp_of fs ?expected loc kind elts gens =
    anything else (sum, min, max, sorted, list, str.join): the list comprehension it gives. *)
 and genexp_as_list (e : A.expr) =
   no_super_in_genexp e;
-  match e.desc with A.GeneratorExp (x, gens) -> { e with desc = A.ListComp (x, gens) } | _ -> e
+  match e.desc with A.GeneratorExp (x, gens) -> { e with desc = A.ListComp (x, as_genexp gens) } | _ -> e
 
 (* super() in a generator expression, outside its first iterable: CPython runs it in the
    generator's own function, which has no __class__ cell (TypeError); a comprehension is
-   inlined (PEP 709) and may use it. Every generator expression run as a comprehension comes
-   here: noted for desugar_comp, whose loops are then a generator's body (genexp_body) *)
+   inlined (PEP 709) and may use it *)
 and no_super_in_genexp (e : A.expr) =
   let rec scan (x : A.expr) =
     match x.desc with
@@ -9530,7 +9569,6 @@ and no_super_in_genexp (e : A.expr) =
     | _ -> List.iter scan (W.children x) in
   match e.desc with
   | A.GeneratorExp (x, gens) ->
-    Hashtbl.replace pctx.genexps (List.hd gens).target.loc ();
     scan x;
     List.iteri (fun i (g : A.comprehension) -> scan g.target; if i > 0 then scan g.iter; List.iter scan g.ifs) gens
   | _ -> ()
@@ -9623,7 +9661,7 @@ and any_all fs loc which (args : A.expr list) kws =
   if kws <> [] then error loc "%s() takes no keyword arguments" which;
   let kind = if which = "any" then `Any else `All in
   match args with
-  | [ ({ desc = A.GeneratorExp (x, gens); _ } as g) ] -> no_super_in_genexp g; comp_of fs loc kind [ x ] gens
+  | [ ({ desc = A.GeneratorExp (x, gens); _ } as g) ] -> no_super_in_genexp g; comp_of fs loc kind [ x ] (as_genexp gens)
   | [ it ] ->
     let v = A.mk (A.Name Hidden.elt) it.loc in
     comp_of fs loc kind [ v ] [ { A.target = v; iter = it; ifs = [] } ]
@@ -9635,6 +9673,9 @@ and any_all fs loc which (args : A.expr list) kws =
 and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.comprehension list) =
   let name = Hidden.comp loc in
   let result = ref None in
+  let running, gens = match gens with
+    | ({ ifs = m :: ifs; _ } as g) :: rest when m == genexp_mark -> (Some (ref None), { g with ifs } :: rest)
+    | _ -> (None, gens) in
   (* the markers of comp_state: statements of their own, found by identity *)
   let append = { A.s = A.Pass; sloc = loc } in
   (* any() and all() leave every loop at their answer: after an inner loop, the outer one
@@ -9656,15 +9697,16 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
     | _ -> (None, None) in
   (* the list is made before the loops: its statement id comes first (placement goes by ids) *)
   let init_id = fresh_id () in
-  Hashtbl.replace pctx.stmt_ids init_id loc;
+  let running_id = fresh_id () in
+  List.iter (fun id -> Hashtbl.replace pctx.stmt_ids id loc) [ init_id; running_id ];
   fs.comp_state <- Some { cs_result = result; cs_kind = kind; cs_elt = elt_ty; cs_val = val_ty; cs_name = name; cs_loc = loc;
-                          cs_elts = elts; cs_append = append; cs_done = done_ };
+                          cs_elts = elts; cs_append = append; cs_done = done_; cs_running = running };
   let stmts = Fun.protect ~finally:(fun () -> fs.comp_state <- saved_state; fs.scoped <- saved_scoped)
       (fun () ->
          let stmts = check_block fs body in
-         match gens with
-         | g :: _ when Hashtbl.mem pctx.genexps g.target.loc -> genexp_body fs loc stmts
-         | _ -> stmts) in
+         match running with
+         | Some running -> genexp_body fs loc ~running ~running_id stmts
+         | None -> stmts) in
   let res = match !result with Some r -> r | None -> error loc "this comprehension has no element" in
   Hashtbl.replace fs.vars name res;
   let empty = match res.vty with

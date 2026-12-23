@@ -1234,10 +1234,11 @@ class Effects:
                 return []
 
     def idle_handler(self, raised: list[Cls], h: Handler) -> bool:
-        """Whether it never runs: one of StopIteration alone, over a body that raises no such class."""
-        stop = self.err("StopIteration")[0]
-        if len(h.classes) != 1 or h.classes[0] is not stop:
+        """Whether it never runs: the compiler's own around a generator expression, over a body that
+        raises no StopIteration."""
+        if h.var is None or not h.var.name.startswith("$part_stop_"):
             return False
+        stop = self.err("StopIteration")[0]
         return not any(subclass(c, stop) or subclass(stop, c) for c in raised)
 
     def block_raises(self, body: list[Stmt]) -> list[Cls]:

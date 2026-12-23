@@ -726,10 +726,11 @@ let rec expr_raises (e : expr) =
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
 
-(* Whether a handler never runs: one of StopIteration alone, which no operation of the runtime's own
-   raises unseen, over a body raising ([raised]) no class that could be one *)
+(* Whether a handler never runs: the compiler's own around a generator expression (Check.genexp_body),
+   over a body raising ([raised]) no StopIteration. Not a program's own `except StopIteration`: what a
+   yield in its body may raise (throw(), a with around a @contextmanager) is in no such set. *)
 and idle_handler raised (h : handler) =
-  (match h.hclasses with [ c ] -> c == Exceptions.stop_iteration | _ -> false)
+  (match h.hvar with Some v -> Context.Hidden.is_genexp_stop v.vname | None -> false)
   && not (List.exists (fun c -> subclass c Exceptions.stop_iteration || subclass Exceptions.stop_iteration c) raised)
 
 and block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body

@@ -127,7 +127,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `str.join`, which take all its elements before doing anything else, is the list (set)
   comprehension it amounts to. A StopIteration raised inside one (and inside those below) becomes
   `RuntimeError("generator raised StopIteration")`, as in a generator (`Check.genexp_body`; where nothing
-  in it may raise one, the code has no trace of it: `Effects.idle_handler`). `any()` and `all()` (of a generator expression, a list or any
+  in it may raise one, the code has no trace of it: `Effects.idle_handler`). One that the consumer's
+  work raises (a set's `__hash__` and `__eq__`, the `__bool__` that `any()` tests) leaves as it is.
+  `any()` and `all()` (of a generator expression, a list or any
   iterable) are a loop that stops at the first true (false) element, as CPython stops taking
   elements; with several `for`s the outer loops stop too. `min()` and `max()` of a generator
   expression with `key=` are rejected: CPython calls the key between the elements.

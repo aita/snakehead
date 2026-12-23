@@ -242,6 +242,10 @@ module Hidden = struct
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
+  (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
+  let genexp_stop loc = part "stop" loc
+  let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
+
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
@@ -278,6 +282,9 @@ type comp_state = {
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
+  cs_running : var option ref option;
+      (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
+          an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
 }
 
 type fscope = {
@@ -401,14 +408,12 @@ type program_ctx = {
   mutable instances : cls list;  (** the instances of generic classes made so far (Box[int]), one record each *)
   mutable var_count : int;  (** variables made so far: the next one's id *)
   mutable generic_count : int;  (** generic calls checked so far: their type parameters' fresh names *)
-  genexps : (A.loc, unit) Hashtbl.t;
-      (** the generator expressions run as comprehensions, by their first target's place *)
   stmt_ids : (int, A.loc) Hashtbl.t;  (** every statement's place, by id (the source map) *)
   module_globals : (string, (string, global) Hashtbl.t) Hashtbl.t;
       (** each checked module's names (by C++ module name), for the modules importing it *)
 }
 
-let pctx = { instances = []; var_count = 0; generic_count = 0; genexps = Hashtbl.create 16; stmt_ids = Hashtbl.create 256; module_globals = Hashtbl.create 8 }
+let pctx = { instances = []; var_count = 0; generic_count = 0; stmt_ids = Hashtbl.create 256; module_globals = Hashtbl.create 8 }
 
 (* The overloads (@overload) of each function, by Hir.func_key of its implementation: their
    signatures in order (a parameter with a default has Some None_ there), with their places. *)
