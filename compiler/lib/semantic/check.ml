@@ -10093,7 +10093,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let rec body who (b : stmt list) =
         List.iter (iter_stmt (stmt_ops who)) b;
         List.iter (expr ~direct:false who) (block_exprs b)
-      (* a function's or a method's body: its own imports run the modules they import *)
+      (* a function's or a method's body: its own imports run the modules they import, for what it calls too *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in
         local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) saved b;

@@ -287,7 +287,7 @@ struct Records {
      * is not the heap's to read any more (left_to_shared()). */
     bool promoted_in_mark = false;
     std::uint64_t promoted_bytes = 0;  /* of the heap's own objects, by its thread, so far */
-    bool cuttable = false;  /* the box under way is collect_within()'s */
+    bool within = false;  /* the time box under way is collect_within()'s */
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
     std::uint64_t allocated_at_step = 0;
@@ -1940,6 +1940,8 @@ void plan_within(Heap &h, const Records &r) noexcept
 Status collect_within(std::int64_t ns) noexcept
 {
     Heap &h = *detail::current;
+    if (h.state.unrooted_frames != 0)
+        return Status::not_idle;
     Records &r = records(h);
     if (r.test_mode)
         return collect_step();
@@ -1948,18 +1950,17 @@ Status collect_within(std::int64_t ns) noexcept
      * four bytes. */
     if (h.state.marking || h.state.sweeping)
         ns = saturating_add(ns, static_cast<std::int64_t>((h.state.allocated_bytes - r.allocated_at_step) / 4));
-    r.cuttable = true;
     const Settings outer = r.settings;
     r.settings.slice_objects = 64;  /* (a slice is what a step may go past its time by) */
     r.settings.slice_marks = 256;
     r.settings.slice_pages = 1;
     r.settings.slice_larges = 8;
     r.settings.slice_frees = 1;
+    r.within = true;
     const Status st = collect_until(saturating_add(read_clock(r), ns));
+    r.within = false;
     r.settings = outer;
-    r.cuttable = false;
-    if (st != Status::not_idle)
-        plan_within(h, r);
+    plan_within(h, r);
     return st;
 }
 
@@ -2431,7 +2432,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     Tracer t = marker(h);
     Status st = Status::ok;
     std::int64_t now = start;
-    while (now < deadline_ns && !(r.cuttable && g_cut_steps.load(std::memory_order_relaxed))) {
+    while (now < deadline_ns && !(r.within && g_cut_steps.load(std::memory_order_relaxed))) {
         std::uint64_t done = 0;
         std::uint64_t marks = 0;
         if (walk_pending(h, r)) [[unlikely]] {
@@ -2444,7 +2445,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             /* a few stale spares back to the system (each free may wait on the
              * system allocator: their own small budget), then a slice of large
              * objects while any are left, else of pages */
-            const auto released = r.cuttable && trim_stale(r) ? 0 : static_cast<std::uint64_t>(free_stale(r, r.settings.slice_frees));
+            const auto released = r.within && trim_stale(r) ? 0 : static_cast<std::uint64_t>(free_stale(r, r.settings.slice_frees));
             rep.spares_released += released;
             if (released > rep.most_released_in_slice)
                 rep.most_released_in_slice = static_cast<std::uint32_t>(released);
@@ -2508,7 +2509,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
                 break;
             continue;
         } else if (mark_due(h, r)) {
-            if (r.cuttable && take_back_some(h, 4)) {
+            if (r.within && take_back_some(h, 4)) {
                 now = read_clock(r);
                 continue;
             }

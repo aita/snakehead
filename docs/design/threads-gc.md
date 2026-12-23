@@ -236,6 +236,15 @@ other mark missed is a fatal error.
 - T7's rule for a lock (nothing raised, no user code, no safe point under it) is what lets the
   collector take it. Under `--threads=racy` there is no such point, so the full stop is used.
 
+**Whether a program starts threads** is one flag for the whole compiler, `Syntax.Threads.on`
+(`compiler/lib/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
+set once the modules are loaded (`Front.load_program`), and from the module list when a program is
+read as HIR (`hirjson/read.ml`), before anything is checked or proven. An analysis that proves
+something of an object by what the code between does (a length, a bound, a field not None) asks it:
+when it is on, that holds for an object only while no other thread can reach it. `atomic ()` says
+that it is on and `--threads=racy` was not given, so that single operations are atomic (T7); racy
+turns no proof back on.
+
 **Open.** The bound on 8 cores (SPEC.md 5.3 T5). A handle to an unpromoted object used on another
 thread (T6). Threads under a host. A thread in a long call into
 C is neither running compiled code nor blocked, and holds a stop up until it returns.

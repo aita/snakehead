@@ -39,6 +39,28 @@ struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
 
+// The trace in pieces of a table (ListObject::trace_from): its blocks, then its entries from `from`, as
+// many as max_marks. In a program with threads the trace of a shared one holds its lock, which the
+// other threads wait for. What moves entries down calls snakehead::gc::before_move_inside() first.
+template <class Entries, class Index>
+std::size_t trace_entries(const Entries& entries, const Index& index, Tracer& t, std::size_t from, std::uint64_t max_marks)
+{
+    if (from == 0) {
+        entries.trace_buffer(t);
+        index.trace_buffer(t);
+    }
+    std::size_t i = from;
+    for (std::uint64_t n = 0; i < entries.size() && n < max_marks; ++i, ++n) {
+        const auto& e = entries[i];
+        if (!e.live)
+            continue;
+        trace(t, e.key);
+        if constexpr (requires { trace(t, e.value); })
+            trace(t, e.value);
+    }
+    return i < entries.size() ? i : snakehead::gc::trace_done;
+}
+
 // The table under dict and set, laid out as CPython's dict: the entries in
 // insertion order, and an open-addressed index of their positions. A removed
 // entry stays where it is, marked dead (and as a tombstone in the index), until
@@ -195,28 +217,6 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         filled = from.filled;
     }
 
-#if defined(SNAKEHEAD_THREADS)
-    // The trace in pieces, as a list's (ListObject::trace_from): in a program with threads the
-    // trace of a shared one holds its lock, which the other threads wait for.
-    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
-    {
-        if (from == 0) {
-            entries.trace_buffer(t);
-            index.trace_buffer(t);
-        }
-        std::size_t i = from;
-        for (std::uint64_t n = 0; i < entries.size() && n < max_marks; ++i, ++n) {
-            const Entry& e = entries[i];
-            if (e.live) {
-                trace(t, e.key);
-                if constexpr (!std::is_empty_v<V>)
-                    trace(t, e.value);
-            }
-        }
-        return i < entries.size() ? i : snakehead::gc::trace_done;
-    }
-#endif
-
 private:
     SNAKEHEAD_INLINE void changed()
     {
@@ -301,6 +301,7 @@ private:
     void rebuild(std::int64_t need)
     {
         shifting(this);
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need) * 3)
@@ -584,22 +585,6 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
         slots.trace_buffer(t);
     }
 
-#if defined(SNAKEHEAD_THREADS)
-    // The trace in pieces, as Table's.
-    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
-    {
-        if (from == 0) {
-            entries.trace_buffer(t);
-            slots.trace_buffer(t);
-        }
-        std::size_t i = from;
-        for (std::uint64_t n = 0; i < entries.size() && n < max_marks; ++i, ++n)
-            if (entries[i].live)
-                trace(t, entries[i].key);
-        return i < entries.size() ? i : snakehead::gc::trace_done;
-    }
-#endif
-
     // f(where key is or an element added goes, its hash), under the set's lock, key's __hash__ and
     // the __eq__ of the elements it meets run without it; not called with an exception pending.
     template <class F>
@@ -797,6 +782,7 @@ private:
         std::int64_t kept = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             moved[i] = entries[i].live ? kept++ : -1;
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         for (Slot& s : slots)
             if (s.at >= 0)
@@ -823,6 +809,7 @@ struct DictObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::Table<K, V> table;
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.index, t, from, max_marks); }
     void trace_fields(Tracer& t) const
     {
         for (const auto& e : table.entries)
@@ -833,9 +820,6 @@ struct DictObject : Object {
         table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
         table.index.trace_buffer(t);
     }
-#if defined(SNAKEHEAD_THREADS)
-    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return table.trace_from(t, from, max_marks); }
-#endif
 };
 
 template <class K, class V>
@@ -1579,9 +1563,7 @@ struct SetObject : Object {
     static const Descriptor descriptor;
     detail::SetTable<T> table;
     void trace_fields(Tracer& t) const { table.trace_table(t); }
-#if defined(SNAKEHEAD_THREADS)
-    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return table.trace_from(t, from, max_marks); }
-#endif
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.slots, t, from, max_marks); }
 };
 
 // A dict display's unpack ({**d}): other's entries merged into `into` in order, a key already

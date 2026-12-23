@@ -95,6 +95,8 @@ struct ListObject : Object {
             items.trace_buffer(t);
         if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>)
             return snakehead::gc::trace_done;   // (nothing in it is a reference)
+        if (from >= items.size())
+            return snakehead::gc::trace_done;   // (shorter since)
         // (an int is looked at and mostly no reference: those take their time too)
         const std::size_t left = items.size() - from;
         const std::size_t end = left / 8 > max_marks ? from + static_cast<std::size_t>(max_marks) * 8 : items.size();

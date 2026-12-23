@@ -898,6 +898,20 @@ inline void shade(const Object *o) noexcept
  * mark's end; a deletion barrier (decision 2 (a2)) must revisit them. The
  * object must be of the current heap (S1: a heap's objects are used by the
  * thread whose current heap it is). */
+inline void before_move(const Object *o) noexcept;
+
+/* The same for p, an address inside an object of the current heap (the table that is a dict's
+ * member): the rest of that object's trace, if it is partway traced. */
+inline void before_move_inside(const void *p) noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    (void)p;
+#else
+    const Object *o = detail::current->state.partial;
+    if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
+        detail::finish_partial(*detail::current);
+#endif
+}
 inline void before_move(const Object *o) noexcept
 {
 #if defined(SNAKEHEAD_GC_MINI)
@@ -960,10 +974,11 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 [[nodiscard]] Status collect_step() noexcept;
 
 /* A step of about `ns` of the clock at most, and a nanosecond for each four bytes allocated since the
- * last one: of a thread that others may wait for (a program's threads). What the program allocates beside a mark or a sweep decides
- * how soon the next step is wanted, not how long it is: a mark that falls behind is stepped more
- * often. cut_steps(true) ends every such step early, at its next slice (a stop of all threads was
- * asked for), until cut_steps(false). */
+ * last one, in the slices of a time box (collect_until()) but finer. What the program allocates
+ * beside a mark or a sweep decides how soon the next step is wanted (step_wanted()), not how long
+ * it is: a mark that falls behind is stepped more often. What runs uncut in it is the time
+ * box's: the scan of the roots, and a mark's finish. cut_steps(true) ends every such step early, at
+ * its next slice (a stop of all threads was asked for), until cut_steps(false). */
 [[nodiscard]] Status collect_within(std::int64_t ns) noexcept;
 void cut_steps(bool cut) noexcept;
 
@@ -971,10 +986,11 @@ void cut_steps(bool cut) noexcept;
 [[nodiscard]] Status collect() noexcept;
 
 /* Whether collect_step() has work to do: a mark is due, or one or a sweep is
- * under way and enough was allocated since the last step (64 KiB); always in
+ * under way and enough was allocated since the last step (64 KiB; 16 KiB or less
+ * after collect_within()); always in
  * test mode. Two loads and a compare, for a safe point in compiled code
- * (Snakehead SPEC.md 10, 0.2), which calls collect_step() when it answers true
- * and its frames are rooted. collect_step() sets what it compares against. */
+ * (Snakehead SPEC.md 10, 0.2), which calls collect_within() when it answers true
+ * and its frames are rooted. Each step sets what it compares against. */
 inline bool step_wanted() noexcept
 {
     const detail::State &s = detail::current->state;

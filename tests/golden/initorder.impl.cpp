@@ -12,7 +12,8 @@
 // not where it is made: a table of functions reading variables assigned after the table. Keys
 // call __hash__ and __eq__, a sort with a key compares the keys, and a value put in a dict calls
 // nothing. A union holding None starts as None, a frozenset as null. A local variable's
-// annotation naming a class defined later is not a use (CPython never evaluates it).
+// annotation naming a class defined later is not a use (CPython never evaluates it). A module that
+// a function imports has run for what that function calls.
 module;
 
 #include <cstdint>
@@ -25,6 +26,7 @@ module initorder;
 
 import snakehead;
 import flaky;
+import late;
 import sizes;
 import state_;
 
@@ -63,46 +65,46 @@ const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Later>};
 
-// L29: def __init__(self, name: str) -> None:
+// L30: def __init__(self, name: str) -> None:
 void Box::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "initorder.py", 29};
+    static constexpr snakehead::Function fn_{"__init__", "initorder.py", 30};
     SNK_FRAME(void);
     SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
-// L32: def show(self) -> str:
+// L33: def show(self) -> str:
 snakehead::str Box::show()
 {
-    static constexpr snakehead::Function fn_{"show", "initorder.py", 32};
+    static constexpr snakehead::Function fn_{"show", "initorder.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     return ::snk::initorder::name + "/" + name;
 }
 
-// L35: def count(self) -> int:
+// L36: def count(self) -> int:
 snakehead::Int Box::count()
 {
-    static constexpr snakehead::Function fn_{"count", "initorder.py", 35};
+    static constexpr snakehead::Function fn_{"count", "initorder.py", 36};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return snakehead::len(::snk::initorder::count);
 }
 
-// L40: def __init__(self, v: int) -> None:
+// L41: def __init__(self, v: int) -> None:
 void Point::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "initorder.py", 40};
+    static constexpr snakehead::Function fn_{"__init__", "initorder.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
-// L43: def __eq__(self, other: object) -> bool:
+// L44: def __eq__(self, other: object) -> bool:
 bool Point::eq_(Point* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "initorder.py", 43};
+    static constexpr snakehead::Function fn_{"__eq__", "initorder.py", 44};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
@@ -113,61 +115,76 @@ bool Point::eq_(Point* other)
            snakehead::len(::snk::initorder::ORIGIN);
 }
 
-// L46: def __hash__(self) -> int:
+// L47: def __hash__(self) -> int:
 snakehead::Int Point::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "initorder.py", 46};
+    static constexpr snakehead::Function fn_{"__hash__", "initorder.py", 47};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     return v;
 }
 
-// L50: def helper() -> int:
+// L51: def helper() -> int:
 snakehead::Int helper()
 {
-    static constexpr snakehead::Function fn_{"helper", "initorder.py", 50};
+    static constexpr snakehead::Function fn_{"helper", "initorder.py", 51};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return snakehead::len(::snk::initorder::LATE);
 }
 
-// L66: def no_later() -> int:
+// L67: def no_later() -> int:
 snakehead::Int no_later()
 {
-    static constexpr snakehead::Function fn_{"no_later", "initorder.py", 66};
+    static constexpr snakehead::Function fn_{"no_later", "initorder.py", 67};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     Later* found = nullptr;
     return found == nullptr ? snakehead::Int(0) : snakehead::Int(1);
 }
 
-// L78: def load() -> int:
+// L79: def load() -> int:
 snakehead::Int load()
 {
-    static constexpr snakehead::Function fn_{"load", "initorder.py", 78};
+    static constexpr snakehead::Function fn_{"load", "initorder.py", 79};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     ::snk::flaky::snk_h_init();
-    SNK_CHECK(79);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     return ::snk::flaky::VALUE;
 }
 
-// L84: def log(what: str) -> int:
+// L85: def late_count() -> int:
+snakehead::Int late_count()
+{
+    static constexpr snakehead::Function fn_{"late_count", "initorder.py", 85};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    ::snk::late::snk_h_init();
+    SNK_CHECK(86);
+    snakehead::shadow::safe_point();
+    // L88: return late.count()
+    snakehead::Int count_1 = ::snk::late::count();
+    SNK_CHECK(88);
+    return count_1;
+}
+
+// L94: def log(what: str) -> int:
 snakehead::Int log(snakehead::str what)
 {
-    static constexpr snakehead::Function fn_{"log", "initorder.py", 84};
+    static constexpr snakehead::Function fn_{"log", "initorder.py", 94};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("top:", what);
     return snakehead::len(what);
 }
 
-// L89: def main() -> None:
+// L99: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "initorder.py", 89};
+    static constexpr snakehead::Function fn_{"main", "initorder.py", 99};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Box>, Box*, snakehead::str,
@@ -177,73 +194,78 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     Box* box = snakehead::init(box_obj.make(), "field");
     snakehead::shadow::root<1>(snk_roots_, box);
-    SNK_CHECK(90);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    // L91: print(box.show(), box.count())
+    // L101: print(box.show(), box.count())
     snakehead::str show_1 = box->show();
     snakehead::shadow::root<2>(snk_roots_, show_1);
-    SNK_CHECK(91);
+    SNK_CHECK(101);
     snakehead::Int count_1 = box->count();
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(91);
+    SNK_CHECK(101);
     snakehead::print(show_1, count_1);
     snakehead::shadow::root<2>(snk_roots_, show_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L92: print(NEXT, PICK(NEXT))
+    // L102: print(NEXT, PICK(NEXT))
     snakehead::Int result_1 = ::snk::initorder::PICK(::snk::initorder::NEXT);
-    SNK_CHECK(92);
+    SNK_CHECK(102);
     snakehead::print(::snk::initorder::NEXT, result_1);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::initorder::DOUBLE, ::snk::initorder::TRIPLE,
                      ::snk::initorder::union_text_(::snk::initorder::NOTHING),
                      ::snk::initorder::KINDS.sorted());
     snakehead::shadow::safe_point();
-    // L94: print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
+    // L104: print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
     bool eq_1 = ::snk::initorder::BY_NAME["one"]->eq_(::snk::initorder::ONE);
-    SNK_CHECK(94);
-    snakehead::list<snakehead::Int> snk_h_comp_94_62;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_94_62);
+    SNK_CHECK(104);
+    snakehead::list<snakehead::Int> snk_h_comp_104_62;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_104_62);
     {
-        auto&& snk_held_1 = ::snk::initorder::SORTED;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
-        for (Point* snk_h_v_p_94_62 : snk_held_1) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_94_62);
+        auto&& snk_held_2 = ::snk::initorder::SORTED;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+        for (Point* snk_h_v_p_104_62 : snk_held_2) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_104_62);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(94);
-            snk_h_comp_94_62.append(snk_h_v_p_94_62->v);
+            SNK_SAFEPOINT(104);
+            snk_h_comp_104_62.append(snk_h_v_p_104_62->v);
         }
     }
     snakehead::print(::snk::initorder::FROM_HANDLER, ::snk::initorder::FROM_CALLBACK, eq_1,
-                     snk_h_comp_94_62, ::snk::initorder::NO_LATER);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_94_62);
+                     snk_h_comp_104_62, ::snk::initorder::NO_LATER);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_104_62);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::initorder::load();
-            SNK_CHECK(96);
+            SNK_CHECK(106);
         },
         snakehead::quiet(snakehead::except<::snk::state_::Flaky>([&](::snk::state_::Flaky*) {
             snakehead::print("the first import failed");
             snakehead::shadow::safe_point();
         })));
     SNK_PASS
-    // L99: print(load(), load())
+    // L109: print(load(), load())
     snakehead::Int load_1 = ::snk::initorder::load();
     snakehead::shadow::root<6>(snk_roots_, load_1);
-    SNK_CHECK(99);
+    SNK_CHECK(109);
     snakehead::Int load_2 = ::snk::initorder::load();
-    SNK_CHECK(99);
+    SNK_CHECK(109);
     snakehead::print(load_1, load_2);
     snakehead::shadow::root<6>(snk_roots_, load_1);
+    snakehead::shadow::safe_point();
+    // L110: print(LATE_COUNT, late_count())
+    snakehead::Int late_count_1 = ::snk::initorder::late_count();
+    SNK_CHECK(110);
+    snakehead::print(::snk::initorder::LATE_COUNT, late_count_1);
     snakehead::shadow::safe_point();
 }
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 21};
+    static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return n * 2;
@@ -253,7 +275,7 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 54};
+    static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 55};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return snakehead::len(::snk::initorder::STATE);
@@ -263,7 +285,7 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_2::operator()(Point* p)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 58};
+    static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 59};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return p->v;
@@ -280,10 +302,10 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::frozenset<snakehead::str>, snakehead::list<Point*>,
               snakehead::Int, snakehead::Int);
     ::snk::sizes::snk_h_init();
-    SNK_CHECK(13);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     ::snk::state_::snk_h_init();
-    SNK_CHECK(15);
+    SNK_CHECK(16);
     ::snk::initorder::name = snakehead::stored_global<snakehead::str>("module");
     snakehead::shadow::safe_point();
     ::snk::initorder::count = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
@@ -302,15 +324,15 @@ void snk_h_top()
     ::snk::initorder::NOTHING = snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(std::variant<snakehead::list<snakehead::Int>,
                                                                                                                         std::monostate>{std::in_place_index<1>});
     snakehead::shadow::safe_point();
-    // L25: KINDS: frozenset[str] = frozenset(["a", "b"])
+    // L26: KINDS: frozenset[str] = frozenset(["a", "b"])
     snakehead::frozenset<snakehead::str> tmp_1 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"a",
                                                                                                          "b"});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(25);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     ::snk::initorder::KINDS = snakehead::stored_global<snakehead::frozenset<snakehead::str>>(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(25);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     ::snk::initorder::HANDLERS = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>>(snakehead::dict<snakehead::str,
                                                                                                                             snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_1{}}});
@@ -318,28 +340,28 @@ void snk_h_top()
     ::snk::initorder::CALLBACKS = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>{::snk::initorder::helper});
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L56: ONE = Point(1)
+    // L57: ONE = Point(1)
     Point* point_1 = snakehead::init(snakehead::make<Point>(), 1);
-    SNK_CHECK(56);
+    SNK_CHECK(57);
     ::snk::initorder::ONE = snakehead::stored_global<Point*>(point_1);
-    SNK_CHECK(56);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     ::snk::initorder::BY_NAME = snakehead::stored_global<snakehead::dict<snakehead::str, Point*>>(snakehead::dict<snakehead::str,
                                                                                                   Point*>{{"one", ::snk::initorder::ONE}});
     snakehead::shadow::safe_point();
-    // L58: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+    // L59: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
     Point* point_2 = snakehead::init(snakehead::make<Point>(), 2);
-    SNK_CHECK(58);
+    SNK_CHECK(59);
     snakehead::list<Point*> snk_u = snakehead::list<Point*>{point_2, ::snk::initorder::ONE};
     snakehead::fn<snakehead::Int(Point*)> snk_u_1 = lambda_closure_2{};
     snakehead::list<Point*> tmp_2 = snakehead::sorted_by(snk_u, snk_u_1, false);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    SNK_CHECK(58);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     ::snk::initorder::SORTED = snakehead::stored_global<snakehead::list<Point*>>(tmp_2);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(58);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     ::snk::initorder::STATE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                         2});
@@ -350,35 +372,41 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::initorder::ORIGIN = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
     snakehead::shadow::safe_point();
-    // L62: FROM_HANDLER: int = HANDLERS["a"]()
+    // L63: FROM_HANDLER: int = HANDLERS["a"]()
     snakehead::Int result_1 = ::snk::initorder::HANDLERS["a"]();
     snakehead::shadow::root<2>(snk_roots_, result_1);
-    SNK_CHECK(62);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     ::snk::initorder::FROM_HANDLER = snakehead::stored_global<snakehead::Int>(result_1);
     snakehead::shadow::root<2>(snk_roots_, result_1);
     snakehead::shadow::safe_point();
-    // L63: FROM_CALLBACK: int = CALLBACKS[0]()
+    // L64: FROM_CALLBACK: int = CALLBACKS[0]()
     snakehead::Int result_2 = ::snk::initorder::CALLBACKS[0]();
     snakehead::shadow::root<3>(snk_roots_, result_2);
-    SNK_CHECK(63);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     ::snk::initorder::FROM_CALLBACK = snakehead::stored_global<snakehead::Int>(result_2);
     snakehead::shadow::root<3>(snk_roots_, result_2);
     snakehead::shadow::safe_point();
-    // L71: NO_LATER = no_later()
+    // L72: NO_LATER = no_later()
     snakehead::Int no_later_1 = ::snk::initorder::no_later();
-    SNK_CHECK(71);
+    SNK_CHECK(72);
     ::snk::initorder::NO_LATER = snakehead::stored_global<snakehead::Int>(no_later_1);
-    SNK_CHECK(71);
+    SNK_CHECK(72);
+    snakehead::shadow::safe_point();
+    // L91: LATE_COUNT = late_count()
+    snakehead::Int late_count_1 = ::snk::initorder::late_count();
+    SNK_CHECK(91);
+    ::snk::initorder::LATE_COUNT = snakehead::stored_global<snakehead::Int>(late_count_1);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
     ::snk::initorder::main();
-    SNK_CHECK(102);
-    // L104: AFTER = log("after the main guard")
+    SNK_CHECK(113);
+    // L115: AFTER = log("after the main guard")
     snakehead::Int log_1 = ::snk::initorder::log("after the main guard");
-    SNK_CHECK(104);
+    SNK_CHECK(115);
     ::snk::initorder::AFTER = snakehead::stored_global<snakehead::Int>(log_1);
-    SNK_CHECK(104);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
 }
 
@@ -401,12 +429,12 @@ void snk_h_init()
     }
 }
 
-// L89: def main() -> None:
+// L99: def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::initorder::snk_h_init();
-    SNK_CHECK(89);
+    SNK_CHECK(99);
 }
 
 }  // namespace snk::initorder
