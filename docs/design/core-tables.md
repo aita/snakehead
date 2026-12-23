@@ -48,41 +48,45 @@ compares B, C, D.
 
 ## The short index: a dict of plain keys
 
-A slot is an entry's position and a part of its hash, the *tag*. Zero is an unused slot, one is a dropped one, and position
-`p` is stored as `p + 2`: an index is made by clearing its block, and the allocator's blocks are clear already.
+**A slot is a position and nothing else.** Zero is an unused slot, one a dropped one, and position `p` is stored as `p + 2`: an index is made by clearing its
+block, and the allocator's blocks are clear already. The bias goes into the address of the entries, so it costs no instruction.
 
-**The tag is the low bits of the mixed hash**, for every kind of plain key: `hash_key`'s result after `key_mix`, a str's and a tuple's
-too. The home slot is the tag under the mask. The next slot is the one after.
-**The entry keeps the tag too**, in the bytes beside its `live` mark that are padding today: no entry of a key or a value of eight bytes grows. The core reads the tags as a
-column, an address and a step, and knows nothing else of an entry.
+**The entry keeps the tag**: the low 32 bits of the mixed hash, for every kind of plain key (`hash_key`'s result after `key_mix`, a str's and a tuple's too). It lies in the
+bytes beside the entry's `live` mark that are padding today, so no entry of a key or a value of eight bytes grows. The core reads the tags as a column, an address and a step, and
+knows nothing else of an entry. The home slot is the tag under the mask, and the next slot is the one after.
 
-**Two forms**, by the number of slots:
+**Three sizes of an index:**
 
-| | Slot | Position | Tag | Up to |
-|---|---|---|---|---|
-| short | 32 bits | 16 | 16 | 65,536 slots: 43,690 entries |
-| long | 64 bits | 32 | 32 | 2**32 slots: 2,863,311,530 entries |
+| | Slot | Up to | Where |
+|---|---|---|---|
+| first | 16 bits | 8 slots: 5 entries | inside the dict's own object: 16 bytes, no allocation |
+| short | 16 bits | 65,536 slots: 43,690 entries | a block, of 32 slots (64 bytes) at first |
+| long | 32 bits | 2**32 slots: 2,863,311,530 entries | a block |
 
-- **The limit** follows from the tag: homes come from 32 bits, so there are at most 2**32 slots, two thirds of them taken. Dead
-  entries count until the next refill. Past it, a dict that is full of live entries stops with 4.3's fatal error, memory exhausted. With an int and an
-  int an entry has 24 bytes, so that is a dict of 69 GB.
-- **A first index has 32 short slots**, 128 bytes, enough for 21 entries. Today's first has 8 slots of 8 bytes, and grows at the sixth
-  entry to 32 of them.
-- **Small targets** never leave the short form unless a dict passes 43,690 entries, and nothing in its probes multiplies. There the hash itself is made in
-  32 bits (`size_t` is; the tag needs no more), as the 64-bit mixing costs two 64-bit multiplications a key.
-- The long form is out of line: one test of the form an operation, and no second copy of the loop in the caller.
+- **An empty dict needs no test**: its first index is there and clear.
+- The dict holds the address of its slots, which for the first index points into the dict itself. A collector that moves the dict moves the address with it, as it does for a list's elements.
+- **After a removal the first index is not filled to the brim again**: with three entries or more left at a refill, the next one has 32 slots. Otherwise a dict that stays at five entries
+  would refill at every change.
+- **The limit** (accepted): homes come from 32 bits, so there are at most 2**32 slots, two thirds of them taken. Dead entries count until the next refill. Past it a dict full
+  of live entries stops with 4.3's fatal error, memory exhausted. With an int and an int an entry has 24 bytes, so that is a dict of 69 GB.
+- **Small targets** stay with 16 bits unless a dict passes 43,690 entries, and nothing in a probe multiplies. There the hash is made in 32 bits, as the 64-bit mixing costs two 64-bit
+  multiplications a key.
+- The long form is out of line: one test of the form an operation.
 
-**Int keys do not compare tags.** This is a requirement: their own comparison is the same work. The question has two forms, one that
-gives a candidate where the tag agrees (strs, tuples, unions) and one that gives every live position it passes (keys that compare in an
-instruction or two).
+**The comparison depends on the key:**
 
-**Removing.** The slot becomes a dropped one at once, so no search meets a dead entry. Dropped slots are not taken again before a refill
-(decided): live and dropped slots together count against two thirds. The entry keeps its place and is marked dead, and
-`front`, the first live position, serves a dict used as a queue.
+- strs, tuples, unions: the entry's tag, then the key;
+- floats, bools, enums: the key alone;
+- **ints: a small int is equal to no word but its own**, so its search compares words, in a loop with no call in it. A big one takes a second loop, out of line. With both in one loop, the call
+  that compares two big ints makes the compiler save registers in every search, and that was the whole cost of an int's find in the first trial.
 
-**Removing the last entry or the first** (`popitem`, a queue, an LRU cache) must find its slot. The entry's tag gives it, so no key is hashed again.
+**Removing.** No search may meet a dead entry, so its slot is given up at once. Where the next slot is unused, no search passes this one: it becomes unused too, and so do the dropped slots just before it. Otherwise it
+is a dropped one until the next refill. (That dropped slots are not taken again, which is decided, holds: these are not dropped any more.) The entry keeps its place and is marked dead, and `front`, the first live position,
+serves a dict used as a queue. `popitem`, a queue and an LRU cache find the slot by the entry's tag, so no key is hashed again.
 
-**Refilling.** The caller moves its live entries together, the barrier before it. The core then places each entry's position by its tag, in a cleared block. No key is read, none is hashed,
+**One count decides about room**: the slots and the entries used up since the last refill. A removal does not lower it, except `popitem` where its slot became unused again.
+
+**Refilling.** The caller moves its live entries together, the barrier before it. The core clears a block, the same one where the size stays, and places each position by its tag. No key is read, none is hashed,
 and there is no scratch memory for anyone to own.
 
 ## CPython's dict index: keys that run code
@@ -165,42 +169,46 @@ T7 of SPEC.md 5.3 is the rule.
 
 ## The hash of a dict's key
 
-It moves as it is. Whether a str's should depend on a secret is a question of safety, for the owner (question 2 below).
+It moves as it is. Whether a str's should depend on a secret is a question of safety, for the owner (below).
 
 ## Measured
 
-Trials of the tables alone, with the write barrier, in instructions for one operation (callgrind, x86-64, `-O2`; gcc 13, then clang 18). `n` is the size of the
-dict. "Today" is `Table`; the trial has the short form with the tag in the entry, tags compared for strs and not for ints. `find` looks up every key in turn; `queue` removes the first entry
-and adds one.
+Trials of the tables alone, with the write barrier and without a lock, in instructions for one operation (callgrind, x86-64, `-O2`; gcc 13 / clang 18). `n` is the size of the dict. `find` looks up every
+key in turn, `make and empty` builds a dict and deletes each key, `queue` removes the first entry and adds one.
 
-| | gcc, today | gcc, trial | clang, today | clang, trial |
-|---|---|---|---|---|
-| str, find, n = 8 | 227 | 232 | 213 | 221 |
-| str, find, n = 1,000 | 258 | 230 | 238 | 215 |
-| str, not there, n = 1,000 | 255 | 167 | 240 | 160 |
-| str, building a dict of 8 | 618 | 274 | 590 | 247 |
-| str, building one of 1,000 | 539 | 286 | 502 | 256 |
-| str, `setdefault`, n = 100 | 1,204 | 563 | 1,135 | 506 |
-| str, build and `popitem` all, n = 100 | 772 | 367 | 712 | 336 |
-| str, `queue`, n = 100 | 504 | 286 | 480 | 260 |
-| int, find, n = 8 | 49 | 56 | 65 | 68 |
-| int, find, n = 1,000 | 56 | 63 | 69 | 74 |
-| int, not there, n = 1,000 | 60 | 66 | 76 | 81 |
-| int, `d[k] = v` of a key there, n = 1,000 | 107 | 107 | 112 | 92 |
-| int, building a dict of 8 | 338 | 162 | 342 | 152 |
-| int, building one of 1,000 | 228 | 183 | 230 | 175 |
-| int, `queue`, n = 100 | 232 | 186 | 240 | 182 |
+| | today | short index |
+|---|---|---|
+| int, find, n = 1 | 77 / 107 | 71 / 88 |
+| int, find, n = 8 | 49 / 65 | 43 / 47 |
+| int, find, n = 1,000 | 55 / 69 | 43 / 46 |
+| int, not there, n = 8 | 52 / 70 | 44 / 53 |
+| int, not there, n = 100 | 36 / 53 | 35 / 42 |
+| int, `d[k] = v` of a key there, n = 8 | 101 / 111 | 90 / 85 |
+| int, build, n = 1 | 441 / 474 | 251 / 275 |
+| int, build, n = 1,000 | 226 / 230 | 160 / 154 |
+| int, make and empty, n = 1 | 644 / 566 | 452 / 369 |
+| int, make and empty, n = 2 | 441 / 408 | 323 / 282 |
+| int, queue, n = 100 | 228 / 241 | 176 / 172 |
+| str, find, n = 8 | 227 / 214 | 227 / 201 |
+| str, find, n = 1,000 | 257 / 238 | 224 / 196 |
+| str, not there, n = 1 | 167 / 177 | 176 / 166 |
+| str, not there, n = 1,000 | 255 / 240 | 169 / 149 |
+| str, build, n = 8 | 618 / 592 | 275 / 260 |
+| str, `setdefault`, n = 100 | 1,204 / 1,133 | 520 / 477 |
+| str, make and empty, n = 1 | 1,040 / 941 | 759 / 633 |
+| str, `popitem` after building, n = 100 | 773 / 712 | 345 / 319 |
+| str, queue, n = 100 | 504 / 481 | 277 / 259 |
 
-- **An int's find is not settled.** It takes 3 to 7 instructions more here, 4 to 14%, where 3% is the limit. Other ways to write the same loop gave from 2 fewer than today to 14 more, and no
-  one of them was best with both compilers. Step 2 of the work is not done before this is within the limit.
-- **A dict of one entry** costs more to make than today with gcc and ints (440 to 460) and to change in turn (314 to 419): its first block is twice as large.
-- **The tag in the entry** is worth its place: without it `queue` of strs takes 439 and 388 at n = 100, and `popitem` 497 and 445.
-- **Testing the form** costs a find 2 to 7 instructions and a store 7 to 12; `setdefault` with clang 45, as the search is no longer in line with the adding.
-- **In line or called.** A question to the core as a call costs an int's search 3 to 30 instructions more, a str's 5 to 12.
-- **CPython's index** (`HashedTable` against the same in the core, str keys treated as keys that run code): with the question called, a find takes 3% more with gcc and 11% more with clang; in line,
-  2% more with both. Storing to a key that is there takes 4 to 16% more in line, not explained yet. This trial kept the hashes beside the slots, not in the entries.
-
-**A look over 8 tags in a row** in place of an index was tried for small dicts: finding an int took 5 to 11 ns against 3 to 4 today, so there is no such form.
+- **The limit of 3% holds** for the sizes tried, 1 to 1,000, but in one place: a str that is not in a dict of one or two entries, 5 to 6% with gcc (clang 6% less), since 8 slots are fuller than today's first index with so few
+  bits of the hash.
+- **The first index in the object** is what makes a dict of one or two cheap: without it, making and emptying one takes 629 and 549 with an int. The object grows by those 16 bytes and loses 8 or more of a second vector.
+- **The tag in the entry, not in the slot**, costs a look at an entry where a slot is taken by another key. In time (ns, gcc / clang) for 300,000 entries: int, find: today 33 / 47, tag in the slot 29 / 31, position
+  alone 25 / 25; str, find: 117 / 119, 83 / 96, 98 / 87; str, not there: 168 / 183, 84 / 95, 98 / 103. At 30,000 and below the position alone is the best or equal, in a quarter of the memory.
+- **CPython's index**, with the hash in the entry, against `HashedTable` (str keys treated as keys that run code): a store to a key that is there takes 3 to 4% more with gcc and 8 to 9% less with clang; a find 5 to 6% and 1% more; a
+  key not there 6 to 8% more and 2% less; building 5 to 13% and 13 to 19% less. The 16% that a store seemed to cost was gcc making two calls of the search and the store: they must be in line. Such an operation also runs
+  the program's `__eq__`, which none of these figures has.
+- **A look over 8 tags in a row** in place of an index was tried for small dicts: finding an int took 5 to 11 ns against 3 to 4 today, so there is no such form.
+- The trial agrees with a plain list of pairs after 800,000 random operations (small and big ints, and strs).
 
 ## Order of the work
 
@@ -217,15 +225,14 @@ Each step is a commit with figures in instructions, and leaves everything workin
 
 ## Decided
 
+- The limit of 2.86 billion entries in a dict of plain keys, with the fatal error of exhausted memory past it.
 - Dropped slots of a plain dict are not taken again before a refill. (CPython's tables do take them.)
 - The entries stay typed, in the C++ layer. Whether they follow into the core, moved by their size and traced by a function of their type, is decided when the containers written in
   Python are designed.
 
-## Questions for the owner
+## Question for the owner
 
-1. **The limit**: a dict of plain keys ends at 2.86 billion entries, with the fatal error of exhausted memory. Proposed: accept it. The alternative is a third form with 128-bit
-   slots, which nothing else needs.
-2. **Keys chosen to collide.** Whoever sends a program its str keys can choose thousands with one hash, and make each lookup as slow as a list's.
+1. **Keys chosen to collide.** Whoever sends a program its str keys can choose thousands with one hash, and make each lookup as slow as a list's.
    Today nothing prevents it.
    - **(a) Nothing**, as today.
    - **(b) A keyed hash with a secret.** SipHash-1-3 with a random key, which the core has for `hash()`, or a faster hash in which every multiplication takes a part of the secret.
