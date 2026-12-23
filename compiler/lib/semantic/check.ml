@@ -3767,7 +3767,9 @@ and builtin_print fs loc args (kws : A.keyword list) =
       | Some (("sep" | "end") as a), _ ->
         if List.mem_assoc a !seps then error k.kloc "print() takes %s= once" a;
         seps := !seps @ [ (a, k.value) ]
-      | Some a, _ -> error k.kloc "print(%s=...) is not supported yet" a
+      | Some "flush", A.Constant (A.Bool false | A.None_) -> ()
+      | Some "flush", _ -> error k.kloc "print(flush=...) is supported only where the print() is a statement of its own"
+      | Some a, _ -> error k.kloc "print() has no parameter %s (CPython raises TypeError)" a
       | None, _ -> error k.kloc "** arguments are not supported") kws;
   let simple (x : expr) =
     match x.e with
@@ -8182,6 +8184,9 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "exit"); _ }, args, kws); _ }
     when global_of fs m = Some (GModule MSys) ->
     one (Raise (Some (sys_exit fs loc args kws), None))
+  | A.Expr { desc = A.Call (({ desc = A.Name "print"; _ } as f), args, kws); loc = ploc }
+    when builtin_name fs "print" && List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
+    flushed_print fs loc f ploc args kws
   | A.Expr e -> one (ExprStmt (check_expr fs e))
   | A.Assign ([ ({ desc = A.Attribute _ | A.Subscript _; _ } as target) ], value) when mentions (bound_by [ target; value ]) target && not (match value.desc with A.Name n -> n = Hidden.stored value.loc | _ -> false) ->
     (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
@@ -8946,7 +8951,66 @@ and check_for fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) (ore
     stmts
   | None -> check_for_ fs loc target iter body
 
+(* print(..., flush=f): the print(), then its stream flushed where f is true *)
+and flushed_print fs loc f ploc args (kws : A.keyword list) =
+  let flush, others = List.partition (fun (k : A.keyword) -> k.arg = Some "flush") kws in
+  let value = match flush with
+    | [ k ] -> k.value
+    | k :: _ -> error k.kloc "print() takes flush= once"
+    | [] -> assert false in
+  let stderr = List.exists (fun (k : A.keyword) -> k.arg = Some "file" && (match k.value.desc with A.Attribute (_, "stderr") -> true | _ -> false)) others in
+  (* (each statement made in its place: their ids are their order) *)
+  let flushed () = mk_stmt (ExprStmt Builtin_facts.(call_rt (runtime ~level:Heap (CFunc "snakehead::flush_output")) TNone loc [ mk (Bool stderr) TBool loc ])) loc in
+  let print () = mk_stmt (ExprStmt (check_expr fs (A.mk (A.Call (f, args, others)) ploc))) loc in
+  match value.desc with
+  | A.Constant (A.Bool false | A.None_) -> [ print () ]
+  | A.Constant (A.Bool true) -> let p = print () in [ p; flushed () ]
+  | _ ->
+    (* evaluated with the arguments: before them, which only shows where one of them runs code *)
+    if not (List.for_all a_runs_nothing (args @ List.filter_map (fun (k : A.keyword) -> if k.arg = Some "file" then None else Some k.value) others)) then
+      error value.loc "print(flush=...) of a value that is not True or False is not supported yet beside an argument that runs code: assign the arguments first";
+    let c = check_cond fs value in
+    let v = new_var (Hidden.part "flush" value.loc) TBool in
+    let c = if c.ty = TBool then c else mk (Truth c) TBool value.loc in
+    let held = mk_stmt (Assign (v, c)) loc in
+    let p = print () in
+    let f = flushed () in
+    [ held; p; mk_stmt (If (mk (Local v) TBool value.loc, [ f ], [])) loc ]
+
+(* for x in range(a, b, k) (or reversed(range(a, b, k)), [back]) where k is computed: the count of
+   the values first, then each from its place *)
+and computed_range fs loc (target : A.expr) rloc ~back a b k body =
+  List.iter (fun x -> ignore (int_arg fs x "range() takes ints")) [ a; b; k ];
+  let at desc = A.mk desc rloc in
+  let name part = at (A.Name (Hidden.part part rloc)) in
+  let int n = at (A.Constant (A.Int (string_of_int n))) in
+  let bin x op y = at (A.BinOp (x, op, y)) in
+  let stmt s = { A.s; sloc = loc } in
+  let set part x = stmt (A.Assign ([ name part ], x)) in
+  let start = name "range_start" and step = name "range_step" and i = name "range_at" and n = name "range_count" in
+  let positive = at (A.Compare (step, [ A.Gt ], [ int 0 ])) in
+  let count = bin (bin (bin (bin (name "range_stop") A.Sub start) A.Add step) A.Sub (at (A.IfExp (positive, int 1, bin (int 0) A.Sub (int 1))))) A.FloorDiv step in
+  let place = if back then bin (bin n A.Sub (int 1)) A.Sub i else i in
+  let zero = at (A.Call (at (A.Name (Hidden.builtin "ValueError")), [ at (A.Constant (A.Str "range() arg 3 must not be zero")) ], [])) in
+  check_block fs [
+    set "range_start" a; set "range_stop" b; set "range_step" k;
+    stmt (A.If (at (A.Compare (step, [ A.Eq ], [ int 0 ])), [ stmt (A.Raise (Some zero, None)) ], []));
+    set "range_count" count;
+    stmt (A.For (i, at (A.Call (at (A.Name "range"), [ n ], [])),
+                 { A.s = A.Assign ([ target ], bin start A.Add (bin place A.Mult step)); sloc = target.loc } :: body, [])) ]
+
 and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
+  (* whether range()'s step is known when compiling *)
+  let known_step k = let k = check_expr fs k in const_int k <> None || (Types.const_exact k && const_value k <> None) in
+  match iter.desc with
+  | A.Call ({ desc = A.Name "range"; _ }, [ a; b; k ], []) when builtin_name fs "range" && not (dynamic_now ()) && not (known_step k) ->
+    computed_range fs loc target iter.loc ~back:false a b k source_body
+  | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, [ a; b; k ], []); loc = rloc } ], [])
+    when builtin_name fs "reversed" && builtin_name fs "range" && not (dynamic_now ()) && not (known_step k) ->
+    computed_range fs loc target rloc ~back:true a b k source_body
+  | _ -> check_for_known fs loc target iter source_body
+
+and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
   (* range(a, f(b)) in dynamic code: a is found to be no int after f has run, so by the range object *)
   let rec later_runs = function
     | (a : A.expr) :: rest ->
