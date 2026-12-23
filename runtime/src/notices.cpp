@@ -55,7 +55,8 @@ What is used, from where, and what was changed:
 - snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
 - snakehead/runtime/src/bigint.cpp: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, kmul_split, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, _PyLong_Frexp, PyLong_AsDouble, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: C++ over spans of 30-bit digits and std::vector scratch, the result a tagged word or a Big on the collector's heap; errors raised in Snakehead's returning form; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
-- snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping, ADJUST_INDICES, handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: C++ over UTF-8 with our own tables; one group size and separator; digits from std::to_chars.
+)notice",
+R"notice(- snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping, ADJUST_INDICES, handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: C++ over UTF-8 with our own tables; one group size and separator; digits from std::to_chars.
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
 
 A. HISTORY OF THE SOFTWARE
@@ -72,8 +73,7 @@ in Reston, Virginia where he released several versions of the
 software.
 
 In May 2000, Guido and the Python core development team moved to
-)notice",
-R"notice(BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
+BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
 year, the PythonLabs team moved to Digital Creations, which became
 Zope Corporation.  In 2001, the Python Software Foundation (PSF, see
 https://www.python.org/psf/) was formed, a non-profit organization
@@ -215,7 +215,8 @@ breach of its terms and conditions.
 
 6. This License Agreement shall be governed by and interpreted in all
 respects by the law of the State of California, excluding conflict of
-law provisions.  Nothing in this License Agreement shall be deemed to
+)notice",
+R"notice(law provisions.  Nothing in this License Agreement shall be deemed to
 create any relationship of agency, partnership, or joint venture
 between BeOpen and Licensee.  This License Agreement does not grant
 permission to use BeOpen trademarks or trade names in a trademark
@@ -239,8 +240,7 @@ Reston, VA 20191 ("CNRI"), and the Individual or Organization
 source or binary form and its associated documentation.
 
 2. Subject to the terms and conditions of this License Agreement, CNRI
-)notice",
-R"notice(hereby grants Licensee a nonexclusive, royalty-free, world-wide
+hereby grants Licensee a nonexclusive, royalty-free, world-wide
 license to reproduce, analyze, test, perform and/or display publicly,
 prepare derivative works, distribute, and otherwise use Python 1.6.1
 alone or in any derivative version, provided, however, that CNRI's
@@ -373,7 +373,8 @@ are met:
  permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+)notice",
+R"notice("AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
 LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
 A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
 CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
@@ -395,8 +396,7 @@ https://github.com/majek/csiphash/
 ==============================================================================
 
 hash() of a str uses SipHash-1-3 as CPython's Python/pyhash.c has it, which is based on
-)notice",
-R"notice(csiphash. Its notice, as CPython keeps it:
+csiphash. Its notice, as CPython keeps it:
 
 What is used, from where, and what was changed:
 - snakehead/runtime/src/builtins.cpp: siphash13, through CPython's pyhash.c. Changes: C++, the rounds as lambdas.
