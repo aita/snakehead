@@ -325,7 +325,7 @@ MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
 # the header form, with a note, and runs them as any other
-RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses"}
+RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses"}
 RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 
 
