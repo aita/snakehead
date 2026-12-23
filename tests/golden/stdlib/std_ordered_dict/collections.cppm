@@ -677,6 +677,9 @@ template <class K, class V> bool _values_of<K, V>::snk_h_step(V& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -835,6 +838,9 @@ template <class K, class V> bool _items_of<K, V>::snk_h_step(std::pair<K, V>& ou
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();

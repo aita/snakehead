@@ -206,14 +206,14 @@ l 1099 1102
 1174 160 print(next(th))
 1183 161 print(th.throw(ValueError("boom")))
 1193 162 print(next(th, None))
-1205 164 x: int | None = 4
-1208 165 assert x is not None
-1213 166 print(x + 1)
-1217 167 assert len("abc") == 3, "length"
-1222 168 assert 1 < 2
-1227 169 assert False, "tail assert"
-f 977 1232 128 main
-1235 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
-1240 172 main()
-f 1236 1243 1 <module>
-1246 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+1204 164 x: int | None = 4
+1207 165 assert x is not None
+1212 166 print(x + 1)
+1216 167 assert len("abc") == 3, "length"
+1221 168 assert 1 < 2
+1226 169 assert False, "tail assert"
+f 977 1231 128 main
+1234 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+1239 172 main()
+f 1235 1242 1 <module>
+1245 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with

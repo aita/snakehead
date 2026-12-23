@@ -1,0 +1,73 @@
+snakehead-sourcemap 1
+file union_many.cppm union_many.py
+0 141 main()
+77 8 class N0:
+104 14 class N1:
+131 20 class N2:
+158 26 class N3:
+185 32 class N4:
+212 38 class N5:
+239 44 class N6:
+266 50 class N7:
+293 56 class N8:
+320 62 class N9:
+347 68 class N10:
+374 74 class N11:
+401 80 class N12:
+428 86 class N13:
+455 92 class N14:
+482 98 class N15:
+509 104 class N16:
+536 110 class N17:
+563 116 class N18:
+590 122 class N19:
+file union_many.impl.cpp union_many.py
+0 141 main()
+g 36
+g 43
+g 76
+g 83
+g 116
+g 123
+g 156
+g 163
+g 196
+g 203
+g 236
+g 243
+g 276
+g 283
+g 316
+g 323
+g 356
+g 363
+g 396
+g 403
+g 436
+g 443
+g 476
+g 483
+g 516
+g 523
+g 556
+g 563
+g 596
+g 603
+g 636
+g 643
+g 676
+g 683
+g 716
+g 723
+g 756
+g 763
+g 796
+g 803
+824 130 def same(a: Node, b: Node) -> bool:
+832 131 return a == b
+f 828 833 130 same
+836 134 def main() -> None:
+845 135 a: Node = N3(N7(None, None), None)
+849 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
+855 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
+f 837 874 134 main

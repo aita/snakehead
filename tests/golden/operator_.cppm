@@ -74,6 +74,9 @@ template <class T> bool gt(T a, T b)
 // Same as a + b.
 template <class T> T add(T a, T b)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 

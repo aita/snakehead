@@ -484,7 +484,7 @@ void main()
     snakehead::print("in a dict");
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::dict<Base*, snakehead::Int>{{b1, 1}}.contains(s),
-                     union_text_(snakehead::dict<Base*, snakehead::Int>{{b1, 1}}.get_or_none(s)));
+                     ::snk::eq_reflected::union_text_(snakehead::dict<Base*, snakehead::Int>{{b1, 1}}.get_or_none(s)));
     snakehead::shadow::root<10>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::print("list ==");

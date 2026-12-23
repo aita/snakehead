@@ -66,22 +66,22 @@ f 203 222 59 first_word
 268 74 print(a.value_text(), b.value_text(), Node("c").value_text())
 288 75 if a.next is not None and a.next.value is not None:
 295 76 print("next has", a.next.value)
-300 77 print(first_word(a), first_word(b), first_word(Node("z")))
-317 78 print(kind(3), kind(2.5), kind("s"), kind(None))
-344 79 mixed: list[int | str] = [1, "two", 3]
-352 80 print(mixed, total(mixed))
-357 81 maybe: list[int | None] = [None, 4]
-361 82 print(maybe, {"k": mixed})
-365 83 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
-368 84 tags[2] = Color.BLUE
-369 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
-377 86 seen: set[str | int | None] = {1, "a", None}
-387 87 seen.add(1)
-390 88 seen.add("b")
-394 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
-400 90 h = Holder(Spot(1))
-404 91 print(isinstance(h.p, int), Holder(2).p)
-412 92 if a.next is not None:
-413 93 a.unlink()
-416 94 print(a.next.name)
-f 226 420 66 main
+301 77 print(first_word(a), first_word(b), first_word(Node("z")))
+318 78 print(kind(3), kind(2.5), kind("s"), kind(None))
+345 79 mixed: list[int | str] = [1, "two", 3]
+353 80 print(mixed, total(mixed))
+358 81 maybe: list[int | None] = [None, 4]
+362 82 print(maybe, {"k": mixed})
+366 83 tags: dict[int | str, Color] = {1: Color.RED, "x": Color.BLUE}
+369 84 tags[2] = Color.BLUE
+370 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
+378 86 seen: set[str | int | None] = {1, "a", None}
+389 87 seen.add(1)
+392 88 seen.add("b")
+396 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
+402 90 h = Holder(Spot(1))
+406 91 print(isinstance(h.p, int), Holder(2).p)
+414 92 if a.next is not None:
+415 93 a.unlink()
+418 94 print(a.next.name)
+f 226 422 66 main

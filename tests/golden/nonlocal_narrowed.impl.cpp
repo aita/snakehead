@@ -271,7 +271,7 @@ void union_again()
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::print(union_text_(u->value));
+    snakehead::print(::snk::nonlocal_narrowed::union_text_(u->value));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }

@@ -161,7 +161,7 @@ SNK_SMALL snakehead::str kind(std::variant<double, snakehead::Int, snakehead::st
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 1 || x.index() == 0) {
-        return "numeric " + snakehead::str(union_text_(x));
+        return "numeric " + snakehead::str(::snk::union_features::union_text_(x));
     }
     // L48: return show(x)
     snakehead::str show_1 = ::snk::union_features::show(std::variant<snakehead::Int,
@@ -293,7 +293,8 @@ void main()
     if (and_1) {
         // L76: print("next has", a.next.value)
         SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 76);
-        snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));
+        snakehead::print("next has",
+                         ::snk::union_features::union_text_(snakehead::not_none(a->next)->value));
         snakehead::shadow::safe_point();
     }
     // L77: print(first_word(a), first_word(b), first_word(Node("z")))
@@ -374,16 +375,17 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, tags);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::set<std::variant<snakehead::Int, snakehead::str, std::monostate>> seen = snakehead::set<std::variant<snakehead::Int, snakehead::str, std::monostate>>{std::variant<snakehead::Int,
-                                                                                                                                                                     snakehead::str,
-                                                                                                                                                                     std::monostate>{std::in_place_index<0>, 1},
-                                                                                                                                                                     std::variant<snakehead::Int,
-                                                                                                                                                                     snakehead::str,
-                                                                                                                                                                     std::monostate>{std::in_place_index<1>, "a"},
-                                                                                                                                                                     std::variant<snakehead::Int,
-                                                                                                                                                                     snakehead::str,
-                                                                                                                                                                     std::monostate>{std::in_place_index<2>}};
+    snakehead::set<std::variant<snakehead::Int, snakehead::str, std::monostate>> seen = snakehead::set_constant<std::variant<snakehead::Int, snakehead::str, std::monostate>>({std::variant<snakehead::Int,
+                                                                                                                                                                               snakehead::str,
+                                                                                                                                                                               std::monostate>{std::in_place_index<0>, 1},
+                                                                                                                                                                               std::variant<snakehead::Int,
+                                                                                                                                                                               snakehead::str,
+                                                                                                                                                                               std::monostate>{std::in_place_index<1>, "a"},
+                                                                                                                                                                               std::variant<snakehead::Int,
+                                                                                                                                                                               snakehead::str,
+                                                                                                                                                                               std::monostate>{std::in_place_index<2>}});
     snakehead::shadow::root<13>(snk_roots_, seen);
+    snakehead::shadow::safe_point();
     seen.add(std::variant<snakehead::Int, snakehead::str,
              std::monostate>{std::in_place_index<0>, 1});
     snakehead::shadow::safe_point();
@@ -406,7 +408,7 @@ void main()
                                        snakehead::Int>{std::in_place_index<1>, 2});
     snakehead::shadow::root<14>(snk_roots_, holder_1);
     SNK_CHECK(91);
-    snakehead::print(snk_u, union_text_(holder_1->p));
+    snakehead::print(snk_u, ::snk::union_features::union_text_(holder_1->p));
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     if (a->next != nullptr) {

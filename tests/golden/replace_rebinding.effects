@@ -1,0 +1,6 @@
+move: noraise; may allocate: line 18 allocates a P object (it escapes: stored in a module variable at line 18)
+local: noraise; may allocate: line 23 allocates a P object (it escapes: stored in a variable a closure shares at line 23)
+main: noraise; may allocate: line 34 calls move, which allocates a P object (it escapes: stored in a module variable at line 18) (line 18)
+$init: noraise; may allocate: line 13 allocates a P object (it escapes: stored in a module variable at line 13)
+$start: noraise; may allocate: line 33 calls $init, which allocates a P object (it escapes: stored in a module variable at line 13) (line 13)
+change (line 25): noraise; may allocate: line 27 allocates a P object (it escapes: stored in a variable a closure shares at line 27)

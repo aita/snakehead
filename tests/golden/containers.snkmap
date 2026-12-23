@@ -33,13 +33,13 @@ f 22 45 5 word_counts
 139 35 seen.discard(8)
 141 36 seen.remove(1)
 144 37 odd = {1, 3, 5, 7}
-146 38 print(sorted(seen), sorted(seen | odd), sorted(seen & odd), sorted(odd - seen), 3 in seen, len(seen))
-151 39 squares = {1: 1, 2: 4, 3: 9}
-155 40 squares[4] = 16
-156 41 squares[2] = 0
-157 42 print(squares, bool(squares), not squares)
-160 43 empty: dict[int, int] = {}
-162 44 if not empty:
-163 45 print("empty")
-167 46 print(squares[10])
-f 49 170 15 main
+147 38 print(sorted(seen), sorted(seen | odd), sorted(seen & odd), sorted(odd - seen), 3 in seen, len(seen))
+152 39 squares = {1: 1, 2: 4, 3: 9}
+156 40 squares[4] = 16
+157 41 squares[2] = 0
+158 42 print(squares, bool(squares), not squares)
+161 43 empty: dict[int, int] = {}
+163 44 if not empty:
+164 45 print("empty")
+168 46 print(squares[10])
+f 49 171 15 main

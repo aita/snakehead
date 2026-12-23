@@ -187,8 +187,7 @@ void main()
     std::variant<double, std::monostate> maybe_2 = ::snk::int_to_float::maybe(4);
     snakehead::shadow::root<7>(snk_roots_, maybe_2);
     SNK_CHECK(55);
-    snakehead::print(union_text_(maybe_1), maybe_2.index() == 1);
-    snakehead::shadow::root<6>(snk_roots_, maybe_1);
+    snakehead::print(::snk::int_to_float::union_text_(maybe_1), maybe_2.index() == 1);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();

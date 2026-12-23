@@ -1741,8 +1741,7 @@ void Account::init_(snakehead::Int balance)
 // L136: contextmanager def transaction(self, amount: int) -> Iterator[int]:
 snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* Account::_contextmanager_transaction(snakehead::Int amount)
 {
-    static constexpr snakehead::Function fn_{"_contextmanager_transaction",
-                                             "contextlib_contextmanager.py", 136};
+    static constexpr snakehead::Function fn_{"transaction", "contextlib_contextmanager.py", 136};
     SNK_FRAME(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
     SNK_ENTER();
     return snakehead::make<::snk::contextlib_contextmanager::Account_Zucontextmanager_transaction>(this,
@@ -1918,8 +1917,7 @@ namespace snk::contextlib_contextmanager {
 
 snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* _contextmanager_plain_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"_contextmanager_plain",
-                                             "contextlib_contextmanager.py", 109};
+    static constexpr snakehead::Function fn_{"plain", "contextlib_contextmanager.py", 109};
     SNK_FRAME(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
     SNK_ENTER();
     return snakehead::make<::snk::contextlib_contextmanager::_contextmanager_plain_gen>();
@@ -1955,8 +1953,7 @@ void plain_closure_1::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* _contextmanager_captured_closure_2::operator()(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"_contextmanager_captured",
-                                             "contextlib_contextmanager.py", 117};
+    static constexpr snakehead::Function fn_{"captured", "contextlib_contextmanager.py", 117};
     SNK_FRAME(snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*);
     SNK_ENTER();
     return snakehead::make<::snk::contextlib_contextmanager::_contextmanager_captured_gen>(prefix,

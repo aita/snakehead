@@ -445,9 +445,12 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy
 // L437: def __eq__(self, other: object) -> bool:
 template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
 {
+    snakehead::Unrooted unrooted_;
     if (!true) {
         return false;
     }
+    SNK_ROOTS(snakehead::ctx(), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, other);
     return snakehead::py_eq(_d, other->_d);
 }
 
@@ -1480,6 +1483,9 @@ template <class K, class V> bool _values_of<K, V>::snk_h_step(V& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -1638,6 +1644,9 @@ template <class K, class V> bool _items_of<K, V>::snk_h_step(std::pair<K, V>& ou
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -3071,10 +3080,14 @@ template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZusetitem_Zu(K key, 
 template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(key));
+    snakehead::shadow::root<0>(snk_roots_, key);
     _d.erase(key);
+    snakehead::shadow::root<0>(snk_roots_, key);
     SNK_CHECK(621);
     // L622: self._unlink(self._map.pop(key))
     Link_<K>* tmp_1 = _map.pop(key);
+    snakehead::shadow::root<0>(snk_roots_, key);
     SNK_CHECK(622);
     _unlink(tmp_1);
 }
@@ -3205,13 +3218,23 @@ template <class K, class V> void OrderedDict<K, V>::clear()
 template <class K, class V> V OrderedDict<K, V>::pop(K key, snakehead::tuple_of<V> default_)
 {
     SNK_LIB_FRAME(V);
+    SNK_ROOTS(snakehead::ctx(), decltype(key), decltype(default_), V);
+    snakehead::shadow::root<0>(snk_roots_, key);
+    snakehead::shadow::root<1>(snk_roots_, default_);
     if (!_d.contains(key) && snakehead::len(default_) != 0) {
+        snakehead::shadow::root<0>(snk_roots_, key);
         return default_[0];
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, key);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     V value = _d.pop(key);
+    snakehead::shadow::root<2>(snk_roots_, value);
+    snakehead::shadow::root<0>(snk_roots_, key);
     SNK_CHECK(672);
     // L673: self._unlink(self._map.pop(key))
     Link_<K>* tmp_1 = _map.pop(key);
+    snakehead::shadow::root<0>(snk_roots_, key);
     SNK_CHECK(673);
     _unlink(tmp_1);
     return value;
@@ -3225,6 +3248,8 @@ template <class K, class V> std::pair<K, V> OrderedDict<K, V>::popitem(bool last
 {
     SNK_LIB_FRAME(std::pair<K, V>);
     Link_<K>* link = last ? static_cast<Link_<K>*>(_last) : static_cast<Link_<K>*>(_first);
+    SNK_ROOTS(snakehead::ctx(), Link_<K>*, K);
+    snakehead::shadow::root<0>(snk_roots_, link);
     if (link == nullptr) {
         // L683: raise KeyError("dictionary is empty")
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("dictionary is empty"))),
@@ -3235,6 +3260,7 @@ template <class K, class V> std::pair<K, V> OrderedDict<K, V>::popitem(bool last
     SNK_CHECK(685);
     // L686: return (link.key, self._d.pop(link.key))
     K tmp_1 = link->key;
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     V tmp_2 = _d.pop(link->key);
     SNK_CHECK(686);
     return {tmp_1, tmp_2};
@@ -3488,9 +3514,15 @@ template <class K> void Counter<K>::snk_u_ZuZusetitem_Zu(K key, snakehead::Int v
 template <class K> void Counter<K>::snk_u_ZuZudelitem_Zu(K elem)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(elem));
+    snakehead::shadow::root<0>(snk_roots_, elem);
     if (_d.contains(elem)) {
+        snakehead::shadow::root<0>(snk_roots_, elem);
         _d.erase(elem);
+        snakehead::shadow::root<0>(snk_roots_, elem);
         SNK_CHECK(786);
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, elem);
     }
 }
 
@@ -3696,12 +3728,17 @@ template <class K> bool Counter<K>::eq_(Counter<K>* other)
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
+    snakehead::Unrooted unrooted_;
     if (!true) {
         return false;
     }
     // L859: return self <= other and other <= self
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(859);
+    snakehead::shadow::safe_point();
     bool and_1 = _le_1;
     if (and_1) {
         bool _le_2 = other->snk_u_ZuZule_Zu(this);
@@ -3718,12 +3755,19 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
     K elem;
+    SNK_ROOTS(depth_.context(), decltype(other), K, K, snakehead::Int,
+              snakehead::shadow::ErasedWide, K, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::shadow::root<1>(snk_roots_, elem);
     for (K elem_item_1 : _d) {
-        elem = elem_item_1;
+        snakehead::shadow::root<2>(snk_roots_, elem_item_1);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, elem = elem_item_1);
         SNK_SAFEPOINT(863);
         // L864: if self[elem] > other[elem]:
         //           return False
         snakehead::Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);
+        snakehead::shadow::root<3>(snk_roots_, _getitem_1);
         SNK_CHECK(864);
         snakehead::Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);
         SNK_CHECK(864);
@@ -3731,17 +3775,24 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
             return false;
         }
     }
-    for (K elem_item_2 : other->_d) {
-        elem = elem_item_2;
-        SNK_SAFEPOINT(866);
-        // L867: if self[elem] > other[elem]:
-        //           return False
-        snakehead::Int _getitem_3 = snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(867);
-        snakehead::Int _getitem_4 = other->snk_u_ZuZugetitem_Zu(elem);
-        SNK_CHECK(867);
-        if (_getitem_3 > _getitem_4) {
-            return false;
+    {
+        auto&& snk_held_2 = other->_d;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+        for (K elem_item_2 : snk_held_2) {
+            snakehead::shadow::root<5>(snk_roots_, elem_item_2);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, elem = elem_item_2);
+            SNK_SAFEPOINT(866);
+            // L867: if self[elem] > other[elem]:
+            //           return False
+            snakehead::Int _getitem_3 = snk_u_ZuZugetitem_Zu(elem);
+            snakehead::shadow::root<6>(snk_roots_, _getitem_3);
+            SNK_CHECK(867);
+            snakehead::Int _getitem_4 = other->snk_u_ZuZugetitem_Zu(elem);
+            SNK_CHECK(867);
+            if (_getitem_3 > _getitem_4) {
+                return false;
+            }
         }
     }
     return true;
@@ -3753,12 +3804,17 @@ template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
+    snakehead::Unrooted unrooted_;
     // L873: return self <= other and self != other
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     bool _le_1 = snk_u_ZuZule_Zu(other);
     SNK_CHECK(873);
     bool and_1 = _le_1;
     if (and_1) {
         bool ne_1 = !this->eq_(other);
+        snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(873);
         and_1 = ne_1;
     }
@@ -3771,6 +3827,8 @@ template <class K> bool Counter<K>::snk_u_ZuZuge_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     // L877: return other <= self
+    SNK_ROOTS(snakehead::ctx(), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, other);
     bool _le_1 = other->snk_u_ZuZule_Zu(this);
     SNK_CHECK(877);
     return _le_1;
@@ -3782,11 +3840,15 @@ template <class K> bool Counter<K>::snk_u_ZuZugt_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     // L881: return self >= other and self != other
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     bool _ge_1 = snk_u_ZuZuge_Zu(other);
     SNK_CHECK(881);
     bool and_1 = _ge_1;
     if (and_1) {
         bool ne_1 = !this->eq_(other);
+        snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(881);
         and_1 = ne_1;
     }

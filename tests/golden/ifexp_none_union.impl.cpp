@@ -49,8 +49,8 @@ void snk_h_top()
                                                                                                         std::monostate>{std::in_place_index<1>} : std::variant<snakehead::Int,
                                                                                                         std::monostate>{std::in_place_index<0>, 3});
     SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::print(union_text_(::snk::ifexp_none_union::x),
-                     union_text_(::snk::ifexp_none_union::y));
+    snakehead::print(::snk::ifexp_none_union::union_text_(::snk::ifexp_none_union::x),
+                     ::snk::ifexp_none_union::union_text_(::snk::ifexp_none_union::y));
     snakehead::shadow::safe_point();
     // L18: print(f(True), f(False))
     snakehead::str f_1 = ::snk::ifexp_none_union::f(true);

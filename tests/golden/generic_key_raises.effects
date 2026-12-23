@@ -1,0 +1,7 @@
+Key.__init__: noraise; noalloc
+Key.__hash__: may raise KeyError; noalloc
+Key.__eq__: may raise OverflowError; noalloc
+holds: may raise ValueError, OverflowError, KeyError; noalloc
+member: may raise ValueError, OverflowError, KeyError; noalloc
+quiet: may raise OverflowError, KeyError; may allocate: line 36 allocates a Key object (it escapes: passed to a built-in at line 36)
+main: may raise OverflowError, KeyError, ValueError; may allocate: line 44 allocates a list

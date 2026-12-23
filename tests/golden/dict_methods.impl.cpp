@@ -161,7 +161,8 @@ void main()
               snakehead::dict<snakehead::str, snakehead::Int>, snakehead::dict<snakehead::str,
               snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, counts);
-    snakehead::print(union_text_(counts.get_or_none("a")), union_text_(counts.get_or_none("z")));
+    snakehead::print(::snk::dict_methods::union_text_(counts.get_or_none("a")),
+                     ::snk::dict_methods::union_text_(counts.get_or_none("z")));
     snakehead::shadow::safe_point();
     snakehead::print(counts.keys_view().list(), counts.values_view().list());
     snakehead::shadow::safe_point();

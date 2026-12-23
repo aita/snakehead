@@ -78,10 +78,16 @@ template <class T> T total(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"total", "generic_constrained_mono.py", 19};
     SNK_FRAME(T);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), T, T);
+    snakehead::shadow::root<0>(snk_roots_, xs);
     T t = xs[0] - xs[0];
+    snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::safe_point();
     for (T x : xs) {
+        snakehead::shadow::root<2>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
-        t = t + x;
+        snakehead::shadow::root<1>(snk_roots_, t = t + x);
     }
     return t;
 }

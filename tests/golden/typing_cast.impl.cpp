@@ -128,7 +128,7 @@ SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, s
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
-    return snakehead::format(union_text_(v));
+    return snakehead::format(::snk::typing_cast::union_text_(v));
 }
 
 // L43: def as_square(s: Shape) -> Square:

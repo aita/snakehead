@@ -23,12 +23,12 @@ f 58 80 14 total
 126 27 print(o is None)
 129 28 for i in (1, None, 3):
 141 29 print(i)
-147 30 for x in (r, S(5)):
-157 31 print(x.n)
-160 32 for f in (1.5, 2.5):
-166 33 print(f)
-169 34 n = 0
-170 35 for _ in (n, n + 1):
-175 36 n += 1
-178 37 print(n)
-f 84 180 21 main
+146 30 for x in (r, S(5)):
+156 31 print(x.n)
+159 32 for f in (1.5, 2.5):
+165 33 print(f)
+168 34 n = 0
+169 35 for _ in (n, n + 1):
+174 36 n += 1
+177 37 print(n)
+f 84 179 21 main

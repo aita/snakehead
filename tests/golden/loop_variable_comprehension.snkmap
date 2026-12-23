@@ -1,0 +1,14 @@
+snakehead-sourcemap 1
+file loop_variable_comprehension.cppm loop_variable_comprehension.py
+19 4 class C:
+file loop_variable_comprehension.impl.cpp loop_variable_comprehension.py
+20 5 def __str__(self) -> str:
+26 6 return "c"
+f 21 27 5 __str__
+39 9 for c in [C(), C()]:
+57 10 print(c, str(c), [str(c) for _ in range(2)])
+85 11 for i in range(2):
+93 12 for j in (3, 4):
+103 13 print([i + j + k for k in range(2)], sum(i * j for _ in range(3)))
+f 40 125 1 <module>
+128 9 for c in [C(), C()]:

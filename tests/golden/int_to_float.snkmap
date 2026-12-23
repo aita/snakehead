@@ -45,9 +45,9 @@ f 102 110 32 maybe
 174 53 b = Body(5)
 178 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
 184 55 print(maybe(-1), maybe(4) is None)
-195 56 t: tuple[float, float] = (1, 2)
-197 57 print(t[0] + t[1] + 0.0)
-201 58 n = 7
-202 59 y: float = n
-203 60 print(y * 1.0)
-f 114 205 38 main
+194 56 t: tuple[float, float] = (1, 2)
+196 57 print(t[0] + t[1] + 0.0)
+200 58 n = 7
+201 59 y: float = n
+202 60 print(y * 1.0)
+f 114 204 38 main

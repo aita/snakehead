@@ -347,7 +347,7 @@ bool either::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::print("either got", union_text_(v));
+        snakehead::print("either got", ::snk::generator_errors::union_text_(v));
         // L41: v = yield 1
         out = 1;
         state = 2;
@@ -363,7 +363,7 @@ bool either::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::print("either got", union_text_(v));
+        snakehead::print("either got", ::snk::generator_errors::union_text_(v));
     }
     state = -1;
     return false;

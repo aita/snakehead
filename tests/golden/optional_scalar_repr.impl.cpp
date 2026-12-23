@@ -36,8 +36,10 @@ void A::init_(std::variant<double, std::monostate> score, std::variant<snakehead
 // (the __repr__ @dataclass generates)
 snakehead::str A::repr_() const
 {
-    return snakehead::format("A(score=", union_repr_(score), ", n=", union_repr_(n), ", s=",
-                             union_repr_(s), ", b=", union_repr_(b), ")");
+    return snakehead::format("A(score=", ::snk::optional_scalar_repr::union_repr_(score), ", n=",
+                             ::snk::optional_scalar_repr::union_repr_(n), ", s=",
+                             ::snk::optional_scalar_repr::union_repr_(s), ", b=",
+                             ::snk::optional_scalar_repr::union_repr_(b), ")");
 }
 
 // (object.__str__: its __repr__)

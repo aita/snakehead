@@ -3,4 +3,4 @@ module functools (../../stdlib/functools.py)
 imports 
 def reduce[T](function: Callable[[T, T], T], iterable: Iterator[T], args: tuple[T, ...]) -> T: may raise TypeError, IndexError, ValueError, RecursionError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError; may allocate
-cpp-interface ec322294fefdb7c950dba51a244b0392
+cpp-interface a5da298c3cf2cd22847355d0d25694b1

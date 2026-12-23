@@ -94,7 +94,7 @@ SNK_SMALL snakehead::str m(std::variant<A*, snakehead::Int> v);
 SNK_SMALL snakehead::str q(std::variant<P*, snakehead::str> v);
 
 // L68: def m4(v: K | int) -> str:
-SNK_SMALL snakehead::str m4(std::variant<K*, snakehead::Int> v);
+snakehead::str m4(std::variant<K*, snakehead::Int> v);
 
 // L77: def m5(x: int | str) -> int:
 SNK_SMALL snakehead::Int m5(std::variant<snakehead::Int, snakehead::str> x);

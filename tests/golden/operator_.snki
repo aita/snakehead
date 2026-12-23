@@ -7,16 +7,16 @@ def eq[T](a: T, b: T) -> bool: noalloc
 def ne[T](a: T, b: T) -> bool: noalloc
 def ge[T](a: T, b: T) -> bool: noalloc
 def gt[T](a: T, b: T) -> bool: noalloc
-def add[T](a: T, b: T) -> T: noalloc
-def sub[T](a: T, b: T) -> T: noalloc
-def mul[T](a: T, b: T) -> T: noalloc
+def add[T](a: T, b: T) -> T: may allocate
+def sub[T](a: T, b: T) -> T: may allocate
+def mul[T](a: T, b: T) -> T: may allocate
 def truediv[T](a: T, b: T) -> float: may raise ZeroDivisionError; noalloc
-def floordiv[T](a: T, b: T) -> T: may raise ZeroDivisionError; noalloc
-def mod[T](a: T, b: T) -> T: may raise ZeroDivisionError; noalloc
-def neg[T](a: T) -> T: noalloc
-def and_[T](a: T, b: T) -> T: noalloc
-def or_[T](a: T, b: T) -> T: noalloc
-def xor[T](a: T, b: T) -> T: noalloc
+def floordiv[T](a: T, b: T) -> T: may raise ZeroDivisionError; may allocate
+def mod[T](a: T, b: T) -> T: may raise ZeroDivisionError; may allocate
+def neg[T](a: T) -> T: may allocate
+def and_[T](a: T, b: T) -> T: may allocate
+def or_[T](a: T, b: T) -> T: may allocate
+def xor[T](a: T, b: T) -> T: may allocate
 def invert(a: int) -> int: may allocate
 def lshift(a: int, b: int) -> int: may raise ValueError; may allocate
 def rshift(a: int, b: int) -> int: may raise ValueError; may allocate
@@ -29,4 +29,4 @@ def indexOf[T](a: list[T], b: T) -> int: may raise ValueError; noalloc
 def getitem[T](a: list[T], b: int) -> T: may raise IndexError; noalloc
 def setitem[T](a: list[T], b: int, c: T) -> None: may raise IndexError; noalloc; escapes c
 def delitem[T](a: list[T], b: int) -> None: may raise IndexError, KeyError, ValueError; noalloc; escapes a, b
-cpp-interface eaa5a9b1460535ceb8498eac815bd304
+cpp-interface fe9f108fd4eb4e8deafde6b99ad697b5

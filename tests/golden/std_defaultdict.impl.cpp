@@ -391,11 +391,10 @@ void main()
     SNK_CHECK(26);
     snakehead::print(snk_h_print_text0_26_4, snk_h_print_arg1_26_4, snk_h_print_arg2_26_4,
                      snk_h_print_arg3_26_4, snk_h_print_arg4_26_4,
-                     union_text_(snk_h_print_arg5_26_4), snk_h_print_arg6_26_4,
-                     snk_h_print_arg7_26_4);
+                     ::snk::std_defaultdict::union_text_(snk_h_print_arg5_26_4),
+                     snk_h_print_arg6_26_4, snk_h_print_arg7_26_4);
     snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg1_26_4);
     snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg2_26_4);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg5_26_4);
     snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg6_26_4);
     snakehead::shadow::root<22>(snk_roots_, snk_h_print_text0_26_4);
     snakehead::shadow::unroot<19>(snk_roots_);

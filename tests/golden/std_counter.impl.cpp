@@ -286,9 +286,8 @@ void main()
     snakehead::shadow::safe_point();
     bool snk_u_3 = counter_3->snk_u_ZuZulen_Zu() != 0;
     snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::print(_contains_1, _contains_2, union_text_(snk_u), snk_u_1, tmp_1, snk_u_2,
-                     snk_u_3);
-    snakehead::shadow::root<20>(snk_roots_, snk_u);
+    snakehead::print(_contains_1, _contains_2, ::snk::std_counter::union_text_(snk_u), snk_u_1,
+                     tmp_1, snk_u_2, snk_u_3);
     snakehead::shadow::root<21>(snk_roots_, snk_u_1);
     snakehead::shadow::root<22>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<20>(snk_roots_);

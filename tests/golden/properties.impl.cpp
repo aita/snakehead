@@ -212,8 +212,7 @@ void snk_h_top()
     std::variant<snakehead::Int, std::monostate> first_1 = ::snk::properties::c->first();
     snakehead::shadow::root<5>(snk_roots_, first_1);
     SNK_CHECK(51);
-    snakehead::print(total_1, union_text_(first_1));
-    snakehead::shadow::root<5>(snk_roots_, first_1);
+    snakehead::print(total_1, ::snk::properties::union_text_(first_1));
     snakehead::shadow::root<4>(snk_roots_, total_1);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -229,8 +228,7 @@ void snk_h_top()
     snakehead::Int last_1 = ::snk::properties::c->last();
     snakehead::shadow::root<8>(snk_roots_, last_1);
     SNK_CHECK(54);
-    snakehead::print(total_2, union_text_(first_2), last_1);
-    snakehead::shadow::root<7>(snk_roots_, first_2);
+    snakehead::print(total_2, ::snk::properties::union_text_(first_2), last_1);
     snakehead::shadow::root<8>(snk_roots_, last_1);
     snakehead::shadow::root<6>(snk_roots_, total_2);
     snakehead::shadow::unroot<7>(snk_roots_);

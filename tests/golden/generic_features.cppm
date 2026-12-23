@@ -177,6 +177,8 @@ template <class T> T twice(T x)
     static constexpr snakehead::Function fn_{"twice", "generic_features.py", 53};
     SNK_FRAME(T);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     return x + x;
 }
 

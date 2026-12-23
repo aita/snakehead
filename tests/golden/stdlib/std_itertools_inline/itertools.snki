@@ -7,7 +7,7 @@ def batched[T](iterable: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T,
 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]: generator; may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes it, n, strict
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes it, start, stop, step
-def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; noalloc
+def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r

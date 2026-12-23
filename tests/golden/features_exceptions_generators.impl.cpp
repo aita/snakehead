@@ -1198,8 +1198,7 @@ void main()
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(162);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(tmp_11));
-    snakehead::shadow::root<26>(snk_roots_, tmp_11);
+    snakehead::print(::snk::features_exceptions_generators::union_text_(tmp_11));
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,

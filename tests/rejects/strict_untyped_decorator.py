@@ -1,4 +1,4 @@
-# error: 6:2: function decorators are not supported yet
+# error: 6:2: an untyped decorator makes g untyped
 def deco(f):
     return f
 

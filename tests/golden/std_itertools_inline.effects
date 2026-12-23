@@ -5,8 +5,8 @@ batched: may raise ValueError; may allocate: line 128 calls _batched, which allo
 _batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 131 is a generator, whose call allocates its frame
 islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
 _islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 335 is a generator, whose call allocates its frame
-_advance: may raise ValueError, IndexError, MemoryError, OverflowError; noalloc
-_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 366 allocates a list
+_advance: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 359 resumes a generator, which may do anything
+_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 365 resumes a generator, which may do anything
 permutations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 477 allocates a list
 _permutations: may raise IndexError; may allocate: line 485 is a generator, whose call allocates its frame
 combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 522 allocates a list

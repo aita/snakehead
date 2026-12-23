@@ -219,7 +219,8 @@ void dicts()
               snakehead::Int>, snakehead::str, snakehead::str, snakehead::shadow::ErasedWide,
               std::pair<snakehead::str, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, d1);
-    snakehead::print(union_text_(d1.get_or_none("a")), union_text_(d1.get_or_none("z")),
+    snakehead::print(::snk::features_data_containers::union_text_(d1.get_or_none("a")),
+                     ::snk::features_data_containers::union_text_(d1.get_or_none("z")),
                      d1.get("z", 9));
     snakehead::shadow::safe_point();
     d1.setdefault("c", 3);

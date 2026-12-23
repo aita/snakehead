@@ -1264,14 +1264,19 @@ word gcd(word a, word b)
 
 // -- arithmetic --------------------------------------------------------------------------
 
-// The n digits written in the new cell r (zeros on top allowed), of sign: r's word, or a small
-// one where the value is small, r given back.
+// Whether a result of n digits is too small for the cell r it was written in: under half of r's
+// room. What keeps the value would keep the whole cell (a list of small differences of large ints),
+// so it is copied to a cell of its own size.
+static bool too_wide(const Big* r, std::size_t n) { return n < r->capacity / 2; }
+
+// The n digits written in the new cell r (zeros on top allowed), of sign: r's word, or one of the
+// value's own size, r given back, where that is small or much shorter than r.
 static word settle_cell(Big* r, int sign, std::size_t n)
 {
     const digit* z = r->digits();
     while (n > 0 && z[n - 1] == 0)
         --n;
-    if (n <= 3) {   // small, perhaps
+    if (n <= 3 || too_wide(r, n)) {   // small, perhaps
         const word w = make(sign, z, n);
         snakehead::gc::release(r);
         return w;
@@ -1339,14 +1344,14 @@ word sub(word a, word b)
 }
 
 // sign * the n digits at d, in a's cell where it is big, of the current heap and holds them
-// (add_into and the others: a is the caller's to overwrite); else as make().
+// without being too wide (add_into and the others: a is the caller's to overwrite); else as make().
 static word make_into(word a, int sign, const digit* d, std::size_t n)
 {
     while (n > 0 && d[n - 1] == 0)
         --n;
     if (n > 3 && is_big(a)) {
         Big* b = big_of(a);
-        if (b->capacity >= n && snakehead::gc::contains(snakehead::gc::current_heap(), b)) {
+        if (b->capacity >= n && !too_wide(b, n) && snakehead::gc::contains(snakehead::gc::current_heap(), b)) {
             std::memmove(b->digits(), d, n * sizeof(digit));
             b->size = sign < 0 ? -static_cast<std::int32_t>(n) : static_cast<std::int32_t>(n);
             return a;
@@ -1379,7 +1384,8 @@ word copy(word a)
     return make(x.sign, x.m.d, x.m.n);
 }
 
-// sa * |a| + sb * |b| for the word w of a (add_into): in its cell where that has the room
+// sa * |a| + sb * |b| for the word w of a (add_into): in its cell where that has the room and is
+// not too wide (the caller gives w's cell back where the result is another)
 static word sum_into(word w, int sa, Span a, int sb, Span b)
 {
     Big* r = big_of(w);
@@ -1387,7 +1393,7 @@ static word sum_into(word w, int sa, Span a, int sb, Span b)
         return sum_in_cell(sa, a, sb, b);
     std::size_t n = 0;
     const int sign = add_to(r->digits(), &n, sa, a, sb, b);
-    if (n <= 3)
+    if (n <= 3 || too_wide(r, n))
         return make(sign, r->digits(), n);
     r->size = sign < 0 ? -static_cast<std::int32_t>(n) : static_cast<std::int32_t>(n);
     return w;

@@ -55,7 +55,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Calc>, snakehead::stack<Counter>, Calc*,
-              snakehead::str, Counter*);
+              snakehead::str, snakehead::Int, Counter*);
     snakehead::stack<Calc> calc_obj;
     snakehead::shadow::root<0>(snk_roots_, calc_obj);
     snakehead::stack<Counter> counter_obj;
@@ -91,10 +91,12 @@ void main()
     snakehead::shadow::safe_point();
     // L41: print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
     snakehead::Int total_1 = c->total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::shadow::root<4>(snk_roots_, total_1);
     SNK_CHECK(41);
     double total_2 = c->total<double>(snakehead::list<double>{0.5, 0.25});
     SNK_CHECK(41);
     snakehead::print(total_1, total_2);
+    snakehead::shadow::root<4>(snk_roots_, total_1);
     snakehead::shadow::safe_point();
     // L42: print(c.last_of([1.5, 2.5]))
     double last_of_1 = c->last_of<double>(snakehead::list<double>{1.5, 2.5});
@@ -103,7 +105,7 @@ void main()
     snakehead::print(last_of_1);
     snakehead::shadow::safe_point();
     Counter* k = snakehead::init(counter_obj.make(), 0);
-    snakehead::shadow::root<4>(snk_roots_, k);
+    snakehead::shadow::root<5>(snk_roots_, k);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(k.add(3), k.add(2.5), k.n)
@@ -112,7 +114,7 @@ void main()
     double add_2 = k->add<double>(2.5);
     SNK_CHECK(44);
     snakehead::print(add_1, add_2, k->n);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -14,7 +14,7 @@ Table.__init__: noraise; may allocate: line 60 allocates a dict
 Table.__getitem__: may raise ValueError, KeyError; may allocate: line 64 calls a function value, which may do anything
 Table.__setitem__: may raise ValueError; may allocate: line 68 stores into a dict, which can allocate
 Table.__repr__: noraise; may allocate: line 71 allocates a str
-first: may raise ValueError; noalloc
+first: may raise ValueError; may allocate: line 75 resumes a generator, which may do anything
 main: may raise ValueError, IndexError, KeyError; may allocate: line 81 allocates a P object (it escapes: stored in a literal at line 81)
 Box___iter__: noraise; may allocate: line 40 is a generator, whose call allocates its frame
 $init: may raise ValueError, IndexError, KeyError; may allocate: line 103 calls main, which allocates a P object (it escapes: stored in a literal at line 81) (line 81)

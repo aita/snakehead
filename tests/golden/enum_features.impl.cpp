@@ -79,8 +79,9 @@ void main()
               snakehead::str, Suit, snakehead::str, snakehead::list<Suit>, snakehead::str,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, rw);
-    snakehead::print(rw, snakehead::str(repr_text(rw)), union_text_(enum_name_or_none_(rw)),
-                     enum_value_(rw), rw == Perm::RW);
+    snakehead::print(rw, snakehead::str(repr_text(rw)),
+                     ::snk::enum_features::union_text_(enum_name_or_none_(rw)), enum_value_(rw),
+                     rw == Perm::RW);
     snakehead::shadow::root<0>(snk_roots_, rw);
     snakehead::shadow::safe_point();
     Perm rx = Perm::X | Perm::R;
@@ -91,7 +92,8 @@ void main()
     snakehead::shadow::safe_point();
     Perm none = rw & Perm::X;
     snakehead::shadow::root<2>(snk_roots_, none);
-    snakehead::print(none, snakehead::str(repr_text(none)), union_text_(enum_name_or_none_(none)),
+    snakehead::print(none, snakehead::str(repr_text(none)),
+                     ::snk::enum_features::union_text_(enum_name_or_none_(none)),
                      enum_value_(none) != 0, enum_value_(rw) != 0);
     snakehead::shadow::root<2>(snk_roots_, none);
     snakehead::shadow::root<0>(snk_roots_, rw);
@@ -234,11 +236,10 @@ void main()
         SNK_CHECK(86);
         snakehead::shadow::safe_point();
     }
-    snakehead::print(m, snk_u_3, union_text_(snk_u_4), snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9,
-                     static_cast<Mode>(member_4));
+    snakehead::print(m, snk_u_3, ::snk::enum_features::union_text_(snk_u_4), snk_u_5, snk_u_6,
+                     snk_u_7, snk_u_8, snk_u_9, static_cast<Mode>(member_4));
     snakehead::shadow::root<16>(snk_roots_, m);
     snakehead::shadow::root<17>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<18>(snk_roots_, snk_u_4);
     snakehead::shadow::root<19>(snk_roots_, snk_u_5);
     snakehead::shadow::root<20>(snk_roots_, snk_u_6);
     snakehead::shadow::root<22>(snk_roots_, snk_u_7);

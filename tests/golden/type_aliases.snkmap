@@ -53,7 +53,7 @@ f 107 112 58 mode_name
 211 74 o: Optional[int] = None
 213 75 u: Union[int, None] = 4
 216 76 print(o, u)
-222 77 w: Other = None
-224 78 k: Tally = 3
-226 79 print(w is None, k + 1, describe(first([Ship("z")])))
-f 116 235 62 main
+220 77 w: Other = None
+222 78 k: Tally = 3
+224 79 print(w is None, k + 1, describe(first([Ship("z")])))
+f 116 233 62 main

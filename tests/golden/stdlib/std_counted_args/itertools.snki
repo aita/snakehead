@@ -4,6 +4,6 @@ imports
 def count(start: int, step: int) -> Iterator[int]: generator; may allocate; escapes start, step
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, IndexError; may allocate; escapes it, start, stop, step
-def _advance[T](it: Iterator[T]) -> bool: may raise IndexError, ValueError; noalloc
+def _advance[T](it: Iterator[T]) -> bool: may raise IndexError, ValueError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, ValueError; may allocate
 cpp-interface 00d74a5fedf9388f2475863571fe8585

@@ -43,8 +43,6 @@ let fixed_helper = ref false
 (* whether the module calls union_text_ and union_repr_ (printing a union) *)
 let union_helper = ref false
 
-let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
-
 (* The C++ name of a variable the compiler writes by hand into generated code (a parameter, a
    local of a generated method): hidden ("snk_h_other"), so a program's names never meet it.
    *)
@@ -98,6 +96,10 @@ let qualify md name =
 (* A module variable of module [md] as any code names it: fully qualified, in its own module
    too (a method's member of the same name would hide the unqualified name). *)
 let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::" ^ name else qualify md name
+
+(* a call of the module's helper for a union's text, qualified: argument-dependent lookup would
+   also find the helper of the module that the union's classes come from *)
+let union_text name c = union_helper := true; C.Call (C.Id (module_var_cpp !cur_mod name), [ c ])
 
 (* The C++ names of the runtime's constants (Hir.runtime_const). *)
 let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q -> q
@@ -277,6 +279,27 @@ let c_string s =
       | c -> Buffer.add_char b c) s;
   Buffer.add_char b '"';
   Buffer.contents b
+
+(* A str literal of one character as a char32_t ('(' is U'('), or none: what s[i] == "(" compares
+   the code point at i with (snakehead::str::code_at). *)
+let code_point_literal s =
+  let n = String.length s in
+  if n = 0 then None
+  else begin
+    let b k = Char.code s.[k] in
+    let size, c =
+      if b 0 < 0x80 then (1, b 0)
+      else if n >= 2 && b 0 < 0xE0 then (2, ((b 0 land 0x1F) lsl 6) lor (b 1 land 0x3F))
+      else if n >= 3 && b 0 < 0xF0 then (3, ((b 0 land 0x0F) lsl 12) lor ((b 1 land 0x3F) lsl 6) lor (b 2 land 0x3F))
+      else if n >= 4 then (4, ((b 0 land 0x07) lsl 18) lor ((b 1 land 0x3F) lsl 12) lor ((b 2 land 0x3F) lsl 6) lor (b 3 land 0x3F))
+      else (0, 0) in
+    if size <> n then None
+    else
+      Some (C.Id (match s with
+          | "'" -> "U'\\''" | "\\" -> "U'\\\\'" | "\n" -> "U'\\n'" | "\t" -> "U'\\t'" | "\r" -> "U'\\r'"
+          | _ when c < 0x20 || c = 0x7F || (c >= 0xD800 && c < 0xE000) -> Printf.sprintf "char32_t{0x%X}" c
+          | _ -> "U'" ^ s ^ "'"))
+  end
 
 (* A literal with a NUL inside, which a C string literal would end at: UTF-8 with its length. *)
 let text_with_nul s =
