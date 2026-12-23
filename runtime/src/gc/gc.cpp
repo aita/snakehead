@@ -1968,8 +1968,8 @@ Status step_once() noexcept;
 
 std::atomic<bool> g_cut_steps{false};  /* cut_steps() */
 
-/* collect_within()'s next step: soon enough that a mark and its sweep end well before the
- * heap has doubled again, and sooner the further what was allocated since is on the way there. */
+/* collect_within()'s next step: soon enough that a mark and its sweep end well before their room is used
+ * up, and sooner the more of it is. */
 constexpr std::uint64_t within_quantum = 16 * 1024, least_quantum = 2 * 1024;
 
 void plan_within(Heap &h, const Records &r) noexcept
@@ -1979,11 +1979,11 @@ void plan_within(Heap &h, const Records &r) noexcept
         detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
         return;
     }
-    /* (a mark is due at one live_floor() of allocation; a sweep starts at none) */
-    const std::uint64_t since = s.allocated_bytes - r.allocated_at_cycle;
-    const std::uint64_t due = s.marking ? live_floor(r) : 0;
+    /* (the shorter, the more of the room of the mark or the sweep is used: from a quarter of it on) */
+    const std::uint64_t began = r.room_end - r.room;
+    const std::uint64_t used = s.allocated_bytes > began ? s.allocated_bytes - began : 0;
     std::uint64_t quantum = within_quantum;
-    for (std::uint64_t late = live_floor(r) / 8; quantum > least_quantum && since > due + late; late *= 2)
+    for (std::uint64_t late = r.room / 4; quantum > least_quantum && used > late; late *= 2)
         quantum /= 2;
     detail::set_step_at(s, s.allocated_bytes + quantum);
 }

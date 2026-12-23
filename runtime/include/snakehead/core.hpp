@@ -1277,10 +1277,12 @@ private:
 
 // An object's identity number, id(): the collector's (snakehead::gc::identity). In a program with
 // threads, its address: the shared heap's collector moves nothing, an object keeps its address when
-// it is promoted, and no table is shared.
+// it is promoted and when its thread ends, and no table is shared. (So too in a build with T7's store entry
+// alone, whose module variables hold promoted objects.) The collector's own identity() knows no
+// promoted object: whoever hashes or compares by identity asks here.
 SNAKEHEAD_INLINE snakehead::gc::Status object_identity(const snakehead::gc::Object* o, std::uint64_t* out)
 {
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY)
     *out = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(o));
     return snakehead::gc::Status::ok;
 #else

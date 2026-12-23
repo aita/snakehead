@@ -1,0 +1,11 @@
+snakehead-interface 1
+module threads_identity (threads_identity.py)
+imports threading
+class Key: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+def make(n: int) -> None: may raise RecursionError; may allocate; escapes n
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, Exception, RecursionError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, Exception, RecursionError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, Exception, RecursionError; may allocate
+cpp-interface 06df204fee63981a7a2d1a567042f0df

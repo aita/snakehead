@@ -907,7 +907,9 @@ inline void before_move(const Object *o) noexcept;
  * member): the rest of that object's trace, if it is partway traced. Of before_move()'s other two
  * cares, the shading while a shared cycle marks is before_shift()'s (snakehead::detail::shifting, called
  * beside this under the object's lock); and no object is promoted and not walked, as promote_graph()
- * walks what it promotes at once (only the tests' promote() leaves one). */
+ * walks what it promotes at once. (The store entry of shared.hpp, store_shared(), and its load_check()
+ * promote one object and leave the walk for later; Snakehead's code uses neither, only
+ * publish_at().) */
 inline void before_move_inside(const void *p) noexcept
 {
 #if defined(SNAKEHEAD_GC_MINI)
