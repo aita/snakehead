@@ -3926,24 +3926,23 @@ let emit_class (c : cls) =
   let index_of name =
     let rec go i = function (n, _) :: _ when n = name -> i | _ :: r -> go (i + 1) r | [] -> unsupported c.cloc "the field %s of %s" name c.cname in
     go 0 fields in
-  let gen_fields keep =
-    match nearest_dc c with
-    | Some x -> List.filter_map (fun (f : field) -> if keep f && not f.fopts.finitvar then Some (index_of f.fname) else None) (generic_of x).dfields
-    | None -> [] in
-  let dc = nearest_dc c in
-  (* (a class's own __repr__ or __eq__ wins when it is the dataclass's or below it) *)
-  let chain_to_dc = match dc with
-    | Some x ->
-      let rec up (y : cls) = generic_of y :: (if generic_of y == generic_of x then [] else match y.base with Some b when not b.cbuiltin -> up b | _ -> []) in
-      up c
-    | None -> [] in
-  let own_method n = match find_method c n with
-    | Some m -> List.memq (generic_of m.mcls) chain_to_dc
-    | None -> false in
-  let repr_gen = (match dc with Some x -> (generic_of x).drepr | None -> false) && not (own_method "__repr__") in
-  let eq_gen = (match dc with Some x -> (generic_of x).deq | None -> false) && not (own_method "__eq__") in
+  (* (a class's own __repr__ or __eq__ wins when it is the dataclass's or below it; one made with
+     repr=False or eq=False inherits what the dataclass above it generated) *)
+  let generated flag n =
+    let rec nearest (x : cls) =
+      let g = generic_of x in
+      if List.exists (fun (m : meth) -> m.mname = n) g.methods && Option.is_some (find_method x n) then None
+      else if g.dataclass && flag g then Some x
+      else match x.base with Some b when not b.cbuiltin -> nearest b | _ -> None in
+    nearest c in
+  let gen_fields dc keep =
+    List.filter_map (fun (f : field) -> if keep f && not f.fopts.finitvar then Some (index_of f.fname) else None) (generic_of dc).dfields in
+  let repr_gen = generated (fun g -> g.drepr) "__repr__" in
+  let eq_gen = generated (fun g -> g.deq) "__eq__" in
   (* the generated __hash__ (eq and frozen, or unsafe_hash): its eq fields' as a tuple's *)
-  let hash_gen = eq_gen && (match dc with Some x -> (generic_of x).dhash || Hir.is_namedtuple x | None -> false) && not (own_method "__hash__") in
+  let hash_gen = match eq_gen with
+    | Some x -> ((generic_of x).dhash || Hir.is_namedtuple x) && generated (fun g -> g.deq) "__hash__" <> None
+    | None -> false in
   (* reflection's facts (Semantic.Unset): closed (an absent name is CPython's answer), slots
      (vars() is a TypeError), and vars()'s order where every object has every field *)
   let closed = Semantic.Unset.closed g in
@@ -3971,12 +3970,13 @@ let emit_class (c : cls) =
     let names = Semantic.Unset.vars_order g in
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in
     if List.sort Stdlib.compare names = List.sort Stdlib.compare (List.map fst all) then Some (List.map index_of names) else None in
-  Buffer.add_uint8 b ((if repr_gen then 1 else 0) lor (if eq_gen then 2 else 0) lor (if closed then 4 else 0)
+  Buffer.add_uint8 b ((if repr_gen <> None then 1 else 0) lor (if eq_gen <> None then 2 else 0) lor (if closed then 4 else 0)
                       lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0)
                       lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
                       lor (if facts_needed then 128 else 0));
-  if repr_gen then (let l = gen_fields (fun f -> f.fopts.frepr) in u32 b (List.length l); List.iter (u32 b) l);
-  if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in u32 b (List.length l); List.iter (u32 b) l);
+  let write_fields dc keep = Option.iter (fun dc -> let l = gen_fields dc keep in u32 b (List.length l); List.iter (u32 b) l) dc in
+  write_fields repr_gen (fun f -> f.fopts.frepr);
+  write_fields eq_gen (fun f -> f.fopts.fcompare);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
   (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
      none) and whether its class body annotates it (a dataclass's field) *)
@@ -3989,13 +3989,13 @@ let emit_class (c : cls) =
        dataclasses.fields() give them): each its index in the object, its field() options (1
        init, 2 repr, 4 compare, 8 hash, 16 hash None, 32 kw_only), its Annotated extras and its
        metadata *)
-    let listed = match dc with Some x -> List.map (fun (f : field) -> f.fname) (Hir.dc_fields x) | None -> [] in
+    let listed = match nearest_dc c with Some x -> List.map (fun (f : field) -> f.fname) (Hir.dc_fields x) | None -> [] in
     let rec record (k : cls) name =
       let g = generic_of k in
       match List.find_opt (fun (f : field) -> f.fname = name && not f.fopts.finitvar) (g.dfields @ g.fields) with
       | Some f -> f
       | None -> (match k.base with Some bk when not bk.cbuiltin -> record bk name | _ -> unsupported c.cloc "the field %s of %s" name c.cname) in
-    Buffer.add_uint8 b (if dc <> None then 1 else 0);
+    Buffer.add_uint8 b (if nearest_dc c <> None then 1 else 0);
     u32 b (List.length listed);
     List.iter (fun name ->
         let f = record c name in
