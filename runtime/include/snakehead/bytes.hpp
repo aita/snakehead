@@ -671,6 +671,10 @@ inline std::string repr_text(const bytearray& b) { return to_text(b); }
 Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
+namespace detail {
+template <>
+inline constexpr bool key_runs_code<bytes> = false;
+}  // namespace detail
 
 // id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
 inline Int id_of(const bytearray& b)

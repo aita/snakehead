@@ -333,6 +333,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        evaluating it after the lookup is the same as before *)
     let one_lookup =
       let simple = match x.e with Int _ | Float _ | Bool _ | Str _ -> true | Local _ -> An.stable x | _ -> false in
+      (* an object's own __hash__ and __eq__ run at each lookup, which the program may see *)
+      let rec runs_code depth (t : ty) =
+        match t with
+        | TClass c ->
+          depth = 0 || find_method c "__hash__" <> None || find_method c "__eq__" <> None
+          || List.exists (fun (f : field) -> runs_code (depth - 1) f.fty) c.fields
+        | TFrozenSet t | TOptional t -> runs_code depth t
+        | TTuple ts | TUnion ts -> List.exists (runs_code depth) ts
+        | _ -> false in
+      let key_runs_code = match l.ty with TDict (k, _) -> runs_code 3 k | _ -> false in
       let name = match (l.ty, op) with
         | TDict (_, TInt), Syntax.Ast.Add | TDict (_, TFloat), Syntax.Ast.Add | TDict (_, TStr), Syntax.Ast.Add -> Some "add"
         | TDict (_, (TInt | TFloat)), Sub -> Some "sub"
@@ -341,7 +351,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | TDict (_, TInt), BitOr -> Some "or"
         | TDict (_, TInt), BitXor -> Some "xor"
         | _ -> None in
-      if key = None && simple && x.ty = elem then name else None in
+      if key = None && simple && x.ty = elem && not key_runs_code then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
       else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in

@@ -561,6 +561,28 @@ std::uint64_t hash_key(const str& s);
 inline bool key_equal(Int a, Int b) { return a == b; }
 inline bool key_equal(bool a, bool b) { return a == b; }
 inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
+
+namespace detail {
+// Whether hash_key and key_equal of a K run code of the program (an object's __hash__ and
+// __eq__), which may be seen to run, may answer otherwise the next time and may change the very
+// table that is searched. Then an entry keeps its hash, as CPython's do: a key is hashed once by
+// each operation, __eq__ is called only for an equal hash, and an object is equal to itself.
+template <class K>
+inline constexpr bool key_runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K>);
+template <>
+inline constexpr bool key_runs_code<Int> = false;
+template <>
+inline constexpr bool key_runs_code<str> = false;
+template <class... Ts>
+inline constexpr bool key_runs_code<std::variant<Ts...>> = (key_runs_code<Ts> || ...);
+template <>
+inline constexpr bool key_runs_code<std::monostate> = false;
+template <class A, class B>
+inline constexpr bool key_runs_code<std::pair<A, B>> = key_runs_code<A> || key_runs_code<B>;
+template <class... Ts>
+inline constexpr bool key_runs_code<std::tuple<Ts...>> = (key_runs_code<Ts> || ...);
+}  // namespace detail
+
 // a union key: its member's (None's for std::monostate); members of different types differ
 inline std::uint64_t hash_key(std::monostate) { return 0x5bd1e995ULL; }
 inline bool key_equal(std::monostate, std::monostate) { return true; }

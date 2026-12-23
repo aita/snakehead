@@ -306,77 +306,30 @@ public:
         return out;
     }
 
-    // a | b, a & b, a - b, a ^ b: new frozensets
-    friend frozenset operator|(const frozenset& a, const frozenset& b)
-    {
-        frozenset out;
-        a.each([&](const T& item) { out.add_(item); });
-        b.each([&](const T& item) { out.add_(item); });
-        return out;
-    }
-    friend frozenset operator&(const frozenset& a, const frozenset& b)
-    {
-        frozenset out;
-        a.each([&](const T& item) {
-            if (b.contains(item))
-                out.add_(item);
-        });
-        return out;
-    }
-    friend frozenset operator-(const frozenset& a, const frozenset& b)
-    {
-        frozenset out;
-        a.each([&](const T& item) {
-            if (!b.contains(item))
-                out.add_(item);
-        });
-        return out;
-    }
-    friend frozenset operator^(const frozenset& a, const frozenset& b)
-    {
-        frozenset out;
-        a.each([&](const T& item) {
-            if (!b.contains(item))
-                out.add_(item);
-        });
-        b.each([&](const T& item) {
-            if (!a.contains(item))
-                out.add_(item);
-        });
-        return out;
-    }
+    // a | b, a & b, a - b, a ^ b: new frozensets (as set's: which of two equal elements too)
+    friend frozenset operator|(const frozenset& a, const frozenset& b) { return of_set(a.set_() | b.set_()); }
+    friend frozenset operator&(const frozenset& a, const frozenset& b) { return of_set(a.set_() & b.set_()); }
+    friend frozenset operator-(const frozenset& a, const frozenset& b) { return of_set(a.set_() - b.set_()); }
+    friend frozenset operator^(const frozenset& a, const frozenset& b) { return of_set(a.set_() ^ b.set_()); }
     // ==: the same elements
-    friend bool operator==(const frozenset& a, const frozenset& b)
-    {
-        if (a.size() != b.size())
-            return false;
-        bool same = true;
-        a.each([&](const T& item) { same = same && b.contains(item); });
-        return same;
-    }
+    friend bool operator==(const frozenset& a, const frozenset& b) { return a.set_() == b.set_(); }
     // a <= b: a is a subset of b (issubset); a < b a proper one
-    friend bool operator<=(const frozenset& a, const frozenset& b)
-    {
-        bool sub = true;
-        a.each([&](const T& item) { sub = sub && b.contains(item); });
-        return sub;
-    }
+    friend bool operator<=(const frozenset& a, const frozenset& b) { return a.size() <= b.size() && a.set_().within(b.set_()); }
     friend bool operator<(const frozenset& a, const frozenset& b) { return a.size() < b.size() && a <= b; }
     friend bool operator>=(const frozenset& a, const frozenset& b) { return b <= a; }
     friend bool operator>(const frozenset& a, const frozenset& b) { return b < a; }
-    bool isdisjoint(const frozenset& b) const
-    {
-        bool none = true;
-        each([&](const T& item) { none = none && !b.contains(item); });
-        return none;
-    }
+    bool isdisjoint(const frozenset& b) const { return (set_() & b.set_()).size() == Int(0); }
 
+    // each element, and with its table's hash
     template <class F>
     void each(F&& f) const
     {
-        for (const auto& e : o_->table.entries)
-            if (e.live)
-                f(e.key);
+        o_->table.each([&](const T& item, std::uint64_t) { f(item); });
+    }
+    template <class F>
+    void each_hashed(F&& f) const
+    {
+        o_->table.each(f);
     }
 
     // made only while it is built: no frozenset changes after it is made
@@ -385,10 +338,14 @@ public:
         check_key(item);
         o_->table.insert(item, {});
     }
+    void add_hashed(const T& item, std::uint64_t h) const { o_->table.insert(item, {}, h); }
 
     void trace_fields(Tracer& t) const { t.edge(o_); }
 
 private:
+    // the table's other class, and back: a set no program sees
+    set<T> set_() const { return set<T>::of_object(o_); }
+    static frozenset of_set(const set<T>& s) { return frozenset(s.object()); }
     SetObject<T>* o_;
 };
 
@@ -432,7 +389,7 @@ template <class T>
 frozenset<T> frozenset_of(const set<T>& s)
 {
     frozenset<T> out;
-    s.each_([&](const T& item) { out.add_(item); });
+    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_hashed(item, h); });
     return out;
 }
 
@@ -450,14 +407,14 @@ template <class T>
 set<T> set_of(const set<T>& s)
 {
     set<T> out;
-    s.each_([&](const T& item) { out.add(item); });
+    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_hashed(item, h); });
     return out;
 }
 template <class T>
 set<T> set_of(const frozenset<T>& s)
 {
     set<T> out;
-    s.each([&](const T& item) { out.add(item); });
+    s.each_hashed([&](const T& item, std::uint64_t h) { out.add_hashed(item, h); });
     return out;
 }
 
