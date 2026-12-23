@@ -436,7 +436,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int(const str& s)
     if (status == 1) [[unlikely]] {
         raise_built(FaultKind::ValueError, [&] {
             std::string message = "invalid literal for int() with base 10: ";
-            message += repr(s).view();
+            message += repr(s).slice(0, 200).view();   // (CPython's %.200R)
             return message;
         });
         return 0;
@@ -462,7 +462,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
             std::string message = "invalid literal for int() with base ";
             message += std::to_string(base.value());
             message += ": ";
-            message += repr(s).view();
+            message += repr(s).slice(0, 200).view();   // (CPython's %.200R)
             return message;
         });
         return 0;

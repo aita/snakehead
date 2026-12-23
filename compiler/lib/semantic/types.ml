@@ -176,6 +176,7 @@ let rec compared_by_eq = function
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
+  | TList _ | TDict _ | TSet _ | TTupleOf _ -> true   (* by their items: snakehead::py_eq, no C++ == *)
   | _ -> false
 
 (* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
@@ -183,7 +184,8 @@ let rec compared_by_eq = function
 let rec own_eq = function
   | TClass k -> find_method k "__eq__" <> None
   | TTuple ts | TUnion ts -> List.exists own_eq ts
-  | TOptional t -> own_eq t
+  | TOptional t | TList t | TTupleOf t -> own_eq t
+  | TDict (k, v) -> own_eq k || own_eq v
   | _ -> false
 
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)
