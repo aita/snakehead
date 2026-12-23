@@ -1985,6 +1985,20 @@ void host_arg_too_big()
         snakehead_host_fault("OverflowError", text, sizeof text - 1);
 }
 
+void host_index_too_big()
+{
+    static const char text[] = "cannot fit 'int' into an index-sized integer";
+    if (!ctx().host_fault)
+        snakehead_host_fault("IndexError", text, sizeof text - 1);
+}
+
+void host_index_out_of_range()
+{
+    static const char text[] = "list index out of range";
+    if (!ctx().host_fault)   // (the container's len() may have raised)
+        snakehead_host_fault("IndexError", text, sizeof text - 1);
+}
+
 }  // namespace snakehead::detail
 
 extern "C" void snakehead_host_raise(void* exception)

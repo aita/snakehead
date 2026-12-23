@@ -8,6 +8,7 @@
    them (section 4). *)
 
 open Hir
+open Chunk
 module A = Syntax.Ast
 
 exception Unsupported of loc * string
@@ -97,70 +98,6 @@ let const_index k =
 
 (* -- names ----------------------------------------------------------------------------- *)
 
-(* In a chunk of the REPL, a name of its module that was bound more than once (`def f` typed
-   again) has a name on the device for each definition: the first is `f`, the second `f$2`, so
-   that what was made of an earlier one goes on with it. The tree has the last one as `f` and an
-   earlier one, where something still refers to it, as `f$1`. [device_names]: the device's name
-   of each that differs from the tree's; [chunk_mod]: that module ("": no chunk). *)
-let device_names : (string, string) Hashtbl.t = Hashtbl.create 8
-let chunk_mod = ref ""
-
-let device_name md n =
-  if md <> !chunk_mod || Hashtbl.length device_names = 0 then n
-  else match Hashtbl.find_opt device_names n with
-    | Some d -> d
-    | None ->
-      (* (a class attribute's variable has its class's name in it, by which the VM finds it) *)
-      let prefix = "_dyncls_" in
-      if not (String.starts_with ~prefix n) then n
-      else
-        let of_class = Hashtbl.fold (fun c d acc ->
-            let p = prefix ^ c ^ "__" in
-            if String.starts_with ~prefix:p n && (match acc with Some (q, _) -> String.length q < String.length p | None -> true)
-            then Some (p, d) else acc) device_names None in
-        match of_class with
-        | Some (p, d) -> prefix ^ d ^ "__" ^ String.sub n (String.length p) (String.length n - String.length p)
-        | None -> n
-
-(* A type's name as part of a link (Box[P]): the classes in it by their device's names *)
-let link_ty t =
-  let s = ty_name t in
-  if !chunk_mod = "" || Hashtbl.length device_names = 0 then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || c = '$' || Char.code c >= 128 in
-    let rec go i =
-      if i < n then
-        if ident s.[i] then begin
-          let j = ref i in
-          while !j < n && ident s.[!j] do incr j done;
-          Buffer.add_string b (device_name !chunk_mod (String.sub s i (!j - i)));
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
-
-(* A name, or a text with names in it, as the program wrote it: an earlier definition's (`P$1`)
-   without its number *)
-let written_name s =
-  if not (String.contains s '$') then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let digit i = i < n && s.[i] >= '0' && s.[i] <= '9' in
-    let rec go i =
-      if i < n then
-        if s.[i] = '$' && i > 0 && digit (i + 1) then begin
-          let j = ref (i + 1) in
-          while digit !j do incr j done;
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
-
 let func_link (f : func) = f.fmod ^ "." ^ device_name f.fmod f.name
 let meth_link (m : meth) = m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
@@ -210,7 +147,7 @@ let natives_known =
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
     "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic"; "sys.getrecursionlimit"; "sys.setrecursionlimit"; "int.to_bytes";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic"; "sys.getrecursionlimit"; "sys.setrecursionlimit"; "int.to_bytes"; "time.local_offset"; "time.local_name";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "math.ceil"; "math.trunc";
@@ -289,6 +226,7 @@ and host_item_ok (t : ty) =
 
 let host_check_sig loc what (params : param list) ret =
   List.iter (fun (p : param) ->
+      let p = Semantic.Host_spans.wire p in
       if not (host_type_ok ~result:false p.pty) then
         unsupported loc "%s taking a %s in the VM" what (ty_name p.pty)) params;
   if not (host_type_ok ~result:true ret) then
@@ -793,10 +731,6 @@ type fc = {
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
-(* which of the chunk's expression statements were typed, by place (the checker makes others: the
-   call of a with statement's __enter__) *)
-let echoes : (loc -> bool) ref = ref (fun _ -> true)
-
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; fresh = -1; lines = []; line = 0;
                      handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
@@ -866,21 +800,13 @@ let temps loc fc n =
   if fc.top > fc.maxreg then fc.maxreg <- fc.top;
   r
 
-(* a REPL chunk: a later chunk may override any method in a subclass, so every method call
-   goes through the vtable *)
-let late_bind = ref false
-
 (* The module whose function is compiled, and whether it is its initialisation *)
 let here_mod = ref "" and in_init = ref false
-
-(* the line the image records for line [l] of the module compiled: a REPL chunk's are its own *)
-let chunk_line : (int -> int) ref = ref Fun.id
-let image_line l = if !chunk_mod <> "" && !here_mod = !chunk_mod then !chunk_line l else l
 
 let at_line fc (l : loc) =
   if l.line > 0 && l.line <> fc.line then begin
     fc.line <- l.line;
-    fc.lines <- (fc.pc, image_line l.line) :: fc.lines
+    fc.lines <- (fc.pc, image_line !here_mod l.line) :: fc.lines
   end
 
 let reg_of loc fc (v : var) =
@@ -1081,6 +1007,30 @@ let unbound_check (x : expr) (v : var) =
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   | _ -> None
 
+(* The host's __eq__ of a class (snakehead_operators) *)
+let host_eq (c : cls) = match find_method c "__eq__" with Some m when is_host_special m -> Some m | _ -> None
+
+(* The VM's own lists, dicts and sets compare and hash objects by its records of the program's classes,
+   which a host's eq() and hash() are not in yet: refused, not compared by identity *)
+let no_host_eq (x : expr) =
+  let first t = List.find_opt (fun c -> host_eq c <> None) (Semantic.Runtime_calls.classes_in t) in
+  let refuse (t : ty) what =
+    match first t with
+    | Some c -> unsupported x.loc "%s, whose objects a host's __eq__ compares, %s (== of two objects is)" c.cname what
+    | None -> () in
+  (match base_ty x.ty with
+   | TDict (k, _) | TDictView (_, k, _) -> refuse k "as a dict's keys"
+   | TSet t | TFrozenSet t -> refuse t "as a set's elements"
+   | _ -> ());
+  match x.e with
+  | Compare (_, { ty = TClass c; _ }, _) when host_eq c <> None -> ()
+  | Compare ((A.Eq | A.NotEq), a, _) -> refuse a.ty "inside values compared by =="
+  | Chain (xs, ops) when List.exists (fun o -> o = A.Eq || o = A.NotEq) ops -> List.iter (fun (y : expr) -> refuse y.ty "in a chained comparison") xs
+  | Call (Builtin { bk = Contains _; _ }, xs, _) -> List.iter (fun (y : expr) -> refuse y.ty "searched for by `in`") xs
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::py_contains" | "snakehead::py_remove" | "snakehead::py_index" | "snakehead::py_count"); _ }; _ }, xs, _) ->
+    List.iter (fun (y : expr) -> refuse y.ty "searched for in a list or a tuple") xs
+  | _ -> ()
+
 let rec expr fc (x : expr) : int =
   match x.e with
   | Local v when unbound_check x v <> None -> let t = temp x.loc fc in into fc (Option.get (unbound_check x v)) t; t
@@ -1131,6 +1081,7 @@ and keeps fc d (xs : expr list) =
 
 and into fc (x : expr) d =
   let loc = x.loc in
+  no_host_eq x;
   let fresh = fc.fresh = d in
   fc.fresh <- -1;
   let saved = fc.top in
@@ -1277,6 +1228,10 @@ and into fc (x : expr) d =
    | Not a -> let r = cond fc a in abc fc "NOT" d r 0
    | ToFloat a -> let r = expr fc a in abc fc "I2F" d r 0
    | Truth a -> let r = expr fc a in abc fc "TRUTH" d r 0; word fc (type_index loc a.ty)
+   | Compare (((A.Eq | A.NotEq) as o), ({ ty = TClass c; _ } as a), b) when host_eq c <> None ->
+     (* a host's eq(), called as a method is *)
+     let eq = { x with e = Call (Method (Option.get (host_eq c)), [ a; b ], [ 0; 1 ]) } in
+     into fc (if o = A.Eq then eq else { x with e = Not eq }) d
    | Compare (o, a, b) -> compare fc loc o a b d
    | Chain (xs, os) ->
      (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)
@@ -1838,13 +1793,14 @@ and call fc loc ty callee args order d =
        | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, args))
        | None -> (callee, args))
     | _ -> (callee, args) in
+  let args = Semantic.Host_spans.as_lists callee args in
   match callee with
   | Func ({ extern = Some x; _ } as f) ->
     (* a host function: the glue's native (Host_glue), its arguments' words in a window *)
     host_check loc f;
     if List.length args <> List.length f.fsig.params then unsupported loc "this call of a host function in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) f.fsig.params @ [ f.fsig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types f.fsig.params @ [ f.fsig.ret ]));
     word fc (native (host_native (Host_glue.Fn (f, x))));
     if base <> d then abc fc "MOV" d base 0
   | Method ({ mhost = Some x; _ } as m) ->
@@ -1853,7 +1809,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.Meth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Super ({ mhost = Some x; _ } as m) ->
@@ -1861,7 +1817,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.SuperMeth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) when is_host_class c ->
@@ -1870,7 +1826,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
     if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) params @ [ TClass c ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types params @ [ TClass c ]));
     word fc (native (host_native (Host_glue.New c)));
     if base <> d then abc fc "MOV" d base 0
   | Func f ->
@@ -2645,6 +2601,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::percent_chr" -> native_call "percent_chr"
     | CFunc ("snakehead::time::perf_counter" | "snakehead::time::perf_counter_ns" | "snakehead::time::time" | "snakehead::time::time_ns") ->
       native_call ("time." ^ String.sub (match b.info.bcall with CFunc n -> n | _ -> "") 17 (String.length (match b.info.bcall with CFunc n -> n | _ -> "") - 17))
+    | CFunc "snakehead::time::local_offset" -> native_call "time.local_offset"
+    | CFunc "snakehead::time::local_name_of" -> native_call "time.local_name"
     | CFunc "snakehead::time::sleep_float" -> native_call "time.sleep"
     | CFunc "snakehead::time::sleep" -> native_call "time.sleep_any"
     | CFunc "snakehead::time::sleep_int" -> native_call "time.sleep_any"
@@ -3724,7 +3682,7 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   zstr b shown;
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
   zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
-  u32 b (max 0 (image_line defloc.line));
+  u32 b (max 0 (image_line !here_mod defloc.line));
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));
   (* the parameters' and the result's types, for dynamic code's calls (each 1 + its index; 0:
@@ -3910,11 +3868,6 @@ let requested_instances : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 let inst_link base tys = base ^ "[" ^ String.concat ", " (List.map link_ty tys) ^ "]"
 
-(* What the device has of the REPL's earlier chunks: the links of the functions and classes of
-   other modules and of the generics' instances. [Repl] adds a chunk's once the device took it. *)
-let on_device : (string, unit) Hashtbl.t = Hashtbl.create 64
-(* whether the chunk compiles again what is at this place *)
-let compiled_again : (loc -> bool) ref = ref (fun _ -> false)
 let needs_instance link loc =
   not (Hashtbl.mem requested_instances link) && (!compiled_again loc || not (Hashtbl.mem on_device link))
 
@@ -4610,84 +4563,8 @@ let compile (p : program) : string =
     | _ -> p.root.mod_name ^ ".$start" in
   write_image ~entry
 
-(* A REPL chunk: an image of what the device does not have yet. The program is all that is still
-   defined of what was typed; of its first module, [fresh] says which places the chunk itself is
-   at, and [again] which earlier definitions are compiled again, because a name in them was bound
-   anew: the device replaces their code by the links they have (vm.cpp, relink). Of the other
-   modules, which the chunk or an earlier one imports, what [on_device] does not name: all of a
-   module at first, later what a chunk is the first to reach. The chunk's top-level statements
-   become the image's entry, which shows the value of an expression statement at a place of
-   [shows]. [line]: the line a
-   traceback shows for one of the first module's. The image, the links it adds to [on_device],
-   and what the code takes the words of the first module's variables and of its objects' fields
-   for: their types, by the names the device has for them. *)
-let compile_chunk (p : program) ~fresh ~again ~shows ~line ~chunk : string * string list * (string * string) list =
-  img := new_img ();
-  reflect_records := false;
-  host_calls := [];
-  Queue.clear pending_instances;
-  Hashtbl.reset requested_instances;
-  register_closures p;
-  let m = p.root in
-  let file_of (k : module_) = if k == m then "<stdin>" else k.file in
-  Hashtbl.reset file_paths;
-  Hashtbl.reset file_lines;
-  Hashtbl.reset src_lines;
-  Hashtbl.reset module_files;
-  List.iter (fun (k : module_) ->
-      if k != m then Hashtbl.replace file_paths (file_of k) k.source;
-      Hashtbl.replace module_files k.mod_name (file_of k)) p.modules;
-  chunk_mod := m.mod_name;
-  chunk_line := line;
-  echoes := shows;
-  compiled_again := (fun l -> again l);
-  late_bind := true;
-  Fun.protect ~finally:(fun () -> late_bind := false; chunk_mod := ""; chunk_line := Fun.id; compiled_again := (fun _ -> false)) @@ fun () ->
-  let added = ref [] in
-  (* whether the image has what [link] names: a definition of the first module by its place *)
-  let wanted (k : module_) link (l : loc) =
-    if k == m then fresh l || again l
-    else not (Hashtbl.mem on_device link) && (added := link :: !added; true) in
-  let own_classes (k : module_) = List.filter_map (function IClass c when c.chost = None -> Some (k, c) | _ -> None) k.items in
-  let all_classes = List.concat_map own_classes p.modules in
-  class_files := List.map (fun (k, c) -> (c, file_of k)) all_classes;
-  let classes = List.filter (fun ((k : module_), c) -> wanted k (class_link c) c.cloc) all_classes in
-  refuse_host_bases (List.map snd classes);
-  let classes = List.filter (fun (_, c) -> not (is_generic_def c)) classes in
-  List.iter (fun ((k : module_), c) ->
-      let file = file_of k in
-      List.iter (compile_meth file) (generic_of c).methods;
-      here_mod := k.mod_name;
-      if (generic_of c).dataclass && (generic_of c).dinit <> None then compile_dc_init file c) classes;
-  List.iter (fun (k : module_) ->
-      let file = file_of k in
-      let func (f : func) = if wanted k (fn_link f) f.floc_ then compile_func file f in
-      List.iter (function
-          | IFunc f when k == m && (f.name = "$init" || f.name = "$start") -> ()
-          | IFunc f -> func f
-          | _ -> ()) k.items;
-      List.iter (fun ((f : func), (outer : func)) -> if outer.fast.type_params = [] then func f) k.closures;
-      List.iter (fun ((f : func), _) -> func f) k.method_closures) p.modules;
-  (* (a class compiled again is the one the device has: its methods only) *)
-  List.iter emit_class (ordered_classes (List.filter_map (fun ((k : module_), (c : cls)) -> if k == m && again c.cloc then None else Some c) classes));
-  if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
-  let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
-  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in
-  here_mod := m.mod_name;
-  cur_file := "<stdin>";
-  let fc, n = compile_body ~echo:true ~self:false ~params:[] body in
-  let name = Printf.sprintf "%s.$chunk%d" m.mod_name chunk in
-  emit_func ~link:name ~shown:"<module>" ~file:"<stdin>" ~defloc:A.no_loc ~nparams:n fc;
-  compile_instances ();
-  let image = write_image ~entry:name in
-  let variables = match Hashtbl.find_opt Semantic.Context.pctx.module_globals m.mod_name with
-    | Some globals -> Hashtbl.fold (fun _ g acc -> match g with
-        | Semantic.Context.GVar v when v.vglobal = Some m.mod_name -> (global_link v, link_ty v.vty) :: acc
-        | _ -> acc) globals []
-    | None -> [] in
-  let fields = List.concat_map (fun (_, (c : cls)) ->
-      List.map (fun (f : field) -> (class_link c ^ "." ^ f.fname, link_ty f.fty)) (generic_of c).fields) (own_classes m) in
-  (image, Hashtbl.fold (fun l () acc -> l :: acc) requested_instances !added, variables @ fields)
-
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue
+
+(* what a chunk of the REPL changes in the code (Chunk), for the REPL *)
+module Chunk = Chunk

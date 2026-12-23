@@ -356,12 +356,9 @@ let unit_tparams u : Syntax.Ast.type_param list = match u with
 
 (* run: translating for the interpreter, which also takes what the proofs do not cover yet;
    globals: each module variable's number, by its module and name. *)
-(* Every read of a union local's member an opaque part: how a function is asked for whether that
-   alone keeps the checker from accepting it (unseen, below) *)
-let member_reads = ref false
-
-(* Likewise: what follows a match that covers every value, or a `while True` with no `break`, is not
-   reached, as the compiler says *)
+(* What follows a match that covers every value, or a `while True` with no `break`, is not reached, as
+   the compiler says: how a function is asked for whether that alone keeps the checker from accepting
+   it (unseen, below) *)
 let no_way_past = ref false
 
 (* opq: what a construct outside the slice becomes: 0 none (the function is left out), 1 an
@@ -964,6 +961,30 @@ let of_exception (x : expr) =
   exc x.ty
   || (match[@warning "-4"] x.e with IsNone (y, _) | NotNone (y, _) | Truth y -> exc y.ty | _ -> false)
 
+(* The mark of an opaque part that gives back the value it is given, read as another type: its one
+   operand not lent (the rest says nothing: there is no other operand). The escape check, whose
+   theorem knows no types, is given the value itself in its place (same_values) *)
+let same = [ false; true ]
+
+(* Whether a value of type [t] can be no object, nor hold one that a frame may have *)
+let rec no_object (t : ty) = match[@warning "-4"] t with
+  | TInt | TBool | TNone | TStr | TFloat | TBytes | TEnum _ | TFixed _ | TLiteral _ -> true
+  | TUnion ts -> List.for_all no_object ts
+  | TOptional t -> no_object t
+  | _ -> false
+
+(* The compiler's word on an operand [y] of [x], outside the slice: that [x] only reads it. It is none
+   of those [x] keeps, nor one it may give back (Escape's own lists), unless what [x] gives is no
+   object. What a closure captures is kept, though no operand. *)
+let lent_by (x : expr) (y : expr) =
+  let open Semantic.Escape in
+  not (List.exists (fun (z, _) -> z == y) (kept_operands x))
+  && (no_object x.ty || not (List.memq y (gives_back x)))
+  && (match[@warning "-4"] x.e with Closure _ -> false | _ -> true)
+
+(* Whether [x] gives back the value of its one operand, read as another type (Escape.flows) *)
+let passes_on (x : expr) = match Semantic.Escape.gives_back x with [ _ ] -> true | [] | _ :: _ :: _ -> false
+
 let slice_raises cs =
   let cs = Semantic.Effects.claimed_raises cs in
   List.sort_uniq compare (List.map class_exc cs)
@@ -1129,12 +1150,9 @@ and opaque env ls (x : expr) : F.expr option =
     | Some parts -> (
       try
         let rs = if env.opq = 2 then opaque_raises x else [ exc_of Semantic.Exceptions.base_exc ] in
-        (* a read of an object or a test of it, by the compiler's word, keeps nothing *)
-        let reads = env.opq = 2 && (match[@warning "-4"] x.e with
-            | Field _ | IsNone _ | InstanceOf _ | IsInstance _ | TypeOf _ | HasField _ -> true
-            | Index (_, i) -> List.mem i.ty [ TInt; TStr; TBool; TFloat; TNone ]
-            | _ -> false) in
-        Some (part ~reads env ls x.ty rs parts)
+        Some (match[@warning "-4"] part ~lent:(fun y -> env.opq = 2 && lent_by x y) env ls x.ty rs parts with
+            | F.X (F.XOpaque (t, ts, rs, [ false ]), args) when passes_on x -> F.X (F.XOpaque (t, ts, rs, same), args)
+            | e -> e)
       with Outside _ -> None))
   | Some (c, args, order) -> (
     try
@@ -1145,7 +1163,8 @@ and opaque env ls (x : expr) : F.expr option =
       (* an argument of a type with no references cannot be an object of the frame: lent *)
       let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | (TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
       let rs, bs = if env.opq = 1 || env.opq = 3 then ([ exc_of Semantic.Exceptions.base_exc ], List.map (fun (i, _, _) -> plain i) hoisted)
-        else (opaque_raises x, List.map (fun (i, _, _) -> plain i || (match c with Some c -> not (Semantic.Escape.arg_escapes c i) | None -> false)) hoisted) in
+        else (opaque_raises x, List.map (fun (i, _, _) -> plain i || (match[@warning "-4"] c with Some (Builtin _) | None -> lent_by x (List.nth args i) | Some c -> not (Semantic.Escape.arg_escapes c i))) hoisted) in
+      let bs = if bs = [ false ] && passes_on x then same else bs in
       Some (F.X (F.XOpaque (t, List.map (fun (_, _, t) -> t) hoisted, rs, bs), List.map (fun (_, e, _) -> e) hoisted))
     with Outside _ -> None)
 
@@ -1155,8 +1174,8 @@ and opaque env ls (x : expr) : F.expr option =
    or a Protocol's, is of its own *)
 and part_ty env (y : expr) = ty env (if env.opq <> 3 && !entries = None && as_bound y then own_ty y else y.ty)
 
-and part ?(reads = false) env ls (t : ty) rs (parts : expr list) : F.expr =
-  let plain (y : expr) = reads || match[@warning "-4"] y.ty with TInt | TBool | TNone | TStr | TFloat -> true | _ -> false in
+and part ?(lent = fun _ -> false) env ls (t : ty) rs (parts : expr list) : F.expr =
+  let plain (y : expr) = lent y || match[@warning "-4"] y.ty with TInt | TBool | TNone | TStr | TFloat -> true | _ -> false in
   F.X (F.XOpaque (ty env t, List.map (part_ty env) parts, rs, List.map plain parts), List.map (expr env ls) parts)
 
 (* The operands of an expression outside the slice that evaluates each of them, once, in order,
@@ -1284,7 +1303,7 @@ and expr_slice env ls (x : expr) : F.expr =
   | None_ -> F.None_
   (* a value of a bounded type parameter read as its bound, where the parameter is abstract *)
   | (Local _ | Field _ | Index _ | Call _) when !entries <> None && as_bound x ->
-    F.X (F.XOpaque (ty env x.ty, [ ty env (own_ty x) ], [], [ false ]), [ expr env ls { x with ty = own_ty x } ])
+    F.X (F.XOpaque (ty env x.ty, [ ty env (own_ty x) ], [], same), [ expr env ls { x with ty = own_ty x } ])
   (* a module variable: an opaque part of its declared type, which every store into it keeps *)
   | Local v when v.vglobal <> None -> F.Global (global env v)
   | Local v when v.boxed && v.vglobal = None -> F.Field (F.Local (cell_local env ls v), cell_index env v, 0)
@@ -1292,16 +1311,16 @@ and expr_slice env ls (x : expr) : F.expr =
   | Local ({ vty = TTupleOf t; _ } as v) when env.opq = 3 && (match[@warning "-4"] x.ty with TList _ -> true | _ -> false) ->
     F.ListLit (ty env t, [ Option.get (elem v.vty (F.Local (local env ls v))) ])
   | Local ({ vty = TTupleOf _; _ } as v) when env.opq > 0 && not (equal_ty v.vty x.ty) ->
-    F.X (F.XOpaque (ty env x.ty, [ ty env v.vty ], [], [ false ]), [ F.Local (local env ls v) ])
+    F.X (F.XOpaque (ty env x.ty, [ ty env v.vty ], [], same), [ F.Local (local env ls v) ])
   (* a local narrowed to a class below its own, by a test the slice has no fact for *)
   | Local v when env.opq > 0 && (narrowed_class v.vty x.ty || not (has_ty env v.vty)) && ty env v.vty <> ty env x.ty ->
-    F.X (F.XOpaque (ty env x.ty, [ ty env v.vty ], [], [ false ]), [ F.Local (local env ls v) ])
+    F.X (F.XOpaque (ty env x.ty, [ ty env v.vty ], [], same), [ F.Local (local env ls v) ])
   | Local v -> F.Local (local env ls v)
   | Field (o, c, ({ fty = TTupleOf t; _ } as f)) when env.opq = 3 && (match[@warning "-4"] x.ty with TList _ -> true | _ -> false) ->
     F.ListLit (ty env t, [ Option.get (elem f.fty (expr env ls { x with e = Field (o, c, f); ty = f.fty })) ])
   (* ... or a field of one, elsewhere: an opaque reading *)
   | Field (o, c, ({ fty = TTupleOf _; _ } as f)) when env.opq > 0 && (match[@warning "-4"] x.ty with TList _ -> true | _ -> false) ->
-    F.X (F.XOpaque (ty env x.ty, [ ty env f.fty ], [], [ false ]), [ expr env ls { x with e = Field (o, c, f); ty = f.fty } ])
+    F.X (F.XOpaque (ty env x.ty, [ ty env f.fty ], [], same), [ expr env ls { x with e = Field (o, c, f); ty = f.fty } ])
   | Field (o, c, f) -> let c = recv_cls o c in F.Field (expr env ls o, cls_index env c, field_index env c f)
   | Call (Func f, args, order) -> call env ls (UFunc f) args order
   (* in a generic function translated once: a call of another (or itself), by its signature with
@@ -1498,12 +1517,12 @@ and expr_slice env ls (x : expr) : F.expr =
   | Float (f, _) -> F.X (F.XFloat f, [])
   (* a union holds its member's value as it is: a member is a union by subtyping *)
   | (ToUnion (_, a) | WidenUnion a) when whole_union x.ty && not (whole_union a.ty) ->
-    F.X (F.XOpaque (ty env x.ty, [ ty env a.ty ], [], [ false ]), [ expr env ls a ])
+    F.X (F.XOpaque (ty env x.ty, [ ty env a.ty ], [], same), [ expr env ls a ])
   | ToUnion (_, a) | WidenUnion a -> ignore (ty env x.ty); expr env ls a
   (* a member read: the checker takes it from what the tests showed *)
   (* (what a test shows of a module variable, or of a local shared with a closure, is the
      compiler's to know: it may test again, an opaque part) *)
-  | UnionGet (({ e = Local v; _ } as a), _) when has_ty env a.ty && told_apart env a.ty && not (env.opq > 0 && (v.vglobal <> None || may_change a || !member_reads)) -> expr env ls a
+  | UnionGet (({ e = Local v; _ } as a), _) when has_ty env a.ty && told_apart env a.ty && not (env.opq > 0 && (v.vglobal <> None || may_change a)) -> expr env ls a
   | UnionGet _ -> outside "a member read of a union other than a local's"
   | IsInstance (a, _) when env.opq > 0 && not (told_apart env a.ty) -> outside "a test of a union with a member of a type outside the slice"
   | IsInstance (a, i) -> (
@@ -1627,7 +1646,7 @@ and generic_call env ls u tys args order =
     | UMeth m -> None :: List.map (fun (p : param) -> Some p.pty) m.msig.params
     | UInit (m, _) -> List.map (fun (p : param) -> Some p.pty) m.msig.params in
   let arg i (a : expr) = match Option.join (List.nth_opt ps i) with
-    | Some t when whole_union (put t) && not (equal_ty a.ty (put t)) -> F.X (F.XOpaque (ty env (put t), [ ty env a.ty ], [], [ false ]), [ expr env ls a ])
+    | Some t when whole_union (put t) && not (equal_ty a.ty (put t)) -> F.X (F.XOpaque (ty env (put t), [ ty env a.ty ], [], same), [ expr env ls a ])
     | Some _ | None -> expr env ls a in
   let args = List.mapi arg args in
   let k = match index_of ( = ) call e.calls with
@@ -1774,7 +1793,10 @@ and stmts env ls (s : stmt) : F.stmt list =
   | pre, s' -> block env ls pre @ stmts env ls s'
 
 and stmts_of env ls (s : stmt) : F.stmt list =
-  let act t parts = F.ExprStmt (part env ls t (part_raises env s) parts) in
+  (* (what the statement keeps is Escape's word too) *)
+  let act t parts =
+    let kept = Semantic.Escape.kept_by s in
+    F.ExprStmt (part ~lent:(fun y -> env.opq = 2 && not (List.exists (fun (z, _) -> z == y) kept)) env ls t (part_raises env s) parts) in
   (* [v = e] for a variable of any kind: a module variable's store is an opaque part taking a
      value of its declared type *)
   let set (v : var) (e : F.expr) =
@@ -1849,7 +1871,7 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     let item i (v : var) = match[@warning "-4"] x.ty with
       | TTuple ts when List.length vs = List.length ts -> F.X (F.XTupleGet i, [ F.Local tmp ])
       | TList _ when types_only -> F.Index (F.Local tmp, F.Int Big_int_Z.zero_big_int)
-      | _ -> F.X (F.XOpaque (ty env v.vty, [ ty env x.ty ], rs, [ false ]), [ F.Local tmp ]) in
+      | _ -> F.X (F.XOpaque (ty env v.vty, [ ty env x.ty ], rs, if rs = [] then same else [ false ]), [ F.Local tmp ]) in
     F.Assign (tmp, e) :: List.mapi (fun i v -> set v (item i v)) vs
   (* a built-in exception made with arguments: they are evaluated, then it is raised *)
   | Raise (Some { e = Call (Builtin { bk = Runtime; info = { bcall = CFunc fn; _ } }, (_ :: _ as args), _); ty = TClass c; loc; _ }, None)
@@ -2711,14 +2733,9 @@ let rec map_s ~cond ~int ~simple (s : F.stmt) : F.stmt =
 
 let has_opaque (e : F.expr) = count_e (fun e -> match[@warning "-4"] e with F.X (F.XOpaque _, _) -> true | _ -> false) e > 0
 
-(* [fn] with opaque parts that keep none of their arguments, but for those of the translation's own
-   (which raise nothing even in the worst case): a store into a module variable keeps its value, and a
-   value read as another type is that value (the escape check does not look at types) *)
-let lending (fn : F.func) : F.func =
-  let e = map_e (fun e -> match[@warning "-4"] e with
-      | F.X (F.XOpaque (t, ts, (_ :: _ as rs), bs), args) -> F.X (F.XOpaque (t, ts, rs, List.map (fun _ -> true) bs), args)
-      | F.X (F.XOpaque (t, [ _ ], [], [ false ]), [ a ]) when t <> F.TNone -> a
-      | e -> e) in
+(* [fn] with [f] of each of its expressions *)
+let with_exprs f (fn : F.func) : F.func =
+  let e = map_e f in
   let simple (s : F.stmt) = match s with
     | F.Assign (x, a) -> F.Assign (x, e a)
     | F.ExprStmt a -> F.ExprStmt (e a)
@@ -2730,19 +2747,32 @@ let lending (fn : F.func) : F.func =
     | (F.If _ | F.While _ | F.ForRange _ | F.ListLoop _ | F.Try _ | F.Raise _ | F.Break | F.Continue | F.Pass) as s -> s in
   { fn with fbody = List.map (map_s ~cond:e ~int:e ~simple) fn.fbody }
 
+(* [fn] as the escape check reads it: a value read as another type is that value ([same]) *)
+let same_values = with_exprs (fun e -> match[@warning "-4"] e with
+    | F.X (F.XOpaque (_, [ _ ], [], bs), [ a ]) when bs = same -> a
+    (* (one that may raise: the local read, then an error or not, and it) *)
+    | F.X (F.XOpaque (_, [ t ], rs, bs), [ (F.Local _ as a) ]) when bs = same ->
+      F.IfExp (F.X (F.XOpaque (F.TBool, [ t ], rs, [ true ]), [ a ]), a, a)
+    | e -> e)
+
+(* The same with opaque parts that keep none of their arguments, but for those of the translation's
+   own (which raise nothing even in the worst case): a store into a module variable keeps its value *)
+let lending fn = with_exprs (fun e -> match[@warning "-4"] e with
+    | F.X (F.XOpaque (t, ts, (_ :: _ as rs), bs), args) -> F.X (F.XOpaque (t, ts, rs, List.map (fun _ -> true) bs), args)
+    | e -> e) (same_values fn)
+
 let opaques_of (fn : F.func) = List.fold_left (fun n s -> n + opaques_s s) 0 fn.fbody
 
-(* Why the checker rejects [fn], where it is one of three things it cannot see: that a match which
-   covers every value (the compiler marks the place) or a `while True` has no way past it, which member a union local
-   holds after an assignment, or that a type the slice has no rules for passes for another (a
-   Generator for an Iterator). None: anything else. [again]: the function translated once more *)
+(* Why the checker rejects [fn], where it is one of two things it cannot see: that a match which
+   covers every value (the compiler marks the place) or a `while True` has no way past it, or that a
+   type the slice has no rules for passes for another (a Generator for an Iterator). None: anything
+   else. [again]: the function translated once more *)
 let unseen ~again classes sg (fn : F.func) =
   let given flag =
     Fun.protect ~finally:(fun () -> flag := false) (fun () -> flag := true; again ()) in
   let one i = F.TParam (if i >= abstract_from then abstract_from else i) in
   let classes' = List.map (List.map (F.inst one Fun.id)) classes and sg' = List.map (F.inst_sig one Fun.id) sg in
   if F.check_func classes sg (given no_way_past) then Some "a match or a while True with no way past it"
-  else if F.check_func classes sg (given member_reads) then Some "a union local's member known from an assignment"
   else if F.check_func classes' sg' (F.inst_func one Fun.id Fun.id fn) then Some "a type outside the slice passes for another"
   else None
 
@@ -2849,8 +2879,10 @@ let check (p : program) : (unit_ * verdict * effects) list =
   let mk = List.map fst makers in
   let raises_worst, claims_worst = settle_raises claims fp.funcs in
   let raises_given, claims_given = settle_raises claims trusted.fp.funcs in
-  let frames_worst, _, lent_worst = settle_frames frame borrowed makers fp.funcs in
-  let frames_given, _, lent_given = settle_frames (frame_of trusted.fp) borrowed makers trusted.fp.funcs in
+  let flowing (sl : sliced) = { sl with fp = { sl.fp with funcs = List.map same_values sl.fp.funcs } } in
+  let worst_flow = flowing worst and trusted_flow = flowing trusted in
+  let frames_worst, _, lent_worst = settle_frames frame borrowed makers worst_flow.fp.funcs in
+  let frames_given, _, lent_given = settle_frames (frame_of trusted.fp) borrowed makers trusted_flow.fp.funcs in
   let how worst given i = if worst.(i) then Worst else if given.(i) then Trusted else Unverified in
   (* what the function does itself: with the compiler's own raise sets for the opaque parts *)
   let raises i =
@@ -2860,8 +2892,9 @@ let check (p : program) : (unit_ * verdict * effects) list =
       let own = snd (F.rss claims (List.init (List.length fn.fparams) Fun.id) fn.fbody) in
       let beyond = List.filter (fun x -> not (F.handles (List.nth claims i) x)) own in
       Raises_beyond (List.sort_uniq compare (List.map exc_name beyond)) in
+  (* what the function does itself likewise: its opaque parts keeping what the compiler says they do *)
   let frames i =
-    if F.func_esc_ok frame borrowed mk i (List.nth mild.fp.funcs i) then Frame (how frames_worst frames_given i) else Frame_escapes in
+    if F.func_esc_ok (frame_of trusted.fp) borrowed mk i (List.nth trusted_flow.fp.funcs i) then Frame (how frames_worst frames_given i) else Frame_escapes in
   let reuse i =
     let judge (sl : sliced) claims borrowed s =
       let mk = List.filter_map (fun (j, s') -> if s' = s then Some j else None) makers in
@@ -2882,11 +2915,11 @@ let check (p : program) : (unit_ * verdict * effects) list =
     | [] -> No_loop
     | ss ->
       let n = List.length ss in
-      let worst = List.map (judge worst claims_worst lent_worst) ss in
+      let worst = List.map (judge worst_flow claims_worst lent_worst) ss in
       if List.for_all (( = ) `Ok) worst then Reuse_verified n
       else if List.mem `Read (List.map (judge mild claims borrowed) ss) then Reuse_read
       else
-        let given = List.map (judge trusted claims_given lent_given) ss in
+        let given = List.map (judge trusted_flow claims_given lent_given) ss in
         if List.for_all2 (fun a b -> a = `Ok || b = `Ok) worst given then Reuse_trusted n
         else Reuse_unverified n in
   let eff_worst = side_effects worst frame ~calm:false in
