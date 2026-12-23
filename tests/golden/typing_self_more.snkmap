@@ -1,0 +1,82 @@
+snakehead-sourcemap 1
+file typing_self_more.cppm typing_self_more.py
+0 84 main()
+21 6 class E(Exception):
+38 16 class F(E):
+50 20 class P(NamedTuple):
+69 28 class Box[T]:
+89 29 def __init__(self, x: T) -> None:
+94 30 self.x = x
+95 31 self.n = 0
+f 90 96 29 __init__
+99 33 def put(self, x: T) -> Self:
+106 34 self.x = x
+109 35 self.n += 1
+110 36 return self
+f 100 111 33 put
+114 38 def both(self, other: Self) -> list[Self]:
+119 39 return [self, other]
+f 115 120 38 both
+140 47 def add(n: int) -> None:
+147 49 f: Callable[[], Self] = lambda: self
+154 42 class A:
+175 65 class B(A):
+file typing_self_more.impl.cpp typing_self_more.py
+0 84 main()
+21 7 def tagged(self, t: str) -> Self:
+28 8 self.add_note(t)
+31 9 return self
+f 22 32 7 tagged
+35 12 def of(cls, n: int) -> Self:
+43 13 return cls("n", n)
+f 36 49 12 of
+52 12 def of(cls, n: int) -> Self:
+70 16 class F(E):
+g 91
+97 24 def swap(self) -> Self:
+102 25 return self._replace(x=self.y, y=self.x)
+f 98 103 24 swap
+125 43 def __init__(self) -> None:
+130 44 self.v = 0
+f 126 131 43 __init__
+134 46 def each(self, k: int) -> Self:
+139 47 def add(n: int) -> None:
+145 49 f: Callable[[], Self] = lambda: self
+149 50 for i in range(k):
+174 51 add(i)
+182 50 for i in range(k):
+186 51 add(i)
+192 52 return f()
+f 135 197 46 each
+200 54 def pick(self, other: Self | None = None) -> Self:
+205 55 if other is None:
+206 56 return self
+208 57 if isinstance(other, B):
+209 58 print("B", other.w)
+211 59 return other if self.v == 0 else self
+f 201 212 54 pick
+215 61 def pair(self) -> tuple[Self, int]:
+220 62 return self, self.v
+f 216 221 61 pair
+236 68 def go(self) -> Self:
+244 69 return self.each(3).pick(self).pick()
+f 237 273 68 go
+276 65 class B(A):
+f 277 282 65 $get1_w
+297 47 def add(n: int) -> None:
+302 48 self.v += n
+f 298 303 47 add
+306 49 f: Callable[[], Self] = lambda: self
+f 307 312 49 <lambda>
+315 72 def main() -> None:
+325 73 try:
+329 74 raise F.of(3).tagged("note")
+l 326 348
+350 76 print(e, e.extra)
+l 349 352
+353 73 try:
+355 77 print(P(1, 2).swap())
+363 78 b = Box(3).put(4).put(5)
+376 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
+408 80 print(B().go().v, B().each(2).w, A().pair()[1])
+f 316 452 72 main

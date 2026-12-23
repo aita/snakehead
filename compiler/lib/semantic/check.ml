@@ -907,7 +907,7 @@ and check_name fs loc n =
       (* in a closure: captured, by it and by the closures it is in *)
       let rec mark s = match s.outer with Some o -> s.uses_self <- true; mark o | None -> () in
       mark fs;
-      mk Self (TClass (Option.get fs.self_cls)) loc
+      mk Self (TClass (self_type_of (Option.get fs.self_cls))) loc
     end
     else begin
       match Hashtbl.find_opt fs.menv.globals n with
@@ -1084,7 +1084,41 @@ and class_receiver fs loc =
     let rec mark s = match s.outer with Some o -> s.uses_self <- true; mark o | None -> () in
     mark fs;
     let rec cls s = match s.self_cls, s.outer with Some c, _ -> c | None, Some o -> cls o | None, None -> assert false in
-    mk Self (TClass (cls fs)) loc
+    mk Self (TClass (self_type_of (cls fs))) loc
+
+(* The class `self` has in the method being checked: its Self where the signature names one (mypy) *)
+and self_type_of (c : cls) = if fctx.self_type && c.origin = None then self_class c else c
+
+(* What a call of a method of class [owner] on an object of class [c] gives, [raw] the type the
+   method's signature has and [call] the call at a type: with a Self in it, of [c]. Where [c] is a
+   class below [owner] the C++ gives an [owner], checked to be a [c] (as it is, unless an object
+   was passed through [owner]'s type). *)
+and self_result fs loc (c : cls) (owner : cls) (raw : ty) (call : ty -> expr) =
+  if not (mentions_self raw) || generic_of c == generic_of owner then call (member_ty c raw)
+  else begin
+    let narrow (x : expr) = call_builtin (Narrow (TClass (generic_of c))) (TClass c) loc [ x ] in
+    match raw with
+    | TClass _ -> narrow (call (TClass owner))
+    | TOptional (TClass _) ->
+      let v = new_var (Hidden.self_result loc) (TOptional (TClass owner)) and r = new_var (Hidden.self_narrowed loc) (TOptional (TClass c)) in
+      Hashtbl.replace fs.vars v.vname v;
+      Hashtbl.replace fs.vars r.vname r;
+      let set = mk_stmt (Assign (v, call v.vty)) loc in
+      let none = mk_stmt (Assign (r, mk None_ r.vty loc)) loc in
+      let read = mk (Local v) v.vty loc in
+      let some = mk_stmt (Assign (r, narrow read)) loc in
+      mk (Comp ([ set; mk_stmt (If (mk (IsNone (read, true)) TBool loc, [ none ], [ some ])) loc ], r)) r.vty loc
+    | _ -> no_inner_self loc c owner raw; assert false
+  end
+
+(* A Self inside another type (list[Self]) of a class above [c]: another C++ type for each class *)
+and no_inner_self loc (c : cls) (owner : cls) (t : ty) =
+  if generic_of c != generic_of owner then
+    match t with
+    | TClass _ | TOptional (TClass _) -> ()
+    | t when mentions_self t ->
+      error loc "a %s of %s used on an object of its subclass %s is not supported yet (a Self inside another type)" (ty_name t) owner.cname (generic_of c).cname
+    | _ -> ()
 
 (* What `base.attr` names where [base] is a class and [attr] one of its static or class methods:
    the object the method runs on. For `C` and `Box[int]` it is the class's own (ClassObject);
@@ -1124,16 +1158,17 @@ and cls_call fs loc args (kws : A.keyword list) =
   if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args
   || List.exists (fun (k : A.keyword) -> k.arg = None) kws then
     error loc "cls(...) with * or ** arguments is not supported yet";
-  if Decl.makes_itself c then construct fs loc c args kws
+  let as_self (x : expr) = { x with ty = TClass c } in
+  if Decl.makes_itself c then as_self (construct fs loc (generic_of c) args kws)
   else
     let shape = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     match find_method c (Decl.maker_name c (List.length args) shape) with
     | Some m ->
       Stdmods.(if not (checks_abstract c) then check_instantiable loc c);
-      object_method_call fs loc (A.mk (A.Name "cls") loc) recv c m.mname (args @ List.map (fun (k : A.keyword) -> k.value) kws) []
+      as_self @@ object_method_call fs loc (A.mk (A.Name "cls") loc) recv c m.mname (args @ List.map (fun (k : A.keyword) -> k.value) kws) []
     | None ->
       (* arguments its __init__ does not take: the error of C(...) *)
-      let x = construct fs loc c args kws in
+      let x = as_self (construct fs loc c args kws) in
       (* an inference run: the types the call gives the __init__s, the subclasses' too; the check
          after it, with the hints, has the makers *)
       if !Implicit.active then begin
@@ -1348,7 +1383,13 @@ and field_access fs loc (b : expr) attr =
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
-    | Some f -> narrowed_field fs (mk (Field (b, c, f)) (member_ty c f.fty) loc)
+    | Some f ->
+      if mentions_self f.fty then
+        Option.iter (fun (o : cls) ->
+            if generic_of o != generic_of c then
+              error loc "the field %s of %s, a %s, read on an object of its subclass %s is not supported yet: annotate it as %s's, or read it in %s" attr
+                o.cname (ty_name f.fty) (generic_of c).cname o.cname o.cname) (field_owner c attr);
+      narrowed_field fs (mk (Field (b, c, f)) (member_ty c f.fty) loc)
     | None when const_owner c attr <> None -> class_constant fs loc c attr (Some b)
     | None -> (
       match find_method c attr with
@@ -1359,12 +1400,14 @@ and field_access fs loc (b : expr) attr =
       | Some m when is_property m ->
         (* a property (a host class's, or a script class's @property): a call of its method on
            the object *)
-        mk (Call (Method m, [ b ], [ 0 ])) (member_ty c m.msig.ret) loc
+        self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, [ b ], [ 0 ])) t loc)
       | Some m ->
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
         if m.mast.type_params <> [] then error loc "a generic method as a value is not supported yet";
         plain_params loc attr m.msig.params;
+        if generic_of c != generic_of m.mcls && signature_names_self m.msig then
+          error loc "%s.%s, whose signature names Self, as a value of an object of its subclass %s is not supported yet: write a lambda" m.mcls.cname attr (generic_of c).cname;
         let pts = List.map (fun p -> member_ty c p.pty) m.msig.params and r = member_ty c m.msig.ret in
         if m.mcls.chost <> None && m.mhost <> None then begin
           (* a host class's method as a value: a lambda calling it on the object, which is read
@@ -1661,8 +1704,8 @@ and check_binop fs loc op (a : expr) (b : expr) =
         mk (Operator (sym, c, m, a, b)) (instantiate_method fs loc m [ b.ty ]) loc
       | Some m ->
         let p = List.hd m.msig.params in
-        let b = expect_ty loc ~target:p.pty b in
-        mk (Operator (sym, c, m, a, b)) m.msig.ret loc))
+        let b = expect_ty loc ~target:(member_ty c p.pty) b in
+        mk (Operator (sym, c, m, a, b)) (member_ty c m.msig.ret) loc))
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses)" c.cname
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
   | TStr, _ when op = A.Mod -> (
@@ -2399,7 +2442,7 @@ and snakehead_narrow fs loc args kws =
   let always ty = error loc "narrow(%s, x) of a %s always raises TypeError (it is never one)" n (ty_name ty) in
   let narrowed nt = call_builtin (Narrow nt) nt loc [ x ] in
   (* a class related to the target either way: x may hold a T *)
-  let related c d = subclass c d || subclass d c in
+  let related c d = let c = unself c in subclass c d || subclass d c in
   let unsupported m = error a.loc "narrow() of a %s with %s is not supported yet (its %s member)" (ty_name x.ty) n (ty_name m) in
   match x.ty with
   | TAny ->
@@ -3731,7 +3774,7 @@ and reflect_object fs what (o : A.expr) =
      error o.loc "%s of a Protocol value is not supported: the object is stored behind a wrapper, whose type is not the object's" what
    | TClass c when c.value ->
      error o.loc "%s of a %s, a value struct, is not supported yet (reflection's step 2 reads value structs by name)" what c.cname
-   | TClass c when c.tparams <> [] || c.origin <> None ->
+   | TClass c when c.tparams <> [] || is_instance_cls c ->
      error o.loc "%s of an instance of the generic class %s is not supported yet" what (generic_of c).cname
    | TClass c when Reflect_types.is_runtime_class c || c.cbuiltin ->
      error o.loc "%s of a %s is not supported" what c.cname
@@ -3828,7 +3871,7 @@ and reflect_type fs what (t : A.expr) =
   | TInt | TFloat | TBool | TStr | TEnum _ | TFixed _ -> ty
   | TClass c when c.value && what = "tag" -> ty
   | TClass c when c.value -> error t.loc "%s of a value struct (%s) is not supported yet (reflection's step 2)" what c.cname
-  | TClass c when c.tparams <> [] || c.origin <> None || is_protocol c || is_typeddict c || Reflect_types.is_runtime_class c ->
+  | TClass c when c.tparams <> [] || is_instance_cls c || is_protocol c || is_typeddict c || Reflect_types.is_runtime_class c ->
     error t.loc "%s with %s is not supported" what c.cname
   | TClass _ when what = "tag" || what = "tags" -> error t.loc "%s() reads constants: an int, float, bool, str, Enum or value struct type (N5)" what
   | TClass _ -> ty
@@ -4045,6 +4088,7 @@ and is_type_operand fs (e : A.expr) =
    on x's descriptor (InstanceOf), which narrows x to D where it holds; D = c (or a base) of an
    optional x, `x is not None`. *)
 and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
+  let c = unself c in
   let d = match t.A.desc with
     | A.Name n -> (
       match global_of fs n with
@@ -4418,9 +4462,13 @@ and super_call ?(read = false) fs loc attr args kws =
     error loc "super().%s() in a class method: %s.%s needs an object (CPython raises TypeError)" attr m.mcls.cname attr
   | Some m ->
     let self = match fctx.binding with Class _ -> class_receiver fs loc | _ -> check_expr fs (A.mk (A.Name "self") loc) in
-    let params = List.map (fun p -> { p with pty = member_ty b p.pty }) m.msig.params in
+    let sc = match self.ty with TClass k -> k | _ -> c in
+    let of_self t = if mentions_self t then member_ty sc t else member_ty b t in
+    List.iter (fun p -> no_inner_self loc sc m.mcls p.pty) m.msig.params;
+    let params = List.map (fun p -> { p with pty = of_self p.pty }) m.msig.params in
     let xs, order = bind_args fs loc params args kws in
-    mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)) (member_ty b m.msig.ret) loc
+    let call t = mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)) t loc in
+    if mentions_self m.msig.ret then self_result fs loc sc m.mcls m.msig.ret call else call (member_ty b m.msig.ret)
 
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
@@ -4440,8 +4488,10 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
       error loc "calling %s directly is not supported" attr;
     (* a generic class's method on an instance: in its type arguments *)
     let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
+    List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
     let mret = member_ty c m.msig.ret in
     if m.mast.type_params <> [] then begin
+      if mentions_self m.msig.ret then no_inner_self loc c m.mcls (TList m.msig.ret);
       (* a generic method: its type arguments inferred as a generic function's *)
       let tys, xs, order, ret = infer_generic fs ~home:m.mcls.cmod ~method_:true loc attr m.mast.type_params params mret args kws in
       mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
@@ -4454,8 +4504,9 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     (match trampoline_of m with
     | Some t when List.exists2 (fun l v -> l && v) left_out varying ->
       let mask = List.fold_left (fun acc (i, l) -> if l then acc lor (1 lsl i) else acc) 0 (List.mapi (fun i l -> (i, l)) left_out) in
-      mk (Call (Method t, b :: mk (Int (Int64.of_int mask)) TInt loc :: xs, 0 :: 1 :: List.map (fun i -> i + 2) order)) mret loc
-    | _ -> mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc)
+      self_result fs loc c m.mcls m.msig.ret (fun mret ->
+          mk (Call (Method t, b :: mk (Int (Int64.of_int mask)) TInt loc :: xs, 0 :: 1 :: List.map (fun i -> i + 2) order)) mret loc)
+    | _ -> self_result fs loc c m.mcls m.msig.ret (fun mret -> mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc))
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
@@ -5633,6 +5684,7 @@ and get_type_hints fs loc (args : A.expr list) (kws : A.keyword list) =
         | Some (GClass k) -> qual (py_module_of k) k.cname
         | Some (GEnum en) -> qual (enum_mod en) en.ename
         | Some (GTyping "Any") -> "typing.Any"
+        | Some (GTyping "Self") -> "typing.Self"
         | Some (GTyping ("Final" | "ClassVar" as t)) -> "typing." ^ t
         | Some (GTyping t) when fixed_of_name t <> None -> "snakehead." ^ t
         | Some _ -> unsupported e
@@ -6351,6 +6403,7 @@ and instantiate_method fs loc (m : meth) tys =
   let c = m.mcls in
   let md = (generic_of c).cmod in
   with_binding (method_binding m) @@ fun () ->
+  with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
   template_instance loc ~fkey:(md ^ "." ^ c.cname ^ "." ^ m.mname) ~name:(c.cname ^ "." ^ m.mname)
     ~menv:(module_menv fs md) ~mod_name:md ~self_cls:(Some c) ~in_init:(m.mname = "__init__") ~body:m.mast.body
     ~params:m.msig.params ~is_gen:false tys
@@ -7386,16 +7439,27 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
       | TClass c -> (
         match (find_method c "__enter__", find_method c "__exit__") with
         | Some enter, Some exit ->
+          let bound = ref [] in
           let var =
             match it.optional_vars with
             | None -> None
             | Some { desc = A.Name n; loc } when member_ty c enter.msig.ret = TNone ->
               error loc "%s's __enter__ gives None: binding it to %s is not supported (a local of type None; drop `as %s`)" c.cname n n
-            | Some { desc = A.Name n; loc } -> Some (declare_var fs loc n (member_ty c enter.msig.ret))
+            | Some { desc = A.Name n; loc } ->
+              let t = member_ty c enter.msig.ret in
+              if mentions_self enter.msig.ret && generic_of enter.mcls != generic_of c then begin
+                (* the base's __enter__ gives the base's Self: held, then read as this class's *)
+                let held = declare_var fs loc (Hidden.self_result loc) (member_ty enter.mcls enter.msig.ret) in
+                let x = self_result fs loc c enter.mcls enter.msig.ret (fun t -> mk (Local held) t loc) in
+                let v = declare_var fs loc n t in
+                bound := [ (fun () -> mk_stmt (Assign (v, x)) loc) ];
+                Some held
+              end
+              else Some (declare_var fs loc n t)
             | Some { loc; _ } -> error loc "only a name is supported after `as`"
           in
           let exc = ref !code_ran and fin = ref !code_ran in
-          let inner = within (FTry { exc; fin }) (fun () -> nest rest) in
+          let inner = within (FTry { exc; fin }) (fun () -> let first = List.map (fun f -> f ()) !bound in first @ nest rest) in
           join [ !exc; !fin ];
           bump ();
           [ mk_stmt (With (m, var, enter, exit, inner)) loc ]
@@ -8691,6 +8755,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
   (* a generic method's type parameters, and its class's *)
   Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () ->
       with_binding (method_binding m) @@ fun () ->
+      with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
       match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), Stdmods.trivial_abstract_body m.mast.body) with
       | true, Some msg ->
         (* an abstract method that only says so: NotImplementedError where it runs (super()) *)
@@ -8947,6 +9012,14 @@ and check_function menv (f : func) : stmt list =
     | { pname; _ } :: _ when pname = Hidden.class_object -> Class (Some pname)
     | _ -> Instance in
   with_binding binding @@ fun () ->
+  (* (a generator method's function: Decl gave its self the type) *)
+  let of_class = match f.fsig.params with
+    | { pname; pty = TClass ({ cself = true; _ } as s); _ } :: _ when pname = "self" || pname = Hidden.class_object -> Some (generic_of s)
+    | _ -> None in
+  let saved_cls = fctx.self_of in
+  if of_class <> None then fctx.self_of <- of_class;
+  Fun.protect ~finally:(fun () -> fctx.self_of <- saved_cls) @@ fun () ->
+  with_self_type (of_class <> None) @@ fun () ->
   match Stdmods.extern_of f with
   | Some info ->
     (* a function of the runtime's (Stdmods.externs): as a value, a function that calls it *)
@@ -9117,7 +9190,7 @@ let import_names menv modname (names : A.alias list) =
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
-        | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
+        | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING" | "Self") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("noalloc" | "noraise" | "reflect" | "narrow") when lang -> true
         | "concurrent.futures", ("InterpreterPoolExecutor" | "Future") -> true

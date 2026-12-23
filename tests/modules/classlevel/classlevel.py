@@ -14,7 +14,8 @@ class Leaf(Node):
 
 
 class Bud(Leaf):
-    pass
+    def open(self) -> str:
+        return "open " + self.name
 
 
 class Box[T]:
@@ -41,6 +42,7 @@ def main() -> None:
     for n in [Node.parse(" a "), Leaf.parse(" b"), Bud.parse("c "), Bud("d")]:
         print(n.show(), type(n).parse("z").show(), n.parse("y").show())
     print(nodes.Node.tag(4), nodes.Node.title(), nodes.Node.parse("q").show())
+    print(Bud.named("e").twice().open(), Leaf.named("f").show())
     b = Box.of(4)
     print(Box[str].of("s").x + "t", b.x + 1, b.about(), Box[str].label(2), Box(2.5).about(), Box[str].size(2))
 

@@ -125,7 +125,7 @@ let rec field_type (t : ty) : string * int * bool * string * int =
   | TLiteral (b, _) -> let k, w, o, c, f = field_type b in (k, w, o, c, f lor ft_literal)
   | TClass c when c.value -> ("Value", 0, false, "&" ^ cls_cpp c ^ "::descriptor", ft_opaque)
   | TClass c when is_typeddict c -> ("Dict", 0, false, "nullptr", ft_opaque)
-  | TClass c when is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c ->
+  | TClass c when is_protocol c || c.chost <> None || is_instance_cls c || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c ->
     ("Class", 0, false, "nullptr", ft_opaque)
   | TClass c -> ("Class", 0, false, "&" ^ desc_owner c ^ "::descriptor", 0)
   | TOptional t -> let k, w, _, c, f = field_type t in (k, w, true, c, f)
@@ -281,7 +281,7 @@ let property_access (c : cls) (m : meth) =
   let boxed, readable = match m.msig.ret with
     | TInt | TFloat | TBool | TStr | TAny | TList TAny | TDict (TStr, TAny) -> (Printf.sprintf "return snakehead::box(%s);" call, true)
     | TNone -> (Printf.sprintf "%s; return {};" call, true)
-    | TClass k | TOptional (TClass k) when not (k.value || is_typeddict k || is_protocol k || k.chost <> None || k.origin <> None || k.cbuiltin || Semantic.Reflect_types.is_runtime_class k) ->
+    | TClass k | TOptional (TClass k) when not (k.value || is_typeddict k || is_protocol k || k.chost <> None || is_instance_cls k || k.cbuiltin || Semantic.Reflect_types.is_runtime_class k) ->
       (Printf.sprintf "return snakehead::box(static_cast<const snakehead::Object*>(%s));" call, true)
     | TFixed (F32 | F64) -> (Printf.sprintf "return snakehead::Any::of_float(static_cast<double>(%s));" call, true)
     | TFixed U64 -> (Printf.sprintf "(void)%s; return {};" call, false)

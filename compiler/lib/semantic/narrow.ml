@@ -469,7 +469,7 @@ let rec narrowings fs (c : expr) =
     let common a b = match List.find_opt (fun k -> subclass b k) (a :: strict_ancestors a) with Some k -> k | None -> a in
     let j = List.fold_left common (List.hd ds) (List.tl ds) in
     match x.ty with
-    | TClass c | TOptional (TClass c) when j != c && subclass j c -> ([ (Option.get (narrow_key x), TClass j) ], [])
+    | TClass c | TOptional (TClass c) when j != unself c && subclass j (unself c) -> ([ (Option.get (narrow_key x), TClass j) ], [])
     | _ -> ([], []))
   | Compare (((Syntax.Ast.Eq | NotEq) as op), a, b) when type_test a b <> None ->
     (* type(x) is C: x is a C, exactly *)
@@ -513,8 +513,8 @@ and type_test (a : expr) (b : expr) =
     match (t.e, r.e) with
     | TypeOf x, TypeRef (TClass d) when narrow_key x <> None && not d.value -> (
       match x.ty with
-      | TClass c when d != c && subclass d c -> Some (Option.get (narrow_key x), d)
-      | TOptional (TClass c) when subclass d c -> Some (Option.get (narrow_key x), d)
+      | TClass c when d != unself c && subclass d (unself c) -> Some (Option.get (narrow_key x), d)
+      | TOptional (TClass c) when subclass d (unself c) -> Some (Option.get (narrow_key x), d)
       | _ -> None)
     | _ -> None in
   match one a b with Some r -> Some r | None -> one b a

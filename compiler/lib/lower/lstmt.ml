@@ -1023,7 +1023,8 @@ and lguard fx sx (s : stmt) =
       let pre, cm = lexpr fx sx m in
       (* a generic class's __enter__ returns its type parameter: the manager's type argument *)
       let t = match m.ty with
-        | TClass c -> cty (Semantic.Types.member_ty c enter.msig.ret)
+        (* (a base's `-> Self`: the base's type, which the body reads as the manager's: Check.check_with) *)
+        | TClass c when not (mentions_self enter.msig.ret && generic_of c != generic_of enter.mcls) -> cty (Semantic.Types.member_ty c enter.msig.ret)
         | _ -> cty enter.msig.ret in
       let name, into_global = match v with
         | Some v when v.vglobal <> None ->

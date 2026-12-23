@@ -189,7 +189,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `setattr()` with a computed name of a property with a setter. A class's
   constants are not assigned (`C.count += 1`, a class attribute as an instance's default), bound
   twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, or a method in a base or
-  a subclass.
+  a subclass. `typing.Self` inside another type (`list[Self]`) or as a field's type is read on
+  objects of the class that names it only, not of a subclass; it is not supported in a Protocol, an
+  Enum or a parameter of an overridden method.
 - Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a

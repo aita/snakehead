@@ -125,6 +125,7 @@ let func_cpp (f : func) =
    its type arguments (Box<snakehead::Int>). *)
 let rec cls_cpp (c : cls) =
   match c.origin with
+  | Some g when c.targs = [] -> cls_name g   (* a class's Self *)
   | Some g -> cls_name g ^ "<" ^ String.concat ", " (List.map (fun t -> cty t) c.targs) ^ ">"
   | None -> cls_name c ^ template_args c.tparams
 

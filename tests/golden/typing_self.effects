@@ -1,0 +1,31 @@
+Shape.__init__: noraise; noalloc
+Shape.set_scale: noraise; noalloc
+Shape.renamed: may raise TypeError; may allocate: line 21 calls Circle.set_scale, which makes an int that has no range (`self.radius` is a field of plain int), which may be a big int, which allocates (line 69)
+Shape.make: noraise; may allocate: line 25 calls Shape.$new_0_Shape_1, which allocates a Shape object (it escapes: returned at line 24) (line 24)
+Shape.bigger: noraise; noalloc
+Shape.find: noraise; noalloc
+Shape.me: noraise; noalloc
+Shape.under: noraise; noalloc
+Shape.chain: noraise; may allocate: line 45 creates a generator, which allocates its frame
+Shape.twins: noraise; may allocate: line 52 allocates a list
+Shape.show: noraise; may allocate: line 55 allocates a str
+Shape.$new_0_Shape_1: noraise; may allocate: line 24 allocates a Shape object (it escapes: returned at line 24)
+Circle.__init__: noraise; noalloc
+Circle.set_radius: noraise; noalloc
+Circle.set_scale: may raise TypeError; may allocate: line 68 calls Circle.set_scale, which makes an int that has no range (`self.radius` is a field of plain int), which may be a big int, which allocates (line 69)
+Circle.grow: may raise TypeError; may allocate: line 73 makes an int that has no range (`self.radius` is a field of plain int), which may be a big int, which allocates
+Circle.$new_0_Shape_1: noraise; may allocate: line 58 allocates a Circle object (it escapes: returned at line 58)
+Dot.$new_0_Shape_1: noraise; may allocate: line 76 allocates a Dot object (it escapes: returned at line 76)
+Resource.__init__: noraise; may allocate: line 82 allocates a list
+Resource.__enter__: noraise; may allocate: line 85 appends to a list, which can allocate
+Resource.__exit__: noraise; may allocate: line 89 appends to a list, which can allocate
+File.lines: noraise; may allocate: line 93 creates a generator, which allocates its frame
+File.write: noraise; may allocate: line 100 appends to a list, which can allocate
+Vec.__add__: noraise; may allocate: line 110 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Vec.unit: noraise; noalloc
+Vec.times: noraise; may allocate: line 117 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Tree.total: may raise AttributeError; may allocate: line 129 calls Tree.total, which makes an int that has no range (`n` has no range), which may be a big int, which allocates (line 129)
+Tree.copy: may raise TypeError; may allocate: line 135 allocates a Tree object (it escapes: returned at line 135)
+main: may raise TypeError, IndexError, ValueError, AttributeError; may allocate: line 139 allocates a Circle object (it escapes: passed to Circle.set_scale, which keeps it at line 139)
+Shape_chain: noraise; may allocate: line 45 is a generator, whose call allocates its frame
+File_lines: may raise TypeError, IndexError; may allocate: line 93 is a generator, whose call allocates its frame

@@ -1,5 +1,7 @@
 """a class whose class methods are inherited in another module"""
 
+from typing import Self
+
 
 def _private(n: int) -> int:
     return n + 100
@@ -14,6 +16,14 @@ class Node:
     def parse(cls, text: str) -> "Node":
         x = cls(text.strip(), n=2)
         return x
+
+    @classmethod
+    def named(cls, name: str) -> Self:
+        return cls(name).twice()
+
+    def twice(self) -> Self:
+        self.name += self.name
+        return self
 
     @staticmethod
     def tag(n: int) -> str:

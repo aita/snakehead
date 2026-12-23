@@ -59,12 +59,25 @@ let instantiate (g : cls) (args : ty list) : cls =
     match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
     | Some i -> i
     | None ->
-      let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
+      let i = { g with targs = args; origin = Some g; selfty = None; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
       i
 
+(* typing.Self in class [c]'s body: one record, an instance of [c] deriving from it (so that a Self
+   is a [c], and a [c] is no Self), whose fields and methods are [c]'s. *)
+let self_class (c : cls) : cls =
+  let g = generic_of c in
+  match g.selfty with
+  | Some s -> s
+  | None ->
+    let s = { g with targs = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams; origin = Some g; cself = true;
+                     base = Some g; fields = []; methods = []; tparams = [] } in
+    g.selfty <- Some s;
+    s
+
 (* A type with [f] applied to the types directly inside it. *)
 let map_ty f = function
+  | TClass { cself = true; _ } as t -> t
   | TClass ({ origin = Some g; targs; _ }) -> TClass (instantiate g (List.map f targs))
   | TList t -> TList (f t)
   | TTupleOf t -> TTupleOf (f t)
@@ -84,15 +97,20 @@ let map_ty f = function
 
 (* A type of a generic class's member (a field's, a parameter's) as an instance [c] has it:
    its type parameters replaced by the instance's type arguments. *)
-let rec member_ty (c : cls) (t : ty) =
-  match c.origin with
-  | None -> t
-  | Some g -> (
-    let sub = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs in
-    match t with
-    | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
-    | TClass d when d == g -> TClass (instantiate g c.targs)   (* Box[T] in Box's own members *)
-    | t -> map_ty (member_ty c) t)
+let member_ty (c : cls) (t : ty) =
+  if c.origin = None && not (mentions_self t) then t
+  else
+    let sub = match c.origin with
+      | Some g when not c.cself -> List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs
+      | _ -> [] in
+    let rec go t =
+      match t with
+      | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
+      | TClass d when d.cself -> TClass c   (* Self: the class of the object *)
+      | TClass d when (not c.cself) && (match c.origin with Some g -> d == g | None -> false) ->
+        TClass (instantiate d c.targs)   (* Box[T] in Box's own members *)
+      | t -> map_ty go t in
+    go t
 
 (* A type whose values are pointers (an object, a generator, a function...): `T | None` of it
    is a null pointer. *)
@@ -287,6 +305,12 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (W.parse_string_annotation e.loc s)
   | A.Name n when List.mem n fctx.type_vars -> TVar n
+  | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Self") -> (
+    match (if fctx.self_of <> None then fctx.self_of else fctx.cls) with
+    | None -> error e.loc "Self type is only allowed in annotations within class definition (in an Enum's method it is not supported yet)"
+    | Some _ when fctx.self_ann = `Static -> error e.loc "Static methods cannot use Self type"
+    | Some c when c.ckind = CKProtocol -> error e.loc "Self in a Protocol is not supported yet"
+    | Some c -> TClass (self_class c))
   (* concurrent.futures's (jobs, SPEC.md 5.3) *)
   | A.Subscript ({ desc = A.Name n; _ }, t) when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") -> TJob (ann_ty menv t)
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
@@ -621,7 +645,7 @@ let rec unboxable (t : ty) =
       Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
     else if c.value then
       Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
-    else if c.origin <> None || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
+    else if is_instance_cls c || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
     else None in
   match t with

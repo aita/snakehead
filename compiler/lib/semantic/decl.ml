@@ -15,6 +15,9 @@ let error = Syntax.Diag.error
 
 (* Whether two signatures take and give the same types (an override keeps its base's). *)
 let same_signature (a : signature) (b : signature) =
+  (* (a Self is the Self of either class) *)
+  let rec norm t = match t with TClass { cself = true; _ } -> TVar "Self" | t -> map_ty norm t in
+  let equal_ty x y = equal_ty x y || (mentions_self x && mentions_self y && equal_ty (norm x) (norm y)) in
   List.length a.params = List.length b.params
   && List.for_all2 (fun x y -> equal_ty x.pty y.pty && x.pkind = y.pkind && (x.pkind <> KwOnly || x.pname = y.pname)) a.params b.params
   && equal_ty a.ret b.ret
@@ -124,7 +127,7 @@ let ctor_params c =
     | `Own m -> m.msig.params
     | `Gen d -> dc_init_params d
     | `None -> [] in
-  if c.origin = None then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
+  if c.origin = None && not (List.exists (fun p -> mentions_self p.pty) params) then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
 
 (* __init__ must give every object all its fields before anything can see it:
    a new field is assigned at the top level of __init__ (not under an if or a
@@ -241,6 +244,9 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   (* by position: those before / only so; then *args, then the keyword-only ones *)
   let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
   let bound k = is_method && List.exists (fun (d : A.expr) -> d.desc = A.Name k) f.decorators in
+  let saved_ann = fctx.self_ann in
+  if bound "staticmethod" then fctx.self_ann <- `Static;
+  Fun.protect ~finally:(fun () -> fctx.self_ann <- saved_ann) @@ fun () ->
   let positional = if bound "staticmethod" then positional else if bound "classmethod" then (match positional with
       | ({ name = "cls"; _ }, _) :: rest -> rest
       | (x, _) :: _ -> error x.aloc "a class method's first parameter must be cls"
@@ -1393,6 +1399,12 @@ let overrides classes =
               | Some bm when bm.mcls.chost = None ->
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 if not (same_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                (* Self in an override: C++ takes another class's pointer as a result only *)
+                let inside t = match t with TClass _ | TOptional (TClass _) -> false | t -> mentions_self t in
+                if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
+                  error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;
+                if inside bm.msig.ret || inside m.msig.ret then
+                  error m.mloc "%s overrides %s.%s, which gives a %s: a Self inside another type is not supported in an override yet" m.mname bm.mcls.cname m.mname (ty_name bm.msig.ret);
                 if bm.mast.type_params <> [] || m.mast.type_params <> [] then
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;
@@ -1754,6 +1766,8 @@ let value_structs classes =
    from and which has no __post_init__ yet), a TypedDict or a Protocol; a class with no
    __init__ of its own inherits its base's init_. *)
 let two_phase_classes classes =
+  (* a class's Self was made before its value struct was decided *)
+  List.iter (fun ((cls : cls), _, _) -> Option.iter (fun (s : cls) -> s.value <- cls.value; s.frozen <- cls.frozen) cls.selfty) classes;
   List.iter (fun (cls, _, _) ->
       let kind_ok = match cls.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false in
       if kind_ok && (not cls.value) && (cls.dataclass || List.exists (fun m -> m.mname = "__init__") cls.methods) then
@@ -1863,7 +1877,15 @@ let generator_method_functions menv ~const mod_name gen_methods =
         | [] -> error s.sloc "a method needs self" in
       let f' = { f with fname = gname; fargs = { f.fargs with args }; decorators = []; type_params = cls.tparams @ f.type_params } in
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
-      let fsig = signature ~const ~loc:s.sloc menv f' ~is_method:false in
+      let saved = fctx.self_of in
+      fctx.self_of <- Some cls;
+      let fsig = Fun.protect ~finally:(fun () -> fctx.self_of <- saved) (fun () -> signature ~const ~loc:s.sloc menv f' ~is_method:false) in
+      (* its self is a Self where the method names one *)
+      let fsig = match fsig.params with
+        | p :: rest when signature_names_self fsig && not (bound "staticmethod") ->
+          let ty = TClass (self_class cls) in
+          { fsig with params = { p with pty = ty; pvar = new_var p.pname ty } :: rest }
+        | _ -> fsig in
       let fsig, generator = generator_of s.sloc f' fsig in
       let fcname = Names.join (Names.cpp cls.cname) f.fname in
       let fn = make_func ?fdoc:(W.docstring f.body) ?generator ~fcname ~fmod:mod_name ~name:gname ~fsig ~floc:s.sloc f' in

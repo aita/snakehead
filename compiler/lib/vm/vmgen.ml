@@ -108,6 +108,7 @@ let class_link (c : cls) =
   if c.cbuiltin then c.cname
   else if c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) then "host:" ^ Option.get c.chost
   else match c.origin with
+    | Some g when c.targs = [] -> g.cmod ^ "." ^ g.cname   (* a class's Self *)
     | Some g -> g.cmod ^ "." ^ g.cname ^ "[" ^ String.concat ", " (List.map ty_name c.targs) ^ "]"
     | None -> c.cmod ^ "." ^ c.cname
 let global_link (v : var) = (match v.vglobal with Some m -> m | None -> "") ^ "." ^ v.vname
@@ -379,7 +380,7 @@ let rec reflect_kind (t : ty) : int * bool * bool =
   | TLiteral (b, _) -> reflect_kind b
   | TClass c when c.value -> opaque "VALUE"
   | TClass c when is_typeddict c -> opaque "DICT"
-  | TClass c when is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c -> opaque "CLASS"
+  | TClass c when is_protocol c || c.chost <> None || is_instance_cls c || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c -> opaque "CLASS"
   | TClass _ -> k "CLASS"
   | TOptional e -> let n, _, o = reflect_kind e in (n, true, o)
   | TList TAny -> k "LIST"

@@ -32,7 +32,7 @@ type menv = { globals : (string, global) Hashtbl.t }
 let builtin_class name base =
   { cname = name; cloc = Syntax.Ast.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
-    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None;
+    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None; cself = false; selfty = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; moved = []; finals = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false;
     ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false }
@@ -85,6 +85,12 @@ module Hidden = struct
   let shorter_fn (loc : A.loc) = h (Printf.sprintf "shorter_fn_%d_%d" loc.line loc.col)
 
   let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
+
+  (* what a method of a base class gives whose Self is a subclass here, before and after it is
+     read as one (Check.self_result) *)
+  let self_result (loc : A.loc) = h (Printf.sprintf "self_result_%d_%d" loc.line loc.col)
+
+  let self_narrowed (loc : A.loc) = h (Printf.sprintf "self_narrowed_%d_%d" loc.line loc.col)
 
   (* the object a generator class method's function runs on *)
   let class_object = h "class_object"
@@ -282,16 +288,27 @@ type fn_ctx = {
       (** reads of a union local narrowed to some of its members, with the union of those: where
           such a union is expected the value converts to it *)
   mutable binding : binding;  (** how the method being checked is bound: what `self` and `cls` name in it *)
+  mutable self_type : bool;  (** the method being checked names Self in its signature: `self` is one *)
+  mutable self_of : cls option;  (** the class Self names in a generator method's function, where [cls] is not set *)
+  mutable self_ann : [ `Yes | `Static ];  (** whether an annotation may name Self (not a static method's) *)
   mutable eq_other : cls option;  (** while __eq__'s signature is read: `other: object` is this class *)
 }
 
-let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; eq_other = None }
+let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; self_type = false; self_of = None; self_ann = `Yes; eq_other = None }
 
 (* [k] run while a method bound as [b] is checked. *)
 let with_binding b k =
   let saved = fctx.binding in
   fctx.binding <- b;
   Fun.protect ~finally:(fun () -> fctx.binding <- saved) k
+
+(* [k] run while a method's or a function's body is checked whose `self` is a Self, or not. *)
+let with_self_type b k =
+  let saved = fctx.self_type in
+  fctx.self_type <- b;
+  Fun.protect ~finally:(fun () -> fctx.self_type <- saved) k
+
+let signature_names_self (s : signature) = mentions_self s.ret || List.exists (fun p -> mentions_self p.pty) s.params
 
 let method_binding (m : meth) = if is_static_method m then Static else if is_class_method m then Class None else Instance
 

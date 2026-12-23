@@ -314,6 +314,20 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class (on an object of it works), a static or class method overriding another kind, either in
     a Protocol, a deleter, a setter in a dynamic module, and an object's method called on its class
     (`C.m(obj)`).
+- **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
+  class's methods and fields, the class of the object. It is a type of its own to the checker
+  (`Types.self_class`: an instance of the class, below it), so a Self is a `Shape` and a `Shape` is no
+  Self, as mypy has it; `self`, `cls(...)` and `type(self)` are of that type in a method whose
+  signature names Self. In C++ and in the VM it is the class.
+  - A call on an object of static type `Circle` gives a `Circle` (`Types.member_ty`). Where the method is a
+    base's, the C++ method gives a `Shape*`, which the call reads as a `Circle` with a check
+    (`snakehead::narrow_object`): it is one, unless an object was passed or stored through the
+    base's type (`shape.parent = Shape()` where `shape` is a `Circle`, then `circle.up()`), which mypy does
+    not see either; there it is a TypeError where CPython goes on. An override gives its own class
+    (a covariant return).
+  - Not yet: a Self inside another type (`list[Self]`, `Iterator[Self]`) of a base's method or
+    parameter used on a subclass's object, a field of type Self read on one, an override of a method with a Self
+    parameter, a method naming Self as a value of a subclass's object, and Self in a Protocol or an Enum.
 - **One virtual family** (option (a)): as in CPython, where `object.__str__`
   calls `__repr__` and `object.__format__` is `str(self)` for an empty spec, the three are
   virtual methods of the class that first defines one of them, whatever the declared type.

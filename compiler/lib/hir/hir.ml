@@ -123,6 +123,10 @@ and cls = {
   mutable origin : cls option;
       (** an instance: the generic class, whose fields and methods (in its type parameters) it
           has; the instance's own lists stay empty *)
+  cself : bool;
+      (** typing.Self in the class [origin]: the class of the object a method runs on, as an
+          instance of [origin] below it (Types.self_class). In C++ and in the VM it is [origin] *)
+  mutable selfty : cls option;  (** the class's Self, once an annotation or a method names it *)
   mutable deq : bool;  (** @dataclass(eq=...): generates __eq__ (eq_) *)
   mutable dorder : bool;  (** @dataclass(order=True): generates < <= > >= (lt_, le_, gt_, ge_) *)
   mutable dhash : bool;  (** generates __hash__ from its fields: eq and frozen, or unsafe_hash *)
@@ -807,6 +811,7 @@ let dview_name = function VKeys -> "dict_keys" | VValues -> "dict_values" | VIte
 let dview_elt w k v = match w with VKeys -> k | VValues -> v | VItems -> TTuple [ k; v ]
 
 let rec ty_name = function
+  | TClass { cself = true; _ } -> "Self"
   | TInt -> "int"
   | TFloat -> "float"
   | TBool -> "bool"
@@ -905,6 +910,16 @@ let rec mentions_var n = function
   | TFunc (ps, r) -> List.exists (mentions_var n) ps || mentions_var n r
   | _ -> false
 
+(* Whether a type names typing.Self *)
+let rec mentions_self = function
+  | TClass c -> c.cself || List.exists mentions_self c.targs
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_self t
+  | TGen (y, s, r) -> List.exists mentions_self [ y; s; r ]
+  | TDict (a, b) | TDictView (_, a, b) -> mentions_self a || mentions_self b
+  | TTuple ts | TUnion ts -> List.exists mentions_self ts
+  | TFunc (ps, r) -> List.exists mentions_self ps || mentions_self r
+  | _ -> false
+
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
@@ -934,6 +949,12 @@ let is_value_ty = function
 (* A class as its definition: an instance of a generic class (Box[int]) is the generic class
    (Box[T]), whose fields and methods it has. *)
 let generic_of c = match c.origin with Some g -> g | None -> c
+
+(* The class whose objects a Self's are, for a test of an object's class; another as it is. *)
+let unself c = if c.cself then generic_of c else c
+
+(* Whether [c] is an instance of a generic class (not a class's Self). *)
+let is_instance_cls c = c.origin <> None && not c.cself
 
 let is_namedtuple c = (generic_of c).ckind = CKNamedTuple
 let is_typeddict c = match (generic_of c).ckind with CKTypedDict _ -> true | _ -> false
