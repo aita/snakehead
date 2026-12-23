@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file time.cppm ../../stdlib/time.py
+file time.impl.cpp ../../stdlib/time.py
+33 23 def perf_counter() -> float:
+file set_of_objects_hashes.cppm set_of_objects_hashes.py
+21 8 class Known:
+36 14 class Fields:
+53 18 class Hashed:
+file set_of_objects_hashes.impl.cpp set_of_objects_hashes.py
+22 9 def __init__(self, n: int) -> None:
+27 10 self.n = n
+f 23 28 9 __init__
+g 43
+g 49
+63 19 def __init__(self, n: int) -> None:
+68 20 self.n = n
+f 64 69 19 __init__
+72 22 def __hash__(self) -> int:
+78 23 return hash(self.n)
+f 73 79 22 __hash__
+82 25 def __eq__(self, o: object) -> bool:
+88 26 return isinstance(o, Hashed) and o.n == self.n
+f 83 89 25 __eq__
+104 29 def main() -> None:
+119 30 n = 50000
+120 31 start = time.perf_counter()
+122 32 items = [Known(i) for i in range(n)]
+141 33 known = {k for k in items}
+153 34 fields = {Fields(i % 40000) for i in range(n)}
+169 35 hashed = {Hashed(i % 30000) for i in range(n)}
+188 36 keys = {k: k.n for k in items}
+200 37 print(len(known), len(fields), len(hashed), len(keys))
+204 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
+225 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
+f 105 242 29 main
+245 4 import time
+250 42 main()
+f 246 253 1 <module>
+256 4 import time

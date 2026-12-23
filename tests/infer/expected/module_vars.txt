@@ -1,0 +1,5 @@
+tests/infer/module_vars.py:6: def Bag.__init__(self, items: list[int]) -> None
+tests/infer/module_vars.py:9: def Bag.size(self) -> int
+tests/infer/module_vars.py:18: def add(n: int) -> int
+tests/infer/module_vars.py:24: def widen(by: int) -> int
+tests/infer/module_vars.py:36: def last() -> int

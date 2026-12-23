@@ -28,7 +28,7 @@ struct Refused : snakehead::Exception {
     snakehead::str why{};
 
     // L10: def __init__(self, why: str) -> None:
-    void init_(snakehead::str why);
+    SNK_SMALL void init_(snakehead::str why);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -42,7 +42,7 @@ struct Part : snakehead::Object {
     snakehead::list<snakehead::Int> parts{};
 
     // L16: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-    void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
 
     // L25: def check(self, size: int) -> int:
     virtual snakehead::Int check(snakehead::Int size);
@@ -57,7 +57,7 @@ struct Strict : Part {
     snakehead::Int limit{};
 
     // L32: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
-    void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
 
     // L37: def check(self, size: int) -> int:
     snakehead::Int check(snakehead::Int size) override;
@@ -66,7 +66,7 @@ struct Strict : Part {
 };
 
 // L43: def build(name: str, size: int, seen: list[Part]) -> Part:
-Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
+SNK_SMALL Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen);
 
 // L49: def main() -> None:
 void main();

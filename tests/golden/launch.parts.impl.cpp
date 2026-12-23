@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::launch::parts {
 
 // L5: def describe(n: int) -> str:
-snakehead::str describe(snakehead::Int n)
+SNK_SMALL snakehead::str describe(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"describe", "launch/parts.py", 5};
     SNK_FRAME(snakehead::str);

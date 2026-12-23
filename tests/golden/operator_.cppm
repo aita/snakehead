@@ -74,6 +74,9 @@ template <class T> bool gt(T a, T b)
 // Same as a + b.
 template <class T> T add(T a, T b)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 
@@ -109,10 +112,7 @@ template <class T> T floordiv(T a, T b)
     SNK_LIB_FRAME(T);
     // L78: return a // b
     T floordiv_1{};
-    SNK_ROOTS(snakehead::ctx(), T);
-    snakehead::shadow::root<0>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 78);
-    snakehead::shadow::root<0>(snk_roots_, floordiv_1);
     return floordiv_1;
 }
 
@@ -123,10 +123,7 @@ template <class T> T mod(T a, T b)
     SNK_LIB_FRAME(T);
     // L83: return a % b
     T mod_1{};
-    SNK_ROOTS(snakehead::ctx(), T);
-    snakehead::shadow::root<0>(snk_roots_, mod_1);
     SNK_REQUIRE(snakehead::mod(a, b, mod_1), 83);
-    snakehead::shadow::root<0>(snk_roots_, mod_1);
     return mod_1;
 }
 
@@ -160,19 +157,19 @@ template <class T> T xor_(T a, T b)
 
 // L106: def invert(a: int, /) -> int:
 // Same as ~a.
-snakehead::Int invert(snakehead::Int a);
+SNK_SMALL snakehead::Int invert(snakehead::Int a);
 
 // L111: def lshift(a: int, b: int, /) -> int:
 // Same as a << b.
-snakehead::Int lshift(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int lshift(snakehead::Int a, snakehead::Int b);
 
 // L116: def rshift(a: int, b: int, /) -> int:
 // Same as a >> b.
-snakehead::Int rshift(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int rshift(snakehead::Int a, snakehead::Int b);
 
 // L121: def index(a: int, /) -> int:
 // Same as a.__index__()
-snakehead::Int index(snakehead::Int a);
+SNK_SMALL snakehead::Int index(snakehead::Int a);
 
 template <class T> T pos(T a);
 
@@ -215,7 +212,7 @@ template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
             n += 1;
         }
     }
-    return n;
+    return snakehead::small(n);
 }
 
 // L152: def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
@@ -226,7 +223,7 @@ template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
     std::int64_t i = 0;
     for (T x : a) {
         if (x == b) {
-            return i;
+            return snakehead::small(i);
         }
         i += 1;
     }

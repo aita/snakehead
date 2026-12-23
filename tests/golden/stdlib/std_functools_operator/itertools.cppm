@@ -184,11 +184,8 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         generator_1 = it;
     case 2:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 2;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         if (snakehead::raised()) {
             state = -1;

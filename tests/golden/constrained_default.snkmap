@@ -6,16 +6,16 @@ file constrained_default.cppm constrained_default.py
 f 23 39 5 scale
 41 5 def scale[T: (int, float)](xs: list[T], k: int = 2) -> list[T]:
 47 6 return [x * k for x in xs]
-f 43 58 5 scale
-62 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
-68 10 return (x + by) * scale
-f 64 69 9 shift
-71 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
-77 10 return (x + by) * scale
-f 73 78 9 shift
+f 43 57 5 scale
+61 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
+67 10 return (x + by) * scale
+f 63 68 9 shift
+70 9 def shift[T: (int, float)](x: T, by: T, scale: int = 1, label: str = "s") -> T:
+76 10 return (x + by) * scale
+f 72 77 9 shift
 file constrained_default.impl.cpp constrained_default.py
 0 19 main()
 20 13 def main() -> None:
-28 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
-47 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
-f 21 57 13 main
+27 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
+46 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
+f 21 54 13 main

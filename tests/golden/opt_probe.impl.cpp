@@ -51,7 +51,6 @@ void Tally::add(snakehead::str w, double x)
     snakehead::shadow::safe_point();
     sums.set(std::pair<snakehead::Int, bool>{snakehead::len(w), x > 0},
              sums.get(std::pair<snakehead::Int, bool>{snakehead::len(w), x > 0}, -0.0) + x);
-    snakehead::shadow::root<0>(snk_roots_, w);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
@@ -109,11 +108,9 @@ void counted(snakehead::list<snakehead::str> ws)
         if (!f.contains(w)) {
             snakehead::shadow::root<6>(snk_roots_, w);
             f.set(w, -0.0);
-            snakehead::shadow::root<6>(snk_roots_, w);
         } else {
             snakehead::shadow::root<6>(snk_roots_, w);
             f.set(w, f[w] + -0.0);
-            snakehead::shadow::root<6>(snk_roots_, w);
         }
     }
     {
@@ -126,7 +123,6 @@ void counted(snakehead::list<snakehead::str> ws)
             snakehead::shadow::root<6>(snk_roots_, w = w_item_2);
             SNK_SAFEPOINT(34);
             a.set(w, a.get("fig", 0) + 1);
-            snakehead::shadow::root<6>(snk_roots_, w);
             b.set(w + "s", b.get(w, 0) + 1);
             snakehead::shadow::root<6>(snk_roots_, w);
         }
@@ -183,7 +179,7 @@ void paired(snakehead::list<snakehead::str> ws)
         snakehead::shadow::root<4>(snk_roots_, snk_held_2);
         auto& [i, w] = snk_held_2;
         snk_h_count48_16 += 1;
-        std::pair<snakehead::Int, snakehead::str> key = std::pair<snakehead::Int, snakehead::str>{i % 2,
+        std::pair<snakehead::Int, snakehead::str> key = std::pair<snakehead::Int, snakehead::str>{static_cast<std::int64_t>(i.low_bits() & 1ULL),
                                                                                                   w};
         snakehead::shadow::root<5>(snk_roots_, key);
         n.add_or(key, 5, 1);
@@ -192,8 +188,8 @@ void paired(snakehead::list<snakehead::str> ws)
         snakehead::shadow::root<5>(snk_roots_, key);
         snakehead::shadow::unroot<5>(snk_roots_);
         t.set(std::pair<snakehead::str, std::pair<snakehead::Int,
-              bool>>{w, std::pair<snakehead::Int, bool>{i % 2, i > 2}},
-              t.get(std::pair<snakehead::str, std::pair<snakehead::Int, bool>>{w, std::pair<snakehead::Int, bool>{i % 2, i > 2}}, "") + w);
+              bool>>{w, std::pair<snakehead::Int, bool>{static_cast<std::int64_t>(i.low_bits() & 1ULL), i > 2}},
+              t.get(std::pair<snakehead::str, std::pair<snakehead::Int, bool>>{w, std::pair<snakehead::Int, bool>{static_cast<std::int64_t>(i.low_bits() & 1ULL), i > 2}}, "") + w);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(n, t);
@@ -209,11 +205,7 @@ snakehead::Int turn_closure_0::operator()(snakehead::Int k)
     static constexpr snakehead::Function fn_{"turn", "opt_probe.py", 62};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, k);
     d.set(k, 100);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::safe_point();
     return k;
 }
 
@@ -233,7 +225,7 @@ void stepped()
     snakehead::Int k;
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, turn);
     snakehead::shadow::root<2>(snk_roots_, k);
@@ -249,20 +241,17 @@ void stepped()
             snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::root<2>(snk_roots_, k);
             snakehead::Int result_1 = turn(k);
-            snakehead::shadow::root<4>(snk_roots_, result_1);
             snakehead::shadow::root<2>(snk_roots_, k);
             SNK_CHECK(67);
             d.set(k, tmp_1 + result_1);
-            snakehead::shadow::root<2>(snk_roots_, k);
             // L68: d[turn(k)] = d.get(k, 0) + 1
             snakehead::Int snk_u = d.get(k, 0) + 1;
-            snakehead::shadow::root<5>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, snk_u);
             snakehead::shadow::root<2>(snk_roots_, k);
             snakehead::Int result_2 = turn(k);
             snakehead::shadow::root<2>(snk_roots_, k);
             SNK_CHECK(68);
             d.set(result_2, snk_u);
-            snakehead::shadow::root<5>(snk_roots_, snk_u);
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -270,7 +259,7 @@ void stepped()
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::safe_point();
     for (snakehead::Int k_item_1 : d) {
-        snakehead::shadow::root<6>(snk_roots_, k_item_1);
+        snakehead::shadow::root<5>(snk_roots_, k_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<2>(snk_roots_, k = k_item_1);
         SNK_SAFEPOINT(70);
@@ -284,7 +273,7 @@ void stepped()
         [&] {
             SNK_FRAME(void);
             for (snakehead::Int k_item_2 : d) {
-                snakehead::shadow::root<7>(snk_roots_, k_item_2);
+                snakehead::shadow::root<6>(snk_roots_, k_item_2);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, k = k_item_2);
                 SNK_SAFEPOINT(74);

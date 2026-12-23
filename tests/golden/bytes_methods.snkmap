@@ -58,7 +58,7 @@ f 22 29 4 describe
 402 79 for part in b"k1=v1;k2=v2;k3".split(b";"):
 410 80 kv = part.split(b"=")
 413 81 if len(kv) == 2:
-415 82 pieces.append(kv[1] + b":" + kv[0])
-422 83 print(pieces, b"|".join(pieces))
-427 84 print(bytes(range(5)), bytearray(range(250, 256)))
-f 33 457 8 main
+414 82 pieces.append(kv[1] + b":" + kv[0])
+419 83 print(pieces, b"|".join(pieces))
+424 84 print(bytes(range(5)), bytearray(range(250, 256)))
+f 33 454 8 main

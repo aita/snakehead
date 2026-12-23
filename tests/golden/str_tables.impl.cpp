@@ -43,7 +43,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
                                               snakehead::object_offset_of<Point>};
 
 // L13: def label(n: int) -> str:
-snakehead::str label(snakehead::Int n)
+SNK_SMALL snakehead::str label(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"label", "str_tables.py", 13};
     SNK_FRAME(snakehead::str);
@@ -57,7 +57,7 @@ snakehead::str label(snakehead::Int n)
 }
 
 // L18: def pair(a: int) -> tuple[int, str]:
-std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
+SNK_SMALL std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"pair", "str_tables.py", 18};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
@@ -82,9 +82,7 @@ void translating()
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::str,
               snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>,
               snakehead::str, snakehead::Int, snakehead::Int, snakehead::dict<snakehead::Int,
-              snakehead::str>, snakehead::str, snakehead::Int, snakehead::Int,
-              std::variant<snakehead::Int, std::monostate>, snakehead::Int, snakehead::str,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::str>, snakehead::str, snakehead::str, snakehead::str,
               snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str,
               std::monostate>>, snakehead::str, snakehead::dict<snakehead::Int,
               std::variant<snakehead::Int, snakehead::str, std::monostate>>, snakehead::str,
@@ -126,12 +124,9 @@ void translating()
     // L29: print(len(drop), drop[ord("c")] is None)
     snakehead::Int snk_u = snakehead::len(drop);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, drop);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_3 = snakehead::ord("c");
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
     SNK_CHECK(29);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_u, drop[tmp_3].index() == 1);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -156,96 +151,82 @@ void translating()
     snakehead::shadow::safe_point();
     // L33: codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
     snakehead::Int tmp_5 = snakehead::ord("1");
-    snakehead::shadow::root<8>(snk_roots_, tmp_5);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_6 = snakehead::ord("一");
-    snakehead::shadow::root<9>(snk_roots_, tmp_6);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> snk_u_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                         tmp_6};
-    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
     snakehead::Int tmp_7 = snakehead::ord("2");
-    snakehead::shadow::root<11>(snk_roots_, tmp_7);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> codes = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{{tmp_5, snk_u_1},
                                                                                                                                                                         {tmp_7, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};
-    snakehead::shadow::unroot<10>(snk_roots_);
     // L34: print("1212-3".translate(codes))
     snakehead::str tmp_8 = snakehead::str_translate("1212-3", codes);
-    snakehead::shadow::root<12>(snk_roots_, tmp_8);
+    snakehead::shadow::root<8>(snk_roots_, tmp_8);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_8);
-    snakehead::shadow::root<12>(snk_roots_, tmp_8);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, tmp_8);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::str> shout = snakehead::dict<snakehead::Int, snakehead::str>{{32, "_"},
                                                                                                             {33, "!!"}};
     // L36: print("hi there!".translate(shout))
     snakehead::str tmp_9 = snakehead::str_translate("hi there!", shout);
-    snakehead::shadow::root<13>(snk_roots_, tmp_9);
+    snakehead::shadow::root<9>(snk_roots_, tmp_9);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_9);
-    snakehead::shadow::root<13>(snk_roots_, tmp_9);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<9>(snk_roots_, tmp_9);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     // L37: mixed: dict[int, int | str | None] = {ord("a"): "AA", ord("b"): 66, ord("c"): None}
     snakehead::Int tmp_10 = snakehead::ord("a");
-    snakehead::shadow::root<14>(snk_roots_, tmp_10);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_11 = snakehead::ord("b");
-    snakehead::shadow::root<15>(snk_roots_, tmp_11);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_12 = snakehead::ord("c");
-    snakehead::shadow::root<16>(snk_roots_, tmp_12);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> mixed = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>>{{tmp_10, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "AA"}},
                                                                                                                                                                                                         {tmp_11, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 66}},
                                                                                                                                                                                                         {tmp_12, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}}};
-    snakehead::shadow::root<17>(snk_roots_, mixed);
+    snakehead::shadow::root<10>(snk_roots_, mixed);
     // L38: print("abcabc".translate(mixed))
     snakehead::str tmp_13 = snakehead::str_translate("abcabc", mixed);
-    snakehead::shadow::root<18>(snk_roots_, tmp_13);
-    snakehead::shadow::root<17>(snk_roots_, mixed);
+    snakehead::shadow::root<11>(snk_roots_, tmp_13);
+    snakehead::shadow::root<10>(snk_roots_, mixed);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_13);
-    snakehead::shadow::root<18>(snk_roots_, tmp_13);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::root<11>(snk_roots_, tmp_13);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     // L39: print("cab".translate(str.maketrans(mixed)))
     snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> tmp_14 = snakehead::str_maketrans(mixed);
-    snakehead::shadow::root<19>(snk_roots_, tmp_14);
-    snakehead::shadow::root<17>(snk_roots_, mixed);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, tmp_14);
+    snakehead::shadow::root<10>(snk_roots_, mixed);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::str tmp_15 = snakehead::str_translate("cab", tmp_14);
-    snakehead::shadow::root<20>(snk_roots_, tmp_15);
-    snakehead::shadow::root<19>(snk_roots_, tmp_14);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, tmp_15);
+    snakehead::shadow::root<12>(snk_roots_, tmp_14);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_15);
-    snakehead::shadow::root<20>(snk_roots_, tmp_15);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, tmp_15);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::str> empty;
     // L41: print("unchanged".translate(empty))
     snakehead::str tmp_16 = snakehead::str_translate("unchanged", empty);
-    snakehead::shadow::root<21>(snk_roots_, tmp_16);
+    snakehead::shadow::root<14>(snk_roots_, tmp_16);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_16);
-    snakehead::shadow::root<21>(snk_roots_, tmp_16);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, tmp_16);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -681,7 +662,7 @@ void indexing()
 }
 
 // L106: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "str_tables.py", 106};
     SNK_FRAME(void);

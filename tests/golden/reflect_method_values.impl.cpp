@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::reflect_method_values {
 
 // L5: def __init__(self) -> None:
-void Counter::init_()
+SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_method_values.py", 5};
     SNK_FRAME(void);
@@ -23,7 +23,7 @@ void Counter::init_()
 }
 
 // L8: def bump(self, k: int) -> int:
-snakehead::Int Counter::bump(snakehead::Int k)
+SNK_SMALL snakehead::Int Counter::bump(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"bump", "reflect_method_values.py", 8};
     SNK_FRAME(snakehead::Int);
@@ -33,7 +33,7 @@ snakehead::Int Counter::bump(snakehead::Int k)
 }
 
 // L12: def name(self) -> str:
-snakehead::str Counter::name()
+SNK_SMALL snakehead::str Counter::name()
 {
     static constexpr snakehead::Function fn_{"name", "reflect_method_values.py", 12};
     SNK_FRAME(snakehead::str);

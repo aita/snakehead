@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file exit_arguments.cppm exit_arguments.py
 20 7 class Manager:
 39 25 class Quiet:
-54 35 def numbers() -> Generator[int, None, None]:
+55 35 def numbers() -> Generator[int, None, None]:
 file exit_arguments.impl.cpp exit_arguments.py
 20 8 def __init__(self, name: str) -> None:
 25 9 self.name = name
@@ -22,44 +22,44 @@ f 40 77 14 __exit__
 97 27 return self
 f 93 98 26 __enter__
 101 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-106 31 if tb is not None:
-107 32 print("traceback")
-f 102 110 29 __exit__
-130 37 yield 1
-140 38 yield 2
-c 125 152 35 numbers
-168 36 with Manager("in generator"):
-c 156 204 35 numbers
-254 41 def main() -> None:
-261 42 with Manager("swallow"):
-270 43 raise KeyError("x")
-l 267 272
-273 42 with Manager("swallow"):
-276 44 with Manager("plain"):
-280 45 print("body")
-l 279 282
-283 44 with Manager("plain"):
-284 46 try:
-289 47 with Manager("keep"):
-295 48 raise ValueError("y")
-l 292 297
-298 47 with Manager("keep"):
-l 285 299
-301 50 print("outside", e)
-l 300 303
-304 46 try:
-305 51 with Quiet():
-309 52 print(1)
-l 308 311
-313 51 with Quiet():
-316 53 for n in numbers():
-325 54 print(n)
-l 319 331
-l 332 336
-338 53 for n in numbers():
-339 55 g = numbers()
-342 56 print(next(g))
-350 57 g.close()
-f 255 355 41 main
-358 60 main()
-f 359 366 1 <module>
+107 31 if tb is not None:
+108 32 print("traceback")
+f 103 111 29 __exit__
+131 37 yield 1
+141 38 yield 2
+c 126 153 35 numbers
+169 36 with Manager("in generator"):
+c 157 200 35 numbers
+250 41 def main() -> None:
+257 42 with Manager("swallow"):
+266 43 raise KeyError("x")
+l 263 268
+269 42 with Manager("swallow"):
+272 44 with Manager("plain"):
+276 45 print("body")
+l 275 278
+279 44 with Manager("plain"):
+280 46 try:
+285 47 with Manager("keep"):
+291 48 raise ValueError("y")
+l 288 293
+294 47 with Manager("keep"):
+l 281 295
+297 50 print("outside", e)
+l 296 299
+300 46 try:
+301 51 with Quiet():
+305 52 print(1)
+l 304 307
+309 51 with Quiet():
+312 53 for n in numbers():
+321 54 print(n)
+l 315 327
+l 328 332
+334 53 for n in numbers():
+335 55 g = numbers()
+338 56 print(next(g))
+346 57 g.close()
+f 251 351 41 main
+354 60 main()
+f 355 362 1 <module>

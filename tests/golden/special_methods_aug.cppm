@@ -26,19 +26,19 @@ struct V : snakehead::Object {
     snakehead::Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L12: def __add__(self, other: "V") -> "V":
-    V* operator+(V* other);
+    SNK_SMALL V* operator+(V* other);
 
     // L15: def __neg__(self) -> "V":
-    V* snk_u_ZuZuneg_Zu();
+    SNK_SMALL V* snk_u_ZuZuneg_Zu();
 
     // L18: def __pos__(self) -> "V":
-    V* snk_u_ZuZupos_Zu();
+    SNK_SMALL V* snk_u_ZuZupos_Zu();
 
     // L21: def __invert__(self) -> "V":
-    V* snk_u_ZuZuinvert_Zu();
+    SNK_SMALL V* snk_u_ZuZuinvert_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -50,19 +50,19 @@ struct Bag : snakehead::Object {
     snakehead::list<snakehead::Int> xs{};
 
     // L26: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
     // L29: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     // L32: def __getitem__(self, i: int) -> int:
-    snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    SNK_SMALL snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
 
     // L35: def __setitem__(self, i: int, v: int) -> None:
-    void snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int v);
 
     // L38: def __iadd__(self, other: list[int]) -> "Bag":
-    Bag* snk_u_ZuZuiadd_Zu(snakehead::list<snakehead::Int> other);
+    SNK_SMALL Bag* snk_u_ZuZuiadd_Zu(snakehead::list<snakehead::Int> other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,13 +77,13 @@ struct Holder : snakehead::Object {
     snakehead::member<Bag> maybe{};
 
     // L44: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L51: def p(self) -> Counter[str]:
-    ::snk::collections::Counter<snakehead::str>* p();
+    SNK_SMALL ::snk::collections::Counter<snakehead::str>* p();
 
     // L56: def opt(self) -> Bag | None:
-    Bag* opt();
+    SNK_SMALL Bag* opt();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -95,7 +95,7 @@ struct Outer : snakehead::Object {
     snakehead::member<Holder> h{};
 
     // L62: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -105,22 +105,22 @@ inline Bag* g{};
 inline ::snk::collections::deque<snakehead::Int>* q{};
 
 // L71: def bump() -> int:
-snakehead::Int bump();
+SNK_SMALL snakehead::Int bump();
 
 // L77: def swap(h: Holder) -> int:
-snakehead::Int swap(Holder* h);
+SNK_SMALL snakehead::Int swap(Holder* h);
 
 // L82: def replace(h: Holder) -> list[int]:
-snakehead::list<snakehead::Int> replace(Holder* h);
+SNK_SMALL snakehead::list<snakehead::Int> replace(Holder* h);
 
 // L87: def drop() -> None:
-void drop();
+SNK_SMALL void drop();
 
 // L93: def truth() -> str:
 snakehead::str truth();
 
 // L102: def get(b: Bag | None) -> Bag | None:
-Bag* get(Bag* b);
+SNK_SMALL Bag* get(Bag* b);
 
 // L107: def once() -> None:
 void once();

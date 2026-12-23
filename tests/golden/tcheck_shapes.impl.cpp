@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::tcheck_shapes {
 
 // L6: def __init__(self, sides: int) -> None:
-void Shape::init_(snakehead::Int sides)
+SNK_SMALL void Shape::init_(snakehead::Int sides)
 {
     static constexpr snakehead::Function fn_{"__init__", "tcheck_shapes.py", 6};
     SNK_FRAME(void);
@@ -25,7 +25,7 @@ void Shape::init_(snakehead::Int sides)
 }
 
 // L9: def label(self) -> str:
-snakehead::str Shape::label()
+SNK_SMALL snakehead::str Shape::label()
 {
     static constexpr snakehead::Function fn_{"label", "tcheck_shapes.py", 9};
     SNK_FRAME(snakehead::str);

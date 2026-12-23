@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::generic_key_raises {
 
 // L6: def __init__(self, n: int) -> None:
-void Key::init_(snakehead::Int n)
+SNK_SMALL void Key::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_key_raises.py", 6};
     SNK_FRAME(void);
@@ -76,20 +76,17 @@ bool quiet(Key* k)
     SNK_FRAME(bool);
     SNK_ENTER();
     bool r = false;
-    SNK_ROOTS(depth_.context(), decltype(k), Key*);
+    SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L36: r = holds({Key(3): 1}, k)
             Key* key_1 = snakehead::init(snakehead::make<Key>(), 3);
-            snakehead::shadow::root<1>(snk_roots_, key_1);
             SNK_CHECK(36);
             bool holds_1 = ::snk::generic_key_raises::holds<Key*>(snakehead::dict<Key*,
                                                                   snakehead::Int>{{key_1, 1}}, k);
-            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(36);
-            snakehead::shadow::safe_point();
             r = holds_1;
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
@@ -206,7 +203,6 @@ void main()
     bool holds_2 = ::snk::generic_key_raises::holds<snakehead::str>(snakehead::dict<snakehead::str,
                                                                     snakehead::Int>{{"a", 1}}, "a");
     SNK_CHECK(64);
-    snakehead::shadow::safe_point();
     snakehead::print(holds_2);
     snakehead::shadow::safe_point();
 }

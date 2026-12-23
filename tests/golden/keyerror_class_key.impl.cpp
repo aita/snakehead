@@ -165,7 +165,7 @@ void fixed(std::uint64_t m, snakehead::dict<snakehead::Int, snakehead::Int> k)
 }
 
 // L47: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "keyerror_class_key.py", 47};
     SNK_FRAME(void);

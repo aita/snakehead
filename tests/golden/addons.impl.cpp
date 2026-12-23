@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::addons {
 
 // L6: def __init__(self, n: int) -> None:
-void Plugin::init_(snakehead::Int n)
+SNK_SMALL void Plugin::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "addons.py", 6};
     SNK_FRAME(void);
@@ -46,7 +46,7 @@ const snakehead::Descriptor Plugin::descriptor{"addons.Plugin", nullptr, &Plugin
                                                snakehead::object_offset_of<Plugin>};
 
 // L14: def run(self) -> str:
-snakehead::str Upper::run()
+SNK_SMALL snakehead::str Upper::run()
 {
     static constexpr snakehead::Function fn_{"run", "addons.py", 14};
     SNK_FRAME(snakehead::str);
@@ -55,7 +55,7 @@ snakehead::str Upper::run()
 }
 
 // L17: def shout(self, word: str) -> str:
-snakehead::str Upper::shout(snakehead::str word)
+SNK_SMALL snakehead::str Upper::shout(snakehead::str word)
 {
     static constexpr snakehead::Function fn_{"shout", "addons.py", 17};
     SNK_FRAME(snakehead::str);

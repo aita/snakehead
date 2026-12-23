@@ -26,6 +26,8 @@ let rec named_in_expr acc (x : expr) =
     | Call (Ctor (c, _), _, _) -> c :: acc
     | Call ((Method mm | GenericMethod (mm, _) | Super mm), _, _) | BoundMethod (_, mm) -> mm.mcls :: acc
     | Field (_, c, _) -> c :: acc
+    | TypeRef t -> classes_in_ty acc t
+    | InstanceOf (_, c) -> c :: acc
     | Closure fn -> named_in_body fn.body @ acc
     | _ -> acc in
   List.fold_left named_in_expr acc (Hir.children x)

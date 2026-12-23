@@ -56,7 +56,7 @@ const snakehead::Descriptor Packet::descriptor{"Packet", nullptr, &Packet::gc_ty
                                                snakehead::object_offset_of<Packet>};
 
 // L16: def pick(k: int) -> bytes:
-snakehead::bytes pick(snakehead::Int k)
+SNK_SMALL snakehead::bytes pick(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"pick", "bytes_literals.py", 16};
     SNK_FRAME(snakehead::bytes);
@@ -87,7 +87,6 @@ snakehead::bytes joined(snakehead::Int rounds)
     //              out += piece[k % 5 : 7]
     snakehead::Int k_from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, k_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int k_to_1 = rounds;
     snakehead::shadow::root<3>(snk_roots_, k_to_1);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -97,7 +96,6 @@ snakehead::bytes joined(snakehead::Int rounds)
     snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
     snakehead::shadow::root<2>(snk_roots_, k_from_1);
     snakehead::shadow::root<3>(snk_roots_, k_to_1);
-    snakehead::shadow::safe_point();
     if (k_cut_1) {
         snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
         snakehead::shadow::root<4>(snk_roots_, k_range_1);
@@ -155,7 +153,7 @@ snakehead::bytes joined(snakehead::Int rounds)
 
 // L32: def in_a_job(rounds: int) -> str:
 // The same literals, read by another heap's code.
-snakehead::str in_a_job(snakehead::Int rounds)
+SNK_SMALL snakehead::str in_a_job(snakehead::Int rounds)
 {
     static constexpr snakehead::Function fn_{"in_a_job", "bytes_literals.py", 32};
     SNK_FRAME(snakehead::str);
@@ -208,7 +206,7 @@ void main()
         for (; snk_h_v_k_40_11 < snk_h_v_k_40_11_end_1; snk_h_v_k_40_11++) {
             snakehead::shadow::safe_point();
             // L40: [pick(k) for k in range(6)]
-            snakehead::bytes pick_1 = ::snk::bytes_literals::pick(snk_h_v_k_40_11);
+            snakehead::bytes pick_1 = ::snk::bytes_literals::pick(snakehead::small(snk_h_v_k_40_11));
             SNK_CHECK(40);
             snk_h_comp_40_11.append(pick_1);
         }
@@ -265,7 +263,7 @@ void main()
         for (; snk_h_v_k_45_70 < snk_h_v_k_45_70_end_1; snk_h_v_k_45_70++) {
             snakehead::shadow::safe_point();
             // L45: {pick(k): k for k in range(5)})
-            snakehead::bytes pick_4 = ::snk::bytes_literals::pick(snk_h_v_k_45_70);
+            snakehead::bytes pick_4 = ::snk::bytes_literals::pick(snakehead::small(snk_h_v_k_45_70));
             SNK_CHECK(45);
             snk_h_comp_45_70.set(pick_4, snk_h_v_k_45_70);
         }
@@ -298,7 +296,6 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, changed += snakehead::bytes_literal<"def">());
     snakehead::shadow::safe_point();
     changed.set(0, 90);
-    snakehead::shadow::safe_point();
     snakehead::print(changed, snakehead::bytes_literal<"abc">(),
                      snakehead::bytes_literal<"trigraph\?\?/">(),
                      snakehead::bytes_literal<"{}'%s'\177\200">());

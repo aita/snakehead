@@ -110,10 +110,10 @@ struct Square : snakehead::Object {
     double side{};
 
     // L15: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     // L19: def area(self) -> float:
-    double area();
+    SNK_SMALL double area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -126,10 +126,10 @@ struct Circle : snakehead::Object {
     double r{};
 
     // L24: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     // L28: def area(self) -> float:
-    double area();
+    SNK_SMALL double area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -150,7 +150,7 @@ struct Point {
     bool lt_(const Point& snk_h_other) const;
 
     // L40: def norm1(self) -> int:
-    snakehead::Int norm1() const;
+    SNK_SMALL snakehead::Int norm1() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -204,25 +204,21 @@ template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
     SNK_ENTER();
     // L33: return s.name + "=" + str(s.area())
     snakehead::str tmp_1 = s->name;
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     double area_1 = s->area();
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     return snakehead::format(tmp_1, "=", area_1);
 }
 
 // L57: def speed(m: Mode) -> int:
-snakehead::Int speed(snakehead::str m);
+SNK_SMALL snakehead::Int speed(snakehead::str m);
 
 // L70: def double(x: int | str) -> int | str:
-std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
-                                                     snakehead::str> x);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
+                                                               snakehead::str> x);
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-std::variant<snakehead::str, std::monostate> find(snakehead::Int k, bool missing_ok = false);
+SNK_SMALL std::variant<snakehead::str, std::monostate> find(snakehead::Int k,
+                                                            bool missing_ok = false);
 
 // L88: def main() -> None:
 void main();

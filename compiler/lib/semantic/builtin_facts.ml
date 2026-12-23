@@ -52,7 +52,7 @@ let info_of (bk : bkind) (ret : ty) : info =
   | EnumName -> fact ~allocates:"allocates a str" CForm
   | EnumValue -> fact ?allocates:(if ret = TStr then Some "allocates a str" else None) (CFunc "enum_value_")
   | EnumOf _ | EnumNamed _ -> fact ~fails:true CForm
-  | EnumAll _ -> fact CForm
+  | EnumAll _ | ClassObject _ -> fact CForm
   | AssertFail -> fact ~fails:true CForm
   | StoreFixed k -> fact ~fails:(k = F32) CForm   (* f32 of a finite value beyond its range: OverflowError; integers wrap (WrapFixed) *)
   | WrapFixed _ -> fact CForm

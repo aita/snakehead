@@ -170,7 +170,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> ordered(snakehead::fn<snakehead::I
 namespace snk::decorators_closures {
 
 // L51: @wrap def one(x: int) -> int:
-snakehead::Int _decorated_one(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"one", "decorators_closures.py", 51};
     SNK_FRAME(snakehead::Int);
@@ -221,11 +221,14 @@ snakehead::Int one(snakehead::Int x)
 namespace snk::decorators_closures {
 
 // L56: @wrap def two(s: str, k: int = 3) -> str:
-snakehead::str _decorated_two(snakehead::str s, snakehead::Int k)
+SNK_SMALL snakehead::str _decorated_two(snakehead::str s, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"two", "decorators_closures.py", 56};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, k);
     return s * k;
 }
 
@@ -330,7 +333,7 @@ double bad(double x)
 namespace snk::decorators_closures {
 
 // L68: @kept def three(x: int) -> int:
-snakehead::Int _decorated_three(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_three(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"three", "decorators_closures.py", 68};
     SNK_FRAME(snakehead::Int);
@@ -348,14 +351,9 @@ void add_closure_9::operator()()
     SNK_FRAME(void);
     SNK_ENTER();
     // L19: xs.append(fn(*args, **kwargs))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int _decorated_three_1 = ::snk::decorators_closures::_decorated_three(x);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_three_1);
     SNK_CHECK(19);
-    snakehead::shadow::safe_point();
     xs.append(_decorated_three_1);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_three_1);
-    snakehead::shadow::safe_point();
 }
 
 void add_closure_9::trace_fields(snakehead::Tracer& t) const
@@ -383,7 +381,6 @@ snakehead::Int three(snakehead::Int x)
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(xs), xs[0]);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     return xs[1];
 }
@@ -393,11 +390,13 @@ snakehead::Int three(snakehead::Int x)
 namespace snk::decorators_closures {
 
 // L73: @kept def four(s: str) -> str:
-snakehead::str _decorated_four(snakehead::str s)
+SNK_SMALL snakehead::str _decorated_four(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"four", "decorators_closures.py", 73};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
 }
 
@@ -417,9 +416,6 @@ void add_closure_10::operator()()
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     xs.append(_decorated_four_1);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_four_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 void add_closure_10::trace_fields(snakehead::Tracer& t) const
@@ -447,7 +443,6 @@ snakehead::str four(snakehead::str s)
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(xs), xs[0]);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     return xs[1];
 }
@@ -457,7 +452,7 @@ snakehead::str four(snakehead::str s)
 namespace snk::decorators_closures {
 
 // L78: @scaled(1) def a(x: int) -> int:
-snakehead::Int _decorated_a(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"a", "decorators_closures.py", 78};
     SNK_FRAME(snakehead::Int);
@@ -475,11 +470,8 @@ snakehead::Int inner_closure_11::operator()(snakehead::Int y)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L33: return f(y) * n
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int _decorated_a_1 = ::snk::decorators_closures::_decorated_a(y);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_a_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     return _decorated_a_1 * ::snk::decorators_closures::_decorated_a_n;
 }
 
@@ -526,7 +518,7 @@ snakehead::Int a(snakehead::Int x)
 namespace snk::decorators_closures {
 
 // L83: @scaled(100) def b(x: int) -> int:
-snakehead::Int _decorated_b(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"b", "decorators_closures.py", 83};
     SNK_FRAME(snakehead::Int);
@@ -544,11 +536,8 @@ snakehead::Int inner_closure_13::operator()(snakehead::Int y)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L33: return f(y) * n
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int _decorated_b_1 = ::snk::decorators_closures::_decorated_b(y);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_b_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     return _decorated_b_1 * ::snk::decorators_closures::_decorated_b_n;
 }
 
@@ -595,7 +584,7 @@ snakehead::Int b(snakehead::Int x)
 namespace snk::decorators_closures {
 
 // L88: @ordered def up(x: int) -> int:
-snakehead::Int _decorated_up(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_up(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"up", "decorators_closures.py", 88};
     SNK_FRAME(snakehead::Int);
@@ -650,7 +639,7 @@ snakehead::Int up(snakehead::Int x)
 namespace snk::decorators_closures {
 
 // L93: @ordered def down(x: int) -> int:
-snakehead::Int _decorated_down(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_down(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"down", "decorators_closures.py", 93};
     SNK_FRAME(snakehead::Int);
@@ -668,11 +657,8 @@ snakehead::Int lambda_closure_16::operator()(snakehead::Int q)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L45: f(q)))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int _decorated_down_1 = ::snk::decorators_closures::_decorated_down(q);
-    snakehead::shadow::root<0>(snk_roots_, _decorated_down_1);
     SNK_CHECK(45);
-    snakehead::shadow::safe_point();
     return _decorated_down_1;
 }
 

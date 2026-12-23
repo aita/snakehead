@@ -31,7 +31,7 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
                                             snakehead::object_offset_of<Bag>};
 
 // L16: def __init__(self) -> None:
-void Shelf::init_()
+SNK_SMALL void Shelf::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 16};
     SNK_FRAME(void);
@@ -60,7 +60,7 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
                                               snakehead::object_offset_of<Shelf>};
 
 // L27: def __init__(self, name: str) -> None:
-void Tag::init_(snakehead::str name)
+SNK_SMALL void Tag::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 27};
     SNK_FRAME(void);
@@ -96,7 +96,6 @@ bool numbers::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -170,18 +169,8 @@ void Bag::init_(snakehead::Int n, snakehead::Int step)
     static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), decltype(step));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, step);
     items = snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this,
                                                                     snakehead::make<::snk::init_names_later::numbers>(n, step));
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, step);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L9: self.tag = Tag("bag")
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "bag");
     SNK_CHECK(9);

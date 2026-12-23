@@ -1,0 +1,54 @@
+snakehead-sourcemap 1
+file class_constants_values.cppm class_constants_values.py
+25 14 class Dog:
+38 21 class Values:
+56 43 class Other(Values):
+72 53 class Calls:
+108 54 key: Callable[[int], int] = lambda x: x + 1
+file class_constants_values.impl.cpp class_constants_values.py
+22 17 def __init__(self, n: int) -> None:
+27 18 self.n = n
+f 23 28 17 __init__
+52 43 class Other(Values):
+f 53 58 43 $get0_RATIO
+f 62 67 43 $get0_n
+92 21 class Values:
+f 93 98 21 $get0_RATIO
+f 102 107 21 $get0_n
+110 60 def through(cls) -> int:
+115 61 k = cls.key
+119 62 return k(2) + cls.other(3)
+f 111 127 60 through
+130 64 def make(self) -> int:
+142 65 return self.kind(3).n
+f 131 156 64 make
+159 10 def twice(x: int) -> int:
+164 11 return x * 2
+f 160 165 10 twice
+167 54 key: Callable[[int], int] = lambda x: x + 1
+f 168 173 54 <lambda>
+178 22 RATIO = 1 / 3
+192 23 half = 7.5 // 2
+193 24 rem: Final = 7.5 % 2
+194 25 n = True + 1
+195 26 neg = -True
+196 27 shifted = True << 2
+198 33 double = RATIO * 2
+199 34 legs = Dog.legs
+200 36 data = b"x"
+202 37 a: ClassVar[float] = 1 / 4
+203 38 b: ClassVar[float] = SCALE // 2
+204 39 c: ClassVar[int] = ON + 1
+205 40 d: ClassVar[float] = 7.5 % 2
+206 48 for v in [Values(), Other()]:
+217 49 print(v.RATIO, v.half, v.rem, v.n, v.neg, v.shifted, v.both, v.whole, v.mod, v.inv, v.mix)
+227 50 print(v.double, v.legs, v.size, v.data, v.a, v.b, v.c, v.d)
+236 54 key: Callable[[int], int] = lambda x: x + 1
+237 55 other: ClassVar[Callable[[int], int]] = twice
+238 56 named = twice
+239 57 kind: type[Dog] = Dog
+240 68 key = Calls.key
+242 69 print(key(3), Calls.key(3), Calls.other(5), Calls.named(6), Calls.through())
+267 70 print(Calls().make(), Calls.kind(5).n)
+f 179 289 1 <module>
+292 22 RATIO = 1 / 3

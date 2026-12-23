@@ -83,8 +83,8 @@ struct Mem : snakehead::Object {
 };
 
 // L22: def describe(r: OptReg = None) -> str:
-snakehead::str describe(std::variant<Reg, std::monostate> r = std::variant<Reg,
-                        std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::str describe(std::variant<Reg, std::monostate> r = std::variant<Reg,
+                                  std::monostate>{std::in_place_index<1>});
 
 // L26: def run() -> None:
 void run();

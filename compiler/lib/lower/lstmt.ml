@@ -66,6 +66,9 @@ let drop_trailing_return (b : C.stmt list) =
   | { st = C.Return None; _ } :: rest -> List.rev rest
   | _ -> b
 
+(* Lowering `v op= x` once the flag of v, a module variable, is tested (lstmt_). *)
+let flag_tested = ref false
+
 (* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
   let saved = (!stmt_lines, !cur_line) in
@@ -102,7 +105,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cs = seq fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
     let by_param = Array.make (Array.length arr) (C.Id "") in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
-    let call = C.Call (C.Id (cls_cpp bm.mcls ^ "::init_"), Array.to_list by_param) in
+    let call = C.Call (C.Id (cls_cpp (match fx.self_cls with Some c -> as_seen_from c bm.mcls | None -> bm.mcls) ^ "::init_"), Array.to_list by_param) in
     (* the order root's __init__: the fields of the classes above it come first in the object's
        order of first assignments, in the order their __init__s assign them (Semantic.Unset) *)
     let above = match fx.self_cls with
@@ -114,6 +117,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | _ -> [] in
     split pre (above @ C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
   | Pass | SuperInit -> []
+  | AugLocal (({ vmaybe = true; vglobal = Some md; _ } as v), _, _) when !init_of <> Some md && not !flag_tested ->
+    (* a module variable the top may leave unassigned: its flag tested before the operand runs *)
+    let read = snd (lexpr fx sx (mk (Local v) v.vty s.sloc)) in
+    flag_tested := true;
+    let rest = Fun.protect ~finally:(fun () -> flag_tested := false) (fun () -> lstmt_ fx sx s) in
+    split [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ read ]))) ] rest
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
@@ -251,8 +260,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     in
     split pre (main :: (if raises_call x then [ check_stmt fx sx ] else []))
   | SetField (obj, _, f, x) ->
-    let pre, xs = seq fx sx [ (x, "", false); (obj, "", false) ] in
-    let cx, co = (List.nth xs 0, List.nth xs 1) in
+    let pre, xs = seq_k fx sx [ (x, "", false); (obj, "", false) ] in
+    let cx, co = (fst (int_value fx.place x (List.nth xs 0)), fst (List.nth xs 1)) in
     let target = field_cpp ~write:true fx co obj f in
     (* the write barrier for a reference not in a member<T> (which shades by itself), and T7's
        store entry (snakehead::stored): the holder, an object's address or the field's *)
@@ -269,7 +278,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
-    let cv, cl, ci = (List.nth xs 0, List.nth xs 1, List.nth xs 2) in
+    let cv, cl, ci = (fst (int_value fx.place x (List.nth xks 0)), List.nth xs 1, List.nth xs 2) in
     (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
     let store = match l.ty with
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
@@ -663,10 +672,10 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
       C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
     | BitAnd | BitOr | BitXor when target_h.ty = TBool -> C.Call (C.Id "bool", [ C.Bin (binop_text op, a, b) ])   (* b &= c of bools *)
     | BitAnd | BitOr | BitXor when target_h.ty = TInt -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
-    | _ -> C.Bin (binop_text op, a, b)
+    | _ -> C.Bin (binop_text op, (if target_h.ty = TInt then int_operand a else if holds_references target_h.ty then bulk_operand a else a), b)
   in
   if in_place then begin
-    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, cx))) in
+    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, bulk_operand cx))) in
     (* a container's element is stored back after it changes in place, as CPython's
        __setitem__ follows __iadd__ *)
     if reorder || write <> None then begin
@@ -702,7 +711,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
       split (pre_target @ pre_v) (store (C.Call (C.Id "snakehead::div", [ source; cx ])))
     | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen && write = None ->
-      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
+      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, if target_h.ty = TInt then int_operand cx else cx))) ]
     | _ -> split (pre_target @ pre_v) (store (combine source cx))
   end
 
@@ -959,7 +968,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
           let pre, ce = lcall fx sx ~top:true x c a o in
           (pre @ [ C.s (C.ExprS ce); check_stmt fx sx ], ce)
         | Call (c, a, o) -> lcall fx sx ~top:true x c a o
-        | _ -> lexpr fx sx x
+        | _ -> lexpr_int fx sx x
       in
       (match x.e with
        | Call (_, _, _) when fx.framed && raises_call x && x.ty = TNone && not (reenters_call x) ->
@@ -969,7 +978,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     (* inside a guard's lambda: keep the value, leave the lambda *)
     let pre, value = match x with
       | None -> ([], None)
-      | Some x -> let p, e = lexpr fx sx x in (p, Some e)
+      | Some x -> let p, e = lexpr_int fx sx x in (p, Some e)
     in
     let set_result = match value with
       | Some v -> fx.need_result <- true; [ C.s (C.ExprS (C.Bin ("=", C.Id fx.result_name, v))) ]
@@ -1034,6 +1043,9 @@ and lguard fx sx (s : stmt) =
       let pre, cm = lexpr fx sx m in
       (* a generic class's __enter__ returns its type parameter: the manager's type argument *)
       let t = match m.ty with
+        (* (a base's `-> Self`: the base's type, which the body reads as the manager's: Check.check_with) *)
+        | TClass c when mentions_self enter.msig.ret && generic_of c != generic_of enter.mcls ->
+          cty (Semantic.Types.member_ty (as_seen_from c enter.mcls) enter.msig.ret)
         | TClass c -> cty (Semantic.Types.member_ty c enter.msig.ret)
         | _ -> cty enter.msig.ret in
       let name, into_global = match v with

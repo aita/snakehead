@@ -29,7 +29,7 @@ void Holder::init_(double pi)
 }
 
 // L67: def get(self) -> float:
-double Holder::get()
+SNK_SMALL double Holder::get()
 {
     static constexpr snakehead::Function fn_{"get", "type_checking_reads.py", 67};
     SNK_FRAME(double);
@@ -82,6 +82,7 @@ double half()
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::print("before");
+    snakehead::shadow::safe_point();
     // L25: return pi / 2.0
     // L25: pi / 2.0
     SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'pi' is not defined"))),
@@ -128,7 +129,7 @@ double cond(bool b)
 }
 
 // L74: def scale(pi: float) -> float:
-double scale(double pi)
+SNK_SMALL double scale(double pi)
 {
     static constexpr snakehead::Function fn_{"scale", "type_checking_reads.py", 74};
     SNK_FRAME(double);
@@ -194,7 +195,6 @@ void snk_h_top()
             bool is_template_1 = ::snk::type_checking_reads::is_template(std::variant<::snk::string::Template*,
                                                                          snakehead::Int>{std::in_place_index<1>, 1});
             SNK_CHECK(45);
-            snakehead::shadow::safe_point();
             snakehead::print(is_template_1);
             snakehead::shadow::safe_point();
         },
@@ -269,9 +269,9 @@ void snk_h_top()
     snakehead::list<double> snk_h_comp_79_6;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_79_6);
     {
-        auto&& snk_held_1 = snakehead::list<double>{1.0, 2.0};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        for (double snk_h_v_pi_79_6 : snk_held_1) {
+        auto&& snk_held_4 = snakehead::list<double>{1.0, 2.0};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_4);
+        for (double snk_h_v_pi_79_6 : snk_held_4) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(79);
             snk_h_comp_79_6.append(snk_h_v_pi_79_6 * 2.0);

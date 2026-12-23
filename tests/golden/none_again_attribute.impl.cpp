@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::none_again_attribute {
 
 // L7: def __init__(self, name: str) -> None:
-void Item::init_(snakehead::str name)
+SNK_SMALL void Item::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "none_again_attribute.py", 7};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void Item::init_(snakehead::str name)
 }
 
 // L10: def describe(self) -> str:
-snakehead::str Item::describe()
+SNK_SMALL snakehead::str Item::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "none_again_attribute.py", 10};
     SNK_FRAME(snakehead::str);
@@ -48,7 +48,7 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
                                              snakehead::object_offset_of<Item>};
 
 // L15: def __init__(self) -> None:
-void Holder::init_()
+SNK_SMALL void Holder::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "none_again_attribute.py", 15};
     SNK_FRAME(void);
@@ -60,7 +60,7 @@ void Holder::init_()
 }
 
 // L18: def clear(self) -> None:
-void Holder::clear()
+SNK_SMALL void Holder::clear()
 {
     static constexpr snakehead::Function fn_{"clear", "none_again_attribute.py", 18};
     SNK_FRAME(void);
@@ -86,7 +86,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "none_again_attribute.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*);
     snakehead::stack<Holder> holder_obj;
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     Holder* h = snakehead::init_rooted(holder_obj.make());
@@ -96,7 +96,6 @@ void main()
     if (h->item != nullptr) {
         // L25: print(h.item.name)
         SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "name"), 25);
-        snakehead::shadow::safe_point();
         snakehead::print(snakehead::not_none(h->item)->name);
         snakehead::shadow::safe_point();
         h->clear();
@@ -106,7 +105,6 @@ void main()
                 SNK_FRAME(void);
                 // L28: print(h.item.name)
                 SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "name"), 28);
-                snakehead::shadow::safe_point();
                 snakehead::print(snakehead::not_none(h->item)->name);
                 snakehead::shadow::safe_point();
             },
@@ -124,14 +122,9 @@ void main()
     if (h->item != nullptr) {
         // L33: print(h.item.describe())
         SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 33);
-        snakehead::shadow::safe_point();
         snakehead::str describe_1 = snakehead::not_none(h->item)->describe();
-        snakehead::shadow::root<2>(snk_roots_, describe_1);
         SNK_CHECK(33);
-        snakehead::shadow::safe_point();
         snakehead::print(describe_1);
-        snakehead::shadow::root<2>(snk_roots_, describe_1);
-        snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::safe_point();
         h->clear();
         SNK_CHECK(34);
@@ -140,14 +133,9 @@ void main()
                 SNK_FRAME(void);
                 // L36: print(h.item.describe())
                 SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 36);
-                snakehead::shadow::safe_point();
                 snakehead::str describe_2 = snakehead::not_none(h->item)->describe();
-                snakehead::shadow::root<3>(snk_roots_, describe_2);
                 SNK_CHECK(36);
-                snakehead::shadow::safe_point();
                 snakehead::print(describe_2);
-                snakehead::shadow::root<3>(snk_roots_, describe_2);
-                snakehead::shadow::unroot<3>(snk_roots_);
                 snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -171,7 +159,6 @@ void main()
                 snakehead::shadow::safe_point();
                 snakehead::not_none(h->item)->name = snakehead::stored<snakehead::str>(snakehead::not_none(h->item),
                                                                                        "d");
-                snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));

@@ -20,4 +20,4 @@ def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may alloca
 def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
-cpp-interface 0d036a408033cbbab565d2fde8b0c2e1
+cpp-interface 6e89618e1ede953f3770bd535400f5f8

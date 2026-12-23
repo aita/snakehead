@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::raising_values {
 
 // L9: def __init__(self, why: str) -> None:
-void Stop::init_(snakehead::str why)
+SNK_SMALL void Stop::init_(snakehead::str why)
 {
     static constexpr snakehead::Function fn_{"__init__", "raising_values.py", 9};
     SNK_FRAME(void);
@@ -57,7 +57,7 @@ const snakehead::Descriptor Retry::descriptor{"Retry", &snakehead::Exception::de
                                               snakehead::Exception>};
 
 // L55: def __init__(self, limit: int) -> None:
-void Gate::init_(snakehead::Int limit)
+SNK_SMALL void Gate::init_(snakehead::Int limit)
 {
     static constexpr snakehead::Function fn_{"__init__", "raising_values.py", 55};
     SNK_FRAME(void);
@@ -98,23 +98,18 @@ snakehead::Int check_positive(snakehead::Int x)
     static constexpr snakehead::Function fn_{"check_positive", "raising_values.py", 18};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), Stop*);
-    snakehead::shadow::root<0>(snk_roots_, x);
     if (x <= 0) {
         // L20: raise Stop("not positive: " + str(x))
         Stop* stop_1 = snakehead::init(snakehead::make<Stop>(),
                                        snakehead::format("not positive: ", x));
-        snakehead::shadow::root<1>(snk_roots_, stop_1);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(20);
-        snakehead::shadow::safe_point();
         SNK_RAISE(stop_1, 20);
     }
     return x * 2;
 }
 
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"apply", "raising_values.py", 24};
     SNK_FRAME(snakehead::Int);

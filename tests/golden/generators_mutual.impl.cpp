@@ -32,7 +32,7 @@ const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type,
                                               snakehead::object_offset_of<Group>};
 
 // L25: def __init__(self, name: str, groups: list[Group]) -> None:
-void Item::init_(snakehead::str name, snakehead::list<Group*> groups)
+SNK_SMALL void Item::init_(snakehead::str name, snakehead::list<Group*> groups)
 {
     static constexpr snakehead::Function fn_{"__init__", "generators_mutual.py", 25};
     SNK_FRAME(void);
@@ -105,7 +105,6 @@ bool ping::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
         }
     }
     state = -1;
@@ -264,22 +263,17 @@ bool walk_group::snk_h_step(snakehead::str& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -375,7 +369,6 @@ bool pong::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L15: yield from ping(n)
         inner_1 = snakehead::make<::snk::generators_mutual::ping>(n);
     case 2:;
@@ -393,7 +386,6 @@ bool pong::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -457,7 +449,6 @@ bool walk_item::snk_h_step(snakehead::str& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         g_seq_1 = it->groups;
         g_it_1 = g_seq_1.begin();
         snakehead::shadow::safe_point();
@@ -583,7 +574,6 @@ void main()
     ::snk::generators_mutual::walk_group* walk_group_1 = snakehead::make<::snk::generators_mutual::walk_group>(root,
                                                                                                                0);
     snakehead::shadow::root<8>(snk_roots_, walk_group_1);
-    snakehead::shadow::root<6>(snk_roots_, root);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -607,7 +597,6 @@ void main()
     ::snk::generators_mutual::walk_group* walk_group_2 = snakehead::make<::snk::generators_mutual::walk_group>(root,
                                                                                                                0);
     snakehead::shadow::root<9>(snk_roots_, walk_group_2);
-    snakehead::shadow::root<6>(snk_roots_, root);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::try_(
         [&] {

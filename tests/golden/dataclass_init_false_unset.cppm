@@ -51,10 +51,10 @@ struct Temp : snakehead::Object {
     bool eq_(const Temp* snk_h_other) const;
 
     // L16: def __init__(self, celsius: float) -> None:
-    void init_(double celsius);
+    SNK_SMALL void init_(double celsius);
 
     // L19: def describe(self) -> str:
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

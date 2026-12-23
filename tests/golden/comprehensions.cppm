@@ -45,7 +45,7 @@ struct Box : snakehead::Object {
     snakehead::list<snakehead::Int> xs{};
 
     // L35: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
     // L38: def big(self) -> list[int]:
     snakehead::list<snakehead::Int> big();
@@ -91,7 +91,7 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 };
 
 // L17: def noisy(x: int) -> int:
-snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL snakehead::Int noisy(snakehead::Int x);
 
 // L22: def check(x: int) -> int:
 snakehead::Int check(snakehead::Int x);

@@ -123,6 +123,10 @@ and cls = {
   mutable origin : cls option;
       (** an instance: the generic class, whose fields and methods (in its type parameters) it
           has; the instance's own lists stay empty *)
+  cself : bool;
+      (** typing.Self in the class [origin]: the class of the object a method runs on, as an
+          instance of [origin] below it (Types.self_class). In C++ and in the VM it is [origin] *)
+  mutable selfty : cls option;  (** the class's Self, once an annotation or a method names it *)
   mutable deq : bool;  (** @dataclass(eq=...): generates __eq__ (eq_) *)
   mutable dorder : bool;  (** @dataclass(order=True): generates < <= > >= (lt_, le_, gt_, ge_) *)
   mutable dhash : bool;  (** generates __hash__ from its fields: eq and frozen, or unsafe_hash *)
@@ -131,6 +135,10 @@ and cls = {
       (** a dataclass's fields in CPython's order: its dataclass base's first (a field redefined
           keeps its place, with the new options), then its own; InitVars among them *)
   mutable classvars : const list;  (** ClassVar[T] = constant: static constexpr members *)
+  mutable moved : (string * string) list;
+      (** its other constants (NAMES = ["a", "b"]): each a variable or a constant of its module,
+          by that one's hidden name (Class_consts) *)
+  mutable finals : string list;  (** those of its constants that are Final *)
   mutable subclasses : cls list;  (** the user classes deriving from it directly *)
   mutable dinit : meth option;
       (** the __init__ @dataclass generates, as the method a subclass's super().__init__(...)
@@ -433,6 +441,9 @@ and bkind =
   | EnumOf of enum_  (** Color(value): a ValueError when no member has it *)
   | EnumNamed of enum_  (** Color[name]: a KeyError when no member has the name *)
   | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
+  | ClassObject of cls
+      (** the class itself as the receiver of its static and class methods (`C.m()`): an object of
+          the class that no __init__ ran on, one for the class, read for its type alone *)
   | Runtime
       (** any other function or method of the runtime's (or a helper generated next to an Enum):
           all there is to it is in its info *)
@@ -507,7 +518,7 @@ and level = Pure | Ordered | Heap
 
 and args_escape =
   | ArgsPrinted  (** only read, or printed: a __str__ that keeps its object makes that escape *)
-  | ArgsStored of string  (** the arguments after the first are stored in it ("stored in a list") *)
+  | ArgsStored of string  (** the arguments after the first are stored in it ("stored in a list"); all of them in the exception the call makes *)
   | ArgsPassed  (** passed to code the analysis cannot see *)
 
 (* -- statements ------------------------------------------------------------------- *)
@@ -610,6 +621,22 @@ let mod_private : (string, string list) Hashtbl.t = Hashtbl.create 8
 let rebound_vars : (string * string, unit) Hashtbl.t = Hashtbl.create 8
 let is_rebound (v : var) = match v.vglobal with Some m -> Hashtbl.mem rebound_vars (m, v.vname) | None -> false
 
+(* The read of an attribute both a class and its objects have (Check.instance_attribute): the
+   object's field it reads where it is set *)
+let own_attribute_read (x : expr) = match x.e with
+  | Comp (b, _) -> (
+    match List.rev b with
+    | { s = If ({ e = HasField _; _ }, [ { s = Assign (_, ({ e = Field _; _ } as y)); _ } ], _); _ } :: _ -> Some y
+    | _ -> None)
+  | _ -> None
+
+(* A place a call may change between a test of it and a read: a field, a local a nested function
+   assigns, a module variable a function rebinds. A narrowed read of one is checked again. *)
+let may_change (x : expr) = match x.e with
+  | Field _ -> true
+  | Local v -> v.boxed || is_rebound v
+  | _ -> own_attribute_read x <> None
+
 (* Each module's Python name, for its exceptions' type names (CPython prints
    inventory.StockError); not the first module's, which runs as __main__. *)
 let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8
@@ -638,6 +665,16 @@ let is_host_property (m : meth) =
 let is_user_property (m : meth) =
   m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name "property" -> true | _ -> false) m.mast.decorators
 
+(* A method called on the class as well as on an object of it: decorated @staticmethod (it has
+   no self) or @classmethod (its `cls` is the class of the receiver, type(self)). It is a method
+   as any other, virtual where a subclass overrides it; `C.m()` runs it on [ClassObject]. *)
+let has_decorator n (m : meth) =
+  m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name k -> k = n | _ -> false) m.mast.decorators
+
+let is_static_method m = has_decorator "staticmethod" m
+let is_class_method m = has_decorator "classmethod" m
+let is_class_level m = is_static_method m || is_class_method m
+
 let is_property (m : meth) = is_host_property m || is_user_property m
 
 (* Where a property is (for the checker's messages): "a host class" or the class's name *)
@@ -650,6 +687,20 @@ let host_setters : (string, meth) Hashtbl.t = Hashtbl.create 8
 
 let host_setter (m : meth) =
   match m.mhost with Some h -> Hashtbl.find_opt host_setters h.cpp | None -> None
+
+(* The setter of a script class's property (`@x.setter`): a method of the same class of one
+   argument, under a hidden name (which a traceback shows as the property's). *)
+let setter_prefix = "$set_"
+
+(* A method's name in a traceback *)
+let shown_method (m : meth) =
+  if String.starts_with ~prefix:setter_prefix m.mname then
+    let k = String.length setter_prefix in String.sub m.mname k (String.length m.mname - k)
+  else m.mname
+
+let property_setter (m : meth) =
+  if m.mhost <> None then host_setter m
+  else List.find_opt (fun (s : meth) -> s.mname = setter_prefix ^ m.mname) m.mcls.methods
 
 (* A host property's getter or setter: host code that reads or writes the host's own state. *)
 let is_host_accessor (m : meth) =
@@ -684,6 +735,17 @@ let all_classes : cls list ref = ref []
    the place, the class of the object, the attribute and those subclasses. Checked again once
    the whole program is (Check.recheck_attributes). *)
 let attr_checks : (string * loc * cls * string * cls list) list ref = ref []
+
+(* Whether the __exit__ of a with's manager [m] may swallow the exception that leaves its body: it
+   returns a bool, or, in dynamic code, whatever it likes; and [m] is no call of a @contextmanager
+   function that every exception passes through (Ctxmgr.passes_on; not a method, which a subclass
+   may override). *)
+let exit_may_swallow (m : expr) (exit_ : meth) =
+  let passes_on = match m.e with
+    | Call ((Func f | Generic (f, _)), _, _) ->
+      Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files f.fmod) ~default:"", f.floc_)
+    | _ -> false in
+  match exit_.msig.ret with TBool | TAny -> not passes_on | _ -> false
 
 (* A class's ancestors, nearest first (its base, its base's base...). *)
 let strict_ancestors (c : cls) =
@@ -748,6 +810,7 @@ let own_attribute (k : cls) a =
   List.exists (fun (f : field) -> f.fname = a) k.fields
   || List.exists (fun (m : meth) -> m.mname = a) k.methods
   || List.exists (fun (x : const) -> x.kname = a) k.classvars
+  || List.mem_assoc a k.moved
 
 (* The classes declared so far that derive from [c] and have attribute [a] themselves ([own]),
    and derive from no other class below [c] that has it: what hasattr(x, a) of a [c] tests. *)
@@ -775,6 +838,7 @@ let dview_name = function VKeys -> "dict_keys" | VValues -> "dict_values" | VIte
 let dview_elt w k v = match w with VKeys -> k | VValues -> v | VItems -> TTuple [ k; v ]
 
 let rec ty_name = function
+  | TClass { cself = true; _ } -> "Self"
   | TInt -> "int"
   | TFloat -> "float"
   | TBool -> "bool"
@@ -873,6 +937,21 @@ let rec mentions_var n = function
   | TFunc (ps, r) -> List.exists (mentions_var n) ps || mentions_var n r
   | _ -> false
 
+(* Whether a type names typing.Self *)
+let rec mentions_self = function
+  | TClass c -> c.cself || List.exists mentions_self c.targs
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_self t
+  | TGen (y, s, r) -> List.exists mentions_self [ y; s; r ]
+  | TDict (a, b) | TDictView (_, a, b) -> mentions_self a || mentions_self b
+  | TTuple ts | TUnion ts -> List.exists mentions_self ts
+  | TFunc (ps, r) -> List.exists mentions_self ps || mentions_self r
+  | _ -> false
+
+(* A Self inside another type (list[Self], Box[Self]), not Self itself or Self | None *)
+let self_inside = function
+  | TClass { cself = true; _ } | TOptional (TClass { cself = true; _ }) -> false
+  | t -> mentions_self t
+
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
@@ -902,6 +981,23 @@ let is_value_ty = function
 (* A class as its definition: an instance of a generic class (Box[int]) is the generic class
    (Box[T]), whose fields and methods it has. *)
 let generic_of c = match c.origin with Some g -> g | None -> c
+
+(* The class of [c]'s chain that is [g] or an instance of it: `Box[int]` for Box, seen from
+   `class IntBox(Box[int])`. [g] itself where there is none. *)
+let as_seen_from (c : cls) (g : cls) =
+  let g = generic_of g in
+  let rec up (k : cls) = if generic_of k == g then Some k else match k.base with Some b -> up b | None -> None in
+  Option.value (up c) ~default:g
+
+(* Whether [c] derives from [g] or from an instance of it: IntBox(Box[int]) from Box *)
+let rec derives (c : cls) (g : cls) =
+  generic_of c == generic_of g || match c.base with Some b -> derives b g | None -> false
+
+(* The class whose objects a Self's are, for a test of an object's class; another as it is. *)
+let unself c = if c.cself then generic_of c else c
+
+(* Whether [c] is an instance of a generic class (not a class's Self). *)
+let is_instance_cls c = c.origin <> None && not c.cself
 
 let is_namedtuple c = (generic_of c).ckind = CKNamedTuple
 let is_typeddict c = match (generic_of c).ckind with CKTypedDict _ -> true | _ -> false
@@ -936,6 +1032,11 @@ let rec find_method c name =
   | Some m -> Some m
   | None -> ( match c.base with Some b -> find_method b name | None -> None)
 
+(* A static method outside any family of overrides: in C++, a static member function. *)
+let static_member (m : meth) =
+  is_static_method m && not m.mvirtual
+  && match Option.bind m.mcls.base (fun b -> find_method b m.mname) with Some bm -> not bm.mvirtual | None -> true
+
 (* Whether a value of type [a] may be one of type [b], as a call of a function value sees it
    (Effects, Check.check_init_order): type parameters match any type. *)
 let rec ty_match a b =
@@ -961,6 +1062,12 @@ let rec find_classvar c name =
   match List.find_opt (fun (k : const) -> k.kname = name) c.classvars with
   | Some k -> Some k
   | None -> ( match c.base with Some b -> find_classvar b name | None -> None)
+
+(* The class of [c]'s chain, the nearest first, whose body binds [name] as a constant. *)
+let rec const_owner c name =
+  let c = generic_of c in
+  if List.exists (fun (k : const) -> k.kname = name) c.classvars || List.mem_assoc name c.moved then Some c
+  else match c.base with Some b -> const_owner b name | None -> None
 
 (* The options of a field nothing configures: an ordinary class's, a plain dataclass field's. *)
 let plain_fopts () =
@@ -1045,6 +1152,15 @@ let rec field_owner c name =
   let g = generic_of c in
   if List.exists (fun f -> f.fname = name) g.fields then Some g
   else match g.base with Some b when not b.cbuiltin && b.chost = None -> field_owner b name | _ -> None
+
+(* The class attributes objects are given a value of their own of (`self.x = v` over a class body's
+   `x = 0`), by module, class and name: the class binds x, and has a field x too, which an object
+   reads where it is set. Lifetime: one program (Front.load_program). *)
+let instance_attributes : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+let is_instance_attribute (c : cls) name = Hashtbl.mem instance_attributes (c.cmod, c.cname, name)
+
+(* Whether the field [name] of [c] is one *)
+let has_class_value (c : cls) name = match field_owner c name with Some g -> is_instance_attribute g name | None -> false
 
 (* A field with a set bit (cls.maybe_unset): the class that declares it and the field's bit in
    that class's fields_set_. A write sets the bit; whether a read tests it is checked_field. *)

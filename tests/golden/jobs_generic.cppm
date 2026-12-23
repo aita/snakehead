@@ -113,10 +113,10 @@ template <class T> T one(snakehead::Future<T>* f)
 }
 
 // L24: def sq(n: int) -> int:
-snakehead::Int sq(snakehead::Int n);
+SNK_SMALL snakehead::Int sq(snakehead::Int n);
 
 // L28: def label(n: int) -> str:
-snakehead::str label(snakehead::Int n);
+SNK_SMALL snakehead::str label(snakehead::Int n);
 
 // L32: def main() -> None:
 void main();

@@ -25,7 +25,7 @@ const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
                                                    snakehead::Exception>};
 
 // L30: def __init__(self, kind: Kind, count: int) -> None:
-void Stock::init_(Kind kind, snakehead::Int count)
+SNK_SMALL void Stock::init_(Kind kind, snakehead::Int count)
 {
     static constexpr snakehead::Function fn_{"__init__", "inventory.py", 30};
     SNK_FRAME(void);
@@ -262,7 +262,7 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
 
 // L59: @noalloc
 // L60: def clamp(n: int) -> int:
-snakehead::Int clamp(snakehead::Int n)
+SNK_SMALL snakehead::Int clamp(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"clamp", "inventory.py", 60};
     SNK_FRAME(snakehead::Int);
@@ -271,7 +271,7 @@ snakehead::Int clamp(snakehead::Int n)
 }
 
 // L16: def label(self) -> str:
-snakehead::str Kind_label(Kind self)
+SNK_SMALL snakehead::str Kind_label(Kind self)
 {
     static constexpr snakehead::Function fn_{"Kind_label", "inventory.py", 16};
     SNK_FRAME(snakehead::str);

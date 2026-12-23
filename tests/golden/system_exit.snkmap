@@ -66,19 +66,19 @@ l 230 234
 238 59 code = e.code
 244 60 if isinstance(code, str):
 245 61 print(code.upper())
-l 235 250
-252 56 try:
-253 62 flag = True
-254 63 try:
-258 64 sys.exit(flag)
-l 255 259
-261 66 print(len(e.args))
-l 260 263
-264 63 try:
-266 67 print("leaving")
-269 68 sys.exit(3)
-f 70 270 25 main
-273 72 main()
-281 73 print("not reached")
-f 274 283 1 <module>
-286 72 main()
+l 235 249
+251 56 try:
+252 62 flag = True
+253 63 try:
+257 64 sys.exit(flag)
+l 254 258
+260 66 print(len(e.args))
+l 259 262
+263 63 try:
+265 67 print("leaving")
+268 68 sys.exit(3)
+f 70 269 25 main
+272 72 main()
+280 73 print("not reached")
+f 273 282 1 <module>
+285 72 main()

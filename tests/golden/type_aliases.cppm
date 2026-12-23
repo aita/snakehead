@@ -54,7 +54,7 @@ struct Ship : snakehead::Object {
     snakehead::str name{};
 
     // L6: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -96,22 +96,22 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
                                                                   snakehead::object_offset_of<Box<T>>};
 
 // L29: def add(a: Vec, b: Vec) -> Vec:
-std::pair<double, double> add(std::pair<double, double> a, std::pair<double, double> b);
+SNK_SMALL std::pair<double, double> add(std::pair<double, double> a, std::pair<double, double> b);
 
 // L33: def length(path: Path) -> float:
 double length(snakehead::list<std::pair<double, double>> path);
 
 // L40: def first(ships: list[Target]) -> Optional[Ship]:
-Ship* first(snakehead::list<Ship*> ships);
+SNK_SMALL Ship* first(snakehead::list<Ship*> ships);
 
 // L46: def describe(s: MaybeShip) -> str:
-snakehead::str describe(Ship* s);
+SNK_SMALL snakehead::str describe(Ship* s);
 
 // L52: def show(x: Score) -> str:
-snakehead::str show(std::variant<snakehead::Int, snakehead::str> x);
+SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> x);
 
 // L58: def mode_name(m: Mode) -> str:
-snakehead::str mode_name(snakehead::str m);
+SNK_SMALL snakehead::str mode_name(snakehead::str m);
 
 // L62: def main() -> None:
 void main();

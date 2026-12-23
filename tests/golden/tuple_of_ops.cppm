@@ -18,7 +18,7 @@ import snakehead;
 export namespace snk::tuple_of_ops {
 
 // L5: def collect(*args: int) -> tuple[int, ...]:
-snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args);
+SNK_SMALL snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args);
 
 // L9: def main() -> None:
 void main();

@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::set_dunder_calls {
 
 // L8: def __init__(self, n: int, h: int) -> None:
-void K::init_(snakehead::Int n, snakehead::Int h)
+SNK_SMALL void K::init_(snakehead::Int n, snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_dunder_calls.py", 8};
     SNK_FRAME(void);
@@ -51,11 +51,7 @@ bool K::eq_(K* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
     snakehead::print("eq", n, other->n);
-    snakehead::shadow::safe_point();
     if (n + other->n == 100) {
         // L23: raise KeyError("no eq")
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("no eq"))),
@@ -120,7 +116,6 @@ void main()
             s.add(k);
             snakehead::shadow::root<7>(snk_roots_, k);
             snakehead::print(snakehead::len(s));
-            snakehead::shadow::root<3>(snk_roots_, s);
         }
     }
     // L33: print(a in s, K(2, 5) in s, K(7, 7) in s)
@@ -150,7 +145,6 @@ void main()
     s.discard(k_7);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(s));
-    snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -167,7 +161,6 @@ void main()
         }));
     SNK_PASS
     snakehead::print(snakehead::len(s));
-    snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -184,7 +177,6 @@ void main()
         }));
     SNK_PASS
     snakehead::print(snakehead::len(s));
-    snakehead::shadow::root<3>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -226,9 +218,9 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, t);
     snakehead::set<K*> u = s | t;
     snakehead::shadow::root<12>(snk_roots_, u);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(u), snakehead::len(s & t), snakehead::len(t - s),
                      snakehead::len(s ^ t));
-    snakehead::shadow::root<12>(snk_roots_, u);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);

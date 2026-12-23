@@ -89,7 +89,7 @@ struct running final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 snakehead::Int noted(snakehead::Int x);
 
 // L18: def shown(what: str) -> None:
-void shown(snakehead::str what);
+SNK_SMALL void shown(snakehead::str what);
 
 // L27: lambda x:
 struct lambda_closure_0 {
@@ -115,7 +115,7 @@ void floats(snakehead::list<double> xs);
 void strs(snakehead::list<snakehead::str> xs);
 
 // L64: def later() -> int:
-snakehead::Int later();
+SNK_SMALL snakehead::Int later();
 
 // L69: def effects() -> None:
 void effects();

@@ -57,6 +57,7 @@ class Tools:
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
 DEBUG = Tools(LINUX, ("llvm", "gdb"))
+SPEED = Tools(LINUX, ("llvm", "valgrind"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
 WASM = Tools(LINUX, ("emsdk", "pip"))
@@ -137,6 +138,13 @@ JOBS = [
         py("tests/ffi_test.py", "--cc", "clang", "--modules"),
         py("tests/cache_test.py", "--modules"),
         py("tests/expect_test.py", "--modules", sharded=True),
+    ]),
+    # instructions a frame of the loads a host drives, against bench/host_frames/figures.json
+    Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py")]),
+    Job("memory", FULL, LLVM, [py("tests/memory_test.py"), py("tests/memory_rounds_test.py")]),
+    Job("int-fuzz", FULL, LLVM, [
+        py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),
+        py("tests/int_fuzz_test.py", "--release", "--count", "6", "--seed", "100", "-j", "2"),
     ]),
     expect("clang", FAST, LLVM),
     expect("clang-stress", FULL, LLVM, "--stress"),

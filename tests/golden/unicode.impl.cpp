@@ -29,7 +29,7 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(h), decltype(s), snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::Int);
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, s);
     {
@@ -42,12 +42,9 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
             SNK_SAFEPOINT(15);
             // L16: h = (h * 131 + ord(ch)) % MODULUS
             snakehead::Int tmp_1 = snakehead::ord(ch);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::root<3>(snk_roots_, ch);
             SNK_CHECK(16);
             snakehead::shadow::root<0>(snk_roots_,
                                        h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, tmp_1), snakehead::Int(MODULUS)));
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
         }
     }
     return snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, snakehead::Int(1)),
@@ -90,7 +87,7 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
     snakehead::Int c_from_1 = start;
     snakehead::Int c_to_1 = stop;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int);
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::RangeLoop<true> c_range_1 = snakehead::RangeLoop<true>(c_from_1, c_to_1, 1);
     snakehead::shadow::root<1>(snk_roots_, c_range_1);
@@ -134,11 +131,9 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
                     SNK_CHECK(39);
                     // L40: h = (h * 8191 + flags(s)) % MODULUS
                     snakehead::Int flags_1 = ::snk::unicode::flags(s);
-                    snakehead::shadow::root<6>(snk_roots_, flags_1);
                     SNK_CHECK(40);
                     snakehead::shadow::root<0>(snk_roots_,
                                                h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 8191, flags_1), snakehead::Int(MODULUS)));
-                    snakehead::shadow::root<6>(snk_roots_, flags_1);
                 }
             }
         }
@@ -240,18 +235,14 @@ void main()
     //          print(starts[k], block(starts[k], stops[k]))
     snakehead::Int k_from_1 = snakehead::Int(0);
     snakehead::shadow::root<7>(snk_roots_, k_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int k_to_1 = snakehead::len(starts);
     snakehead::shadow::root<8>(snk_roots_, k_to_1);
-    snakehead::shadow::root<2>(snk_roots_, starts);
-    snakehead::shadow::safe_point();
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
     snakehead::shadow::root<7>(snk_roots_, k_from_1);
     snakehead::shadow::root<8>(snk_roots_, k_to_1);
-    snakehead::shadow::safe_point();
     if (k_cut_1) {
         snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
         snakehead::shadow::root<9>(snk_roots_, k_range_1);

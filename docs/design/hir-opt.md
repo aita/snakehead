@@ -231,6 +231,10 @@ Instructions, each step on top of the one before:
 | `print_cpp.exe` | 1,265,056 bytes | 1,266,208 | 1,247,856 | -1.4% |
 | `check_effects.exe` | 1,520,912 bytes | 1,520,400 | 1,509,536 | -0.7% |
 
+Again on 0.2 as it was at 731d4c82, whose compiler and programs had moved: with all the rewrites and the
+literals `print_cpp.py` goes from 721.3 M to 652.3 M (-9.6%), `check_effects.py` from 308.0 M to 285.3 M
+(-7.4%), `words.py` from 84.2 M to 75.6 M (-10.3%), `typed.py` from 590.8 M to 588.7 M (-0.3%).
+
 A chain of five pieces: 1174 instructions to 494 (-58%). `len(b"some bytes")` 200 times 200 times in the
 VM, start included: 59.5 M to 18.3 M.
 

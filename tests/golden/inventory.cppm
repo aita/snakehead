@@ -158,7 +158,7 @@ struct Stock : snakehead::Object {
     snakehead::Int count{};
 
     // L30: def __init__(self, kind: Kind, count: int) -> None:
-    void init_(Kind kind, snakehead::Int count);
+    SNK_SMALL void init_(Kind kind, snakehead::Int count);
 
     // L34: def take(self, n: int) -> int:
     snakehead::Int take(snakehead::Int n);
@@ -247,9 +247,9 @@ template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
 
 // L59: @noalloc
 // L60: def clamp(n: int) -> int:
-snakehead::Int clamp(snakehead::Int n);
+SNK_SMALL snakehead::Int clamp(snakehead::Int n);
 
 // L16: def label(self) -> str:
-snakehead::str Kind_label(Kind self);
+SNK_SMALL snakehead::str Kind_label(Kind self);
 
 }  // namespace snk::inventory

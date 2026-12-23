@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_cpp_classes {
 
 // L11: def __init__(self, cents, cur="EUR"):
-void Money::init_(snakehead::Any cents, snakehead::Any cur)
+SNK_SMALL void Money::init_(snakehead::Any cents, snakehead::Any cur)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 11};
     SNK_FRAME(void);
@@ -73,7 +73,7 @@ snakehead::Any Money::operator+(snakehead::Any other)
 }
 
 // L20: def __radd__(self, other):
-snakehead::Any Money::snk_u_ZuZuradd_Zu(snakehead::Any other)
+SNK_SMALL snakehead::Any Money::snk_u_ZuZuradd_Zu(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__radd__", "dynamic_cpp_classes.py", 20};
     SNK_FRAME(snakehead::Any);
@@ -94,7 +94,7 @@ snakehead::Any Money::snk_u_ZuZuradd_Zu(snakehead::Any other)
 }
 
 // L23: def __sub__(self, other):
-snakehead::Any Money::operator-(snakehead::Any other)
+SNK_SMALL snakehead::Any Money::operator-(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__sub__", "dynamic_cpp_classes.py", 23};
     SNK_FRAME(snakehead::Any);
@@ -126,7 +126,7 @@ snakehead::Any Money::operator-(snakehead::Any other)
 }
 
 // L26: def __neg__(self):
-snakehead::Any Money::snk_u_ZuZuneg_Zu()
+SNK_SMALL snakehead::Any Money::snk_u_ZuZuneg_Zu()
 {
     static constexpr snakehead::Function fn_{"__neg__", "dynamic_cpp_classes.py", 26};
     SNK_FRAME(snakehead::Any);
@@ -145,7 +145,7 @@ snakehead::Any Money::snk_u_ZuZuneg_Zu()
 }
 
 // L29: def __eq__(self, other):
-bool Money::eq_(snakehead::Any other)
+SNK_SMALL bool Money::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_cpp_classes.py", 29};
     SNK_FRAME(bool);
@@ -194,7 +194,7 @@ bool Money::eq_(snakehead::Any other)
 }
 
 // L32: def __lt__(self, other):
-bool Money::snk_u_ZuZult_Zu(snakehead::Any other)
+SNK_SMALL bool Money::snk_u_ZuZult_Zu(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__lt__", "dynamic_cpp_classes.py", 32};
     SNK_FRAME(bool);
@@ -222,7 +222,7 @@ bool Money::snk_u_ZuZult_Zu(snakehead::Any other)
 }
 
 // L35: def __hash__(self):
-snakehead::Int Money::hash_()
+SNK_SMALL snakehead::Int Money::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_cpp_classes.py", 35};
     SNK_FRAME(snakehead::Int);
@@ -247,7 +247,7 @@ snakehead::Int Money::hash_()
 }
 
 // L38: def __repr__(self):
-snakehead::str Money::repr_()
+SNK_SMALL snakehead::str Money::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_cpp_classes.py", 38};
     SNK_FRAME(snakehead::str);
@@ -348,7 +348,6 @@ snakehead::Any Money::scaled(snakehead::Any k, snakehead::Any rounding)
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(34), "rate",
                                                 {snakehead::box(this)});
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_,
@@ -413,7 +412,7 @@ const snakehead::Descriptor Money::descriptor{"Money", nullptr, &Money::gc_type,
                                               snakehead::object_offset_of<Money>};
 
 // L50: def __init__(self):
-void Bag::init_()
+SNK_SMALL void Bag::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 50};
     SNK_FRAME(void);
@@ -427,10 +426,6 @@ void Bag::init_()
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     items = snakehead::stored<snakehead::Any>(this, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L53: def add(self, x, times=1):
@@ -466,7 +461,7 @@ snakehead::Any Bag::add(snakehead::Any x, snakehead::Any times)
 }
 
 // L59: def __len__(self):
-snakehead::Int Bag::snk_u_ZuZulen_Zu()
+SNK_SMALL snakehead::Int Bag::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "dynamic_cpp_classes.py", 59};
     SNK_FRAME(snakehead::Int);
@@ -483,7 +478,7 @@ snakehead::Int Bag::snk_u_ZuZulen_Zu()
 }
 
 // L62: def __contains__(self, x):
-bool Bag::snk_u_ZuZucontains_Zu(snakehead::Any x)
+SNK_SMALL bool Bag::snk_u_ZuZucontains_Zu(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"__contains__", "dynamic_cpp_classes.py", 62};
     SNK_FRAME(bool);
@@ -501,7 +496,7 @@ bool Bag::snk_u_ZuZucontains_Zu(snakehead::Any x)
 }
 
 // L65: def __getitem__(self, i):
-snakehead::Any Bag::snk_u_ZuZugetitem_Zu(snakehead::Any i)
+SNK_SMALL snakehead::Any Bag::snk_u_ZuZugetitem_Zu(snakehead::Any i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "dynamic_cpp_classes.py", 65};
     SNK_FRAME(snakehead::Any);
@@ -519,7 +514,7 @@ snakehead::Any Bag::snk_u_ZuZugetitem_Zu(snakehead::Any i)
 }
 
 // L68: def __setitem__(self, i, v):
-void Bag::snk_u_ZuZusetitem_Zu(snakehead::Any i, snakehead::Any v)
+SNK_SMALL void Bag::snk_u_ZuZusetitem_Zu(snakehead::Any i, snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "dynamic_cpp_classes.py", 68};
     SNK_FRAME(void);
@@ -536,7 +531,7 @@ void Bag::snk_u_ZuZusetitem_Zu(snakehead::Any i, snakehead::Any v)
 }
 
 // L71: def __delitem__(self, i):
-void Bag::snk_u_ZuZudelitem_Zu(snakehead::Any i)
+SNK_SMALL void Bag::snk_u_ZuZudelitem_Zu(snakehead::Any i)
 {
     static constexpr snakehead::Function fn_{"__delitem__", "dynamic_cpp_classes.py", 71};
     SNK_FRAME(void);
@@ -551,7 +546,7 @@ void Bag::snk_u_ZuZudelitem_Zu(snakehead::Any i)
 }
 
 // L74: def __call__(self, x):
-snakehead::Any Bag::snk_u_ZuZucall_Zu(snakehead::Any x)
+SNK_SMALL snakehead::Any Bag::snk_u_ZuZucall_Zu(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"__call__", "dynamic_cpp_classes.py", 74};
     SNK_FRAME(snakehead::Any);
@@ -582,7 +577,7 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
                                             snakehead::object_offset_of<Bag>};
 
 // L79: def __bool__(self):
-bool Empty::snk_u_ZuZubool_Zu()
+SNK_SMALL bool Empty::snk_u_ZuZubool_Zu()
 {
     static constexpr snakehead::Function fn_{"__bool__", "dynamic_cpp_classes.py", 79};
     SNK_FRAME(bool);
@@ -603,7 +598,7 @@ const snakehead::Descriptor Empty::descriptor{"Empty", nullptr, &Empty::gc_type,
                                               snakehead::object_offset_of<Empty>};
 
 // L87: def __init__(self, size):
-void Shape::init_(snakehead::Any size)
+SNK_SMALL void Shape::init_(snakehead::Any size)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 87};
     SNK_FRAME(void);
@@ -624,7 +619,6 @@ snakehead::Any Shape::describe()
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(34), "name",
                                                 {snakehead::box(this)});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
@@ -635,7 +629,6 @@ snakehead::Any Shape::describe()
     snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(34), "sides",
                                                 {snakehead::box(this)});
     snakehead::shadow::root<3>(snk_roots_, tmp_3);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
     snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
@@ -685,7 +678,7 @@ snakehead::Any Shape::area()
 }
 
 // L96: def __repr__(self):
-snakehead::str Shape::repr_()
+SNK_SMALL snakehead::str Shape::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_cpp_classes.py", 96};
     SNK_FRAME(snakehead::str);
@@ -697,7 +690,6 @@ snakehead::str Shape::repr_()
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
                                                                        {size}));
@@ -721,7 +713,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L104: def area(self):
-snakehead::Any Square::area()
+SNK_SMALL snakehead::Any Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "dynamic_cpp_classes.py", 104};
     SNK_FRAME(snakehead::Any);

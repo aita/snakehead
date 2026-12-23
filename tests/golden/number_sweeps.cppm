@@ -28,13 +28,13 @@ inline double NAN_{};
 inline snakehead::list<double> FLOATS = snakehead::list<double>::of_object(nullptr);
 
 // L17: def quotient(a: int, b: int) -> None:
-void quotient(snakehead::Int a, snakehead::Int b);
+SNK_SMALL void quotient(snakehead::Int a, snakehead::Int b);
 
 // L24: def float_quotient(x: float, y: float) -> None:
-void float_quotient(double x, double y);
+SNK_SMALL void float_quotient(double x, double y);
 
 // L31: def compare(a: int, x: float) -> None:
-void compare(snakehead::Int a, double x);
+SNK_SMALL void compare(snakehead::Int a, double x);
 
 // L35: def main() -> None:
 void main();

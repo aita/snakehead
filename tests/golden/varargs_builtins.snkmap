@@ -8,13 +8,13 @@ file varargs_builtins.impl.cpp varargs_builtins.py
 f 20 25 9 <lambda>
 f 30 35 9 <lambda>
 40 5 def describe(*xs: int) -> None:
-55 6 print(len(xs), sorted(xs), list(reversed(xs)))
-89 7 it = iter(xs)
-94 8 print(next(it), next(it))
-110 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-162 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-f 41 184 5 describe
-187 13 def main() -> None:
-192 14 describe(3, -1, 2, 3)
-195 15 describe(5, 4)
-f 188 197 13 main
+46 6 print(len(xs), sorted(xs), list(reversed(xs)))
+86 7 it = iter(xs)
+91 8 print(next(it), next(it))
+107 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+159 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
+f 41 181 5 describe
+184 13 def main() -> None:
+189 14 describe(3, -1, 2, 3)
+192 15 describe(5, 4)
+f 185 194 13 main

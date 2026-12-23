@@ -1,0 +1,13 @@
+Base.__init__: may raise AttributeError; may allocate: line 13 makes an int that has no range (`self.count` is a field of plain int), which may be a big int, which allocates
+Base.rename: noraise; noalloc
+Base.add: may raise AttributeError; may allocate: line 20 makes an int that has no range (`self.count` is a field of plain int), which may be a big int, which allocates
+Base.show: may raise AttributeError; may allocate: line 23 allocates a str
+Base.$get0_count: noraise; noalloc
+Base.$get0_label: noraise; noalloc
+Base.$get0_sides: noraise; noalloc
+Low.$get0_count: noraise; noalloc
+Low.$get0_label: noraise; noalloc
+Low.$get0_sides: noraise; noalloc
+Quiet.__init__: may raise AttributeError; may allocate: line 35 calls Base.__init__, which makes an int that has no range (`self.count` is a field of plain int), which may be a big int, which allocates (line 13)
+$init: may raise TypeError, AttributeError, IndexError; may allocate: line 38 allocates a Base object (it escapes: stored in a literal at line 38)
+$start: may raise TypeError, AttributeError, IndexError; may allocate: line 8 calls $init, which allocates a Base object (it escapes: stored in a literal at line 38) (line 38)

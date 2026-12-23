@@ -23,7 +23,7 @@ import snakehead;
 export namespace snk::formatting {
 
 // L10: def noisy(x: int) -> int:
-snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL snakehead::Int noisy(snakehead::Int x);
 
 // L15: def main() -> None:
 void main();

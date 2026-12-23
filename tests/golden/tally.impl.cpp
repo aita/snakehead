@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::tally {
 
 // L7: def _square(i: int) -> int:
-snakehead::Int _square(snakehead::Int i)
+SNK_SMALL snakehead::Int _square(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"_square", "tally.py", 7};
     SNK_FRAME(snakehead::Int);
@@ -44,7 +44,7 @@ void main()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             // L13: add(_square(i))
-            snakehead::Int _square_1 = ::snk::tally::_square(i);
+            snakehead::Int _square_1 = ::snk::tally::_square(snakehead::small(i));
             snakehead::shadow::root<0>(snk_roots_, _square_1);
             SNK_CHECK(13);
             snakehead::host_call(counter::add, snakehead::host_int(_square_1));

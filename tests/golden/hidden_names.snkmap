@@ -9,62 +9,62 @@ file hidden_names.cppm hidden_names.py
 file hidden_names.impl.cpp hidden_names.py
 0 185 main()
 60 125 for k in range(n):
-72 126 yield (k, k * k)
-c 49 87 124 two
-142 138 yield 1
-152 139 return "done"
-c 133 158 137 inner
-210 143 result_145_12 = "r"
-211 144 print(result_145_12)
-214 145 return (yield from inner())
-c 199 239 142 outer
-280 12 def comp_nested() -> None:
-285 13 _comp_17_12: list[int] = [10, 20, 30, 40]
-288 14 n = len(_comp_17_12)
-291 15 k = 1
-292 16 if k > 0:
-293 17 r = [_comp_17_12[j] for j in range(n)]
-307 18 print(r)
-f 281 310 12 comp_nested
-313 21 def comp_same_block() -> None:
-318 22 _comp_24_8: list[int] = [10, 20, 30, 40]
-321 23 n = len(_comp_24_8)
-324 24 r = [_comp_24_8[j] for j in range(n)]
-337 25 print(r, _comp_24_8)
-f 314 341 21 comp_same_block
-344 28 def comp_variable() -> None:
-349 30 j_32_8 = 7
-350 31 xs = [1, 2, 3]
-351 32 r = [j * j_32_8 for j in xs]
-365 33 print(r, j_32_8)
-f 345 367 28 comp_variable
-370 36 def unpacked_item() -> None:
-375 38 _item37_8 = "mine"
-376 39 total = 0
-377 40 for a, b in [(1, 2), (3, 4)]:
-384 41 total += a * b
-388 42 print(total, _item37_8)
-f 371 390 36 unpacked_item
-393 45 def formatted() -> None:
-398 47 _arg0 = "a0"
-399 48 _arg1 = "a1"
-400 49 _formatted = "f"
-401 50 _arg0_52_8 = "c0"
-402 51 _formatted_52_8 = "cf"
-411 52 s = "{} {}".format(len([1, 2]), str(3) + "x")
+71 126 yield (k, k * k)
+c 49 86 124 two
+141 138 yield 1
+151 139 return "done"
+c 132 157 137 inner
+209 143 result_145_12 = "r"
+210 144 print(result_145_12)
+213 145 return (yield from inner())
+c 198 237 142 outer
+278 12 def comp_nested() -> None:
+283 13 _comp_17_12: list[int] = [10, 20, 30, 40]
+284 14 n = len(_comp_17_12)
+285 15 k = 1
+288 16 if k > 0:
+289 17 r = [_comp_17_12[j] for j in range(n)]
+303 18 print(r)
+f 279 306 12 comp_nested
+309 21 def comp_same_block() -> None:
+314 22 _comp_24_8: list[int] = [10, 20, 30, 40]
+315 23 n = len(_comp_24_8)
+316 24 r = [_comp_24_8[j] for j in range(n)]
+331 25 print(r, _comp_24_8)
+f 310 335 21 comp_same_block
+338 28 def comp_variable() -> None:
+343 30 j_32_8 = 7
+344 31 xs = [1, 2, 3]
+345 32 r = [j * j_32_8 for j in xs]
+359 33 print(r, j_32_8)
+f 339 361 28 comp_variable
+364 36 def unpacked_item() -> None:
+369 38 _item37_8 = "mine"
+370 39 total = 0
+374 40 for a, b in [(1, 2), (3, 4)]:
+383 41 total += a * b
+386 42 print(total, _item37_8)
+f 365 391 36 unpacked_item
+394 45 def formatted() -> None:
+399 47 _arg0 = "a0"
+400 48 _arg1 = "a1"
+401 49 _formatted = "f"
+402 50 _arg0_52_8 = "c0"
+403 51 _formatted_52_8 = "cf"
+405 52 s = "{} {}".format(len([1, 2]), str(3) + "x")
 423 53 print(s, _arg0, _arg1, _formatted, _arg0_52_8, _formatted_52_8)
-f 394 435 45 formatted
+f 395 435 45 formatted
 438 56 def reversed_start(a: int, n: int) -> None:
 443 58 _start60_22 = -1
 444 59 out: list[int] = []
 445 60 for i in reversed(range(a + 1, n)):
-471 61 out.append(i)
-475 62 print(out, _start60_22)
-f 439 479 56 reversed_start
-482 65 def any_all(xs: list[int]) -> None:
-487 67 _elt = 99
-489 68 print(any(iter(xs)), all(iter(xs)), _elt)
-f 483 506 65 any_all
+470 61 out.append(i)
+474 62 print(out, _start60_22)
+f 439 478 56 reversed_start
+481 65 def any_all(xs: list[int]) -> None:
+486 67 _elt = 99
+488 68 print(any(iter(xs)), all(iter(xs)), _elt)
+f 482 506 65 any_all
 508 74 print(sorted(xs, key=len), _key)
 f 509 514 74 <lambda>
 519 71 def sort_key(xs: list[str]) -> None:
@@ -109,14 +109,14 @@ f 674 702 116 new_spellings
 710 130 _item132_8 = "mine"
 711 131 total = 0
 713 132 for a, b in two(3):
-726 133 total += a + b
-731 132 for a, b in two(3):
-733 134 print(total, _item132_8)
-f 706 738 129 gen_item
-741 148 def suspend_result() -> None:
-746 149 g = outer()
-748 150 print(list(g))
-f 742 772 148 suspend_result
+727 133 total += a + b
+732 132 for a, b in two(3):
+734 134 print(total, _item132_8)
+f 706 739 129 gen_item
+742 148 def suspend_result() -> None:
+747 149 g = outer()
+749 150 print(list(g))
+f 743 772 148 suspend_result
 775 153 def nested_parts(xs: list[list[int]]) -> None:
 780 154 _item_156_14, _matched_155_4 = "o", "m"
 781 155 match xs:

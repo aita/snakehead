@@ -44,14 +44,14 @@ inline snakehead::bytes MAGIC{};
 inline snakehead::dict<snakehead::bytes, snakehead::Int> TABLE = snakehead::dict<snakehead::bytes, snakehead::Int>::of_object(nullptr);
 
 // L16: def pick(k: int) -> bytes:
-snakehead::bytes pick(snakehead::Int k);
+SNK_SMALL snakehead::bytes pick(snakehead::Int k);
 
 // L22: def joined(rounds: int) -> bytes:
 snakehead::bytes joined(snakehead::Int rounds);
 
 // L32: def in_a_job(rounds: int) -> str:
 // The same literals, read by another heap's code.
-snakehead::str in_a_job(snakehead::Int rounds);
+SNK_SMALL snakehead::str in_a_job(snakehead::Int rounds);
 
 // L37: def main() -> None:
 void main();

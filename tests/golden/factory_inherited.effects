@@ -1,0 +1,3 @@
+T.total: noraise; may allocate: line 19 makes an int that has no range (`sum(self.s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: noraise; may allocate: line 10 allocates a list
+$start: noraise; may allocate: line 27 calls $init, which allocates a list (line 10)

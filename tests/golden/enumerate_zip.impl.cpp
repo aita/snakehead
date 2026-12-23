@@ -22,14 +22,13 @@ import snakehead;
 namespace snk::enumerate_zip {
 
 // L16: def __init__(self) -> None:
-void Grid::init_()
+SNK_SMALL void Grid::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "enumerate_zip.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
     rows = snakehead::stored<snakehead::list<snakehead::list<snakehead::Int>>>(this,
                                                                                snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>{3, 4}, snakehead::list<snakehead::Int>{5, 6}});
-    snakehead::shadow::safe_point();
 }
 
 // L19: def total(self) -> int:
@@ -64,7 +63,6 @@ snakehead::Int Grid::total()
             snk_h_count22_24 += 1;
             snakehead::shadow::root<0>(snk_roots_,
                                        t = snakehead::own::add<3>(t, snakehead::own::mul<1>(x * y, v)));
-            snakehead::shadow::root<0>(snk_roots_, t);
         }
     }
     return t;
@@ -214,22 +212,17 @@ bool guarded::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -294,7 +287,7 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
                                                 snakehead::object_offset_of<guarded>};
 
 // L35: def plus(a: int, b: int) -> int:
-snakehead::Int plus(snakehead::Int a, snakehead::Int b)
+SNK_SMALL snakehead::Int plus(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"plus", "enumerate_zip.py", 35};
     SNK_FRAME(snakehead::Int);
@@ -413,7 +406,6 @@ void closing()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(47);
                 snk_h_comp_47_15.append(snk_h_elt_47_15);
-                snakehead::shadow::root<7>(snk_roots_, snk_h_elt_47_15);
             }
             snakehead::shadow::root<7>(snk_roots_, snk_h_elt_47_15);
         },
@@ -831,7 +823,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(94);
         snk_h_comp_94_15.append(snk_h_elt_94_15);
-        snakehead::shadow::root<35>(snk_roots_, snk_h_elt_94_15);
     }
     snakehead::shadow::root<35>(snk_roots_, snk_h_elt_94_15);
     snakehead::shadow::unroot<36>(snk_roots_);
@@ -849,10 +840,10 @@ void main()
         snakehead::shadow::root<38>(snk_roots_, snk_h_counted95_15_95_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(95);
-        std::pair<snakehead::Int, snakehead::str> snk_h_elt = std::pair<snakehead::Int, snakehead::str>{snk_h_count95_15_95_15,
-                                                                                                        snk_h_counted95_15_95_15};
+        std::pair<snakehead::Int, snakehead::str> snk_h_elt_95_15 = std::pair<snakehead::Int, snakehead::str>{snk_h_count95_15_95_15,
+                                                                                                              snk_h_counted95_15_95_15};
         snk_h_count95_15_95_15 += 1;
-        snk_h_comp_95_15.append(snk_h_elt);
+        snk_h_comp_95_15.append(snk_h_elt_95_15);
     }
     snakehead::print(snk_h_comp_95_15);
     snakehead::shadow::root<37>(snk_roots_, snk_h_comp_95_15);
@@ -942,6 +933,7 @@ void main()
     snakehead::shadow::safe_point();
     while (generator_8->next(snk_h_item99_24_99_13)) {
         snakehead::shadow::root<50>(snk_roots_, snk_h_item99_24_99_13);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(99);
         auto snk_held_12 = snk_h_item99_24_99_13;
         snakehead::shadow::root<52>(snk_roots_, snk_held_12);
@@ -1027,7 +1019,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(106);
         snk_h_comp_106_15.append(snk_h_elt_106_15);
-        snakehead::shadow::root<61>(snk_roots_, snk_h_elt_106_15);
     }
     snakehead::shadow::root<61>(snk_roots_, snk_h_elt_106_15);
     snakehead::shadow::unroot<62>(snk_roots_);
@@ -1053,7 +1044,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(107);
         snk_h_comp_107_15.append(snk_h_elt_107_15);
-        snakehead::shadow::root<64>(snk_roots_, snk_h_elt_107_15);
     }
     snakehead::shadow::root<64>(snk_roots_, snk_h_elt_107_15);
     snakehead::shadow::unroot<65>(snk_roots_);
@@ -1116,7 +1106,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(111);
         snk_h_comp_111_15.append(snk_h_elt_111_15);
-        snakehead::shadow::root<72>(snk_roots_, snk_h_elt_111_15);
     }
     snakehead::shadow::root<72>(snk_roots_, snk_h_elt_111_15);
     snakehead::shadow::unroot<73>(snk_roots_);

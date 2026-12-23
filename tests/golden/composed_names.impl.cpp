@@ -112,7 +112,7 @@ snakehead::Iterator<snakehead::Int>* Foo::gen()
 }
 
 // L22: def enum_case() -> str:
-snakehead::str enum_case()
+SNK_SMALL snakehead::str enum_case()
 {
     static constexpr snakehead::Function fn_{"enum_case", "composed_names.py", 22};
     SNK_FRAME(snakehead::str);
@@ -134,7 +134,7 @@ snakehead::Int generator_case()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t Foo_gen = 5;
-    snakehead::Int total = Foo_gen;
+    snakehead::Int total = snakehead::small(Foo_gen);
     snakehead::Int x;
     ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, ::snk::composed_names::Foo_gen*);
@@ -143,6 +143,7 @@ snakehead::Int generator_case()
     snakehead::shadow::root<2>(snk_roots_, Foo_gen_1);
     while (Foo_gen_1->snk_h_next(x)) {
         snakehead::shadow::root<1>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
         snakehead::shadow::root<0>(snk_roots_, total += x);
     }
@@ -154,7 +155,7 @@ snakehead::Int generator_case()
 }
 
 // L35: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "composed_names.py", 35};
     SNK_FRAME(void);
@@ -177,7 +178,7 @@ void main()
 }
 
 // L12: def __str__(self) -> str:
-snakehead::str Suit_str_(Suit self)
+SNK_SMALL snakehead::str Suit_str_(Suit self)
 {
     static constexpr snakehead::Function fn_{"Suit_str_", "composed_names.py", 12};
     SNK_FRAME(snakehead::str);

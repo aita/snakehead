@@ -19,186 +19,186 @@ file builtins_more.impl.cpp builtins_more.py
 f 53 58 52 __init__
 61 55 def drain(self) -> list[int]:
 67 56 return sorted(self.items)
-f 62 90 55 drain
-112 45 for i in range(n):
-121 46 yield i
-c 108 134 43 numbers
-140 48 print("numbers closed")
-c 138 141 43 numbers
-155 44 try:
-c 145 171 43 numbers
-228 30 def noisy(x: int) -> int:
-233 31 print("noisy", x)
-234 32 return x
-f 229 235 30 noisy
-238 35 def double(x: int) -> int:
-243 36 return 2 * x
-f 239 244 35 double
-247 39 def is_even(x: int) -> bool:
-252 40 return x % 2 == 0
-f 248 253 39 is_even
-255 65 print(sum(numbers(5)), max(numbers(3)), min(numbers(3)), sorted(set(numbers(3))), list(map(str, numbers(2))))
-f 256 261 65 <lambda>
-266 59 def generator_values() -> None:
-271 61 g = numbers(4)
-273 62 print(list(g), list(g))
-329 63 h = numbers(5)
-332 64 print(next(h), sorted(h, reverse=True))
-363 65 print(sum(numbers(5)), max(numbers(3)), min(numbers(3)), sorted(set(numbers(3))), list(map(str, numbers(2))))
-l 370 379
-l 380 384
-l 395 411
-l 412 416
-l 433 449
-l 450 454
-l 470 481
-l 482 486
-l 504 514
-l 515 519
-533 66 feed = Feed(numbers(3))
-538 67 print(feed.drain(), list(feed.items))
-565 68 other = Feed(numbers(2))
-569 69 print(list(other.items))
-f 267 590 59 generator_values
-593 72 def rounding() -> None:
-602 73 print(round(0.5), round(1.5), round(2.5), round(-0.5), round(-1.5), round(2.675, 2), round(1.005, 2))
-636 74 print(round(0.125, 2), round(0.375, 2), round(12345.678, -2), round(15.0, -1), round(25.0, -1), round(-25.0, -1))
-657 75 print(round(1e300, -301), round(5e-324, 400), round(-0.0, 1), round(1.23456789, 5), round(123456789.123456789, 3))
-674 76 print(round(7), round(7, 2), round(15, -1), round(25, -1), round(-25, -1), round(1234567, -3), round(-1250, -2))
-680 77 print(round(9223372036854775807, -18), round(4999999999999999999, -19), round(Level.HIGH), round(2.5, None))
-700 78 print(round(0.1 + 0.2, 15), round(1 / 3, 10), round(2.0 ** 60 + 0.5), round(-7.5), round(1e15 + 0.5))
-f 594 726 72 rounding
-729 81 def arithmetic() -> None:
-743 82 print(divmod(7, 2), divmod(-7, 2), divmod(7, -2), divmod(-7, -2), divmod(0, 5))
-776 83 print(divmod(7.5, 2), divmod(-7.5, 2), divmod(7, 2.5), divmod(-0.0, 1.0), divmod(1e300, 1e-300))
-809 84 q, r = divmod(noisy(17), noisy(5))
-820 85 print(q, r)
-823 86 print(pow(2, 10), pow(2.0, -1), pow(3, 4, 5), pow(-3, 3, 7), pow(3, 3, -7), pow(2, 0, 1), pow(5, 0, 3))
-854 87 print(pow(3, -1, 7), pow(38, -1, 97), pow(2, -3, 9), pow(123456789, 987654321, 1000000007), pow(7, 2, -1))
-882 88 print(pow(9223372036854775807, 9223372036854775807, 9223372036854775806), pow(-1, -1, 5))
-f 730 896 81 arithmetic
-899 91 def text() -> None:
-905 92 print(hex(255), hex(-255), hex(0), bin(10), bin(-3), oct(8), oct(-64), hex(True), hex(Level.HIGH))
-915 93 print(format(3.14159, ".2f"), format(42, "08b"), format("ab", ">5"), format(1234567, ","), format(7), format(2.5))
-921 94 spec = ">6" if len(hex(1)) > 0 else ""
-926 95 print(format(12, spec) + "|", format(1.5, ""), format(True, ""))
-f 900 937 91 text
-940 98 def hashing() -> None:
-954 99 print(hash(0), hash(1), hash(-1), hash(-2), hash(2 ** 61 - 1), hash(2 ** 61), hash(-(2 ** 61)), hash(9223372036854775807))
-962 100 print(hash(-9223372036854775807 - 1), hash(True), hash(False), hash(1.0), hash(1.5), hash(-1.5), hash(0.1), hash(-0.0))
-1002 101 print(hash(1e300), hash(float("inf")), hash(float("-inf")), hash(2.0 ** 70), hash(5e-324), hash(123456.789))
-1044 102 print(hash((1, 2)), hash((1, 2, 3)), hash(()), hash((1.5, "")), hash(((1, 2), 3)), hash((True, False)))
-1066 103 print(hash(""), hash("a"), hash("abc"), hash("héllo"), hash("日本語"), hash("😀"), hash(("x", 1)))
-1072 104 print(hash(frozenset([1, 2, 3])), hash(frozenset([3, 2, 1])), hash(frozenset([1.5])), hash(frozenset(["a", "b"])))
-1116 105 empty: frozenset[int] = frozenset()
-1121 106 print(hash(empty), hash(Color.RED), hash(Level.HIGH), hash(1) == hash(1.0) == hash(True))
-f 941 1152 98 hashing
-1155 109 def classes() -> None:
-1160 110 print(issubclass(Circle, Shape), issubclass(Shape, Circle), issubclass(Circle, Circle), issubclass(Shape, (Circle, Shape)))
-f 1156 1161 109 classes
-1163 132 print(list(map(double, xs)), list(map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
-f 1164 1169 132 <lambda>
-f 1174 1179 132 <lambda>
-1183 133 print(list(filter(is_even, xs)), list(filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
-f 1184 1189 133 <lambda>
-1193 134 print(max(map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
-f 1194 1199 134 <lambda>
-1203 135 print(", ".join(map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
-f 1204 1209 135 <lambda>
-f 1214 1221 135 <lambda>
-1225 136 print([y for y in map(double, filter(is_even, xs))], list(map(len, ["a", "bb", "ccc"])))
-f 1226 1231 136 <lambda>
-1235 138 for word in map(str.upper, ["x", "y"]):
-f 1236 1243 138 <lambda>
-1248 113 def iterators() -> None:
-1253 114 xs = [3, 1, 4, 1, 5, 9, 2, 6]
-1254 115 seen: list[int] = []
-1308 116 for x in reversed(xs):
-1316 117 seen.append(x)
-1321 116 for x in reversed(xs):
-1322 118 print(seen)
-1325 119 seen = []
-1330 120 for i in reversed(range(5)):
-1352 121 seen.append(i)
-1358 122 for i in reversed(range(2, 11, 3)):
-1380 123 seen.append(i)
-1386 124 for i in reversed(range(10, 0, -3)):
-1408 125 seen.append(i)
-1412 126 for i in reversed(range(noisy(4), 1)):
-1437 127 print("never", i)
-1441 128 for i in reversed(range(len(xs) - 6, noisy(4))):
-1470 129 seen.append(i)
-1475 130 print(seen, [i * i for i in reversed(range(4))])
-1515 131 print(list(reversed(xs)), list(reversed("héllo")), [c for c in reversed("abc")], sorted(reversed(xs)))
-1604 132 print(list(map(double, xs)), list(map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
-1703 133 print(list(filter(is_even, xs)), list(filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
-1778 134 print(max(map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
-1881 135 print(", ".join(map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
-1969 136 print([y for y in map(double, filter(is_even, xs))], list(map(len, ["a", "bb", "ccc"])))
-2027 137 words: list[str] = []
-2033 138 for word in map(str.upper, ["x", "y"]):
-2045 139 words.append(word)
-2051 138 for word in map(str.upper, ["x", "y"]):
-2056 140 for n in filter(is_even, xs):
-2065 141 words.append(str(n))
-2070 140 for n in filter(is_even, xs):
-2071 142 for x in iter(xs):
-2076 143 words.append(str(x))
-2079 144 print(words)
-2083 145 it = iter([10, 20, 30])
-2089 146 print(next(it), next(it), list(it), list(it))
-2143 147 m = map(double, numbers(4))
-2149 148 print(next(m), next(m))
-2167 149 for v in m:
-2174 150 print("rest", v)
-2179 149 for v in m:
-2184 151 for v in map(double, numbers(5)):
-2196 152 if v > 2:
-2197 153 break
-2199 154 print("took", v)
-l 2190 2203
-l 2204 2208
-2210 151 for v in map(double, numbers(5)):
-2211 155 g = numbers(3)
-2216 156 for v in map(double, g):
-2225 157 print("borrowed", v)
-2227 158 break
-2231 156 for v in map(double, g):
-2233 159 print("still", next(g), list(g))
-2261 160 rs = reversed(xs)
-2265 161 xs.pop()
-2268 162 xs.pop()
-2273 163 print(list(rs))
-2295 164 grow = [1, 2]
-2297 165 for v in iter(grow):
-2302 166 if v < 4:
-2303 167 grow.append(v + 2)
-2307 168 print(grow, list(map(double, iter(grow))))
-f 1249 2333 113 iterators
-2336 171 def frozensets() -> None:
-2355 172 a = frozenset([1, 2, 3])
-2361 173 b = frozenset({3, 4})
-2366 174 print(len(a), 2 in a, 5 not in a, sorted(a | b), sorted(a & b), sorted(a - b), sorted(a ^ b))
-2371 175 print(a == frozenset([3, 2, 1]), a != b, frozenset([1]) <= a, a < a, a >= frozenset([1, 2]), a.isdisjoint(b))
-2396 176 print(sorted(a.union(b)), sorted(a.intersection(b)), sorted(a.difference(b)), a.issubset(a | b), a.issuperset(b))
-2398 177 d: dict[frozenset[int], str] = {a: "a", b: "b"}
-2403 178 print(d[frozenset([3, 1, 2])], frozenset([4, 3]) in d, len(d))
-2425 179 s: set[frozenset[str]] = set()
-2428 180 s.add(frozenset(["x", "y"]))
-2438 181 s.add(frozenset(["y", "x"]))
-2448 182 print(len(s), frozenset(c for c in "hello") == frozenset("leho"), sorted(frozenset(map(double, [1, 2, 1]))))
-2515 183 if frozenset(x for x in [1] if x > 1):
-2538 184 print("never")
-2545 185 print(bool(a), frozenset(a) == a)
-f 2337 2549 171 frozensets
-2552 188 def main() -> None:
-2558 189 rounding()
-2561 190 arithmetic()
-2563 191 text()
-2565 192 hashing()
-2567 193 classes()
-2569 194 iterators()
-2571 195 generator_values()
-2573 196 frozensets()
-2576 197 print(pow(4, -1, 8))
-f 2553 2583 188 main
+f 62 89 55 drain
+111 45 for i in range(n):
+120 46 yield i
+c 107 133 43 numbers
+139 48 print("numbers closed")
+c 137 140 43 numbers
+154 44 try:
+c 144 170 43 numbers
+227 30 def noisy(x: int) -> int:
+232 31 print("noisy", x)
+233 32 return x
+f 228 234 30 noisy
+237 35 def double(x: int) -> int:
+242 36 return 2 * x
+f 238 243 35 double
+246 39 def is_even(x: int) -> bool:
+251 40 return x % 2 == 0
+f 247 252 39 is_even
+254 65 print(sum(numbers(5)), max(numbers(3)), min(numbers(3)), sorted(set(numbers(3))), list(map(str, numbers(2))))
+f 255 260 65 <lambda>
+265 59 def generator_values() -> None:
+270 61 g = numbers(4)
+272 62 print(list(g), list(g))
+326 63 h = numbers(5)
+329 64 print(next(h), sorted(h, reverse=True))
+359 65 print(sum(numbers(5)), max(numbers(3)), min(numbers(3)), sorted(set(numbers(3))), list(map(str, numbers(2))))
+l 366 376
+l 377 381
+l 392 408
+l 409 413
+l 430 446
+l 447 451
+l 467 478
+l 479 483
+l 501 510
+l 511 515
+529 66 feed = Feed(numbers(3))
+534 67 print(feed.drain(), list(feed.items))
+560 68 other = Feed(numbers(2))
+564 69 print(list(other.items))
+f 266 584 59 generator_values
+587 72 def rounding() -> None:
+593 73 print(round(0.5), round(1.5), round(2.5), round(-0.5), round(-1.5), round(2.675, 2), round(1.005, 2))
+609 74 print(round(0.125, 2), round(0.375, 2), round(12345.678, -2), round(15.0, -1), round(25.0, -1), round(-25.0, -1))
+623 75 print(round(1e300, -301), round(5e-324, 400), round(-0.0, 1), round(1.23456789, 5), round(123456789.123456789, 3))
+634 76 print(round(7), round(7, 2), round(15, -1), round(25, -1), round(-25, -1), round(1234567, -3), round(-1250, -2))
+639 77 print(round(9223372036854775807, -18), round(4999999999999999999, -19), round(Level.HIGH), round(2.5, None))
+646 78 print(round(0.1 + 0.2, 15), round(1 / 3, 10), round(2.0 ** 60 + 0.5), round(-7.5), round(1e15 + 0.5))
+f 588 659 72 rounding
+662 81 def arithmetic() -> None:
+668 82 print(divmod(7, 2), divmod(-7, 2), divmod(7, -2), divmod(-7, -2), divmod(0, 5))
+680 83 print(divmod(7.5, 2), divmod(-7.5, 2), divmod(7, 2.5), divmod(-0.0, 1.0), divmod(1e300, 1e-300))
+692 84 q, r = divmod(noisy(17), noisy(5))
+698 85 print(q, r)
+700 86 print(pow(2, 10), pow(2.0, -1), pow(3, 4, 5), pow(-3, 3, 7), pow(3, 3, -7), pow(2, 0, 1), pow(5, 0, 3))
+714 87 print(pow(3, -1, 7), pow(38, -1, 97), pow(2, -3, 9), pow(123456789, 987654321, 1000000007), pow(7, 2, -1))
+726 88 print(pow(9223372036854775807, 9223372036854775807, 9223372036854775806), pow(-1, -1, 5))
+f 663 733 81 arithmetic
+736 91 def text() -> None:
+742 92 print(hex(255), hex(-255), hex(0), bin(10), bin(-3), oct(8), oct(-64), hex(True), hex(Level.HIGH))
+752 93 print(format(3.14159, ".2f"), format(42, "08b"), format("ab", ">5"), format(1234567, ","), format(7), format(2.5))
+758 94 spec = ">6" if len(hex(1)) > 0 else ""
+763 95 print(format(12, spec) + "|", format(1.5, ""), format(True, ""))
+f 737 774 91 text
+777 98 def hashing() -> None:
+789 99 print(hash(0), hash(1), hash(-1), hash(-2), hash(2 ** 61 - 1), hash(2 ** 61), hash(-(2 ** 61)), hash(9223372036854775807))
+797 100 print(hash(-9223372036854775807 - 1), hash(True), hash(False), hash(1.0), hash(1.5), hash(-1.5), hash(0.1), hash(-0.0))
+822 101 print(hash(1e300), hash(float("inf")), hash(float("-inf")), hash(2.0 ** 70), hash(5e-324), hash(123456.789))
+852 102 print(hash((1, 2)), hash((1, 2, 3)), hash(()), hash((1.5, "")), hash(((1, 2), 3)), hash((True, False)))
+874 103 print(hash(""), hash("a"), hash("abc"), hash("héllo"), hash("日本語"), hash("😀"), hash(("x", 1)))
+880 104 print(hash(frozenset([1, 2, 3])), hash(frozenset([3, 2, 1])), hash(frozenset([1.5])), hash(frozenset(["a", "b"])))
+924 105 empty: frozenset[int] = frozenset()
+929 106 print(hash(empty), hash(Color.RED), hash(Level.HIGH), hash(1) == hash(1.0) == hash(True))
+f 778 956 98 hashing
+959 109 def classes() -> None:
+964 110 print(issubclass(Circle, Shape), issubclass(Shape, Circle), issubclass(Circle, Circle), issubclass(Shape, (Circle, Shape)))
+f 960 965 109 classes
+967 132 print(list(map(double, xs)), list(map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
+f 968 973 132 <lambda>
+f 978 983 132 <lambda>
+987 133 print(list(filter(is_even, xs)), list(filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
+f 988 993 133 <lambda>
+997 134 print(max(map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
+f 998 1003 134 <lambda>
+1007 135 print(", ".join(map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
+f 1008 1013 135 <lambda>
+f 1018 1025 135 <lambda>
+1029 136 print([y for y in map(double, filter(is_even, xs))], list(map(len, ["a", "bb", "ccc"])))
+f 1030 1035 136 <lambda>
+1039 138 for word in map(str.upper, ["x", "y"]):
+f 1040 1047 138 <lambda>
+1052 113 def iterators() -> None:
+1057 114 xs = [3, 1, 4, 1, 5, 9, 2, 6]
+1058 115 seen: list[int] = []
+1111 116 for x in reversed(xs):
+1119 117 seen.append(x)
+1123 116 for x in reversed(xs):
+1124 118 print(seen)
+1127 119 seen = []
+1132 120 for i in reversed(range(5)):
+1151 121 seen.append(i)
+1157 122 for i in reversed(range(2, 11, 3)):
+1176 123 seen.append(i)
+1182 124 for i in reversed(range(10, 0, -3)):
+1201 125 seen.append(i)
+1205 126 for i in reversed(range(noisy(4), 1)):
+1228 127 print("never", i)
+1232 128 for i in reversed(range(len(xs) - 6, noisy(4))):
+1256 129 seen.append(i)
+1261 130 print(seen, [i * i for i in reversed(range(4))])
+1298 131 print(list(reversed(xs)), list(reversed("héllo")), [c for c in reversed("abc")], sorted(reversed(xs)))
+1383 132 print(list(map(double, xs)), list(map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
+1480 133 print(list(filter(is_even, xs)), list(filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
+1552 134 print(max(map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
+1655 135 print(", ".join(map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
+1741 136 print([y for y in map(double, filter(is_even, xs))], list(map(len, ["a", "bb", "ccc"])))
+1797 137 words: list[str] = []
+1803 138 for word in map(str.upper, ["x", "y"]):
+1815 139 words.append(word)
+1820 138 for word in map(str.upper, ["x", "y"]):
+1825 140 for n in filter(is_even, xs):
+1834 141 words.append(str(n))
+1839 140 for n in filter(is_even, xs):
+1840 142 for x in iter(xs):
+1845 143 words.append(str(x))
+1848 144 print(words)
+1852 145 it = iter([10, 20, 30])
+1858 146 print(next(it), next(it), list(it), list(it))
+1910 147 m = map(double, numbers(4))
+1916 148 print(next(m), next(m))
+1934 149 for v in m:
+1941 150 print("rest", v)
+1946 149 for v in m:
+1951 151 for v in map(double, numbers(5)):
+1963 152 if v > 2:
+1964 153 break
+1966 154 print("took", v)
+l 1957 1970
+l 1971 1975
+1977 151 for v in map(double, numbers(5)):
+1978 155 g = numbers(3)
+1983 156 for v in map(double, g):
+1992 157 print("borrowed", v)
+1994 158 break
+1998 156 for v in map(double, g):
+2000 159 print("still", next(g), list(g))
+2027 160 rs = reversed(xs)
+2031 161 xs.pop()
+2034 162 xs.pop()
+2039 163 print(list(rs))
+2060 164 grow = [1, 2]
+2062 165 for v in iter(grow):
+2067 166 if v < 4:
+2068 167 grow.append(v + 2)
+2072 168 print(grow, list(map(double, iter(grow))))
+f 1053 2097 113 iterators
+2100 171 def frozensets() -> None:
+2119 172 a = frozenset([1, 2, 3])
+2125 173 b = frozenset({3, 4})
+2130 174 print(len(a), 2 in a, 5 not in a, sorted(a | b), sorted(a & b), sorted(a - b), sorted(a ^ b))
+2134 175 print(a == frozenset([3, 2, 1]), a != b, frozenset([1]) <= a, a < a, a >= frozenset([1, 2]), a.isdisjoint(b))
+2159 176 print(sorted(a.union(b)), sorted(a.intersection(b)), sorted(a.difference(b)), a.issubset(a | b), a.issuperset(b))
+2161 177 d: dict[frozenset[int], str] = {a: "a", b: "b"}
+2166 178 print(d[frozenset([3, 1, 2])], frozenset([4, 3]) in d, len(d))
+2187 179 s: set[frozenset[str]] = set()
+2190 180 s.add(frozenset(["x", "y"]))
+2200 181 s.add(frozenset(["y", "x"]))
+2210 182 print(len(s), frozenset(c for c in "hello") == frozenset("leho"), sorted(frozenset(map(double, [1, 2, 1]))))
+2273 183 if frozenset(x for x in [1] if x > 1):
+2294 184 print("never")
+2298 185 print(bool(a), frozenset(a) == a)
+f 2101 2301 171 frozensets
+2304 188 def main() -> None:
+2309 189 rounding()
+2311 190 arithmetic()
+2314 191 text()
+2317 192 hashing()
+2319 193 classes()
+2321 194 iterators()
+2323 195 generator_values()
+2325 196 frozensets()
+2328 197 print(pow(4, -1, 8))
+f 2305 2335 188 main

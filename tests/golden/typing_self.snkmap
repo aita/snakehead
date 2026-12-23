@@ -1,0 +1,157 @@
+snakehead-sourcemap 1
+file typing_self.cppm typing_self.py
+0 164 main()
+23 9 class Shape:
+58 58 class Circle(Shape):
+82 76 class Dot(Circle):
+93 80 class Resource:
+111 92 class File(Resource):
+124 105 class Vec:
+146 121 class Tree:
+177 45 def chain(self) -> Iterator[Self]:
+201 93 def lines(self) -> Iterator[str]:
+file typing_self.impl.cpp typing_self.py
+0 164 main()
+34 59 def __init__(self, name: str = "circle") -> None:
+39 60 super().__init__(name)
+41 61 self.radius = 1
+f 35 42 59 __init__
+45 63 def set_radius(self, r: int) -> Self:
+50 64 self.radius = r
+51 65 return self
+f 46 52 63 set_radius
+55 67 def set_scale(self, scale: float) -> Self:
+61 68 super().set_scale(scale + 1)
+65 69 self.radius += 1
+66 70 return self
+f 56 67 67 set_scale
+70 72 def grow(self) -> Self:
+76 73 return self.set_radius(self.radius + 1).set_scale(3.0).renamed("grown").set_radius(self.radius * 2)
+f 71 87 72 grow
+90 58 class Circle(Shape):
+130 76 class Dot(Circle):
+155 81 def __init__(self) -> None:
+162 82 self.log: list[str] = []
+f 156 165 81 __init__
+168 84 def __enter__(self) -> Self:
+174 85 self.log.append("enter")
+175 86 return self
+f 169 176 84 __enter__
+179 88 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+185 89 self.log.append("exit")
+f 180 187 88 __exit__
+g 216
+222 109 def __add__(self, other: Self) -> Self:
+228 110 return replace(self, x=self.x + other.x, y=self.y + other.y)
+f 223 229 109 __add__
+232 113 def unit(cls) -> Self:
+237 114 return cls(1, 0)
+f 233 238 113 unit
+241 116 def times(self, k: int) -> Self:
+246 117 return replace(self, x=self.x * k)
+f 242 247 116 times
+g 267
+g 280
+286 126 def total(self) -> int:
+291 127 n = self.value
+294 128 if self.left is not None:
+296 129 n += self.left.total()
+303 130 if self.right is not None:
+305 131 n += self.right.total()
+312 132 return n
+f 287 313 126 total
+316 134 def copy(self) -> Self:
+323 135 return type(self)(self.value, self.left, self.right)
+f 317 328 134 copy
+331 134 def copy(self) -> Self:
+371 46 node: Self | None = self
+372 47 while node is not None:
+378 48 yield node
+387 49 node = node.parent
+c 363 392 45 Shape_chain
+441 94 with File() as inner:
+448 95 inner.write("in")
+455 96 yield inner.log[-1]
+465 97 yield str(len(inner.log))
+c 436 477 93 File_lines
+493 94 with File() as inner:
+c 481 525 93 File_lines
+580 10 def __init__(self, name: str = "shape") -> None:
+585 11 self.name = name
+586 12 self.scale = 1.0
+587 13 self.parent: Self | None = None
+f 581 588 10 __init__
+591 15 def set_scale(self, scale: float) -> Self:
+596 16 self.scale = scale
+597 17 return self
+f 592 598 15 set_scale
+601 19 def renamed(self, name: str) -> Self:
+606 20 self.name = name
+608 21 return self.set_scale(self.scale * 2)
+f 602 611 19 renamed
+614 24 def make(cls, name: str) -> Self:
+620 25 made = cls(name)
+624 26 made.scale = 0.5
+625 27 return made
+f 615 626 24 make
+629 29 def bigger(self, other: Self) -> Self:
+634 30 if other.scale > self.scale:
+635 31 return other
+637 32 return self
+f 630 638 29 bigger
+641 34 def find(self, name: str) -> Self | None:
+646 35 return self if self.name == name else None
+f 642 647 34 find
+650 38 def me(self) -> Self:
+655 39 return self
+f 651 656 38 me
+659 41 def under(self, parent: Self) -> Self:
+664 42 self.parent = parent
+665 43 return self
+f 660 666 41 under
+669 45 def chain(self) -> Iterator[Self]:
+f 670 675 45 chain
+678 51 def twins(self) -> list[Self]:
+683 52 return [self, self]
+f 679 684 51 twins
+687 54 def show(self) -> str:
+694 55 return f"{type(self).__name__}({self.name}, {self.scale})"
+f 688 696 54 show
+699 24 def make(cls, name: str) -> Self:
+713 93 def lines(self) -> Iterator[str]:
+f 714 719 93 lines
+722 99 def write(self, s: str) -> int:
+727 100 self.log.append(s)
+728 101 return len(s)
+f 723 729 99 write
+732 138 def main() -> None:
+750 139 c = Circle().set_scale(2.0).set_radius(5)
+758 140 print(c.show(), c.radius, c.grow().radius, c.show())
+777 141 d = Dot.make("dot").set_radius(9)
+795 142 print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
+828 143 found = d.find("x")
+846 144 if found is not None:
+848 145 print(found.radius, found.show())
+858 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
+894 147 s: Shape = d
+898 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
+931 149 a = Shape("a").under(Shape("b").under(Shape("c")))
+946 150 print([n.name for n in a.chain()], len(a.twins()))
+973 151 with File() as f:
+988 152 print(f.write("hello"))
+l 977 992
+993 151 with File() as f:
+994 153 print(f.log)
+1002 154 with File() as g, Resource() as h:
+1027 155 g.write("x")
+1029 156 h.log.append("y")
+l 1023 1030
+1031 154 with File() as g, Resource() as h:
+l 1006 1032
+1035 157 print(g.log, h.log, [x for x in g.lines()])
+l 1048 1058
+l 1059 1063
+1076 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
+1089 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
+1095 160 print(t.total(), t.copy())
+f 733 1106 138 main

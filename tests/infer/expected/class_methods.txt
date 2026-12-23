@@ -1,0 +1,5 @@
+tests/infer/class_methods.py:8: def Counter.__init__(self, start: int) -> None
+tests/infer/class_methods.py:12: def Counter.clamp(n: int) -> int
+tests/infer/class_methods.py:16: def Counter.size(cls) -> int
+tests/infer/class_methods.py:20: def Counter.named(cls, n: int) -> Iterator[str]
+tests/infer/class_methods.py:30: def main() -> None

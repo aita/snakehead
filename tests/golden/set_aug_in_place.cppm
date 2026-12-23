@@ -20,7 +20,7 @@ struct C : snakehead::Object {
     snakehead::set<snakehead::Int> s{};
 
     // L32: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -34,7 +34,7 @@ struct Box : snakehead::Object {
     snakehead::dict<snakehead::str, snakehead::Int> d{};
 
     // L99: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -76,13 +76,13 @@ inline snakehead::set<snakehead::Int> view = snakehead::set<snakehead::Int>::of_
 void local(snakehead::list<snakehead::Int> items);
 
 // L108: def rebind_set(box: Box) -> set[int]:
-snakehead::set<snakehead::Int> rebind_set(Box* box);
+SNK_SMALL snakehead::set<snakehead::Int> rebind_set(Box* box);
 
 // L113: def rebind_list(box: Box) -> list[int]:
-snakehead::list<snakehead::Int> rebind_list(Box* box);
+SNK_SMALL snakehead::list<snakehead::Int> rebind_list(Box* box);
 
 // L118: def rebind_dict(box: Box) -> dict[str, int]:
-snakehead::dict<snakehead::str, snakehead::Int> rebind_dict(Box* box);
+SNK_SMALL snakehead::dict<snakehead::str, snakehead::Int> rebind_dict(Box* box);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

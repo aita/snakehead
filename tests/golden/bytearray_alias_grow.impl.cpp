@@ -30,25 +30,19 @@ snakehead::Int grow(snakehead::bytearray ba)
     // L11: for i in range(len(ba)):
     //          other += b"x"
     //          n += ba[i]
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(ba);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     SNK_ROOTS(depth_.context(), decltype(ba), snakehead::bytearray, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
-    snakehead::Int i_to_1 = snakehead::len(ba);
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
-    snakehead::shadow::root<0>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
     snakehead::shadow::root<4>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::root<5>(snk_roots_, i_range_1);
@@ -64,7 +58,6 @@ snakehead::Int grow(snakehead::bytearray ba)
             SNK_SAFEPOINT(11);
             snakehead::shadow::root<1>(snk_roots_, other += snakehead::bytes_literal<"x">());
             snakehead::shadow::root<2>(snk_roots_, n = snakehead::own::add<1>(n, ba[i_big_1]));
-            snakehead::shadow::root<2>(snk_roots_, n);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -76,7 +69,6 @@ snakehead::Int grow(snakehead::bytearray ba)
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<1>(snk_roots_, other += snakehead::bytes_literal<"x">());
                 snakehead::shadow::root<2>(snk_roots_, n = snakehead::own::add<1>(n, ba[i]));
-                snakehead::shadow::root<2>(snk_roots_, n);
             }
         }
     }
@@ -110,18 +102,14 @@ void main()
     //          other.append(33)
     snakehead::Int _from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, _from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int _to_1 = snakehead::len(ba);
     snakehead::shadow::root<4>(snk_roots_, _to_1);
-    snakehead::shadow::root<0>(snk_roots_, ba);
-    snakehead::shadow::safe_point();
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     snakehead::shadow::root<3>(snk_roots_, _from_1);
     snakehead::shadow::root<4>(snk_roots_, _to_1);
-    snakehead::shadow::safe_point();
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
         snakehead::shadow::root<5>(snk_roots_, _range_1);
@@ -183,10 +171,7 @@ void snk_h_top()
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
     ::snk::bytearray_alias_grow::BUFFER = snakehead::stored_global<snakehead::bytearray>(tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(5);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (bytearray_alias_grow.py's top): it runs once, at the first import of the module (again after one that raised).

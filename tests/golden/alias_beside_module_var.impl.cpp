@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::alias_beside_module_var {
 
 // L14: def grow(v: Vec) -> Vec:
-std::pair<double, double> grow(std::pair<double, double> v)
+SNK_SMALL std::pair<double, double> grow(std::pair<double, double> v)
 {
     static constexpr snakehead::Function fn_{"grow", "alias_beside_module_var.py", 14};
     SNK_FRAME(std::pair<double, double>);
@@ -31,13 +31,11 @@ std::pair<double, double> grow(std::pair<double, double> v)
     snakehead::shadow::root<0>(snk_roots_, g);
     snakehead::shadow::safe_point();
     ::snk::alias_beside_module_var::history.append(g);
-    snakehead::shadow::root<0>(snk_roots_, g);
-    snakehead::shadow::safe_point();
     return g;
 }
 
 // L20: def count(xs: list[Vec]) -> Score:
-snakehead::Int count(snakehead::list<std::pair<double, double>> xs)
+SNK_SMALL snakehead::Int count(snakehead::list<std::pair<double, double>> xs)
 {
     static constexpr snakehead::Function fn_{"count", "alias_beside_module_var.py", 20};
     SNK_FRAME(snakehead::Int);

@@ -157,3 +157,6 @@ and handler = { htype : expr option; hname : string option; hbody : stmt list; h
 type module_ = { body : stmt list }
 
 let mk desc loc = { desc; loc }
+
+(* An annotation that is None, or "None" *)
+let is_none_type (e : expr) = match e.desc with Constant (None_ | Str "None") -> true | _ -> false

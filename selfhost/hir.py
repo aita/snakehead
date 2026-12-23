@@ -187,6 +187,7 @@ class Var:
     ty: Ty
     is_global: bool
     boxed: bool  # shared with a closure and changed
+    rebound: bool  # a module variable that a function assigns
 
 
 @dataclass(eq=False)

@@ -42,258 +42,258 @@ file math.impl.cpp ../../stdlib/math.py
 447 273 vec: list[float] = []
 448 274 biggest = 0.0
 449 275 found_nan = False
-453 276 for c in coordinates:
-454 277 x = fabs(c)
-455 278 vec.append(x)
-456 279 found_nan = found_nan or isnan(x)
-457 280 if x > biggest:
-458 281 biggest = x
-462 282 return _vector_norm(vec, biggest, found_nan)
-473 285 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
-477 294 ps = list(p)
-497 295 qs = list(q)
-512 296 if len(ps) != len(qs):
-516 297 raise ValueError("both points must have the same number of dimensions")
-522 298 vec: list[float] = []
-524 299 biggest = 0.0
-525 300 found_nan = False
-532 301 for i in range(len(ps)):
-553 302 x = fabs(ps[i] - qs[i])
-554 303 vec.append(x)
-555 304 found_nan = found_nan or isnan(x)
-556 305 if x > biggest:
-557 306 biggest = x
-562 302 x = fabs(ps[i] - qs[i])
-563 303 vec.append(x)
-564 304 found_nan = found_nan or isnan(x)
-565 305 if x > biggest:
-566 306 biggest = x
-572 307 return _vector_norm(vec, biggest, found_nan)
-580 311 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
-591 318 def erf(x: float, /) -> float:
-598 324 def erfc(x: float, /) -> float:
-605 330 def gamma(x: float, /) -> float:
-618 336 def lgamma(x: float, /) -> float:
-634 345 def _floor(x: float, /) -> int: ...
-644 349 def _ceil(x: float, /) -> int: ...
-654 353 def _trunc(x: float, /) -> int: ...
-671 364 def floor(x: int | float, /) -> int:
-674 369 if isinstance(x, int):
-675 370 return x
-678 371 return _floor(x)
-687 378 def ceil(x: int | float, /) -> int:
-690 383 if isinstance(x, int):
-691 384 return x
-694 385 return _ceil(x)
-703 392 def trunc(x: int | float, /) -> int:
-706 397 if isinstance(x, int):
-707 398 return x
-710 399 return _trunc(x)
-717 403 def fabs(x: float, /) -> float:
-727 409 def copysign(x: float, y: float, /) -> float:
-736 419 def fmod(x: float, y: float, /) -> float:
-756 428 def remainder(x: float, y: float, /) -> float:
-776 448 def ldexp(x: float, i: int, /) -> float:
-795 457 def _frexp_mantissa(x: float, /) -> float: ...
-801 461 def _frexp_exponent(x: float, /) -> int: ...
-815 464 def frexp(x: float, /) -> tuple[float, int]:
-817 470 return (_frexp_mantissa(x), _frexp_exponent(x))
-825 474 def _modf_fraction(x: float, /) -> float: ...
-831 478 def _modf_integer(x: float, /) -> float: ...
-844 481 def modf(x: float, /) -> tuple[float, float]:
-846 486 return (_modf_fraction(x), _modf_integer(x))
-854 490 def _nextafter(x: float, y: float, /) -> float: ...
-860 494 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
-880 497 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
-883 505 if steps is None:
-884 506 return _nextafter(x, y)
-887 507 return _nextafter_steps(x, y, steps)
-894 511 def ulp(x: float, /) -> float:
-901 517 def isnan(x: float, /) -> bool:
-908 523 def isinf(x: float, /) -> bool:
-915 529 def isfinite(x: float, /) -> bool:
-938 534 def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
-941 553 if rel_tol < 0.0 or abs_tol < 0.0:
-943 554 raise ValueError("tolerances must be non-negative")
-946 555 if a == b:
-947 556 return True
-949 557 if isinf(a) or isinf(b):
-950 558 return False
-952 559 diff = fabs(b - a)
-953 560 return diff <= fabs(rel_tol * b) or diff <= fabs(rel_tol * a) or diff <= abs_tol
-962 563 def fsum(seq: Iterable[float], /) -> float:
-965 568 partials: list[float] = []
-966 569 special_sum = 0.0
-967 570 inf_sum = 0.0
-1007 571 for item in seq:
-1015 572 x = item
-1016 573 xsave = x
-1017 574 i = 0
-1029 575 for j in range(len(partials)):
-1050 576 y = partials[j]
-1051 577 if fabs(x) < fabs(y):
-1053 578 x, y = y, x
-1057 579 hi = x + y
-1058 580 yr = hi - x
-1059 581 lo = y - yr
-1060 582 if lo != 0.0:
-1061 583 partials[i] = lo
-1062 584 i += 1
-1064 585 x = hi
-1068 576 y = partials[j]
-1069 577 if fabs(x) < fabs(y):
-1071 578 x, y = y, x
-1075 579 hi = x + y
-1076 580 yr = hi - x
-1077 581 lo = y - yr
-1078 582 if lo != 0.0:
-1079 583 partials[i] = lo
-1080 584 i += 1
-1082 585 x = hi
-1085 586 n = i
-1086 587 if x != 0.0:
-1087 588 if not isfinite(x):
-1088 590 if isfinite(xsave):
-1090 591 raise OverflowError("intermediate overflow in fsum")
-1093 592 if isinf(xsave):
-1094 593 inf_sum += xsave
-1096 594 special_sum += xsave
-1097 595 n = 0
-1099 597 if n < len(partials):
-1101 598 partials[n] = x
-1105 600 partials.append(x)
-1107 601 n += 1
-1110 602 del partials[n:]
-1115 571 for item in seq:
-1116 603 if special_sum != 0.0:
-1117 604 if isnan(inf_sum):
-1119 605 raise ValueError("-inf + inf in fsum")
-1122 606 return special_sum
-1124 607 n = len(partials)
-1126 608 hi = 0.0
-1127 609 if n > 0:
-1128 610 n -= 1
-1129 611 hi = partials[n]
-1130 612 lo = 0.0
-1131 614 while n > 0:
-1132 615 x = hi
-1133 616 n -= 1
-1134 617 y = partials[n]
-1135 618 hi = x + y
-1136 619 yr = hi - x
-1137 620 lo = y - yr
-1138 621 if lo != 0.0:
-1139 622 break
-1142 624 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-1143 625 y = lo * 2.0
-1144 626 x = hi + y
-1145 627 yr = x - hi
-1146 628 if y == yr:
-1147 629 hi = x
-1151 630 return hi
-1156 636 def factorial(n: int, /) -> int:
-1162 638 if n < 0:
-1164 639 raise ValueError("factorial() not defined for negative values")
-1167 640 r = 1
-1171 641 for i in range(2, n + 1):
-1192 642 r *= i
-1203 643 return r
-1211 647 def _gcd2(a: int, b: int, /) -> int: ...
-1222 650 def gcd(*integers: int) -> int:
-1224 653 g = 0
-1225 654 for a in integers:
-1226 655 g = _gcd2(g, a)
-1228 656 return g
-1233 659 def lcm(*integers: int) -> int:
-1237 662 for a in integers:
-1239 663 if a == 0:
-1240 664 return 0
-1243 668 r = 1
-1249 669 for a in integers:
-1253 670 q = r // gcd(r, a)
-1261 671 r = (-q if q < 0 else q) * abs(a)
-1264 672 return r
-1273 675 def _bit_length(n: int) -> int:
-1275 677 return n.bit_length()
-1284 680 def isqrt(n: int, /) -> int:
-1291 682 if n < 0:
-1293 683 raise ValueError("isqrt() argument must be nonnegative")
-1296 684 if n == 0:
-1297 685 return 0
-1299 686 c = (_bit_length(n) - 1) // 2
-1302 687 a = 1
-1304 688 d = 0
-1312 689 for s in reversed(range(_bit_length(c))):
-1324 690 prev = d
-1329 691 d = c >> s
-1338 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-1360 694 return a - 1 if a > n // a else a
-1381 697 def comb(n: int, k: int, /) -> int:
-1393 710 if n < 0:
-1395 711 raise ValueError("n must be a non-negative integer")
-1398 712 if k < 0:
-1400 713 raise ValueError("k must be a non-negative integer")
-1403 714 if k > n:
-1404 715 return 0
-1406 716 k = min(k, n - k)
-1408 721 factors = [n - k + j for j in range(1, k + 1)]
-1446 722 composite = [False] * (k + 1)
-1448 723 first = n - k + 1
-1471 724 for p in range(2, k + 1):
-1491 725 if composite[p]:
-1492 726 continue
-1494 727 m = 2 * p
-1496 728 while m <= k:
-1497 729 composite[m] = True
-1499 730 m += p
-1501 731 e = 0
-1503 732 q = k
-1505 733 while q > 0:
-1506 734 q //= p
-1513 735 e += q
-1518 736 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1531 737 while e > 0:
-1535 738 while e > 0 and factors[j] % p == 0:
-1547 739 factors[j] //= p
-1555 740 e -= 1
-1559 741 j += p
-1564 725 if composite[p]:
-1565 726 continue
-1567 727 m = 2 * p
-1569 728 while m <= k:
-1570 729 composite[m] = True
-1572 730 m += p
-1574 731 e = 0
-1576 732 q = k
-1578 733 while q > 0:
-1579 734 q //= p
-1585 735 e += q
-1590 736 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1603 737 while e > 0:
-1607 738 while e > 0 and factors[j] % p == 0:
-1618 739 factors[j] //= p
-1625 740 e -= 1
-1629 741 j += p
-1633 742 r = 1
-1634 743 for f in factors:
-1635 744 r *= f
-1637 745 return r
-1651 748 def perm(n: int, k: int | None = None, /) -> int:
-1658 760 if k is None:
-1660 761 return factorial(n)
-1664 762 if n < 0:
-1666 763 raise ValueError("n must be a non-negative integer")
-1669 764 if k < 0:
-1672 765 raise ValueError("k must be a non-negative integer")
-1677 766 if k > n:
-1679 767 return 0
-1683 769 r = 1
-1687 770 for i in range(k):
-1709 771 r *= n - i
-1718 772 return r
-1722 46 inf: Final = float("inf")
-1731 47 nan: Final = float("nan")
-1738 46 inf: Final = float("inf")
+450 276 for c in coordinates:
+451 277 x = fabs(c)
+452 278 vec.append(x)
+453 279 found_nan = found_nan or isnan(x)
+454 280 if x > biggest:
+455 281 biggest = x
+458 282 return _vector_norm(vec, biggest, found_nan)
+469 285 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
+473 294 ps = list(p)
+493 295 qs = list(q)
+508 296 if len(ps) != len(qs):
+510 297 raise ValueError("both points must have the same number of dimensions")
+513 298 vec: list[float] = []
+515 299 biggest = 0.0
+516 300 found_nan = False
+523 301 for i in range(len(ps)):
+543 302 x = fabs(ps[i] - qs[i])
+544 303 vec.append(x)
+545 304 found_nan = found_nan or isnan(x)
+546 305 if x > biggest:
+547 306 biggest = x
+552 302 x = fabs(ps[i] - qs[i])
+553 303 vec.append(x)
+554 304 found_nan = found_nan or isnan(x)
+555 305 if x > biggest:
+556 306 biggest = x
+562 307 return _vector_norm(vec, biggest, found_nan)
+570 311 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
+581 318 def erf(x: float, /) -> float:
+588 324 def erfc(x: float, /) -> float:
+595 330 def gamma(x: float, /) -> float:
+608 336 def lgamma(x: float, /) -> float:
+624 345 def _floor(x: float, /) -> int: ...
+634 349 def _ceil(x: float, /) -> int: ...
+644 353 def _trunc(x: float, /) -> int: ...
+661 364 def floor(x: int | float, /) -> int:
+664 369 if isinstance(x, int):
+665 370 return x
+668 371 return _floor(x)
+677 378 def ceil(x: int | float, /) -> int:
+680 383 if isinstance(x, int):
+681 384 return x
+684 385 return _ceil(x)
+693 392 def trunc(x: int | float, /) -> int:
+696 397 if isinstance(x, int):
+697 398 return x
+700 399 return _trunc(x)
+707 403 def fabs(x: float, /) -> float:
+717 409 def copysign(x: float, y: float, /) -> float:
+726 419 def fmod(x: float, y: float, /) -> float:
+746 428 def remainder(x: float, y: float, /) -> float:
+766 448 def ldexp(x: float, i: int, /) -> float:
+785 457 def _frexp_mantissa(x: float, /) -> float: ...
+791 461 def _frexp_exponent(x: float, /) -> int: ...
+805 464 def frexp(x: float, /) -> tuple[float, int]:
+807 470 return (_frexp_mantissa(x), _frexp_exponent(x))
+815 474 def _modf_fraction(x: float, /) -> float: ...
+821 478 def _modf_integer(x: float, /) -> float: ...
+834 481 def modf(x: float, /) -> tuple[float, float]:
+836 486 return (_modf_fraction(x), _modf_integer(x))
+844 490 def _nextafter(x: float, y: float, /) -> float: ...
+850 494 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
+870 497 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
+873 505 if steps is None:
+874 506 return _nextafter(x, y)
+877 507 return _nextafter_steps(x, y, steps)
+884 511 def ulp(x: float, /) -> float:
+891 517 def isnan(x: float, /) -> bool:
+898 523 def isinf(x: float, /) -> bool:
+905 529 def isfinite(x: float, /) -> bool:
+928 534 def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
+931 553 if rel_tol < 0.0 or abs_tol < 0.0:
+933 554 raise ValueError("tolerances must be non-negative")
+936 555 if a == b:
+937 556 return True
+939 557 if isinf(a) or isinf(b):
+940 558 return False
+942 559 diff = fabs(b - a)
+943 560 return diff <= fabs(rel_tol * b) or diff <= fabs(rel_tol * a) or diff <= abs_tol
+952 563 def fsum(seq: Iterable[float], /) -> float:
+955 568 partials: list[float] = []
+956 569 special_sum = 0.0
+957 570 inf_sum = 0.0
+997 571 for item in seq:
+1005 572 x = item
+1006 573 xsave = x
+1007 574 i = 0
+1019 575 for j in range(len(partials)):
+1039 576 y = partials[j]
+1040 577 if fabs(x) < fabs(y):
+1042 578 x, y = y, x
+1046 579 hi = x + y
+1047 580 yr = hi - x
+1048 581 lo = y - yr
+1049 582 if lo != 0.0:
+1050 583 partials[i] = lo
+1051 584 i += 1
+1053 585 x = hi
+1057 576 y = partials[j]
+1058 577 if fabs(x) < fabs(y):
+1060 578 x, y = y, x
+1064 579 hi = x + y
+1065 580 yr = hi - x
+1066 581 lo = y - yr
+1067 582 if lo != 0.0:
+1068 583 partials[i] = lo
+1069 584 i += 1
+1071 585 x = hi
+1074 586 n = i
+1075 587 if x != 0.0:
+1076 588 if not isfinite(x):
+1077 590 if isfinite(xsave):
+1079 591 raise OverflowError("intermediate overflow in fsum")
+1082 592 if isinf(xsave):
+1083 593 inf_sum += xsave
+1085 594 special_sum += xsave
+1086 595 n = 0
+1088 597 if n < len(partials):
+1089 598 partials[n] = x
+1091 600 partials.append(x)
+1093 601 n += 1
+1096 602 del partials[n:]
+1101 571 for item in seq:
+1102 603 if special_sum != 0.0:
+1103 604 if isnan(inf_sum):
+1105 605 raise ValueError("-inf + inf in fsum")
+1108 606 return special_sum
+1110 607 n = len(partials)
+1111 608 hi = 0.0
+1112 609 if n > 0:
+1113 610 n -= 1
+1114 611 hi = partials[n]
+1115 612 lo = 0.0
+1116 614 while n > 0:
+1117 615 x = hi
+1118 616 n -= 1
+1119 617 y = partials[n]
+1120 618 hi = x + y
+1121 619 yr = hi - x
+1122 620 lo = y - yr
+1123 621 if lo != 0.0:
+1124 622 break
+1127 624 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+1128 625 y = lo * 2.0
+1129 626 x = hi + y
+1130 627 yr = x - hi
+1131 628 if y == yr:
+1132 629 hi = x
+1136 630 return hi
+1141 636 def factorial(n: int, /) -> int:
+1147 638 if n < 0:
+1149 639 raise ValueError("factorial() not defined for negative values")
+1152 640 r = 1
+1156 641 for i in range(2, n + 1):
+1177 642 r *= i
+1185 643 return r
+1193 647 def _gcd2(a: int, b: int, /) -> int: ...
+1204 650 def gcd(*integers: int) -> int:
+1206 653 g = 0
+1207 654 for a in integers:
+1208 655 g = _gcd2(g, a)
+1210 656 return g
+1215 659 def lcm(*integers: int) -> int:
+1219 662 for a in integers:
+1221 663 if a == 0:
+1222 664 return 0
+1225 668 r = 1
+1226 669 for a in integers:
+1229 670 q = r // gcd(r, a)
+1233 671 r = (-q if q < 0 else q) * abs(a)
+1235 672 return r
+1244 675 def _bit_length(n: int) -> int:
+1246 677 return n.bit_length()
+1255 680 def isqrt(n: int, /) -> int:
+1261 682 if n < 0:
+1263 683 raise ValueError("isqrt() argument must be nonnegative")
+1266 684 if n == 0:
+1267 685 return 0
+1269 686 c = (_bit_length(n) - 1) // 2
+1272 687 a = 1
+1274 688 d = 0
+1282 689 for s in reversed(range(_bit_length(c))):
+1294 690 prev = d
+1299 691 d = c >> s
+1304 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+1315 694 return a - 1 if a > n // a else a
+1332 697 def comb(n: int, k: int, /) -> int:
+1342 710 if n < 0:
+1344 711 raise ValueError("n must be a non-negative integer")
+1347 712 if k < 0:
+1349 713 raise ValueError("k must be a non-negative integer")
+1352 714 if k > n:
+1353 715 return 0
+1355 716 k = min(k, n - k)
+1356 721 factors = [n - k + j for j in range(1, k + 1)]
+1393 722 composite = [False] * (k + 1)
+1395 723 first = n - k + 1
+1418 724 for p in range(2, k + 1):
+1438 725 if composite[p]:
+1439 726 continue
+1441 727 m = 2 * p
+1442 728 while m <= k:
+1443 729 composite[m] = True
+1444 730 m += p
+1446 731 e = 0
+1448 732 q = k
+1449 733 while q > 0:
+1450 734 q //= p
+1453 735 e += q
+1456 736 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1462 737 while e > 0:
+1466 738 while e > 0 and factors[j] % p == 0:
+1475 739 factors[j] //= p
+1478 740 e -= 1
+1481 741 j += p
+1486 725 if composite[p]:
+1487 726 continue
+1489 727 m = 2 * p
+1490 728 while m <= k:
+1491 729 composite[m] = True
+1492 730 m += p
+1494 731 e = 0
+1496 732 q = k
+1497 733 while q > 0:
+1498 734 q //= p
+1501 735 e += q
+1504 736 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1510 737 while e > 0:
+1514 738 while e > 0 and factors[j] % p == 0:
+1523 739 factors[j] //= p
+1526 740 e -= 1
+1529 741 j += p
+1533 742 r = 1
+1534 743 for f in factors:
+1535 744 r *= f
+1537 745 return r
+1551 748 def perm(n: int, k: int | None = None, /) -> int:
+1558 760 if k is None:
+1560 761 return factorial(n)
+1564 762 if n < 0:
+1566 763 raise ValueError("n must be a non-negative integer")
+1569 764 if k < 0:
+1572 765 raise ValueError("k must be a non-negative integer")
+1577 766 if k > n:
+1579 767 return 0
+1583 769 r = 1
+1587 770 for i in range(k):
+1609 771 r *= n - i
+1616 772 return r
+1620 46 inf: Final = float("inf")
+1629 47 nan: Final = float("nan")
+1636 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 109 main()
 file std_math.impl.cpp std_math.py
@@ -302,89 +302,89 @@ file std_math.impl.cpp std_math.py
 30 10 return f"{x:.12g}"
 f 26 31 9 show
 34 13 def powers() -> None:
-42 14 print(sqrt(16.0), math.sqrt(2), math.sqrt(-0.0), math.sqrt(inf), show(math.cbrt(27.0)), show(math.cbrt(-8.0)))
-70 15 print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0), math.exp2(-1.0), show(math.expm1(1e-10)))
-98 16 print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)), math.log(inf))
-136 17 print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
-159 18 print(math.pow(2.0, 10.0), math.pow(2, -1), math.pow(-2.0, 3.0), math.pow(0.0, 0.0), math.pow(1.0, nan))
-177 19 print(math.pow(nan, 0.0), math.pow(inf, -1.0), math.pow(-inf, 3.0), math.pow(0.5, -inf), math.pow(2.0, -inf))
-195 20 print(math.isnan(math.log(nan)), math.isnan(math.pow(nan, 1.0)))
-f 35 209 13 powers
-212 23 def trigonometry() -> None:
-219 24 print(math.sin(0.0), math.cos(0.0), math.tan(0.0), show(math.sin(math.pi / 6)), show(math.cos(math.pi / 3)))
-244 25 print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
-259 26 print(math.atan2(0.0, -1.0) == math.pi, math.atan2(-0.0, 1.0), math.atan2(1.0, 0.0) == math.pi / 2, math.atan2(0.0, 0.0))
-265 27 print(math.sinh(0.0), math.cosh(0.0), math.tanh(inf), math.tanh(-inf), math.asinh(0.0), math.acosh(1.0), math.atanh(0.0))
-288 28 print(math.degrees(math.pi), math.radians(180.0) == math.pi, math.degrees(1), math.radians(90))
-293 29 print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
-306 30 print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
-f 213 318 23 trigonometry
-321 33 def special() -> None:
-327 34 print(math.erf(0.0), math.erfc(0.0), math.erf(inf), math.erfc(-inf), math.isnan(math.erf(nan)))
-333 35 print(math.gamma(1.0), math.gamma(5.0), show(math.gamma(0.5)), math.gamma(inf))
-353 36 print(math.lgamma(1.0), math.lgamma(2.0), math.lgamma(inf), math.lgamma(-inf), show(math.lgamma(10.0)))
-f 322 372 33 special
-375 39 def parts() -> None:
-381 40 print(floor(2.5), floor(-2.5), floor(7), ceil(2.5), ceil(-2.5), ceil(-7), math.trunc(-2.7), math.trunc(9))
-407 41 print(floor(-0.0), ceil(1e15 + 0.5), floor(2**53), math.trunc(-0.5))
-420 42 print(math.fabs(-3), math.fabs(-0.0), math.copysign(3.0, -0.0), math.copysign(-1, 2), math.copysign(1.0, nan))
-425 43 print(math.fmod(7.0, 3.0), math.fmod(-7.0, 3.0), math.fmod(5.0, inf), math.fmod(-0.0, 1.0))
-435 44 print(math.remainder(7.0, 2.0), math.remainder(5.0, 2.0), math.remainder(-7.0, 3.0))
-443 45 print(math.ldexp(0.75, 4), math.ldexp(1.0, -1075), math.ldexp(-0.0, 5), math.ldexp(inf, -5), math.ldexp(1.0, -100000))
-454 46 print(math.frexp(8.0), math.frexp(-0.1), math.frexp(0.0), math.frexp(inf), math.frexp(-inf))
-456 47 print(math.modf(2.5), math.modf(-2.5), math.modf(inf), math.modf(-inf), math.modf(-0.0))
-460 48 print(math.nextafter(1.0, 2.0), math.nextafter(1.0, 0.0), math.nextafter(0.0, -1.0), math.nextafter(2.0, 2.0))
-474 49 print(math.nextafter(1.0, 2.0, steps=3), math.nextafter(1.0, 2.0, steps=0), math.nextafter(0.0, 1.0, steps=2))
-485 50 print(math.nextafter(-5e-324, 1.0, steps=3), math.nextafter(1.0, 1.0000000000000004, steps=10))
-493 51 print(math.ulp(1.0), math.ulp(-2.0), math.ulp(0.0), math.ulp(inf), math.ulp(1.7976931348623157e308))
-496 52 print(math.isnan(nan), math.isnan(1.0), math.isinf(-inf), math.isinf(1e308), math.isfinite(0.0), math.isfinite(nan))
-500 53 print(isclose(1.0, 1.0 + 1e-10), isclose(1.0, 1.1), isclose(1e-12, 0.0), isclose(1e-12, 0.0, abs_tol=1e-9))
-510 54 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
-f 376 519 39 parts
-522 57 def sums() -> None:
-527 58 empty: list[float] = []
-532 59 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
-546 60 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
-574 61 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
-607 62 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
-f 523 618 57 sums
-621 65 def integers() -> None:
-632 66 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
-649 67 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
-657 68 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
-679 69 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
-707 70 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
-732 71 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
-f 622 757 65 integers
-760 74 def arguments() -> None:
-770 76 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
-782 78 ints = [1, 2, 3]
-784 79 flags = [True, False, True]
-787 80 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
-803 81 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
-821 82 p = (3.0, 4.0)
-824 83 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
-838 84 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
-860 86 big = 9223372036854775807
-862 87 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
-881 88 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
-f 761 897 74 arguments
-900 91 def values() -> None:
-907 92 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
-910 93 f = math.sqrt
-913 94 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
-f 901 943 91 values
-946 97 def main() -> None:
-951 98 powers()
-954 99 trigonometry()
-956 100 special()
-958 101 parts()
-960 102 sums()
-962 103 integers()
-964 104 arguments()
-966 105 values()
-f 947 968 97 main
-971 5 import math
-f 972 978 1 <module>
-995 97 def main() -> None:
-1000 109 main()
+40 14 print(sqrt(16.0), math.sqrt(2), math.sqrt(-0.0), math.sqrt(inf), show(math.cbrt(27.0)), show(math.cbrt(-8.0)))
+65 15 print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0), math.exp2(-1.0), show(math.expm1(1e-10)))
+90 16 print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)), math.log(inf))
+125 17 print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
+148 18 print(math.pow(2.0, 10.0), math.pow(2, -1), math.pow(-2.0, 3.0), math.pow(0.0, 0.0), math.pow(1.0, nan))
+161 19 print(math.pow(nan, 0.0), math.pow(inf, -1.0), math.pow(-inf, 3.0), math.pow(0.5, -inf), math.pow(2.0, -inf))
+174 20 print(math.isnan(math.log(nan)), math.isnan(math.pow(nan, 1.0)))
+f 35 185 13 powers
+188 23 def trigonometry() -> None:
+194 24 print(math.sin(0.0), math.cos(0.0), math.tan(0.0), show(math.sin(math.pi / 6)), show(math.cos(math.pi / 3)))
+216 25 print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
+231 26 print(math.atan2(0.0, -1.0) == math.pi, math.atan2(-0.0, 1.0), math.atan2(1.0, 0.0) == math.pi / 2, math.atan2(0.0, 0.0))
+237 27 print(math.sinh(0.0), math.cosh(0.0), math.tanh(inf), math.tanh(-inf), math.asinh(0.0), math.acosh(1.0), math.atanh(0.0))
+260 28 print(math.degrees(math.pi), math.radians(180.0) == math.pi, math.degrees(1), math.radians(90))
+265 29 print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
+277 30 print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
+f 189 289 23 trigonometry
+292 33 def special() -> None:
+298 34 print(math.erf(0.0), math.erfc(0.0), math.erf(inf), math.erfc(-inf), math.isnan(math.erf(nan)))
+304 35 print(math.gamma(1.0), math.gamma(5.0), show(math.gamma(0.5)), math.gamma(inf))
+324 36 print(math.lgamma(1.0), math.lgamma(2.0), math.lgamma(inf), math.lgamma(-inf), show(math.lgamma(10.0)))
+f 293 343 33 special
+346 39 def parts() -> None:
+352 40 print(floor(2.5), floor(-2.5), floor(7), ceil(2.5), ceil(-2.5), ceil(-7), math.trunc(-2.7), math.trunc(9))
+378 41 print(floor(-0.0), ceil(1e15 + 0.5), floor(2**53), math.trunc(-0.5))
+391 42 print(math.fabs(-3), math.fabs(-0.0), math.copysign(3.0, -0.0), math.copysign(-1, 2), math.copysign(1.0, nan))
+396 43 print(math.fmod(7.0, 3.0), math.fmod(-7.0, 3.0), math.fmod(5.0, inf), math.fmod(-0.0, 1.0))
+406 44 print(math.remainder(7.0, 2.0), math.remainder(5.0, 2.0), math.remainder(-7.0, 3.0))
+414 45 print(math.ldexp(0.75, 4), math.ldexp(1.0, -1075), math.ldexp(-0.0, 5), math.ldexp(inf, -5), math.ldexp(1.0, -100000))
+425 46 print(math.frexp(8.0), math.frexp(-0.1), math.frexp(0.0), math.frexp(inf), math.frexp(-inf))
+427 47 print(math.modf(2.5), math.modf(-2.5), math.modf(inf), math.modf(-inf), math.modf(-0.0))
+431 48 print(math.nextafter(1.0, 2.0), math.nextafter(1.0, 0.0), math.nextafter(0.0, -1.0), math.nextafter(2.0, 2.0))
+445 49 print(math.nextafter(1.0, 2.0, steps=3), math.nextafter(1.0, 2.0, steps=0), math.nextafter(0.0, 1.0, steps=2))
+456 50 print(math.nextafter(-5e-324, 1.0, steps=3), math.nextafter(1.0, 1.0000000000000004, steps=10))
+464 51 print(math.ulp(1.0), math.ulp(-2.0), math.ulp(0.0), math.ulp(inf), math.ulp(1.7976931348623157e308))
+467 52 print(math.isnan(nan), math.isnan(1.0), math.isinf(-inf), math.isinf(1e308), math.isfinite(0.0), math.isfinite(nan))
+471 53 print(isclose(1.0, 1.0 + 1e-10), isclose(1.0, 1.1), isclose(1e-12, 0.0), isclose(1e-12, 0.0, abs_tol=1e-9))
+481 54 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
+f 347 490 39 parts
+493 57 def sums() -> None:
+498 58 empty: list[float] = []
+503 59 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
+517 60 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
+544 61 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
+577 62 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
+f 494 588 57 sums
+591 65 def integers() -> None:
+602 66 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
+619 67 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
+627 68 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
+649 69 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
+677 70 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
+702 71 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
+f 592 727 65 integers
+730 74 def arguments() -> None:
+740 76 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
+752 78 ints = [1, 2, 3]
+754 79 flags = [True, False, True]
+757 80 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
+773 81 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
+791 82 p = (3.0, 4.0)
+794 83 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
+808 84 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
+829 86 big = 9223372036854775807
+831 87 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
+850 88 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
+f 731 866 74 arguments
+869 91 def values() -> None:
+876 92 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
+879 93 f = math.sqrt
+882 94 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
+f 870 912 91 values
+915 97 def main() -> None:
+920 98 powers()
+923 99 trigonometry()
+925 100 special()
+927 101 parts()
+929 102 sums()
+931 103 integers()
+933 104 arguments()
+935 105 values()
+f 916 937 97 main
+940 5 import math
+f 941 947 1 <module>
+964 97 def main() -> None:
+969 109 main()

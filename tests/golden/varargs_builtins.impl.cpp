@@ -43,6 +43,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     // L6: print(len(xs), sorted(xs), list(reversed(xs)))
+    snakehead::Int snk_u = snakehead::len(xs);
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::Int, snakehead::Int,
@@ -52,10 +53,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
               snakehead::frozenset<snakehead::Int>, snakehead::frozenset<snakehead::Int>,
               snakehead::frozenset<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::Int snk_u = snakehead::len(xs);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_u_1 = snakehead::sorted(xs, false);
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -74,7 +72,6 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(6);
         snk_h_comp_6_36.append(snk_h_elt_6_36);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_elt_6_36);
     }
     snakehead::shadow::root<4>(snk_roots_, snk_h_elt_6_36);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -123,6 +120,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     snakehead::shadow::safe_point();
     while (generator_2->next(snk_h_elt_9_14)) {
         snakehead::shadow::root<10>(snk_roots_, snk_h_elt_9_14);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(9);
         snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_9_14 += snk_h_elt_9_14);
     }
@@ -148,7 +146,6 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(9);
         snk_h_comp_9_34.append(snk_h_elt_9_34);
-        snakehead::shadow::root<14>(snk_roots_, snk_h_elt_9_34);
     }
     snakehead::shadow::root<14>(snk_roots_, snk_h_elt_9_34);
     snakehead::shadow::unroot<16>(snk_roots_);
@@ -184,7 +181,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
 }
 
 // L13: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "varargs_builtins.py", 13};
     SNK_FRAME(void);

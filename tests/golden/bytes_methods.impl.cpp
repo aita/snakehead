@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::bytes_methods {
 
 // L4: def describe(data: bytes) -> str:
-snakehead::str describe(snakehead::bytes data)
+SNK_SMALL snakehead::str describe(snakehead::bytes data)
 {
     static constexpr snakehead::Function fn_{"describe", "bytes_methods.py", 4};
     SNK_FRAME(snakehead::str);
@@ -411,10 +411,7 @@ void main()
         snakehead::shadow::root<47>(snk_roots_, kv);
         SNK_CHECK(80);
         if (snakehead::len(kv) == 2) {
-            snakehead::shadow::root<47>(snk_roots_, kv);
             pieces.append(kv[1] + snakehead::bytes_literal<":">() + kv[0]);
-        } else {
-            snakehead::shadow::root<47>(snk_roots_, kv);
         }
         snakehead::shadow::unroot<47>(snk_roots_);
     }
@@ -428,7 +425,7 @@ void main()
     snakehead::shadow::root<48>(snk_roots_, snk_h_comp_84_16);
     for (std::int64_t snk_h_elt_84_16 = 0; snk_h_elt_84_16 < 5; snk_h_elt_84_16++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_84_16.append(snk_h_elt_84_16);
+        snk_h_comp_84_16.append(snakehead::small(snk_h_elt_84_16));
     }
     snakehead::bytes tmp_26 = snakehead::bytes::of_ints(snk_h_comp_84_16);
     snakehead::shadow::root<49>(snk_roots_, tmp_26);
@@ -440,7 +437,7 @@ void main()
     snakehead::shadow::root<50>(snk_roots_, snk_h_comp_84_37);
     for (std::int64_t snk_h_elt_84_37 = 250; snk_h_elt_84_37 < 256; snk_h_elt_84_37++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_84_37.append(snk_h_elt_84_37);
+        snk_h_comp_84_37.append(snakehead::small(snk_h_elt_84_37));
     }
     snakehead::bytearray tmp_27 = snakehead::bytearray::of_ints(snk_h_comp_84_37);
     snakehead::shadow::root<51>(snk_roots_, tmp_27);

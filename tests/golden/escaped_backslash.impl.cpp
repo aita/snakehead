@@ -57,7 +57,6 @@ void main()
     snakehead::str f = snakehead::format("\\u", a, "\\x", snakehead::len(b), "\\N");
     snakehead::shadow::root<5>(snk_roots_, f);
     snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(f, snakehead::len(f));

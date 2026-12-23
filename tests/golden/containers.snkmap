@@ -14,12 +14,12 @@ f 22 39 5 word_counts
 64 17 for word, n in counts.items():
 76 18 print(word, n)
 80 19 print(len(counts), counts["b"], counts.get("z", 0), "a" in counts, "z" not in counts)
-84 20 print(counts)
-87 21 total = 0
-89 22 for n in counts.values():
-96 23 total += n
-99 24 for k in counts:
-103 25 total += len(k)
+83 20 print(counts)
+86 21 total = 0
+88 22 for n in counts.values():
+97 23 total += n
+100 24 for k in counts:
+104 25 total += len(k)
 106 26 print("total", total)
 109 27 removed = counts.pop("a")
 113 28 counts.setdefault("d", 9)
@@ -32,12 +32,12 @@ f 22 39 5 word_counts
 137 36 seen.remove(1)
 140 37 odd = {1, 3, 5, 7}
 143 38 print(sorted(seen), sorted(seen | odd), sorted(seen & odd), sorted(odd - seen), 3 in seen, len(seen))
-149 39 squares = {1: 1, 2: 4, 3: 9}
-153 40 squares[4] = 16
-155 41 squares[2] = 0
-157 42 print(squares, bool(squares), not squares)
-160 43 empty: dict[int, int] = {}
-162 44 if not empty:
-164 45 print("empty")
-171 46 print(squares[10])
-f 43 174 15 main
+148 39 squares = {1: 1, 2: 4, 3: 9}
+152 40 squares[4] = 16
+153 41 squares[2] = 0
+154 42 print(squares, bool(squares), not squares)
+157 43 empty: dict[int, int] = {}
+159 44 if not empty:
+160 45 print("empty")
+164 46 print(squares[10])
+f 43 167 15 main

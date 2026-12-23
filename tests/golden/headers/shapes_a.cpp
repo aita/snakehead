@@ -29,28 +29,21 @@ const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape:
                                               snakehead::object_offset_of<Shape>};
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-::snk::shapes_b::Square* make_square(snakehead::Int n)
+SNK_SMALL ::snk::shapes_b::Square* make_square(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"make_square", "shapes_a.py", 17};
     SNK_FRAME(::snk::shapes_b::Square*);
     SNK_ENTER();
     ::snk::shapes_a::count += 1;
-    SNK_ROOTS(depth_.context(), decltype(n), ::snk::shapes_b::Square*);
-    snakehead::shadow::root<0>(snk_roots_, n);
     ::snk::shapes_a::count = snakehead::stored_global<snakehead::Int>(::snk::shapes_a::count);
-    snakehead::shadow::safe_point();
     ::snk::shapes_b::Square* s = snakehead::init(snakehead::make<::snk::shapes_b::Square>(), n);
-    snakehead::shadow::root<1>(snk_roots_, s);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     ::snk::shapes_a::registry.append(s);
-    snakehead::shadow::root<1>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     return s;
 }
 
 // L25: def describe(s: Shape) -> str:
-snakehead::str describe(Shape* s)
+SNK_SMALL snakehead::str describe(Shape* s)
 {
     static constexpr snakehead::Function fn_{"describe", "shapes_a.py", 25};
     SNK_FRAME(snakehead::str);
@@ -88,7 +81,6 @@ snakehead::Int total_area()
             snakehead::Int area_1 = s->area();
             SNK_CHECK(32);
             snakehead::shadow::root<0>(snk_roots_, total = snakehead::own::add<1>(total, area_1));
-            snakehead::shadow::root<0>(snk_roots_, total);
         }
     }
     return total;

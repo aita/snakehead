@@ -256,18 +256,18 @@ struct Token : snakehead::Object {
     snakehead::Int n{};
 
     // L52: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L56: def eq(a: Expr, b: Expr | None) -> bool:
-bool eq(std::variant<Bin*, Call*, Name*, Num> a, std::variant<Bin*, Call*, Name*, Num,
-        std::monostate> b);
+SNK_SMALL bool eq(std::variant<Bin*, Call*, Name*, Num> a, std::variant<Bin*, Call*, Name*, Num,
+                  std::monostate> b);
 
 // L60: def ne(a: Expr | None, b: Expr | None) -> bool:
-bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a, std::variant<Bin*, Call*, Name*,
-        Num, std::monostate> b);
+SNK_SMALL bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a, std::variant<Bin*, Call*,
+                  Name*, Num, std::monostate> b);
 
 // L64: def main() -> None:
 void main();

@@ -48,23 +48,23 @@ g 245
 g 264
 g 270
 285 67 def main() -> None:
-310 68 s = Square(3.0)
-315 69 print(s.describe(), s.area())
-325 70 lab = Labelled(2.0, "box")
-329 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
-371 72 p, q = Point(1, 2), Point(1, 2)
-376 73 print(p == q, p != q, p == Point(2, 1), p)
-379 74 seg = Segment(p, Point(3, 4))
-384 75 other = Segment(Point(1, 2), Point(3, 4))
-391 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-413 77 nan_seg = Segment(p, q, float("nan"))
-420 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
-428 79 t = (1, "a", 2.5)
-432 80 pair = ("x", Point(0, 0))
-436 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
-446 82 v = Vec(0.5, -1.0)
-448 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
-453 84 print(Team([p, Point(5, 6)], (9, "z")))
-458 85 xs = [1]
-460 86 print(xs[len(sys.argv) + 1])
-f 286 463 67 main
+309 68 s = Square(3.0)
+314 69 print(s.describe(), s.area())
+321 70 lab = Labelled(2.0, "box")
+325 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
+367 72 p, q = Point(1, 2), Point(1, 2)
+372 73 print(p == q, p != q, p == Point(2, 1), p)
+375 74 seg = Segment(p, Point(3, 4))
+380 75 other = Segment(Point(1, 2), Point(3, 4))
+387 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
+409 77 nan_seg = Segment(p, q, float("nan"))
+416 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
+424 79 t = (1, "a", 2.5)
+428 80 pair = ("x", Point(0, 0))
+432 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
+442 82 v = Vec(0.5, -1.0)
+444 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
+449 84 print(Team([p, Point(5, 6)], (9, "z")))
+454 85 xs = [1]
+456 86 print(xs[len(sys.argv) + 1])
+f 286 459 67 main

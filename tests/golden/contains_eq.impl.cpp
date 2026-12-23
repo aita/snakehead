@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::contains_eq {
 
 // L7: def __init__(self, name: str, log: list[str]) -> None:
-void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> log)
+SNK_SMALL void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> log)
 {
     static constexpr snakehead::Function fn_{"__init__", "contains_eq.py", 7};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> log)
 }
 
 // L11: def __eq__(self, other: object) -> bool:
-bool Tag::eq_(Tag* other)
+SNK_SMALL bool Tag::eq_(Tag* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "contains_eq.py", 11};
     SNK_FRAME(bool);

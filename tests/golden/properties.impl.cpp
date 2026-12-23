@@ -39,7 +39,7 @@ snakehead::str Rect::str_()
 }
 
 // L12: def area(self) -> float:
-double Rect::area()
+SNK_SMALL double Rect::area()
 {
     static constexpr snakehead::Function fn_{"area", "properties.py", 12};
     SNK_FRAME(double);
@@ -70,7 +70,7 @@ const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "_
                                              snakehead::object_offset_of<Rect>};
 
 // L21: def __init__(self, s: float) -> None:
-void Square::init_(double s)
+SNK_SMALL void Square::init_(double s)
 {
     static constexpr snakehead::Function fn_{"__init__", "properties.py", 21};
     SNK_FRAME(void);
@@ -79,7 +79,7 @@ void Square::init_(double s)
 }
 
 // L25: def label(self) -> str:
-snakehead::str Square::label()
+SNK_SMALL snakehead::str Square::label()
 {
     static constexpr snakehead::Function fn_{"label", "properties.py", 25};
     SNK_FRAME(snakehead::str);
@@ -101,7 +101,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Squ
                                                snakehead::ancestors<Rect>};
 
 // L30: def __init__(self) -> None:
-void Counter::init_()
+SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "properties.py", 30};
     SNK_FRAME(void);
@@ -110,12 +110,11 @@ void Counter::init_()
     snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
 // L34: def total(self) -> int:
-snakehead::Int Counter::total()
+SNK_SMALL snakehead::Int Counter::total()
 {
     static constexpr snakehead::Function fn_{"total", "properties.py", 34};
     SNK_FRAME(snakehead::Int);
@@ -124,7 +123,7 @@ snakehead::Int Counter::total()
 }
 
 // L38: def first(self) -> int | None:
-std::variant<snakehead::Int, std::monostate> Counter::first()
+SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
 {
     static constexpr snakehead::Function fn_{"first", "properties.py", 38};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
@@ -134,7 +133,7 @@ std::variant<snakehead::Int, std::monostate> Counter::first()
 }
 
 // L42: def last(self) -> int:
-snakehead::Int Counter::last()
+SNK_SMALL snakehead::Int Counter::last()
 {
     static constexpr snakehead::Function fn_{"last", "properties.py", 42};
     SNK_FRAME(snakehead::Int);
@@ -161,102 +160,87 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-    SNK_ROOTS(depth_.context(), Rect*, Square*, snakehead::shadow::ErasedWide, Rect*,
-              snakehead::str, Rect*, Counter*, snakehead::Int, std::variant<snakehead::Int,
-              std::monostate>, snakehead::Int, std::variant<snakehead::Int, std::monostate>,
-              snakehead::Int, Counter*);
+    SNK_ROOTS(depth_.context(), Rect*, snakehead::shadow::ErasedWide, Rect*, Counter*,
+              snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::Int,
+              std::variant<snakehead::Int, std::monostate>, snakehead::Int, Counter*);
     Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
     snakehead::shadow::root<0>(snk_roots_, rect_1);
     snakehead::shadow::safe_point();
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
-    snakehead::shadow::root<1>(snk_roots_, square_1);
     SNK_CHECK(46);
     ::snk::properties::shapes = snakehead::stored_global<snakehead::list<Rect*>>(snakehead::list<Rect*>{rect_1,
                                                                                                         square_1});
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = ::snk::properties::shapes;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         for (Rect* s_item_1 : snk_held_1) {
-            snakehead::shadow::root<3>(snk_roots_, s_item_1);
+            snakehead::shadow::root<2>(snk_roots_, s_item_1);
             snakehead::shadow::safe_point();
             ::snk::properties::s = s_item_1;
             SNK_SAFEPOINT(47);
             ::snk::properties::snk_h_set_s = true;
             // L48: print(s.label, s.area)
             snakehead::str label_1 = ::snk::properties::s->label();
-            snakehead::shadow::root<4>(snk_roots_, label_1);
             SNK_CHECK(48);
             double area_1 = ::snk::properties::s->area();
             SNK_CHECK(48);
             snakehead::print(label_1, area_1);
-            snakehead::shadow::root<4>(snk_roots_, label_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
     Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes[0];
-    snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg0_49_0);
     // L49: print(shapes[0], shapes[0].area * 2)
     double area_2 = ::snk::properties::shapes[0]->area();
     SNK_CHECK(49);
     double snk_h_print_arg1_49_0 = area_2 * 2.0;
     snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(snk_h_print_text0_49_0, snk_h_print_arg1_49_0);
     snakehead::shadow::safe_point();
     // L50: c = Counter()
     Counter* counter_1 = snakehead::init_rooted(snakehead::make<Counter>());
-    snakehead::shadow::root<6>(snk_roots_, counter_1);
+    snakehead::shadow::root<3>(snk_roots_, counter_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     ::snk::properties::c = snakehead::stored_global<Counter*>(counter_1);
-    snakehead::shadow::root<6>(snk_roots_, counter_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(50);
-    snakehead::shadow::safe_point();
     // L51: print(c.total, c.first)
     snakehead::Int total_1 = ::snk::properties::c->total();
-    snakehead::shadow::root<7>(snk_roots_, total_1);
+    snakehead::shadow::root<4>(snk_roots_, total_1);
     SNK_CHECK(51);
     std::variant<snakehead::Int, std::monostate> first_1 = ::snk::properties::c->first();
-    snakehead::shadow::root<8>(snk_roots_, first_1);
+    snakehead::shadow::root<5>(snk_roots_, first_1);
     SNK_CHECK(51);
     snakehead::print(total_1, ::snk::properties::union_text_(first_1));
-    snakehead::shadow::root<7>(snk_roots_, total_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, total_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::properties::c->items.append(5);
-    snakehead::shadow::safe_point();
     ::snk::properties::c->items.append(7);
-    snakehead::shadow::safe_point();
     // L54: print(c.total, c.first, c.last)
     snakehead::Int total_2 = ::snk::properties::c->total();
-    snakehead::shadow::root<9>(snk_roots_, total_2);
+    snakehead::shadow::root<6>(snk_roots_, total_2);
     SNK_CHECK(54);
     std::variant<snakehead::Int, std::monostate> first_2 = ::snk::properties::c->first();
-    snakehead::shadow::root<10>(snk_roots_, first_2);
+    snakehead::shadow::root<7>(snk_roots_, first_2);
     SNK_CHECK(54);
     snakehead::Int last_1 = ::snk::properties::c->last();
-    snakehead::shadow::root<11>(snk_roots_, last_1);
+    snakehead::shadow::root<8>(snk_roots_, last_1);
     SNK_CHECK(54);
     snakehead::print(total_2, ::snk::properties::union_text_(first_2), last_1);
-    snakehead::shadow::root<11>(snk_roots_, last_1);
-    snakehead::shadow::root<9>(snk_roots_, total_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, last_1);
+    snakehead::shadow::root<6>(snk_roots_, total_2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L55: c2 = Counter()
     Counter* counter_2 = snakehead::init_rooted(snakehead::make<Counter>());
-    snakehead::shadow::root<12>(snk_roots_, counter_2);
+    snakehead::shadow::root<9>(snk_roots_, counter_2);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     ::snk::properties::c2 = snakehead::stored_global<Counter*>(counter_2);
-    snakehead::shadow::root<12>(snk_roots_, counter_2);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(55);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

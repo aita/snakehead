@@ -62,7 +62,7 @@ struct one final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 };
 
 // L8: def said(x: str, answer: bool) -> bool:
-bool said(snakehead::str x, bool answer);
+SNK_SMALL bool said(snakehead::str x, bool answer);
 
 // L13: def conditions(n: int) -> str:
 snakehead::str conditions(snakehead::Int n);

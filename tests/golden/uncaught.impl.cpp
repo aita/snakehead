@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::uncaught {
 
 // L6: def __init__(self, name: str) -> None:
-void Shape::init_(snakehead::str name)
+SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 6};
     SNK_FRAME(void);
@@ -40,7 +40,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L12: def __init__(self, size: int) -> None:
-void Square::init_(snakehead::Int size)
+SNK_SMALL void Square::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 12};
     SNK_FRAME(void);
@@ -67,7 +67,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
                                                snakehead::ancestors<Shape>};
 
 // L20: def __init__(self, code: int) -> None:
-void Boom::init_(snakehead::Int code)
+SNK_SMALL void Boom::init_(snakehead::Int code)
 {
     static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 20};
     SNK_FRAME(void);

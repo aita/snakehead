@@ -72,22 +72,22 @@ struct Mover : snakehead::Object {
     double vx{};
 
     // L12: def __init__(self, x: float, y: float = 0) -> None:
-    void init_(double x, double y = 0.0);
+    SNK_SMALL void init_(double x, double y = 0.0);
 
     // L17: def step(self, dt: float) -> None:
-    void step(double dt);
+    SNK_SMALL void step(double dt);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L22: def scale(v: float, k: float = 2) -> float:
-double scale(double v, double k = 2.0);
+SNK_SMALL double scale(double v, double k = 2.0);
 
 // L26: def half(n: int) -> float:
-double half(snakehead::Int n);
+SNK_SMALL double half(snakehead::Int n);
 
 // L32: def maybe(n: int) -> float | None:
-std::variant<double, std::monostate> maybe(snakehead::Int n);
+SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n);
 
 // L38: def main() -> None:
 void main();

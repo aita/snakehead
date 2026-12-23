@@ -24,7 +24,7 @@ bool A::ne_(snakehead::Any other)
 }
 
 // L5: def __init__(self, n: int) -> None:
-void A::init_(snakehead::Int n)
+SNK_SMALL void A::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_override.py", 5};
     SNK_FRAME(void);
@@ -55,7 +55,7 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::object_offset_of<A>};
 
 // L15: def __init__(self, n: int, m: int) -> None:
-void B::init_(snakehead::Int n, snakehead::Int m)
+SNK_SMALL void B::init_(snakehead::Int n, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_override.py", 15};
     SNK_FRAME(void);
@@ -79,7 +79,7 @@ bool B::eq_(A* other)
 }
 
 // L24: def __ne__(self, other: object) -> bool:
-bool B::ne_(snakehead::Any other)
+SNK_SMALL bool B::ne_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__ne__", "eq_override.py", 24};
     SNK_FRAME(bool);
@@ -115,7 +115,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L29: def __eq__(self, other: object) -> bool:
-bool C::eq_(A* other)
+SNK_SMALL bool C::eq_(A* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_override.py", 29};
     SNK_FRAME(bool);
@@ -156,7 +156,7 @@ const snakehead::Descriptor A2::descriptor{"A2", nullptr, &A2::gc_type, "__main_
                                            snakehead::object_offset_of<A2>};
 
 // L49: def __eq__(self, other: object) -> bool:
-bool B2::eq_(A2* other)
+SNK_SMALL bool B2::eq_(A2* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_override.py", 49};
     SNK_FRAME(bool);
@@ -217,12 +217,10 @@ void run()
     bool eq_2 = snakehead::reflected(a, static_cast<A*>(b),
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     snakehead::shadow::root<5>(snk_roots_, a);
-    snakehead::shadow::root<6>(snk_roots_, b);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     bool eq_3 = snakehead::reflected(static_cast<A*>(b), a,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    snakehead::shadow::root<6>(snk_roots_, b);
     snakehead::shadow::root<5>(snk_roots_, a);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
@@ -264,25 +262,21 @@ void run()
     // L38: print(c == a, a == c, b == c, c != b)
     bool eq_6 = snakehead::reflected(static_cast<A*>(c), a,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    snakehead::shadow::root<11>(snk_roots_, c);
     snakehead::shadow::root<5>(snk_roots_, a);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     bool eq_7 = snakehead::reflected(a, static_cast<A*>(c),
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     snakehead::shadow::root<5>(snk_roots_, a);
-    snakehead::shadow::root<11>(snk_roots_, c);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     bool eq_8 = snakehead::reflected(b, static_cast<B*>(c),
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     snakehead::shadow::root<6>(snk_roots_, b);
-    snakehead::shadow::root<11>(snk_roots_, c);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     bool ne_2 = snakehead::reflected(static_cast<B*>(c), b,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
-    snakehead::shadow::root<11>(snk_roots_, c);
     snakehead::shadow::root<6>(snk_roots_, b);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();

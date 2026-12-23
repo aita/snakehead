@@ -32,9 +32,9 @@ struct Name : snakehead::Object {
     // (object.__format__: str(self), for an empty spec)
     snakehead::str format_(snakehead::str);
 
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
-    snakehead::str tag(snakehead::Int n);
+    SNK_SMALL snakehead::str tag(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

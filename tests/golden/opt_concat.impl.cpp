@@ -82,7 +82,6 @@ bool lines::snk_h_step(snakehead::str& out)
         return snakehead::detail::already_running();
     case 0:
         k_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         k_to_1 = n;
         k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
         snakehead::shadow::safe_point();
@@ -158,11 +157,9 @@ snakehead::str said(snakehead::str x)
     static constexpr snakehead::Function fn_{"said", "opt_concat.py", 10};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    ::snk::opt_concat::LOG.append(x);
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
-    ::snk::opt_concat::LOG.append(x);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::safe_point();
     if (x == "stop") {
         // L13: raise ValueError("stopped at " + x + " after " + str(len(LOG)))
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("stopped at ", x, " after ", snakehead::len(::snk::opt_concat::LOG)))),
@@ -344,16 +341,14 @@ snakehead::str changed()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Cell<snakehead::str>* a = snakehead::make<snakehead::Cell<snakehead::str>>();
+    a->value = snakehead::stored<snakehead::str>(a, "a");
+    snakehead::fn<snakehead::str()> turn = turn_closure_0{a};
+    // L59: return a + turn() + a + turn() + a
+    snakehead::str tmp_1 = a->value;
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::str>*, snakehead::fn<snakehead::str()>,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
-    a->value = snakehead::stored<snakehead::str>(a, "a");
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::fn<snakehead::str()> turn = turn_closure_0{a};
     snakehead::shadow::root<1>(snk_roots_, turn);
-    // L59: return a + turn() + a + turn() + a
-    snakehead::str tmp_1 = a->value;
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::str result_1 = turn();
     snakehead::shadow::root<3>(snk_roots_, result_1);
@@ -412,7 +407,6 @@ snakehead::str grown(snakehead::list<snakehead::str> words)
         snakehead::shadow::root<1>(snk_roots_, s);
         snakehead::shadow::root<4>(snk_roots_, w);
         kept.append(u);
-        snakehead::shadow::root<5>(snk_roots_, u);
         snakehead::shadow::unroot<5>(snk_roots_);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -490,7 +484,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(121);
         snk_h_comp_121_15.append(snk_h_elt_121_15);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_elt_121_15);
     }
     snakehead::shadow::root<4>(snk_roots_, snk_h_elt_121_15);
     snakehead::shadow::unroot<5>(snk_roots_);

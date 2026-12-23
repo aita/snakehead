@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::shapes_b {
 
 // L10: def __init__(self, side: int) -> None:
-void Square::init_(snakehead::Int side)
+SNK_SMALL void Square::init_(snakehead::Int side)
 {
     static constexpr snakehead::Function fn_{"__init__", "shapes_b.py", 10};
     SNK_FRAME(void);
@@ -26,7 +26,7 @@ void Square::init_(snakehead::Int side)
 }
 
 // L13: def area(self) -> int:
-snakehead::Int Square::area()
+SNK_SMALL snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "shapes_b.py", 13};
     SNK_FRAME(snakehead::Int);
@@ -52,7 +52,7 @@ const snakehead::Descriptor Square::descriptor{"shapes_b.Square",
                                                snakehead::ancestors<::snk::shapes_a::Shape>};
 
 // L17: def label(s: Shape) -> str:
-snakehead::str label(::snk::shapes_a::Shape* s)
+SNK_SMALL snakehead::str label(::snk::shapes_a::Shape* s)
 {
     static constexpr snakehead::Function fn_{"label", "shapes_b.py", 17};
     SNK_FRAME(snakehead::str);

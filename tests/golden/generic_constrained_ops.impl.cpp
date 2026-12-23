@@ -25,11 +25,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L32: print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
-    SNK_ROOTS(depth_.context(), std::pair<snakehead::Int, snakehead::Int>, std::pair<snakehead::Int,
-              snakehead::Int>, std::pair<double, double>, snakehead::Int);
     double ratio_1 = ::snk::generic_constrained_ops::ratio<snakehead::Int>(7, 2);
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
     double ratio_2 = ::snk::generic_constrained_ops::ratio<double>(7.5, 2.5);
     SNK_CHECK(32);
     double ratio_3 = ::snk::generic_constrained_ops::ratio<snakehead::Int>(-7, 2);
@@ -39,33 +36,22 @@ void main()
     // L33: print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
     std::pair<snakehead::Int, snakehead::Int> split_1 = ::snk::generic_constrained_ops::split<snakehead::Int>(7,
                                                                                                               2);
-    snakehead::shadow::root<0>(snk_roots_, split_1);
     SNK_CHECK(33);
     std::pair<snakehead::Int, snakehead::Int> split_2 = ::snk::generic_constrained_ops::split<snakehead::Int>(-7,
                                                                                                               2);
-    snakehead::shadow::root<1>(snk_roots_, split_2);
     SNK_CHECK(33);
     std::pair<double, double> split_3 = ::snk::generic_constrained_ops::split<double>(7.5, 2.0);
-    snakehead::shadow::root<2>(snk_roots_, split_3);
     SNK_CHECK(33);
     std::pair<double, double> split_4 = ::snk::generic_constrained_ops::split<double>(-7.5, 2.0);
     SNK_CHECK(33);
     snakehead::print(split_1, split_2, split_3, split_4);
-    snakehead::shadow::root<0>(snk_roots_, split_1);
-    snakehead::shadow::root<1>(snk_roots_, split_2);
-    snakehead::shadow::root<2>(snk_roots_, split_3);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L34: print(negated(3), negated(-2.5))
     snakehead::Int negated_1 = ::snk::generic_constrained_ops::negated<snakehead::Int>(3);
-    snakehead::shadow::root<3>(snk_roots_, negated_1);
     SNK_CHECK(34);
     double negated_2 = ::snk::generic_constrained_ops::negated<double>(-2.5);
     SNK_CHECK(34);
     snakehead::print(negated_1, negated_2);
-    snakehead::shadow::root<3>(snk_roots_, negated_1);
     snakehead::shadow::safe_point();
     // L35: print(mean([1, 2, 4]), mean([0.5, 1.5]))
     double mean_1 = ::snk::generic_constrained_ops::mean<snakehead::Int>(snakehead::list<snakehead::Int>{1,

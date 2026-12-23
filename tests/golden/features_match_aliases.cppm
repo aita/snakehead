@@ -127,10 +127,10 @@ struct Rect : snakehead::Object {
 };
 
 // L38: def classify(n: int) -> str:
-snakehead::str classify(snakehead::Int n);
+SNK_SMALL snakehead::str classify(snakehead::Int n);
 
 // L50: def color(c: Color) -> str:
-snakehead::str color(Color c);
+SNK_SMALL snakehead::str color(Color c);
 
 // L60: def shape(s: Circle | Rect) -> str:
 snakehead::str shape(std::variant<Circle*, Rect*> s);
@@ -142,10 +142,10 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs);
 snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d);
 
 // L99: def pair(v: Pair) -> str:
-snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v);
+SNK_SMALL snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v);
 
 // L111: def mode(m: Mode) -> int:
-snakehead::Int mode(snakehead::str m);
+SNK_SMALL snakehead::Int mode(snakehead::str m);
 
 // L121: def main() -> None:
 void main();

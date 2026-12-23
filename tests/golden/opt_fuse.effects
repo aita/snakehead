@@ -5,7 +5,7 @@ noted: may raise ValueError; may allocate: line 12 allocates a str
 shown: noraise; may allocate: line 19 allocates a str
 ints: may raise ValueError; may allocate: line 25 allocates a list
 big: may raise ValueError; may allocate: line 34 allocates a list
-kept: may raise ValueError, ZeroDivisionError; may allocate: line 40 allocates a list
+kept: may raise ValueError; may allocate: line 40 allocates a list
 floats: may raise ValueError; may allocate: line 53 allocates a list
 strs: may raise ValueError; may allocate: line 59 allocates a list
 later: noraise; may allocate: line 65 appends to a list, which can allocate
@@ -17,8 +17,8 @@ nested: may raise ValueError; may allocate: line 117 allocates a list
 running: may raise ValueError; may allocate: line 124 is a generator, whose call allocates its frame
 shared: noraise; may allocate: line 134 makes a function value, which allocates
 largest: may raise ValueError; may allocate: line 143 allocates a list
-main: may raise ValueError, ZeroDivisionError; may allocate: line 152 allocates a list
+main: may raise ValueError; may allocate: line 152 allocates a list
 $init: may raise ValueError; may allocate: line 8 allocates a list
-$start: may raise ValueError, ZeroDivisionError; may allocate: line 150 calls $init, which allocates a list (line 8)
+$start: may raise ValueError; may allocate: line 150 calls $init, which allocates a list (line 8)
 lambda (line 27): noraise; may allocate: line 27 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 add (line 134): noraise; may allocate: line 136 makes an int that has no range (`total` is shared with a closure that assigns it), which may be a big int, which allocates

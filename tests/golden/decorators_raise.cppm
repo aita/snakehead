@@ -38,7 +38,7 @@ snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakeh
 namespace snk::decorators_raise {
 
 // L15: @bad(1) @bad(2) @bad(3) def f(x: int) -> int:
-snakehead::Int _decorated_f(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x);
 
 }  // namespace snk::decorators_raise
 
