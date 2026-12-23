@@ -650,6 +650,7 @@ print(lib.tiny_add(1, 2))
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
+    `ffi.from_buffer("T[]", b)` of a bytearray (its own bytes, not copied) and `ffi.release(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p.name` of a struct or a pointer to one, read and written the same way;
@@ -702,10 +703,16 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
+  - *A lent bytearray*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
+    would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
+    Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
+    calls `ffi.release(p)`. A released cdata's items raise IndexError (cffi reads the memory still).
+    A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under
     CPython). The collector does
-    not move objects, so nothing else is needed. **A moving collector** would need: the bytes
+    not move objects, so nothing else is needed; the mini collector, which does, pins what a cdata
+    with an owner points into. **Another moving collector** would need: the bytes
     pinned (or copied outside the heap) while the call runs, and for as long as a cdata made from
     it lives (`ffi.string(lib.f(b"..."))` reads through a pointer C derived from it, as long as
     the caller's bytes live); CData, CMemory and Buffer themselves may move, since `data` points
@@ -713,7 +720,7 @@ print(lib.tiny_add(1, 2))
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer`, `ffi.new_handle` and a function pointer called from Python are errors that
+    `ffi.from_buffer` of anything but a bytearray, `ffi.new_handle` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
@@ -747,7 +754,7 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, `ffi.from_buffer`, slices of a cdata, calls of a
+  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, slices of a cdata, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs

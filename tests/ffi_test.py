@@ -31,6 +31,8 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - edges.py, two generated modules (one calls the other's callback), a literal C writes to, p[i] op=
   v whose v assigns p or i, casts, constants and slices past 64 bits: the same as CPython, and with
   collections as above;
+- lend.py, ffi.from_buffer (a bytearray's bytes in place, not resizable meanwhile) and ffi.new of a
+  list of a fixed width: the same as CPython, and with collections as above;
 - words.py, intptr_t, uintptr_t, intmax_t and uintmax_t alone: the same as CPython;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
@@ -97,11 +99,11 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped", "apart")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "lend", "untyped", "apart")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges")
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "lend")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -236,7 +238,8 @@ def build_cpython_modules() -> str | None:
 
 
 def cpython_env() -> dict[str, str]:
-    env = {**os.environ, "PYTHONPATH": str(CPYTHON)}
+    # (the compatibility package, for a program that uses the fixed-width types)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(CPYTHON), str(ROOT / "cpython-compat")])}
     if sys.platform != "win32":
         env["LD_LIBRARY_PATH"] = str(CPYTHON) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         env["DYLD_LIBRARY_PATH"] = str(CPYTHON)

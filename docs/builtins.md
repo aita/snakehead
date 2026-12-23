@@ -431,8 +431,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   hashed and compared by content).
 
 **Left out** (each an error that says so):
-- `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
-  `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
+- `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
+  lends a bytearray's bytes to C without a copy);
 - error handlers other than `"strict"`, codecs other than the three (above);
 - `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
   `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be

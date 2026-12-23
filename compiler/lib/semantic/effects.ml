@@ -265,7 +265,14 @@ let value_raises (t : ty) =
    CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).
    What runs the program's code (a key function, __eq__) raises what that code does
    (runtime_calls_raises). *)
-let runtime_raises (call : bcpp) =
+let rec runtime_raises (call : bcpp) =
+  match call with
+  | CMethod ("append" | "extend" | "insert" | "pop" | "remove" | "clear" | "erase" | "erase_slice" | "set_slice" as n) when Ffi.in_use () ->
+    (* (a bytearray's while ffi.from_buffer lends it) *)
+    Exceptions.find "BufferError" :: runtime_raises (CFunc n)
+  | _ -> runtime_raises_ call
+
+and runtime_raises_ (call : bcpp) =
   let open Exceptions in
   let name = match call with CFunc n -> n | CMethod n -> n | CForm -> "" in
   let prefix p = String.length name >= String.length p && String.sub name 0 (String.length p) = p in
@@ -299,6 +306,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
+  | "clear" -> []
   | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
@@ -543,6 +551,8 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   (* a repetition, by SPEC.md 4.3's memory rule: CPython's size check (an OverflowError for str
      and bytes past 2**63 - 1, a MemoryError for the others), a MemoryError above 2**60 bytes *)
   | Syntax.Ast.Mult, (TStr | TBytes) -> [ find "MemoryError"; overflow ]
+  | Syntax.Ast.Mult, TByteArray when Ffi.in_use () -> [ find "MemoryError"; find "BufferError" ]
+  | Syntax.Ast.Add, TByteArray when Ffi.in_use () -> [ find "BufferError" ]   (* (+= while ffi.from_buffer lends it) *)
   | Syntax.Ast.Mult, (TByteArray | TList _) -> [ find "MemoryError" ]
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count

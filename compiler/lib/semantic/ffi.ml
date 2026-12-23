@@ -219,6 +219,9 @@ let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; List.iter (fun f -> f ()) !resets
 
 let is_module n = Hashtbl.mem modules n
+(* Whether the program has such a module: ffi.from_buffer may lend a bytearray, whose resizing
+   raises BufferError meanwhile *)
+let in_use () = Hashtbl.length modules > 0
 let find n = Hashtbl.find modules n
 let imports_of cname = Option.value (Hashtbl.find_opt imports cname) ~default:[]
 

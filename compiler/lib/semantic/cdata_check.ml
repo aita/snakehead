@@ -368,6 +368,7 @@ let array_fill (m : Ffi.cmod) (t : Cdef.ctype) ~whole (x : expr) =
   match (x.ty, t.d) with
   | TBytes, _ when is_byte t -> ("bytes", [], x)
   | TBytes, _ -> error x.loc "initializer for ctype '%s' must be a list, not bytes" whole
+  | TList (TFixed f), Cdef.Scalar (_, cpp, ((Cdef.KInt | Cdef.KFloat) as k)) when fixed_is_float f = (k = Cdef.KFloat) -> ("fixed", [ cpp ], x)
   | TList e, Cdef.Scalar (_, cpp, k) ->
     let want = match k with Cdef.KInt -> TInt | Cdef.KFloat -> TFloat | Cdef.KBool -> TBool | Cdef.KChar -> TBytes in
     if not (equal_ty e want) then error x.loc "initializer for ctype '%s' must be a list of %s, not %s" whole (ty_name want) (ty_name x.ty);
@@ -543,7 +544,6 @@ let is_null (x : expr) = match x.e with
 
 let later_names = [
   ("typeof", "a C type is written as a string where it is used");
-  ("from_buffer", "copy with ffi.buffer(p, n)[:] = b, or pass a bytes to a `char *` parameter");
   ("gc", "free the memory by calling the library's function");
   ("new_handle", "it comes later"); ("from_handle", "it comes later");
   ("callback", "the ABI mode's callbacks are not supported");
@@ -554,13 +554,13 @@ let later_names = [
 let unknown loc ffi attr =
   match List.assoc_opt attr later_names with
   | Some why -> error loc "%s.%s is not supported yet: %s" ffi attr why
-  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove)" ffi attr
+  | None -> error loc "%s has no attribute %s that Snakehead reads (new, NULL, cast, string, buffer, sizeof, addressof, offsetof, memmove, from_buffer, release)" ffi attr
 
 (* ffi.name as a value *)
 let ffi_attribute (m : Ffi.cmod) loc ffi attr =
   match attr with
   | "NULL" -> null m loc
-  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" -> error loc "%s.%s can only be called here" ffi attr
+  | "new" | "cast" | "string" | "buffer" | "sizeof" | "addressof" | "offsetof" | "memmove" | "from_buffer" | "release" -> error loc "%s.%s can only be called here" ffi attr
   | _ -> unknown loc ffi attr
 
 (* The C type a call names in its first argument *)
@@ -736,6 +736,30 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
        | x :: xs -> List.fold_left (fun a b -> mk (Arith (A.Add, a, b)) TInt loc) x xs
        | [] -> assert false)
     | _ -> error loc "%s takes a struct's C type and a member's name" what)
+  | "from_buffer" -> (
+    (* (cffi's order: the C type first, or the buffer alone, a char[]) *)
+    let c, b, writable = match args, kws with
+      | [ b ], [] -> (None, b, None)
+      | [ c; b ], [] -> (Some c, b, None)
+      | [ c; b ], [ { A.arg = Some "require_writable"; value; _ } ] -> (Some c, b, Some value)
+      | _ -> error loc "%s takes a C type and a bytearray" what in
+    (match writable with
+     | None | Some { desc = A.Constant (A.Bool _); _ } -> ()
+     | Some v -> error v.loc "%s: require_writable is True or False here" what);
+    let t = match c with Some c -> c_type m what c | None -> Cdef.parse_type m.env ~at:loc "char[]" in
+    let x = chk b in
+    if x.ty <> TByteArray then error b.loc "%s takes a bytearray here, whose bytes it uses in place, not %s" what (describe x.ty);
+    match t.d with
+    | Cdef.Arr (i, _) when opaque i -> error loc "array item of unknown size: '%s'" (Cdef.show i)
+    | Cdef.Ptr _ | Cdef.Arr _ -> rt ~fails:true ~allocates "from_buffer" [ type_arg t ] (ty_of m t) loc [ x ] [ 0 ]
+    | _ -> error loc "expected a pointer or array ctype, got '%s'" (Cdef.show t))
+  | "release" -> (
+    match args, kws with
+    | [ a ], [] ->
+      let x = chk a in
+      (match data_of x.ty with Some (Data _) -> () | _ -> error a.loc "%s takes a cdata, not %s" what (describe x.ty));
+      rt ~fails:true ~writes:true "release" [] TNone loc [ x ] [ 0 ]
+    | _ -> error loc "%s takes one cdata" what)
   | "memmove" -> (
     match bind [ "dest"; "src"; "n" ] with
     | [ Some d; Some s; Some n ] ->

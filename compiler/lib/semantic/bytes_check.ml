@@ -303,7 +303,7 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
         else match int_list x with
           | Some xs -> xs
           | None -> error a.loc "%s takes bytes, a bytearray or a list of ints here, not %s" what (ty_name x.ty) in
-      call_method loc b TNone "extend" ~writes:true ~fails:(not (is_byte_seq x.ty)) ~allocates:"grows a bytearray, which can allocate" [ x ]
+      call_method loc b TNone "extend" ~writes:true ~fails:(Ffi.in_use () || not (is_byte_seq x.ty)) ~allocates:"grows a bytearray, which can allocate" [ x ]
     | _ -> error loc "%s takes exactly one argument" what)
   | "pop", TByteArray -> (
     no_kws ();
@@ -326,7 +326,7 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
   | ("clear" | "reverse"), TByteArray ->
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;
-    call_method loc b TNone attr ~writes:true ~fails:false []
+    call_method loc b TNone attr ~writes:true ~fails:(attr = "clear" && Ffi.in_use ()) []
   | "copy", TByteArray ->
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;

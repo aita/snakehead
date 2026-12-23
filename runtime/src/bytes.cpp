@@ -6,8 +6,10 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 #endif
 
@@ -24,6 +26,34 @@ const Descriptor BytesObject::descriptor{"bytes", nullptr, &BytesObject::gc_type
 const GcType ByteArrayObject::gc_type = heap_type<ByteArrayObject>();
 const Descriptor ByteArrayObject::descriptor{"bytearray", nullptr, &ByteArrayObject::gc_type, "builtins",
                                              type_id("builtins", "bytearray"), Kind::Class, 0, object_offset_of<ByteArrayObject>};
+
+namespace detail {
+namespace {
+// How often each lent bytearray is lent, by its address: a cdata that ends does not read the
+// bytearray, which the same collection may free. An object in it stays where it is (ffi.hpp, Lent).
+std::mutex lent_lock;
+std::unordered_map<const void*, int> lent_count;
+}  // namespace
+
+void lend(ByteArrayObject* b, int change)
+{
+    std::lock_guard<std::mutex> hold(lent_lock);
+    if ((lent_count[b] += change) <= 0)
+        lent_count.erase(b);
+    if (change > 0)
+        b->lent = true;
+}
+
+void check_lent(ByteArrayObject* b)
+{
+    {
+        std::lock_guard<std::mutex> hold(lent_lock);
+        b->lent = lent_count.count(b) != 0;
+    }
+    if (b->lent)
+        fault(FaultKind::BufferError, "Existing exports of data: object cannot be re-sized");
+}
+}  // namespace detail
 
 namespace {
 
