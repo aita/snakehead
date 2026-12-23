@@ -1,4 +1,4 @@
-# error: 6:8: ffi.CData as an annotation is not supported yet
+# error: 6:8: ffi.CData alone does not say the C type: write Annotated[ffi.CData, "int *"]
 from _mod import ffi, lib
 
 

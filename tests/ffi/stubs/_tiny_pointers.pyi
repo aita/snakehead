@@ -22,4 +22,4 @@ class _Lib:
     def helper_peek(self, slot: Any, /) -> int: ...
 
 lib: _Lib
-ffi: FFI
+ffi = FFI

@@ -18,4 +18,4 @@ class _Lib:
     def helper_points(self, ps: Any, n: int, /) -> int: ...
 
 lib: _Lib
-ffi: FFI
+ffi = FFI

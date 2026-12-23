@@ -24,6 +24,10 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   collection at every safe point and freed memory poisoned (clang, desktop);
 - constants.py, #define constants and enums, their values the cdef's or the header's: the same
   as CPython;
+- hints.py, a cdata's hint, Annotated[ffi.CData, "int *"], in every place: the same as CPython, and
+  with collections as above;
+- untyped/untyped.py, functions without hints that take and return cdata: the same as CPython, and
+  inference writes the hints of untyped/annotated.py;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
   and error line (cffi's OverflowError) at the same line as CPython;
 - missing.py, a function the library does not have: an AttributeError at the line of the call
@@ -68,11 +72,11 @@ EXPECTED = FFI / "expected.json"
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "callbacks")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "untyped")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "structs", "callbacks")
+STRESSED = ("pointers", "structs", "hints", "callbacks")
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1"
 
 # args.py's cases: (what, n)
@@ -219,11 +223,16 @@ def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, obje
     return out
 
 
+def source_of(program: str) -> Path:
+    """archive and untyped are programs of a directory (and a project file) of their own."""
+    return FFI / program / f"{program}.py" if program in ("archive", "untyped") else FFI / f"{program}.py"
+
+
 def cpython_outcomes() -> dict[str, dict[str, object]]:
     env = cpython_env()
     out = {}
     for program in COMPARED:
-        out[program] = outcome(run([sys.executable, str(FFI / f"{program}.py")], env=env), program)
+        out[program] = outcome(run([sys.executable, str(source_of(program))], env=env), program)
     for what, n in ARGS:
         out[f"args {what} {n}"] = outcome(run([sys.executable, str(FFI / "args.py"), what, str(n)], env=env), "args")
     return out
@@ -289,6 +298,10 @@ def main() -> int:
         return 1
     rows.insert(0, f"The CPython side: {source}.\n")
 
+    r = run([str(args.snakehead), "check", "--emit-annotated", str(source_of("untyped"))])
+    good = r.returncode == 0 and r.stdout == (FFI / "untyped" / "annotated.py").read_text(encoding="utf-8")
+    row("untyped (inference)", "-", good, "the hints of annotated.py" if good else "OTHER HINTS", f"--- inferred\n{r.stdout}{r.stderr}\n")
+
     for cc in toolchains:
         out = BUILD / (cc.replace("=", "-").replace("/", "-").replace("\\", "-").replace(":", "") + ("" if args.modules else "-headers"))
         wasm = cc == "wasm"
@@ -306,7 +319,7 @@ def main() -> int:
         for program in (*COMPARED, "args", "missing", "overflow", "drift", "archive"):
             if program == "archive" and wasm:
                 continue
-            src = FFI / "archive" / "archive.py" if program == "archive" else FFI / f"{program}.py"
+            src = source_of(program)
             b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out), *form])
             if program == "missing" and wasm:
                 # linked statically: a function the library does not have does not link (as cffi's)

@@ -26,4 +26,4 @@ class _Lib:
     def tiny_total(self, xs: Any, /) -> int: ...
 
 lib: _Lib
-ffi: FFI
+ffi = FFI

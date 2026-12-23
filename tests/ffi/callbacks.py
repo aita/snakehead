@@ -1,7 +1,7 @@
 """snakehead.ffi: functions of the program that C calls (extern "Python"), compiled and under
 CPython's cffi (tests/ffi_test.py compares the output, and what the exceptions print). A
-cdata's hint is Any, as mypy sees it: its C type is the cdef's."""
-from typing import Any
+cdata's hint says its C type, as the cdef does, or is Any."""
+from typing import Annotated, Any
 
 from _tiny_callbacks import ffi, lib
 
@@ -24,7 +24,7 @@ def on_visit(value: int, data: Any) -> int:
 
 
 @ffi.def_extern()
-def by_last_digit(a: Any, b: Any) -> int:
+def by_last_digit(a: Annotated[ffi.CData, "int *"], b: Annotated[ffi.CData, "const int *"]) -> int:
     order: int = a[0] % 10 - b[0] % 10
     return order
 
@@ -56,7 +56,7 @@ label = ffi.new("char[]", b"a label")
 
 
 @ffi.def_extern()
-def on_name() -> Any:
+def on_name() -> Annotated[ffi.CData, "char *"]:
     if len(log.lines) > 1:
         return label
     return ffi.NULL

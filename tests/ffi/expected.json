@@ -102,6 +102,12 @@
   "status": 0,
   "stdout": "0\n42\n7\n"
  },
+ "hints": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "<cdata 'struct tiny_point *' owning 80 bytes> True 2 7\n50 15 100 22\nFalse True\nTrue False\n4 5 5\nTrue True False False\n15 15 11 6 8\nTrue True True\n<cdata 'int[3]' owning 12 bytes> <cdata 'int[3]' owning 12 bytes> 3 12 True\n<cdata 'void *' NULL>\nIndexError index too large for cdata 'int[3]' (expected 3 < 3)\nRuntimeError cannot dereference null pointer from cdata 'void *'\nTrue True\n['p0', 'p1', 'p2', 'p3'] 9 3\ns 10 [1, 2, 0, 0] 1 True\n2 b'c'\n1\n2\n"
+ },
  "pointer_errors": {
   "error": "IndexError: index too large for cdata 'int[2]' (expected 2 < 2)",
   "line": 136,
@@ -125,5 +131,11 @@
   "line": 0,
   "status": 0,
   "stdout": "127 -128 127\n255 0 255\n-32768 1\n-2147483648 0\n-9223372036854775808 9223372036854775807\n4611686018427387904 15\n42 -42 7\n4000000000 7 -32768 -100\n1.5 0.0005000000237487257\n11.5 -1099511627778.5\nFalse True\n4294967295 0\n42\n"
+ },
+ "untyped": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "4 18 9 [4, 5]\n['null', '1', 'none']\n[0, 1, 2]\n"
  }
 }

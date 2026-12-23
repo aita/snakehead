@@ -571,18 +571,21 @@ SNAKEHEAD_INLINE bool same(const CData* a, const CData* b) { return a->data == b
 SNAKEHEAD_INLINE bool less(const CData* a, const CData* b) { return reinterpret_cast<std::uintptr_t>(a->data) < reinterpret_cast<std::uintptr_t>(b->data); }
 SNAKEHEAD_INLINE bool is_null(const CData* c) { return c->data == nullptr; }
 
-// p + n, a - n: a pointer of type T; p - q: how many items apart
+// p + n, a - n: a pointer of p's own type, which a hint may have called a `void *` (as_declared),
+// or of type T, to an array's items; p - q: how many items apart
 template <const CType& T>
 SNAKEHEAD_INLINE CData* add(const CData* c, Int n)
 {
-    const std::uintptr_t step = T.item->kind == CKind::void_ ? 1 : T.item->size();
-    return make_cdata(T, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(n.low_bits()) * step), -1, c->owner);
+    const CType& t = c->type->kind == CKind::pointer ? *c->type : T;
+    const std::uintptr_t step = c->type->item->kind == CKind::void_ ? 1 : c->type->item->size();
+    return make_cdata(t, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(n.low_bits()) * step), -1, c->owner);
 }
 template <const CType& T>
 SNAKEHEAD_INLINE CData* subtract(const CData* c, Int n)
 {
-    const std::uintptr_t step = T.item->kind == CKind::void_ ? 1 : T.item->size();
-    return make_cdata(T, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(c->data) - static_cast<std::uintptr_t>(n.low_bits()) * step), -1, c->owner);
+    const CType& t = c->type->kind == CKind::pointer ? *c->type : T;
+    const std::uintptr_t step = c->type->item->kind == CKind::void_ ? 1 : c->type->item->size();
+    return make_cdata(t, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(c->data) - static_cast<std::uintptr_t>(n.low_bits()) * step), -1, c->owner);
 }
 SNAKEHEAD_RAISES Int distance(const CData* a, const CData* b);
 
@@ -624,6 +627,16 @@ template <const CType& T>
 SNAKEHEAD_INLINE CData* cast_pointer(const CData* c)
 {
     return make_cdata(T, c->data, -1, c->owner);
+}
+// A cdata where the program declares another C type that takes it (an array as a pointer, a
+// `void *` as an `int *`): the same object, as under CPython, which converts nothing there
+SNAKEHEAD_INLINE CData* as_declared(const CData* c) { return const_cast<CData*>(c); }
+// A `void *` where a pointer of type T is declared: the same object when it is null (ffi.NULL).
+// Another one could not be read under CPython, whose cffi wants the ffi.cast this makes of it.
+template <const CType& T>
+SNAKEHEAD_INLINE CData* from_void(const CData* c)
+{
+    return c != nullptr && c->data != nullptr && c->type->item->kind == CKind::void_ ? make_cdata(T, c->data, -1, c->owner) : const_cast<CData*>(c);
 }
 template <const CType& T>
 SNAKEHEAD_INLINE CData* cast_address(Int v)

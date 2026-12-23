@@ -74,6 +74,27 @@ let number_class (t : Cdef.ctype) =
   let n = Cdef.show t in
   class_for ("number:" ^ n) ("cdata_" ^ Ffi.mangle_type n) "snakehead::ffi::CData" (Number t)
 
+(* Annotated[ffi.CData, "int *"]: the cdata of that C type (a number's: what ffi.cast gives) *)
+let () = Types.cdata_annotation := (fun cm loc text ->
+    let m = Ffi.find cm in
+    let t = Cdef.parse_type m.env ~at:loc text in
+    match t.d with
+    | Cdef.Ptr _ | Cdef.Arr _ | Cdef.Rec _ -> TClass (class_of m t)
+    | Cdef.Scalar _ -> TClass (number_class t)
+    | Cdef.Void -> error loc "no cdata has the C type 'void' (a function that returns nothing is -> None; a pointer to anything is 'void *')"
+    | Cdef.Fn _ -> error loc "no cdata has the C type '%s': write a pointer to the function, '%s'" (Cdef.show t) (Cdef.show (Cdef.plain (Cdef.Ptr t))))
+
+(* Its text back, where the `ffi` of [cm] reads it as the same type (it knows the struct) *)
+let () = Types.cdata_c_type := (fun cm c ->
+    match List.find_opt (fun (_, k, _) -> k == c) !classes with
+    | Some (_, _, (Data (_, t) | Number t)) ->
+      let text = Cdef.show t in
+      (match !Types.cdata_annotation cm A.no_loc text with
+       | TClass k when k == c -> Some text
+       | _ -> None
+       | exception Syntax.Diag.Error _ -> None)
+    | _ -> None)
+
 let buffer_class () = class_for "buffer" "ffi_buffer" "snakehead::ffi::Buffer" Buffer
 
 (* The type of the Python value cffi reads a C value of type [t] as. *)
@@ -161,11 +182,49 @@ let to_pointer ?(bytes = false) (m : Ffi.cmod) (target : Cdef.ctype) (x : expr) 
   | TList _, _ -> error x.loc "a list for a '%s' argument is not supported: pass ffi.new(\"%s[]\", xs)" name (Cdef.show item)
   | t, _ -> error x.loc "initializer for ctype '%s' must be a cdata pointer, not %s" name (describe t)
 
+(* The object stays the one it is (under CPython nothing converts it): it knows its own C type and
+   length, which its repr(), its size, the check of an index and p + n go by. Only a `void *` that
+   is not null is made a pointer of the declared type. *)
 let () = Types.cdata_converted := (fun target x ->
+    let same = Some (rt "as_declared" [] target x.loc [ x ] [ 0 ]) in
     match (data_of target, data_of x.ty) with
-    | Some (Data (m, ({ d = Cdef.Ptr b; _ } as t))), Some (Data (_, { d = Cdef.Ptr b' | Cdef.Arr (b', _); _ })) when is_void b || is_void b' || same_type b b' ->
-      Some (rt ~allocates "cast_pointer" [ type_arg t ] (TClass (class_of m t)) x.loc [ x ] [ 0 ])
+    | Some (Data (_, ({ d = Cdef.Ptr b; _ } as t))), Some (Data (_, { d = Cdef.Ptr b'; _ })) when is_void b' && not (is_void b) ->
+      Some (rt ~allocates "from_void" [ type_arg t ] target x.loc [ x ] [ 0 ])
+    | Some (Data (_, { d = Cdef.Ptr b; _ })), Some (Data (_, { d = Cdef.Ptr b' | Cdef.Arr (b', _); _ })) when is_void b || is_void b' || same_type b b' -> same
+    | Some (Data (_, { d = Cdef.Arr (b, None); _ })), Some (Data (_, { d = Cdef.Arr (b', Some _); _ })) when same_type b b' -> same
     | _ -> None)
+
+(* What takes both: a pointer to the items of two arrays or of a pointer and an array, an array
+   of any length for two of different lengths, the other pointer for a `void *` *)
+let () = Implicit.cdata_join := (fun a b ->
+    match (data_of a, data_of b) with
+    | Some (Data (m, ta)), Some (Data (_, tb)) -> (
+      let of_items item = Some (TClass (class_of m item)) in
+      match (ta.d, tb.d) with
+      | Cdef.Arr (x, _), Cdef.Arr (y, _) when same_type x y -> of_items (Cdef.plain (Cdef.Arr (x, None)))
+      | (Cdef.Arr (x, _), Cdef.Ptr y | Cdef.Ptr y, Cdef.Arr (x, _)) when same_type x y -> of_items (pointer_to x)
+      | Cdef.Ptr x, Cdef.Ptr y when is_void x -> ignore y; Some b
+      | Cdef.Ptr _, Cdef.Ptr y when is_void y -> Some a
+      | _ -> None)
+    | _ -> None)
+
+(* An error's words for the classes: `cdata 'int *'` for cdata_int_P (not where the program wrote
+   that name itself) *)
+let () = Syntax.Diag.reword := (fun msg ->
+    if not (any ()) || String.starts_with ~prefix:"unknown type " msg then msg else
+      let word c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' in
+      let n = String.length msg and b = Buffer.create 80 in
+      let rec go i =
+        if i < n then
+          if word msg.[i] then begin
+            let j = ref i in
+            while !j < n && word msg.[!j] do incr j done;
+            let w = String.sub msg i (!j - i) in
+            Buffer.add_string b (match List.find_opt (fun (_, (c : cls), _) -> c.cname = w) !classes with
+                | Some (_, c, _) -> describe (TClass c) | None -> w);
+            go !j
+          end else (Buffer.add_char b msg.[i]; go (i + 1)) in
+      go 0; Buffer.contents b)
 
 (* -- calls of a C function ------------------------------------------------------------- *)
 
@@ -847,9 +906,14 @@ let callbacks ~cname (body : A.stmt list) : A.stmt list =
          | None -> ()
          | Some ({ desc = A.Name n; _ } | { desc = A.Constant (A.Str n); _ }) when n = text && not (is_cdata ty) -> ()
          | Some { desc = A.Constant A.None_; _ } when ty = TNone -> ()
-         (* a cdata, an Any to mypy: the cdef gives its C type *)
+         (* a cdata, an Any to mypy, whose C type the cdef gives; or the hint that says it *)
          | Some { desc = A.Name "Any"; _ } when is_cdata ty -> ()
-         | Some g when is_cdata ty -> error g.loc "write Any as the hint of %s (or none): the cdef says it is a cdata '%s'" what (Cdef.show t)
+         | Some { desc = A.Subscript ({ desc = A.Name "Annotated"; _ }, { desc = A.Tuple ({ desc = A.Attribute ({ desc = A.Name r; _ }, "CData"); _ } :: { desc = A.Constant (A.Str c); loc } :: _); _ }); _ }
+           when is_cdata ty && List.mem_assoc r ffis ->
+           if not (equal_ty (!Types.cdata_annotation (List.assoc r ffis).mname loc c) ty) then
+             error loc "the cdef says %s is '%s', not '%s'" what (Cdef.show t) c
+         | Some g when is_cdata ty ->
+           error g.loc "the cdef says %s is a cdata '%s': write Annotated[%s.CData, \"%s\"] (or Any, or no hint)" what (Cdef.show t) ffi (Cdef.show t)
          | Some g -> error g.loc "the cdef says %s is '%s', which is %s in Python" what (Cdef.show t) text);
         let e = if ty = TNone then A.mk (A.Constant A.None_) l else A.mk (A.Name text) { l with line = 1; end_line = 1 } in
         Some e in

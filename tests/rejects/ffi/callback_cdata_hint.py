@@ -1,4 +1,4 @@
-# error: 8:29: write Any as the hint of data (or none)
+# error: 8:29: the cdef says data is a cdata 'void *': write Annotated[ffi.CData, "void *"]
 from typing import Any
 
 from _mod import ffi, lib

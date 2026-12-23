@@ -568,9 +568,24 @@ print(lib.tiny_add(1, 2))
     type when compiling, so the C types are literal strings, and what cffi's TypeErrors say (a
     pointer of another type, `None` for a pointer, an opaque struct made) are compile errors,
     in its words. Each C type has a class record of the compiler's own, as a host class does, so a
-    cdata goes where any object goes: a local, a field `__init__` assigns, a list. **It cannot be
-    written as an annotation yet**: `ffi.CData` does not say the C type (an open question), so a
-    function of the program does not take or return one; type inference says so.
+    cdata goes where any object goes: a local, a field, a list, a parameter, a result.
+  - *Hints*: `Annotated[ffi.CData, "int *"]` (`Annotated` from `typing`), wherever a type goes; a
+    `TypeAlias` names one (`Point: TypeAlias = Annotated[ffi.CData, "tiny_point *"]`). cffi's class of
+    a cdata, `ffi.CData`, does not say the C type, so the first extra does, a literal string
+    in the cdef's names, as `ffi.new` takes it; `ffi.CData` alone is an error that says so. A
+    number's (`"int"`) is what `ffi.cast` gives. CPython does not look at the string, and
+    mypy sees an `Any`: only the compiler checks it. Type inference writes this form
+    (importing `Annotated` where it is missing).
+    - A hint takes what cffi takes for the C type: an array where a pointer to its items is
+      declared (or `"int[]"`, an array of any length), and a `void *` (`ffi.NULL`) as another pointer
+      or the other way round. Nothing is converted, as in CPython: the object keeps its own C
+      type, so its `repr()`, `ffi.sizeof` and the check of an index are the same as there. What the
+      code may do with it goes by the hint: `len(p)` of an `"int *"` is an error. One difference:
+      a `void *` that is not null, declared an `"int *"`, becomes one, as `ffi.cast` makes it; under
+      CPython it stays a `void *`, and `p[0]` is a TypeError.
+    - Inside a container the C types must be the same. Two cdata in one union, or as
+      constraints of one type parameter, are errors (`isinstance` cannot tell them apart), and
+      so is a cdata as `Any`; an `ffi.buffer` has no hint yet.
   - *When it runs*, cffi's exceptions, which `except` catches: an index out of an array or
     other than 0 of what `ffi.new("T *")` gave (IndexError), a null pointer read, written or
     given to `ffi.string` (RuntimeError; also a member read or written through one, where
@@ -603,7 +618,8 @@ print(lib.tiny_add(1, 2))
   the C function of its name (or of `name=`); `lib.NAME` is a pointer to that C function, which
   C takes where a pointer to a function goes, and `set_source`'s code calls it by name.
   - *Hints*: the cdef types the parameters and the result. A number's hint may be written, and is
-    compared with the cdef; a cdata's is `Any` (what mypy sees of a cdata) or left out.
+    compared with the cdef; a cdata's is `Annotated[ffi.CData, "..."]`, compared too, or `Any`,
+    or left out.
   - *An exception* the function leaves is printed, as cffi prints it, and C is given `error=` (a
     literal; 0 without one), also when the result does not fit its C type. A function nothing
     defines prints cffi's message and gives 0. `onerror=` is not supported.
@@ -627,7 +643,7 @@ print(lib.tiny_add(1, 2))
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
-- **Planned** (order): an annotation for a cdata (an open question); global variables,
+- **Planned** (order): global variables,
   `ffi.errno`, `ffi.new_handle`, `ffi.gc`, `ffi.from_buffer`, slices of a cdata, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
@@ -642,9 +658,11 @@ print(lib.tiny_add(1, 2))
   library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
   CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
   C runtime's `abs`) prints the same as CPython; `pointers.py` and `pointer_errors.py` (cdata,
-  and what it raises), `constants.py`, `structs.py` and `callbacks.py` (with what its exceptions print) too, all but
+  and what it raises), `constants.py`, `structs.py`, `hints.py` (a cdata's hint in
+  every place) and `callbacks.py` (with what its exceptions print) too, all but
   the errors and the constants again with a collection at every safe point and freed
-  memory poisoned; `missing.py` (a weak symbol; on the web, a link
+  memory poisoned; `untyped/untyped.py` (functions without hints) prints the same, and inference
+  writes the hints of `untyped/annotated.py`; `missing.py` (a weak symbol; on the web, a link
   error) and `overflow.py`; `drift.py` (a typedef, a function's result, a constant and structs
   that the header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
   looked-up function only a static archive of the project defines) is linked from it.

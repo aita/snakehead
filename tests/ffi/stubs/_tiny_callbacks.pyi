@@ -19,4 +19,4 @@ class _Lib:
     def helper_nested(self, depth: int, /) -> int: ...
 
 lib: _Lib
-ffi: FFI
+ffi = FFI
