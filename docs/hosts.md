@@ -114,6 +114,34 @@ implemented and tested.
   reporting one, a script override of it called through the host type, str both ways, and a
   method changing a script dict in place; `tests/expect/allocating_method` a method that
   allocates without `@allocates`.
+- **Host classes as containers** (SPEC.md 5.2 B20; docs/design/host-api.md; `tests/hosts/pads`). A class that
+  declares `static constexpr bool snakehead_operators = true;` (or derives from one that does) has special
+  methods by the names of its C++ methods, and those methods are nothing else: the stub has no `len`
+  beside `__len__`.
+
+  | C++ | the stub | what a script writes |
+  |---|---|---|
+  | `std::int64_t len() noexcept` | `__len__` | `len(o)`, `if o:` |
+  | `T at(std::int64_t i) noexcept` (with `len`) | `__getitem__`, `__iter__` | `o[i]`, `for x in o`, `x in o` |
+
+  Without the marker they are methods as any others, so a header keeps its meaning. A method of a marked class
+  with one of these names and another shape (another type, virtual, static, not `noexcept`, overloaded, one a
+  marked base has already) stops stubgen with an error that names it. The stub gives each its C++ name,
+  `@cpp("ns::Pads::len")`; a hand-written stub's special method without `@cpp` is called by no operation, as before.
+  `at` returns anything a method may (`optional=True` and `allocates=True` as for a method).
+  - `o[i]` is one host call: `len()`, the index put in range (a negative one from the end), then `at(i)` with
+    0 <= i < len(). Out of range is a list's `IndexError`, raised in the caller; `at` is not called.
+  - `for x in o` reads `len()` again and calls `at(k)` at each step, as CPython walks a class by its `__getitem__`:
+    a container that shrinks ends the loop, one that grows goes on. No iterator is made, and a loop whose body and
+    `at` allocate nothing is allowed in `@noalloc` code and has no shadow stack frame. The loop holds the container
+    and its item in roots of its own where the body may collect. Comprehensions, `enumerate(o)` in a loop, `list`,
+    `tuple`, `sorted`, `sum`, `min`, `max`, `any` and `all` go by the same loop.
+  - `x in o` compares the items in turn: objects by identity, others by `==`.
+  - `__iter__` is written because mypy iterates a class by nothing else; it has no `@cpp`, and one that has is
+    rejected.
+  - Not supported, with an error: `iter(o)`, `zip`, `map`, `filter` (give them `list(o)`), a slice, `o[i] = v`,
+    `del o[i]`, and in a script class deriving from the container a `__len__`, `__getitem__`, `__iter__` or
+    `__contains__` of its own (the C++ is not virtual). `tests/rejects/host/host_container_*.py`.
 - **Host classes' fields, constructors and variables** (G2, for a host API whose names
   are the Python package's; tested by `tests/hosts/attrs` against its CPython twin, with its
   stub checked by `stubgen --check`, by `tests/rejects/host/host_field_reference.py`, and in a

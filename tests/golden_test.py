@@ -43,7 +43,9 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
 
 # the header form: a program with classes, a generator and default arguments, one of
 # several modules, and one with module variables
-HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py", "tests/modules/tables/tables.py", "tests/cycles/plain/plain.py"]
+HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py", "tests/modules/tables/tables.py", "tests/cycles/plain/plain.py",
+                   # (a host class as a container)
+                   "tests/hosts/pads/players.py"]
 
 
 # the implementation's own names the generated code may test or call (predefined macros)

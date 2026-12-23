@@ -1,7 +1,7 @@
 # The host API: containers, operators, parameters
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design for 0.3;
-nothing here is built yet. What a host can describe today is [docs/hosts.md](../hosts.md).
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design for 0.3.
+Built: step 1 of section 8 (containers); what is built is described in docs/hosts.md. What a host can describe today is [docs/hosts.md](../hosts.md).
 
 Goal: a host's C++ class can be a container and have operators, and a host's function can take `*args`,
 keyword-only parameters and "one or a list of them":
@@ -149,7 +149,8 @@ Checked with mypy `--strict` on such a stub: `for`, `pads[1]`, `p in pads`, `v +
   functions that take every item first (`list`, `sorted`, `sum`, `min`, `max`) are written as loops by the checker
   already and take it from there. What wants an iterator object (`zip`, `map`, `filter`, `iter`, an `Iterable[T]`
   parameter) is a compile error that says to write `list(o)`.
-- **`x in o`** is that loop with `x is e or x == e`. **`if o:`** is `len() != 0`, `len(o)` tests nothing more.
+- **`x in o`** is that loop with `x is e or x == e`. **`if o:`** is `len() != 0`; `len(o)` of a negative length is
+  CPython's `ValueError`.
 - **`x, y = o`** reads `len()`, then the items: `ValueError: not enough values to unpack (expected 2, got 1)`,
   `too many values to unpack (expected 2)`. A `len()` that is a constant in the header folds away.
 - **`a + b`** is `a.add(b)` where a's class has it and its parameter takes b (an int where a float is

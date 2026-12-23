@@ -74,6 +74,8 @@ let host_name (c : cls) = Option.get c.chost
 
 let native_name = function
   | Fn (_, x) -> "host:" ^ x.cpp
+  (* (o[i], which tests the index, beside the C++ method itself, which a loop calls) *)
+  | Meth (m, x) when is_host_special m && m.mname = "__getitem__" -> "host:i:" ^ x.cpp
   | Meth (_, x) -> "host:m:" ^ x.cpp
   | SuperMeth (_, x) -> "host:s:" ^ x.cpp
   | New c -> "host:new:" ^ host_name c

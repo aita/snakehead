@@ -2289,6 +2289,31 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     | TStr -> TStr
     | TTuple (t :: rest) when List.for_all (equal_ty t) rest -> t   (* a fixed tuple of one type *)
     | TTuple _ as t -> error c.loc "`in` on a %s is not supported yet: only on a tuple whose items are all of one type" (ty_name t)
+    | t when Dunders.host_container t <> None ->
+      (* a host container: its items in turn, x and then the container evaluated first *)
+      let _, _, at = Option.get (Dunders.host_container t) in
+      let object_ = match at.msig.ret with TClass _ | TOptional _ -> true | _ -> false in
+      (match x.ty with
+       | TClass _ | TOptional _ | TNone -> ()
+       | u when object_ -> error loc "comparing %s and %s is not supported" (ty_name u) (ty_name at.msig.ret)
+       | _ -> ());
+      let x = if object_ then x else expect_read a.loc ~target:at.msig.ret x in
+      let hold name (v : expr) =
+        Hashtbl.replace fs.local_names name ();
+        mk_stmt (Assign (declare_var fs loc name v.ty, v)) loc in
+      let sought = Hidden.host_sought loc and held = Hidden.taken loc in
+      (* (None itself is no value to hold) *)
+      let first = match x with
+        | { e = None_; _ } -> []
+        | { ty = TNone; _ } -> [ mk_stmt (ExprStmt x) loc ]
+        | _ -> [ hold sought x ] in
+      let first = first @ [ hold held c' ] in
+      let item = a_name Hidden.elt loc in
+      let same = if x.ty = TNone then a_cmp item A.Is (A.mk (A.Constant A.None_) loc) loc
+        else a_cmp item (if object_ then A.Is else A.Eq) (a_name sought loc) loc in
+      let has = comp_of fs loc `Any [ same ] [ { A.target = item; iter = a_name held loc; ifs = [] } ] in
+      let has = match has.e with Comp (pre, r) -> { has with e = Comp (first @ pre, r) } | _ -> assert false in
+      raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
     | t when Dunders.find t "__iter__" <> None ->
       error c.loc "`in` on a %s without a __contains__ is not supported yet (CPython would iterate it): define __contains__" (ty_name t)
     | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
@@ -3913,6 +3938,8 @@ and iter_source fs (x : expr) : expr * ty =
   | TClass c when Dunders.find x.ty "__iter__" <> None ->
     let it = dunder_iter fs x.loc x c in
     (it, (match it.ty with TIter t | TGen (t, _, _) -> t | _ -> assert false))
+  | TClass _ when Dunders.host_container x.ty <> None ->
+    error x.loc "a %s, a host's container, as an iterator (iter(), zip(), map(), filter(), an Iterable parameter) is not supported yet: loop over it with for, or give list(...) of it" (ty_name x.ty)
   | TDict _ -> error x.loc "a dict through iter(), map(), filter() or zip() is not supported yet: loop over it with for"
   | TSet _ | TFrozenSet _ -> error x.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
   | t -> error x.loc "iterating a %s is not supported yet" (ty_name t)
@@ -8671,6 +8698,23 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
     loop TAny (fun var b -> ForIter (var, xs, b))
   | TAny -> any_use iter.loc "iterating it"
   | TIter t | TGen (t, _, _) -> loop t (fun var b -> ForIter (var, it, b))   (* a generator value, or a generator method's *)
+  | TClass _ when Dunders.host_container it.ty <> None ->
+    (* a host container: `for k in 0, 1, ...: if not k < len(o): break; x = o.at(k); body`, the length
+       read again at each step, as CPython walks a class by its __getitem__ *)
+    let l = iter.loc in
+    let _, len, at = Option.get (Dunders.host_container it.ty) in
+    let held = declare_var fs l (Hidden.host_container l) it.ty and k = declare_var fs l (Hidden.host_index l) TInt in
+    Hashtbl.replace fs.local_names held.vname (); Hashtbl.replace fs.local_names k.vname ();
+    let hold = mk_stmt (Assign (held, it)) l in
+    let o = mk (Local held) it.ty l and i = mk (Local k) TInt l in
+    let stop = mk (Not (mk (Compare (A.Lt, i, mk (Call (Method len, [ o ], [ 0 ])) TInt l)) TBool l)) TBool l in
+    let left = mk_stmt (If (stop, [ mk_stmt Break l ], [])) l in
+    let id = fresh_id () in   (* (before the body's: ids go up in the order statements run) *)
+    Hashtbl.replace pctx.stmt_ids id l;
+    let loops = loop at.msig.ret (fun var b ->
+        let item = { (mk_stmt (Assign (var, mk (Call (Method at, [ o; i ], [ 0; 1 ])) at.msig.ret l)) l) with id } in
+        ForRange (k, mk (Int 0L) TInt l, mk (Int Int64.max_int) TInt l, 1L, left :: item :: b)) in
+    hold :: loops
   | TClass c when Dunders.find it.ty "__iter__" <> None -> for_iterate fs iter loop (dunder_iter fs iter.loc it c)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
@@ -9985,7 +10029,7 @@ and iterator_arg fs (e : A.expr) =
   (Dunders.may_iterate ~builtin:(builtin_name fs) e
    && (match (check_expr fs e).ty with
        | TIter _ | TGen _ -> true
-       | t -> Dunders.find t "__iter__" <> None)) ||
+       | t -> Dunders.find t "__iter__" <> None || Dunders.host_container t <> None)) ||
   match e.desc with
   | A.Call ({ desc = A.Name n; _ }, _, _) when builtin_name fs n -> List.mem n [ "map"; "filter"; "iter"; "reversed"; "zip"; "enumerate"; "range" ]
   | A.Call ({ desc = A.Name g; _ }, _, _) when lookup_local fs g = None -> (

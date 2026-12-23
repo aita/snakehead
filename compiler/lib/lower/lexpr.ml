@@ -439,12 +439,26 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
      it), a host call as a non-virtual method's is *)
-  let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
-  let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name) in
+  (* (a special method, `@cpp("ns::Pads::len") def __len__`, has a C++ name of its own) *)
+  let own = if is_host_special m then last_part x.cpp else m.mname in
+  let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ own | _ -> own in
+  let is_item = is_host_special m && m.mname = "__getitem__" in
+  let target =
+    if is_item then begin
+      (* o[i]: the length, the index put in range, the item: one host call *)
+      let len = match Option.bind (find_method m.mcls "__len__") (fun (l : meth) -> l.mhost) with
+        | Some l -> last_part l.cpp
+        | None -> internal "%s: a __getitem__ without a __len__" x.cpp in
+      C.Id (Printf.sprintf "[](const auto& o, std::int64_t i) { return snakehead::host_in_range(i, o->%s()) ? o->%s(i) : decltype(o->%s(i))(); }"
+              len name name)
+    end
+    else C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name) in
   let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
   if m.mvirtual && not super then C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
   else begin
-    let cargs = host_args m.msig.params args kargs in
+    let cargs = match kargs with
+      | [ (i, KInt) ] when is_item -> [ C.Call (C.Id "snakehead::host_index", [ i ]) ]
+      | _ -> host_args m.msig.params args kargs in
     let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
     let call = C.Call (C.Id via, target :: recv :: cargs) in
     if m.msig.ret = TStr then C.Call (C.Id "snakehead::str", [ call ])
@@ -805,6 +819,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x then KInt else KRaw
+    | Method m when is_host_special m && m.mname = "__len__" -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
   let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
   if (not top) && raises && e.ty <> TNone then begin

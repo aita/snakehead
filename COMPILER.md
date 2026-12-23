@@ -86,7 +86,7 @@ note and the sections above disagree about what is built, the sections above are
 | The recursion limit: a proposal (nothing built) | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
-| The host API: containers, operators, parameters (planned, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
+| The host API: containers (built), operators, parameters (planned, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |

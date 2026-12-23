@@ -33,10 +33,6 @@ let setter_of (ds : A.expr list) =
   List.find_map (fun (d : A.expr) ->
       match d.desc with A.Attribute ({ desc = A.Name n; _ }, "setter") -> Some n | _ -> None) ds
 
-(* The last part of a C++ qualified name. *)
-let last_part q =
-  match String.rindex_opt q ':' with Some i -> String.sub q (i + 1) (String.length q - i - 1) | None -> q
-
 (* The definitions of stubs left out: "module.name" -> why. *)
 let unusable : (string, string) Hashtbl.t = Hashtbl.create 8
 
@@ -136,16 +132,36 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                 Hashtbl.replace host_setters gcpp setter
               | _ -> bad st "%s.%s: a host property's setter takes self and one value of the property's type, and returns None" c.cname n)
             | A.FunctionDef f -> (
+              (* a special method the language's operations call names its C++ method: `@cpp("ns::Pads::len")`
+                 (`__iter__` has none: it is what mypy reads, and a loop goes by __len__ and __getitem__) *)
+              let special = f.fname <> "__init__" && String.starts_with ~prefix:"__" f.fname && has_decorator "cpp" f.decorators in
               match signature ~loc:st.sloc senv f ~is_method:true with
+              | exception Syntax.Diag.Error (_, why) when special -> bad st "%s.%s: %s" c.cname f.fname why
               | exception Syntax.Diag.Error _ -> ()   (* types Snakehead does not support yet *)
-              | msig when not (plain msig) -> ()
+              | msig when not (plain msig) -> if special then bad st "%s.%s takes plain parameters" c.cname f.fname
               | msig ->
+                let own = Option.get cls.chost ^ "::" ^ f.fname in
+                let cpp = if special then cpp_name st.sloc f.decorators else own in
+                if special then begin
+                  if last_part cpp = f.fname then
+                    bad st "%s.%s: @cpp names the C++ method the operation calls (%s::len)" c.cname f.fname (Option.get cls.chost);
+                  if List.exists (fun d -> has_decorator d f.decorators) [ "virtual"; "property"; "reenters"; "not_overridable" ] then
+                    bad st "%s.%s: a special method of a host class is not virtual, no property and does not re-enter script code" c.cname f.fname;
+                  let shape ok text = if not ok then bad st "%s.%s must be `%s`" c.cname f.fname text in
+                  (match f.fname with
+                   | "__len__" -> shape (msig.params = [] && msig.ret = TInt) "def __len__(self) -> int"
+                   | "__getitem__" ->
+                     shape (match msig.params with [ { pty = TInt; pdefault = None; _ } ] -> msig.ret <> TNone | _ -> false)
+                       "def __getitem__(self, index: int) -> T";
+                     if (match find_method cls "__len__" with Some l -> not (is_host_special l) | None -> true) then
+                       bad st "%s.__getitem__ needs a __len__ with its @cpp above it: the index is tested against it" c.cname
+                   | n -> bad st "%s.%s: a host class has no %s of its own yet (__len__ and __getitem__ are supported)" c.cname n n)
+                end;
                 (* called through snakehead::host_call (SPEC.md 5.2 B17); a host method cannot
                    re-enter script code (B19: stubgen leaves such a method out) *)
                 if has_decorator "reenters" f.decorators then
                   bad st "%s.%s: a host method cannot be @reenters: make it a host function (SPEC.md 5.2 B19)" c.cname f.fname;
-                let mhost = Some { cpp = Option.get cls.chost ^ "::" ^ f.fname; reenters = false;
-                                   allocates = has_decorator "allocates" f.decorators } in
+                let mhost = Some { cpp; reenters = false; allocates = has_decorator "allocates" f.decorators } in
                 (* a read-only property: `obj.name` calls the method (it takes self alone) *)
                 if has_decorator "property" f.decorators then begin
                   if msig.params <> [] || has_decorator "virtual" f.decorators then
@@ -159,13 +175,15 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                     | Some ("not_overridable", [ { desc = A.Constant (A.Str why); _ } ]) ->
                       Hashtbl.replace host_no_override (Option.get cls.chost ^ "::" ^ f.fname) why
                     | _ -> ()) f.decorators;
-                cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
-                                                 mast = f; mraises = []; mfails = true;
-                                                 mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
-                                                 (* @noraise (SPEC.md 5.2 B5): the host's implementation
-                                                    raises nothing, and every script override is checked *)
-                                                 mnoalloc = None; mnoraise = (if has_decorator "noraise" f.decorators then Some st.sloc else None);
-                                                 munsafe = None; mhost; mmono = [] } ])
+                let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
+                          mast = f; mraises = []; mfails = true;
+                          mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
+                          (* @noraise (SPEC.md 5.2 B5): the host's implementation
+                             raises nothing, and every script override is checked *)
+                          mnoalloc = None; mnoraise = (if has_decorator "noraise" f.decorators then Some st.sloc else None);
+                          munsafe = None; mhost; mmono = [] } in
+                if special && f.fname = "__getitem__" then Hashtbl.replace host_unchecked cpp { m with mname = last_part cpp };
+                cls.methods <- cls.methods @ [ m ])
             | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
               (* a field: the C++ member of that name, read and written directly *)
               match ann_type ~signature ~loc:st.sloc senv ann with

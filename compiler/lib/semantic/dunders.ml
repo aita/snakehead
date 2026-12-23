@@ -11,14 +11,27 @@ open Hir
 let error = Syntax.Diag.error
 
 (* The method [name] an operation on a value of type [t] calls: one written in a class of the
-   program or of a standard module (a host class's functions are called by name only). *)
+   program or of a standard module, or one a host class's stub gives with its C++ name (Hir.is_host_special). *)
 let find (t : ty) name =
   match t with
   | TClass c when not (is_typeddict c || is_namedtuple c || is_protocol c) -> (
     match find_method c name with
-    | Some m when m.mhost = None && not m.mcls.cbuiltin -> Some m
+    | Some m when (m.mhost = None || is_host_special m) && not m.mcls.cbuiltin -> Some m
     | _ -> None)
   | _ -> None
+
+(* A host container (a class with a host's __getitem__, or deriving from one), which a loop walks by its
+   length and its items: its class, its __len__, and the C++ method that gives an item of an index
+   known to be in range. *)
+let host_container (t : ty) =
+  match (t, find t "__getitem__", find t "__len__") with
+  | TClass c, Some { mhost = Some h; _ }, Some len ->
+    Option.map (fun at -> (c, len, at)) (Hashtbl.find_opt host_unchecked h.cpp)
+  | _ -> None
+
+(* The special methods with which a class deriving from a host container would change what the
+   operations do that a call through the host's type does by the host's own. *)
+let host_container_own = [ "__iter__"; "__contains__"; "__reversed__" ]
 
 (* The method that decides the truth of a [t]; None where every object is true. *)
 let truth (t : ty) = List.find_opt (fun n -> find t n <> None) [ "__bool__"; "__len__" ]

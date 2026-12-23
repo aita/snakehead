@@ -5,7 +5,8 @@ The JSON dump of clang 17 to 20 leaves the text of an annotation out; dropped, `
 `noraise` or `reenters` gives a stub that says something else than the C++. A header with each of the
 three, written out and through macros, on functions and on methods, is read by each clang found (clang++,
 clang++-17 ... clang++-29, or those given) and the stub must say each of them where it is due and nowhere
-else. Then clangs whose dumps are changed on the way (a script around the first): one whose JSON
+else. A class that declares snakehead_operators has methods of the shapes its special methods ask for,
+or stubgen says which one has not. Then clangs whose dumps are changed on the way (a script around the first): one whose JSON
 has the text needs no second dump, and one whose plain dump has no annotations stops stubgen.
 
     python tests/stubgen_test.py [--cc clang=PATH ...] [--snakehead PATH]
@@ -79,8 +80,33 @@ sys.exit(r.returncode)
 """
 
 
-def stub(snakehead: Path, clang: str, tmp: Path) -> tuple[int, str, str]:
-    (tmp / "api.hpp").write_text(HEADER)
+# a class with snakehead_operators and these methods: what stubgen says of it ("" for nothing)
+SHAPE_HEADER = """
+#pragma once
+#include <cstdint>
+namespace api {
+struct Base { static constexpr bool snakehead_operators = true; std::int64_t len() const noexcept; };
+struct Shelf%s
+};
+}
+"""
+OWN = " { static constexpr bool snakehead_operators = true; "
+SHAPES = [
+    ("a container", OWN + "std::int64_t len() const noexcept; double at(std::int64_t i) const noexcept;", ""),
+    ("the marker inherited", " : Base { double at(std::int64_t i) noexcept;", ""),
+    ("a len that is no length", OWN + "double len() const noexcept;", "`std::int64_t len() noexcept`"),
+    ("a virtual len", OWN + "virtual std::int64_t len() const noexcept;", "not virtual and not static"),
+    ("a len that may throw", OWN + "std::int64_t len() const;", "`std::int64_t len() noexcept`"),
+    ("an at of a name", OWN + "std::int64_t len() noexcept; int at(double x) noexcept;", "`T at(std::int64_t i) noexcept`"),
+    ("an at alone", OWN + "double at(std::int64_t i) noexcept;", "__getitem__ needs a len()"),
+    ("two of them", OWN + "std::int64_t len() noexcept; double at(std::int64_t i) noexcept; double at(std::int64_t i) const noexcept;",
+     "at is overloaded"),
+    ("a base's again", " : Base { std::int64_t len() const noexcept;", "Base has a len already"),
+]
+
+
+def stub(snakehead: Path, clang: str, tmp: Path, header: str = HEADER) -> tuple[int, str, str]:
+    (tmp / "api.hpp").write_text(header)
     (tmp / "api.snkstub").write_text(SNKSTUB)
     out = tmp / "api.pyi"
     out.unlink(missing_ok=True)
@@ -128,6 +154,11 @@ def main() -> None:
             wrong = [f"{n}: {sorted(got.get(n, {'(not in the stub)'}))}, expected {sorted(e)}"
                      for n, e in EXPECTED.items() if got.get(n) != e]
             report(clang, log if code else "; ".join(wrong))
+        for (what, methods, why) in SHAPES:
+            header = SHAPE_HEADER % methods
+            code, log, text = stub(args.snakehead, clangs[0], tmp, header)
+            report(f"operators: {what}", "" if (why in log if code else why == "" and "__len__" in text)
+                   else f"exit {code}, {log!r}, expected {why!r}")
         if os.name == "posix":
             for mode in ("json", "mute"):
                 fake = tmp / f"clang-{mode}"

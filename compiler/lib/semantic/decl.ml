@@ -1004,6 +1004,12 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
        { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
     end else (msig, f) in
   check_special_method cls s f msig;
+  (if List.mem f.fname Dunders.host_container_own then
+     match Option.bind cls.base (fun b -> Dunders.host_container (TClass b)) with
+     | Some (_, _, at) ->
+       error s.sloc "%s.%s: %s derives from the host container %s, whose items a loop reads through its C++: a %s of its own is not supported"
+         cls.cname f.fname cls.cname at.mcls.cname f.fname
+     | None -> ());
   (* overriding a host class's function: only a virtual one, with the same signature *)
   (match Option.bind cls.base (fun b -> find_method b f.fname) with
    | Some bm when bm.mcls.chost <> None && f.fname <> "__init__" ->

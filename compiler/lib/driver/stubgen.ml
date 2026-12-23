@@ -428,6 +428,23 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
       | Var v -> Var { v with vty = ty v.vty }) !out in
   List.rev decls
 
+(* -- containers and operators (docs/hosts.md) --------------------------------------------- *)
+
+(* In a class that declares `static constexpr bool snakehead_operators = true;`, or derives from one,
+   the methods of these names are the special methods, and nothing else: their C++ shape. *)
+let operator_marker = "snakehead_operators"
+let operators = [
+  ("len", ("__len__", "std::int64_t len() noexcept"));
+  ("at", ("__getitem__", "T at(std::int64_t i) noexcept")) ]
+
+(* Whether [m] has the shape its name asks for *)
+let operator_fits (m : cmethod) =
+  m.m_noexcept && not (m.m_virtual || m.m_static || m.m_reenters_attr)
+  && (match (m.m_name, m.m_params) with
+      | "len", [] -> is_int64 m.m_ret
+      | "at", [ (_, t) ] -> is_int64 t && strip m.m_ret <> "void"
+      | _ -> false)
+
 (* -- writing the stub --------------------------------------------------------------- *)
 
 let glob_match pat s =
@@ -506,6 +523,10 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       let r = if optional then r ^ " | None" else r in
       Ok ("(" ^ String.concat ", " ((if self then [ "self" ] else []) @ ps) ^ ") -> " ^ r)
   in
+  let rec marked (c : cls) =
+    List.mem operator_marker c.statics
+    || List.exists (fun bq -> let s = strip bq in
+                     List.exists (fun (b : cls) -> (b.qname = s || b.name = s) && marked b) class_decls) c.bases in
   let skipped = ref [] in
   (* script-heap fields (SPEC.md 5.2 B3): member<T> and member_vec<T> of this API's classes are
      traced by the trace_fields stubgen generates; any other leaves the class out *)
@@ -592,6 +613,33 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             if String.starts_with ~prefix:(c.qname ^ "::") q && not (String.contains_from q (String.length c.qname + 2) ':')
             then s.setter else None) spec.functions in
         let own = List.filter (fun m -> not (List.mem m.m_name setters)) own in
+        (* the methods that are special methods, in a marked class: checked, and those of them that
+           stand on another; one of a base's is not defined again, since the C++ is not virtual *)
+        let special (m : cmethod) = if marked c then List.assoc_opt m.m_name operators else None in
+        let rec has (k : cls) n =
+          List.exists (fun (m : cmethod) -> m.m_name = n) k.methods
+          || List.exists (fun bq -> let s = strip bq in
+                           List.exists (fun (b : cls) -> (b.qname = s || b.name = s) && has b n) class_decls) k.bases in
+        List.iter (fun (m : cmethod) ->
+            match special m with
+            | None -> ()
+            | Some (py, shape) ->
+              let bad fmt = Printf.ksprintf (fun why -> failwith (Printf.sprintf "%s: %s::%s: %s" spec.spfile c.qname m.m_name why)) fmt in
+              if List.length (List.filter (fun (o : cmethod) -> o.m_name = m.m_name) c.methods) > 1 then
+                bad "%s is overloaded, and %s is one method" m.m_name py;
+              if not (operator_fits m) then
+                bad "in a class with %s this is %s, `%s`, not virtual and not static: give a method that is something else another name"
+                  operator_marker py shape;
+              if m.m_name = "at" && not (has c "len") then bad "%s needs a len(), which its index is tested against" py;
+              List.iter (fun bq -> let s = strip bq in
+                          List.iter (fun (b : cls) ->
+                              if (b.qname = s || b.name = s) && marked b && has b m.m_name then
+                                bad "%s has a %s already, which is not virtual: a call through %s would not come here" b.name m.m_name b.name)
+                            class_decls) c.bases;
+              (match List.assoc_opt (c.qname ^ "::" ^ m.m_name) spec.functions with
+               | Some s when s.property || s.setter <> None || s.no_override <> None || s.reenters || s.rename <> None ->
+                 bad "property=, setter=, no_override=, reenters= and name= do not go with %s" py
+               | _ -> ())) c.methods;
         (* methods are called through snakehead::host_call (SPEC.md 5.2 B17-B19): noexcept,
            @allocates as host functions are; a virtual one is spelled as a script override's
            C++ is, since its arguments pass unconverted *)
@@ -655,13 +703,22 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               | Ok _ when (not m.m_virtual) && not m.m_noexcept ->
                 skip "not noexcept: an exception would pass through generated code, which has none"
               | Ok s ->
-                Some ((if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
+                let name, s, more = match special m with
+                  | None -> (m.m_name, s, "")
+                  | Some ("__getitem__", _) ->
+                    (* (its parameter's name is ours; __iter__ is what mypy iterates a class by) *)
+                    let ret = (match ty m.m_ret with Ok r -> r | Error _ -> assert false) ^ (if optional then " | None" else "") in
+                    Hashtbl.replace uses "Iterator" ();
+                    ("__getitem__", "(self, index: int) -> " ^ ret, Printf.sprintf "\n    def __iter__(self) -> Iterator[%s]: ...\n" ret)
+                  | Some (py, _) -> (py, s, "") in
+                Some ((if special m <> None then Printf.sprintf "    @cpp(%S)\n" mq else "")
+                      ^ (if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
                       ^ (if m.m_virtual then "    @virtual\n" else "")
                       ^ (if noraise then (Hashtbl.replace uses "noraise" (); "    @noraise\n") else "")
                       ^ (match no_override with
                          | Some why -> Hashtbl.replace uses "not_overridable" (); Printf.sprintf "    @not_overridable(%S)\n" why
                          | None -> "")
-                      ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s ^ setter_lines)
+                      ^ Printf.sprintf "    def %s%s: ...\n" name s ^ more ^ setter_lines)
               | Error e -> skip e) own in
         (* attributes=True: its public fields of values (spelled as generated code spells them,
            since a script reads and writes the member itself) and its constructor as __init__
@@ -721,7 +778,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             Printf.bprintf body "\n\n@cpp(%S)\n%s%sdef %s%s: ...\n" f.qname (if allocates then "@allocates\n" else "")
               (if reenters then "@reenters\n" else "") name s
           | Error e -> skipped := Printf.sprintf "%s (%s)" f.qname e :: !skipped) decls;
-  (match List.filter (Hashtbl.mem uses) [ "Callable"; "Coroutine"; "Generator" ] with
+  (match List.filter (Hashtbl.mem uses) [ "Callable"; "Coroutine"; "Generator"; "Iterator" ] with
    | [] -> ()
    | names -> add "from collections.abc import %s\n" (String.concat ", " names));
   add "from typing import %sFinal\n\n" (if Hashtbl.mem uses "Annotated" then "Annotated, " else "");

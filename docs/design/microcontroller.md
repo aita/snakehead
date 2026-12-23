@@ -1670,7 +1670,7 @@ types are `runtime/vm/vm_host.hpp`'s: `int` (with the C++ path's range check: Ov
 
 Host classes go through the glue as well: a constructor (`host:new:<class>`, `snakehead::make`
 with the constructor's parameters as the C++ path passes them), a method (`host:m:<method>`, the
-receiver first; a property's getter and setter are methods, the setter's fault raised as the
+receiver first; a container's `o[i]`, which tests the index before it calls `at`, is `host:i:<method>`; a property's getter and setter are methods, the setter's fault raised as the
 host reported it, a virtual method called through `host_method_virtual`) and a field of a value
 type (`host:get:` and `host:set:<class>.<field>`; `o.f op= v` reads, computes and writes, the
 object evaluated once). A host's object is a register of `Any` words: the pointer itself, traced

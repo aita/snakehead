@@ -80,6 +80,9 @@ module Hidden = struct
 
   (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
      once and in Python's order before the setter is called *)
+  let host_container (loc : A.loc) = h (Printf.sprintf "container%d_%d" loc.line loc.col)
+  let host_index (loc : A.loc) = h (Printf.sprintf "index%d_%d" loc.line loc.col)
+  let host_sought (loc : A.loc) = h (Printf.sprintf "sought%d_%d" loc.line loc.col)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
   (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
