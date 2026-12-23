@@ -28,6 +28,7 @@ inline snakehead::Int LITERAL{};
 inline snakehead::Int SET{};
 inline snakehead::Int NOT{};
 inline snakehead::Int NEVER{};
+inline snakehead::str SPECIAL{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -38,6 +39,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, SET);
     snakehead::trace(snk_h_tracer, NOT);
     snakehead::trace(snk_h_tracer, NEVER);
+    snakehead::trace(snk_h_tracer, SPECIAL);
 }
 
 // ../../stdlib/snakehead_glob.py's top, which the initialisation runs.

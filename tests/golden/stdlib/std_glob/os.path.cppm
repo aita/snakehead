@@ -35,12 +35,12 @@ inline snakehead::str defpath{};
 inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
 inline snakehead::str devnull{};
 
-// L41: def normcase(s: StrPath) -> str:
+// L45: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
 SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*,
                                   snakehead::str> s);
 
-// L51: def join(a: StrPath, *p: StrPath) -> str:
+// L55: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -49,19 +49,19 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>> p);
 
-// L59: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str> p);
 
-// L73: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L77: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str> p);
 
-// L91: def dirname(p: StrPath) -> str:
+// L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 

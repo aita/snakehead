@@ -110,6 +110,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_setenv)(const
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_cpus)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_terminal)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_final_path)(const char *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_is_junction)(const char *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_copy)(std::int64_t,
                                                                          std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const char *,
@@ -580,6 +581,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept
 {
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(reinterpret_cast<const char *>(a0->data)));
+}
+
+// snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept
+{
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
@@ -1203,9 +1210,9 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, dirlist);
     {
-        auto&& snk_held_17 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_17);
-        for (snakehead::str envname : snk_held_17) {
+        auto&& snk_held_19 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_19);
+        for (snakehead::str envname : snk_held_19) {
             snakehead::shadow::root<2>(snk_roots_, envname);
             std::variant<snakehead::str, std::monostate> dirname = ::snk::os::getenv(envname,
                                                                                      std::variant<snakehead::str,
@@ -1713,9 +1720,9 @@ std::variant<NamedBinaryFile*, NamedTextFile*> NamedTemporaryFile(snakehead::str
     snakehead::shadow::root<4>(snk_roots_, dir);
     snakehead::shadow::root<5>(snk_roots_, errors);
     snakehead::shadow::root<6>(snk_roots_, result);
-    auto snk_held_18 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
-    snakehead::shadow::root<7>(snk_roots_, snk_held_18);
-    auto& [fd, path] = snk_held_18;
+    auto snk_held_20 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
+    snakehead::shadow::root<7>(snk_roots_, snk_held_20);
+    auto& [fd, path] = snk_held_20;
     SNK_CHECK(374);
     ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
                                                     std::variant<::snk::snakehead_files::PathLike*,

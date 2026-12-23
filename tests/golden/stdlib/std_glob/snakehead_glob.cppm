@@ -69,6 +69,7 @@ inline snakehead::Int LITERAL{};
 inline snakehead::Int SET{};
 inline snakehead::Int NOT{};
 inline snakehead::Int NEVER{};
+inline snakehead::str SPECIAL{};
 
 }  // namespace snk::snakehead_glob
 
@@ -85,6 +86,32 @@ export namespace snk::snakehead_glob {
 // L157: def has_magic(s: str) -> bool:
 SNK_SMALL bool has_magic(snakehead::str s);
 
+}  // namespace snk::snakehead_glob
+
+namespace snk::snakehead_glob {
+
+// L281: def _set_end(pat: str, i: int) -> int:
+// The place of the ] that ends the set whose text starts at i, or pat's length.
+snakehead::Int _set_end(snakehead::str pat, snakehead::Int i);
+
+// L294: def _chunks(pat: str, i: int, j: int) -> list[str]:
+// The text of a set, pat[i:j], cut at the hyphens that make ranges: each range is from the
+// last character of a chunk to the first of the next.
+snakehead::list<snakehead::str> _chunks(snakehead::str pat, snakehead::Int i, snakehead::Int j);
+
+}  // namespace snk::snakehead_glob
+
+export namespace snk::snakehead_glob {
+
+// L321: def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> translate_part(snakehead::str pat,
+                                                                                           snakehead::str star,
+                                                                                           snakehead::str question_mark);
+
+// L371: def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+snakehead::str join_translated_parts(snakehead::list<snakehead::str> parts,
+                                     snakehead::list<snakehead::Int> star_indices);
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
@@ -94,6 +121,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, SET);
     snakehead::trace(snk_h_tracer, NOT);
     snakehead::trace(snk_h_tracer, NEVER);
+    snakehead::trace(snk_h_tracer, SPECIAL);
 }
 
 // ../../stdlib/snakehead_glob.py's top, which the initialisation runs.

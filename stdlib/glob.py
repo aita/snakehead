@@ -4,17 +4,18 @@
 This is CPython 3.14's Lib/glob.py. Copyright (c) 2001 Python Software Foundation; All
 Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 (stdlib/LICENSE-CPYTHON in this repository).
-Changes: paths are strs; no dir_fd; matched without a regular expression, so translate() is not here.
+Changes: paths are strs; no dir_fd; matched without a regular expression.
 """
 
 import os
 from collections.abc import Iterator
 
 from snakehead_files import StrPath
-from snakehead_glob import Pattern
+from snakehead_glob import SPECIAL, Pattern
 from snakehead_glob import has_magic as has_magic
+from snakehead_glob import translate_part
 
-__all__ = ["escape", "glob", "iglob"]
+__all__ = ["escape", "glob", "iglob", "translate"]
 
 
 def glob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
@@ -156,3 +157,59 @@ def escape(pathname: str) -> str:
     # Metacharacters do not work in the drive part and shouldn't be escaped.
     drive, rest = os.path.splitdrive(pathname)
     return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
+
+
+def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str | None = None) -> str:
+    """Translate a pathname with shell wildcards to a regular expression.
+
+    If `recursive` is true, the pattern segment '**' will match any number
+    of path segments.
+
+    If `include_hidden` is true, wildcards can match path segments beginning
+    with a dot ('.').
+
+    If a str of separator characters is given to `seps`, they will be
+    used to split the pattern into segments and match path separators.  If
+    not given, os.path.sep and os.path.altsep (where available) are used.
+    """
+    used = [os.sep] if seps is None else [c for c in seps]
+    altsep = os.altsep
+    if seps is None and altsep is not None:
+        used.append(altsep)
+    escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
+    any_sep = f"[{escaped_seps}]" if len(used) > 1 else escaped_seps
+    not_sep = f"[^{escaped_seps}]"
+    if include_hidden:
+        one_last_segment = f"{not_sep}+"
+        one_segment = f"{one_last_segment}{any_sep}"
+        any_segments = f"(?:.+{any_sep})?"
+        any_last_segments = ".*"
+    else:
+        one_last_segment = f"[^{escaped_seps}.]{not_sep}*"
+        one_segment = f"{one_last_segment}{any_sep}"
+        any_segments = f"(?:{one_segment})*"
+        any_last_segments = f"{any_segments}(?:{one_last_segment})?"
+
+    results: list[str] = []
+    for s in used[1:]:
+        pat = pat.replace(s, used[0])
+    parts = pat.split(used[0])
+    last_part_idx = len(parts) - 1
+    for idx, part in enumerate(parts):
+        if part == "*":
+            results.append(one_segment if idx < last_part_idx else one_last_segment)
+        elif recursive and part == "**":
+            if idx < last_part_idx:
+                if parts[idx + 1] != "**":
+                    results.append(any_segments)
+            else:
+                results.append(any_last_segments)
+        else:
+            if part:
+                if not include_hidden and part[0] in "*?":
+                    results.append(r"(?!\.)")
+                results.extend(translate_part(part, f"{not_sep}*", not_sep)[0])
+            if idx < last_part_idx:
+                results.append(any_sep)
+    res = "".join(results)
+    return f"(?s:{res})\\z"

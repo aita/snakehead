@@ -35,13 +35,13 @@ inline snakehead::str defpath{};
 inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
 inline snakehead::str devnull{};
 
-// L59: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str> p);
 
-// L86: def basename(p: StrPath) -> str:
+// L90: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 

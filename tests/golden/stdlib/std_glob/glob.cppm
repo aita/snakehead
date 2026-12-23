@@ -9,7 +9,7 @@
 // This is CPython 3.14's Lib/glob.py. Copyright (c) 2001 Python Software Foundation; All
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository).
-// Changes: paths are strs; no dir_fd; matched without a regular expression, so translate() is not here.
+// Changes: paths are strs; no dir_fd; matched without a regular expression.
 module;
 
 #include <utility>
@@ -30,7 +30,7 @@ void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snake
             bool dironly, bool include_hidden);
 snakehead::str _join(snakehead::str dirname, snakehead::str basename);
 
-// L81: def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
+// L82: def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _iglob final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -85,7 +85,7 @@ struct _iglob final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
 
 export namespace snk::glob {
 
-// L47: def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False, include_hidden: bool = False) -> Iterator[str]:
+// L48: def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False, include_hidden: bool = False) -> Iterator[str]:
 // Return an iterator which yields the paths matching a `pathname` pattern.
 //
 // The pattern may contain simple shell-style wildcards a la
@@ -140,7 +140,7 @@ struct iglob final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L20: def glob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False, include_hidden: bool = False) -> list[str]:
+// L21: def glob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False, include_hidden: bool = False) -> list[str]:
 // Return a list of paths matching a `pathname` pattern.
 //
 // The pattern may contain simple shell-style wildcards a la
@@ -172,30 +172,47 @@ snakehead::list<snakehead::str> glob(snakehead::str pathname,
 
 namespace snk::glob {
 
-// L107: def _glob_in(dirname: str, basename: str, recursive: bool, dironly: bool, include_hidden: bool) -> list[str]:
+// L108: def _glob_in(dirname: str, basename: str, recursive: bool, dironly: bool, include_hidden: bool) -> list[str]:
 // The names, or for ** the paths, under a literal directory that match basename.
 snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str basename,
                                          bool recursive, bool dironly, bool include_hidden);
 
-// L126: def _names(dirname: str, dironly: bool) -> list[str]:
+// L127: def _names(dirname: str, dironly: bool) -> list[str]:
 // The names in a directory, or its directories' alone.
 snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly);
 
-// L134: def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden: bool) -> None:
+// L135: def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden: bool) -> None:
 // Appends the paths under a directory, relative to the one the search began at.
 void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snakehead::str prefix,
             bool dironly, bool include_hidden);
 
-// L143: def _join(dirname: str, basename: str) -> str:
+// L144: def _join(dirname: str, basename: str) -> str:
 SNK_SMALL snakehead::str _join(snakehead::str dirname, snakehead::str basename);
 
 }  // namespace snk::glob
 
 export namespace snk::glob {
 
-// L152: def escape(pathname: str) -> str:
+// L153: def escape(pathname: str) -> str:
 // Escape all special characters.
 snakehead::str escape(snakehead::str pathname);
+
+// L162: def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str | None = None) -> str:
+// Translate a pathname with shell wildcards to a regular expression.
+//
+// If `recursive` is true, the pattern segment '**' will match any number
+// of path segments.
+//
+// If `include_hidden` is true, wildcards can match path segments beginning
+// with a dot ('.').
+//
+// If a str of separator characters is given to `seps`, they will be
+// used to split the pattern into segments and match path separators.  If
+// not given, os.path.sep and os.path.altsep (where available) are used.
+snakehead::str translate(snakehead::str pat, bool recursive = false, bool include_hidden = false,
+                         std::variant<snakehead::str,
+                         std::monostate> seps = std::variant<snakehead::str,
+                         std::monostate>{std::in_place_index<1>});
 
 // ../../stdlib/glob.py's top, which the initialisation runs.
 void snk_h_top();

@@ -7,11 +7,11 @@ def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def ismount(path: PathLike | str) -> bool: may raise Exception, LookupError, ValueError, RecursionError, KeyboardInterrupt, UnicodeDecodeError, MemoryError, OverflowError, UnicodeEncodeError, IndexError, KeyError, TypeError, NotImplementedError, BaseException; may allocate; escapes path
+def ismount(path: PathLike | str) -> bool: may raise Exception, LookupError, ValueError, UnicodeDecodeError, IndexError, KeyError, UnicodeEncodeError; may allocate; escapes path
 def expanduser(path: PathLike | str) -> str: may allocate; escapes path
 def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
-def realpath(filename: PathLike | str, strict: bool) -> str: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, IndexError, KeyError, TypeError, NotImplementedError, BaseException; may allocate; escapes filename
+def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate; escapes filename
 def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
 def lexists(path: PathLike | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
 def isfile(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
@@ -20,4 +20,4 @@ def islink(path: PathLike | str) -> bool: may raise Exception, LookupError; may 
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 5f4db3d96141050dd5071ee7d4c8c9f6
+cpp-interface 1062b5a33e5b28e88f5fa631c10e9674

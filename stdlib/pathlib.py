@@ -492,6 +492,12 @@ class Path(PurePath):
         """Check if this path is a mount point"""
         return os.path.ismount(self._str)
 
+    def is_junction(self) -> bool:
+        """
+        Whether this path is a junction.
+        """
+        return os.path.isjunction(self._str)
+
     def is_symlink(self) -> bool:
         """Whether this path is a symbolic link."""
         return os.path.islink(self._str)

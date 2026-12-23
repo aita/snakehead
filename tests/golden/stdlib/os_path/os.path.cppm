@@ -23,6 +23,7 @@ export module os.path;
 
 import snakehead;
 import snakehead_files;
+import snakehead_osbase;
 
 export namespace snk::os::path {
 
@@ -35,11 +36,11 @@ inline snakehead::str defpath{};
 inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
 inline snakehead::str devnull{};
 
-// L46: def isabs(s: StrPath) -> bool:
+// L50: def isabs(s: StrPath) -> bool:
 // Test whether a path is absolute
 bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
 
-// L51: def join(a: StrPath, *p: StrPath) -> str:
+// L55: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -48,7 +49,7 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>> p);
 
-// L65: def splitext(p: StrPath) -> tuple[str, str]:
+// L69: def splitext(p: StrPath) -> tuple[str, str]:
 // Split the extension from a pathname.
 //
 // Extension is everything from the last dot to the end, ignoring
@@ -56,19 +57,22 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
 SNK_SMALL std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead_files::PathLike*,
                                                              snakehead::str> p);
 
-// L96: def ismount(path: StrPath) -> bool:
+// L100: def ismount(path: StrPath) -> bool:
 // Test whether a path is a mount point
 bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L118: def abspath(path: StrPath) -> str:
+// L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L123: def realpath(filename: StrPath, *, strict: bool = False) -> str:
+// L127: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
 // symbolic links encountered in the path.
 SNK_SMALL snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                  snakehead::str> filename, bool strict = false);
+                                  snakehead::str> filename,
+                                  std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                  bool> strict = std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                  bool>{std::in_place_index<1>, false});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

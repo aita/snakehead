@@ -135,9 +135,9 @@ void clear(snakehead::str top)
         snakehead::shadow::root<1>(snk_roots_, snk_h_item25_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(25);
-        auto snk_held_21 = snk_h_item25_8;
-        snakehead::shadow::root<3>(snk_roots_, snk_held_21);
-        auto& [here, dirs, files] = snk_held_21;
+        auto snk_held_23 = snk_h_item25_8;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_23);
+        auto& [here, dirs, files] = snk_held_23;
         snakehead::str name;
         snakehead::shadow::root<4>(snk_roots_, name);
         for (snakehead::str name_item_1 : files) {
@@ -374,10 +374,10 @@ void directories()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_22 = snakehead::list<snakehead::str>{"rmdir", "listdir", "remove", "stat",
+        auto&& snk_held_24 = snakehead::list<snakehead::str>{"rmdir", "listdir", "remove", "stat",
                                                              "chdir", "rename", "scandir"};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_22);
-        for (snakehead::str what : snk_held_22) {
+        snakehead::shadow::root<6>(snk_roots_, snk_held_24);
+        for (snakehead::str what : snk_held_24) {
             snakehead::shadow::root<7>(snk_roots_, what);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(61);
@@ -605,9 +605,9 @@ void walking()
     snakehead::shadow::root<0>(snk_roots_, here);
     snakehead::shadow::root<1>(snk_roots_, dirs);
     {
-        auto&& snk_held_23 = snakehead::list<bool>{true, false};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_23);
-        for (bool top_down : snk_held_23) {
+        auto&& snk_held_25 = snakehead::list<bool>{true, false};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_25);
+        for (bool top_down : snk_held_25) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(89);
             std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>> snk_h_item90_12;
@@ -1079,10 +1079,10 @@ void descriptors()
               ::snk::io::BufferedWriter*, snakehead::Int, snakehead::Int, snakehead::Int,
               ::snk::io::BufferedWriter*, ::snk::io::BufferedWriter*, snakehead::Int, Named*,
               ::snk::io::BufferedReader*, ::snk::io::BufferedReader*);
-    auto snk_held_24 = ::snk::os::pipe();
-    snakehead::shadow::root<0>(snk_roots_, snk_held_24);
+    auto snk_held_26 = ::snk::os::pipe();
+    snakehead::shadow::root<0>(snk_roots_, snk_held_26);
     snakehead::shadow::safe_point();
-    auto& [r, w] = snk_held_24;
+    auto& [r, w] = snk_held_26;
     SNK_CHECK(129);
     // L130: print(os.write(w, b"through"), os.read(r, 4), os.read(r, 100), os.isatty(r))
     snakehead::Int write_1 = ::snk::os::write(w, snakehead::bytes(std::string_view("through", 7)));

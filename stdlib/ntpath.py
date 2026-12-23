@@ -5,17 +5,33 @@ The code and the docstrings are CPython 3.14's Lib/ntpath.py and Lib/genericpath
 Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
 strs alone; expandvars() read by hand; normcase() lowers with str.lower(); realpath() asks the system
-for the final path, and gives the absolute one where there is none; no isreserved, isjunction or
-isdevdrive.
+for the final path, and gives the absolute one where there is none; no isdevdrive.
 """
 
+from collections.abc import Iterable
+from errno import ENOENT
+
 from snakehead_files import StrPath, decode_name, encode_path, fspath, path_error, taken
-from snakehead_osbase import environ, getcwd, lstat, stat, stat_result
+from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+from snakehead_osbase import AllowMissing, environ, getcwd
+from snakehead_osbase import isjunction as isjunction
+from snakehead_osbase import lstat, on_windows, stat, stat_result
 from snakehead_system import lib
 
-__all__ = ["abspath", "basename", "commonpath", "commonprefix", "dirname", "exists", "expanduser", "expandvars", "getatime",
-           "getctime", "getmtime", "getsize", "isabs", "isdir", "isfile", "islink", "ismount", "join", "lexists", "normcase",
-           "normpath", "realpath", "relpath", "samefile", "samestat", "split", "splitdrive", "splitext", "splitroot"]
+__all__ = ["ALLOW_MISSING", "abspath", "altsep", "basename", "commonpath", "commonprefix", "curdir", "defpath", "devnull",
+           "dirname", "exists", "expanduser", "expandvars", "extsep", "getatime", "getctime", "getmtime", "getsize", "isabs",
+           "isdir", "isfile", "isjunction", "islink", "ismount", "isreserved", "join", "lexists", "normcase", "normpath", "pardir",
+           "pathsep", "realpath", "relpath", "samefile", "sameopenfile", "samestat", "sep", "split", "splitdrive",
+           "splitext", "splitroot"]
+
+curdir = "."
+pardir = ".."
+extsep = "."
+sep = "\\"
+pathsep = ";"
+defpath = ".;C:\\bin"
+altsep: str | None = "/"
+devnull = "nul"
 
 
 def normcase(s: StrPath) -> str:
@@ -150,6 +166,34 @@ def ismount(path: StrPath) -> bool:
     return root != "" and not rest
 
 
+_reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+                            + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+
+
+def isreserved(path: StrPath) -> bool:
+    """Return true if the pathname is reserved by the system."""
+    # Refer to "Naming Files, Paths, and Namespaces":
+    # https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file
+    return any(_isreservedname(name) for name in splitroot(path)[2].replace("/", "\\").split("\\"))
+
+
+def _isreservedname(name: str) -> bool:
+    """Return true if the filename is reserved by the system."""
+    # Trailing dots and spaces are reserved.
+    if name.endswith((".", " ")):
+        return name not in (".", "..")
+    # Wildcards, separators, colon, and pipe (*?"<>/\\:|) are reserved.
+    # ASCII control characters (0-31) are reserved.
+    # Colon is reserved for file streams (e.g. "name:stream[:type]").
+    for c in name:
+        if c < " " or c in '"*:<>?|/\\':
+            return True
+    # DOS device names are reserved (e.g. "nul" or "nul .txt"). The rules
+    # are complex and vary across Windows versions. On the side of
+    # caution, return True for names that may not be reserved.
+    return name.partition(".")[0].rstrip(" ").upper() in _reserved_names
+
+
 def _profile() -> str:
     """The user's directory, or "" where the environment does not say."""
     profile = environ.get("USERPROFILE")
@@ -271,20 +315,32 @@ def abspath(path: StrPath) -> str:
     return normpath(name)
 
 
-def realpath(path: StrPath, *, strict: bool = False) -> str:
+def realpath(path: StrPath, *, strict: bool | AllowMissing = False) -> str:
     """Return the canonical path of the specified filename, eliminating any
     symbolic links encountered in the path."""
     whole = abspath(path)
+    if not on_windows:
+        return whole
+    if normcase(path) == "nul":
+        return "\\\\.\\NUL"
+    missing = isinstance(strict, AllowMissing)
+    strictly = strict if isinstance(strict, bool) else True
+    if "\0" in whole:
+        if strictly:
+            raise OSError("embedded null character in path")
+        return whole
     n = lib.sys_final_path(encode_path(whole))
     if n >= 0:
         return decode_name(taken(n))
-    if strict:
-        raise path_error(n, whole)
+    if strictly:
+        e = path_error(n, whole)
+        if not (missing and e.errno == ENOENT):
+            raise e
     # the part that exists, resolved, and the rest as it is
     head, tail = split(whole)
     if not tail:
         return whole
-    return join(realpath(head), tail)
+    return join(realpath(head, strict=strict), tail)
 
 
 def relpath(path: StrPath, start: StrPath | None = None) -> str:
@@ -307,13 +363,14 @@ def relpath(path: StrPath, start: StrPath | None = None) -> str:
     return "\\".join(parts) if parts else "."
 
 
-def commonpath(paths: list[str]) -> str:
+def commonpath(paths: Iterable[str]) -> str:
     """Given an iterable of path names, returns the longest common sub-path."""
-    if not paths:
+    names = list(paths)
+    if not names:
         raise ValueError("commonpath() arg is an empty iterable")
-    drive, root, tail = splitroot(paths[0].replace("/", "\\"))
+    drive, root, tail = splitroot(names[0].replace("/", "\\"))
     common = [c for c in tail.split("\\") if c and c != "."]
-    for path in paths[1:]:
+    for path in names[1:]:
         d, r, t = splitroot(path.replace("/", "\\"))
         if d.lower() != drive.lower():
             raise ValueError("Paths don't have the same drive")
@@ -402,6 +459,11 @@ def samestat(s1: stat_result, s2: stat_result) -> bool:
     return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
 
 
+def sameopenfile(fp1: int, fp2: int) -> bool:
+    """Test whether two open file objects reference the same file"""
+    return samestat(stat(fp1), stat(fp2))
+
+
 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
     """Test whether two pathnames reference the same actual file or directory
 
@@ -411,12 +473,13 @@ def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
     return samestat(stat(f1), stat(f2))
 
 
-def commonprefix(m: list[str]) -> str:
+def commonprefix(m: Iterable[str]) -> str:
     """Given a list of pathnames, returns the longest common leading component"""
-    if not m:
+    names = list(m)
+    if not names:
         return ""
-    s1 = min(m)
-    s2 = max(m)
+    s1 = min(names)
+    s2 = max(names)
     for i, c in enumerate(s1):
         if i >= len(s2) or c != s2[i]:
             return s1[:i]

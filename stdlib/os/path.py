@@ -13,6 +13,7 @@ Changes: none.
 import ntpath
 import posixpath
 import sys
+from collections.abc import Iterable
 from posixpath import commonprefix as commonprefix
 from posixpath import exists as exists
 from posixpath import getatime as getatime
@@ -24,9 +25,12 @@ from posixpath import isfile as isfile
 from posixpath import islink as islink
 from posixpath import lexists as lexists
 from posixpath import samefile as samefile
+from posixpath import sameopenfile as sameopenfile
 from posixpath import samestat as samestat
 from snakehead_files import StrPath
-from snakehead_osbase import on_windows
+from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+from snakehead_osbase import AllowMissing, on_windows
+from snakehead_osbase import isjunction as isjunction
 
 curdir = "."
 pardir = ".."
@@ -120,13 +124,13 @@ def abspath(path: StrPath) -> str:
     return ntpath.abspath(path) if on_windows else posixpath.abspath(path)
 
 
-def realpath(filename: StrPath, *, strict: bool = False) -> str:
+def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
     """Return the canonical path of the specified filename, eliminating any
     symbolic links encountered in the path."""
     if sys.platform == "win32":
-        return ntpath.realpath(filename, strict=strict)
+        return ntpath.realpath(filename, strict=strict if isinstance(strict, bool) else ntpath.ALLOW_MISSING)
     else:
-        return posixpath.realpath(filename, strict=strict)
+        return posixpath.realpath(filename, strict=strict if isinstance(strict, bool) else posixpath.ALLOW_MISSING)
 
 
 def relpath(path: StrPath, start: StrPath | None = None) -> str:
@@ -134,6 +138,6 @@ def relpath(path: StrPath, start: StrPath | None = None) -> str:
     return ntpath.relpath(path, start) if on_windows else posixpath.relpath(path, start)
 
 
-def commonpath(paths: list[str]) -> str:
+def commonpath(paths: Iterable[str]) -> str:
     """Given a sequence of path names, returns the longest common sub-path."""
     return ntpath.commonpath(paths) if on_windows else posixpath.commonpath(paths)

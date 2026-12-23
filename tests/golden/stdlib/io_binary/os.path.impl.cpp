@@ -30,25 +30,25 @@ import snakehead_sys;
 
 namespace snk::os::path {
 
-// L59: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str> p)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
-    // L62: return ntpath.split(p) if on_windows else posixpath.split(p)
+    // L66: return ntpath.split(p) if on_windows else posixpath.split(p)
     std::pair<snakehead::str, snakehead::str> value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(p), std::pair<snakehead::str, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
         std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
-        SNK_CHECK(62);
+        SNK_CHECK(66);
         snakehead::shadow::root<1>(snk_roots_, value_1 = split_1);
     } else {
         std::pair<snakehead::str, snakehead::str> split_2 = ::snk::posixpath::split(p);
-        SNK_CHECK(62);
+        SNK_CHECK(66);
         snakehead::shadow::root<1>(snk_roots_, value_1 = split_2);
     }
     return value_1;
@@ -64,7 +64,7 @@ void snk_h_top()
     ::snk::posixpath::snk_h_init();
     SNK_CHECK(14);
     ::snk::snakehead_osbase::snk_h_init();
-    SNK_CHECK(29);
+    SNK_CHECK(31);
     ::snk::os::path::curdir = snakehead::stored_global<snakehead::str>(".");
     ::snk::os::path::pardir = snakehead::stored_global<snakehead::str>("..");
     ::snk::os::path::extsep = snakehead::stored_global<snakehead::str>(".");

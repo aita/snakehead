@@ -10,8 +10,7 @@
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
 // strs alone; expandvars() read by hand; normcase() lowers with str.lower(); realpath() asks the system
-// for the final path, and gives the absolute one where there is none; no isreserved, isjunction or
-// isdevdrive.
+// for the final path, and gives the absolute one where there is none; no isdevdrive.
 module;
 
 #include <cstddef>
@@ -205,6 +204,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept;
+
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
                                                                          snakehead::Int a1) noexcept;
@@ -271,33 +273,43 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
 
 export namespace snk::ntpath {
 
-// L21: def normcase(s: StrPath) -> str:
+inline snakehead::str curdir{};
+inline snakehead::str pardir{};
+inline snakehead::str extsep{};
+inline snakehead::str sep{};
+inline snakehead::str pathsep{};
+inline snakehead::str defpath{};
+inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::str devnull{};
+inline snakehead::frozenset<snakehead::str> _reserved_names = snakehead::frozenset<snakehead::str>(nullptr);
+
+// L37: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.
 //
 // Makes all characters lowercase and all slashes into backslashes.
 SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*,
                                   snakehead::str> s);
 
-// L35: def join(path: StrPath, *paths: StrPath) -> str:
+// L51: def join(path: StrPath, *paths: StrPath) -> str:
 // Join two (or more) paths.
 snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                     snakehead::str>> paths);
 
-// L66: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L82: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive/UNC sharepoint and relative path specifiers.
 // Returns a 2-tuple (drive_or_unc, path); either part may be empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str> p);
 
-// L73: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// L89: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
 // The tail contains anything after the root.
 std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                                      snakehead::str> p);
 
-// L103: def split(p: StrPath) -> tuple[str, str]:
+// L119: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.
 //
 // Return tuple (head, tail) where tail is everything after the final slash.
@@ -305,9 +317,23 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p);
 
-// L139: def dirname(p: StrPath) -> str:
+// L155: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, curdir);
+    snakehead::trace(snk_h_tracer, pardir);
+    snakehead::trace(snk_h_tracer, extsep);
+    snakehead::trace(snk_h_tracer, sep);
+    snakehead::trace(snk_h_tracer, pathsep);
+    snakehead::trace(snk_h_tracer, defpath);
+    snakehead::trace(snk_h_tracer, altsep);
+    snakehead::trace(snk_h_tracer, devnull);
+    snakehead::trace(snk_h_tracer, _reserved_names);
+}
 
 // ../../stdlib/ntpath.py's top, which the initialisation runs.
 void snk_h_top();

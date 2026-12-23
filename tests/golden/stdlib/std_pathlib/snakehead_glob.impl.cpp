@@ -1246,6 +1246,7 @@ void snk_h_top()
     ::snk::snakehead_glob::SET = 3;
     ::snk::snakehead_glob::NOT = 4;
     ::snk::snakehead_glob::NEVER = 5;
+    ::snk::snakehead_glob::SPECIAL = snakehead::stored_global<snakehead::str>("()[]{}?*+-|^$\\.&~# \t\n\r\013\014");
 }
 
 // The module's initialisation (../../stdlib/snakehead_glob.py's top): it runs once, at the first import of the module (again after one that raised).

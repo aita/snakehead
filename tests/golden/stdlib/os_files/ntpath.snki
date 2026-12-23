@@ -1,6 +1,6 @@
 snakehead-interface 1
 module ntpath (../../stdlib/ntpath.py)
-imports snakehead_files snakehead_osbase
+imports errno_ snakehead_files snakehead_osbase
 def normcase(s: PathLike | str) -> str: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes s
 def isabs(s: PathLike | str) -> bool: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes s
 def join(path: PathLike | str, paths: tuple[PathLike | str, ...]) -> str: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes path
@@ -13,4 +13,4 @@ def normpath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInt
 def abspath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, MemoryError; may allocate; escapes path, start
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface fd2d83e04c1711bb860db7b6219ccea1
+cpp-interface 4331e6c85716acad17c3d3c70c9990f9

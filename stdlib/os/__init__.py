@@ -205,6 +205,10 @@ class DirEntry:
             return path.isfile(self.path) if follow_symlinks else _kind_of(self.path) == 0o100000
         return self._kind == "f"
 
+    def is_junction(self) -> bool:
+        """Return True if the entry is a junction; cached per entry."""
+        return path.isjunction(self.path)
+
     def is_symlink(self) -> bool:
         """Return True if the entry is a symbolic link; cached per entry."""
         return path.islink(self.path) if self._kind == "u" else self._kind == "l"

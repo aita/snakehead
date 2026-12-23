@@ -107,6 +107,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_setenv)(const
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_cpus)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_terminal)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_final_path)(const char *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_is_junction)(const char *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_copy)(std::int64_t,
                                                                          std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const char *,
@@ -579,6 +580,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(c
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(reinterpret_cast<const char *>(a0->data)));
 }
 
+// snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept
+{
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(reinterpret_cast<const char *>(a0->data)));
+}
+
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
                                                                          snakehead::Int a1) noexcept
@@ -843,9 +850,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                   79);
     }
     {
-        auto&& snk_held_20 = snakehead::list<snakehead::str>{a, b};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_20);
-        for (snakehead::str fn : snk_held_20) {
+        auto&& snk_held_22 = snakehead::list<snakehead::str>{a, b};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_22);
+        for (snakehead::str fn : snk_held_22) {
             snakehead::shadow::root<5>(snk_roots_, fn);
             bool continuing = false;
             snakehead::Int mode;

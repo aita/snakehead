@@ -10,7 +10,7 @@
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
 // strs alone; expandvars() read by hand, with no regular expression; no home directories of other
-// users (no pwd module); realpath() without ALLOW_MISSING.
+// users (no pwd module).
 module;
 
 #include <utility>
@@ -24,12 +24,21 @@ import snakehead_files;
 
 export namespace snk::posixpath {
 
-// L21: def normcase(s: StrPath) -> str:
+inline snakehead::str curdir{};
+inline snakehead::str pardir{};
+inline snakehead::str extsep{};
+inline snakehead::str sep{};
+inline snakehead::str pathsep{};
+inline snakehead::str defpath{};
+inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::str devnull{};
+
+// L34: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
 SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*,
                                   snakehead::str> s);
 
-// L31: def join(a: StrPath, *p: StrPath) -> str:
+// L44: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -38,41 +47,54 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                     snakehead::str>> p);
 
-// L48: def split(p: StrPath) -> tuple[str, str]:
+// L61: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p);
 
-// L77: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L90: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str> p);
 
-// L101: def dirname(p: StrPath) -> str:
+// L114: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
-// L291: def exists(path: StrPath | int) -> bool:
+// L313: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path);
 
-// L300: def lexists(path: StrPath) -> bool:
+// L322: def lexists(path: StrPath) -> bool:
 // Test whether a path exists.  Returns True for broken symbolic links
 bool lexists(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L309: def isfile(path: StrPath | int) -> bool:
+// L331: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
 bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path);
 
-// L318: def isdir(s: StrPath | int) -> bool:
+// L340: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> s);
 
-// L327: def islink(path: StrPath) -> bool:
+// L356: def islink(path: StrPath) -> bool:
 // Test whether a path is a symbolic link
 bool islink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, curdir);
+    snakehead::trace(snk_h_tracer, pardir);
+    snakehead::trace(snk_h_tracer, extsep);
+    snakehead::trace(snk_h_tracer, sep);
+    snakehead::trace(snk_h_tracer, pathsep);
+    snakehead::trace(snk_h_tracer, defpath);
+    snakehead::trace(snk_h_tracer, altsep);
+    snakehead::trace(snk_h_tracer, devnull);
+}
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.
 void snk_h_top();

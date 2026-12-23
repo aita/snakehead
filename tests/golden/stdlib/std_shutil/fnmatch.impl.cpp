@@ -9,10 +9,13 @@
 // fnmatch(FILENAME, PATTERN) matches according to the local convention.
 // fnmatchcase(FILENAME, PATTERN) always takes case in account.
 //
+// The function translate(PATTERN) returns a regular expression
+// corresponding to PATTERN.  (It does not compile it.)
+//
 // This is CPython 3.14's Lib/fnmatch.py. Copyright (c) 2001 Python Software Foundation; All
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository).
-// Changes: names and patterns are strs; matched without a regular expression, so translate() is not here.
+// Changes: names and patterns are strs; matched without a regular expression.
 module;
 
 #include <variant>
@@ -28,7 +31,7 @@ import snakehead_glob;
 
 namespace snk::fnmatch {
 
-// L39: def filter(names: Iterable[str], pat: str) -> list[str]:
+// L42: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
 snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* names,
                                        snakehead::str pat)
@@ -47,27 +50,27 @@ snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* name
                                                                      false, "");
     snakehead::shadow::root<3>(snk_roots_, pattern);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(41);
-    snakehead::list<snakehead::str> snk_h_comp_42_11;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_42_11);
-    snakehead::str snk_h_v_name_42_11;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_42_11);
-    // L42: [name for name in names if pattern.matches(os.path.normcase(name))]
+    SNK_CHECK(44);
+    snakehead::list<snakehead::str> snk_h_comp_45_11;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_45_11);
+    snakehead::str snk_h_v_name_45_11;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_45_11);
+    // L45: [name for name in names if pattern.matches(os.path.normcase(name))]
     snakehead::Iterator<snakehead::str>* generator_1 = names;
     snakehead::shadow::root<6>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_v_name_42_11)) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_42_11);
-        // L42: [name for name in names if pattern.matches(os.path.normcase(name))]
+    while (generator_1->next(snk_h_v_name_45_11)) {
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_45_11);
+        // L45: [name for name in names if pattern.matches(os.path.normcase(name))]
         bool matches_1 = pattern->matches(::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*,
-                                                                    snakehead::str>{std::in_place_index<1>, snk_h_v_name_42_11}));
-        SNK_CHECK(42);
+                                                                    snakehead::str>{std::in_place_index<1>, snk_h_v_name_45_11}));
+        SNK_CHECK(45);
         if (matches_1) {
-            snk_h_comp_42_11.append(snk_h_v_name_42_11);
+            snk_h_comp_45_11.append(snk_h_v_name_45_11);
         }
     }
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_42_11);
-    SNK_CHECK(42);
-    return snk_h_comp_42_11;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_45_11);
+    SNK_CHECK(45);
+    return snk_h_comp_45_11;
 }
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
@@ -75,9 +78,9 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     ::snk::os::snk_h_init();
-    SNK_CHECK(13);
-    ::snk::snakehead_glob::snk_h_init();
     SNK_CHECK(16);
+    ::snk::snakehead_glob::snk_h_init();
+    SNK_CHECK(19);
 }
 
 // The module's initialisation (../../stdlib/fnmatch.py's top): it runs once, at the first import of the module (again after one that raised).

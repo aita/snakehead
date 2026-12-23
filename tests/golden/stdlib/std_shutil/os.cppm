@@ -210,6 +210,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept;
+
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
                                                                          snakehead::Int a1) noexcept;
@@ -313,22 +316,26 @@ struct DirEntry : snakehead::Object {
     // Return True if the entry is a file; cached per entry.
     SNK_SMALL bool is_file(bool follow_symlinks = true);
 
-    // L208: def is_symlink(self) -> bool:
+    // L208: def is_junction(self) -> bool:
+    // Return True if the entry is a junction; cached per entry.
+    SNK_SMALL bool is_junction();
+
+    // L212: def is_symlink(self) -> bool:
     // Return True if the entry is a symbolic link; cached per entry.
     SNK_SMALL bool is_symlink();
 
-    // L212: def stat(self, *, follow_symlinks: bool = True) -> stat_result:
+    // L216: def stat(self, *, follow_symlinks: bool = True) -> stat_result:
     // Return stat_result object for the entry; cached per entry.
     SNK_SMALL ::snk::snakehead_osbase::stat_result* stat(bool follow_symlinks = true);
 
-    // L216: def inode(self) -> int:
+    // L220: def inode(self) -> int:
     // Return inode of the entry; cached per entry.
     SNK_SMALL snakehead::Int inode();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L228: class ScandirIterator:
+// L232: class ScandirIterator:
 // The entries of a directory: iterated, and closed by `with`.
 struct ScandirIterator : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -357,7 +364,7 @@ struct ScandirIterator : snakehead::Object {
 
 namespace snk::os {
 
-// L268: class _Place:
+// L272: class _Place:
 // A directory walk() has still to list, or one listed whose names wait (topdown false).
 struct Place_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -365,7 +372,7 @@ struct Place_ : snakehead::Object {
     snakehead::str path{};
     std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>, std::monostate> listed{};
 
-    // L271: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
+    // L275: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
     SNK_SMALL void init_(snakehead::str path, std::variant<std::tuple<snakehead::str,
                          snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
                          std::monostate> listed);
@@ -377,7 +384,7 @@ struct Place_ : snakehead::Object {
 
 export namespace snk::os {
 
-// L648: class terminal_size:
+// L652: class terminal_size:
 // A tuple of (columns, lines) for holding terminal window size
 struct terminal_size : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -388,10 +395,10 @@ struct terminal_size : snakehead::Object {
     // (object.__str__: its __repr__)
     snakehead::str str_();
 
-    // L651: def __init__(self, size: tuple[int, int]) -> None:
+    // L655: def __init__(self, size: tuple[int, int]) -> None:
     SNK_SMALL void init_(std::pair<snakehead::Int, snakehead::Int> size);
 
-    // L654: def __repr__(self) -> str:
+    // L658: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -412,7 +419,7 @@ inline snakehead::Int O_NOFOLLOW_{};
 inline snakehead::Int O_DIRECTORY_{};
 inline snakehead::Int O_BINARY{};
 
-// L276: def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None, followlinks: bool = False) -> Iterator[tuple[str, list[str], list[str]]]:
+// L280: def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None, followlinks: bool = False) -> Iterator[tuple[str, list[str], list[str]]]:
 // Directory tree generator.
 //
 // For each directory in the directory tree rooted at top (including top
@@ -471,16 +478,16 @@ struct walk final : snakehead::Generator<std::tuple<snakehead::str, snakehead::l
     snakehead::list<snakehead::str> names;
     bool failed;
     snakehead::OSError* e = nullptr;
-    std::int64_t snk_h_count339_24 = 0;
-    snakehead::str snk_h_counted339_24;
+    std::int64_t snk_h_count343_24 = 0;
+    snakehead::str snk_h_counted343_24;
     snakehead::Int i;
     snakehead::str entry;
     DirEntry* found = nullptr;
     snakehead::str child;
     snakehead::str p;
     Place_* tmp_1 = nullptr;
-    snakehead::list<snakehead::str> snk_h_counted339_24_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_counted339_24_it_1;
+    snakehead::list<snakehead::str> snk_h_counted343_24_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_counted343_24_it_1;
     std::pair<snakehead::Int, snakehead::str> values_2;
     DirEntry* direntry_1 = nullptr;
     bool is_dir_1;
@@ -511,7 +518,7 @@ struct walk final : snakehead::Generator<std::tuple<snakehead::str, snakehead::l
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L238: def __next__(self) -> DirEntry:
+// L242: def __next__(self) -> DirEntry:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct ScandirIterator_Zusnk_iterate final : snakehead::Generator<DirEntry*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -583,14 +590,14 @@ SNK_SMALL snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_
 
 namespace snk::os {
 
-// L221: def _kind_of(p: str) -> int:
+// L225: def _kind_of(p: str) -> int:
 snakehead::Int _kind_of(snakehead::str p);
 
 }  // namespace snk::os
 
 export namespace snk::os {
 
-// L254: def scandir(path: StrPath | None = None) -> ScandirIterator:
+// L258: def scandir(path: StrPath | None = None) -> ScandirIterator:
 // Return an iterator of DirEntry objects for given path.
 //
 // path can be specified as either str, bytes, or a path-like object.  If path
@@ -602,16 +609,16 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
                          std::monostate> path = std::variant<::snk::snakehead_files::PathLike*,
                          snakehead::str, std::monostate>{std::in_place_index<2>});
 
-// L365: def unlink(path: StrPath) -> None:
+// L369: def unlink(path: StrPath) -> None:
 // Remove a file (same as remove()).
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L378: def rename(src: StrPath, dst: StrPath) -> None:
+// L382: def rename(src: StrPath, dst: StrPath) -> None:
 // Rename a file or directory.
 void rename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst);
 
-// L427: def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+// L431: def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
 // Create a symbolic link pointing to src named dst.
 //
 // target_is_directory is required on Windows if the target is to be
@@ -622,17 +629,17 @@ void symlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src
              std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst,
              bool target_is_directory = false);
 
-// L443: def chmod(path: StrPath, mode: int) -> None:
+// L447: def chmod(path: StrPath, mode: int) -> None:
 // Change the access permissions of a file.
 void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode);
 
-// L451: def access(path: StrPath, mode: int) -> bool:
+// L455: def access(path: StrPath, mode: int) -> bool:
 // Use the real uid/gid to test for access to a path.
 SNK_SMALL bool access(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
                       snakehead::Int mode);
 
-// L456: def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+// L460: def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
 // Set the access and modified time of path.
 //
 // If times is not None, it must be a tuple (atime, mtime);
@@ -653,14 +660,14 @@ void utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
 
 namespace snk::os {
 
-// L480: def _nanoseconds(seconds: float) -> int:
+// L484: def _nanoseconds(seconds: float) -> int:
 SNK_SMALL snakehead::Int _nanoseconds(double seconds);
 
 }  // namespace snk::os
 
 export namespace snk::os {
 
-// L658: def get_terminal_size(fd: int = 1, /) -> terminal_size:
+// L662: def get_terminal_size(fd: int = 1, /) -> terminal_size:
 // Return the size of the terminal window as (columns, lines).
 terminal_size* get_terminal_size(snakehead::Int fd = 1);
 

@@ -355,6 +355,8 @@ struct Path : PurePath {
 
     SNK_SMALL bool is_mount();
 
+    SNK_SMALL bool is_junction();
+
     SNK_SMALL bool is_symlink();
 
     SNK_SMALL bool is_block_device();
@@ -413,7 +415,7 @@ struct Path : PurePath {
 
     Path* absolute();
 
-    SNK_SMALL Path* resolve(bool strict = false);
+    Path* resolve(bool strict = false);
 
     SNK_SMALL Path* readlink();
 
@@ -471,7 +473,7 @@ struct Path : PurePath {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L822: class PosixPath(Path):
+// L828: class PosixPath(Path):
 // Path subclass for non-Windows systems.
 //
 // On a POSIX system, instantiating a Path should return this object.
@@ -479,21 +481,21 @@ struct PosixPath : Path {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L828: def _is_windows(self) -> bool:
+    // L834: def _is_windows(self) -> bool:
     bool _is_windows() override;
 
-    // L822: class PosixPath(Path):
+    // L828: class PosixPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
                                                snakehead::str> snk_h_maker_arg0) override;
 
-    // L822: class PosixPath(Path):
+    // L828: class PosixPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
                                        snakehead::str> snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L834: class WindowsPath(Path):
+// L840: class WindowsPath(Path):
 // Path subclass for Windows systems.
 //
 // On a Windows system, instantiating a Path should return this object.
@@ -501,21 +503,21 @@ struct WindowsPath : Path {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L840: def _is_windows(self) -> bool:
+    // L846: def _is_windows(self) -> bool:
     bool _is_windows() override;
 
-    // L834: class WindowsPath(Path):
+    // L840: class WindowsPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(std::variant<::snk::snakehead_files::PathLike*,
                                                snakehead::str> snk_h_maker_arg0) override;
 
-    // L834: class WindowsPath(Path):
+    // L840: class WindowsPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(std::variant<::snk::snakehead_files::PathLike*,
                                        snakehead::str> snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L565: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
+// L571: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Path_Zuselected final : snakehead::Generator<Path*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -549,7 +551,7 @@ struct Path_Zuselected final : snakehead::Generator<Path*, snakehead::NoneType, 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L583: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None, follow_symlinks: bool = False) -> Iterator[tuple["Path", list[str], list[str]]]:
+// L589: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None, follow_symlinks: bool = False) -> Iterator[tuple["Path", list[str], list[str]]]:
 // Walk the directory tree from this directory, similar to os.walk().
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Path_walk final : snakehead::Generator<std::tuple<Path*, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>, snakehead::NoneType, snakehead::NoneType> {
@@ -613,7 +615,7 @@ snakehead::str _quoted(snakehead::str path);
 
 export namespace snk::pathlib {
 
-// L815: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+// L821: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // Open the file pointed to by this path and return a file object, as
 // the built-in open() function does.
 SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open(Path* self,

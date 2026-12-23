@@ -9,10 +9,13 @@
 // fnmatch(FILENAME, PATTERN) matches according to the local convention.
 // fnmatchcase(FILENAME, PATTERN) always takes case in account.
 //
+// The function translate(PATTERN) returns a regular expression
+// corresponding to PATTERN.  (It does not compile it.)
+//
 // This is CPython 3.14's Lib/fnmatch.py. Copyright (c) 2001 Python Software Foundation; All
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository).
-// Changes: names and patterns are strs; matched without a regular expression, so translate() is not here.
+// Changes: names and patterns are strs; matched without a regular expression.
 module;
 
 #include <variant>
@@ -24,7 +27,7 @@ import snakehead;
 
 export namespace snk::fnmatch {
 
-// L39: def filter(names: Iterable[str], pat: str) -> list[str]:
+// L42: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
 snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* names,
                                        snakehead::str pat);

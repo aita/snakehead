@@ -53,4 +53,4 @@ class TemporaryDirectory: heap
 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, KeyboardInterrupt, RecursionError; may allocate; escapes name, ignore_errors, repeated
 def _resetperms(path: str) -> None: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 43b6fb57086ae9357898224fa181f66d
+cpp-interface d7bc3178ca4ff0a2e662c5b963d51130

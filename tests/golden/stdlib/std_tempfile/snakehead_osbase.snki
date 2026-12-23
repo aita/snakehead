@@ -1,6 +1,8 @@
 snakehead-interface 1
 module snakehead_osbase (../../stdlib/snakehead_osbase.py)
 imports snakehead_files
+class AllowMissing: heap
+  def __repr__() -> str: noalloc
 def getcwd() -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate
 class stat_result: heap
   field st_mode: int
@@ -47,4 +49,4 @@ def put(name: str, value: str) -> None: may raise ValueError, Exception, Unicode
 def remove(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes name
 def Environ___iter__(self: Environ) -> Iterator[str]: generator; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface b175d8dde1a96cea824a10614916a551
+cpp-interface 6a5dbee93c5b6fbe6718456714c70e05

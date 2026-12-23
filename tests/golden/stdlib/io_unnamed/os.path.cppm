@@ -24,6 +24,7 @@ export module os.path;
 
 import snakehead;
 import snakehead_files;
+import snakehead_osbase;
 
 export namespace snk::os::path {
 
@@ -36,7 +37,7 @@ inline snakehead::str defpath{};
 inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
 inline snakehead::str devnull{};
 
-// L51: def join(a: StrPath, *p: StrPath) -> str:
+// L55: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -45,53 +46,56 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>> p);
 
-// L59: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str> p);
 
-// L73: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L77: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str> p);
 
-// L79: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// L83: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
 // The tail contains anything after the root.
 SNK_SMALL std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                                                snakehead::str> p);
 
-// L86: def basename(p: StrPath) -> str:
+// L90: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
-// L91: def dirname(p: StrPath) -> str:
+// L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
-// L96: def ismount(path: StrPath) -> bool:
+// L100: def ismount(path: StrPath) -> bool:
 // Test whether a path is a mount point
 bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L101: def expanduser(path: StrPath) -> str:
+// L105: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 SNK_SMALL snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*,
                                     snakehead::str> path);
 
-// L118: def abspath(path: StrPath) -> str:
+// L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 SNK_SMALL snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*,
                                  snakehead::str> path);
 
-// L123: def realpath(filename: StrPath, *, strict: bool = False) -> str:
+// L127: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
 // symbolic links encountered in the path.
 SNK_SMALL snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                  snakehead::str> filename, bool strict = false);
+                                  snakehead::str> filename,
+                                  std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                  bool> strict = std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                  bool>{std::in_place_index<1>, false});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -101,6 +101,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_setenv)(const
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_cpus)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_terminal)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_final_path)(const char *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_is_junction)(const char *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_copy)(std::int64_t,
                                                                          std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const char *,
@@ -571,6 +572,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept
 {
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(reinterpret_cast<const char *>(a0->data)));
+}
+
+// snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept
+{
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
@@ -1151,14 +1158,14 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_101_12);
     std::int64_t snk_h_count101_51_101_12 = 0;
     {
-        auto&& snk_held_15 = ::snk::errno_::_names;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_15);
-        for (snakehead::str snk_h_counted101_51_101_12 : snk_held_15) {
+        auto&& snk_held_6 = ::snk::errno_::_names;
+        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
+        for (snakehead::str snk_h_counted101_51_101_12 : snk_held_6) {
             snakehead::shadow::root<2>(snk_roots_, snk_h_counted101_51_101_12);
-            auto snk_held_16 = std::pair<snakehead::Int, snakehead::str>{snk_h_count101_51_101_12,
-                                                                         snk_h_counted101_51_101_12};
-            snakehead::shadow::root<3>(snk_roots_, snk_held_16);
-            auto& [snk_h_v_i_101_12, snk_h_v_name_101_12] = snk_held_16;
+            auto snk_held_7 = std::pair<snakehead::Int, snakehead::str>{snk_h_count101_51_101_12,
+                                                                        snk_h_counted101_51_101_12};
+            snakehead::shadow::root<3>(snk_roots_, snk_held_7);
+            auto& [snk_h_v_i_101_12, snk_h_v_name_101_12] = snk_held_7;
             snk_h_count101_51_101_12 += 1;
             // L101: {lib.sys_errno(i): name for i, name in enumerate(_names)}
             snakehead::Int sys_errno_70 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_errno_,

@@ -35,7 +35,7 @@ inline snakehead::str defpath{};
 inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
 inline snakehead::str devnull{};
 
-// L51: def join(a: StrPath, *p: StrPath) -> str:
+// L55: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -44,33 +44,33 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                               snakehead::str>> p);
 
-// L59: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str> p);
 
-// L86: def basename(p: StrPath) -> str:
+// L90: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
-// L91: def dirname(p: StrPath) -> str:
+// L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
-// L101: def expanduser(path: StrPath) -> str:
+// L105: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 SNK_SMALL snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*,
                                     snakehead::str> path);
 
-// L107: def expandvars(path: StrPath) -> str:
+// L111: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 SNK_SMALL snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*,
                                     snakehead::str> path);
 
-// L118: def abspath(path: StrPath) -> str:
+// L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 

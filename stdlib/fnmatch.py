@@ -4,18 +4,21 @@
 fnmatch(FILENAME, PATTERN) matches according to the local convention.
 fnmatchcase(FILENAME, PATTERN) always takes case in account.
 
+The function translate(PATTERN) returns a regular expression
+corresponding to PATTERN.  (It does not compile it.)
+
 This is CPython 3.14's Lib/fnmatch.py. Copyright (c) 2001 Python Software Foundation; All
 Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 (stdlib/LICENSE-CPYTHON in this repository).
-Changes: names and patterns are strs; matched without a regular expression, so translate() is not here.
+Changes: names and patterns are strs; matched without a regular expression.
 """
 
 import os
 from collections.abc import Iterable
 
-from snakehead_glob import Pattern
+from snakehead_glob import Pattern, join_translated_parts, translate_part
 
-__all__ = ["filter", "filterfalse", "fnmatch", "fnmatchcase"]
+__all__ = ["filter", "filterfalse", "fnmatch", "fnmatchcase", "translate"]
 
 
 def fnmatch(name: str, pat: str) -> bool:
@@ -55,3 +58,13 @@ def fnmatchcase(name: str, pat: str) -> bool:
     its arguments.
     """
     return Pattern(pat, False).matches(name)
+
+
+def translate(pat: str) -> str:
+    """Translate a shell PATTERN to a regular expression.
+
+    There is no way to quote meta-characters.
+    """
+
+    parts, star_indices = translate_part(pat, "*", ".")
+    return join_translated_parts(parts, star_indices)

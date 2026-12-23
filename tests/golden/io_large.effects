@@ -207,52 +207,53 @@ _platform: noraise; noalloc
 float_info.__init__: noraise; noalloc
 float_info.__repr__: noraise; may allocate: line 50 allocates a str
 $init: noraise; may allocate: line 55 allocates a float_info object (it escapes: stored in a module variable at line 55)
-[../../stdlib/snakehead_osbase.py]
-stat_result.__init__: may raise Exception; may allocate: line 34 makes an int that has no range (`lib.sys_stat_field(0)` is a call's result of plain int), which may be a big int, which allocates
-stat_result.__repr__: noraise; may allocate: line 52 makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates
-_seconds: noraise; may allocate: line 57 makes an int that has no range (`ns` is a parameter of plain int), which may be a big int, which allocates
-_stat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 61 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 83 makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates
-Environ.__init__: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 112 allocates a dict
-Environ._key: noraise; may allocate: line 126 allocates a str
-Environ.__getitem__: may raise KeyError; may allocate: line 129 calls Environ._key, which allocates a str (line 126)
-Environ.__setitem__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 135 calls Environ._key, which allocates a str (line 126)
-Environ.__delitem__: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError, IndexError; may allocate: line 140 calls Environ._key, which allocates a str (line 126)
-Environ.__contains__: noraise; may allocate: line 147 calls Environ._key, which allocates a str (line 126)
-Environ.__len__: noraise; noalloc
-Environ.__iter__: noraise; may allocate: line 152 creates a generator, which allocates its frame
-Environ.__repr__: noraise; may allocate: line 157 allocates a list
-Environ.get: noraise; may allocate: line 162 calls Environ._key, which allocates a str (line 126)
-Environ.keys: noraise; may allocate: line 166 allocates a list
-Environ.values: noraise; may allocate: line 169 allocates a list
-Environ.items: noraise; may allocate: line 172 allocates a list
-Environ.copy: noraise; may allocate: line 175 allocates a dict
-Environ.setdefault: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError; may allocate: line 178 calls Environ.__contains__, which calls Environ._key, which allocates a str (line 126)
-Environ.pop: may raise KeyError, Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate: line 183 calls Environ._key, which allocates a str (line 126)
-Environ.update: may raise RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 193 calls Environ.__setitem__, which calls Environ._key, which allocates a str (line 126)
-put: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 199 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-remove: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 206 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Environ___iter__: noraise; may allocate: line 152 is a generator, whose call allocates its frame
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 19 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
-[../../stdlib/ntpath.py]
-splitroot: noraise; may allocate: line 78 allocates a str
-split: may raise IndexError; may allocate: line 108 calls splitroot, which allocates a str (line 78)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 19)
 [../../stdlib/errno.py]
 $init: may raise Exception; may allocate: line 21 makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/snakehead_osbase.py]
+AllowMissing.__repr__: noraise; noalloc
+stat_result.__init__: may raise Exception; may allocate: line 44 makes an int that has no range (`lib.sys_stat_field(0)` is a call's result of plain int), which may be a big int, which allocates
+stat_result.__repr__: noraise; may allocate: line 62 makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates
+_seconds: noraise; may allocate: line 67 makes an int that has no range (`ns` is a parameter of plain int), which may be a big int, which allocates
+_stat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 71 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 93 makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates
+Environ.__init__: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 127 allocates a dict
+Environ._key: noraise; may allocate: line 141 allocates a str
+Environ.__getitem__: may raise KeyError; may allocate: line 144 calls Environ._key, which allocates a str (line 141)
+Environ.__setitem__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 150 calls Environ._key, which allocates a str (line 141)
+Environ.__delitem__: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError, IndexError; may allocate: line 155 calls Environ._key, which allocates a str (line 141)
+Environ.__contains__: noraise; may allocate: line 162 calls Environ._key, which allocates a str (line 141)
+Environ.__len__: noraise; noalloc
+Environ.__iter__: noraise; may allocate: line 167 creates a generator, which allocates its frame
+Environ.__repr__: noraise; may allocate: line 172 allocates a list
+Environ.get: noraise; may allocate: line 177 calls Environ._key, which allocates a str (line 141)
+Environ.keys: noraise; may allocate: line 181 allocates a list
+Environ.values: noraise; may allocate: line 184 allocates a list
+Environ.items: noraise; may allocate: line 187 allocates a list
+Environ.copy: noraise; may allocate: line 190 allocates a dict
+Environ.setdefault: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError; may allocate: line 193 calls Environ.__contains__, which calls Environ._key, which allocates a str (line 141)
+Environ.pop: may raise KeyError, Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate: line 198 calls Environ._key, which allocates a str (line 141)
+Environ.update: may raise RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 208 calls Environ.__setitem__, which calls Environ._key, which allocates a str (line 141)
+put: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 214 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+remove: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 221 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Environ___iter__: noraise; may allocate: line 167 is a generator, whose call allocates its frame
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 19 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/ntpath.py]
+splitroot: noraise; may allocate: line 94 allocates a str
+split: may raise IndexError; may allocate: line 124 calls splitroot, which allocates a str (line 94)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/posixpath.py]
-split: may raise MemoryError, OverflowError; may allocate: line 52 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-exists: may raise Exception, LookupError; may allocate: line 294 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
-isdir: may raise Exception, LookupError; may allocate: line 321 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 11 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
+split: may raise MemoryError, OverflowError; may allocate: line 65 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+exists: may raise Exception, LookupError; may allocate: line 316 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 93)
+isdir: may raise Exception, LookupError; may allocate: line 343 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 93)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
-split: may raise IndexError, MemoryError, OverflowError; may allocate: line 62 calls split, which calls splitroot, which allocates a str (line 78)
+split: may raise IndexError, MemoryError, OverflowError; may allocate: line 66 calls split, which calls splitroot, which allocates a str (line 94)
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
 [../../stdlib/os/__init__.py]
 mkdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-makedirs: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 78)
-unlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 368 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-remove: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 375 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+makedirs: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
+unlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 372 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+remove: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 379 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
 [io_large.py]
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 3 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)

@@ -49,6 +49,9 @@ def main() -> None:
     show(ROOT + "/*.py")
     show(ROOT + "/**/*.txt", True)
     show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
+    for pat in ["*.py", "**/*.py", "a/**/b", "?x[!a-c]/.y", "[]-a]", "a+b/**", "[b-a]", "[!]", "**", "x//y/", "[a-c&&d]"]:
+        print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+              glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
     print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
     it = glob.iglob("*.txt", root_dir=ROOT)
     print(next(it), next(it, "end"))

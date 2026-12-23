@@ -14,9 +14,19 @@ from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_
                              taken)
 from snakehead_system import lib
 
-__all__ = ["Environ", "environ", "getcwd", "lstat", "on_windows", "readlink", "stat", "stat_result"]
+__all__ = ["ALLOW_MISSING", "AllowMissing", "Environ", "environ", "getcwd", "isjunction", "lstat", "on_windows", "readlink", "stat", "stat_result"]
 
 on_windows: bool = lib.sys_is_windows() != 0
+
+
+class AllowMissing:
+    """Special value for use in realpath()."""
+
+    def __repr__(self) -> str:
+        return "os.path.ALLOW_MISSING"
+
+
+ALLOW_MISSING = AllowMissing()
 
 
 def getcwd() -> str:
@@ -85,6 +95,11 @@ def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
             raise os_error(r)
         return stat_result()
     return _stat(fspath(path), 1 if follow_symlinks else 0)
+
+
+def isjunction(path: StrPath) -> bool:
+    """Test whether a path is a junction"""
+    return lib.sys_is_junction(encode_path(fspath(path))) > 0
 
 
 def lstat(path: StrPath) -> stat_result:

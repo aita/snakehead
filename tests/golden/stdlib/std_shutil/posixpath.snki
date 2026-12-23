@@ -6,7 +6,7 @@ def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate;
 def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def realpath(filename: PathLike | str, strict: bool) -> str: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, IndexError, KeyError, BaseException; may allocate; escapes filename
+def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate; escapes filename
 def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
 def isfile(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
 def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes s
@@ -15,4 +15,4 @@ def getsize(filename: PathLike | int | str) -> int: may raise Exception, Unicode
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface b5ba452ed58972121ac6d3888aaf6699
+cpp-interface 22e831839de37d35db6b146130dc4244

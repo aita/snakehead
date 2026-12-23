@@ -14,6 +14,7 @@ class DirEntry: heap
   def __fspath__() -> str: noalloc
   def is_dir(follow_symlinks: bool) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
   def is_file(follow_symlinks: bool) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
+  def is_junction() -> bool: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate
   def is_symlink() -> bool: may raise Exception, LookupError; may allocate
   def stat(follow_symlinks: bool) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate
   def inode() -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate
@@ -38,4 +39,4 @@ def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, Unico
 def remove(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 12a25dc22a68c0b0a3d097fa938505ac
+cpp-interface c517a97dd485f02c6eae00712cd0335a

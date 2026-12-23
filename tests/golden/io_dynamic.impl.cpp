@@ -228,16 +228,16 @@ void snk_h_top()
     snakehead::list<snakehead::Any> snk_h_comp_26_6;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_26_6);
     {
-        auto&& snk_held_14 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("")),
+        auto&& snk_held_16 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("")),
                                                              snakehead::box(snakehead::str("rw")),
                                                              snakehead::box(snakehead::str("rr")),
                                                              snakehead::box(snakehead::str("tb")),
                                                              snakehead::box(snakehead::str("rbt")),
                                                              snakehead::box(snakehead::str("b")),
                                                              snakehead::box(snakehead::str("+"))};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_14);
+        snakehead::shadow::root<7>(snk_roots_, snk_held_16);
         snakehead::shadow::safe_point();
-        for (snakehead::Any snk_h_v_m_26_6 : snk_held_14) {
+        for (snakehead::Any snk_h_v_m_26_6 : snk_held_16) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_v_m_26_6);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);

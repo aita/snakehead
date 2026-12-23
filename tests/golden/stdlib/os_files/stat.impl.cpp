@@ -77,7 +77,7 @@ snakehead::str filemode(snakehead::Int mode)
     snakehead::Int bits;
     snakehead::shadow::root<3>(snk_roots_, bits);
     {
-        auto&& snk_held_20 = snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>>{std::tuple<snakehead::Int,
+        auto&& snk_held_22 = snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>>{std::tuple<snakehead::Int,
                                                                                                          snakehead::Int,
                                                                                                          snakehead::str>{6, S_ISUID_, "s"},
                                                                                                          std::tuple<snakehead::Int,
@@ -86,8 +86,8 @@ snakehead::str filemode(snakehead::Int mode)
                                                                                                          std::tuple<snakehead::Int,
                                                                                                          snakehead::Int,
                                                                                                          snakehead::str>{0, S_ISVTX_, "t"}};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_20);
-        for (auto [shift, special, letter] : snk_held_20) {
+        snakehead::shadow::root<4>(snk_roots_, snk_held_22);
+        for (auto [shift, special, letter] : snk_held_22) {
             // L106: bits = mode >> shift
             snakehead::Int rshift_1{};
             SNK_REQUIRE(snakehead::rshift(mode, shift, rshift_1), 106);

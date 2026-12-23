@@ -1,6 +1,6 @@
 snakehead-interface 1
 module ntpath (../../stdlib/ntpath.py)
-imports snakehead_files snakehead_osbase
+imports errno_ snakehead_files snakehead_osbase
 def normcase(s: PathLike | str) -> str: may allocate; escapes s
 def isabs(s: PathLike | str) -> bool: may allocate; escapes s
 def join(path: PathLike | str, paths: tuple[PathLike | str, ...]) -> str: may raise IndexError; may allocate; escapes path
@@ -11,14 +11,16 @@ def splitext(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may al
 def basename(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
 def ismount(path: PathLike | str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
+def isreserved(path: PathLike | str) -> bool: may raise ValueError; may allocate; escapes path
+def _isreservedname(name: str) -> bool: may raise ValueError; may allocate
 def _profile() -> str: may raise IndexError; may allocate
 def expanduser(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
 def _is_word(c: str) -> bool: noalloc
 def expandvars(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
 def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
-def realpath(path: PathLike | str, strict: bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes path
+def realpath(path: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes path
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, MemoryError; may allocate; escapes path, start
-def commonpath(paths: list[str]) -> str: may raise ValueError, IndexError; may allocate; escapes paths
+def commonpath(paths: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 8a6cc214d024a0f81719f6767b709b9d
+cpp-interface 8b3d0630d0362aead88f440a000e524d

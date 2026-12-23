@@ -208,6 +208,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept;
+
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
                                                                          snakehead::Int a1) noexcept;
@@ -325,29 +328,29 @@ SNK_SMALL snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_
                                                   snakehead::str,
                                                   std::monostate>{std::in_place_index<2>});
 
-// L365: def unlink(path: StrPath) -> None:
+// L369: def unlink(path: StrPath) -> None:
 // Remove a file (same as remove()).
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L443: def chmod(path: StrPath, mode: int) -> None:
+// L447: def chmod(path: StrPath, mode: int) -> None:
 // Change the access permissions of a file.
 void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode);
 
-// L497: def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+// L501: def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
 // Open a file for low level IO.  Returns a file descriptor (integer).
 snakehead::Int open(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
                     snakehead::Int flags, snakehead::Int mode = 511);
 
-// L510: def close(fd: int) -> None:
+// L514: def close(fd: int) -> None:
 // Close a file descriptor.
 void close(snakehead::Int fd);
 
-// L529: def write(fd: int, data: bytes, /) -> int:
+// L533: def write(fd: int, data: bytes, /) -> int:
 // Write a bytes object to a file descriptor.
 snakehead::Int write(snakehead::Int fd, snakehead::bytes data);
 
-// L593: def getenv(key: str, default: str | None = None) -> str | None:
+// L597: def getenv(key: str, default: str | None = None) -> str | None:
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
@@ -356,7 +359,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key
                                                               std::monostate> default_ = std::variant<snakehead::str,
                                                               std::monostate>{std::in_place_index<1>});
 
-// L625: def urandom(size: int, /) -> bytes:
+// L629: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 snakehead::bytes urandom(snakehead::Int size);
 

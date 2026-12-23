@@ -1,6 +1,8 @@
 snakehead-interface 1
 module snakehead_osbase (../../stdlib/snakehead_osbase.py)
 imports snakehead_files
+class AllowMissing: heap
+  def __repr__() -> str: noalloc
 def getcwd() -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate
 class stat_result: heap
   field st_mode: int
@@ -23,6 +25,7 @@ class stat_result: heap
 def _seconds(ns: int) -> float: may allocate
 def _stat(path: str, follow: int) -> stat_result: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, follow
 def stat(path: PathLike | int | str, follow_symlinks: bool) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes path
+def isjunction(path: PathLike | str) -> bool: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path
 def lstat(path: PathLike | str) -> stat_result: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def readlink(path: PathLike | str) -> str: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 class Environ: heap
@@ -48,4 +51,4 @@ def put(name: str, value: str) -> None: may raise ValueError, Exception, Unicode
 def remove(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes name
 def Environ___iter__(self: Environ) -> Iterator[str]: generator; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 836c11a6101df646ac9111bfd3a853c1
+cpp-interface ad2964dccbd78e2454e6254b8ba0cee8

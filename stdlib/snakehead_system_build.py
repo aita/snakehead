@@ -70,6 +70,7 @@ ffibuilder.cdef("""
     int64_t sys_cpus(void);
     int64_t sys_terminal(int64_t fd);
     int64_t sys_final_path(const char *path);
+    int64_t sys_is_junction(const char *path);
     int64_t sys_copy(int64_t from, int64_t to);
     int64_t sys_rmtree(const char *path, int64_t all);
     int64_t sys_disk(const char *path, int64_t which);
@@ -626,6 +627,22 @@ static HANDLE sys_look_at(const wchar_t *w, int follow)
 }
 
 /* The path a handle has, without its \\?\ (os.path.realpath) */
+static int64_t sys_is_junction(const char *path)
+{
+    WIN32_FIND_DATAW found;
+    HANDLE h;
+    wchar_t *w = sys_wide(path);
+    DWORD a;
+    if (w == NULL)
+        return -sys_code(ENOMEM);
+    a = GetFileAttributesW(w);
+    h = a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_REPARSE_POINT) ? FindFirstFileW(w, &found) : INVALID_HANDLE_VALUE;
+    free(w);
+    if (h == INVALID_HANDLE_VALUE)
+        return 0;
+    FindClose(h);
+    return found.dwReserved0 == 0xA0000003;   /* IO_REPARSE_TAG_MOUNT_POINT */
+}
 static int64_t sys_final_path(const char *path)
 {
     wchar_t out[32768], *w = sys_wide(path), *p = out;
@@ -1009,6 +1026,7 @@ static int64_t sys_readlink(const char *path)
     }
 }
 static int64_t sys_final_path(const char *path) { (void)path; return -sys_code(ENOSYS); }
+static int64_t sys_is_junction(const char *path) { (void)path; return 0; }
 static int64_t sys_chmod(const char *path, int64_t mode) { return chmod(path, (mode_t)mode) < 0 ? sys_error() : 0; }
 static int64_t sys_access(const char *path, int64_t mode) { return access(path, (int)mode) == 0; }
 static int64_t sys_utime(const char *path, int64_t atime_ns, int64_t mtime_ns, int64_t now)

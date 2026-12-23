@@ -310,6 +310,240 @@ SNK_SMALL bool has_magic(snakehead::str s)
     return s.contains("*") || s.contains("?") || s.contains("[");
 }
 
+}  // namespace snk::snakehead_glob
+
+namespace snk::snakehead_glob {
+
+// L281: def _set_end(pat: str, i: int) -> int:
+// The place of the ] that ends the set whose text starts at i, or pat's length.
+snakehead::Int _set_end(snakehead::str pat, snakehead::Int i)
+{
+    std::int64_t n = snakehead::len(pat).value();
+    snakehead::Int j = i;
+    if (j < snakehead::small(n) && pat.code_at(j) == U'!') {
+        j += 1;
+    }
+    if (j < snakehead::small(n) && pat.code_at(j) == U']') {
+        j += 1;
+    }
+    while (j < snakehead::small(n) && pat.code_at(j) != U']') {
+        j += 1;
+    }
+    return j;
+}
+
+// L294: def _chunks(pat: str, i: int, j: int) -> list[str]:
+// The text of a set, pat[i:j], cut at the hyphens that make ranges: each range is from the
+// last character of a chunk to the first of the next.
+snakehead::list<snakehead::str> _chunks(snakehead::str pat, snakehead::Int i, snakehead::Int j)
+{
+    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(pat), decltype(i), decltype(j),
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, pat);
+    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, j);
+    if (!pat.slice(i, j).contains("-")) {
+        snakehead::shadow::root<1>(snk_roots_, i);
+        snakehead::shadow::root<2>(snk_roots_, j);
+        return snakehead::list<snakehead::str>{pat.slice(i, j)};
+    } else {
+        snakehead::shadow::root<1>(snk_roots_, i);
+        snakehead::shadow::root<2>(snk_roots_, j);
+    }
+    snakehead::list<snakehead::str> chunks;
+    snakehead::shadow::root<3>(snk_roots_, chunks);
+    snakehead::Int k = pat.code_at(i) == U'!' ? i + 2 : i + 1;
+    snakehead::shadow::root<4>(snk_roots_, k);
+    while (true) {
+        snakehead::shadow::root<4>(snk_roots_, k = pat.find("-", k, j));
+        snakehead::shadow::root<2>(snk_roots_, j);
+        snakehead::shadow::root<4>(snk_roots_, k);
+        if (k < 0) {
+            break;
+        }
+        chunks.append(pat.slice(i, k));
+        snakehead::shadow::root<1>(snk_roots_, i);
+        snakehead::shadow::root<4>(snk_roots_, k);
+        snakehead::shadow::root<1>(snk_roots_, i = k + 1);
+        snakehead::shadow::root<4>(snk_roots_, k = k + 3);
+    }
+    snakehead::str chunk = pat.slice(i, j);
+    snakehead::shadow::root<5>(snk_roots_, chunk);
+    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, j);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    if (snakehead::len(chunk) != 0) {
+        chunks.append(chunk);
+    } else {
+        chunks.set(-1, chunks[-1] + "-");
+    }
+    snakehead::shadow::unroot<5>(snk_roots_);
+    for (std::int64_t k_i_1 = snakehead::len(chunks).value() - 1; k_i_1 > 0; k_i_1--) {
+        snakehead::shadow::root<4>(snk_roots_, k = k_i_1);
+        if (chunks[k - 1][-1] > chunks[k][0]) {
+            chunks.set(k - 1,
+                       chunks[k - 1].slice(0, -1) + chunks[k].slice(1, std::int64_t{9223372036854775807}));
+            chunks.erase(k);
+            snakehead::shadow::root<4>(snk_roots_, k);
+            SNK_CHECK(317);
+        }
+    }
+    return chunks;
+}
+
+}  // namespace snk::snakehead_glob
+
+namespace snk::snakehead_glob {
+
+// L321: def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> translate_part(snakehead::str pat,
+                                                                                           snakehead::str star,
+                                                                                           snakehead::str question_mark)
+{
+    SNK_LIB_FRAME(std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>>);
+    snakehead::list<snakehead::str> res;
+    snakehead::list<snakehead::Int> star_indices;
+    snakehead::Int i = 0;
+    std::int64_t n = snakehead::len(pat).value();
+    SNK_ROOTS(snakehead::ctx(), decltype(pat), decltype(star), decltype(question_mark),
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::str, snakehead::Int, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, pat);
+    snakehead::shadow::root<1>(snk_roots_, star);
+    snakehead::shadow::root<2>(snk_roots_, question_mark);
+    snakehead::shadow::root<3>(snk_roots_, res);
+    snakehead::shadow::root<4>(snk_roots_, star_indices);
+    snakehead::shadow::root<5>(snk_roots_, i);
+    while (i < snakehead::small(n)) {
+        snakehead::str c = pat[i];
+        snakehead::shadow::root<6>(snk_roots_, c);
+        snakehead::shadow::root<5>(snk_roots_, i = i + 1);
+        if (c == "*") {
+            star_indices.append(snakehead::len(res));
+            res.append(star);
+            while (i < snakehead::small(n) && pat.code_at(i) == U'*') {
+                snakehead::shadow::root<5>(snk_roots_, i += 1);
+            }
+        } else if (c == "?") {
+            res.append(question_mark);
+        } else if (c == "[") {
+            snakehead::Int j = ::snk::snakehead_glob::_set_end(pat, i);
+            snakehead::shadow::root<7>(snk_roots_, j);
+            SNK_CHECK(340);
+            if (j >= snakehead::small(n)) {
+                res.append("\\[");
+            } else {
+                snakehead::list<snakehead::str> chunks = ::snk::snakehead_glob::_chunks(pat, i, j);
+                snakehead::shadow::root<8>(snk_roots_, chunks);
+                SNK_CHECK(344);
+                snakehead::str stuff;
+                snakehead::shadow::root<9>(snk_roots_, stuff);
+                if (snakehead::len(chunks) == 1 && !pat.slice(i, j).contains("-")) {
+                    snakehead::shadow::root<5>(snk_roots_, i);
+                    snakehead::shadow::root<7>(snk_roots_, j);
+                    snakehead::shadow::root<9>(snk_roots_, stuff = chunks[0].replace("\\", "\\\\"));
+                } else {
+                    snakehead::shadow::root<5>(snk_roots_, i);
+                    snakehead::shadow::root<7>(snk_roots_, j);
+                    // L350: stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
+                    snakehead::list<snakehead::str> snk_h_comp_350_37;
+                    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_350_37);
+                    for (snakehead::str snk_h_v_s_350_37 : chunks) {
+                        snakehead::shadow::root<11>(snk_roots_, snk_h_v_s_350_37);
+                        snk_h_comp_350_37.append(snk_h_v_s_350_37.replace("\\",
+                                                                          "\\\\").replace("-", "\\-"));
+                    }
+                    snakehead::shadow::root<9>(snk_roots_,
+                                               stuff = snakehead::str("-").join(snk_h_comp_350_37));
+                    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_350_37);
+                    snakehead::shadow::unroot<10>(snk_roots_);
+                }
+                snakehead::shadow::root<5>(snk_roots_, i = j + 1);
+                if (snakehead::len(stuff) == 0) {
+                    res.append("(?!)");
+                } else if (stuff == "!") {
+                    res.append(".");
+                } else {
+                    // L360: stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
+                    snakehead::list<snakehead::str> snk_h_comp_360_36;
+                    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_360_36);
+                    {
+                        auto&& snk_held_20 = stuff.chars();
+                        snakehead::shadow::root<13>(snk_roots_, snk_held_20);
+                        for (snakehead::str snk_h_v_s_360_36 : snk_held_20) {
+                            snakehead::shadow::root<14>(snk_roots_, snk_h_v_s_360_36);
+                            snk_h_comp_360_36.append(snakehead::text_has("&~|",
+                                                                         snk_h_v_s_360_36) ? "\\" + snk_h_v_s_360_36 : snk_h_v_s_360_36);
+                        }
+                    }
+                    snakehead::shadow::root<9>(snk_roots_,
+                                               stuff = snakehead::str("").join(snk_h_comp_360_36));
+                    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_360_36);
+                    snakehead::shadow::unroot<12>(snk_roots_);
+                    if (stuff.code_at(0) == U'!') {
+                        snakehead::shadow::root<9>(snk_roots_,
+                                                   stuff = "^" + stuff.slice(1, snakehead::len(stuff)));
+                    } else if (stuff.code_at(0) == U'^' || stuff.code_at(0) == U'[') {
+                        snakehead::shadow::root<9>(snk_roots_, stuff = "\\" + stuff);
+                    }
+                    res.append(snakehead::format("[", stuff, "]"));
+                    snakehead::shadow::root<9>(snk_roots_, stuff);
+                }
+                snakehead::shadow::unroot<8>(snk_roots_);
+            }
+        } else {
+            res.append(::snk::snakehead_glob::SPECIAL.contains(c) ? "\\" + c : c);
+            snakehead::shadow::root<6>(snk_roots_, c);
+        }
+        snakehead::shadow::unroot<6>(snk_roots_);
+    }
+    return {res, star_indices};
+}
+
+// L371: def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+snakehead::str join_translated_parts(snakehead::list<snakehead::str> parts,
+                                     snakehead::list<snakehead::Int> star_indices)
+{
+    SNK_ROOTS(snakehead::ctx(), decltype(parts), decltype(star_indices), snakehead::Int,
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, parts);
+    snakehead::shadow::root<1>(snk_roots_, star_indices);
+    if (snakehead::len(star_indices) == 0) {
+        return "(?s:" + snakehead::str("").join(parts) + ")\\z";
+    }
+    snakehead::Int j = star_indices[0];
+    snakehead::shadow::root<2>(snk_roots_, j);
+    snakehead::list<snakehead::str> buffer = parts.slice(0, j);
+    snakehead::shadow::root<3>(snk_roots_, buffer);
+    snakehead::shadow::root<2>(snk_roots_, j);
+    snakehead::Int i = j + 1;
+    snakehead::shadow::root<4>(snk_roots_, i);
+    {
+        auto&& snk_held_21 = star_indices.slice(1, std::int64_t{9223372036854775807});
+        snakehead::shadow::root<5>(snk_roots_, snk_held_21);
+        for (snakehead::Int j_item_1 : snk_held_21) {
+            snakehead::shadow::root<6>(snk_roots_, j_item_1);
+            snakehead::shadow::root<2>(snk_roots_, j = j_item_1);
+            buffer.append("(?>.*?");
+            buffer.extend(parts.slice(i, j));
+            snakehead::shadow::root<4>(snk_roots_, i);
+            snakehead::shadow::root<2>(snk_roots_, j);
+            buffer.append(")");
+            snakehead::shadow::root<4>(snk_roots_, i = j + 1);
+        }
+    }
+    buffer.append(".*");
+    buffer.extend(parts.slice(i, std::int64_t{9223372036854775807}));
+    snakehead::shadow::root<4>(snk_roots_, i);
+    return "(?s:" + snakehead::str("").join(buffer) + ")\\z";
+}
+
 // ../../stdlib/snakehead_glob.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -322,6 +556,7 @@ void snk_h_top()
     ::snk::snakehead_glob::SET = 3;
     ::snk::snakehead_glob::NOT = 4;
     ::snk::snakehead_glob::NEVER = 5;
+    ::snk::snakehead_glob::SPECIAL = snakehead::stored_global<snakehead::str>("()[]{}?*+-|^$\\.&~# \t\n\r\013\014");
 }
 
 // The module's initialisation (../../stdlib/snakehead_glob.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -20,6 +20,13 @@ def main() -> None:
               ntpath.splitdrive(p), ntpath.normcase(p), ntpath.expanduser(p), ntpath.join(p, "x"), ntpath.join("C:\\y", p, "z"), ntpath.join("d:y", p))
     print(posixpath.commonpath(["/a/b/c", "/a/b", "/a/./b/d"]), posixpath.commonpath(["a/b", "c"]) == "", posixpath.commonprefix(["abc", "abd", "ab"]))
     print(ntpath.commonpath(["C:\\a\\b", "c:/A/b/c"]), posixpath.relpath("/a/b/c", "/a/d"), posixpath.relpath("/a", "/a"), ntpath.relpath("C:\\a\\b", "c:\\A\\c"))
+    print(posixpath.sep, posixpath.altsep, posixpath.pathsep, posixpath.defpath, posixpath.devnull, posixpath.curdir, posixpath.pardir, posixpath.extsep)
+    print(ntpath.sep, ntpath.altsep, ntpath.pathsep, ntpath.defpath, ntpath.devnull, ntpath.curdir, ntpath.pardir, ntpath.extsep)
+    print([p for p in ["nul", "nul .txt", "a/NUL", "com1.x", "com0", "a.", "a ", "..", "a:b", "a\x1f", "a*", "lpt\xb9", "c:/x", "conin$", "con1"] if ntpath.isreserved(p)])
+    names = {"/a/b", "/a/c"}
+    print(posixpath.commonpath(sorted(names)), posixpath.commonpath(iter(["/a", "/a/b"])), posixpath.commonprefix(sorted(names)), posixpath.isjunction("a"),
+          ntpath.isjunction("a"))
+    print(os.path.ALLOW_MISSING, os.path.isjunction("none"))
     none: list[str] = []
     for paths in (["/a", "b"], none):
         try:

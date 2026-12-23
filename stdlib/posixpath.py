@@ -5,17 +5,30 @@ The code and the docstrings are CPython 3.14's Lib/posixpath.py and Lib/genericp
 Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
 strs alone; expandvars() read by hand, with no regular expression; no home directories of other
-users (no pwd module); realpath() without ALLOW_MISSING.
+users (no pwd module).
 """
 
-from errno import ELOOP, ENOTDIR
+from collections.abc import Iterable
+from errno import ELOOP, ENOENT, ENOTDIR
 
 from snakehead_files import StrPath, fspath, path_error
-from snakehead_osbase import environ, getcwd, lstat, readlink, stat, stat_result
+from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+from snakehead_osbase import AllowMissing, environ, getcwd, lstat, readlink, stat, stat_result
 
-__all__ = ["abspath", "basename", "commonpath", "commonprefix", "dirname", "exists", "expanduser", "expandvars", "getatime",
-           "getctime", "getmtime", "getsize", "isabs", "isdir", "isfile", "islink", "ismount", "join", "lexists", "normcase",
-           "normpath", "realpath", "relpath", "samefile", "samestat", "split", "splitdrive", "splitext", "splitroot"]
+__all__ = ["ALLOW_MISSING", "abspath", "altsep", "basename", "commonpath", "commonprefix", "curdir", "defpath", "devnull",
+           "dirname", "exists", "expanduser", "expandvars", "extsep", "getatime", "getctime", "getmtime", "getsize", "isabs",
+           "isdir", "isfile", "isjunction", "islink", "ismount", "join", "lexists", "normcase", "normpath", "pardir",
+           "pathsep", "realpath", "relpath", "samefile", "sameopenfile", "samestat", "sep", "split", "splitdrive",
+           "splitext", "splitroot"]
+
+curdir = "."
+pardir = ".."
+extsep = "."
+sep = "/"
+pathsep = ":"
+defpath = "/bin:/usr/bin"
+altsep: str | None = None
+devnull = "/dev/null"
 
 
 def normcase(s: StrPath) -> str:
@@ -196,24 +209,29 @@ def abspath(path: StrPath) -> str:
     return normpath(name)
 
 
-def realpath(filename: StrPath, *, strict: bool = False) -> str:
+def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
     """Return the canonical path of the specified filename, eliminating any
     symbolic links encountered in the path."""
     name = fspath(filename)
-    # the parts not resolved yet, the next one last; after a link's target, the link and "" (which no
-    # part is): then the link is resolved, to where the path is
-    rest = [part for part in reversed(name.split("/")) if part]
+    missing = isinstance(strict, AllowMissing)
+    strictly = strict if isinstance(strict, bool) else True
+    # the parts not resolved yet, the next one last, and how many they are; after a link's target, the
+    # link and "/" (which no part is): then the link is resolved, to where the path is
+    rest = name.split("/")
+    rest.reverse()
+    count = len(rest)
     path = "/" if name.startswith("/") else getcwd()
     resolved: dict[str, str] = {}
     pending: set[str] = set()
-    while rest:
+    while count > 0:
         part = rest.pop()
-        if part == "":
+        if part == "/":
             link = rest.pop()
             resolved[link] = path
             pending.discard(link)
             continue
-        if part == ".":
+        count -= 1
+        if part == "" or part == ".":
             continue
         if part == "..":
             path = path[: max(1, path.rfind("/"))]
@@ -222,7 +240,7 @@ def realpath(filename: StrPath, *, strict: bool = False) -> str:
         try:
             mode = lstat(newpath).st_mode & 0o170000
             if mode != 0o120000:
-                if strict and mode != 0o040000 and any(p != "" for p in rest):
+                if strictly and count > 0 and mode != 0o040000:
                     raise path_error(-ENOTDIR, newpath)
                 path = newpath
                 continue
@@ -231,13 +249,13 @@ def realpath(filename: StrPath, *, strict: bool = False) -> str:
                 continue
             if newpath in pending:
                 # a loop of links
-                if strict:
+                if strictly:
                     raise path_error(-ELOOP, newpath)
                 path = newpath
                 continue
             target = readlink(newpath)
-        except OSError:
-            if strict:
+        except OSError as e:
+            if strictly and not (missing and e.errno == ENOENT):
                 raise
             path = newpath
             continue
@@ -245,8 +263,11 @@ def realpath(filename: StrPath, *, strict: bool = False) -> str:
             path = "/"
         pending.add(newpath)
         rest.append(newpath)
-        rest.append("")
-        rest.extend([p for p in reversed(target.split("/")) if p])
+        rest.append("/")
+        parts = target.split("/")
+        parts.reverse()
+        rest.extend(parts)
+        count += len(parts)
     return path
 
 
@@ -271,16 +292,17 @@ def _common(a: list[str], b: list[str]) -> int:
     return i
 
 
-def commonpath(paths: list[str]) -> str:
+def commonpath(paths: Iterable[str]) -> str:
     """Given a sequence of path names, returns the longest common sub-path."""
-    if not paths:
+    names = list(paths)
+    if not names:
         raise ValueError("commonpath() arg is an empty sequence")
-    absolute = paths[0].startswith("/")
-    for path in paths:
+    absolute = names[0].startswith("/")
+    for path in names:
         if path.startswith("/") != absolute:
             raise ValueError("Can't mix absolute and relative paths")
-    common = [c for c in paths[0].split("/") if c and c != "."]
-    for path in paths[1:]:
+    common = [c for c in names[0].split("/") if c and c != "."]
+    for path in names[1:]:
         common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
     return ("/" if absolute else "") + "/".join(common)
 
@@ -324,6 +346,13 @@ def isdir(s: StrPath | int) -> bool:
     return st.st_mode & 0o170000 == 0o040000
 
 
+def isjunction(path: StrPath) -> bool:
+    """Test whether a path is a junction
+    Junctions are not supported on the current platform"""
+    fspath(path)
+    return False
+
+
 def islink(path: StrPath) -> bool:
     """Test whether a path is a symbolic link"""
     try:
@@ -358,6 +387,11 @@ def samestat(s1: stat_result, s2: stat_result) -> bool:
     return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
 
 
+def sameopenfile(fp1: int, fp2: int) -> bool:
+    """Test whether two open file objects reference the same file"""
+    return samestat(stat(fp1), stat(fp2))
+
+
 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
     """Test whether two pathnames reference the same actual file or directory
 
@@ -367,12 +401,13 @@ def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
     return samestat(stat(f1), stat(f2))
 
 
-def commonprefix(m: list[str]) -> str:
+def commonprefix(m: Iterable[str]) -> str:
     """Given a list of pathnames, returns the longest common leading component"""
-    if not m:
+    names = list(m)
+    if not names:
         return ""
-    s1 = min(m)
-    s2 = max(m)
+    s1 = min(names)
+    s2 = max(names)
     for i, c in enumerate(s1):
         if i >= len(s2) or c != s2[i]:
             return s1[:i]

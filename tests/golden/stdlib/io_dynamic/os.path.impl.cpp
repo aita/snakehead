@@ -30,43 +30,43 @@ import snakehead_sys;
 
 namespace snk::os::path {
 
-// L59: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str> p)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
-    // L62: return ntpath.split(p) if on_windows else posixpath.split(p)
+    // L66: return ntpath.split(p) if on_windows else posixpath.split(p)
     std::pair<snakehead::str, snakehead::str> value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(p), std::pair<snakehead::str, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
         std::pair<snakehead::str, snakehead::str> split_1 = ::snk::ntpath::split(p);
-        SNK_CHECK(62);
+        SNK_CHECK(66);
         snakehead::shadow::root<1>(snk_roots_, value_1 = split_1);
     } else {
         std::pair<snakehead::str, snakehead::str> split_2 = ::snk::posixpath::split(p);
-        SNK_CHECK(62);
+        SNK_CHECK(66);
         snakehead::shadow::root<1>(snk_roots_, value_1 = split_2);
     }
     return value_1;
 }
 
-// L86: def basename(p: StrPath) -> str:
+// L90: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L88: return ntpath.basename(p) if on_windows else posixpath.basename(p)
+    // L92: return ntpath.basename(p) if on_windows else posixpath.basename(p)
     snakehead::str value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (::snk::snakehead_osbase::on_windows) {
         snakehead::str basename_1 = ::snk::ntpath::basename(p);
-        SNK_CHECK(88);
+        SNK_CHECK(92);
         snakehead::shadow::root<1>(snk_roots_, value_1 = basename_1);
     } else {
         snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::posixpath::basename(p));
@@ -84,7 +84,7 @@ void snk_h_top()
     ::snk::posixpath::snk_h_init();
     SNK_CHECK(14);
     ::snk::snakehead_osbase::snk_h_init();
-    SNK_CHECK(29);
+    SNK_CHECK(31);
     ::snk::os::path::curdir = snakehead::stored_global<snakehead::str>(".");
     ::snk::os::path::pardir = snakehead::stored_global<snakehead::str>("..");
     ::snk::os::path::extsep = snakehead::stored_global<snakehead::str>(".");

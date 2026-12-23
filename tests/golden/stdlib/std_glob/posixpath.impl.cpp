@@ -10,7 +10,7 @@
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
 // strs alone; expandvars() read by hand, with no regular expression; no home directories of other
-// users (no pwd module); realpath() without ALLOW_MISSING.
+// users (no pwd module).
 module;
 
 #include <cstdint>
@@ -27,14 +27,14 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
-// L21: def normcase(s: StrPath) -> str:
+// L34: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
 SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s)
 {
     return ::snk::snakehead_files::fspath(s);
 }
 
-// L31: def join(a: StrPath, *p: StrPath) -> str:
+// L44: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -74,7 +74,7 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
     return snakehead::own::share(path, path_room);
 }
 
-// L48: def split(p: StrPath) -> tuple[str, str]:
+// L61: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
@@ -95,7 +95,7 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
     return {head, name.slice(i, snakehead::len(name))};
 }
 
-// L77: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L90: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
 SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
@@ -104,20 +104,20 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::sn
     return {"", ::snk::snakehead_files::fspath(p)};
 }
 
-// L101: def dirname(p: StrPath) -> str:
+// L114: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L103: return split(p)[0]
+    // L116: return split(p)[0]
     SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
     std::pair<snakehead::str, snakehead::str> split_1 = ::snk::posixpath::split(p);
-    SNK_CHECK(103);
+    SNK_CHECK(116);
     return std::get<0>(split_1);
 }
 
-// L291: def exists(path: StrPath | int) -> bool:
+// L313: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path)
 {
@@ -130,7 +130,7 @@ bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
         [&] {
             SNK_LIB_FRAME(void);
             ::snk::snakehead_osbase::stat(path, true);
-            SNK_CHECK(294);
+            SNK_CHECK(316);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
             result = false;
@@ -142,7 +142,7 @@ bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
     return true;
 }
 
-// L300: def lexists(path: StrPath) -> bool:
+// L322: def lexists(path: StrPath) -> bool:
 // Test whether a path exists.  Returns True for broken symbolic links
 bool lexists(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
@@ -155,7 +155,7 @@ bool lexists(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
         [&] {
             SNK_LIB_FRAME(void);
             ::snk::snakehead_osbase::lstat(path);
-            SNK_CHECK(303);
+            SNK_CHECK(325);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
             result = false;
@@ -167,7 +167,7 @@ bool lexists(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
     return true;
 }
 
-// L309: def isfile(path: StrPath | int) -> bool:
+// L331: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
 bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path)
 {
@@ -180,10 +180,10 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L312: st = stat(path)
+            // L334: st = stat(path)
             ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(path,
                                                                                          true);
-            SNK_CHECK(312);
+            SNK_CHECK(334);
             snakehead::shadow::root<1>(snk_roots_, st = stat_1);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
@@ -196,7 +196,7 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
     return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 32768;
 }
 
-// L318: def isdir(s: StrPath | int) -> bool:
+// L340: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> s)
 {
@@ -209,9 +209,9 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L321: st = stat(s)
+            // L343: st = stat(s)
             ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(s, true);
-            SNK_CHECK(321);
+            SNK_CHECK(343);
             snakehead::shadow::root<1>(snk_roots_, st = stat_1);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
@@ -224,7 +224,7 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
     return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 16384;
 }
 
-// L327: def islink(path: StrPath) -> bool:
+// L356: def islink(path: StrPath) -> bool:
 // Test whether a path is a symbolic link
 bool islink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
@@ -237,9 +237,9 @@ bool islink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L330: st = lstat(path)
+            // L359: st = lstat(path)
             ::snk::snakehead_osbase::stat_result* lstat_1 = ::snk::snakehead_osbase::lstat(path);
-            SNK_CHECK(330);
+            SNK_CHECK(359);
             snakehead::shadow::root<1>(snk_roots_, st = lstat_1);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
@@ -257,9 +257,18 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     ::snk::errno_::snk_h_init();
-    SNK_CHECK(11);
+    SNK_CHECK(12);
     ::snk::snakehead_osbase::snk_h_init();
-    SNK_CHECK(14);
+    SNK_CHECK(15);
+    ::snk::posixpath::curdir = snakehead::stored_global<snakehead::str>(".");
+    ::snk::posixpath::pardir = snakehead::stored_global<snakehead::str>("..");
+    ::snk::posixpath::extsep = snakehead::stored_global<snakehead::str>(".");
+    ::snk::posixpath::sep = snakehead::stored_global<snakehead::str>("/");
+    ::snk::posixpath::pathsep = snakehead::stored_global<snakehead::str>(":");
+    ::snk::posixpath::defpath = snakehead::stored_global<snakehead::str>("/bin:/usr/bin");
+    ::snk::posixpath::altsep = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
+                                                                                                      std::monostate>{std::in_place_index<1>});
+    ::snk::posixpath::devnull = snakehead::stored_global<snakehead::str>("/dev/null");
 }
 
 // The module's initialisation (../../stdlib/posixpath.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -270,6 +279,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

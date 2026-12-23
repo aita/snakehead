@@ -204,6 +204,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept;
+
 // snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
                                                                          snakehead::Int a1) noexcept;
@@ -277,7 +280,22 @@ void remove(snakehead::str name);
 
 export namespace snk::snakehead_osbase {
 
-// L30: class stat_result:
+// L22: class AllowMissing:
+// Special value for use in realpath().
+struct AllowMissing : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_();
+
+    // L25: def __repr__(self) -> str:
+    SNK_SMALL snakehead::str repr_();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L40: class stat_result:
 // stat_result: Result from stat, fstat, or lstat.
 struct stat_result : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -298,16 +316,16 @@ struct stat_result : snakehead::Object {
     double st_mtime_{};
     double st_ctime_{};
 
-    // L33: def __init__(self) -> None:
+    // L43: def __init__(self) -> None:
     void init_();
 
-    // L50: def __repr__(self) -> str:
+    // L60: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L108: class Environ:
+// L123: class Environ:
 // os.environ: the environment as the program found it, and what it sets there since.
 struct Environ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -358,9 +376,10 @@ struct Environ : snakehead::Object {
 };
 
 inline bool on_windows{};
+inline AllowMissing* ALLOW_MISSING{};
 inline Environ* environ_{};
 
-// L152: def __iter__(self) -> Iterator[str]:
+// L167: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Environ_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -386,7 +405,7 @@ struct Environ_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L22: def getcwd() -> str:
+// L32: def getcwd() -> str:
 // Return a unicode string representing the current working directory.
 snakehead::str getcwd();
 
@@ -394,17 +413,17 @@ snakehead::str getcwd();
 
 namespace snk::snakehead_osbase {
 
-// L56: def _seconds(ns: int) -> float:
+// L66: def _seconds(ns: int) -> float:
 SNK_SMALL double _seconds(snakehead::Int ns);
 
-// L60: def _stat(path: str, follow: int) -> stat_result:
+// L70: def _stat(path: str, follow: int) -> stat_result:
 stat_result* snk_u_Zustat(snakehead::str path, snakehead::Int follow);
 
 }  // namespace snk::snakehead_osbase
 
 export namespace snk::snakehead_osbase {
 
-// L71: def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+// L81: def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
 // Perform a stat system call on the given path.
 //
 // path
@@ -417,14 +436,18 @@ export namespace snk::snakehead_osbase {
 stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
                   snakehead::str> path, bool follow_symlinks = true);
 
-// L90: def lstat(path: StrPath) -> stat_result:
+// L100: def isjunction(path: StrPath) -> bool:
+// Test whether a path is a junction
+SNK_SMALL bool isjunction(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+
+// L105: def lstat(path: StrPath) -> stat_result:
 // Perform a stat system call on the given path, without following symbolic links.
 //
 // Like stat(), but do not follow symbolic links.
 // Equivalent to stat(path, follow_symlinks=False).
 SNK_SMALL stat_result* lstat(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L99: def readlink(path: StrPath) -> str:
+// L114: def readlink(path: StrPath) -> str:
 // Return a string representing the path to which the symbolic link points.
 snakehead::str readlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
@@ -432,10 +455,10 @@ snakehead::str readlink(std::variant<::snk::snakehead_files::PathLike*, snakehea
 
 namespace snk::snakehead_osbase {
 
-// L196: def put(name: str, value: str) -> None:
+// L211: def put(name: str, value: str) -> None:
 void put(snakehead::str name, snakehead::str value);
 
-// L204: def remove(name: str) -> None:
+// L219: def remove(name: str) -> None:
 void remove(snakehead::str name);
 
 }  // namespace snk::snakehead_osbase
@@ -445,6 +468,7 @@ export namespace snk::snakehead_osbase {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
+    snakehead::trace(snk_h_tracer, ALLOW_MISSING);
     snakehead::trace(snk_h_tracer, environ_);
 }
 

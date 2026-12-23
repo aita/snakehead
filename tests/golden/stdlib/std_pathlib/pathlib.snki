@@ -70,7 +70,8 @@ class Path(PurePath): heap
   def exists(follow_symlinks: bool) -> bool: may raise Exception, LookupError; may allocate
   def is_dir(follow_symlinks: bool) -> bool: may raise Exception, LookupError; may allocate
   def is_file(follow_symlinks: bool) -> bool: may raise Exception, LookupError; may allocate
-  def is_mount() -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, UnicodeEncodeError, TypeError, NotImplementedError, BaseException; may allocate
+  def is_mount() -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate
+  def is_junction() -> bool: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate
   def is_symlink() -> bool: may raise Exception, LookupError; may allocate
   def is_block_device() -> bool: may raise Exception, LookupError; may allocate
   def is_char_device() -> bool: may raise Exception, LookupError; may allocate
@@ -88,7 +89,7 @@ class Path(PurePath): heap
   def rglob(pattern: str, case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: may raise IndexError, NotImplementedError, ValueError; may allocate; escapes self, pattern, case_sensitive, recurse_symlinks
   def walk(top_down: bool, on_error: Callable[[OSError], None] | None, follow_symlinks: bool) -> Iterator[tuple[Path, list[str], list[str]]]: may allocate; escapes self, top_down, on_error, follow_symlinks
   def absolute() -> Self: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, NotImplementedError, TypeError, KeyError; may allocate; escapes self
-  def resolve(strict: bool) -> Self: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, MemoryError, OverflowError, TypeError, BaseException, NotImplementedError; may allocate
+  def resolve(strict: bool) -> Self: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, NotImplementedError, TypeError; may allocate
   def readlink() -> Self: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, NotImplementedError, IndexError, TypeError; may allocate
   def touch(mode: int, exist_ok: bool) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, OverflowError, UnicodeDecodeError, OSError; may allocate; escapes mode
   def mkdir(mode: int, parents: bool, exist_ok: bool) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, IndexError, NotImplementedError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes self, mode
@@ -123,4 +124,4 @@ class WindowsPath(Path): heap
 def Path__selected(self: Path, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: generator; may raise IndexError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, KeyError, TypeError, NotImplementedError; may allocate; escapes self, parts, case_sensitive, recurse_symlinks
 def Path_walk(self: Path, top_down: bool, on_error: Callable[[OSError], None] | None, follow_symlinks: bool) -> Iterator[tuple[Path, list[str], list[str]]]: generator; may raise IndexError, KeyError, ValueError, NotImplementedError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, OSError; may allocate; escapes self, top_down, on_error, follow_symlinks
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 5604eb86594a673c1d6f518d9e08d855
+cpp-interface c0fe56f4bedcf2ebc96bf1dea8ed0aaa

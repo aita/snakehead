@@ -8,19 +8,20 @@ def splitext(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may al
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def ismount(path: PathLike | str) -> bool: may raise Exception, LookupError, ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, UnicodeDecodeError, UnicodeEncodeError, IndexError, KeyError, BaseException; may allocate; escapes path
+def ismount(path: PathLike | str) -> bool: may raise Exception, LookupError, ValueError, UnicodeDecodeError, IndexError, KeyError, UnicodeEncodeError; may allocate; escapes path
 def expanduser(path: PathLike | str) -> str: may allocate; escapes path
 def _is_word(c: str) -> bool: noalloc
 def expandvars(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
 def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
-def realpath(filename: PathLike | str, strict: bool) -> str: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError, KeyError, BaseException; may allocate; escapes filename
+def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate; escapes filename
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, MemoryError; may allocate; escapes path, start
 def _common(a: list[str], b: list[str]) -> int: may raise IndexError; may allocate
-def commonpath(paths: list[str]) -> str: may raise ValueError, IndexError; may allocate; escapes paths
+def commonpath(paths: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError; may allocate
 def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
 def isfile(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
 def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes s
-def commonprefix(m: list[str]) -> str: may raise ValueError, IndexError; may allocate; escapes m
+def isjunction(path: PathLike | str) -> bool: noalloc; escapes path
+def commonprefix(m: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 51a1eed1c9ce4247f5c96efce8d974aa
+cpp-interface 031ed342d9c20f536942a0786c2191e7

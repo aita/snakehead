@@ -2,4 +2,4 @@ snakehead-interface 1
 module fnmatch (../../stdlib/fnmatch.py)
 imports os snakehead_glob os.path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 89d44fd88c217a33464ce8c60a6d15a7
+cpp-interface 73d0d9f9e22e6b4a32364db7532a02cd

@@ -20,6 +20,7 @@ class DirEntry: heap
   def __fspath__() -> str: noalloc
   def is_dir(follow_symlinks: bool) -> bool: may raise Exception, LookupError, IndexError, KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
   def is_file(follow_symlinks: bool) -> bool: may raise Exception, LookupError, IndexError, KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
+  def is_junction() -> bool: may raise IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, UnicodeEncodeError, LookupError; may allocate
   def is_symlink() -> bool: may raise IndexError, KeyboardInterrupt, RecursionError, Exception, LookupError; may allocate
   def stat(follow_symlinks: bool) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
   def inode() -> int: may raise IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate
@@ -67,4 +68,4 @@ def cpu_count() -> int | None: may raise Exception; may allocate
 def strerror(code: int) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 24edbf9b0e11a5b5d87d7888a8a60614
+cpp-interface daaa8b3f065bb84c7532c56b0d986c26

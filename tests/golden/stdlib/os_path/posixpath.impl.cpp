@@ -10,7 +10,7 @@
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
 // strs alone; expandvars() read by hand, with no regular expression; no home directories of other
-// users (no pwd module); realpath() without ALLOW_MISSING.
+// users (no pwd module).
 module;
 
 #include <cstdint>
@@ -28,14 +28,14 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
-// L26: def isabs(s: StrPath) -> bool:
+// L39: def isabs(s: StrPath) -> bool:
 // Test whether a path is absolute
 SNK_SMALL bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s)
 {
     return ::snk::snakehead_files::fspath(s).startswith("/");
 }
 
-// L31: def join(a: StrPath, *p: StrPath) -> str:
+// L44: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -75,7 +75,7 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
     return snakehead::own::share(path, path_room);
 }
 
-// L48: def split(p: StrPath) -> tuple[str, str]:
+// L61: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
@@ -96,7 +96,7 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
     return {head, name.slice(i, snakehead::len(name))};
 }
 
-// L59: def splitext(p: StrPath) -> tuple[str, str]:
+// L72: def splitext(p: StrPath) -> tuple[str, str]:
 // Split the extension from a pathname.
 //
 // Extension is everything from the last dot to the end, ignoring
@@ -127,7 +127,7 @@ std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead
     return {name, ""};
 }
 
-// L83: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// L96: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
 // The tail contains anything after the root.
@@ -147,7 +147,7 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
     return {"", "//", name.slice(2, snakehead::len(name))};
 }
 
-// L95: def basename(p: StrPath) -> str:
+// L108: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
@@ -158,20 +158,20 @@ SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*
     return name.slice(name.rfind("/") + 1, snakehead::len(name));
 }
 
-// L101: def dirname(p: StrPath) -> str:
+// L114: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L103: return split(p)[0]
+    // L116: return split(p)[0]
     SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
     std::pair<snakehead::str, snakehead::str> split_1 = ::snk::posixpath::split(p);
-    SNK_CHECK(103);
+    SNK_CHECK(116);
     return std::get<0>(split_1);
 }
 
-// L106: def ismount(path: StrPath) -> bool:
+// L119: def ismount(path: StrPath) -> bool:
 // Test whether a path is a mount point
 bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
@@ -185,9 +185,9 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L109: s1 = lstat(path)
+            // L122: s1 = lstat(path)
             ::snk::snakehead_osbase::stat_result* lstat_1 = ::snk::snakehead_osbase::lstat(path);
-            SNK_CHECK(109);
+            SNK_CHECK(122);
             snakehead::shadow::root<1>(snk_roots_, s1 = lstat_1);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
@@ -204,15 +204,16 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L115: s2 = lstat(realpath(join(path, "..")))
+            // L128: s2 = lstat(realpath(join(path, "..")))
             snakehead::str realpath_1 = ::snk::posixpath::realpath(std::variant<::snk::snakehead_files::PathLike*,
                                                                    snakehead::str>{std::in_place_index<1>, ::snk::posixpath::join(path, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, ".."}})},
-                                                                   false);
+                                                                   std::variant<::snk::snakehead_osbase::AllowMissing*,
+                                                                   bool>{std::in_place_index<1>, false});
             snakehead::shadow::root<3>(snk_roots_, realpath_1);
-            SNK_CHECK(115);
+            SNK_CHECK(128);
             ::snk::snakehead_osbase::stat_result* lstat_2 = ::snk::snakehead_osbase::lstat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                            snakehead::str>{std::in_place_index<1>, realpath_1});
-            SNK_CHECK(115);
+            SNK_CHECK(128);
             snakehead::shadow::root<2>(snk_roots_, s2 = lstat_2);
         },
         snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
@@ -225,7 +226,7 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
     return s1->st_dev != s2->st_dev || s1->st_ino == s2->st_ino;
 }
 
-// L121: def expanduser(path: StrPath) -> str:
+// L134: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
@@ -261,7 +262,7 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
 
 namespace snk::posixpath {
 
-// L137: def _is_word(c: str) -> bool:
+// L150: def _is_word(c: str) -> bool:
 SNK_SMALL bool _is_word(snakehead::str c)
 {
     return c == "_" || c.isascii_() && c.isalnum_();
@@ -271,7 +272,7 @@ SNK_SMALL bool _is_word(snakehead::str c)
 
 namespace snk::posixpath {
 
-// L141: def expandvars(path: StrPath) -> str:
+// L154: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
@@ -334,7 +335,7 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
     return snakehead::str("").join(parts);
 }
 
-// L173: def normpath(path: StrPath) -> str:
+// L186: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
 snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
@@ -352,7 +353,7 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     snakehead::shadow::root<2>(snk_roots_, root);
     snakehead::list<snakehead::str> kept;
     snakehead::shadow::root<3>(snk_roots_, kept);
-    // L180: for part in name.split("/"):
+    // L193: for part in name.split("/"):
     //           if not part or part == ".":
     //               continue
     //           if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
@@ -362,7 +363,7 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     snakehead::list<snakehead::str> tmp_1 = name.split("/");
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(180);
+    SNK_CHECK(193);
     for (snakehead::str part : tmp_1) {
         snakehead::shadow::root<5>(snk_roots_, part);
         if (snakehead::len(part) == 0 || part == ".") {
@@ -372,7 +373,7 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
             kept.append(part);
         } else if (snakehead::len(kept) != 0) {
             kept.pop();
-            SNK_CHECK(186);
+            SNK_CHECK(199);
         }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -381,7 +382,7 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     return snakehead::len(whole) != 0 ? whole : ".";
 }
 
-// L191: def abspath(path: StrPath) -> str:
+// L204: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 SNK_SMALL snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*,
                                  snakehead::str> path)
@@ -392,218 +393,188 @@ SNK_SMALL snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*,
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, name);
     if (!name.startswith("/")) {
-        // L195: name = join(getcwd(), name)
+        // L208: name = join(getcwd(), name)
         snakehead::str getcwd_1 = ::snk::snakehead_osbase::getcwd();
-        SNK_CHECK(195);
+        SNK_CHECK(208);
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a = std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
                                                                                                                                             getcwd_1};
         snakehead::shadow::root<1>(snk_roots_,
                                    name = ::snk::posixpath::join(a, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, name}}));
     }
-    // L196: return normpath(name)
+    // L209: return normpath(name)
     snakehead::str normpath_1 = ::snk::posixpath::normpath(std::variant<::snk::snakehead_files::PathLike*,
                                                            snakehead::str>{std::in_place_index<1>, name});
-    SNK_CHECK(196);
+    SNK_CHECK(209);
     return normpath_1;
 }
 
-// L199: def realpath(filename: StrPath, *, strict: bool = False) -> str:
+// L212: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
 // symbolic links encountered in the path.
 snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> filename,
-                        bool strict)
+                        std::variant<::snk::snakehead_osbase::AllowMissing*, bool> strict)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str name = ::snk::snakehead_files::fspath(filename);
-    snakehead::list<snakehead::str> snk_h_comp_205_11;
-    snakehead::str snk_h_v_part_205_11;
-    // L205: [part for part in reversed(name.split("/")) if part]
-    SNK_ROOTS(snakehead::ctx(), decltype(filename), snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::Iterator<snakehead::str>*, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::str, snakehead::dict<snakehead::str, snakehead::str>,
-              snakehead::set<snakehead::str>, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::Iterator<snakehead::str>*);
+    bool missing = strict.index() == 0;
+    SNK_ROOTS(snakehead::ctx(), decltype(filename), decltype(strict), snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::dict<snakehead::str, snakehead::str>, snakehead::set<snakehead::str>,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, filename);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_205_11);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_part_205_11);
-    snakehead::list<snakehead::str> tmp_1 = name.split("/");
-    SNK_CHECK(205);
-    snakehead::Iterator<snakehead::str>* generator_1 = snakehead::reversed_list(tmp_1);
-    snakehead::shadow::root<4>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_v_part_205_11)) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_part_205_11);
-        if (snakehead::len(snk_h_v_part_205_11) != 0) {
-            snk_h_comp_205_11.append(snk_h_v_part_205_11);
-        }
-    }
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_part_205_11);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(205);
-    snakehead::list<snakehead::str> rest = snk_h_comp_205_11;
-    snakehead::shadow::root<5>(snk_roots_, rest);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    // L206: path = "/" if name.startswith("/") else getcwd()
+    snakehead::shadow::root<1>(snk_roots_, strict);
+    snakehead::shadow::root<2>(snk_roots_, name);
+    bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;
+    snakehead::shadow::root<1>(snk_roots_, strict);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::list<snakehead::str> rest = name.split("/");
+    snakehead::shadow::root<3>(snk_roots_, rest);
+    SNK_CHECK(220);
+    rest.reverse();
+    snakehead::Int count = snakehead::len(rest);
+    snakehead::shadow::root<4>(snk_roots_, count);
+    // L223: path = "/" if name.startswith("/") else getcwd()
     snakehead::str value_1;
-    snakehead::shadow::root<6>(snk_roots_, value_1);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
     if (name.startswith("/")) {
-        snakehead::shadow::root<6>(snk_roots_, value_1 = "/");
+        snakehead::shadow::root<5>(snk_roots_, value_1 = "/");
     } else {
         snakehead::str getcwd_1 = ::snk::snakehead_osbase::getcwd();
-        SNK_CHECK(206);
-        snakehead::shadow::root<6>(snk_roots_, value_1 = getcwd_1);
+        SNK_CHECK(223);
+        snakehead::shadow::root<5>(snk_roots_, value_1 = getcwd_1);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::str path = value_1;
-    snakehead::shadow::root<7>(snk_roots_, path);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, path);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::str> resolved;
-    snakehead::shadow::root<8>(snk_roots_, resolved);
+    snakehead::shadow::root<7>(snk_roots_, resolved);
     snakehead::set<snakehead::str> pending;
-    snakehead::shadow::root<9>(snk_roots_, pending);
-    while (snakehead::len(rest) != 0) {
+    snakehead::shadow::root<8>(snk_roots_, pending);
+    while (count > 0) {
         bool continuing = false;
         snakehead::str part = rest.pop();
-        snakehead::shadow::root<10>(snk_roots_, part);
-        SNK_CHECK(210);
-        if (part == "") {
+        snakehead::shadow::root<9>(snk_roots_, part);
+        SNK_CHECK(227);
+        if (part == "/") {
             snakehead::str link = rest.pop();
-            SNK_CHECK(212);
+            SNK_CHECK(229);
             resolved.set(link, path);
             pending.discard(link);
             continue;
         }
-        if (part == ".") {
+        snakehead::shadow::root<4>(snk_roots_, count -= 1);
+        if (part == "" || part == ".") {
             continue;
         }
         if (part == "..") {
-            snakehead::shadow::root<7>(snk_roots_,
+            snakehead::shadow::root<6>(snk_roots_,
                                        path = path.slice(0, snakehead::max_of<snakehead::Int>(1, path.rfind("/"))));
             continue;
         }
         snakehead::str newpath = path == "/" ? path + part : path + "/" + part;
-        snakehead::shadow::root<11>(snk_roots_, newpath);
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::root<10>(snk_roots_, newpath);
+        snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::str target;
-        snakehead::shadow::root<12>(snk_roots_, target);
+        snakehead::shadow::root<11>(snk_roots_, target);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                // L223: mode = lstat(newpath).st_mode & 0o170000
+                // L241: mode = lstat(newpath).st_mode & 0o170000
                 ::snk::snakehead_osbase::stat_result* lstat_1 = ::snk::snakehead_osbase::lstat(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                snakehead::str>{std::in_place_index<1>, newpath});
-                SNK_CHECK(223);
+                SNK_CHECK(241);
                 std::int64_t mode = static_cast<std::int64_t>(lstat_1->st_mode.low_bits() & 61440ULL);
                 if (mode != 40960) {
-                    // L225: if strict and mode != 0o040000 and any(p != "" for p in rest):
-                    //           raise path_error(-ENOTDIR, newpath)
-                    bool and_1 = strict;
-                    if (and_1) {
-                        and_1 = mode != 16384;
-                    }
-                    if (and_1) {
-                        bool snk_h_comp_225_51 = false;
-                        for (snakehead::str snk_h_v_p_225_51 : rest) {
-                            if (snk_h_v_p_225_51 != "") {
-                                snk_h_comp_225_51 = true;
-                                break;
-                            }
-                        }
-                        and_1 = snk_h_comp_225_51;
-                    }
-                    if (and_1) {
-                        // L226: raise path_error(-ENOTDIR, newpath)
+                    if (strictly && count > 0 && mode != 16384) {
+                        // L244: raise path_error(-ENOTDIR, newpath)
                         snakehead::OSError* path_error_1 = ::snk::snakehead_files::path_error(-::snk::errno_::ENOTDIR_,
                                                                                               newpath);
-                        SNK_CHECK(226);
-                        SNK_RAISE(path_error_1, 226);
+                        SNK_CHECK(244);
+                        SNK_RAISE(path_error_1, 244);
                     }
-                    snakehead::shadow::root<7>(snk_roots_, path = newpath);
+                    snakehead::shadow::root<6>(snk_roots_, path = newpath);
                     continuing = true;
                     return;
                 }
                 if (resolved.contains(newpath)) {
-                    snakehead::shadow::root<11>(snk_roots_, newpath);
-                    snakehead::shadow::root<7>(snk_roots_, path = resolved[newpath]);
+                    snakehead::shadow::root<10>(snk_roots_, newpath);
+                    snakehead::shadow::root<6>(snk_roots_, path = resolved[newpath]);
                     continuing = true;
                     return;
                 } else {
-                    snakehead::shadow::root<11>(snk_roots_, newpath);
+                    snakehead::shadow::root<10>(snk_roots_, newpath);
                 }
                 if (pending.contains(newpath)) {
-                    snakehead::shadow::root<11>(snk_roots_, newpath);
-                    if (strict) {
-                        // L235: raise path_error(-ELOOP, newpath)
+                    snakehead::shadow::root<10>(snk_roots_, newpath);
+                    if (strictly) {
+                        // L253: raise path_error(-ELOOP, newpath)
                         snakehead::OSError* path_error_2 = ::snk::snakehead_files::path_error(-::snk::errno_::ELOOP_,
                                                                                               newpath);
-                        SNK_CHECK(235);
-                        SNK_RAISE(path_error_2, 235);
+                        SNK_CHECK(253);
+                        SNK_RAISE(path_error_2, 253);
                     }
-                    snakehead::shadow::root<7>(snk_roots_, path = newpath);
+                    snakehead::shadow::root<6>(snk_roots_, path = newpath);
                     continuing = true;
                     return;
                 } else {
-                    snakehead::shadow::root<11>(snk_roots_, newpath);
+                    snakehead::shadow::root<10>(snk_roots_, newpath);
                 }
-                // L238: target = readlink(newpath)
+                // L256: target = readlink(newpath)
                 snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(std::variant<::snk::snakehead_files::PathLike*,
                                                                               snakehead::str>{std::in_place_index<1>, newpath});
-                SNK_CHECK(238);
-                snakehead::shadow::root<12>(snk_roots_, target = readlink_1);
+                SNK_CHECK(256);
+                snakehead::shadow::root<11>(snk_roots_, target = readlink_1);
             },
-            snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+            snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
                 SNK_LIB_FRAME(void);
                 continuing = false;
-                if (strict) {
-                    // L241: raise
-                    SNK_REQUIRE(snakehead::reraise(), 241);
+                // L258: if strictly and not (missing and e.errno == ENOENT):
+                //           raise
+                bool and_1 = strictly;
+                if (and_1) {
+                    bool and_2 = missing;
+                    if (and_2) {
+                        std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
+                        SNK_CHECK(258);
+                        and_2 = tmp_1 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                                                                      ::snk::errno_::ENOENT_};
+                    }
+                    and_1 = !and_2;
+                }
+                if (and_1) {
+                    // L259: raise
+                    snakehead::raise(e);
                     SNK_PASS
                 }
-                snakehead::shadow::root<7>(snk_roots_, path = newpath);
+                snakehead::shadow::root<6>(snk_roots_, path = newpath);
                 continuing = true;
             }));
         SNK_PASS
         if (continuing)
             continue;
         if (target.startswith("/")) {
-            snakehead::shadow::root<7>(snk_roots_, path = "/");
+            snakehead::shadow::root<6>(snk_roots_, path = "/");
         }
         pending.add(newpath);
-        snakehead::shadow::root<11>(snk_roots_, newpath);
+        snakehead::shadow::root<10>(snk_roots_, newpath);
         rest.append(newpath);
+        snakehead::shadow::unroot<10>(snk_roots_);
+        rest.append("/");
+        snakehead::list<snakehead::str> parts = target.split("/");
+        snakehead::shadow::root<12>(snk_roots_, parts);
         snakehead::shadow::unroot<11>(snk_roots_);
-        rest.append("");
-        // L249: rest.extend([p for p in reversed(target.split("/")) if p])
-        snakehead::list<snakehead::str> snk_h_comp_249_20;
-        snakehead::shadow::root<13>(snk_roots_, snk_h_comp_249_20);
-        snakehead::str snk_h_v_p_249_20;
-        snakehead::shadow::root<14>(snk_roots_, snk_h_v_p_249_20);
-        // L249: [p for p in reversed(target.split("/")) if p])
-        snakehead::list<snakehead::str> tmp_2 = target.split("/");
+        SNK_CHECK(267);
+        parts.reverse();
+        rest.extend(parts);
+        snakehead::shadow::root<12>(snk_roots_, parts);
+        snakehead::shadow::root<4>(snk_roots_, count += snakehead::len(parts));
         snakehead::shadow::unroot<12>(snk_roots_);
-        SNK_CHECK(249);
-        snakehead::Iterator<snakehead::str>* generator_2 = snakehead::reversed_list(tmp_2);
-        snakehead::shadow::root<15>(snk_roots_, generator_2);
-        while (generator_2->next(snk_h_v_p_249_20)) {
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_p_249_20);
-            if (snakehead::len(snk_h_v_p_249_20) != 0) {
-                snk_h_comp_249_20.append(snk_h_v_p_249_20);
-            }
-        }
-        snakehead::shadow::root<14>(snk_roots_, snk_h_v_p_249_20);
-        snakehead::shadow::unroot<15>(snk_roots_);
-        snakehead::shadow::unroot<14>(snk_roots_);
-        SNK_CHECK(249);
-        rest.extend(snk_h_comp_249_20);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_comp_249_20);
-        snakehead::shadow::unroot<13>(snk_roots_);
     }
     return path;
 }
 
-// L253: def relpath(path: StrPath, start: StrPath | None = None) -> str:
+// L274: def relpath(path: StrPath, start: StrPath | None = None) -> str:
 // Return a relative version of a path
 snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
@@ -619,55 +590,55 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::shadow::root<2>(snk_roots_, name);
     if (snakehead::len(name) == 0) {
-        // L257: raise ValueError("no path specified")
+        // L278: raise ValueError("no path specified")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no path specified"))),
-                  257);
+                  278);
     }
     snakehead::str begin = start.index() == 2 ? "." : ::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
                                                                                      snakehead::str>>(start));
     snakehead::shadow::root<3>(snk_roots_, begin);
     snakehead::shadow::root<1>(snk_roots_, start);
-    snakehead::list<snakehead::str> snk_h_comp_259_18;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_259_18);
-    // L259: [x for x in abspath(begin).split("/") if x]
+    snakehead::list<snakehead::str> snk_h_comp_280_18;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_280_18);
+    // L280: [x for x in abspath(begin).split("/") if x]
     snakehead::str abspath_1 = ::snk::posixpath::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                          snakehead::str>{std::in_place_index<1>, begin});
     snakehead::shadow::root<5>(snk_roots_, abspath_1);
     snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(259);
+    SNK_CHECK(280);
     snakehead::list<snakehead::str> tmp_1 = abspath_1.split("/");
     snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(259);
-    for (snakehead::str snk_h_v_x_259_18 : tmp_1) {
-        if (snakehead::len(snk_h_v_x_259_18) != 0) {
-            snk_h_comp_259_18.append(snk_h_v_x_259_18);
+    SNK_CHECK(280);
+    for (snakehead::str snk_h_v_x_280_18 : tmp_1) {
+        if (snakehead::len(snk_h_v_x_280_18) != 0) {
+            snk_h_comp_280_18.append(snk_h_v_x_280_18);
         }
     }
-    snakehead::list<snakehead::str> start_parts = snk_h_comp_259_18;
+    snakehead::list<snakehead::str> start_parts = snk_h_comp_280_18;
     snakehead::shadow::root<6>(snk_roots_, start_parts);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::list<snakehead::str> snk_h_comp_260_17;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_260_17);
-    // L260: [x for x in abspath(name).split("/") if x]
+    snakehead::list<snakehead::str> snk_h_comp_281_17;
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_281_17);
+    // L281: [x for x in abspath(name).split("/") if x]
     snakehead::str abspath_2 = ::snk::posixpath::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                          snakehead::str>{std::in_place_index<1>, name});
     snakehead::shadow::root<8>(snk_roots_, abspath_2);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(260);
+    SNK_CHECK(281);
     snakehead::list<snakehead::str> tmp_2 = abspath_2.split("/");
     snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(260);
-    for (snakehead::str snk_h_v_x_260_17 : tmp_2) {
-        if (snakehead::len(snk_h_v_x_260_17) != 0) {
-            snk_h_comp_260_17.append(snk_h_v_x_260_17);
+    SNK_CHECK(281);
+    for (snakehead::str snk_h_v_x_281_17 : tmp_2) {
+        if (snakehead::len(snk_h_v_x_281_17) != 0) {
+            snk_h_comp_281_17.append(snk_h_v_x_281_17);
         }
     }
-    snakehead::list<snakehead::str> path_parts = snk_h_comp_260_17;
+    snakehead::list<snakehead::str> path_parts = snk_h_comp_281_17;
     snakehead::shadow::root<9>(snk_roots_, path_parts);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::Int i = ::snk::posixpath::_common(start_parts, path_parts);
     snakehead::shadow::root<10>(snk_roots_, i);
-    SNK_CHECK(261);
+    SNK_CHECK(282);
     snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>{".."} * (snakehead::len(start_parts) - i) + path_parts.slice(i,
                                                                                                                                          std::int64_t{9223372036854775807});
     snakehead::shadow::root<11>(snk_roots_, parts);
@@ -681,7 +652,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
 
 namespace snk::posixpath {
 
-// L266: def _common(a: list[str], b: list[str]) -> int:
+// L287: def _common(a: list[str], b: list[str]) -> int:
 // How many parts two paths start with in common.
 snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakehead::str> b)
 {
@@ -696,73 +667,93 @@ snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakeh
 
 namespace snk::posixpath {
 
-// L274: def commonpath(paths: list[str]) -> str:
+// L295: def commonpath(paths: Iterable[str]) -> str:
 // Given a sequence of path names, returns the longest common sub-path.
-snakehead::str commonpath(snakehead::list<snakehead::str> paths)
+snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(paths), snakehead::str, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+    // L297: names = list(paths)
+    snakehead::list<snakehead::str> snk_h_comp_297_17;
+    snakehead::str snk_h_elt_297_17;
+    // L297: paths)
+    snakehead::Iterator<snakehead::str>* generator_1 = paths;
+    SNK_ROOTS(snakehead::ctx(), decltype(paths), snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::Iterator<snakehead::str>*, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, paths);
-    if (snakehead::len(paths) == 0) {
-        // L277: raise ValueError("commonpath() arg is an empty sequence")
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_297_17);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_297_17);
+    snakehead::shadow::root<3>(snk_roots_, generator_1);
+    while (generator_1->next(snk_h_elt_297_17)) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_297_17);
+        snk_h_comp_297_17.append(snk_h_elt_297_17);
+    }
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_297_17);
+    SNK_CHECK(297);
+    snakehead::list<snakehead::str> names = snk_h_comp_297_17;
+    snakehead::shadow::root<4>(snk_roots_, names);
+    if (snakehead::len(names) == 0) {
+        // L299: raise ValueError("commonpath() arg is an empty sequence")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("commonpath() arg is an empty sequence"))),
-                  277);
+                  299);
     }
-    bool absolute = paths[0].startswith("/");
-    snakehead::str path;
-    snakehead::shadow::root<1>(snk_roots_, path);
-    for (snakehead::str path_item_1 : paths) {
-        snakehead::shadow::root<2>(snk_roots_, path_item_1);
-        snakehead::shadow::root<1>(snk_roots_, path = path_item_1);
-        if (path.startswith("/") != absolute) {
-            // L281: raise ValueError("Can't mix absolute and relative paths")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Can't mix absolute and relative paths"))),
-                      281);
-        }
-    }
-    snakehead::list<snakehead::str> snk_h_comp_282_13;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_282_13);
-    // L282: [c for c in paths[0].split("/") if c and c != "."]
-    snakehead::list<snakehead::str> tmp_1 = paths[0].split("/");
-    SNK_CHECK(282);
-    for (snakehead::str snk_h_v_c_282_13 : tmp_1) {
-        if (snakehead::len(snk_h_v_c_282_13) != 0 && snk_h_v_c_282_13 != ".") {
-            snk_h_comp_282_13.append(snk_h_v_c_282_13);
-        }
-    }
-    snakehead::list<snakehead::str> common = snk_h_comp_282_13;
-    snakehead::shadow::root<4>(snk_roots_, common);
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    bool absolute = names[0].startswith("/");
+    snakehead::str path;
+    snakehead::shadow::root<5>(snk_roots_, path);
+    for (snakehead::str path_item_1 : names) {
+        snakehead::shadow::root<6>(snk_roots_, path_item_1);
+        snakehead::shadow::root<5>(snk_roots_, path = path_item_1);
+        if (path.startswith("/") != absolute) {
+            // L303: raise ValueError("Can't mix absolute and relative paths")
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Can't mix absolute and relative paths"))),
+                      303);
+        }
+    }
+    snakehead::list<snakehead::str> snk_h_comp_304_13;
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_304_13);
+    // L304: [c for c in names[0].split("/") if c and c != "."]
+    snakehead::list<snakehead::str> tmp_1 = names[0].split("/");
+    SNK_CHECK(304);
+    for (snakehead::str snk_h_v_c_304_13 : tmp_1) {
+        if (snakehead::len(snk_h_v_c_304_13) != 0 && snk_h_v_c_304_13 != ".") {
+            snk_h_comp_304_13.append(snk_h_v_c_304_13);
+        }
+    }
+    snakehead::list<snakehead::str> common = snk_h_comp_304_13;
+    snakehead::shadow::root<8>(snk_roots_, common);
+    snakehead::shadow::unroot<7>(snk_roots_);
     {
-        auto&& snk_held_21 = paths.slice(1, std::int64_t{9223372036854775807});
-        snakehead::shadow::root<5>(snk_roots_, snk_held_21);
-        for (snakehead::str path_item_2 : snk_held_21) {
-            snakehead::shadow::root<6>(snk_roots_, path_item_2);
-            snakehead::shadow::root<1>(snk_roots_, path = path_item_2);
-            // L284: common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
-            snakehead::list<snakehead::str> snk_h_comp_284_42;
-            snakehead::shadow::root<7>(snk_roots_, snk_h_comp_284_42);
-            // L284: [c for c in path.split("/") if c and c != "."])]
+        auto&& snk_held_24 = names.slice(1, std::int64_t{9223372036854775807});
+        snakehead::shadow::root<9>(snk_roots_, snk_held_24);
+        for (snakehead::str path_item_2 : snk_held_24) {
+            snakehead::shadow::root<10>(snk_roots_, path_item_2);
+            snakehead::shadow::root<5>(snk_roots_, path = path_item_2);
+            // L306: common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
+            snakehead::list<snakehead::str> snk_h_comp_306_42;
+            snakehead::shadow::root<11>(snk_roots_, snk_h_comp_306_42);
+            // L306: [c for c in path.split("/") if c and c != "."])]
             snakehead::list<snakehead::str> tmp_2 = path.split("/");
-            SNK_CHECK(284);
-            for (snakehead::str snk_h_v_c_284_42 : tmp_2) {
-                if (snakehead::len(snk_h_v_c_284_42) != 0 && snk_h_v_c_284_42 != ".") {
-                    snk_h_comp_284_42.append(snk_h_v_c_284_42);
+            SNK_CHECK(306);
+            for (snakehead::str snk_h_v_c_306_42 : tmp_2) {
+                if (snakehead::len(snk_h_v_c_306_42) != 0 && snk_h_v_c_306_42 != ".") {
+                    snk_h_comp_306_42.append(snk_h_v_c_306_42);
                 }
             }
-            snakehead::Int _common_1 = ::snk::posixpath::_common(common, snk_h_comp_284_42);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(284);
-            snakehead::shadow::root<4>(snk_roots_, common = common.slice(0, _common_1));
+            snakehead::Int _common_1 = ::snk::posixpath::_common(common, snk_h_comp_306_42);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            SNK_CHECK(306);
+            snakehead::shadow::root<8>(snk_roots_, common = common.slice(0, _common_1));
         }
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     return (absolute ? snakehead::str("/") : snakehead::str("")) + snakehead::str("/").join(common);
 }
 
-// L291: def exists(path: StrPath | int) -> bool:
+// L313: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path)
 {
@@ -775,7 +766,7 @@ bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
         [&] {
             SNK_LIB_FRAME(void);
             ::snk::snakehead_osbase::stat(path, true);
-            SNK_CHECK(294);
+            SNK_CHECK(316);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
             result = false;
@@ -787,7 +778,7 @@ bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
     return true;
 }
 
-// L309: def isfile(path: StrPath | int) -> bool:
+// L331: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
 bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path)
 {
@@ -800,10 +791,10 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L312: st = stat(path)
+            // L334: st = stat(path)
             ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(path,
                                                                                          true);
-            SNK_CHECK(312);
+            SNK_CHECK(334);
             snakehead::shadow::root<1>(snk_roots_, st = stat_1);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
@@ -816,7 +807,7 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
     return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 32768;
 }
 
-// L318: def isdir(s: StrPath | int) -> bool:
+// L340: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> s)
 {
@@ -829,9 +820,9 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L321: st = stat(s)
+            // L343: st = stat(s)
             ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(s, true);
-            SNK_CHECK(321);
+            SNK_CHECK(343);
             snakehead::shadow::root<1>(snk_roots_, st = stat_1);
         },
         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
@@ -844,37 +835,67 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
     return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 16384;
 }
 
-// L370: def commonprefix(m: list[str]) -> str:
+// L349: def isjunction(path: StrPath) -> bool:
+// Test whether a path is a junction
+// Junctions are not supported on the current platform
+SNK_SMALL bool isjunction(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
+{
+    ::snk::snakehead_files::fspath(path);
+    return false;
+}
+
+// L404: def commonprefix(m: Iterable[str]) -> str:
 // Given a list of pathnames, returns the longest common leading component
-snakehead::str commonprefix(snakehead::list<snakehead::str> m)
+snakehead::str commonprefix(snakehead::Iterator<snakehead::str>* m)
 {
     SNK_LIB_FRAME(snakehead::str);
-    if (snakehead::len(m) == 0) {
+    // L406: names = list(m)
+    snakehead::list<snakehead::str> snk_h_comp_406_17;
+    snakehead::str snk_h_elt_406_17;
+    // L406: m)
+    snakehead::Iterator<snakehead::str>* generator_1 = m;
+    SNK_ROOTS(snakehead::ctx(), decltype(m), snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::Iterator<snakehead::str>*, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, m);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_406_17);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_406_17);
+    snakehead::shadow::root<3>(snk_roots_, generator_1);
+    while (generator_1->next(snk_h_elt_406_17)) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_406_17);
+        snk_h_comp_406_17.append(snk_h_elt_406_17);
+    }
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_406_17);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(406);
+    snakehead::list<snakehead::str> names = snk_h_comp_406_17;
+    snakehead::shadow::root<4>(snk_roots_, names);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    if (snakehead::len(names) == 0) {
         return "";
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(m), snakehead::str, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::str s1 = snakehead::list_min(m);
-    snakehead::shadow::root<1>(snk_roots_, s1);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    SNK_CHECK(374);
-    snakehead::str s2 = snakehead::list_max(m);
-    snakehead::shadow::root<2>(snk_roots_, s2);
-    snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(375);
-    std::int64_t snk_h_count376_16 = 0;
+    snakehead::str s1 = snakehead::list_min(names);
+    snakehead::shadow::root<5>(snk_roots_, s1);
+    snakehead::shadow::root<4>(snk_roots_, names);
+    SNK_CHECK(409);
+    snakehead::str s2 = snakehead::list_max(names);
+    snakehead::shadow::root<6>(snk_roots_, s2);
+    snakehead::shadow::root<4>(snk_roots_, names);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(410);
+    std::int64_t snk_h_count411_16 = 0;
     {
-        auto&& snk_held_22 = s1.chars();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_22);
-        for (snakehead::str snk_h_counted376_16 : snk_held_22) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_counted376_16);
-            auto snk_held_23 = std::pair<snakehead::Int, snakehead::str>{snk_h_count376_16,
-                                                                         snk_h_counted376_16};
-            snakehead::shadow::root<5>(snk_roots_, snk_held_23);
-            auto& [i, c] = snk_held_23;
-            snk_h_count376_16 += 1;
+        auto&& snk_held_25 = s1.chars();
+        snakehead::shadow::root<7>(snk_roots_, snk_held_25);
+        for (snakehead::str snk_h_counted411_16 : snk_held_25) {
+            snakehead::shadow::root<8>(snk_roots_, snk_h_counted411_16);
+            auto snk_held_26 = std::pair<snakehead::Int, snakehead::str>{snk_h_count411_16,
+                                                                         snk_h_counted411_16};
+            snakehead::shadow::root<9>(snk_roots_, snk_held_26);
+            auto& [i, c] = snk_held_26;
+            snk_h_count411_16 += 1;
             if (i >= snakehead::len(s2) || c != s2[i]) {
                 return s1.slice(0, i);
             }
@@ -888,9 +909,18 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     ::snk::errno_::snk_h_init();
-    SNK_CHECK(11);
+    SNK_CHECK(12);
     ::snk::snakehead_osbase::snk_h_init();
-    SNK_CHECK(14);
+    SNK_CHECK(15);
+    ::snk::posixpath::curdir = snakehead::stored_global<snakehead::str>(".");
+    ::snk::posixpath::pardir = snakehead::stored_global<snakehead::str>("..");
+    ::snk::posixpath::extsep = snakehead::stored_global<snakehead::str>(".");
+    ::snk::posixpath::sep = snakehead::stored_global<snakehead::str>("/");
+    ::snk::posixpath::pathsep = snakehead::stored_global<snakehead::str>(":");
+    ::snk::posixpath::defpath = snakehead::stored_global<snakehead::str>("/bin:/usr/bin");
+    ::snk::posixpath::altsep = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
+                                                                                                      std::monostate>{std::in_place_index<1>});
+    ::snk::posixpath::devnull = snakehead::stored_global<snakehead::str>("/dev/null");
 }
 
 // The module's initialisation (../../stdlib/posixpath.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -901,6 +931,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

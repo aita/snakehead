@@ -322,13 +322,13 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - A path is a str or an `os.PathLike[str]`, never bytes. `stat_result` and `terminal_size` are
       classes read by their fields, not tuples. No `dir_fd=`, `follow_symlinks=`, processes or users.
     - `os.path` is `posixpath` or `ntpath` (CPython's code, both of them importable), chosen as the
-      program runs, since one compiled module serves both. `expanduser` knows `~`, not `~user`.
+      program runs, since one compiled module serves both. All of CPython's functions but `isdevdrive`;
+      `commonpath()` and `commonprefix()` take strs. `expanduser` knows `~`, not `~user`.
     - `os.open` takes the `O_*` flags every system has and POSIX's (0 on Windows); `os.fdopen` is
       `open`.
     - `errno` has the common names; `stat` the modes and `filemode`.
     - Tests: `tests/cases/os_*.py`.
-  - `fnmatch` and `glob`: CPython's but `translate()` (which gives a regular expression) and
-    `dir_fd=`. `snakehead_glob` matches a pattern itself, in time linear in the name for a `*`.
+  - `fnmatch` and `glob`: CPython's but `dir_fd=` (and `translate()`'s `seps=` is a str). `snakehead_glob` matches a pattern itself, in time linear in the name for a `*`.
   - `shutil`: `copyfileobj` (two files of bytes or two of text), `copyfile`, `copymode`, `copystat`
     (the mode and the times), `copy`, `copy2`, `copytree`, `ignore_patterns`, `move`, `rmtree`,
     `disk_usage`, `get_terminal_size`, `which`.

@@ -12,7 +12,7 @@ Changes: a pattern is a list of pieces, not a regular expression; the selectors 
 import os
 from collections.abc import Iterator
 
-__all__ = ["Globber", "Pattern", "has_magic", "match_parts"]
+__all__ = ["Globber", "Pattern", "SPECIAL", "has_magic", "join_translated_parts", "match_parts", "translate_part"]
 
 ANY = 0       # ?
 STAR = 1      # *
@@ -270,3 +270,122 @@ def _entries(path: str) -> list[os.DirEntry[str]]:
         return list(os.scandir(path))
     except OSError:
         return []
+
+
+# -- patterns as regular expressions (fnmatch.translate and glob.translate) -------------------
+
+# what re.escape() writes a backslash before
+SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+
+
+def _set_end(pat: str, i: int) -> int:
+    """The place of the ] that ends the set whose text starts at i, or pat's length."""
+    n = len(pat)
+    j = i
+    if j < n and pat[j] == "!":
+        j += 1
+    if j < n and pat[j] == "]":
+        j += 1
+    while j < n and pat[j] != "]":
+        j += 1
+    return j
+
+
+def _chunks(pat: str, i: int, j: int) -> list[str]:
+    """The text of a set, pat[i:j], cut at the hyphens that make ranges: each range is from the
+    last character of a chunk to the first of the next."""
+    if "-" not in pat[i:j]:
+        return [pat[i:j]]
+    chunks: list[str] = []
+    k = i + 2 if pat[i] == "!" else i + 1
+    while True:
+        k = pat.find("-", k, j)
+        if k < 0:
+            break
+        chunks.append(pat[i:k])
+        i = k + 1
+        k = k + 3
+    chunk = pat[i:j]
+    if chunk:
+        chunks.append(chunk)
+    else:
+        chunks[-1] += "-"
+    # Remove empty ranges -- invalid in RE.
+    for k in range(len(chunks) - 1, 0, -1):
+        if chunks[k - 1][-1] > chunks[k][0]:
+            chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+            del chunks[k]
+    return chunks
+
+
+def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+    res: list[str] = []
+    star_indices: list[int] = []
+
+    i = 0
+    n = len(pat)
+    while i < n:
+        c = pat[i]
+        i = i + 1
+        if c == "*":
+            # store the position of the wildcard
+            star_indices.append(len(res))
+            res.append(star)
+            # compress consecutive `*` into one
+            while i < n and pat[i] == "*":
+                i += 1
+        elif c == "?":
+            res.append(question_mark)
+        elif c == "[":
+            j = _set_end(pat, i)
+            if j >= n:
+                res.append("\\[")
+            else:
+                chunks = _chunks(pat, i, j)
+                if len(chunks) == 1 and "-" not in pat[i:j]:
+                    stuff = chunks[0].replace("\\", "\\\\")
+                else:
+                    # Escape backslashes and hyphens for set difference (--).
+                    # Hyphens that create ranges shouldn't be escaped.
+                    stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
+                i = j + 1
+                if not stuff:
+                    # Empty range: never match.
+                    res.append("(?!)")
+                elif stuff == "!":
+                    # Negated empty range: match any character.
+                    res.append(".")
+                else:
+                    # Escape set operations (&&, ~~ and ||).
+                    stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
+                    if stuff[0] == "!":
+                        stuff = "^" + stuff[1:]
+                    elif stuff[0] == "^" or stuff[0] == "[":
+                        stuff = "\\" + stuff
+                    res.append(f"[{stuff}]")
+        else:
+            res.append("\\" + c if c in SPECIAL else c)
+    return res, star_indices
+
+
+def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+    if not star_indices:
+        return "(?s:" + "".join(parts) + ")\\z"
+    j = star_indices[0]
+    buffer = parts[:j]   # fixed pieces at the start
+    i = j + 1
+    for j in star_indices[1:]:
+        # Now deal with STAR fixed STAR fixed ...
+        # For an interior `STAR fixed` pairing, we want to do a minimal
+        # .*? match followed by `fixed`, with no possibility of backtracking.
+        # Atomic groups ("(?>...)") allow us to spell that directly.
+        # Note: people rely on the undocumented ability to join multiple
+        # translate() results together via "|" to build large regexps matching
+        # "one of many" shell patterns.
+        buffer.append("(?>.*?")
+        buffer.extend(parts[i:j])
+        buffer.append(")")
+        i = j + 1
+    buffer.append(".*")
+    buffer.extend(parts[i:])
+    return "(?s:" + "".join(buffer) + ")\\z"

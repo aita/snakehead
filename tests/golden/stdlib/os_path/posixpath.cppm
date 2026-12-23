@@ -10,7 +10,7 @@
 // Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
 // strs alone; expandvars() read by hand, with no regular expression; no home directories of other
-// users (no pwd module); realpath() without ALLOW_MISSING.
+// users (no pwd module).
 module;
 
 #include <tuple>
@@ -22,11 +22,12 @@ export module posixpath;
 
 import snakehead;
 import snakehead_files;
+import snakehead_osbase;
 
 export namespace snk::posixpath {
 
 snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> filename,
-                        bool strict);
+                        std::variant<::snk::snakehead_osbase::AllowMissing*, bool> strict);
 
 }  // namespace snk::posixpath
 
@@ -38,11 +39,20 @@ snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakeh
 
 export namespace snk::posixpath {
 
-// L26: def isabs(s: StrPath) -> bool:
+inline snakehead::str curdir{};
+inline snakehead::str pardir{};
+inline snakehead::str extsep{};
+inline snakehead::str sep{};
+inline snakehead::str pathsep{};
+inline snakehead::str defpath{};
+inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::str devnull{};
+
+// L39: def isabs(s: StrPath) -> bool:
 // Test whether a path is absolute
 SNK_SMALL bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
 
-// L31: def join(a: StrPath, *p: StrPath) -> str:
+// L44: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -51,13 +61,13 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                     snakehead::str>> p);
 
-// L48: def split(p: StrPath) -> tuple[str, str]:
+// L61: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p);
 
-// L59: def splitext(p: StrPath) -> tuple[str, str]:
+// L72: def splitext(p: StrPath) -> tuple[str, str]:
 // Split the extension from a pathname.
 //
 // Extension is everything from the last dot to the end, ignoring
@@ -65,27 +75,27 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::str> p);
 
-// L83: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// L96: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
 // The tail contains anything after the root.
 std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                                      snakehead::str> p);
 
-// L95: def basename(p: StrPath) -> str:
+// L108: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
                                   snakehead::str> p);
 
-// L101: def dirname(p: StrPath) -> str:
+// L114: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
-// L106: def ismount(path: StrPath) -> bool:
+// L119: def ismount(path: StrPath) -> bool:
 // Test whether a path is a mount point
 bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L121: def expanduser(path: StrPath) -> str:
+// L134: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
@@ -94,34 +104,36 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
 
 namespace snk::posixpath {
 
-// L137: def _is_word(c: str) -> bool:
+// L150: def _is_word(c: str) -> bool:
 SNK_SMALL bool _is_word(snakehead::str c);
 
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
 
-// L141: def expandvars(path: StrPath) -> str:
+// L154: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L173: def normpath(path: StrPath) -> str:
+// L186: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
 snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L191: def abspath(path: StrPath) -> str:
+// L204: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 SNK_SMALL snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*,
                                  snakehead::str> path);
 
-// L199: def realpath(filename: StrPath, *, strict: bool = False) -> str:
+// L212: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
 // symbolic links encountered in the path.
 snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> filename,
-                        bool strict = false);
+                        std::variant<::snk::snakehead_osbase::AllowMissing*,
+                        bool> strict = std::variant<::snk::snakehead_osbase::AllowMissing*,
+                        bool>{std::in_place_index<1>, false});
 
-// L253: def relpath(path: StrPath, start: StrPath | None = None) -> str:
+// L274: def relpath(path: StrPath, start: StrPath | None = None) -> str:
 // Return a relative version of a path
 snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
@@ -132,7 +144,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
 
 namespace snk::posixpath {
 
-// L266: def _common(a: list[str], b: list[str]) -> int:
+// L287: def _common(a: list[str], b: list[str]) -> int:
 // How many parts two paths start with in common.
 snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakehead::str> b);
 
@@ -140,25 +152,43 @@ snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakeh
 
 export namespace snk::posixpath {
 
-// L274: def commonpath(paths: list[str]) -> str:
+// L295: def commonpath(paths: Iterable[str]) -> str:
 // Given a sequence of path names, returns the longest common sub-path.
-snakehead::str commonpath(snakehead::list<snakehead::str> paths);
+snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths);
 
-// L291: def exists(path: StrPath | int) -> bool:
+// L313: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path);
 
-// L309: def isfile(path: StrPath | int) -> bool:
+// L331: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
 bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path);
 
-// L318: def isdir(s: StrPath | int) -> bool:
+// L340: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> s);
 
-// L370: def commonprefix(m: list[str]) -> str:
+// L349: def isjunction(path: StrPath) -> bool:
+// Test whether a path is a junction
+// Junctions are not supported on the current platform
+SNK_SMALL bool isjunction(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+
+// L404: def commonprefix(m: Iterable[str]) -> str:
 // Given a list of pathnames, returns the longest common leading component
-snakehead::str commonprefix(snakehead::list<snakehead::str> m);
+snakehead::str commonprefix(snakehead::Iterator<snakehead::str>* m);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, curdir);
+    snakehead::trace(snk_h_tracer, pardir);
+    snakehead::trace(snk_h_tracer, extsep);
+    snakehead::trace(snk_h_tracer, sep);
+    snakehead::trace(snk_h_tracer, pathsep);
+    snakehead::trace(snk_h_tracer, defpath);
+    snakehead::trace(snk_h_tracer, altsep);
+    snakehead::trace(snk_h_tracer, devnull);
+}
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.
 void snk_h_top();
