@@ -556,6 +556,10 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
   | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
+  | CFunc n, _ when Semantic.Effects.exception_texts e <> [] ->
+    (* snakehead::exception_str -> snakehead::exception_own_str *)
+    let p = String.length "snakehead::exception_" in
+    C.Call (C.Id ("snakehead::exception_own_" ^ String.sub n p (String.length n - p)), cargs)
   | CFunc ("snakehead::set_constant" as f), SetLit ->
     let elt = match e.ty with TSet t -> cty t | _ -> assert false in
     C.Call (C.Id (f ^ "<" ^ elt ^ ">"), [ C.Braced (None, cargs) ])
@@ -792,6 +796,10 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre @ [ C.s (C.Decl ("std::uint64_t", t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
   | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
+  | Arith _ when (not raw) && Semantic.Cpp_shape.chain_cut e && not (Semantic.Types.int_folded e) ->
+    let pre, c, k = lexpr_shape fx sx ~text ~raw:true e in
+    let t = fresh_temp fx "part" in
+    (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)) ], C.Id t, k)
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
@@ -826,7 +834,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
-    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny e.loc
+    let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, e.loc) in
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny e.loc
                      [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
@@ -867,7 +876,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* a ClassVar: a static constant of the struct *)
     ([], C.Id (cls_cpp c ^ "::" ^ const_member c kname), if e.ty = TInt then KRaw else KNone)
   | Const { kvalue = { e = BigInt b; _ }; _ } -> ([], C.Id (big_literal b), KInt)   (* past 64 bits: the literal again *)
-  | Const k -> ([], C.Id (qualify k.kmod (Semantic.Names.cpp k.kname)), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
+  | Const k -> ([], C.Id (const_cpp k), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
@@ -1589,8 +1598,13 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
           if hint <> "" && not (Hashtbl.mem fx.names hint) && not (Hashtbl.mem fx.shadow hint) then fresh_plain fx hint
           else fresh fx (if hint <> "" then hint else match x.e with Call (c, _, _) -> callee_name c | _ -> "tmp") in
         Hashtbl.replace fx.temps t ();
+        (* a borrowed iterator (a snakehead::Borrowed, not a pointer): the iterator is held, borrowed
+           where it is passed *)
+        let c, passed = match c with
+          | C.Call ((C.Id "snakehead::borrow" as f), [ it ]) -> (it, C.Call (f, [ C.Id t ]))
+          | _ -> (c, C.Id t) in
         pre := !pre @ [ C.s (C.Decl (temp_ty x k, t, C.Eq c)) ];
-        out := (C.Id t, k) :: !out
+        out := (passed, k) :: !out
       end else out := (c, k) :: !out) arr;
   (!pre, List.rev !out)
 
@@ -1611,6 +1625,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
+  let args = match callee, args with
+    | Super m, self :: xs when m.mname = "__exit__" ->
+      self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
+          | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
+          | _ -> x) xs
+    | _ -> args in
   let pre, recv, kargs = lcall_args fx sx callee args order in
   (* a program's exception class made with k positional arguments: they are its args as well
      (Hir.exception_sites), boxed, so each is read twice: held in a temporary unless it is a
@@ -1689,6 +1709,19 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
       let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m in
+      let cargs = if m.mname <> "__exit__" then cargs else
+          List.hd cargs :: List.mapi (fun i ((x : expr), c) -> match Semantic.Cpp_shape.exit_argument i x with
+              | Some (Given v) when (List.nth m.msig.params i).pty = TAny -> C.Id (Semantic.Cpp_shape.exit_given v)
+              | _ -> c) (List.combine (List.tl args) (List.tl cargs)) in
+      (* one that uses the exception alone takes it alone: the others computed, where that does
+         anything *)
+      let cargs = match cargs with
+        | [ self; a; b; c ] when m.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_three m) ->
+          let unused = List.filter_map (fun ((x : expr), c) -> if An.stable x then None else Some (C.Call (C.Id "static_cast<void>", [ c ])))
+              [ (List.nth args 1, a); (List.nth args 3, c) ] in
+          [ self; if unused = [] then b
+                    else C.Call (C.Id "", [ List.fold_right (fun u rest -> C.Bin (",", u, rest)) unused b ]) ]   (* (a parenthesis) *)
+        | _ -> cargs in
       C.Call ((match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as

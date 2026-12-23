@@ -22,6 +22,12 @@ let same_signature (a : signature) (b : signature) =
   && List.for_all2 (fun x y -> equal_ty x.pty y.pty && x.pkind = y.pkind && (x.pkind <> KwOnly || x.pname = y.pname)) a.params b.params
   && equal_ty a.ret b.ret
 
+(* The same for a method [m] that overrides [b], which may take by keyword too what [b] takes by
+   position only *)
+let overrides_signature (b : signature) (m : signature) =
+  List.length b.params = List.length m.params
+  && same_signature b { m with params = List.map2 (fun x y -> if x.pkind = PosOnly && y.pkind = Positional then { y with pkind = PosOnly } else y) b.params m.params }
+
 (* Whether two constant expressions of a default value are the same value. *)
 let rec const_same (a : expr) (b : expr) =
   match (a.e, b.e) with
@@ -846,9 +852,14 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
     error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
   (* the report of an uncaught exception and the traceback module call an exception class's own
      __str__ through a registration beside its descriptor, which a template has one of per
-     instantiation (E3) *)
+     instantiation (E3); so do str(e) and repr(e) where only the object tells the class *)
   if f.fname = "__str__" && cls.tparams <> [] && Hir.subclass cls Exceptions.base_exc then
     error s.sloc "a generic exception class's own __str__ is not supported by Snakehead yet: the report of an uncaught exception cannot call it (SPEC.md 4.2); define it on a class that is not generic";
+  if f.fname = "__repr__" && cls.tparams <> [] && Hir.subclass cls Exceptions.base_exc then
+    error s.sloc "a generic exception class's own __repr__ is not supported yet: repr(e) of a base class's variable cannot call it; define it on a class that is not generic";
+  (* an exception in an f-string or format() shows its str() (Builtins.exc_text) *)
+  if f.fname = "__format__" && Hir.subclass cls Exceptions.base_exc then
+    error s.sloc "a __format__ of an exception class is not supported yet: an f-string and format() show an exception by its __str__";
   if f.fname = "__format__" && ((match msig.params with [ p ] -> p.pty <> TStr || p.pkind = KwOnly | _ -> true) || msig.ret <> TStr) then
     error s.sloc "__format__ must be `def __format__(self, spec: str) -> str`";
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";
@@ -1476,6 +1487,12 @@ let overrides classes =
               | Some bm when is_user_property bm && is_user_property m && property_setter bm <> None && property_setter m = None ->
                 error m.mloc "%s overrides %s.%s, a property with a setter, without one: not supported (mypy: a read-only property cannot override a read-write one)"
                   m.mname bm.mcls.cname m.mname
+              | Some bm when (let memo (x : meth) =
+                                List.exists (fun (k : meth) -> k.mname = Syntax.Memo.method_impl (Option.value (Hashtbl.find_opt mod_files x.mcls.cmod) ~default:"") x.mcls.cname x.mname) x.mcls.methods in
+                              memo bm || memo m) ->
+                error m.mloc "%s overrides %s.%s, one of them under functools.cache: not supported yet" m.mname bm.mcls.cname m.mname
+              | Some bm when (String.starts_with ~prefix:"_decorated_" m.mname || String.starts_with ~prefix:"_cached_" m.mname) && Syntax.Ctxmgr.source_name m.mname m.mloc.line <> None ->
+                error m.mloc "a decorated method of %s and one of its base class of the same name, in a file of the same name: not supported yet, rename the class" bm.mcls.cname
               | Some bm when bm.mcls.chost = None && is_user_property bm <> is_user_property m ->
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname
                   (if is_user_property bm then "property" else "method") (if is_user_property m then "property" else "method")
@@ -1486,7 +1503,7 @@ let overrides classes =
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
                 let seen = if signature_names_self bm.msig then bm.msig else seen in
-                if not (same_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                if not (overrides_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
                   error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;

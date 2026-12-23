@@ -127,14 +127,16 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<Tag>};
 
-void Own::trace_fields(snakehead::Tracer&) const {}
+void snk_h_type_Own::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Own::gc_type{sizeof(Own), &snakehead::trace_object<Own>, nullptr, false, 0,
-                                     &Own::descriptor};
-const snakehead::Descriptor Own::descriptor{"Own", nullptr, &Own::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Own"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Own>};
+const snakehead::GcType snk_h_type_Own::gc_type{sizeof(snk_h_type_Own),
+                                                &snakehead::trace_object<snk_h_type_Own>, nullptr,
+                                                false, 0, &snk_h_type_Own::descriptor};
+const snakehead::Descriptor snk_h_type_Own::descriptor{"Own", nullptr, &snk_h_type_Own::gc_type,
+                                                       "__main__",
+                                                       snakehead::type_id("__main__", "Own"),
+                                                       snakehead::Kind::Class, 0,
+                                                       snakehead::object_offset_of<snk_h_type_Own>};
 
 // L55: def __init__(self) -> None:
 void Tag::init_()
@@ -240,7 +242,7 @@ void snk_h_top()
     snakehead::print(snk_u_2, snk_u_3);
     snakehead::shadow::root<11>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
-    snakehead::print(Own::snk_h_value_Own);
+    snakehead::print(snk_h_type_Own::snk_h_value_Own);
     snakehead::shadow::safe_point();
 }
 

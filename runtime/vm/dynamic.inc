@@ -53,7 +53,7 @@ void call_native(Image::Native fn, Word* args, std::uint32_t n, Word* out)
 
 // a typed register of type t (of image im) as an Any word
 Object* any_list_of(Object* o);
-Word box_as(Word v, const Image* im, std::uint32_t t)
+Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
 {
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
@@ -61,26 +61,26 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
     case T_FLOAT: return box_float(v.f);
     case T_BOOL: return box_bool(v.i != 0);
     case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v)) : box_enum(im, t, iv(v).value());   // (a Flag's value, as the C++ path's int)
-    case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a);
+    case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a, member);
     case T_TUPLE: {   // a typed tuple: a tuple of Anys, field by field
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
         Object* o = new_tuple(n, TREF_ANY);
         for (std::uint32_t i = 0; i < n; i++)
-            fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i]);
+            fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i], member);
         return wp(o);
     }
     case T_TUPOF: {   // a tuple[T, ...]: a tuple of Anys, item by item
         const std::int64_t n = list_size(v.p);
         Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++) {
-            const Word x = box_as(list_get(v.p, i), im, d.a);
+            const Word x = box_as(list_get(v.p, i), im, d.a, member);
             fields_of(o)[i] = x;
         }
         return wp(o);
     }
     case T_TYPE: return box_type(tdesc_of(v));
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
-        return v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
+        return !member && v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
     default: return v;
     }
 }
@@ -223,8 +223,7 @@ Word dict_a_list(Word d, int what)
 // -- sets of dynamic code: CPython's table (Objects/setobject.c) -----------------------------
 // A set keeps CPython's open-addressed table of (key, hash) slots, probed, resized and merged
 // as setobject.c does, with CPython's hashes of None, bool, int, float and tuple: so a set of
-// them iterates and prints in CPython's order (a str's hash is a random one in CPython, so its
-// order is not fixed there either). A set is an object of five words (its table, fill, used,
+// them iterates and prints in CPython's order (a str's hash is PYTHONHASHSEED=0's). A set is an object of five words (its table, fill, used,
 // mask and pop's finger), its table an object of two words a slot (the key, then its hash).
 
 constexpr std::uint64_t SLOT_EMPTY = 2, SLOT_DUMMY = 3;
@@ -450,7 +449,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     return true;
 }
 
-// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// A nan, alone or in a tuple: stored as no key or element (as the typed containers': str.hpp, check_key).
 // CPython finds one only as the same float object, which a float here does not tell
 bool has_nan(Word w)
 {
@@ -472,8 +471,25 @@ std::int64_t py_hash(Word w, const char* as)
     const char* bad = nullptr;
     if (!hash_of(w, &h, &bad))
         throw_text<TypeError>(std::string("cannot use '") + any_type_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    return h;
+}
+
+void refuse_nan(Word w)
+{
     if (has_nan(w)) [[unlikely]]
         throw_text<ValueError>("cannot use a nan as a dict key or a set element");
+}
+void check_key(const AnyKey& k) { refuse_nan(k.w); }
+
+// the built-in hash()
+std::int64_t hash_builtin(Word w)
+{
+    std::int64_t h;
+    const char* bad = nullptr;
+    if (!hash_of(w, &h, &bad))
+        throw_text<TypeError>(std::string("unhashable type: '") + bad + "'");
+    if (has_nan(w))
+        throw_text<ValueError>("cannot hash a nan");
     return h;
 }
 
@@ -595,7 +611,12 @@ void set_add_h(Object* s, Word key, std::int64_t h)
     set_resize(s, f[SF_USED].i > 50000 ? f[SF_USED].i * 2 : f[SF_USED].i * 4);
 }
 
-void set_add(Object* s, Word key) { set_add_h(s, key, py_hash(key, "set element")); }
+void set_add(Object* s, Word key)
+{
+    const std::int64_t h = py_hash(key, "set element");
+    refuse_nan(key);
+    set_add_h(s, key, h);
+}
 
 bool set_discard_h(Object* s, Word key, std::int64_t h)
 {
@@ -2502,6 +2523,10 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             }
             return wp(nullptr);
         }
+        if (name == "drop_first" && n == 1) {   // functools.lru_cache's lookup
+            d.drop_first();
+            return wp(nullptr);
+        }
         if (name == "popitem" && n == 1) {
             if (d.size().value() == 0)
                 throw_text<KeyError>("popitem(): dictionary is empty");
@@ -2559,7 +2584,7 @@ bool gen_next(GenObj* g, Word* out)
         snakehead::raise_onward();
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         snakehead::raise_onward();
     }
@@ -3087,6 +3112,12 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
                                           + "' where it is not associated with a value");
         return x[0];
     }
+    if (name == "free") {   // the same read in a closure
+        if (x[0].u == UNBOUND)
+            throw_text<NameError>("cannot access free variable '" + std::string(as_str(x[1]).view())
+                                  + "' where it is not associated with a value in enclosing scope");
+        return x[0];
+    }
     if (name == "set_of" || name == "set_ofc") {   // {a, b, ...}: each added in turn
         Object* s = new_set();
         for (std::uint32_t i = 0; i < n; i++)
@@ -3116,13 +3147,8 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
     }
-    if (name == "hash") {
-        std::int64_t h;
-        const char* bad = nullptr;
-        if (!hash_of(x[0], &h, &bad))
-            throw_text<TypeError>(std::string("unhashable type: '") + bad + "'");
-        return box_int(h);
-    }
+    if (name == "hash")
+        return box_int(hash_builtin(x[0]));
     if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
         dict<AnyKey, Word> d;
         for (std::uint32_t i = 0; i + 1 < n; i += 2)

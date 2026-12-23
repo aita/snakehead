@@ -252,7 +252,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `__eq__` and `__hash__` of one's own: `def __eq__(self, other: object) -> bool` (mypy wants
   `object`; `==` only compares the class with itself, so `other` is of the class there,
   `isinstance(other, C)` is true and `NotImplemented` reads as False) and
-  `def __hash__(self) -> int`. With `__hash__` objects are dict keys and set elements
+  `def __hash__(self) -> int`. Without either in a class, its bases and its
+  subclasses, its objects are dict keys and set elements by their identity, as in CPython
+  (`Types.identity_root`; where only a subclass has one it is an error for now:
+  `tests/cases/identity_keys.py`). With `__hash__` objects are dict keys and set elements
   (`hash_key` and `key_equal` beside the class). Neither may raise.
 - **The special methods operations call** (`semantic/dunders.ml`; `Check.dunder` and the functions
   after it): where the class (or one above it, generic or not) defines the method, the operation
@@ -282,9 +285,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
     the use is and again once every module is checked (`semantic/closed_world.ml`), with the
     error at the use, naming the class below (`tests/modules/subclassed`,
-    `tests/rejects/modules/below_*.py`). Not yet: `str(e)` and `repr(e)` of an exception whose
-    class, with a `__str__` or `__repr__` of its own, is declared in a module checked later give
-    the text of its args.
+    `tests/rejects/modules/below_*.py`). `str(e)` and `repr(e)` of an exception
+    ask the object's class where one below the static one has a `__str__` or `__repr__` of its own
+    (`snakehead::exception_own_str`, `Effects.exception_texts`; `tests/modules/excshown`).
   - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
     reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
     `__call__`, `__missing__`, and calling one by name (`o.__len__()`).

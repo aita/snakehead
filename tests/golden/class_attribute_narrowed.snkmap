@@ -84,6 +84,6 @@ f 436 441 5 $get0_ready
 857 88 t.value += 1.0
 874 89 t.unit = "F"
 877 90 u = Temp()
-881 91 print(t, u, t.unit == u.unit)
-f 445 921 1 <module>
-924 6 next: "Node | None" = None
+880 91 print(t, u, t.unit == u.unit)
+f 445 927 1 <module>
+930 6 next: "Node | None" = None

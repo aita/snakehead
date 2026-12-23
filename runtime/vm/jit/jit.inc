@@ -214,7 +214,7 @@ JH(h_isinst)
     R[opA(ins)] = wi(o != nullptr && is_instance(o, im->classrefs[ip[1]].desc));
     return 0;
 }
-JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1]); return 0; }
+JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1], opC(ins) != 0); return 0; }
 JH(h_dynto)
 {
     const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr);

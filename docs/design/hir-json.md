@@ -52,6 +52,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 2: the document has `type_arguments`.
 - Version 3: a method has `traceback_name`, as a function.
 - Version 4: `called_by_c`.
+- Version 5: a function has `exceptions_pass`.
 - Version 6: `typing.Self`, and what a class body binds. Of a class: `is_self`, `self_type`, `class_values`,
   `final_names`, `object_values`; the built-in `class_object`.
 
@@ -237,7 +238,8 @@ up: the compiler finds them again when it compiles a document (and with `--analy
 
 A function also has `module`: str (`""` for a host's); `cpp_name`: str?, its C++ name where that is not made from
 `name`; `yields`: type?, a generator's element type; `traceback_name`: str?, the name tracebacks show in
-place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
+place of its own; `exceptions_pass`: bool, a `@contextmanager` function none of whose handlers around its
+`yield` stops an exception, so that a `with` of a call of it swallows nothing; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
@@ -482,7 +484,7 @@ version.
    decorator named `property`), `factory_syntax`, `tags_syntax`, `metadata_syntax`. Checked forms would let a reader
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
-   `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
+   `init`, `rebound`, `flag`, `traceback_name`, `exceptions_pass`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
    `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.

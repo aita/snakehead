@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The range rules: tests/ranges/*.py against their *.txt, the
+"""The range rules: tests/ranges/*.py (and no_bigint/*.py, where an int wraps) against their *.txt, the
 expected `snakehead check --ranges` output (each int local's range and each int expression's, or why it
 has none; docs/design/integers.md section 2).
 
@@ -19,7 +19,7 @@ def main() -> int:
     ap.add_argument("--update", action="store_true")
     args = ap.parse_args()
     failed = 0
-    files = sorted((ROOT / "tests" / "ranges").glob("*.py"))
+    files = sorted((ROOT / "tests" / "ranges").rglob("*.py"))
     for f in files:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--ranges", str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))

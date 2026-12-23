@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 4): what the effects pass
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 5): what the effects pass
 needs of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations

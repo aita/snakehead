@@ -1,3 +1,0 @@
-first: may raise IndexError; may allocate: line 12 makes an int that has no range (`i` has no range), which may be a big int, which allocates
-$init: may raise IndexError; may allocate: line 23 allocates a list
-$start: may raise IndexError; may allocate: line 23 calls $init, which allocates a list (line 23)

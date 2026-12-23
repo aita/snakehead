@@ -105,6 +105,19 @@ let bfdiv a b =
 
 let hull a b = result [ a; b ] (bmin a.lo b.lo) (bmax a.hi b.hi)
 
+let within lo hi r =
+  match (r.lo, r.hi) with Fin l, Fin h -> B.compare l lo >= 0 && B.compare h hi <= 0 | _ -> false
+
+let i64_lo = B.neg (B.pow2 63)
+let i64_hi = B.pred (B.pow2 63)
+
+(* The result of an operation that may pass its operands' bounds. Without big integers an int wraps
+   modulo 2**64 (SPEC.md 3.3): one that is not proven inside 64 bits may be any int, and not even
+   half of what the rule says holds. *)
+let wrapping r =
+  if !Syntax.Int_mode.bigint || within i64_lo i64_hi r then r
+  else none (Option.value r.why ~default:"it may leave 64 bits, where an int wraps (--no-bigint)")
+
 (* -- 2.3 operations (rule 2) --------------------------------------------------------- *)
 
 let add a b = result [ a; b ] (badd a.lo b.lo) (badd a.hi b.hi)
@@ -115,12 +128,13 @@ let corners f a b =
   result [ a; b ] (bmins xs) (bmaxs xs)
 
 let mul a b = corners bmul a b
-let neg a = result [ a ] (bneg a.hi) (bneg a.lo)
+let neg a = wrapping (result [ a ] (bneg a.hi) (bneg a.lo))
 
 let abs_ a =
-  if bsign a.lo >= 0 then a
-  else if bsign a.hi <= 0 then neg a
-  else result [ a ] zero (bmax (bneg a.lo) a.hi)
+  wrapping (
+    if bsign a.lo >= 0 then a
+    else if bsign a.hi <= 0 then result [ a ] (bneg a.hi) (bneg a.lo)
+    else result [ a ] zero (bmax (bneg a.lo) a.hi))
 
 (* b split into its part below 0 and its part above 0 (0 itself raises) *)
 let floordiv a b =
@@ -235,19 +249,19 @@ let max_ a b = result [ a; b ] (bmax a.lo b.lo) (bmax a.hi b.hi)
 
 let binop (op : A.binop) a b ~exponent =
   match op with
-  | A.Add -> add a b
-  | A.Sub -> sub a b
-  | A.Mult -> mul a b
-  | A.FloorDiv -> floordiv a b
+  | A.Add -> wrapping (add a b)
+  | A.Sub -> wrapping (sub a b)
+  | A.Mult -> wrapping (mul a b)
+  | A.FloorDiv -> wrapping (floordiv a b)   (* -2**63 // -1 *)
   | A.Mod -> modulo a b
   | A.BitAnd -> bitand a b
   | A.BitOr -> bitor_xor ~xor:false a b
   | A.BitXor -> bitor_xor ~xor:true a b
-  | A.LShift -> shift ~left:true a b
+  | A.LShift -> wrapping (shift ~left:true a b)
   | A.RShift -> shift ~left:false a b
   | A.Pow -> (
     match exponent with
-    | Some n when Int64.compare n 0L >= 0 -> power a n
+    | Some n when Int64.compare n 0L >= 0 -> wrapping (power a n)
     | _ -> none "its exponent is not a constant")
   | A.Div | A.MatMult -> none "not an int operation"
 
@@ -291,13 +305,8 @@ let len_bound = B.pow2 60
 
 type held = H64 | H128 | Tagged
 
-let i64_lo = B.neg (B.pow2 63)
-let i64_hi = B.pred (B.pow2 63)
 let small_lo = B.neg (B.pow2 62)
 let small_hi = B.pred (B.pow2 62)
-
-let within lo hi r =
-  match (r.lo, r.hi) with Fin l, Fin h -> B.compare l lo >= 0 && B.compare h hi <= 0 | _ -> false
 
 let width r = if not (is_full r) then Tagged else if within i64_lo i64_hi r then H64 else H128
 
@@ -433,7 +442,7 @@ let quote st (x : expr) = "`" ^ st.text x.loc ^ "`"
 (* a machine integer that goes where a plain int is: recorded when its range is not inside
    the small range (2.7) *)
 let converts st (x : expr) (i : info) =
-  if st.report && is_int_ty x.ty && i.held <> Tagged && not (in_small i.range) then st.convs <- (x, i.range) :: st.convs
+  if st.report && !Syntax.Int_mode.bigint && is_int_ty x.ty && i.held <> Tagged && not (in_small i.range) then st.convs <- (x, i.range) :: st.convs
 
 let const_exponent (b : expr) =
   match Types.const_value b with Some n when Types.const_exact b -> Some n | _ -> None
@@ -474,6 +483,10 @@ and ev_ st facts (x : expr) : info =
     let i = ev_ q [] k.kvalue in
     if is_full i.range then fixed i.range else { range = none ("`" ^ k.kname ^ "` is not a constant of 128 bits"); held = Tagged }
   | Local v -> read st facts x v
+  | (Arith _ | Neg _) when is_int_ty x.ty && (not !Syntax.Int_mode.bigint) && Types.const_value x <> None ->
+    (* a constant expression, folded as it wraps *)
+    List.iter (fun y -> ignore (ev st facts y)) (children x);
+    fixed (point (B.of_int64 (Option.get (Types.const_value x))))
   | Arith (op, a, b) when is_int_ty x.ty ->
     let ra = ev st facts a and rb = ev st facts b in
     let r = binop op ra.range rb.range ~exponent:(if op = A.Pow then const_exponent b else None) in
@@ -898,7 +911,9 @@ let rule3 (ds : def list) : (range, string) result =
               (badd lo (bmin zero (bmul c e.lo)), badd hi (bmax zero (bmul c e.hi)))) (h.lo, h.hi) augs
         in
         let r = make lo hi in
-        if is_full r then Ok r else Error "the sum its counts give leaves 128 bits")
+        if not (is_full r) then Error "the sum its counts give leaves 128 bits"
+        else if not (is_full (wrapping r)) then Error "the sum its counts give may leave 64 bits, where an int wraps (--no-bigint)"
+        else Ok r)
 
 (* Tarjan's strongly connected components, dependencies first *)
 let components (nodes : int list) (succ : int -> int list) : int list list =

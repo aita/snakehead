@@ -224,6 +224,8 @@ let rec compared_by_eq = function
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
+  (* a container in a list: compared item by item, which only the runtime's py_eq does *)
+  | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true
   | _ -> false
 
 (* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
@@ -233,6 +235,8 @@ let rec own_eq = function
   | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t -> own_eq t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t -> own_eq t
+  | TDict (k, v) -> own_eq k || own_eq v
   | _ -> false
 
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)
@@ -276,6 +280,21 @@ let plain_union ts = List.for_all (function TInt | TStr | TBool | TNone | TEnum 
 let hashed_by_fields (c : cls) =
   (generic_of c).dhash && find_method c "__hash__" = None && find_method c "__eq__" = None && not (is_namedtuple c)
 
+(* An object hashed and compared by its identity, as CPython does where no class of it has a
+   __hash__ or an __eq__: a plain class of the program's, whose subclasses have none either
+   (require_hashable). The class at the top of its bases, which has the hash_key of them all. *)
+let rec identity_root (c : cls) =
+  let g = generic_of c in
+  if g.dataclass || g.value || g.cbuiltin || g.chost <> None || g.ckind <> CKPlain
+  || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") g.methods then None
+  else match g.base with
+    | None -> Some g
+    | Some b -> identity_root b
+
+let rec hash_or_eq_below (c : cls) =
+  List.exists (fun (k : cls) -> k.dataclass || hash_or_eq_below k
+                                || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") k.methods) (generic_of c).subclasses
+
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
    runtime compares (a float nan, which CPython finds only as the same object, fails); a
    tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
@@ -296,7 +315,7 @@ let rec hashable = function
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
     List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
-  | TClass c -> find_method c "__hash__" <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
+  | TClass c -> find_method c "__hash__" <> None || identity_root c <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   (* of those values and of frozen dataclasses, each hashed by its fields *)
   | TUnion ts -> List.for_all (function TClass c -> hashed_by_fields c | t -> plain_union [ t ]) ts
   | TOptional (TClass c) -> hashed_by_fields c
@@ -304,7 +323,7 @@ let rec hashable = function
 
 (* What [hashable] accepts, for the messages. *)
 let hashable_kinds =
-  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
+  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)
@@ -319,6 +338,13 @@ let require_hashable ?(decl = false) what loc t =
     | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
       if not (generic_of c).hashed then Implicit.touch ();
       (generic_of c).hashed <- true
+    | TClass c when find_method c "__hash__" = None && identity_root c <> None ->
+      let root = Option.get (identity_root c) in
+      if not root.hashed then Implicit.touch ();
+      root.hashed <- true;
+      Closed_world.check ("identity key:" ^ c.cmod ^ "." ^ c.cname) (fun () ->
+          if hash_or_eq_below root then
+            error loc "%s as a dict key or a set element, by its identity, is not supported yet where a class of the same family has a __hash__ or an __eq__: write them in %s" c.cname root.cname)
     | TTuple ts | TUnion ts -> List.iter mark ts
     | TTupleOf t | TOptional t -> mark t
     | _ -> () in
@@ -374,6 +400,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
   | A.Name n when String.length n > 0 && n.[0] = '?' -> TVar n   (* an inference run's placeholder (Implicit) *)
   | A.Name "int" -> TInt
+  | A.Name n when n = Syntax.Decorate.any_name -> TAny
   | A.Name "float" -> TFloat
   | A.Name "bool" -> TBool
   | A.Name "str" -> TStr
@@ -483,6 +510,17 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
     union_ty e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
+  | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Tuple [ k; v ]; _ }) when n = Syntax.Memo.table ->
+    (* functools.cache's: a tuple of the arguments, each of a type that can be a key itself *)
+    let kt = ann_ty menv k in
+    (match kt with
+     | TTuple ts ->
+       List.iter (fun t ->
+           if not (hashable t) then
+             error k.loc "a cached function's parameters are its key, and a %s is not hashable or not supported in one yet" (ty_name t);
+           require_hashable `Key k.loc t) ts
+     | _ -> ());
+    TDict (kt, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "dict"; _ }, { desc = A.Tuple [ k; v ]; _ }) ->
     let kt = ann_ty menv k in
     require_hashable ~decl:true `Key k.loc kt;
@@ -600,6 +638,14 @@ let rec assignable ~target (t : ty) =
     r.cbuiltin && r.cname = "BaseException"
   | TLiteral (b, ls), TLiteral (b', ms) -> equal_ty b b' && List.for_all (fun m -> List.mem m ls) ms
   | b, TLiteral (b', _) -> equal_ty b b'   (* Literal['a'] where a str is expected *)
+  | _ -> false
+
+(* Whether a value of type [t] is stored in the union [target] as it is: a member's value (or a
+   subclass's), or a union of some of the members. *)
+let member_of_union ~target (t : ty) =
+  match (target, t) with
+  | TUnion ts, TUnion us -> List.for_all (fun u -> List.exists (fun m -> assignable ~target:m u) ts) us
+  | TUnion ts, _ -> List.exists (fun m -> assignable ~target:m t) ts
   | _ -> false
 
 (* -- Protocols ------------------------------------------------------------------------ *)

@@ -177,6 +177,7 @@ type r = {
   mutable shown : ((unit -> string) * string * int * string) list;
       (** the functions and methods a traceback names otherwise: module (once the classes are
           read), name, line, that name *)
+  mutable passing : (string * A.loc) list;  (** the functions with exceptions_pass, by module *)
 }
 
 let entry (t : 'a table) (make : json -> 'a) i =
@@ -320,6 +321,7 @@ and func r j = entry r.functions (fun j ->
     let o = peek j in
     let name = get o "name" str and floc_ = get o "loc" loc in
     let fmod = get o "module" str in
+    if get o "exceptions_pass" bool then r.passing <- (fmod, floc_) :: r.passing;
     Option.iter (fun shown -> r.shown <- ((fun () -> fmod), name, floc_.line, shown) :: r.shown) (get o "traceback_name" (opt str));
     { name; floc_; fsig = signature r o; body = []; fdoc = get o "doc" (opt str); fast = definition o name;
       generator = get o "yields" (opt (ty r)); raises = []; fails = false; extern = get o "host" (opt (fun j -> obj j extern));
@@ -672,7 +674,7 @@ let fill_method r (m : meth) o =
 
 let fill_function r (f : func) o =
   made_from o [ "name"; "module"; "cpp_name"; "loc"; "params"; "result"; "yields"; "doc"; "async"; "type_params"; "decorators";
-                "traceback_name"; "host"; "noalloc"; "noraise" ];
+                "traceback_name"; "exceptions_pass"; "host"; "noalloc"; "noraise" ];
   f.captures <- get o "captures" (list (var r));
   f.captures_self <- get o "captures_self" (opt (cls r));
   f.mono <- get o "instances" (list (fun j -> obj j (fun o -> (get o "type_args" (list (ty r)), get o "function" (func r)))));
@@ -718,7 +720,7 @@ let reset () =
   Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
-  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names;
+  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset ();
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
   Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None
@@ -740,7 +742,7 @@ let of_string s : string * program =
         { tname; rows; made = Array.make (Array.length rows) None; busy = Array.make (Array.length rows) false } in
       let r = { types = table "types"; builtins = table "builtins"; classes = table "classes"; enums = table "enums";
                 fields = table "fields"; functions = table "functions"; methods = table "methods"; variables = table "variables";
-                constants = table "constants"; places = Hashtbl.create 256; shown = [] } in
+                constants = table "constants"; places = Hashtbl.create 256; shown = []; passing = [] } in
       let fill t get_ f = Array.iteri (fun i row ->
           let x = get_ r (`Int i) in
           within (Printf.sprintf "%s[%d]" t.tname i) (fun () -> obj row (f r x))) t.rows in
@@ -768,6 +770,7 @@ let of_string s : string * program =
       let modules = get o "modules" (list (module_ r)) in
       List.iter (fun (m, name, line, shown) ->
           Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files (m ())) name line shown) r.shown;
+      List.iter (fun (m, at) -> Hashtbl.replace Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files m) ~default:"", at) ()) r.passing;
       let root = get o "root" (fun j -> match List.nth_opt modules (int j) with
           | Some m -> m
           | None | exception Invalid_argument _ -> bad "there is no module %d" (int j)) in

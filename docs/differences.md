@@ -32,6 +32,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
+  `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
+  (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).
+- `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
+  `FileNotFoundError` of it, with `errno` and `strerror`, shown as `[Errno 2] nope`.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
@@ -56,9 +61,19 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
   CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
   And two equal ones written in different orders print each in its own order, where CPython shows
-  both in the first's, if an element of one is written as a division, a shift or a `&`, `|` or `^` of an
-  int past 64 bits (`+`, `-`, `*` and `**` are computed), a true division of ints past 2**53, an
-  operation on complex numbers, or a character or slice of a str that is not ASCII.
+  both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
+  int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
+- A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
+  and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
+  `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
+  taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
+  where CPython raises `TypeError` (the class has none).
+- A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
+  counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
+  nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own
+  `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
+  which mypy does not do.
 
 ## Warnings
 
@@ -125,6 +140,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
+- In dynamic code (`# snakehead: dynamic`), a class whose `__exit__` has a parameter
+  without an annotation, or returns a value without one, is refused by the C++ path (`does not
+  compile to C++ yet`); `snakehead vm` runs it.
+- An exception class's own `__format__`, and a generic exception class's own `__str__` or
+  `__repr__`, are refused.
 - Standard modules beyond the supported part (tier 1), each with what it waits on:
   `collections` beyond `deque`, `defaultdict`, `Counter` and `OrderedDict` (`ChainMap`,
   `UserDict`...; [stdlib.md](stdlib.md) lists what those four leave out). `key=` of
@@ -133,7 +153,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `cache`, `lru_cache` and `total_ordering`,
+  `functools.partial` (ParamSpec), `total_ordering`,
   `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
@@ -233,7 +253,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
-- Decorators beyond the supported part (types.md, "Decorators"): on methods; a `ParamSpec` decorator
+- Decorators beyond the supported part (types.md, "Decorators"): on a method, one
+  that does more than wrap, and on static and class methods and `__init__`; a `ParamSpec` decorator
   that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of

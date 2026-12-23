@@ -126,7 +126,7 @@ struct Tag : snakehead::Object {
 };
 
 // L67: class Own:
-struct Own : snakehead::Object {
+struct snk_h_type_Own : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t snk_h_value_Own = 13;
