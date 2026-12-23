@@ -23,10 +23,18 @@ let find (t : ty) name =
 (* The method that decides the truth of a [t]; None where every object is true. *)
 let truth (t : ty) = List.find_opt (fun n -> find t n <> None) [ "__bool__"; "__len__" ]
 
-(* The class below [c] that has such a method where [c] has none: an object of it may be false. *)
-let rec truth_below (c : cls) =
+(* The first class below [c] with a method [name] of its own. *)
+let rec below (c : cls) name =
   List.find_map (fun (k : cls) ->
-      match truth (TClass k) with Some m -> Some (k, m) | None -> truth_below k) (generic_of c).subclasses
+      if List.exists (fun (m : meth) -> m.mname = name) k.methods then Some k else below k name) (generic_of c).subclasses
+
+(* The class below [c] whose method decides the truth of its objects where [c] says otherwise. *)
+let truth_below (c : cls) =
+  let of_ n = Option.map (fun k -> (k, n)) (below c n) in
+  match truth (TClass c) with
+  | Some "__bool__" -> None   (* a virtual call *)
+  | Some _ -> of_ "__bool__"   (* a class below decides by its __bool__, not the __len__ here *)
+  | None -> (match of_ "__bool__" with Some r -> Some r | None -> of_ "__len__")
 
 (* The method must take the [n] arguments the operation gives it. *)
 let check_shape loc (c : cls) (m : meth) n =
@@ -55,6 +63,19 @@ let iop (t : ty) (op : A.binop) =
     let n = "__i" ^ String.sub n 2 (String.length n - 2) in
     if find t n <> None then Some n else None
   | None -> None
+
+(* `x op= v` where only a class below [t]'s has the in-place method: CPython calls it on an object
+   of that class, where the static class says x = x op v. *)
+let check_iop_below loc (t : ty) (op : A.binop) =
+  match (t, binop op) with
+  | TClass c, Some n when iop t op = None -> (
+    let n = "__i" ^ String.sub n 2 (String.length n - 2) in
+    match below c n with
+    | Some k ->
+      error loc "an augmented assignment to a %s is not supported yet: %s, a class below it, defines %s, which would be called on an object of it (define %s in %s, or write x = x op v)"
+        c.cname k.cname n n c.cname
+    | None -> ())
+  | _ -> ()
 
 (* Whether `x op= v` of an x of type [t] is a call of its class's method, in place or not (a
    frozen value dataclass's operators are C++ operators). *)

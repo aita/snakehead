@@ -869,6 +869,9 @@ and check_cond fs (e : A.expr) : expr =
     (* the test's code runs before what it guards (Narrow.code_ran) *)
     count_expr x;
     match x.ty with
+    | TClass c | TOptional (TClass c) when Dunders.truth_below c <> None ->
+      let k, m = Option.get (Dunders.truth_below c) in
+      error e.loc "a %s as a condition is not supported yet: %s, a class below %s, defines %s, which would decide: define it in %s too" (ty_name x.ty) k.cname c.cname m c.cname
     | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
     | TOptional (TClass _ as t) when Dunders.truth t <> None ->
       (* `if d:` of a T | None: not None, and then the object's own truth *)
@@ -892,9 +895,6 @@ and check_cond fs (e : A.expr) : expr =
         Hashtbl.replace fs.vars r.vname r;
         mk (Comp ([ first; mk_stmt (Assign (r, c)) e.loc ], r)) TBool e.loc
       end
-    | TOptional (TClass c) when Dunders.truth_below c <> None ->
-      let k, m = Option.get (Dunders.truth_below c) in
-      error e.loc "a %s as a condition is not supported yet: %s, a class below %s, defines %s, which would decide: test `is not None`" (ty_name x.ty) k.cname c.cname m
     | TBool -> x
     | TEnum en when is_flag en ->
       (* a Flag value is false when no bit is set *)
@@ -6846,7 +6846,7 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     when (match target.desc with
         | A.Subscript (b, { desc = A.Slice _; _ }) -> Dunders.find (check_expr fs b).ty "__getitem__" <> None
         | A.Subscript (b, _) when Dunders.find (check_expr fs b).ty "__getitem__" <> None -> true
-        | _ -> Dunders.aug (check_expr fs target).ty op) -> aug_by_item fs loc target op value
+        | _ -> let t = (check_expr fs target).ty in Dunders.check_iop_below loc t op; Dunders.aug t op) -> aug_by_item fs loc target op value
   | _ ->
   let v = as_bound (check_expr fs value) in
   let combine (t : expr) =
@@ -6881,6 +6881,7 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     let var = match lookup_local fs n with Some v -> v | None -> error loc "%s is used before it is assigned" n in
     if List.mem n fs.nonlocals then box fs loc var;
     let t = local_expr fs var target.loc in
+    Dunders.check_iop_below loc t.ty op;
     if Dunders.iop t.ty op <> None then
       let _, x = assign_var fs loc n (Option.get (dunder_iop fs loc t op v)) in
       one (Assign (var, x))

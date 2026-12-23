@@ -273,7 +273,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - The binary operators: `__add__`, `__sub__`, `__mul__`, `__truediv__`, `__floordiv__`,
     `__mod__`, `__pow__`, `__matmul__`, `__and__`, `__or__`, `__xor__`, `__lshift__`,
     `__rshift__`, the left operand's; `x op= v` calls the in-place form (`__iadd__`...) where the
-    class has it and is `x = x op v` otherwise. `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+    class has it and is `x = x op v` otherwise; where only a class below has it, a compile-time error, as is the
+    truth of an object that only a class below decides (its `__bool__`). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
   - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
     reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
     `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
