@@ -28,7 +28,29 @@ def loop(n):
     return out
 
 
+def past(n):
+    try:
+        return str(range(n))[:6]
+    except OverflowError:   # (Snakehead's: no range past 64 bits in dynamic code)
+        return "range("
+
+
+def said(n):
+    print("said", n)
+    return n
+
+
+def order():
+    for i in range(said("a"), said(2)):
+        print(i)
+
+
 def main():
+    print(past(2**63), past(-2**64), past(2**70))
+    t(lambda: range(5) == range(0, 5, 1))
+    t(lambda: range(0) == range(3, 1))
+    t(lambda: (range(5) == range(0, 6), range(5) != range(5), range(5) == [0, 1, 2, 3, 4], {"a": range(3)} == {"a": range(3)}))
+    t(order)
     m = 2**63
     t(lambda: take(enumerate("abc", m - 2), 9))
     t(lambda: take(enumerate("abc", m), 9))
@@ -47,6 +69,7 @@ def main():
     t(lambda: 5 in range(-m, m - 1))
     t(lambda: range(-m, m - 1)[-1])
     t(lambda: range(-m, m - 1, 2) == range(-m, m - 2, 2))
+    t(lambda: range(4)[m])
     t(lambda: loop(5))
     t(lambda: loop(True))
     t(lambda: loop("a"))

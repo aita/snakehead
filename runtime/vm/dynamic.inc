@@ -145,6 +145,15 @@ bool range_text(Object* o, std::string* out)
     return true;
 }
 
+int ranges_equal(Object* a, Object* b)
+{
+    if (a->type != &range_class.gctype || b->type != &range_class.gctype)
+        return -1;
+    const auto *x = static_cast<const DynIter*>(a), *y = static_cast<const DynIter*>(b);
+    const std::uint64_t n = range_len(x);
+    return n == range_len(y) && (n == 0 || (x->index == y->index && (n == 1 || x->step == y->step)));
+}
+
 int range_truth(Object* o)
 {
     return o->type != &range_class.gctype ? -1 : range_len(static_cast<const DynIter*>(o)) != 0;
@@ -499,17 +508,27 @@ std::int64_t hash_builtin(Word w)
 // the slot of key (hash h): its own, or the empty slot that ends the search
 std::uint64_t set_lookkey(Object* s, Word key, std::int64_t h)
 {
+again:
     const std::uint64_t mask = sf(s)[SF_MASK].u;
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
     for (;;) {
+        const Object* table = sf(s)[SF_TABLE].p;
         Word* t = st(s);
         std::uint64_t probes = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0, j = i;
         for (;;) {
             const Word k = t[2 * j];
             if (k.u == SLOT_EMPTY)
                 return j;
-            if (t[2 * j + 1].i == h && k.u != SLOT_DUMMY && (k.u == key.u || any_equal(k, key)))
-                return j;
+            if (t[2 * j + 1].i == h && k.u != SLOT_DUMMY) {
+                if (k.u == key.u)
+                    return j;
+                const bool same = any_equal(k, key);
+                // the __eq__ changed the table or took the element: CPython starts again
+                if (sf(s)[SF_TABLE].p != table || sf(s)[SF_MASK].u != mask || st(s)[2 * j].u != k.u)
+                    goto again;
+                if (same)
+                    return j;
+            }
             if (probes-- == 0)
                 break;
             j++;
@@ -568,11 +587,13 @@ void set_resize(Object* s, std::int64_t minused)
 
 void set_add_h(Object* s, Word key, std::int64_t h)
 {
+again:
     const std::uint64_t mask = sf(s)[SF_MASK].u;
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
     std::int64_t freeslot = -1;
     std::uint64_t at = 0;
     for (bool found = false; !found;) {
+        const Object* table = sf(s)[SF_TABLE].p;
         Word* t = st(s);
         std::uint64_t probes = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0, j = i;
         for (;;) {
@@ -585,6 +606,8 @@ void set_add_h(Object* s, Word key, std::int64_t h)
             if (t[2 * j + 1].i == h) {
                 if (k.u == key.u || any_equal(k, key))
                     return;   // there already
+                if (sf(s)[SF_TABLE].p != table || sf(s)[SF_MASK].u != mask || st(s)[2 * j].u != k.u)
+                    goto again;   // the __eq__ changed the table or took the element
             } else if (k.u == SLOT_DUMMY) {
                 freeslot = static_cast<std::int64_t>(j);
             }
@@ -2968,7 +2991,7 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
             if (any_kind(x[i]) != A_INT && any_kind(x[i]) != A_BOOL)
                 throw_text<TypeError>(std::string("'") + any_type_name(x[i]) + "' object cannot be interpreted as an integer");
             const Int n = any_kind(x[i]) == A_INT ? any_Int(x[i]) : Int(index_of(x[i]));
-            if (n != Int(n.index()))
+            if (n != Int(n.clamped()))
                 throw_text<OverflowError>(snakehead::dyn::range_past_64);
             v[npos == 1 ? 1 : i] = n.value();
         }

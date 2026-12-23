@@ -247,6 +247,7 @@ struct SetTable {
     HeapVec<Slot> slots;      // empty: eight unused ones, made by the first add
     std::int64_t used = 0;    // live elements
     std::int64_t fill = 0;    // and dummies
+    std::uint64_t removals = 0;   // how often elements were taken out
 
     // whether hashing or comparing elements may run the program's code, which may raise
     static constexpr bool runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>);
@@ -287,11 +288,11 @@ struct SetTable {
     {
         if (slots.empty())
             slots.assign(8, Slot{unused, 0});
-        Seek s = seek(key, h);
+        Seek s = seek<true>(key, h);
         while (s.what == Seek::Changed) {
             if (slots.empty())
                 slots.assign(8, Slot{unused, 0});
-            s = seek(key, h);
+            s = seek<true>(key, h);
         }
         if (s.what != Seek::Free)
             return false;
@@ -323,6 +324,7 @@ struct SetTable {
         entries[static_cast<std::size_t>(s.at)].live = false;
         s = Slot{dummy, -1};
         used -= 1;
+        ++removals;
         return true;
     }
 
@@ -332,6 +334,7 @@ struct SetTable {
         slots.clear();
         used = 0;
         fill = 0;
+        ++removals;
     }
 
     // f(element, its hash) in the table's order, until it gives false. f may change this table.
@@ -447,6 +450,7 @@ struct SetTable {
     void become(const SetTable& other)
     {
         slots.clear();
+        ++removals;
         slots.assign(other.mask() + 1, Slot{unused, 0});
         copy_slots(other);
     }
@@ -476,6 +480,7 @@ private:
     };
 
     // The probes of set_lookkey and set_add_entry: to key's slot, or the first unused one.
+    template <bool Adding = false>
     Seek seek(const K& key, std::int64_t h) const
     {
         const std::uint64_t m = mask();
@@ -497,11 +502,16 @@ private:
                 if constexpr (std::is_pointer_v<K>)
                     if (held == key)   // the same object: no __eq__
                         return {Seek::Found, static_cast<std::size_t>(j), -1};
+                const std::uint64_t before = removals;
                 const bool equal = key_equal(held, key);
                 if constexpr (runs_code) {
                     if (raised())
                         return {Seek::Failed, 0, -1};
-                    if (slots.size() != m + 1 || slots[j].at != s.at || slots[j].hash != h)
+                    if (Adding && equal)   // set_add_entry: there already, whatever the __eq__ did
+                        return {Seek::Found, static_cast<std::size_t>(j), -1};
+                    // (after a removal another element of the same hash may have the place)
+                    if (slots.size() != m + 1 || slots[j].at != s.at || slots[j].hash != h
+                        || (removals != before && !same_object(entries[static_cast<std::size_t>(s.at)].key, held)))
                         return {Seek::Changed, 0, -1};
                 }
                 if (equal)

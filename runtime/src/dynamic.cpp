@@ -2833,7 +2833,7 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         for (std::size_t i = 0; i < npos; i++) {
             need_intlike(x[i]);
             const Int n = int_val(x[i]);
-            if (n != Int(n.index()))
+            if (n != Int(n.clamped()))
                 fault(FaultKind::OverflowError, range_past_64);
             v[npos == 1 ? 1 : i] = n.value();
         }

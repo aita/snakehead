@@ -3460,6 +3460,8 @@ int dicts_equal(Object* a, Object* b);
 // a range of dynamic code (dynamic.inc): its text, and whether it is empty (-1: not a range)
 bool range_text(Object* o, std::string* out);
 int range_truth(Object* o);
+// two ranges equal, as their values are (-1: not two ranges)
+int ranges_equal(Object* a, Object* b);
 
 std::string any_text(Word w, bool as_str_)
 {
@@ -3622,6 +3624,8 @@ bool any_equal(Word a, Word b)
         return true;
     }
     if (int r = dicts_equal(a.p, b.p); r >= 0)
+        return r != 0;
+    if (int r = ranges_equal(a.p, b.p); r >= 0)
         return r != 0;
     if (is_set_object(a.p) || is_set_object(b.p))
         return is_set_object(a.p) && is_set_object(b.p) && sets_equal(a.p, b.p);

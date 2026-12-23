@@ -1,0 +1,47 @@
+snakehead-sourcemap 1
+file set_eq_changes_table.cppm set_eq_changes_table.py
+18 3 class K:
+file set_eq_changes_table.impl.cpp set_eq_changes_table.py
+31 4 def __init__(self, n: int, act: int) -> None:
+36 5 self.n = n
+37 6 self.act = act
+f 32 38 4 __init__
+41 8 def __hash__(self) -> int:
+47 9 return 7
+f 42 48 8 __hash__
+51 11 def __eq__(self, o: object) -> bool:
+61 12 LOG.append(self.n)
+63 13 if not isinstance(o, K):
+64 14 return False
+66 15 if self.act == 1:
+67 16 self.act = 0
+68 17 S.clear()
+71 18 S.add(K(9, 0))
+75 19 return True
+77 20 if self.act == 2:
+78 21 self.act = 0
+79 22 S.discard(self)
+83 23 S.add(K(8, 0))
+87 24 return True
+89 25 return self.n == o.n
+f 52 90 11 __eq__
+93 32 def main() -> None:
+99 33 for act in range(3):
+105 34 for wanted in (9, 8, 1, 5):
+112 35 for how in range(3):
+118 36 S.clear()
+120 37 S.add(K(1, act))
+123 38 LOG.clear()
+124 39 r = "-"
+126 40 if how == 0:
+128 41 r = str(K(wanted, 0) in S)
+135 42 elif how == 1:
+137 43 S.add(K(wanted, 0))
+142 45 S.discard(K(wanted, 0))
+146 46 print(act, wanted, how, r, len(S), LOG)
+f 94 158 32 main
+161 28 S: set[K] = set()
+168 29 LOG: list[int] = []
+170 49 main()
+f 162 172 1 <module>
+175 28 S: set[K] = set()
