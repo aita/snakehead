@@ -110,8 +110,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 370 programs, 4799 functions are typed the same, 3032 of them with something to infer and
-1307 of those with no part typed by the compiler; 28 are not inferred; 56 definitions (106 types) are left to the
+Over 370 programs, 5624 functions are typed the same, 3385 of them with something to infer and
+1419 of those with no part typed by the compiler; 28 are not inferred; 53 definitions (103 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). Four functions
 are typed more narrowly: `typing.cast`, which the HIR does not keep. On the programs as they are
@@ -187,7 +187,7 @@ list[int]`), its copies' holes compared with the compiler's types read with the 
 a constrained one per combination of its constraints, as the compiler's monomorphised ones are
 (where the compiler checked the body once with the constraints, the bridge makes the copies, the
 type parameters read as the combination's types). Instantiations are found transitively, a
-generic body's calls read with its own (64 at most, so that polymorphic recursion ends). Calls no caller shows as one (an operator's method, `==` of a class with
+generic body's calls read with its own (64 functions and classes at most, their types at most four deep, so that polymorphic recursion ends). Calls no caller shows as one (an operator's method, `==` of a class with
 `__eq__`, a function passed as a value, typed as its `Callable` says) are given calls too.
 
 A generic function's own signature as one judgement is the checker's (`Generic.v`, below), not
@@ -238,20 +238,29 @@ compiler's set first.
 A generic function is also checked once, for every type (`theories/Generic.v`), where its type
 parameters are bounded by nothing. Its body is translated with each parameter an abstract type, and a
 call of a generic function, itself among them, is typed by the callee's signature with the call's type
-arguments put in (`gen_ok`). Theorem `instance_typed`: a function well typed so stays well typed
-with any types in place of its parameters. Theorem `generics_sound`: in a program whose generic
-functions pass, whose instances hold each one that a body calls (`insts_closed`) and whose other
-functions are checked against the instances' signatures, every function is well typed, each instance
-without a check of its own. The instance is there the generic body with the types put in. The bridge
-asks more: that its signature is the one the instance has when it is translated by itself. A type the slice has no rules for that names a parameter
-(`Iterator[T]`) is a parameter more, and `Iterator[int]` what it is in the instance. `check`
-says for each `checked once for every type`, with its instances and opaque parts, or `checked per instance` and why:
-generators, closures, and a `T | None` whose `T` is a class or has `None` itself, where the
-instance's union is another type of the core HIR than the generic one's. The program's
-functions the checker leaves out for their opaque parts are taken at their signatures. Of the test
-programs' 171 generic functions of this kind, 94 are checked once. The instances' own checks stay: raise sets, frame placements
-and the rest are verified on them. Bounded and constrained parameters and the methods of generic
-classes are checked per instance only.
+arguments put in (`gen_ok`). A method of a generic class is one of the class's type parameters, its
+object first; `Box[T]` is in its body a class of its own, whose fields are written with the
+parameters, and in an instance the program's class that has those fields with the types in them.
+Theorem `instance_typed`: a function well typed so stays well typed with any types in place of its
+parameters, and such classes in place of its own. Theorem `generics_sound`: in a program whose
+generic functions pass, whose instances hold each one that a body calls, with the classes it takes
+them for (`insts_closed`), and whose other functions are checked against the instances' signatures,
+every function is well typed, each instance without a check of its own. The instance is there the
+generic body with the types put in. The bridge asks more: that its signature is the one the instance has
+when it is translated by itself. Two classes of a body may become one in an instance (`Box[T]` and
+`Box[int]`), which only a virtual call could tell: its table may name the program's classes alone. A type the slice has no
+rules for that names a parameter (`Iterator[T]`) is a parameter more, and `Iterator[int]` what it is
+in the instance.
+
+`check` says for each `checked once for every type`, with its instances and opaque parts, or
+`checked per instance` and why: generators, closures, a union with `None` (`T | None`, a `Callable |
+None` field) where the instance's is another type of the core HIR than the generic one's, and a
+method that names an instance of a larger type (the slice takes every method of a class's instance,
+called or not, so these would have no end). The program's functions the checker leaves out for
+their opaque parts are taken at their signatures. Of the test programs' 827 generic functions and methods
+of this kind, 703 are checked once. The instances' own checks stay: raise sets, frame
+placements and the rest are verified on them. Bounded and constrained parameters are
+checked per instance only.
 
 The compiler's frame placement is checked as well, by the analysis of `theories/Escape.v`: the
 allocation sites its escape analysis puts in their function's frame (`snakehead::stack<T>`), and
@@ -590,7 +599,7 @@ slice, or keeps a claim in a way the check does not follow.
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type
    inference"), and a generic function's signature as one judgement (done, `Generic.v`). Left:
-   bounded and constrained parameters, and generic classes' methods, as one judgement.
+   bounded and constrained parameters as one judgement.
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.
 

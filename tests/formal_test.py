@@ -52,8 +52,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # What --corpus verifies at least, a little under what it does: a change that puts functions outside
 # what is verified has to say so here. Raise it as the figures grow.
-FLOOR = {"accepted": 4500, "verified": 2200, "frames": 4000, "level": 1080, "noalloc": 520, "classes": 790,
-         "owners": 210, "once": 92, "ranged": 3180, "range_exprs": 28300, "ranged_wrapping": 3150, "runs": 565, "same": 4880, "holes": 1730}
+FLOOR = {"accepted": 5300, "verified": 2500, "frames": 4750, "level": 1210, "noalloc": 600, "classes": 790,
+         "owners": 210, "once": 690, "ranged": 3180, "range_exprs": 28300, "ranged_wrapping": 3150, "runs": 565, "same": 6200, "holes": 2250}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:

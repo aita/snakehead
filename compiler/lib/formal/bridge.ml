@@ -191,28 +191,6 @@ let mono_copy (f : func) (tys : ty list) =
   List.find_map (fun (g, (f', k)) ->
       if f' == f && List.length k = List.length tys && List.for_all2 equal_ty k tys then Some g else None) !mono_copies
 
-(* While a generic function is translated once, its type parameters abstract (Generic.v, gen_ok):
-   the generic functions so translated, how many functions the program has beside them, and the
-   calls of generic functions found so far, each with its type arguments. The k-th call is of the
-   function numbered k after the program's. None otherwise.
-
-   A type the slice has no rules for that names a type parameter (Iterator[T]) is a parameter
-   more of the function: abstract in its body, and what it becomes (Iterator[int]) in an instance.
-   [own]: those of the function being translated; [known]: each function's, as last found;
-   each with its name in the numbering (abs_index's). *)
-type entries = {
-  gens : func list;
-  before : int;
-  known : (func * (string * ty) list) list;
-  mutable calls : (int * F.binding) list;
-  mutable own : (string * ty) list;
-}
-let entries : entries option ref = ref None
-
-let generic_index (f : func) = match !entries with
-  | Some e -> index_of ( == ) f e.gens
-  | None -> None
-
 (* A combination's generic function, whose summaries (raise set, escapes) cover every
    combination (the lowering gives them to its copies) *)
 let base_func (g : func) = match List.assq_opt g !mono_copies with Some (f, _) -> f | None -> g
@@ -289,6 +267,49 @@ let same_unit a b =
   | UVal a, UVal b -> same_fv a b
   | (UFunc _ | UMeth _ | UInit _ | UVal _), (UFunc _ | UMeth _ | UInit _ | UVal _) -> false
 
+(* While a generic function is translated once, its type parameters abstract (Generic.v, gen_ok):
+   the generic functions so translated (a method of a generic class, or its __init__, is one of
+   the class's type parameters too), how many functions the program has beside them, and the
+   calls of generic functions found so far, each with its type arguments. The k-th call is of the
+   function numbered k after the program's. None otherwise.
+
+   A type the slice has no rules for that names a type parameter (Iterator[T]) is a parameter
+   more of the function: abstract in its body, and what it becomes (Iterator[int]) in an instance.
+   An instance of a generic class that names one (Box[T]) is a class of the function's own,
+   numbered after the program's [before_classes], and in an instance the program's Box[int].
+   [own]: those of the function being translated; [known]: each function's, as last found. *)
+type own = {
+  derived : (string * ty) list;  (* each with its name in the numbering (abs_index's) *)
+  rows : (cls * ty list) list;   (* the generic class, its type arguments *)
+}
+type entries = {
+  gens : unit_ list;
+  before : int;
+  before_classes : int;
+  known : (unit_ * own) list;
+  mutable calls : (int * (F.binding * int list)) list;
+  mutable own : own;
+}
+let entries : entries option ref = ref None
+
+let generic_index (u : unit_) = match !entries with
+  | Some e -> index_of same_unit u e.gens
+  | None -> None
+
+let known_own known u = match List.find_opt (fun (v, _) -> same_unit u v) known with
+  | Some (_, o) -> o
+  | None -> { derived = []; rows = [] }
+
+(* The type arguments of a generic class as a type names it (in its own methods, its parameters) *)
+let class_args (c : cls) = match c.origin with
+  | Some _ -> c.targs
+  | None -> List.map (fun (p : Syntax.Ast.type_param) -> TVar p.tname) c.tparams
+
+(* The type parameters of a generic function; a method's: its class's, then its own *)
+let unit_tparams u : Syntax.Ast.type_param list = match u with
+  | UFunc f | UVal (FClo f | FRef f) -> f.fast.type_params
+  | UMeth m | UInit (m, _) -> (generic_of m.mcls).tparams @ m.mast.type_params
+
 (* run: translating for the interpreter, which also takes what the proofs do not cover yet;
    globals: each module variable's number, by its module and name. *)
 (* opq: what a construct outside the slice becomes: 0 none (the function is left out), 1 an
@@ -362,8 +383,43 @@ let norm_meth (m : meth) (tys : ty list) (args : expr list) : meth =
     | Some (m', _) -> m'
     | None -> m
 
+(* No type parameter in [t], nor a generic class as its own methods name it *)
+let concrete (t : ty) =
+  let found = ref false in
+  let rec go t = match[@warning "-4"] t with
+    | TVar _ -> found := true; t
+    | TClass c when c.origin = None && c.tparams <> [] -> found := true; t
+    | t -> Semantic.Types.map_ty go t in
+  ignore (go t);
+  not !found
+
+(* A generic class's instance that names type parameters, in a generic function translated once *)
+let own_class (c : cls) =
+  !entries <> None && (generic_of c).tparams <> [] && not (List.for_all concrete (class_args c))
+
+(* (a function whose classes have no end, by the fields of one another, is left out) *)
+let own_row (e : entries) (c : cls) =
+  let g = generic_of c and tys = class_args c in
+  let same (g', k) = g' == g && same_tys k tys in
+  if not (List.exists same e.own.rows) then begin
+    if List.length e.own.rows >= 16 then outside "too many instances of generic classes";
+    e.own <- { e.own with rows = e.own.rows @ [ (g, tys) ] }
+  end;
+  Option.get (index_of (fun f r -> f r) same e.own.rows)
+
+(* The slice's shape for a generic class: with no base and no subclass *)
+let generic_fits (g : cls) =
+  g.tparams <> [] && g.origin = None && Option.is_none g.base && g.subclasses = [] && g.ckind = CKPlain
+  && Option.is_none g.chost && not g.cbuiltin
+
 let cls_index env (c : cls) =
   let c = norm_cls c in
+  match !entries with
+  | Some e when own_class c ->
+    let g = generic_of c in
+    if not (generic_fits g && class_fits { g with tparams = [] }) then outside "the class %s" c.cname;
+    e.before_classes + own_row e c
+  | Some _ | None ->
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
 
 (* Type parameters, and Protocols, by name: one number each, and the type it stands for *)
@@ -383,13 +439,6 @@ let tvar_index n (t : ty) =
    parameter's position), so that two different ones never pass for each other. *)
 let abstract_from = 1_000_000
 let abs_index n t = tvar_index ("\000" ^ n) t + abstract_from
-
-(* No type parameter in [t] *)
-let concrete (t : ty) =
-  let found = ref false in
-  let rec go t = match[@warning "-4"] t with TVar _ -> found := true; t | t -> Semantic.Types.map_ty go t in
-  ignore (go t);
-  not !found
 
 (* The number of the parameter a type naming type parameters is, in a generic function
    translated once: under those of the types of no function (abstract_from) *)
@@ -483,7 +532,7 @@ and abstract env (t : ty) : F.ty =
   let t = sub_ty t in
   let abs n t' = match !entries with
     | Some e when not (concrete t') ->
-      if not (List.mem_assoc n e.own) then e.own <- e.own @ [ (n, t') ];
+      if not (List.mem_assoc n e.own.derived) then e.own <- { e.own with derived = e.own.derived @ [ (n, t') ] };
       F.TParam (derived_index n t')
     | Some _ | None -> F.TParam (abs_index n t') in
   (* a union of the members' types, as its members pass where it is taken; a test of it the
@@ -608,6 +657,9 @@ and ty_in env (t : ty) : F.ty =
 let field_index env (c : cls) (f : field) =
   ignore (cls_index env c);
   let c = norm_cls c in
+  if own_class c then
+    match index_of (fun (a : field) (b : field) -> a.fname = b.fname) f (generic_of c).fields with Some i -> i | None -> outside "the field %s" f.fname
+  else
   match index_of (fun (a : field) (b : field) -> a == b || (List.mem_assq c !class_copies && a.fname = b.fname)) f (layout c) with Some i -> i | None -> outside "the field %s" f.fname
 
 let builtin_name (b : bkind) =
@@ -1152,7 +1204,16 @@ and expr_slice env ls (x : expr) : F.expr =
   | Call (Func f, args, order) -> call env ls (UFunc f) args order
   (* in a generic function translated once: a call of another (or itself), by its signature with
      the call's type arguments *)
-  | Call (Generic (f, tys), args, order) when generic_index f <> None -> generic_call env ls f tys args order
+  | Call (Generic (f, tys), args, order) when generic_index (UFunc f) <> None -> generic_call env ls (UFunc f) tys args order
+  | Call (Method m, args, order) when generic_meth m [] args <> None ->
+    let u, tys = Option.get (generic_meth m [] args) in
+    generic_call env ls u tys args order
+  | Call (GenericMethod (m, tys), args, order) when generic_meth m tys args <> None ->
+    let u, tys = Option.get (generic_meth m tys args) in
+    generic_call env ls u tys args order
+  | Call (Ctor (c, _), args, order) when generic_init (made_cls x c) <> None ->
+    let u, tys = Option.get (generic_init (made_cls x c)) in
+    generic_call env ls u tys args order
   (* a constrained generic function's call: its combination's copy, a function of those types *)
   | Call (Generic (f, tys), args, order) when mono_copy f tys <> None -> call env ls (UFunc (Option.get (mono_copy f tys))) args order
   | Call (Method m, args, order) when m.moverrides = [] && not m.mvirtual -> call env ls (UMeth (norm_meth m [] args)) args order
@@ -1410,18 +1471,40 @@ and call env ls u args order =
   | Some i -> F.Call (F.Func i, List.map (expr env ls) args)
   | None -> outside "a call of %s, outside the slice" (unit_name u)
 
-(* What the parameters of the generic function [f] are for the type arguments [tys]: its type
-   parameters, then the types [derived] from them *)
-and type_binding env derived (f : func) tys : F.binding =
-  let own = List.map2 (fun (p : Syntax.Ast.type_param) t -> (p.tname, t)) f.fast.type_params tys in
-  let rec put t = match[@warning "-4"] t with TVar n when List.mem_assoc n own -> List.assoc n own | t -> Semantic.Types.map_ty put t in
-  List.map (fun (n, t) -> (tvar_index n (TVar n), ty env t)) own
-  @ List.map (fun (n, t) -> (derived_index n t, ty env (put t))) derived
+(* A method of a generic class or a generic method, of those translated once, with the type
+   arguments the call gives it: its object's, then its own *)
+and generic_meth (m : meth) tys args =
+  if !entries = None || m.moverrides <> [] || m.mvirtual then None
+  else
+    let g = generic_of m.mcls in
+    let base = Option.value (own_method g m.mname) ~default:m in
+    let of_class = match[@warning "-4"] args with
+      | _ when g.tparams = [] -> Some []
+      | { ty = TClass c; _ } :: _ when generic_of c == g -> Some (class_args c)
+      | _ -> None in
+    match of_class with
+    | Some cs when generic_index (UMeth base) <> None -> Some (UMeth base, cs @ tys)
+    | Some _ | None -> None
 
-and generic_call env ls (f : func) tys args order =
+and generic_init (c : cls) =
+  if !entries = None then None
+  else match own_method (generic_of c) "__init__" with
+    | Some m when generic_index (UInit (m, heap_site)) <> None -> Some (UInit (m, heap_site), class_args c)
+    | Some _ | None -> None
+
+(* What an instance of the generic function [u] puts in for the type arguments [tys]: a type for
+   each of its type parameters and of the types [derived] from them, and a class for each of its own *)
+and type_args env (o : own) u tys : F.binding * int list =
+  let own = List.map2 (fun (p : Syntax.Ast.type_param) t -> (p.tname, t)) (unit_tparams u) tys in
+  let rec put t = match[@warning "-4"] t with TVar n when List.mem_assoc n own -> List.assoc n own | t -> Semantic.Types.map_ty put t in
+  ( List.map (fun (n, t) -> (tvar_index n (TVar n), ty env t)) own
+    @ List.map (fun (n, t) -> (derived_index n t, ty env (put t))) o.derived,
+    List.map (fun (g, k) -> cls_index env (Semantic.Types.instantiate g (List.map put k))) o.rows )
+
+and generic_call env ls u tys args order =
   if not (in_order order) then outside "arguments evaluated out of parameter order";
   let e = Option.get !entries in
-  let call = (Option.get (index_of ( == ) f e.gens), type_binding env (Option.value (List.assq_opt f e.known) ~default:[]) f tys) in
+  let call = (Option.get (generic_index u), type_args env (known_own e.known u) u tys) in
   let args = List.map (expr env ls) args in
   let k = match index_of ( = ) call e.calls with
     | Some k -> k
@@ -2104,22 +2187,24 @@ type effects = { level : (level * partial) option; no_alloc : partial option; br
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : unit_ list; env : env; inside : unit_ list; fp : F.program }
 
-(* A generic class whose instances the slice takes: with no base and no subclass *)
-let generic_fits (g : cls) =
-  g.tparams <> [] && g.origin = None && Option.is_none g.base && g.subclasses = [] && g.ckind = CKPlain
-  && Option.is_none g.chost && not g.cbuiltin
-
 (* The instantiations of generic functions, classes and methods the program makes,
    transitively: those its functions name, then those of each instantiation's body (its type
-   parameters read as its types); a bounded number of them, so that polymorphic recursion ends *)
+   parameters read as its types). At most 64 functions and classes, and no types that nest more than
+   four deep, so that they end: every method of a class's instance is one, called or not, and a
+   method may name an instance of a larger type (def wrap(self) -> Box[list[T]]) *)
 let find_insts (bodies : ((string * ty) list * stmt list) list) =
   let found = ref [] and work = Queue.create () in
   let count = ref 0 in
+  let rec depth (t : ty) =
+    let d = ref 0 in
+    ignore (Semantic.Types.map_ty (fun u -> d := max !d (1 + depth u); u) t);
+    !d in
+  let deep tys = List.exists (fun t -> depth t > 4) tys in
   let names ps = List.map (fun (p : Syntax.Ast.type_param) -> p.tname) ps in
   let push binding body = Queue.add (binding, body) work in
   let add f tys =
     if f.fast.type_params <> [] && not_constrained f && f.mono = [] && List.length tys = List.length f.fast.type_params && List.for_all concrete tys
-       && !count < 64
+       && !count < 64 && not (deep tys)
        && not (List.exists (fun (h, k) -> h == f && List.for_all2 equal_ty k tys) !found) then begin
       incr count;
       found := (f, tys) :: !found;
@@ -2127,11 +2212,10 @@ let find_insts (bodies : ((string * ty) list * stmt list) list) =
     end in
   let add_meth c (m : meth) binding =
     if not (List.exists (fun ((m' : meth), (b, k)) -> b == m && m'.mcls == c && same_tys k (List.map snd binding)) !meth_copies) then begin
-      incr count;
       push binding (copy_meth c m binding).mbody
     end in
   let add_class (g : cls) tys =
-    if generic_fits g && List.length tys = List.length g.tparams && List.for_all concrete tys && !count < 64 && class_copy g tys = None then begin
+    if generic_fits g && List.length tys = List.length g.tparams && List.for_all concrete tys && !count < 64 && not (deep tys) && class_copy g tys = None then begin
       incr count;
       let binding = List.combine (names g.tparams) tys in
       let saved = !tsubst in
@@ -2162,7 +2246,7 @@ let find_insts (bodies : ((string * ty) list * stmt list) list) =
             in_ty (sub_ty e.ty);
             match[@warning "-4"] e.e with
             | Call (Generic (g, tys), _, _) | GenericRef (g, tys) -> add g (List.map sub_ty tys)
-            | Call (GenericMethod (m, tys), o :: _, _) when !count < 64 && List.for_all (fun t -> concrete (sub_ty t)) tys ->
+            | Call (GenericMethod (m, tys), o :: _, _) when not (deep (List.map sub_ty tys)) && List.for_all (fun t -> concrete (sub_ty t)) tys ->
               let g = generic_of m.mcls in
               let c = recv_cls o m.mcls in
               let cb = match List.assq_opt c !class_copies with Some (_, k) -> List.combine (names g.tparams) k | None -> [] in
@@ -2473,95 +2557,129 @@ type generic_verdict =
   | Once_rejected
   | Per_instance of string  (* why not: its instances are checked, each as a function of its own *)
 
-(* The program's generic functions of type parameters any type may fill, each translated once,
-   its parameters abstract, and checked once (gen_ok); and the hypotheses of generics_sound for
-   the whole program: the functions beside them checked where a call of a generic function is
-   one of its instance, whose signature is the generic one's with the type arguments put in, and
-   each instance a body calls among the program's ([insts]). A generic function that breaks one is
+(* The program's generic functions of type parameters any type may fill, the methods of its
+   generic classes among them, each translated once, its parameters abstract, and checked once
+   (gen_ok); and the hypotheses of generics_sound for the whole program: the functions beside
+   them checked where a call of a generic function is one of its instance, whose signature is the
+   generic one's with the type arguments put in, each instance's classes those its body takes
+   them for, and each instance a body calls among the program's. A generic function that breaks one is
    left out of those checked once, and the rest checked again without it. The flag: all hold. *)
-let generics (sl : sliced) (p : program) : (func * generic_verdict) list * bool =
+let generics (sl : sliced) (p : program) : (unit_ * generic_verdict) list * bool =
   let base = abstract_from in
   let classes = sl.fp.classes in
-  let candidate (f : func) = f.fast.type_params <> [] && f.mono = [] && f.extern = None
-                             && List.for_all (fun (p : Syntax.Ast.type_param) -> p.tbound = None) f.fast.type_params in
-  let all = List.filter candidate (program_funcs p) in
-  let copy_of f tys = mono_copy f tys in
-  let is_copy gens u = match u with
-    | UFunc g -> List.memq (base_func g) gens
-    | UMeth _ | UInit _ | UVal _ -> false in
+  let any (ps : Syntax.Ast.type_param list) = ps <> [] && List.for_all (fun (p : Syntax.Ast.type_param) -> p.tbound = None) ps in
+  let all =
+    List.filter_map (fun (f : func) -> if f.mono = [] && f.extern = None && any f.fast.type_params then Some (UFunc f) else None) (program_funcs p)
+    @ List.concat_map (fun (c : cls) ->
+        if c.cbuiltin || c.chost <> None || (c.tparams <> [] && not (generic_fits c)) then []
+        else List.filter_map (fun (m : meth) ->
+            let u = if m.mname = "__init__" then UInit (m, heap_site) else UMeth m in
+            if m.mmono = [] && m.mhost = None && m.moverrides = [] && not m.mvirtual && any (unit_tparams u) then Some u else None) c.methods)
+      (program_classes p) in
+  (* the generic function an instance is of, and its type arguments *)
+  let instance_of u = match u with
+    | UFunc g -> Option.map (fun (f, k) -> (UFunc f, k)) (List.assq_opt g !mono_copies)
+    | UMeth m -> Option.map (fun (b, k) -> (UMeth b, k)) (List.assq_opt m !meth_copies)
+    | UInit (m, s) when s = heap_site -> Option.map (fun (b, k) -> (UInit (b, s), k)) (List.assq_opt m !meth_copies)
+    | UInit _ | UVal _ -> None in
   (* a function still generic (one no call instantiates, bounded or left out) is none of the program's *)
   let template u = match u with
     | UFunc f -> f.fast.type_params <> [] && not (List.mem_assq f !mono_binding) && f.mono = []
-    | UMeth _ | UInit _ | UVal _ -> false in
-  let rec settle (gens : func list) out =
-    let mono = List.filter (fun u -> not (is_copy gens u) && not (template u)) sl.inside in
+    | UMeth m | UInit (m, _) -> unit_tparams u <> [] && not (List.mem_assq m !meth_binding)
+    | UVal _ -> false in
+  let find u l = List.find_map (fun (v, x) -> if same_unit u v then Some x else None) l in
+  let rec settle (gens : unit_ list) out =
+    let of_gens u = Option.bind (instance_of u) (fun (g, k) -> Option.map (fun i -> (i, g, k, u)) (index_of same_unit g gens)) in
+    let mono = List.filter (fun u -> of_gens u = None && not (template u)) sl.inside in
     let before = List.length mono in
-    let insts = List.filter_map (fun (f, tys) -> Option.bind (index_of ( == ) f gens) (fun i ->
-        Option.map (fun g -> (i, f, tys, g)) (copy_of f tys))) !insts in
-    let env = { sl.env with funcs = mono @ List.map (fun (_, _, _, g) -> UFunc g) insts } in
-    let one known f =
-      let e = { gens; before; known; calls = []; own = [] } in
+    let insts = List.filter_map of_gens sl.all in
+    let env = { sl.env with funcs = mono @ List.map (fun (_, _, _, u) -> u) insts } in
+    let one known u =
+      let e = { gens; before; before_classes = List.length classes; known; calls = []; own = { derived = []; rows = [] } } in
       entries := Some e;
-      let r = match unit_fn { env with funcs = mono } (UFunc f) with
-        | fn -> Ok { F.gbody = fn; gcalls = e.calls }
+      let r = match
+          let env = { env with funcs = mono } in
+          let fn = unit_fn env u in
+          (* its own classes' fields, which may name more of them *)
+          let rec rows k =
+            match List.nth_opt e.own.rows k with
+            | None -> []
+            | Some (g, tys) ->
+              let c = Semantic.Types.instantiate g tys in
+              let fs = List.map (fun (f : field) -> ty env (Semantic.Types.member_ty c f.fty)) g.fields in
+              fs :: rows (k + 1) in
+          let gcls = rows 0 in
+          { F.gbody = fn; gcls; gcalls = e.calls }
+        with
+        | g -> Ok g
         | exception Outside why -> Error why in
       entries := None;
       (r, e.own) in
-    (* a call's type arguments give the caller more derived types, until there are no more (a
-       function that calls itself with ever larger types has no end of them: its instances
+    (* a call's type arguments give the caller more derived types and classes, until there are no
+       more (a function that calls itself with ever larger types has no end of them: its instances
        are not all there either, below) *)
     let rec translate k known =
-      let l = List.map (fun f -> (f, one known f)) gens in
-      let known' = List.map (fun (f, (_, own)) -> (f, own)) l in
-      let size = List.fold_left (fun n (_, own) -> n + List.length own) 0 in
-      if size known' = size known || k = 0 then (List.map (fun (f, (r, _)) -> (f, r)) l, known) else translate (k - 1) known' in
+      let l = List.map (fun u -> (u, one known u)) gens in
+      let known' = List.map (fun (u, (_, own)) -> (u, own)) l in
+      let size = List.fold_left (fun n (_, o) -> n + List.length o.derived + List.length o.rows) 0 in
+      if size known' = size known || k = 0 then (List.map (fun (u, (r, _)) -> (u, r)) l, known) else translate (k - 1) known' in
     let bodies, known = translate 8 [] in
-    let drop l = settle (List.filter (fun f -> not (List.mem_assq f l)) gens) (l @ out) in
-    match List.filter_map (fun (f, r) -> match r with Error why -> Some (f, Per_instance why) | Ok _ -> None) bodies with
+    let drop l = settle (List.filter (fun u -> find u l = None) gens) (l @ out) in
+    match List.filter_map (fun (u, r) -> match r with Error why -> Some (u, Per_instance why) | Ok _ -> None) bodies with
     | _ :: _ as l -> drop l
     | [] ->
       let gs = List.map (fun (_, r) -> Result.get_ok r) bodies in
       let opaques (g : F.gen) = List.fold_left (fun n s -> n + opaques_s s) 0 g.gbody.fbody in
       let monos = List.map (fun u -> List.nth sl.fp.funcs (Option.get (index_of ( == ) u sl.inside))) mono in
-      match List.filter_map (fun (f, g) ->
+      match List.filter_map (fun (u, g) ->
           if F.gen_ok base classes monos gs g then None
-          else Some (f, if opaques g = 0 then Once_rejected else Per_instance "rejected by the verified checker with its opaque parts")) (List.combine gens gs) with
+          else Some (u, if opaques g = 0 then Once_rejected else Per_instance "rejected by the verified checker with its opaque parts")) (List.combine gens gs) with
       | _ :: _ as l -> drop l
       | [] ->
-        let is = List.map (fun (i, f, tys, _) -> (i, type_binding env (Option.value (List.assq_opt f known) ~default:[]) f tys)) insts in
-        let expanded = F.expanded monos gs is in
-        (* an instance: the signature its callers were translated with, and its calls' instances *)
-        let wrong = List.concat (List.mapi (fun k (i, f, _, g) ->
-            let same = match unit_fn env (UFunc g) with
-              | fn -> F.fsig fn = F.fsig (List.nth expanded (before + k))
-              | exception Outside _ -> true in
-            if not same then [ (f, Per_instance "an instance's signature is not the generic one's with its types") ]
-            else if not (List.for_all (fun (h, b) -> List.mem (h, F.apply_to (F.look (snd (List.nth is k))) b) is) (List.nth gs i).F.gcalls)
-            then [ (f, Per_instance "an instance it calls is not among the program's") ]
-            else []) insts) in
-        let wrong = List.fold_left (fun l (f, v) -> if List.mem_assq f l then l else (f, v) :: l) [] wrong in
-        if wrong <> [] then drop wrong
-        else
-          (* one the checker leaves out for its opaque parts (Left_out) is taken at its signature *)
-          let sg = F.sigs sl.fp in
-          let monos' = List.map2 (fun u (old : F.func) ->
-              if F.check_func classes sg old || List.for_all (fun s -> opaques_s s = 0) old.fbody then unit_fn env u
-              else { old with fextra = []; fbody = [ F.Return (Some (F.X (F.XOpaque (old.fret, [], [], []), []))) ] }) mono monos in
-          let sigs = List.map F.fsig (F.expanded monos' gs is) in
-          let ok = F.closed_ok base classes monos' && List.for_all (F.gen_ok base classes monos' gs) gs && F.insts_closed base gs is
-                   && List.for_all (F.check_func classes sigs) monos' in
-          let n i = List.length (List.filter (fun (j, _) -> j = i) is) in
-          (List.mapi (fun i (f, g) -> (f, Once (n i, opaques g))) (List.combine gens gs) @ out, ok) in
+        (match List.map (fun (i, g, k, u) ->
+             match type_args env (known_own known g) g k with
+             | a -> Ok (i, g, u, a)
+             | exception Outside why -> Error (g, Per_instance ("an instance: " ^ why))) insts
+               |> List.partition_map (function Ok x -> Left x | Error x -> Right x) with
+        | _, (_ :: _ as l) -> drop l
+        | insts, [] ->
+          let is = List.map (fun (i, _, _, a) -> (i, a)) insts in
+          let expanded = F.expanded classes monos gs is in
+          (* an instance: its classes', the signature its callers were translated with, and its calls' instances *)
+          let wrong = List.concat (List.mapi (fun k (i, f, u, (b, ks)) ->
+              let g = List.nth gs i in
+              let same = match unit_fn env u with
+                | fn -> F.fsig fn = F.fsig (List.nth expanded (before + k))
+                | exception Outside _ -> true in
+              if not (F.rows_ok classes (b, ks) g.F.gcls ks) then [ (f, Per_instance "an instance's class has not the generic one's fields with its types") ]
+              else if not same then [ (f, Per_instance "an instance's signature is not the generic one's with its types") ]
+              else if not (List.for_all (fun (h, a) -> List.mem (h, F.apply_to (F.look b) (F.cnum classes ks) a) is) g.F.gcalls)
+              then [ (f, Per_instance "an instance it calls is not among the program's") ]
+              else []) insts) in
+          let wrong = List.fold_left (fun l (u, v) -> if find u l <> None then l else (u, v) :: l) [] wrong in
+          if wrong <> [] then drop wrong
+          else
+            (* one the checker leaves out for its opaque parts (Left_out) is taken at its signature *)
+            let sg = F.sigs sl.fp in
+            let monos' = List.map2 (fun u (old : F.func) ->
+                if F.check_func classes sg old || List.for_all (fun s -> opaques_s s = 0) old.fbody then unit_fn env u
+                else { old with fextra = []; fbody = [ F.Return (Some (F.X (F.XOpaque (old.fret, [], [], []), []))) ] }) mono monos in
+            let sigs = List.map F.fsig (F.expanded classes monos' gs is) in
+            let ok = F.closed_ok base classes monos' && List.for_all (F.gen_ok base classes monos' gs) gs && F.insts_closed base classes gs is
+                     && List.for_all (F.check_func classes sigs) monos' in
+            let n i = List.length (List.filter (fun (j, _) -> j = i) is) in
+            (List.mapi (fun i (u, g) -> (u, Once (n i, opaques g))) (List.combine gens gs) @ out, ok)) in
   let vs, ok = settle all [] in
-  (List.map (fun f -> (f, List.assq f vs)) all, ok)
+  (List.map (fun u -> (u, Option.get (find u vs))) all, ok)
 
 let generic_report (p : program) : string list * bool =
-  if not (List.exists (fun (f : func) -> f.fast.type_params <> []) (program_funcs p)) then ([], true)
+  if not (List.exists (fun (f : func) -> f.fast.type_params <> []) (program_funcs p)
+          || List.exists (fun (c : cls) -> c.tparams <> [] || List.exists (fun (m : meth) -> m.mast.type_params <> []) c.methods) (program_classes p)) then ([], true)
   else
     let vs, ok = generics (slice ~opq:1 p) p in
     let plural n = if n = 1 then "" else "s" in
-    ( List.map (fun ((f : func), v) ->
-          "generic " ^ f.name ^ ": "
+    ( List.map (fun (u, v) ->
+          "generic " ^ unit_name u ^ ": "
           ^ match v with
           | Once (n, k) -> Printf.sprintf "checked once for every type%s, %d instance%s" (if k = 0 then "" else Printf.sprintf " with %d opaque part%s" k (plural k)) n (plural n)
           | Once_rejected -> "REJECTED by the verified checker"

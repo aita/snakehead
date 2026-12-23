@@ -2133,54 +2133,85 @@ type binding = (int * ty) list
 
 val look : binding -> int -> ty
 
-val inst : (int -> ty) -> ty -> ty
+val inst : (int -> ty) -> (int -> int) -> ty -> ty
 
-val inst_sig : (int -> ty) -> sig0 -> sig0
+val inst_sig : (int -> ty) -> (int -> int) -> sig0 -> sig0
 
-val inst_callee : (int -> ty) -> (int -> int) -> callee -> callee
+val inst_callee :
+  (int -> ty) -> (int -> int) -> (int -> int) -> callee -> callee
 
-val inst_op : (int -> ty) -> xop -> xop
+val inst_op : (int -> ty) -> (int -> int) -> xop -> xop
 
-val inst_expr : (int -> ty) -> (int -> int) -> expr -> expr
+val inst_expr : (int -> ty) -> (int -> int) -> (int -> int) -> expr -> expr
 
-val inst_stmt : (int -> ty) -> (int -> int) -> stmt -> stmt
+val inst_stmt : (int -> ty) -> (int -> int) -> (int -> int) -> stmt -> stmt
 
-val inst_func : (int -> ty) -> (int -> int) -> func -> func
+val inst_func : (int -> ty) -> (int -> int) -> (int -> int) -> func -> func
 
-type gen = { gbody : func; gcalls : (int * binding) list }
+val virt_c : int -> callee -> bool
 
-val closed_in : int -> (int -> bool) -> ty -> bool
+val virt_e : int -> expr -> bool
 
-val no_params : int -> ty -> bool
+val virt_s : int -> stmt -> bool
+
+val virts : int -> func -> bool
+
+type gen = { gbody : func; gcls : cls list;
+             gcalls : (int * (binding * int list)) list }
+
+val closed_in : int -> (int -> bool) -> int -> ty -> bool
+
+val none0 : int -> bool
 
 val bound_in : binding -> int -> bool
 
-val sig_closed : int -> (int -> bool) -> sig0 -> bool
+val sig_closed : int -> (int -> bool) -> int -> sig0 -> bool
 
 val binds : int -> binding -> bool
 
-val apply_to : (int -> ty) -> binding -> binding
+val cnum : cls list -> int list -> int -> int
 
-val entry_sig : int -> gen list -> (int * binding) -> sig0 option
+val put0 : cls list -> (binding * int list) -> ty -> ty
+
+val apply_to :
+  (int -> ty) -> (int -> int) -> (binding * int list) -> binding * int list
+
+val entry_sig :
+  int -> cls list -> gen list -> (int * (binding * int list)) -> sig0 option
 
 val all_some : 'a1 option list -> 'a1 list option
 
 val gen_ok : int -> cls list -> func list -> gen list -> gen -> bool
 
+val tys_eqb0 : ty list -> ty list -> bool
+
+val nats_eqb : int list -> int list -> bool
+
 val binding_eqb : binding -> binding -> bool
 
-val same_inst : (int * binding) -> (int * binding) -> bool
+val same_inst :
+  (int * (binding * int list)) -> (int * (binding * int list)) -> bool
 
-val place0 : (int * binding) -> (int * binding) list -> int
+val place0 :
+  (int * (binding * int list)) -> (int * (binding * int list)) list -> int
 
 val resolve :
-  func list -> (int * binding) list -> gen -> binding -> int -> int
+  cls list -> func list -> (int * (binding * int list)) list -> gen ->
+  (binding * int list) -> int -> int
 
 val instance :
-  func list -> gen list -> (int * binding) list -> (int * binding) -> func
+  cls list -> func list -> gen list -> (int * (binding * int list)) list ->
+  (int * (binding * int list)) -> func
 
-val insts_closed : int -> gen list -> (int * binding) list -> bool
+val row_ok : cls list -> (binding * int list) -> cls -> int -> bool
 
-val expanded : func list -> gen list -> (int * binding) list -> func list
+val rows_ok : cls list -> (binding * int list) -> cls list -> int list -> bool
+
+val insts_closed :
+  int -> cls list -> gen list -> (int * (binding * int list)) list -> bool
+
+val expanded :
+  cls list -> func list -> gen list -> (int * (binding * int list)) list ->
+  func list
 
 val closed_ok : int -> cls list -> func list -> bool
