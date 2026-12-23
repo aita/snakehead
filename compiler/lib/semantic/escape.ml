@@ -172,6 +172,9 @@ let analyse (body : stmt list) : body_result =
            | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) | Super m -> m.mcls.cname ^ "." ^ m.mname | Ctor (c, _) -> c.cname ^ "()"
            | Builtin _ -> "" in
          List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
+     (* a value struct's operator: the other operand may be an object *)
+     | Operator (_, _, m, a, b) ->
+       List.iteri (fun i x -> if arg_escapes (Method m) i then esc_e (at (Printf.sprintf "passed to %s.%s, which keeps it" m.mcls.cname m.mname) e.loc) x) [ a; b ]
      | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
      | Pack items -> List.iter (fun (x, _) -> esc_e (at "passed as *args" e.loc) x) items
      | CallValue (_, xs, _) -> List.iter (esc_e (at "passed to a function value" e.loc)) xs
@@ -270,7 +273,7 @@ let reads_of (body : stmt list) =
   let rec ex (e : expr) =
     (match e.e with
      | Call ((Func f | Generic (f, _)), _, _) -> add (Callgraph.F f)
-     | Call ((Method m | GenericMethod (m, _)), _, _) -> add (Callgraph.V m)
+     | Call ((Method m | GenericMethod (m, _)), _, _) | Operator (_, _, m, _, _) -> add (Callgraph.V m)
      | Call (Super m, _, _) -> add (Callgraph.M m)
      | Call (Ctor (c, _), _, _) -> (match init_source c with `Own m -> add (M m) | _ -> ())
      | Call (Builtin { bk = Contains _; _ }, args, _) -> List.iter (fun x -> runs hash_methods x; runs compare_methods x) args
