@@ -855,7 +855,29 @@ and fstring fs loc (parts : A.expr list) =
       format_field v.loc v' conv spec
     | _ -> error p.loc "unsupported f-string part"
   in
-  mk (Format (List.map part parts)) TStr loc
+  (* each piece's text is made before the next piece is evaluated: the text of an int may raise
+     (past 4300 digits), so where a later piece may have effects or raise too, the int is tested,
+     and a container, an Optional, a union or a dataclass that may hold one turned into text, in
+     its place *)
+  let rec plain (x : expr) = match x.e with
+    | Int _ | BigInt _ | Str _ | Float _ | Bool _ | None_ | Local _ | Const _ | Self | EnumMember _ -> true
+    | Call (Builtin { bk = EnumName | EnumValue | Len; _ }, [ y ], _) -> plain y
+    | Field (o, _, _) -> plain o   (* (one not set yet raises: which of the two errors comes first is not kept) *)
+    | Widen y | ToFloat y | Neg y -> plain y
+    | Arith ((A.Add | A.Sub | A.Mult), a, b) -> plain a && plain b
+    | _ -> false in
+  let rec ordered = function
+    | FValue v :: rest when !Syntax.Int_mode.bigint && List.exists (function FValue y | FFixed (y, _) -> not (plain y) | FLit _ -> false) rest ->
+      let v = match (v.ty, v.e) with
+        | TInt, (Int _ | Widen { ty = TFixed _; _ } | Call (Builtin { bk = EnumValue | Len; _ }, _, _)) -> v
+        | TInt, _ -> call_rt (runtime ~fails:true (CFunc "snakehead::int_text")) TInt v.loc [ v ]
+        | (TList _ | TDict _ | TTuple _ | TTupleOf _ | TSet _ | TFrozenSet _ | TOptional _ | TUnion _ | TClass _), _
+          when Effects.int_in_text v.ty -> str_builtin v.loc v
+        | _ -> v in
+      FValue v :: ordered rest
+    | p :: rest -> p :: ordered rest
+    | [] -> [] in
+  mk (Format (ordered (List.map part parts))) TStr loc
 
 (* {k: v, ...}: of the types expected, or of the first item's *)
 and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
@@ -2180,7 +2202,7 @@ and check_compare fs loc (a : A.expr) ops cs =
     when (match a.ty with
         | TEnum _ -> true
         (* an object compared by identity (no __eq__ of its own, a dataclass(eq=False)) *)
-        | TClass c -> find_method c "__eq__" = None && not ((generic_of c).dataclass && (generic_of c).deq)
+        | TClass c -> find_method c "__eq__" = None && not (has_gen_eq c)
         | _ -> false) && same_place a b ->
     (* c == c, self.c == self.c of an Enum value or an object compared by identity: the same (a
        C++ self-comparison, -Wtautological-compare); reading a local or a field runs no code *)
@@ -2463,7 +2485,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let x = as_union fs loc u x in
     let y = as_union fs loc u y in
     mk (Compare (op, x, y)) TBool loc
-  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && not c.deq && find_method c "__eq__" = None ->
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && find_method c "__eq__" = None && not (has_gen_eq c) ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if c.value then error loc "== on %s (eq=False) compares identity, which a frozen dataclass (a value) does not have: not supported" c.cname;
@@ -2477,7 +2499,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     check_dicts loc (List.hd ops) (dunder_of fs loc x (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ]) y
   | [ (A.Eq | A.NotEq) ], [ ({ ty = TDict _; _ } as x); ({ ty = (TClass _ as t); _ } as y) ] when Dunders.as_dict t <> None ->
     check_dicts loc (List.hd ops) x (dunder_of fs loc y (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ])
-  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c0; _ } as x); y ] when c0.dataclass || find_method c0 "__eq__" <> None ->
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c0; _ } as x); y ] when c0.dataclass || find_method c0 "__eq__" <> None || has_gen_eq c0 ->
     (* an object of a subclass compared as one of its base (eq_ dispatches to its class's) *)
     let x, y = match (x.ty, y.ty) with
       | TClass a, TClass b when a != b && subclass a b -> ({ x with ty = y.ty }, y)
@@ -5030,7 +5052,7 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) when is_protocol c -> error loc "%s is a Protocol: it cannot be made" c.cname
   | Some (GClass c) when c.cbuiltin && subclass c (base_exception fs.menv) ->
     builtin_exception fs loc c args kws
-  | Some (GClass c) when subclass c (base_exception fs.menv) && (not c.dataclass) && find_method c "__init__" = None ->
+  | Some (GClass c) when subclass c (base_exception fs.menv) && init_source c = `None ->
     (* an exception class of the program's with no __init__: BaseException's takes any positional
        arguments, its args (SPEC.md 4.2) *)
     Stdmods.check_instantiable loc c;
@@ -6616,7 +6638,12 @@ and box fs loc (v : var) =
       || List.exists (function Some w -> w == v | None -> false) s.handler then Some s
       else match s.outer with Some o -> owner o | None -> None in
     match owner fs with
-    | None -> error loc "%s cannot be shared with a closure" v.vname
+    | None ->
+      let clause = Names.hidden "clause_" in
+      if String.starts_with ~prefix:clause v.vname then
+        error loc "%s, an except clause's name, is read by a function made in a comprehension: not supported yet: assign it to another variable first"
+          (String.sub v.vname (String.length clause) (String.length v.vname - String.length clause));
+      error loc "%s cannot be shared with a closure" v.vname
     | Some s ->
       (* a parameter gets its cell when the function starts (Decls); a loop, with, except or
          unpacking target takes its value through a hidden local (share_targets) *)
@@ -8868,6 +8895,13 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
          | Some n when (not at_top) && (match Hashtbl.find_opt fs.vars n with Some v -> v.vglobal <> None | None -> false) ->
            error h.hloc "`as %s` of a name declared global is not supported (CPython deletes the module variable at the clause's end): use another name in the clause" n
          | _ -> ());
+        (* (a closure of an enclosing clause keeps that clause's exception, in a cell of its own) *)
+        (match h.hname with
+         | Some n -> (match List.assoc_opt n fs.scoped with
+             | Some { vforward = Some flag; _ } when flag <> "" ->
+               error h.hloc "`as %s` rebinds the name of the enclosing except clause, which a function made in that clause reads: not supported yet: use another name in this clause" n
+             | _ -> ())
+         | None -> ());
         let unbind = match h.hname with
           | Some n -> (
             match List.assoc_opt n fs.scoped, Hashtbl.find_opt fs.vars n with
@@ -8875,12 +8909,13 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             | Some v, _ -> Some v
             | None, _ -> (match Hashtbl.find_opt fs.vars n with Some v when v.vglobal = None || at_top -> Some v | _ -> None))
           | None -> None in
-        (* dynamic code: a clause inside this one with the same name rebinds and unbinds it. The
-           local of that name holds the exception from this clause's start, and what follows the
-           clause inside reads it (all of this clause does where that one is in a loop) *)
+        (* dynamic code: the local of that name holds the exception from this clause's start, for the
+           closures that read it. A clause inside this one with the same name rebinds and unbinds
+           it: what follows that clause reads the local (all of this clause does where that one is
+           in a loop, or where a nested function assigns the name) *)
         let rebinds body = match h.hname with Some n -> Hashtbl.mem (W.handler_names body) n | None -> false in
         let renamed = match unbind with
-          | Some v when dynamic_now () && v.vty = TAny && rebinds h.hbody -> Some v
+          | Some v when dynamic_now () && v.vty = TAny -> Some v
           | _ -> None in
         let rec in_loop (s : A.stmt) = match s.s with
           | A.For _ | A.While _ -> rebinds [ s ]
@@ -8895,7 +8930,8 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             (* the local of that name is assigned in the clause (below): the clause's own needs another C++ name *)
             if dynamic_now () && unbind <> None then v.cname_ <- Hidden.scoped_cpp n h.hloc;
             let saved = fs.scoped in
-            if renamed = None || not (List.exists in_loop h.hbody) then fs.scoped <- (n, v) :: fs.scoped;
+            if renamed = None || not (List.exists in_loop h.hbody || List.mem n (W.nested_nonlocals fs.body_ast)
+                                     || (at_top && List.mem n (W.rebound_globals !W.module_body))) then fs.scoped <- (n, v) :: fs.scoped;
             (Some v, saved)
           | None -> (None, fs.scoped)) in
         fs.handler <- var :: fs.handler;
@@ -8971,8 +9007,13 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
          leaves the body reaches __exit__, which may swallow an exception (Narrow.frames) *)
       bump ();
       match m.ty with
-      (* a class of dynamic code whose __exit__ takes Anys: called as one known when it runs *)
-      | TClass c when dynamic_now () && (match find_method c "__exit__" with Some x -> is_dyn_exit x | None -> false) ->
+      (* a class of dynamic code whose __exit__ does not take the three arguments one by one but as a tuple:
+         called as one known when it runs *)
+      | TClass c when (match find_method c "__exit__" with
+          | Some x -> is_dyn_exit x && (List.length x.msig.params <> 3 || List.exists (fun p -> p.pkind = VarArgs) x.msig.params)
+          | None -> false) ->
+        if not (dynamic_now ()) then
+          error it.context_expr.loc "a with on a %s in typed code is not supported yet: its __exit__ does not take (exc_type, exc, tb)" c.cname;
         dyn_with fs loc it rest body (to_any m.loc m)
       | TClass c when dynamic_now () && (match it.optional_vars with
           | Some { desc = A.Name n; _ } when not (String.starts_with ~prefix:"_dyn_as_" n) ->
@@ -9049,7 +9090,7 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
 
 (* with of a context manager known when it runs (PEP 343), [m] its value: __exit__ is given the
    exception that leaves the body, which goes on unless it answers true, else three Nones (its
-   traceback argument is None here) *)
+   traceback argument is None here: an Any cannot hold one yet) *)
 and dyn_with fs loc (it : A.withitem) rest body m =
     let at = it.context_expr.loc in
     let st d = { A.s = d; sloc = loc } in
@@ -11515,17 +11556,26 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
   let rec imported_by acc (f : func) =
     if List.mem f.fmod acc then acc
     else List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) (f.fmod :: acc) f.body in
-  (* the function values made so far: their types *)
-  let taken : (ty * func) list ref = ref [] in
+  (* the function values made so far: their types, and the modules their makers' imports had run
+     (as local_inited), which have run whenever one is called *)
+  let taken : (ty * func * string list) list ref = ref [] in
   (* the module of the code being followed *)
   let reader = ref mod_name in
   List.iter (fun (s : stmt) ->
       let line = s.sloc.line in
-      let seen = Hashtbl.create 32 in
+      (* the functions and methods followed, each with the modules that calls had imported by then
+         ([local_inited]): followed again where fewer are *)
+      let seen : (string, string list list) Hashtbl.t = Hashtbl.create 32 in
       (* the types of the function values the statement's code calls *)
       let calls_here = ref [] in
-      (* the modules the imports of the function being followed run *)
+      (* the modules the imports of the function being followed have run so far, and those of its
+         callers before they called it *)
       let local_inited = ref [] in
+      let first_visit key =
+        let before = Option.value (Hashtbl.find_opt seen key) ~default:[] in
+        let fresh = not (List.exists (List.for_all (fun md -> List.mem md !local_inited)) before) in
+        if fresh then Hashtbl.replace seen key (!local_inited :: before);
+        fresh in
       (* what the code the statement runs does too soon: the first such thing the checked code
          shows (hir), and the first use of a name W.top_uses records (use); an import's binding
          used too soon says more than a read of that module's variable *)
@@ -11559,11 +11609,13 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let rec body who (b : stmt list) =
         List.iter (iter_own_stmt (stmt_ops who)) b;
         List.iter (expr ~direct:false who) (own_exprs b)
-      (* a function's or a method's body: its own imports run the modules they import, for what it calls too *)
+      (* a function's or a method's body: its own imports (statements of the body itself) run the
+         modules they import, for the code after them *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in
-        local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) saved b;
-        body who b;
+        List.iter (fun s ->
+            body who [ s ];
+            Option.iter (fun g -> local_inited := imported_by !local_inited g) (import_of s)) b;
         local_inited := saved
       and stmt_ops who (st : stmt) =
         match st.s with
@@ -11580,10 +11632,15 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       (* a call of a function value of type [t] *)
       and value_call (t : ty) =
         calls_here := t :: !calls_here;
-        List.iter (fun (t', f) -> if ty_match t t' then func f) !taken
+        List.iter (fun (t', f, ran) -> if ty_match t t' then after ran (fun () -> func f)) !taken
+      and after ran follow =
+        let saved = !local_inited in
+        local_inited := List.filter (fun md -> not (List.mem md saved)) ran @ saved;
+        follow ();
+        local_inited := saved
       (* a function value made: followed where a call may run it *)
       and take (t : ty) (f : func) =
-        if not (List.exists (fun (t', f') -> f' == f && equal_ty t t') !taken) then taken := (t, f) :: !taken;
+        if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) !taken) then taken := (t, f, !local_inited) :: !taken;
         if List.exists (fun t' -> ty_match t' t) !calls_here then func f
       and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
       and expr ~direct who (x : expr) =
@@ -11651,8 +11708,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
          | _ -> ());   (* (a Comp's statements: [body]) *)
         List.iter (expr ~direct who) (children x)
       and func (f : func) =
-        if (match init with Some i -> f != i | None -> true) && not (Hashtbl.mem seen (func_key f)) then begin
-          Hashtbl.replace seen (func_key f) ();
+        if (match init with Some i -> f != i | None -> true) && first_visit (func_key f) then begin
           let who = if f.name = "lambda" then "a lambda" else f.name ^ "()" in
           uses who f.fmod f.floc_;
           let saved = !reader in
@@ -11661,8 +11717,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
           reader := saved
         end
       and meth (m : meth) =
-        if not (Hashtbl.mem seen (meth_key m)) then begin
-          Hashtbl.replace seen (meth_key m) ();
+        if first_visit (meth_key m) then begin
           let who = m.mcls.cname ^ "." ^ m.mname ^ "()" in
           uses who m.mcls.cmod m.mloc;
           let saved = !reader in

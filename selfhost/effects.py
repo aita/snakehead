@@ -611,9 +611,7 @@ class Effects:
         return [] if s is None or s is m else [s]
 
     def generates(self, c: Cls, name: str) -> bool:
-        g = generic_of(c)
-        made = g.deq if name == "__eq__" else g.dhash if name == "__hash__" else g.drepr if name == "__repr__" else False
-        return g.dataclass and made and find_method(g, name) is None
+        return generated_by(c, name) is not None
 
     def generated_node(self, c: Cls, method: str) -> list[Node]:
         """The node of the method the dataclass c generates, numbered below 0."""
@@ -623,7 +621,8 @@ class Effects:
         key = generated_key(c, name)
         if key not in self.generated_nodes:
             self.generated_nodes[key] = -1 - len(self.generated_nodes)
-            self.generated_of.append((generic_of(c), name))
+            maker = generated_by(c, name)
+            self.generated_of.append((generic_of(c) if maker is None else maker, name))
         return [NSet(self.generated_nodes[key])]
 
     def runtime_runs(self, c: Cls, name: str) -> list[Node]:
@@ -757,6 +756,8 @@ class Effects:
                 return self.err("IndexError")
             case "snakehead::exception_notes":
                 return self.err("AttributeError")
+            case "snakehead::int_text":  # past 4300 digits it leaves at once
+                return []
             case "snakehead::len_result":  # a negative __len__
                 return self.err("ValueError")
             case "snakehead::delitem_u64" | "popitem":
@@ -826,13 +827,7 @@ class Effects:
             case Builtin("any_get"):
                 return self.err("TypeError", "AttributeError")
             case Builtin("dynamic"):
-                base = self.builtin["BaseException"]
-                own = [c for c in self.program.declared if not c.host and not c.builtin and subclass(c, base)]
-                every = self.err(
-                    "TypeError", "AttributeError", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "OverflowError",
-                    "StopIteration", "RuntimeError", "RecursionError", "AssertionError", "NameError", "NotImplementedError",
-                )  # fmt: skip
-                return union(every, own)
+                return self.dynamic_raises()
             case Builtin("reflect", "setattr" | "set" | "getattr" | "getattr_or" | "get" | "get_optional"):
                 return self.err("AttributeError", "TypeError", "OverflowError")
             case Builtin("reflect", "vars"):
@@ -841,6 +836,21 @@ class Effects:
                 return self.err("AttributeError", "TypeError")
             case _:
                 return self.runtime_raises(b)
+
+    def dynamic_raises(self) -> list[Cls]:
+        """What an operation of dynamic code raises: CPython's exceptions, and the program's own."""
+        base = self.builtin["BaseException"]
+        own = [c for c in self.program.declared if not c.host and not c.builtin and subclass(c, base)]
+        every = self.err(
+            "TypeError", "AttributeError", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "OverflowError",
+            "StopIteration", "RuntimeError", "RecursionError", "AssertionError", "NameError", "NotImplementedError",
+        )  # fmt: skip
+        return union(every, own)
+
+    def exit_raises(self, m: Meth) -> list[Cls]:
+        """What a with's __exit__ raises, and the truth of what it returned (an Any's)."""
+        own = self.meth_raises(m)
+        return union(own, self.dynamic_raises()) if isinstance(m.ret, TAny) else own
 
     def meth_raises(self, m: Meth) -> list[Cls]:
         """What a virtual call of m raises."""
@@ -1169,7 +1179,7 @@ class Effects:
                 return (self.callee_fails(c) and not cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
                 g = self.program.classes[k]
-                own = (g.dataclass and g.deq) or find_method(g, "__eq__") is not None or (op == "ne" and find_method(g, "__ne__") is not None)
+                own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None or (op == "ne" and find_method(g, "__ne__") is not None)
                 return (own and len(self.dunders_raise(cmp_dunders(op), a)) > 0) or self.any_fails([a, b])
             case Compare("eq" | "ne", Expr(ty=TUnion() | TOptional()), _):
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
@@ -1281,7 +1291,7 @@ class Effects:
                     out = union(out, self.block_raises(h.body))
                 return union(union(out, self.block_raises(o)), self.block_raises(f))
             case With(_, _, enter, leave, b):
-                return union(own, union(self.meth_raises(enter), union(self.meth_raises(leave), self.block_raises(b))))
+                return union(own, union(self.meth_raises(enter), union(self.exit_raises(leave), self.block_raises(b))))
             case BaseInit(m, _):
                 run = self.base_init_runs(m)
                 return union(own, [] if run is None else run.raises)
@@ -1314,7 +1324,7 @@ class Effects:
             case Yield(_, Var(ty=t)):
                 return not holds_none(t)
             case With(_, _, enter, leave, b):
-                return enter.fails or leave.fails or self.block_fails(b)
+                return enter.fails or leave.fails or isinstance(leave.ret, TAny) or self.block_fails(b)
             case BaseInit(m, _):
                 run = self.base_init_runs(m)
                 return run is not None and run.fails
@@ -1789,8 +1799,23 @@ def generated_name(name: str) -> str:
     return "__repr__" if name in ("__str__", "__format__") else name
 
 
-def generated_key(c: Cls, name: str) -> str:
+def generated_by(c: Cls, name: str) -> Cls | None:
+    """The class whose generated method an object of c has: c, or the nearest class above it that
+    generates one, with none written on the way."""
     g = generic_of(c)
+    if any(m.name == name for m in g.methods):
+        return None
+    if g.dataclass and (g.deq if name == "__eq__" else g.dhash if name == "__hash__" else g.drepr if name == "__repr__" else False):
+        return g
+    b = g.base
+    if b is None or b.builtin or b.host:
+        return None
+    return generated_by(b, name)
+
+
+def generated_key(c: Cls, name: str) -> str:
+    maker = generated_by(c, name)
+    g = generic_of(c) if maker is None else maker
     return f"g:{g.module}:{g.name}.{name}"
 
 

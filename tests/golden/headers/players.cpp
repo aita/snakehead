@@ -173,7 +173,8 @@ snakehead::str index(pads::Pads* pads, snakehead::Int i)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(pads), decltype(i), snakehead::str, pads::Pad*);
+    SNK_ROOTS(depth_.context(), decltype(pads), decltype(i), snakehead::str, snakehead::Int,
+              pads::Pad*);
     snakehead::shadow::root<0>(snk_roots_, pads);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -181,22 +182,26 @@ snakehead::str index(pads::Pads* pads, snakehead::Int i)
         [&] {
             SNK_FRAME(void);
             // L13: return f"{i}: {pads[i].id}"
+            snakehead::Int tmp_1 = snakehead::int_text(i);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, i);
+            snakehead::shadow::safe_point();
             pads::Pad* _getitem_1 = snakehead::host_call([](const auto& o, std::int64_t i) { return snakehead::host_in_range(i, o->pads::Pads::len()) ? o->pads::Pads::at(i) : decltype(o->pads::Pads::at(i))(); },
                                                          pads, snakehead::host_index(i));
-            snakehead::shadow::root<3>(snk_roots_, _getitem_1);
+            snakehead::shadow::root<4>(snk_roots_, _getitem_1);
             snakehead::shadow::root<0>(snk_roots_, pads);
             snakehead::shadow::root<1>(snk_roots_, i);
             SNK_CHECK(13);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_,
-                                       result = snakehead::format(i, ": ", _getitem_1->id));
-            snakehead::shadow::root<1>(snk_roots_, i);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::Int tmp_2 = _getitem_1->id;
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::root<2>(snk_roots_, result = snakehead::format(tmp_1, ": ", tmp_2));
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::shadow::root<2>(snk_roots_,
-                                       result = snakehead::format(i, ": IndexError: ", snakehead::exception_str(e)));
+                                       result = snakehead::format(snakehead::int_text(i), ": IndexError: ", snakehead::exception_str(e)));
             snakehead::shadow::root<1>(snk_roots_, i);
             snakehead::shadow::safe_point();
         }));

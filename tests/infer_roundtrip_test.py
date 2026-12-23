@@ -67,6 +67,7 @@ WITH_UNHINTED = "`with` on a class whose __enter__/__exit__ have no hints: they 
 GENERATOR_KINDS = "generators: send() values, return values, throw()/close() and yield from need a written Generator[Y, S, R] or Iterator[Y]"
 POST_INIT = "__post_init__ is not filled before the run as __init__ is (-> None, its InitVar parameters)"
 VARARGS = "*args and **kwargs parameters are not inferred"
+NEVER_FILLED = "an empty dict nothing fills before it is read (the KeyError is the test): its types are the hint's alone"
 RECURSION = "a recursive function whose every return is a recursive call"
 LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
 GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
@@ -123,7 +124,35 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_exit_any.py::M.__exit__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit_any.py::T.__exit__": DYNAMIC_MODULE,
+    "tests/cases/exit_returns_int.py::Tries.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_returns_int.py::Text.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_returns_int.py::Items.__exit__": WITH_UNHINTED,
+    "tests/cases/int_text_pieces.py::boom": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/int_text_pieces.py::g": NARROWED_UNIONS,
+    "tests/cases/eq_of_fields.py::Own.__init__": PLACEHOLDER_USE,
+    "tests/cases/eq_of_fields.py::L.__init__:self.head": PARTIAL_TYPES,
+    "tests/cases/eq_of_fields.py::go": NARROWED_UNIONS,
+    "tests/cases/dynamic_exit.py::go": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::noexc": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::fin": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::gen": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::keep": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::Mixed.__exit__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_exit.py::Bools.__exit__": DYNAMIC_MODULE,
+    "tests/cases/exit_literal.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_literal.py::Loud.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_literal.py::narrowed:x": PARTIAL_TYPES,
+    "tests/cases/generic_hashed.py::uniq": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::inner": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::outer": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::Repo.put": GENERIC_CLASSES,
+    "tests/cases/generic_hashed.py::Bag.add": GENERIC_CLASSES,
+    "tests/cases/int_text_limit.py::W.__exit__": WITH_UNHINTED,
+    "tests/cases/int_text_order.py::bad": BY_DESIGN_RAISE_ONLY,
     "tests/cases/dataclass_eq_inherited.py::same": BASE_CLASS_PARAMETER,
+    "tests/cases/dataclass_eq_false_below.py::same": BASE_CLASS_PARAMETER,
     "tests/cases/exception_in_args_text.py::Wrap.__init__": BASE_CLASS_PARAMETER,
     "tests/cases/module_var_augmented_unassigned.py::f": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::g": LOOPED_FUNCTIONS,
@@ -512,6 +541,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
     "tests/cases/std_math.py::sums:empty": STD_ITERABLE_PARTIAL,
     "tests/cases/std_traceback.py::Watch.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::Guard.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__enter__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_text.py::down": RECURSION,
+    "tests/cases/std_traceback_text.py::chained:e0": NEVER_FILLED,
+    "tests/cases/std_traceback_text.py::main:d": NEVER_FILLED,
     "tests/cases/frame_reuse_shapes.py::Guard.__exit__": WITH_UNHINTED,
     "tests/cases/generic_key_raises.py::holds": LINKED_POSITIONS,
     "tests/cases/generic_key_raises.py::member": BY_DESIGN_ONE_INSTANCE,

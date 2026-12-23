@@ -2512,12 +2512,13 @@ const snakehead::gc::Type& fn_class_gctype();
 
 Word from_any(const snakehead::Any& a);
 bool is_tuple_object(const Object* o);
+bool is_set_or_view(const Object* o);
 
 // A list of Anys, a dict, a set, an object of a class of the program's: what the runtime does not print
 bool is_own_object(const Object* o)
 {
     return o->type == &ListObject<Word>::gc_type || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
-        || is_tuple_object(o)   // (one dynamic code made)
+        || is_tuple_object(o) || is_set_or_view(o)   // (dynamic code made them)
         || (o->type->trace == trace_vobj && !is_instance(o, &BaseException::descriptor));
 }
 
@@ -2537,7 +2538,10 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
         return false;
     const std::size_t n = items.size();
     std::string s;
-    if (n == 1 && !as_repr)
+    snakehead::repr_guard guard(e->args_);
+    if (n > 1 && guard.running())
+        s = as_repr ? "..." : "(...)";
+    else if (n == 1 && !as_repr)
         s = any_text(from_any(items[0]), !is_instance(e, &KeyError::descriptor));
     else {
         for (std::size_t i = 0; i < n; i++) {
@@ -2894,7 +2898,7 @@ bool object_equal(Object* a, Object* b, bool direct = false)
         return true;
     if (a->type != b->type || a->type->extension == nullptr)
         return false;
-    if (is_instance(a, &BaseException::descriptor))   // (by identity; a built-in one's type is no VClass's)
+    if (is_instance(a, &BaseException::descriptor) && !is_script_object(a))   // (by identity; a built-in one's type is no VClass's)
         return false;
     const VClass* c = class_of(a);
     if (c->keys_slot >= 0) {
@@ -3558,17 +3562,18 @@ int dicts_equal(Object* a, Object* b);
 bool range_text(Object* o, std::string* out);
 int range_truth(Object* o);
 
-// The containers a text is inside of, from the innermost: one met again prints as [...] or {...}
-struct TextOf {
-    const Object* o;
-    const TextOf* up;
-};
+bool is_set_or_view(const Object* o) { return is_set_object(o) || dview_kind(o) >= 0; }
 
-std::string any_text_in(Word w, bool as_str_, const TextOf* up);
+// The text of an object of the VM's own, where one is held by an exception inside another's args (errors.cpp)
+bool own_object_text(std::string& out, const snakehead::Any& a)
+{
+    if (a.object() == nullptr || !is_own_object(a.object()))
+        return false;
+    out += any_text(from_any(a), false);
+    return true;
+}
 
-std::string any_text(Word w, bool as_str_) { return any_text_in(w, as_str_, nullptr); }
-
-std::string any_text_in(Word w, bool as_str_, const TextOf* up)
+std::string any_text(Word w, bool as_str_)
 {
     switch (any_kind(w)) {
     case A_NONE: return "None";
@@ -3588,17 +3593,10 @@ std::string any_text_in(Word w, bool as_str_, const TextOf* up)
         return snakehead::detail::bytes_repr(bview(w).view());
     if (o->type == &ByteArrayObject::gc_type)
         return "bytearray(" + snakehead::detail::bytes_repr(bview(w).view(), true) + ")";
-    const TextOf here{o, up};
-    const bool is_a_list = is_list_object(o);
-    std::optional<snakehead::recursion_guard> depth;   // (past the recursion limit CPython raises too, its limit being the stack's)
-    if (up != nullptr) {   // inside another container
-        depth.emplace();
-        if (is_a_list || is_tuple_object(o) || is_dict_object(o))
-            for (const TextOf* t = up; t != nullptr; t = t->up)
-                if (t->o == o)
-                    return is_a_list ? "[...]" : is_tuple_object(o) ? "(...)" : "{...}";
-    }
-    if (is_a_list) {
+    if (is_list_object(o)) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "[...]";
         std::string s = "[";
         bool first = true;
         visit_list(o, [&](auto l) {
@@ -3608,7 +3606,7 @@ std::string any_text_in(Word w, bool as_str_, const TextOf* up)
                     s += ", ";
                 first = false;
                 if constexpr (std::is_same_v<T, Word>)
-                    s += any_text_in(x, false, &here);
+                    s += any_text(x, false);
                 else if constexpr (std::is_same_v<T, Int>)
                     s += to_text(x);
                 else if constexpr (std::is_same_v<T, double>)
@@ -3620,7 +3618,7 @@ std::string any_text_in(Word w, bool as_str_, const TextOf* up)
                 else if constexpr (std::is_integral_v<T>)
                     s += to_text(Int(static_cast<std::int64_t>(x)));
                 else
-                    s += any_text_in(wp(x), false, &here);
+                    s += any_text(wp(x), false);
             }
         });
         return s + "]";
@@ -3630,34 +3628,43 @@ std::string any_text_in(Word w, bool as_str_, const TextOf* up)
     if (dview_kind(o) >= 0)
         return dview_text(o);
     if (o->type == &VDictA::gc_type) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "{...}";
         std::string s = "{";
         bool first = true;
         for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items()) {
             if (!first)
                 s += ", ";
             first = false;
-            s += any_text_in(k.w, false, &here) + ": " + any_text_in(v, false, &here);
+            s += any_text(k.w, false) + ": " + any_text(v, false);
         }
         return s + "}";
     }
     if (is_dict_s(o)) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "{...}";
         std::string s = "{";
         bool first = true;
         for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
             if (!first)
                 s += ", ";
             first = false;
-            s += repr(k).text() + ": " + any_text_in(v, false, &here);
+            s += repr(k).text() + ": " + any_text(v, false);
         }
         return s + "}";
     }
     if (std::string r; range_text(o, &r))
         return r;
     if (is_tuple_object(o)) {
+        snakehead::repr_guard guard(o);   // (one that holds itself)
+        if (guard.running())
+            return "(...)";
         std::string s = "(";
         const std::int64_t n = tuple_size(o);
         for (std::int64_t i = 0; i < n; i++)
-            s += (i > 0 ? ", " : "") + any_text_in(fields_of(o)[i], false, &here);
+            s += (i > 0 ? ", " : "") + any_text(fields_of(o)[i], false);
         return s + (n == 1 ? ",)" : ")");
     }
     if (o->type == &gen_class_gctype())
@@ -4404,6 +4411,7 @@ bool find_source_line(std::string_view file, long line, std::string_view* text)
 
 const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
 {
+    snakehead::set_dynamic_repr(own_object_text);
     if ((reinterpret_cast<std::uintptr_t>(bytes) & 3) != 0)
         return "the image is not aligned on 4 bytes";
 #if SNAKEHEAD_VM_IMAGE_RAM

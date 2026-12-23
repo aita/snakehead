@@ -86,6 +86,16 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares")]
 
 
+# Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and
+# another module's function of its name on its line
+FRAMES = {"decorplaces"}
+
+
+def frames(err: str) -> list[tuple[str, str, str]]:
+    """A traceback's frames: each one's file, line and function."""
+    return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
+
+
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
     import cycles, the reports, the inferred and the VM's own cases; not the host programs,
@@ -131,6 +141,9 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         elif name not in CORPUS_KNOWN:
             failures += 1
             print(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+        if name in FRAMES and vm_rc != "timeout" and frames(vm.stderr) != frames(py.stderr):
+            failures += 1
+            print(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
     print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures

@@ -1,6 +1,5 @@
 # snakehead: dynamic
-"""An __exit__ of dynamic code swallows the exception by the truth of what it returns (the C++ path
-refuses such a class: its __exit__ takes and returns Anys)."""
+"""An __exit__ of dynamic code swallows the exception by the truth of what it returns."""
 class CM:
     def __init__(self, r):
         self.r = r

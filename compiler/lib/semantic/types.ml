@@ -215,11 +215,22 @@ let param_may_be_object n =
   | Some (TConstraints cs) -> List.exists (function TClass _ -> true | _ -> false) cs
   | Some _ -> false
 
+(* The class whose generated method [name] an object of [c] has: [c], or the nearest class above it
+   that generates one ([flag]) with none written on the way (a dataclass made with eq=False, a
+   plain subclass: it inherits it). *)
+let rec generated_by flag name (c : cls) =
+  let g = generic_of c in
+  if List.exists (fun m -> m.mname = name) g.methods then None
+  else if g.dataclass && flag g then Some g
+  else match c.base with Some b when (not b.cbuiltin) && b.chost = None -> generated_by flag name b | _ -> None
+
+let has_gen_eq (c : cls) = generated_by (fun g -> g.deq) "__eq__" c <> None
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
-  | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TClass k -> k.dataclass || has_gen_eq k || find_method k "__eq__" <> None
   | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t

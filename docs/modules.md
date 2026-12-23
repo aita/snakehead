@@ -69,7 +69,9 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   `itertools`, `abc`: `Front.unshadowable`) are not shadowed: its import machinery finds them
   before `sys.path`, so a `math.py` or `sys.py` beside the program never stands for `import math`
   or `import sys`, from the program or from a standard module, and is ignored without an error
-  (`tests/modules/shadow_math`, `tests/modules/shadow`). The imports of a standard module are
+  (`tests/modules/shadow_math`, `tests/modules/shadow`). Those Snakehead does not provide (`gc`,
+  `io`, `os`...: `Front.cpythons_own`) are refused, a `gc.py` beside the program or not, since
+  CPython would import its own (`tests/rejects/modules/builtin_shadowed.py`). The imports of a standard module are
   resolved among the standard modules only (`Front.std_importer`, set by `load` for each unit),
   so a `typing.py` beside the program does not break `string`'s `from typing import Final`.
   `snakehead` stays the runtime's: it is the support package a program takes its decorators and

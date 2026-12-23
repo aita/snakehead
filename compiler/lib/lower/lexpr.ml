@@ -441,6 +441,9 @@ let host_span t (items : ((expr * bool) * (C.expr * ik)) list) =
     made (fun cs -> C.Braced (Some (Printf.sprintf "snakehead::host_array<%s, %d>" x (List.length cs)), [ C.Braced (None, cs) ]))
       (List.map (fun ((h, _), k) -> one h k) items)
 
+(* host_call or host_call_allocating, traced (snakehead-formal build): snakehead::trace's, the name first *)
+let traced_via via = if via = "snakehead::host_call_allocating" then "snakehead::host_trace::host_call<true>" else "snakehead::host_trace::host_call<false>"
+
 (* An ffi wrapper's int result, with big integers: made into a snakehead::Int after the call
    (an unsigned 64-bit result above 2**63 - 1 is that integer) *)
 let ffi_int_result (f : func) (x : extern) = !Syntax.Int_mode.bigint && f.fsig.ret = TInt && Semantic.Ffi.is_wrapper_cpp x.cpp
@@ -450,7 +453,8 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
   (* through snakehead::host_call: an error in script code the host function calls must not
      jump over the host's frames, which unwind() checks (specification 4.3) *)
   let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
-  let call = C.Call (C.Id via, C.Id x.cpp :: cargs) in
+  let call = if !Lctx.host_trace then C.Call (C.Id (traced_via via), C.Id (c_string x.cpp) :: C.Id x.cpp :: cargs)
+    else C.Call (C.Id via, C.Id x.cpp :: cargs) in
   if ffi_int_result f x then C.Call (C.Id "snakehead::ffi::int_result", [ call ])
   else if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
   else if host_optional_value f.fsig.ret && not x.reenters then
@@ -485,13 +489,16 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
     end
     else C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name) in
   let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
-  if m.mvirtual && not super then C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
+  if m.mvirtual && not super then
+    if !Lctx.host_trace then C.Call (C.Id "snakehead::host_trace::host_method_virtual", C.Id (c_string x.cpp) :: target :: recv :: List.map fst kargs)
+    else C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
   else begin
     let cargs = match kargs with
       | [ (i, KInt) ] when is_item -> [ C.Call (C.Id "snakehead::host_index", [ i ]) ]
       | _ -> host_args m.msig.params args kargs in
     let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
-    let call = C.Call (C.Id via, target :: recv :: cargs) in
+    let call = if !Lctx.host_trace then C.Call (C.Id (traced_via via), C.Id (c_string x.cpp) :: target :: recv :: cargs)
+      else C.Call (C.Id via, target :: recv :: cargs) in
     if m.msig.ret = TStr then C.Call (C.Id "snakehead::str", [ call ])
     else if host_optional_value m.msig.ret then
       C.Call (C.Id ("snakehead::host_unoptional<" ^ cty m.msig.ret ^ ">"), [ call ])
@@ -1006,6 +1013,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* a ClassVar: a static constant of the struct *)
     ([], C.Id (cls_cpp c ^ "::" ^ const_member c kname), if e.ty = TInt then KRaw else KNone)
   | Const { kvalue = { e = BigInt b; _ }; _ } -> ([], C.Id (big_literal b), KInt)   (* past 64 bits: the literal again *)
+  | Const k when Semantic.Cpp_shape.constant_by_value k ->
+    lexpr_k fx sx (match k.kint with Some n -> { e with e = Int n } | None -> { k.kvalue with loc = e.loc })
   | Const k -> ([], C.Id (const_cpp k), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
@@ -1290,7 +1299,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let m = match op with Lt -> "lt_" | LtE -> "le_" | Gt -> "gt_" | _ -> "ge_" in
     (pre, C.Call ((if c.value then C.Dot (ca, m) else C.Arrow (ca, m)), [ cb ]), KNone)
   | Compare (op, ({ ty = TClass c; _ } as a), b)
-    when (c.dataclass && c.deq) || find_method c "__eq__" <> None || (op = NotEq && find_method c "__ne__" <> None) ->
+    when Semantic.Types.has_gen_eq c || find_method c "__eq__" <> None || (op = NotEq && find_method c "__ne__" <> None) ->
     (* the __eq__ @dataclass makes (eq_, field by field) or the class's own; != calls the class's
        __ne__ where it has one, as CPython does, or the default one a __ne__ below overrides
        (Hir.ne_defaults: virtual), and otherwise negates eq_. A method whose other is Any takes
@@ -1300,6 +1309,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, (cb, kb) = match xs with [ (x, _); y ] -> (x, y) | _ -> assert false in
     let compare ca cb =
+      if (match b.ty with TOptional _ -> true | _ -> false) then
+        (* b may be None, which no eq_ takes *)
+        let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+        if op = NotEq then C.Un ("!", eq) else eq
+      else
       match find_method c "__eq__" with
       | Some ({ mhost = Some x; _ } as m) ->
         (* a host's eq(), of an object and itself too, as CPython calls __eq__ *)
@@ -1350,7 +1364,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* containers, and unions that hold objects: as Python compares them (snakehead::py_eq) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+    (* (a None beside an object that may be one: its pointer, for the template's one type) *)
+    let typed (x : expr) (other : expr) c = match (x.e, other.ty) with
+      | None_, TOptional (TClass k) when not k.value -> C.Call (C.Id ("static_cast<" ^ cls_cpp k ^ "*>"), [ c ])
+      | _ -> c in
+    let eq = C.Call (C.Id "snakehead::py_eq", [ typed a b ca; typed b a cb ]) in
     (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
   | Compare (op, a, b) when is_u64_read a || is_u64_read b ->
     (* a u64 compared by value over its whole range: std::cmp_less and the rest *)
@@ -1832,12 +1850,13 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
+  | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ } when machine64 fx.place (List.hd args) -> lexpr_k fx sx (List.hd args)
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
   let args = match callee, args with
-    | Super m, self :: xs when m.mname = "__exit__" ->
+    | Super m, self :: xs when m.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_anys m) ->
       self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
           | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
           | _ -> x) xs
@@ -1928,7 +1947,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
       let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m in
-      let cargs = if m.mname <> "__exit__" then cargs else
+      let cargs = if m.mname <> "__exit__" || Semantic.Cpp_shape.exit_takes_anys m then cargs else
           List.hd cargs :: List.mapi (fun i ((x : expr), c) -> match Semantic.Cpp_shape.exit_argument i x with
               | Some (Given v) when (List.nth m.msig.params i).pty = TAny -> C.Id (Semantic.Cpp_shape.exit_given v)
               | _ -> c) (List.combine (List.tl args) (List.tl cargs)) in

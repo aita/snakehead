@@ -106,32 +106,32 @@ l 434 454
 460 127 k = e.args[0]
 463 128 if isinstance(k, Base):
 466 129 return f"{k.n} {k.name()}"
-l 455 493
-494 118 try:
-497 130 return "none"
-f 423 498 117 key_of
-501 133 def show(i: int) -> None:
-510 134 churn(i)
-514 135 print(i, [k.n for k in KEPT], [k.name() for k in KEPT[-1:]])
-f 502 551 133 show
-554 138 def main() -> None:
-560 139 for i in range(12):
-566 140 KEPT.clear()
-567 141 if i == 0: print(eq())
-572 142 elif i == 1: print(ne())
-577 143 elif i == 2: print(hsh())
-582 144 elif i == 3: print(lt())
-587 145 elif i == 4: print(fmt())
-592 146 elif i == 5: print(fmt2())
-597 147 elif i == 6: print(derived_str())
-602 148 elif i == 7: derived_print()
-605 149 elif i == 8: print(derived_name())
-610 150 elif i == 9: print(optional_str(1))
-615 151 elif i == 10: print(in_list())
-621 152 show(i)
-626 153 print([key_of(i) for i in range(3)])
-f 555 645 138 main
-648 4 KEPT: list["Base"] = []
-655 156 main()
-f 649 657 1 <module>
-660 4 KEPT: list["Base"] = []
+l 455 494
+495 118 try:
+498 130 return "none"
+f 423 499 117 key_of
+502 133 def show(i: int) -> None:
+511 134 churn(i)
+515 135 print(i, [k.n for k in KEPT], [k.name() for k in KEPT[-1:]])
+f 503 552 133 show
+555 138 def main() -> None:
+561 139 for i in range(12):
+567 140 KEPT.clear()
+568 141 if i == 0: print(eq())
+573 142 elif i == 1: print(ne())
+578 143 elif i == 2: print(hsh())
+583 144 elif i == 3: print(lt())
+588 145 elif i == 4: print(fmt())
+593 146 elif i == 5: print(fmt2())
+598 147 elif i == 6: print(derived_str())
+603 148 elif i == 7: derived_print()
+606 149 elif i == 8: print(derived_name())
+611 150 elif i == 9: print(optional_str(1))
+616 151 elif i == 10: print(in_list())
+622 152 show(i)
+627 153 print([key_of(i) for i in range(3)])
+f 556 646 138 main
+649 4 KEPT: list["Base"] = []
+656 156 main()
+f 650 658 1 <module>
+661 4 KEPT: list["Base"] = []

@@ -316,6 +316,7 @@ class Reader:
         f.body = self.block(o, "body")
 
     def fill_meth(self, m: Meth, o: JObj) -> None:
+        m.ret = self.ty(o, "result")
         m.host = not null(o.at("host"))
         m.noraise = not null(o.at("noraise"))
         m.overrides = [self.methods[i] for i in ints(o, "overridden_by")]

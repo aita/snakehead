@@ -1,0 +1,27 @@
+int ranges: 6 functions verified (0 locals with a range, 24 expressions)
+same[int | str]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+same[P]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+same[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+outer[P]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+outer[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+seven: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+eight: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+maybe: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+P.__init__: accepted, raise set verified, frame placement verified, pure verified
+Lazy[int].__init__: accepted, raise set verified, frame placement verified, pure verified
+Lazy[int].get: accepted with 1 opaque part, raise set verified, frame placement verified
+Lazy[P].__init__: accepted, raise set verified, frame placement verified, pure verified
+Lazy[P].get: accepted with 1 opaque part, raise set verified, frame placement verified
+seven (value): accepted, raise set verified, frame placement verified
+eight (value): accepted, raise set verified, frame placement verified
+lambda (value): accepted, raise set verified, frame placement verified
+generic same: checked once for every type with 1 opaque part, 3 instances
+generic outer: checked once for every type, 2 instances
+generic Lazy.__init__: checked once for every type, 2 instances
+generic Lazy.get: checked once for every type with 2 opaque parts, 2 instances
+class P: every field set before it is read, verified
+class Lazy: every field set before it is read, verified
+formal: 19 accepted (4 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 15 verified, 4 given the compiler's for opaque parts; frame placements: 19 verified, 0 given the compiler's

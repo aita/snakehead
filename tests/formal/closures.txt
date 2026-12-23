@@ -1,0 +1,13 @@
+int ranges: 8 functions verified (0 locals with a range, 28 expressions)
+apply: accepted, raise set verified, frame placement verified
+twice: accepted, raise set verified, frame placement verified, pure verified
+adder: accepted, raise set verified, frame placement verified
+scaled: accepted, raise set verified, frame placement verified
+main: accepted, raise set verified, frame placement verified
+$init: accepted, raise set verified, frame placement verified
+$start: accepted, raise set verified, frame placement verified
+add (value): accepted, raise set verified, frame placement verified
+lambda (value): accepted, raise set verified, frame placement verified
+lambda (value): accepted, raise set verified, frame placement verified
+twice (value): accepted, raise set verified, frame placement verified
+formal: 11 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 11 verified, 0 given the compiler's for opaque parts; frame placements: 11 verified, 0 given the compiler's
