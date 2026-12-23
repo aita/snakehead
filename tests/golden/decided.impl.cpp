@@ -497,7 +497,7 @@ void assigned_fields()
     snakehead::Int fill_2 = b->fill(2);
     snakehead::shadow::root<2>(snk_roots_, fill_2);
     SNK_CHECK(84);
-    snakehead::print(fill_1, fill_2, union_text_(b->kids));
+    snakehead::print(fill_1, fill_2, ::snk::decided::union_text_(b->kids));
     snakehead::shadow::root<1>(snk_roots_, fill_1);
     snakehead::shadow::root<2>(snk_roots_, fill_2);
     snakehead::shadow::safe_point();
@@ -508,7 +508,7 @@ void assigned_fields()
     snakehead::str pick_2 = b->pick(false);
     snakehead::shadow::root<4>(snk_roots_, pick_2);
     SNK_CHECK(85);
-    snakehead::print(pick_1, pick_2, union_text_(b->val));
+    snakehead::print(pick_1, pick_2, ::snk::decided::union_text_(b->val));
     snakehead::shadow::root<3>(snk_roots_, pick_1);
     snakehead::shadow::root<4>(snk_roots_, pick_2);
     snakehead::shadow::unroot<3>(snk_roots_);

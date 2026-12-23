@@ -133,12 +133,13 @@ let closure_headers ~order ~imports name =
    its importers read (tests/cache_test.py). The module form includes it where it is used (in
    every module's global module fragment, clang 18 loses names of host modules): the interface
    unit only where its own text names such a type, not for a body's, which is in the
-   implementation unit with an include of its own (without_body_cstdint). *)
+   implementation unit with an include of its own (interface_cstdint). *)
 let with_cstdint (h : Cppgen.Cpp.file) = { h with includes = List.sort_uniq compare ("cstdint" :: h.includes) }
 
-let without_body_cstdint (i : Cppgen.Cpp.file) text =
+let interface_cstdint (i : Cppgen.Cpp.file) text =
   let used = try ignore (Str.search_forward (Str.regexp "int\\(8\\|16\\|32\\|64\\|ptr\\|max\\)_t") text 0); true with Not_found -> false in
-  if used then i else { i with includes = List.filter (fun h -> h <> "cstdint") i.includes }
+  if used then (if List.mem "cstdint" i.includes then i else with_cstdint i)   (* a generator's field *)
+  else { i with includes = List.filter (fun h -> h <> "cstdint") i.includes }
 
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
@@ -227,7 +228,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
           let i, c = Cppgen.Split.split_module ~templates:split_members out.cppm in
           let it0, ir0 = Cppgen.Emit.file i in
           let needed = interface_imports ~unit:m.mod_name ~text:it0 i.imports in
-          let slim = without_body_cstdint { i with imports = needed } it0 in
+          let slim = interface_cstdint { i with imports = needed } it0 in
           let i, it, ir =
             if slim = i then (i, it0, ir0)
             else (let i = slim in let t, r = Cppgen.Emit.file i in (i, t, r)) in
@@ -278,7 +279,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         if not modules then (f, text0, records0)
         else
           let needed = interface_imports ~unit:u ~text:text0 f.imports in
-          let slim = without_body_cstdint { f with imports = needed } text0 in
+          let slim = interface_cstdint { f with imports = needed } text0 in
           if slim = f then (f, text0, records0)
           else (let f = slim in let t, r = Cppgen.Emit.file f in (f, t, r)) in
       record_interface_imports u f.imports;

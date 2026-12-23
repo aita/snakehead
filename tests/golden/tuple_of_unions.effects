@@ -1,0 +1,6 @@
+Base.name: noraise; noalloc
+Sub.name: noraise; noalloc
+pair: noraise; noalloc
+show: noraise; may allocate: line 36 allocates a str
+maybe: noraise; may allocate: line 40 allocates a B object (it escapes: stored in a literal at line 40)
+main: noraise; may allocate: line 44 calls show, which allocates a str (line 36)

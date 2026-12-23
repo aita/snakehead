@@ -64,9 +64,9 @@ f 103 113 61 node_text
 216 76 words: list[str] | None = ["x", "y"]
 220 77 print(lst(words, "none"))
 227 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
-270 79 print(first(is_or_s(2)), first(is_or_s(0)))
-313 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
-352 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-394 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-426 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
-f 117 473 67 main
+269 79 print(first(is_or_s(2)), first(is_or_s(0)))
+311 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
+349 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
+391 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+423 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
+f 117 469 67 main

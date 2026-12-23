@@ -243,6 +243,8 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(onward = fal
        frame of its own in a traceback either *)
     let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name in
     let body = frame_lambdas ~lib body in
+    (* (a decorated function and its wrapper go by their own names: Syntax.Decorate) *)
+    let name = Option.value (Syntax.Ctxmgr.source_name name line) ~default:name in
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
                           C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Line line ])) ] in
@@ -1299,7 +1301,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       let fs = List.filter hash_field (dc_fields c) in
       let args = List.map (fun (f : field) -> call "o" (Semantic.Names.cpp f.fname)) fs in
       [ C.DText "// (the __hash__ @dataclass generates)";
-        C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { %sreturn snakehead::hash_fields(%s); }" head t
+        C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { %s%sreturn snakehead::hash_fields(%s); }" head t
+                   (if not c.value then "if (o == nullptr) return snakehead::hash_key(std::monostate{}); " else "")
                    (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
                    (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]

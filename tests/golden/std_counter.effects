@@ -12,8 +12,8 @@ Counter.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
 Counter.total: noraise; may allocate: line 790 allocates a list
 Counter.most_common: may raise ValueError; may allocate: line 796 allocates a list
 Counter.elements: noraise; noalloc
-Counter.update: may raise ValueError, RuntimeError; may allocate: line 814 makes an int that has no range (`self._d.get(elem, 0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-Counter.subtract: may raise ValueError, RuntimeError; may allocate: line 828 makes an int that has no range (`self._d.get(elem, 0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Counter.update: may raise ValueError, RuntimeError; may allocate: line 813 resumes a generator, which may do anything
+Counter.subtract: may raise ValueError, RuntimeError; may allocate: line 827 resumes a generator, which may do anything
 Counter.popitem: may raise KeyError; noalloc
 Counter.copy: may raise ValueError, RuntimeError; may allocate: line 843 allocates a Counter object (it escapes: returned at line 843)
 Counter.__copy__: may raise ValueError, RuntimeError; may allocate: line 847 calls Counter.copy, which allocates a Counter object (it escapes: returned at line 843) (line 843)

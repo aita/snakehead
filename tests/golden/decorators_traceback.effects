@@ -1,0 +1,10 @@
+guard: noraise; may allocate: line 8 makes a function value, which allocates
+kept: noraise; may allocate: line 17 allocates a list
+_decorated_root: may raise KeyError; noalloc
+root: may raise ValueError, KeyError; noalloc
+_decorated_other: may raise ZeroDivisionError; noalloc
+show: may raise ZeroDivisionError, IndexError; may allocate: line 41 calls a function value, which may do anything
+$init: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate: line 34 makes a function value, which allocates
+$start: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate: line 26 calls $init, which makes a function value, which allocates (line 34)
+checked (line 8): may raise ValueError, KeyError, ZeroDivisionError, IndexError; may allocate: line 11 calls a function value, which may do anything
+remembered (line 19): may raise IndexError, ValueError, KeyError, ZeroDivisionError; may allocate: line 20 makes an int that has no range (an element of plain int), which may be a big int, which allocates

@@ -282,6 +282,57 @@ skip a local holding one; making one allocates. In a method a closure may read
 closure need each other there, so the struct comes before the class with `operator()` declared,
 and its body after the class.
 
+## Decorators
+
+A function takes the program's own decorators (`@d`, `@d(1)`, `@m.d`, several of them; the design is
+[design/decorators.md](design/decorators.md)). `Syntax.Decorate` rewrites them right after the
+module is parsed, into one of two forms with the same behaviour:
+
+- **As values**, any decorator that takes and gives a `Callable` of known types (or a generic one,
+  `def d[R](f: Callable[[int], R]) -> Callable[[int], R]`): the function is `_decorated_f`, and `f` a
+  module variable (a local, for a nested `def`) assigned what the decorators give, where the
+  `def` is: evaluated from the top down, applied from the bottom up, once, each at its own line.
+  A cache or a counter in the decorator lives in its closure. Calls of `f` are calls of a function
+  value (positional arguments only, as mypy says of a `Callable`).
+- **Expanded**, a function at the module's top whose decorators all only wrap: each is a function
+  of the same module that defines one function and returns it (one level more for a decorator
+  with arguments, which must be constants), and the wrapper assigns nothing of the decorator's,
+  has the parameters and the result its annotation gives, and binds none of the names written in
+  (the function's, the arguments') again in a nested function, a lambda, a comprehension or an
+  `except`. The arguments are module variables of the parameters' own types, so a test of one is
+  neither decided nor warned of when compiling. Then `f` is the wrapper, a plain function
+  whose calls of the decorated one are direct calls. The application is still type-checked
+  (`Check.check_stmt_`, `Decorate.checked_name`).
+
+A `ParamSpec` decorator (`def d[**P, R](f: Callable[P, R]) -> Callable[P, R]`, `*args: P.args, **kwargs:
+P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wrapper takes the
+decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
+a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
+None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
+nested function's parameter).
+
+`@functools.wraps(f)` on the wrapper is accepted and does nothing: a function value's `__name__`
+cannot be read; `f.__name__` in an expanded wrapper is the name CPython gives. A traceback shows the
+wrapper's frame and the function's by their own names, as CPython does
+(`Syntax.Ctxmgr.source_names`). In a dynamic module a decorator may be unannotated; elsewhere it is
+mypy's untyped decorator, an error.
+
+**A class** takes decorators that give it back, as registering ones do (`def register[T: Base](cls:
+type[T]) -> type[T]`, or `type[Base]`): the decorator is called with the class where the `class`
+statement is, and the class keeps its type, as mypy has it. The decorator's code must show that it
+gives the class back (every `return` is its parameter: `Decorate.gives_back`); one that may give
+another is a compile-time error, since CPython would bind the name to that. `type[T]` of a type
+parameter is a parameter's or a result's type for this (its `__name__`, a store where a `type[Base]` is
+expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since its call has no `T` to
+infer.
+
+Not yet: decorators of methods, of generator and async functions (which are not function values),
+of generic functions with a `ParamSpec`, on overloaded functions;
+`functools.cache` and the others of the standard library.
+
+`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/vm/cases/dynamic_decorators.py`,
+`tests/rejects/decorator_*.py`.
+
 ## Generics
 
 Generic functions, methods and classes in PEP 695's syntax, `def first[T](xs: list[T]) -> T`,
@@ -477,7 +528,25 @@ instead, converted at the call ("The host API and the project file").
   bool, None and plain Enum members): the other operand converts to the union, and the
   variants compare the member first, then its value, as CPython finds values of those types
   equal (`k == 0 or k == "zero"`). A union with members whose values compare equal across
-  types (int and float) is rejected.
+  types (int and float; a NamedTuple and a tuple; two NamedTuples; a set and a frozenset; bytes
+  and a bytearray) is rejected.
+- `r.line` of a union whose members all have the attribute, a field or a property (of those a test
+  left, where it is narrowed): read of the member it holds, one `isinstance` test after another;
+  its type is the attributes', or their union where they differ. A store (`r.line = 1`) and a
+  method call want a narrowed `r`, and so does a union with a member that has none.
+- A list display added to a list, `xs + [x]` and `xs += [x]`, is a list of its type, as mypy types
+  it from the context: `[A(1)]` beside a `list[A | B]`, `[]` beside any.
+- A tuple display where a tuple is expected gives each item its own type there: None and a
+  member's value for an item of a union or a `T | None` (`("a", None)` as a
+  `tuple[str, int | None]`), an object of a subclass for one of a base class. `None if c else x`
+  of an `x` that may be None already, or of a union, is that type with None.
+- `==` and `!=` with a union that holds objects or containers, a recursive one too
+  (`Ty = TInt | TList | TFun`, `T | None` of a dataclass): the member first, then the two values
+  as `==` on that member compares them (`snakehead::py_eq`: a dataclass by its fields, a list
+  item by item, an object without `__eq__` by identity). Each side may be the union, a member,
+  None or a union of some of the members; both convert to the union of all
+  (`Builtins.union_operands`). Rejected where a member's class has an `__eq__` of its own:
+  CPython calls it with a value of another member, which it may find equal (tests/rejects/union_eq_own_eq.py).
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
@@ -485,7 +554,10 @@ instead, converted at the call ("The host API and the project file").
 - `isinstance(x, (A, B))` tests each type and narrows to those members.
 - `print`, `str()`, `repr()` and f-strings show the member it holds, as CPython does; so do
   containers of unions (`[1, 'two']`).
-- Unions of ints, strs, bools, plain Enum members and None are dict keys and set elements.
+- Unions of ints, strs, bools, plain Enum members, None and frozen dataclasses (those with the
+  `__hash__` and `__eq__` @dataclass generates) are dict keys and set elements, and so are tuples
+  of them, `tuple[T, ...]` included. A frozen dataclass may hold such unions and tuples in its
+  fields, itself among them (tests/cases/union_classes.py).
   Members whose values compare equal across types (an int and a float, an IntEnum member and an
   int) are rejected: the runtime compares the member first.
 - A conditional expression whose branches have different types is a union where one is
@@ -531,6 +603,12 @@ same tree as CPython's `ast`).
   over a dict (`k in d` for each key, then `d[k]`; `**rest` is a dict comprehension of the other
   items, in order); `|` alternatives (names bound in them take the value of the first alternative
   that matched); `as`.
+- A sequence pattern over a `tuple[T, ...]` tests its length as a list's; `*rest` is a list.
+- Alternatives that take parts out, captures in them or not (`case TList(TInt()) | TFun(_, TInt())`),
+  are tried in turn: a flag (`_matched_alt_37_13`) is set by the first that matches, each later one
+  is inside `if (!_matched_alt)`, and what a name binds is held in a hidden local
+  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then.
+  A subject of a union type is narrowed to the members the alternatives name.
 - A case whose tests need a part of the subject as a local (a nested class pattern, an element
   tested further) takes it into a hidden one first, named after it (`_start_92_18`).
 - Captures are bound once every test passed, and before the guard runs (CPython binds them
@@ -544,8 +622,7 @@ same tree as CPython's `ast`).
   of an Enum or a union, True and False) makes that case the chain's `else`, as mypy's
   exhaustiveness check finds it: no `case _` is needed.
 - Rejected, each with its own message: an irrefutable pattern before other cases, a name bound
-  twice, alternatives binding different names, an alternative that takes parts out (a nested
-  class, sequence or mapping pattern under `|`), a pattern that can never match the subject's
+  twice, alternatives binding different names, a pattern that can never match the subject's
   type (a sequence pattern of a str or of a tuple of another length, True of an int, a value of
   another type), positional sub-patterns of a class with no `__match_args__` (only dataclasses
   and NamedTuples have one here), more of them than it has, an unknown field, two starred names, a built-in
@@ -639,7 +716,7 @@ every test program). What strict mypy rejects for implicit `Any`, Snakehead reje
   `missing_annotation.py`: a function a host may call);
 - bare generic types, `list`, `dict`, `set`, `tuple`, `Callable`, `Iterator`, `Generator`,
   `Coroutine` and a generic class without arguments (`strict_bare_*.py`);
-- decorators other than the typed ones Snakehead knows (`strict_untyped_decorator.py`);
+- unannotated decorators (`strict_untyped_decorator.py`);
 - names from modules without types: only the program's own modules, the standard modules Snakehead
   types and host API stubs can be imported (`strict_untyped_import.py`, `bad_import.py`).
 

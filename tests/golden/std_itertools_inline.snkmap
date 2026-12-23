@@ -108,25 +108,25 @@ file itertools.cppm ../../stdlib/itertools.py
 1237 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
 1247 358 def _advance[T](it: Iterator[T]) -> bool:
 1253 359 for _ in it:
-1255 360 return True
-1257 359 for _ in it:
-1258 361 return False
-1262 364 def _take[T](it: Iterator[T]) -> list[T]:
-1268 365 for x in it:
-1274 366 return [x]
-1279 365 for x in it:
-1280 367 return []
-1291 472 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1297 477 pool = [x for x in iterable]
-1319 478 n = len(pool)
-1321 479 k = n if r is None else r
-1324 480 if k < 0:
-1326 481 raise ValueError("r must be non-negative")
-1329 482 return _permutations(pool, k)
-1336 515 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1344 520 if r < 0:
-1346 521 raise ValueError("r must be non-negative")
-1350 522 return _combinations([x for x in iterable], r)
+1259 360 return True
+1262 359 for _ in it:
+1263 361 return False
+1267 364 def _take[T](it: Iterator[T]) -> list[T]:
+1273 365 for x in it:
+1279 366 return [x]
+1284 365 for x in it:
+1285 367 return []
+1296 472 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+1302 477 pool = [x for x in iterable]
+1324 478 n = len(pool)
+1326 479 k = n if r is None else r
+1329 480 if k < 0:
+1331 481 raise ValueError("r must be non-negative")
+1334 482 return _permutations(pool, k)
+1341 515 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1349 520 if r < 0:
+1351 521 raise ValueError("r must be non-negative")
+1355 522 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 60 58 n = start
 61 59 while True:

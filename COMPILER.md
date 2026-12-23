@@ -31,6 +31,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Enums | [docs/types.md](docs/types.md) |
 | Parameters and calls | [docs/types.md](docs/types.md) |
 | Closures | [docs/types.md](docs/types.md) |
+| Decorators | [docs/types.md](docs/types.md) |
 | Generics | [docs/types.md](docs/types.md) |
 | Unions | [docs/types.md](docs/types.md) |
 | Type aliases | [docs/types.md](docs/types.md) |
@@ -79,7 +80,9 @@ note and the sections above disagree about what is built, the sections above are
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
+| The recursion limit: a proposal (nothing built) | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
+| Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |

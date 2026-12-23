@@ -704,14 +704,11 @@ void either(std::variant<Root*, snakehead::Int> x)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::print(union_text_(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::print(::snk::str_repr_family::union_text_(x));
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::str(union_text_(x)));
-    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::print(snakehead::str(::snk::str_repr_family::union_text_(x)));
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::format(union_text_(x)));
-    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::print(snakehead::format(::snk::str_repr_family::union_text_(x)));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }

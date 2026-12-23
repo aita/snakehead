@@ -50,6 +50,8 @@ Whoever changes the format raises `Format.version` and describes the new version
 
 - Version 1: the first.
 - Version 2: the document has `type_arguments`.
+- Version 3: a method has `traceback_name`, as a function.
+- Version 4: `called_by_c`.
 
 ## The document
 
@@ -68,6 +70,7 @@ line; that layout is no part of the format.
 | `reflects` | whether the program reflects at all (then classes keep member tables) |
 | `declared_classes` | every class the program's modules and host stubs declare, in order (closed world) |
 | `protocol_params` | `{name, class}`: a type parameter the compiler made for a parameter of a Protocol type, and the Protocol |
+| `called_by_c` | [function]?: the functions C calls (`@ffi.def_extern()` of `snakehead.ffi`), or `null` where no module the program imports declares any (`extern "Python"`): then no call of C runs the program's code |
 | `default_ne` | `{class, method}`: a class with object's `__ne__` that a `__ne__` below it overrides, and the first such method |
 | `tuple_orders` | `{module, class, method}`: the order methods (`"lt_"`...) of NamedTuples that are used |
 | `type_arguments` | the classes the program gives as type arguments, the last met first: what a value of a type parameter may be, whose `__eq__` and `__repr__` generic code may run |
@@ -230,7 +233,7 @@ place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C+
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
-A method also has `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
+A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
 `host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
 the attribute is stored.
 
@@ -418,7 +421,9 @@ argument is `{name, annotation, loc}` (`annotation`: syntax?). A constant is `in
   it chose), the record of inferred hints, the warnings (they were given when the program was checked).
 - **The analyses' results outside the HIR**: which objects live in their function's frame, the
   side-effect levels, the ranges of ints. The compiler computes them again from the document.
-- **The project**: the entry point, host sources and libraries, C code generated for cffi build files.
+- **The project**: the entry point, host sources and libraries, C code generated for cffi build files
+  and their cdefs: a program that uses `snakehead.ffi` is written and analysed, but the C++ made
+  from its document lacks the C functions' declarations.
 
 ## Size and time
 
@@ -469,7 +474,7 @@ version.
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
    `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
-   `declared_classes`, `protocol_params`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
+   `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.
 10. **The lowering reads the source text**: for comments, and `Decls.guard_call_line` parses it again for the

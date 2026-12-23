@@ -1,0 +1,20 @@
+retry: noraise; may allocate: line 8 makes a function value, which allocates
+_decorated_parse: may raise ValueError; may allocate: line 26 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+parse: may raise RuntimeError; may allocate: line 13 calls _decorated_parse, which makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)
+_decorated_total: noraise; may allocate: line 43 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+total: noraise; may allocate: line 31 allocates a list
+_decorated_squares: noraise; may allocate: line 48 allocates a list
+squares: noraise; may allocate: line 31 allocates a list
+positive: noraise; may allocate: line 52 makes a function value, which allocates
+_decorated_even: noraise; noalloc
+even: noraise; noalloc
+_decorated_clash: noraise; may allocate: line 73 allocates a str
+clash: noraise; may allocate: line 31 allocates a list
+$init: may raise RuntimeError, ValueError; may allocate: line 63 calls parse, which calls _decorated_parse, which makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)
+$start: may raise RuntimeError, ValueError; may allocate: line 24 calls $init, which calls parse, which calls _decorated_parse, which makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)
+wrapper (line 9): may raise RuntimeError; may allocate: line 13 calls a function value, which may do anything
+deco (line 8): noraise; may allocate: line 9 makes a function value, which allocates
+lambda (line 32): noraise; may allocate: line 32 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 32): noraise; may allocate: line 32 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+check (line 52): noraise; may allocate: line 53 calls a function value, which may do anything
+lambda (line 32): noraise; may allocate: line 32 makes an int that has no range (`_decorated_k` is a parameter of plain int), which may be a big int, which allocates

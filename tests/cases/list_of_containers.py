@@ -77,3 +77,21 @@ try:
     x.index([5])
 except ValueError as e:
     print(e)
+
+
+
+uv: list[int | list[int]] = [1, [2]]
+print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
+ux: int | list[int] = [2]
+print(ux in uv)
+ux = 5
+print(ux in uv, ux not in uv)
+uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
+print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
+uv.remove(uv[1])
+print(len(uv))
+one = K(1)
+uk: list[K | int] = [one, 3, K(1)]
+print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
+ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
+print(ut[1] in ut, ut.index(ut[1]))

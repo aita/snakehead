@@ -31,11 +31,11 @@ f 136 154 39 biggest
 197 49 self.total: N = start
 f 193 198 48 __init__
 201 51 def add(self, n: N) -> None:
-206 52 self.total = self.total + n
-f 202 207 51 add
-210 54 def over(self, limit: N) -> bool:
-215 55 return self.total > limit
-f 211 216 54 over
+208 52 self.total = self.total + n
+f 202 211 51 add
+214 54 def over(self, limit: N) -> bool:
+219 55 return self.total > limit
+f 215 220 54 over
 file generic_class_bounds.impl.cpp generic_class_bounds.py
 0 73 main()
 20 6 def __init__(self, name: str) -> None:

@@ -71,6 +71,12 @@ inline snakehead::list<snakehead::list<bool>> b = snakehead::list<snakehead::lis
 inline snakehead::list<std::variant<snakehead::list<snakehead::Int>, snakehead::str>> u = snakehead::list<std::variant<snakehead::list<snakehead::Int>, snakehead::str>>::of_object(nullptr);
 inline snakehead::list<snakehead::frozenset<snakehead::Int>> fz = snakehead::list<snakehead::frozenset<snakehead::Int>>::of_object(nullptr);
 inline snakehead::list<snakehead::list<snakehead::Int>> x = snakehead::list<snakehead::list<snakehead::Int>>::of_object(nullptr);
+inline snakehead::list<std::variant<snakehead::Int, snakehead::list<snakehead::Int>>> uv = snakehead::list<std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>::of_object(nullptr);
+inline std::variant<snakehead::Int, snakehead::list<snakehead::Int>> ux{};
+inline snakehead::list<std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str, std::monostate>> uw = snakehead::list<std::variant<snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str, std::monostate>>::of_object(nullptr);
+inline K* one{};
+inline snakehead::list<std::variant<K*, snakehead::Int>> uk = snakehead::list<std::variant<K*, snakehead::Int>>::of_object(nullptr);
+inline snakehead::list<std::pair<snakehead::Int, std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>> ut = snakehead::list<std::pair<snakehead::Int, std::variant<snakehead::Int, snakehead::list<snakehead::Int>>>>::of_object(nullptr);
 
 // L46: def among(*xs: list[int]) -> bool:
 bool among(snakehead::tuple_of<snakehead::list<snakehead::Int>> xs);
@@ -94,6 +100,12 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, u);
     snakehead::trace(snk_h_tracer, fz);
     snakehead::trace(snk_h_tracer, x);
+    snakehead::trace(snk_h_tracer, uv);
+    snakehead::trace(snk_h_tracer, ux);
+    snakehead::trace(snk_h_tracer, uw);
+    snakehead::trace(snk_h_tracer, one);
+    snakehead::trace(snk_h_tracer, uk);
+    snakehead::trace(snk_h_tracer, ut);
 }
 
 // list_of_containers.py's top, which the initialisation runs.
