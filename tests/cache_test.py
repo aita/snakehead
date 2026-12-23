@@ -553,6 +553,22 @@ def main() -> int:
             failed += 1
             print(f"FAIL {what}: compiled {sorted(compiled)}, output {got!r}")
         rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # one build directory used with two runtimes (two checkouts): the second's is compiled, though the
+    # first's objects are newer than any of its files (they would go into the shared cache as its own)
+    second = work / "second_runtime"
+    shutil.copytree(ROOT / "runtime", second, ignore=shutil.ignore_patterns("__pycache__"))
+    changed = second / "src" / "text.cpp"
+    kept, text = changed.stat(), changed.read_text(encoding="utf-8")
+    changed.write_text(text.replace('"True"', '"TRUE"'), encoding="utf-8")
+    os.utime(changed, ns=(kept.st_atime_ns, kept.st_mtime_ns))
+    one.write_text("print(str(True))\n", encoding="utf-8")
+    for what, runtime, expected in [("a build directory's first runtime", ROOT / "runtime", "True\n"), ("another runtime there", second, "TRUE\n")]:
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, one, work / "two_runtimes", env, [*form, "--runtime", str(runtime)])
+        got = run_exe(exe)
+        if got != expected:
+            failed += 1
+            print(f"FAIL {what}: output {got!r}, expected {expected!r}")
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
     # a deep import chain: mod_i imports mod_{i-1}, and the program imports the last (B6:
     # a unit's whole import closure and each interface digest are computed once per build, the
     # plan's O(N^2) part). Every object is keyed by its whole closure, not only its direct
