@@ -2777,11 +2777,11 @@ bool object_equal(Object* a, Object* b, bool direct = false)
     if (!c->dataclass_eq)
         return false;
     // field by field, as CPython 3.13's (self.x == other.x and ...): a field not set raises
-    // AttributeError where the comparison reaches it
+    // AttributeError where the comparison reaches it; one object in both is asked all the same
     for (const std::uint32_t i : c->eq_fields) {
         unset_field_check(a, &i, 1);
         unset_field_check(b, &i, 1);
-        if (!equal(field_value(a, i), field_value(b, i), c->image, c->field_types[i]))
+        if (!equal(field_value(a, i), field_value(b, i), c->image, c->field_types[i], true))
             return false;
     }
     return true;
