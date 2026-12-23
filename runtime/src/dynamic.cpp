@@ -1758,8 +1758,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             if (raised())
                 return *out = 0, true;
             const Int v = int_val(h);   // (one of 64 bits as it is, a longer one hashed: typeobject.c, slot_tp_hash)
-            std::int64_t small = 0;
-            *out = hash_fix(v.is_small() ? v.value() : bigint::to_i64(v.word(), small) ? small : hash_int(v).value());
+            *out = hash_fix(Int(v.clamped()) == v ? v.clamped() : hash_int(v).value());
             return true;
         }
         if (find_member(a, "__eq__").method != nullptr || generated_by(a, "__eq__", data_eq) != nullptr) {
