@@ -1447,6 +1447,22 @@ bool py_eq(T* a, T* b)
     return eq(a, b);
 }
 
+// the same of two operands held differently (a local's pointer and a field's member<T>), or of a
+// class and one it derives from: both as pointers to the base
+template <class A, class B>
+    requires (!std::is_same_v<A, B>)
+             && (std::is_convertible_v<decltype(detail::raw_object(std::declval<const A&>())), decltype(detail::raw_object(std::declval<const B&>()))>
+                 || std::is_convertible_v<decltype(detail::raw_object(std::declval<const B&>())), decltype(detail::raw_object(std::declval<const A&>()))>)
+bool py_eq(const A& a, const B& b)
+{
+    using X = decltype(detail::raw_object(a));
+    using Y = decltype(detail::raw_object(b));
+    if constexpr (std::is_convertible_v<X, Y>)
+        return py_eq(static_cast<Y>(detail::raw_object(a)), detail::raw_object(b));
+    else
+        return py_eq(detail::raw_object(a), static_cast<X>(detail::raw_object(b)));
+}
+
 template <class T>
 bool py_eq(const member<T>& a, const member<T>& b)
 {
