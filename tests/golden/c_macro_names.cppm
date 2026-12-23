@@ -9,7 +9,6 @@
 // build and run as any other name.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module c_macro_names;

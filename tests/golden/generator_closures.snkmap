@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file generator_closures.cppm generator_closures.py
 0 40 main()
-22 10 def add(k: int) -> None:
-31 7 def counter(n: int) -> Iterator[int]:
-59 21 peek: Callable[[], int] = lambda: seen * 10
-68 19 def watcher() -> Iterator[Callable[[], int]]:
+21 10 def add(k: int) -> None:
+30 7 def counter(n: int) -> Iterator[int]:
+58 21 peek: Callable[[], int] = lambda: seen * 10
+67 19 def watcher() -> Iterator[Callable[[], int]]:
 file generator_closures.impl.cpp generator_closures.py
 0 40 main()
 21 10 def add(k: int) -> None:

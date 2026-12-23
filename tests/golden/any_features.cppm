@@ -9,7 +9,6 @@
 // with isinstance(x, bool) before int.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

@@ -11,7 +11,6 @@
 // near the 64-bit wrap (4 * 2**62 is 0 modulo 2**64) are refused, not wrapped.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

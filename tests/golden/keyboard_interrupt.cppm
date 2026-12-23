@@ -9,7 +9,6 @@
 // does after Ctrl+C (killed by SIGINT; STATUS_CONTROL_C_EXIT on Windows).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module keyboard_interrupt;

@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file super_calls.cppm super_calls.py
 0 82 main()
-26 8 class Entity:
-51 31 class Mover(Entity):
-68 49 class Player(Mover):
-86 27 def parts(self) -> Iterator[str]:
-109 44 def parts(self) -> Iterator[str]:
+25 8 class Entity:
+50 31 class Mover(Entity):
+67 49 class Player(Mover):
+85 27 def parts(self) -> Iterator[str]:
+108 44 def parts(self) -> Iterator[str]:
 file super_calls.impl.cpp super_calls.py
 0 82 main()
 g 23

@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file closure_forward_reference.cppm closure_forward_reference.py
-20 114 self.cb: Callable[[], int] = lambda: 0
-26 112 class Holder:
-38 159 class Node:
-52 5 def g() -> int:
-64 17 fs.append(lambda: base + y)
-77 23 def a() -> int:
-86 26 def b() -> int:
-98 37 fs.append(lambda: k + m + base)
-112 43 def greet() -> str:
-126 52 def is_even(k: int) -> bool:
-135 55 def is_odd(k: int) -> bool:
-146 63 def inner_fn() -> int:
-155 62 def outer_fn() -> int:
-167 73 def get() -> int:
-179 83 def g() -> int:
-188 86 def h() -> int:
-200 103 fs.append(lambda: k + m)
-213 121 def early() -> int:
-225 136 obj.cb = lambda: val
-237 147 def get() -> int:
-249 165 def peek() -> int:
+19 114 self.cb: Callable[[], int] = lambda: 0
+25 112 class Holder:
+37 159 class Node:
+51 5 def g() -> int:
+63 17 fs.append(lambda: base + y)
+76 23 def a() -> int:
+85 26 def b() -> int:
+97 37 fs.append(lambda: k + m + base)
+111 43 def greet() -> str:
+125 52 def is_even(k: int) -> bool:
+134 55 def is_odd(k: int) -> bool:
+145 63 def inner_fn() -> int:
+154 62 def outer_fn() -> int:
+166 73 def get() -> int:
+178 83 def g() -> int:
+187 86 def h() -> int:
+199 103 fs.append(lambda: k + m)
+212 121 def early() -> int:
+224 136 obj.cb = lambda: val
+236 147 def get() -> int:
+248 165 def peek() -> int:
 file closure_forward_reference.impl.cpp closure_forward_reference.py
 20 113 def __init__(self) -> None:
 27 114 self.cb: Callable[[], int] = lambda: 0

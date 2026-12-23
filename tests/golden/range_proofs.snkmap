@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file range_proofs.cppm range_proofs.py
 0 255 main()
-38 109 class Bag:
+37 109 class Bag:
 file range_proofs.impl.cpp range_proofs.py
 0 255 main()
 38 110 def __init__(self, items: list[int]) -> None:

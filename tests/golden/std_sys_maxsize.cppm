@@ -8,7 +8,6 @@
 // index), 2**63 - 1 on a 64-bit build, which is the int Snakehead compiles (SPEC.md 3.3).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module std_sys_maxsize;

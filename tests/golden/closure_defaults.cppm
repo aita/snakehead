@@ -8,7 +8,6 @@
 // arguments out of the parameters' order (evaluated as written).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module closure_defaults;

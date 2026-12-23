@@ -11,7 +11,6 @@
 // hidden list hid the program's in C++). Host properties' hidden locals need a host class: not here.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

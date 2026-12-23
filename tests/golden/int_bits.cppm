@@ -9,7 +9,6 @@
 // constants past 64 bits (a Constant's layout, on 32-bit targets too).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module int_bits;
