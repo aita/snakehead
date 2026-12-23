@@ -145,7 +145,7 @@ let () =
   check "enums, and whether one is negative" (List.map (fun (e : Cdef.enum_) -> (e.ename, e.signed)) d.enums = [ ("enum color", false); ("dir_t", true) ]);
   let f = List.hd d.fns in
   check "an enum's three spellings" (List.map (fun t -> (Cdef.show t, Cdef.c_name t, Cdef.cpp_name t)) (f.ret :: f.args)
-      = [ ("enum color", "enum color", "unsigned int"); ("enum color", "enum color", "unsigned int"); ("dir_t", "dir_t", "int") ]);
+      = [ ("enum color", "enum color", "snakehead::ffi::enum_int"); ("enum color", "enum color", "snakehead::ffi::enum_int"); ("dir_t", "dir_t", "int") ]);
   check "no typedef to check for an anonymous enum" (d.tdefs = []);
   check "an array as long as a constant" (Cdef.show (Cdef.parse_type env ~at "int[BLUE][A]") = "int[6][16]");
   match error_of (fun () -> Cdef.parse_type env ~at "int[C]") with
