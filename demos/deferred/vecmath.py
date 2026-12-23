@@ -87,6 +87,15 @@ class Mat4:
     c: Vec4
     d: Vec4
 
+    @staticmethod
+    def identity() -> "Mat4":
+        return Mat4(
+            Vec4(1.0, 0.0, 0.0, 0.0),
+            Vec4(0.0, 1.0, 0.0, 0.0),
+            Vec4(0.0, 0.0, 1.0, 0.0),
+            Vec4(0.0, 0.0, 0.0, 1.0),
+        )
+
     def apply(self, v: Vec4) -> Vec4:
         a, b, c, d = self.a, self.b, self.c, self.d
         return Vec4(

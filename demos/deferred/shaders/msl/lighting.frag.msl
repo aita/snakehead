@@ -1,0 +1,217 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Surface
+{
+    float3 position;
+    float3 normal;
+    float3 to_eye;
+    float3 diffuse;
+    float3 f0;
+    float roughness;
+};
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct Clusters
+{
+    uint clusters[1];
+};
+
+struct Light
+{
+    float4 position_reach;
+    float4 color;
+};
+
+struct Light_1
+{
+    float4 position_reach;
+    float4 color;
+};
+
+struct Lights
+{
+    Light_1 lights[1];
+};
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float3 view_point(thread const float2& uv, thread const float& along, constant Frame& _50)
+{
+    float2 clip = float2((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0)) - _50.lens.zw;
+    return float3(clip / _50.lens.xy, -1.0) * along;
+}
+
+static inline __attribute__((always_inline))
+float distance_of(thread const float& depth, constant Frame& _50)
+{
+    return _50.eye.w / fast::max(depth, 1.0000000116860974230803549289703e-07);
+}
+
+static inline __attribute__((always_inline))
+float3 unpack_normal(thread const float2& e)
+{
+    float3 n = float3(e, (1.0 - abs(e.x)) - abs(e.y));
+    float t = fast::max(-n.z, 0.0);
+    float _120;
+    if (n.x >= 0.0)
+    {
+        _120 = -t;
+    }
+    else
+    {
+        _120 = t;
+    }
+    n.x += _120;
+    float _135;
+    if (n.y >= 0.0)
+    {
+        _135 = -t;
+    }
+    else
+    {
+        _135 = t;
+    }
+    n.y += _135;
+    return fast::normalize(n);
+}
+
+static inline __attribute__((always_inline))
+float3 fresnel(thread const float3& f0, thread const float& cosine)
+{
+    float k = 1.0 - cosine;
+    float k2 = k * k;
+    return f0 + ((float3(1.0) - f0) * ((k2 * k2) * k));
+}
+
+static inline __attribute__((always_inline))
+float3 reflected(thread const Surface& s, thread const float3& l, thread const float& widen)
+{
+    float nl = dot(s.normal, l);
+    if (nl <= 0.0)
+    {
+        return float3(0.0);
+    }
+    float nv = fast::max(dot(s.normal, s.to_eye), 0.001000000047497451305389404296875);
+    float3 h = fast::normalize(l + s.to_eye);
+    float nh = fast::max(dot(s.normal, h), 0.0);
+    float lh = fast::max(dot(l, h), 0.0);
+    float a = fast::clamp((s.roughness * s.roughness) + widen, 0.00200000009499490261077880859375, 1.0);
+    float a2 = a * a;
+    float d = ((nh * nh) * (a2 - 1.0)) + 1.0;
+    float narrow = (s.roughness * s.roughness) / a;
+    float ggx = ((a2 / ((3.1415927410125732421875 * d) * d)) * narrow) * narrow;
+    float smith = 0.5 / ((nl * sqrt(((nv * nv) * (1.0 - a2)) + a2)) + (nv * sqrt(((nl * nl) * (1.0 - a2)) + a2)));
+    float3 param = s.f0;
+    float param_1 = lh;
+    float3 f = fresnel(param, param_1);
+    return (((s.diffuse / float3(3.1415927410125732421875)) * (float3(1.0) - f)) + (f * (ggx * smith))) * nl;
+}
+
+static inline __attribute__((always_inline))
+float3 point_lights(thread const Surface& s, thread const float& along, thread float2& uv, const device Clusters& _359, const device Lights& _382)
+{
+    float _308;
+    if (along < 1.0)
+    {
+        _308 = 0.0;
+    }
+    else
+    {
+        _308 = (log(along / 1.0) / 5.075173854827880859375) * 24.0;
+    }
+    float slice = _308;
+    uint3 c = uint3(uint2(uv * float2(16.0, 9.0)), uint(fast::min(slice, 23.0)));
+    uint first = (c.x + (16u * (c.y + (9u * c.z)))) * 64u;
+    uint found = _359.clusters[first];
+    float3 sum = float3(0.0);
+    Light light;
+    for (uint i = 1u; i <= found; i++)
+    {
+        uint _385 = first + i;
+        light.position_reach = _382.lights[_359.clusters[_385]].position_reach;
+        light.color = _382.lights[_359.clusters[_385]].color;
+        float3 to = light.position_reach.xyz - s.position;
+        float d2 = dot(to, to);
+        float reach = light.position_reach.w;
+        float edge = fast::clamp(1.0 - ((d2 * d2) / (((reach * reach) * reach) * reach)), 0.0, 1.0);
+        float size = light.color.w;
+        float fall = (edge * edge) / fast::max(d2, size * size);
+        Surface param = s;
+        float3 param_1 = to / float3(sqrt(d2));
+        float param_2 = size / ((2.0 * sqrt(d2)) + 0.001000000047497451305389404296875);
+        sum += ((reflected(param, param_1, param_2) * light.color.xyz) * fall);
+    }
+    return sum;
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _50 [[buffer(0)]], const device Lights& _382 [[buffer(1)]], const device Clusters& _359 [[buffer(2)]], texture2d<float> albedo_map [[texture(0)]], texture2d<float> normal_map [[texture(1)]], texture2d<float> emissive_map [[texture(2)]], texture2d<float> depth_map [[texture(3)]], sampler albedo_mapSmplr [[sampler(0)]], sampler normal_mapSmplr [[sampler(1)]], sampler emissive_mapSmplr [[sampler(2)]], sampler depth_mapSmplr [[sampler(3)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    float depth = depth_map.read(uint2(int2(gl_FragCoord.xy)), 0).x;
+    float2 param = in.uv;
+    float param_1 = 1.0;
+    float3 ray = float3x3(_50.inverse_view[0].xyz, _50.inverse_view[1].xyz, _50.inverse_view[2].xyz) * view_point(param, param_1, _50);
+    if (depth == 0.0)
+    {
+        float up = fast::normalize(ray).y;
+        out.out_color = float4(mix(float3(0.5, 0.3499999940395355224609375, 0.25), float3(0.0500000007450580596923828125, 0.100000001490116119384765625, 0.25), float3(fast::clamp(up * 2.0, 0.0, 1.0))), 1.0);
+        return out;
+    }
+    float4 albedo = albedo_map.read(uint2(int2(gl_FragCoord.xy)), 0);
+    float4 packed_normal = normal_map.read(uint2(int2(gl_FragCoord.xy)), 0);
+    float3 emissive = emissive_map.read(uint2(int2(gl_FragCoord.xy)), 0).xyz;
+    float param_2 = depth;
+    float along = distance_of(param_2, _50);
+    Surface s;
+    s.position = _50.eye.xyz + (ray * along);
+    float2 param_3 = packed_normal.xy;
+    s.normal = unpack_normal(param_3);
+    s.to_eye = -fast::normalize(ray);
+    s.diffuse = albedo.xyz * (1.0 - albedo.w);
+    s.f0 = mix(float3(0.039999999105930328369140625), albedo.xyz, float3(albedo.w));
+    s.roughness = fast::clamp(packed_normal.z, 0.04500000178813934326171875, 1.0);
+    float3 color = emissive;
+    Surface param_4 = s;
+    float3 param_5 = _50.sun.xyz;
+    float param_6 = 0.0;
+    color += (reflected(param_4, param_5, param_6) * _50.sun_color.xyz);
+    Surface param_7 = s;
+    float param_8 = along;
+    color += point_lights(param_7, param_8, in.uv, _359, _382);
+    color += ((s.diffuse + (s.f0 * 0.5)) * mix(float3(0.0599999986588954925537109375, 0.0500000007450580596923828125, 0.0500000007450580596923828125), float3(0.119999997317790985107421875, 0.1599999964237213134765625, 0.25), float3((s.normal.y * 0.5) + 0.5)));
+    out.out_color = float4(color, 1.0);
+    return out;
+}
+

@@ -87,6 +87,20 @@ class Buffer:
             )
 
 
+def sampler_bindings(reads: list[tuple[Texture, Sampler]]) -> SamplerBindings:
+    out = ffi.new("SDL_GPUTextureSamplerBinding[]", max(len(reads), 1))
+    for i, (texture, sampler) in enumerate(reads):
+        out[i] = {"texture": texture.handle, "sampler": sampler}
+    return out
+
+
+def buffer_list(buffers: list[Buffer]) -> BufferList:
+    out = ffi.new("SDL_GPUBuffer *[]", max(len(buffers), 1))
+    for i, buffer in enumerate(buffers):
+        out[i] = buffer.handle
+    return out
+
+
 class PipelineOptions:
     """What the demo's pipelines differ in."""
 
@@ -136,6 +150,17 @@ class Gpu:
             self.shader_kind = "msl"
             self.entry = ffi.new("char[]", b"main0")
         self.shader_dir = "shaders"
+        # what close() releases
+        self.textures: list[TextureHandle] = []
+        self.samplers: list[Sampler] = []
+        self.buffers: list[Buffer] = []
+        self.pipelines: list[Pipeline] = []
+        self.compute_pipelines: list[ComputePipeline] = []
+
+    def buffer(self, usage: int, size: int) -> Buffer:
+        buffer = Buffer(self.device, usage, size)
+        self.buffers.append(buffer)
+        return buffer
 
     # --- textures and samplers
 
@@ -166,6 +191,7 @@ class Gpu:
             ),
         )
         check(handle != ffi.NULL, "SDL_CreateGPUTexture")
+        self.textures.append(handle)
         return Texture(handle, form, width, height)
 
     def target(self, form: int, width: int, height: int) -> Texture:
@@ -203,6 +229,7 @@ class Gpu:
             ),
         )
         check(handle != ffi.NULL, "SDL_CreateGPUSampler")
+        self.samplers.append(handle)
         return handle
 
     # --- shaders and pipelines
@@ -320,8 +347,40 @@ class Gpu:
         }
         handle = lib.SDL_CreateGPUGraphicsPipeline(self.device, info)
         check(handle != ffi.NULL, "SDL_CreateGPUGraphicsPipeline")
+        self.pipelines.append(handle)
         lib.SDL_ReleaseGPUShader(self.device, vertex)
         lib.SDL_ReleaseGPUShader(self.device, fragment)
+        return handle
+
+    def compute(
+        self, name: str, reads: int, writes: int, uniforms: int, x: int, y: int, z: int
+    ) -> ComputePipeline:
+        """The compute shader of NAME.comp: the buffers it reads and writes, its group's size."""
+        path = f"{self.shader_dir}/{self.shader_kind}/{name}.{self.shader_kind}"
+        size = ffi.new("size_t *")
+        code = lib.SDL_LoadFile(path.encode(), size)
+        check(code != ffi.NULL, f"cannot read {path}")
+        handle = lib.SDL_CreateGPUComputePipeline(
+            self.device,
+            ffi.new(
+                "SDL_GPUComputePipelineCreateInfo *",
+                {
+                    "code_size": size[0],
+                    "code": ffi.cast("uint8_t *", code),
+                    "entrypoint": self.entry,
+                    "format": self.shader_format,
+                    "num_readonly_storage_buffers": reads,
+                    "num_readwrite_storage_buffers": writes,
+                    "num_uniform_buffers": uniforms,
+                    "threadcount_x": x,
+                    "threadcount_y": y,
+                    "threadcount_z": z,
+                },
+            ),
+        )
+        lib.SDL_free(code)
+        check(handle != ffi.NULL, f"SDL_CreateGPUComputePipeline({name})")
+        self.compute_pipelines.append(handle)
         return handle
 
     # --- frames
@@ -391,6 +450,17 @@ class Gpu:
 
     def close(self) -> None:
         lib.SDL_WaitForGPUIdle(self.device)
+        for texture in self.textures:
+            lib.SDL_ReleaseGPUTexture(self.device, texture)
+        for sampler in self.samplers:
+            lib.SDL_ReleaseGPUSampler(self.device, sampler)
+        for buffer in self.buffers:
+            lib.SDL_ReleaseGPUBuffer(self.device, buffer.handle)
+            lib.SDL_ReleaseGPUTransferBuffer(self.device, buffer.staging)
+        for pipeline in self.pipelines:
+            lib.SDL_ReleaseGPUGraphicsPipeline(self.device, pipeline)
+        for compute in self.compute_pipelines:
+            lib.SDL_ReleaseGPUComputePipeline(self.device, compute)
         if not self.headless:
             lib.SDL_ReleaseWindowFromGPUDevice(self.device, self.window)
             lib.SDL_DestroyWindow(self.window)
