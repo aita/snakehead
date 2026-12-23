@@ -1,0 +1,3 @@
+"""Games for the PlayStation: programs against the host APIs console and psx."""
+build(include_dirs=["../../boards/ps1", "../../host"])
+stubgen_files("../../host/console.snkstub", "../../host/psx.snkstub")
