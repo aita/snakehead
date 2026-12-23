@@ -14,7 +14,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TTuple _ -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   (* a generator: an iterator of dynamic code over its values *)
-  | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
+  | TIter e when not field && (e = TAny || box_text e "v" = Some "snakehead::box(v)") -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | _ -> None
 
