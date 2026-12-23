@@ -603,13 +603,19 @@ struct CGuard : Object {
     static void finalize(Object* o) noexcept;
 };
 CData* guarded(const CData* c, void (*destroy)(void*) noexcept);
+// (the cdata on the stack: a class of its own, as MSVC refuses the address of one in the lambda below in
+// the module form, C2102)
+struct StackCData {
+    CData value;
+    inline explicit StackCData(void* p) { value.data = static_cast<unsigned char*>(p); }
+    inline CData* address() { return &value; }
+};
 template <auto F>
 SNAKEHEAD_INLINE CData* gc(const CData* c)
 {
     return guarded(c, [](void* p) noexcept {
-        CData d;
-        d.data = static_cast<unsigned char*>(p);
-        static_cast<void>(F(&d));
+        StackCData d(p);
+        static_cast<void>(F(d.address()));
     });
 }
 // A C function's pointer result

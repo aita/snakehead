@@ -24,14 +24,14 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 878 78 return OSError(-code, _text(code), path, None, path2)
 892 81 def encode_path(path: str) -> bytes:
 897 84 if "\0" in path:
-899 85 raise ValueError("embedded null byte")
-904 86 if lib.sys_is_windows():
-909 87 return path.encode("utf-8", "surrogatepass")
-915 88 return path.encode("utf-8", "surrogateescape")
-923 91 def decode_name(name: bytes) -> str:
-930 93 if lib.sys_is_windows():
-935 94 return name.decode("utf-8", "surrogatepass")
-940 95 return name.decode("utf-8", "surrogateescape")
+899 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+907 86 if lib.sys_is_windows():
+912 87 return path.encode("utf-8", "surrogatepass")
+918 88 return path.encode("utf-8", "surrogateescape")
+926 91 def decode_name(name: bytes) -> str:
+933 93 if lib.sys_is_windows():
+938 94 return name.decode("utf-8", "surrogatepass")
+943 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 321 54 class UnsupportedOperation(OSError):
 334 70 class IOBase:
@@ -2159,7 +2159,7 @@ f 586 750 88 walking
 801 106 print(st.st_mtime == st.st_mtime_ns // 10**9 + 1e-9 * (st.st_mtime_ns % 10**9), os.path.getsize(p), os.path.getmtime(p) == st.st_mtime)
 817 107 os.utime(p, (1000000000.0, 1234567890.5))
 825 108 print(os.stat(p).st_mtime, os.path.getmtime(p), os.stat(p).st_atime)
-843 109 os.utime(p, ns=(5 * 10**17, 1234567890123456700))
+843 109 os.utime(p, ns=(5 * 10**17, 1234567890123000000))
 850 110 print(os.stat(p).st_mtime_ns, os.stat(p).st_mtime)
 867 111 os.rename(p, Named("moved.txt"))
 877 112 print(os.path.exists(p), os.path.isfile(Named("moved.txt")), os.access(Named("moved.txt"), os.R_OK), os.access(p, os.F_OK))

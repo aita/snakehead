@@ -82,7 +82,7 @@ def encode_path(path: str) -> bytes:
     """A path as the system's functions take it: the bytes of its name, on Windows the UTF-8 of its
     UTF-16."""
     if "\0" in path:
-        raise ValueError("embedded null byte")
+        raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
     if lib.sys_is_windows():
         return path.encode("utf-8", "surrogatepass")
     return path.encode("utf-8", "surrogateescape")

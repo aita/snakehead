@@ -45,7 +45,7 @@ def main() -> None:
     try:
         open(fd, "rb")
     except OSError as e:
-        print(e)
+        print(type(e).__name__)   # (its text on Windows is CPython's own: WinError 6)
 
 
 main()

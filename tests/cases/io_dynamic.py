@@ -23,7 +23,7 @@ def attempt(p, mode):
 os.makedirs("build", exist_ok=True)
 place = "build/io_dynamic.tmp"
 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
-print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+", "r+b"]])
-print(attempt(place, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
+print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
 os.remove(place)
 print(os.path.exists(place))

@@ -20,10 +20,10 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 836 72 return OSError(-code, _text(code), path)
 849 81 def encode_path(path: str) -> bytes:
 854 84 if "\0" in path:
-856 85 raise ValueError("embedded null byte")
-861 86 if lib.sys_is_windows():
-866 87 return path.encode("utf-8", "surrogatepass")
-872 88 return path.encode("utf-8", "surrogateescape")
+856 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+864 86 if lib.sys_is_windows():
+869 87 return path.encode("utf-8", "surrogatepass")
+875 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 311 54 class UnsupportedOperation(OSError):
 324 70 class IOBase:

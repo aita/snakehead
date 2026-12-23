@@ -892,19 +892,22 @@ snakehead::OSError* two_path_error(snakehead::Int code, snakehead::str path, sna
 snakehead::bytes encode_path(snakehead::str path)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, path);
     if (path.contains(snakehead::str(std::string_view("\000", 1)))) {
-        // L85: raise ValueError("embedded null byte")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("embedded null byte"))),
+        // L85: raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+        snakehead::Int sys_is_windows_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_is_windows_));
+        snakehead::shadow::root<1>(snk_roots_, sys_is_windows_1);
+        SNK_CHECK(85);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(sys_is_windows_1 != 0 ? snakehead::str("embedded null character") : snakehead::str("embedded null byte"))),
                   85);
     }
     // L86: if lib.sys_is_windows():
     //          return path.encode("utf-8", "surrogatepass")
-    snakehead::Int sys_is_windows_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_is_windows_));
-    snakehead::shadow::root<1>(snk_roots_, sys_is_windows_1);
+    snakehead::Int sys_is_windows_2 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_is_windows_));
+    snakehead::shadow::root<2>(snk_roots_, sys_is_windows_2);
     SNK_CHECK(86);
-    if (sys_is_windows_1 != 0) {
+    if (sys_is_windows_2 != 0) {
         // L87: return path.encode("utf-8", "surrogatepass")
         snakehead::bytes tmp_1 = snakehead::encode_named(path, "utf-8", "surrogatepass");
         snakehead::shadow::root<0>(snk_roots_, path);

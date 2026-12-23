@@ -242,8 +242,7 @@ def _removed(path: str) -> None:
 class NamedBinaryFile(BufferedRandom):
     """What NamedTemporaryFile() gives for bytes: a file that is removed when it is closed."""
 
-    def __init__(self, fd: int, path: str, buffering: int, reads: bool, delete: bool, delete_on_close: bool) -> None:
-        raw = FileIO(fd, "rb+")
+    def __init__(self, raw: FileIO, path: str, buffering: int, reads: bool, delete: bool, delete_on_close: bool) -> None:
         super().__init__(raw, buffering if buffering > 1 else 131072)
         self._doomed = _Doomed(path, 1 if delete else 0)
         self._path = path
@@ -298,9 +297,8 @@ class NamedBinaryFile(BufferedRandom):
 class NamedTextFile(TextIOWrapper):
     """What NamedTemporaryFile() gives for text."""
 
-    def __init__(self, fd: int, path: str, mode: str, buffering: int, encoding: str | None, errors: str | None,
+    def __init__(self, raw: FileIO, path: str, mode: str, buffering: int, encoding: str | None, errors: str | None,
                  newline: str | None, delete: bool, delete_on_close: bool) -> None:
-        raw = FileIO(fd, "rb+")
         super().__init__(BufferedRandom(raw, buffering if buffering > 1 else 131072), encoding, errors, newline, buffering == 1)
         if "+" not in mode and "r" not in mode:
             raw.write_only()
@@ -374,11 +372,13 @@ def NamedTemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | N
     Windows can delete the file even in this case.
     """
     fd, path = mkstemp(suffix, prefix, dir)
+    raw = FileIO(fd, "rb+")
     try:
         if "b" in mode:
-            return NamedBinaryFile(fd, path, buffering, "+" in mode or "r" in mode, delete, delete_on_close)
-        return NamedTextFile(fd, path, mode, buffering, encoding, errors, newline, delete, delete_on_close)
+            return NamedBinaryFile(raw, path, buffering, "+" in mode or "r" in mode, delete, delete_on_close)
+        return NamedTextFile(raw, path, mode, buffering, encoding, errors, newline, delete, delete_on_close)
     except (LookupError, ValueError):
+        raw.close()
         # (its record may have removed it already)
         _removed(path)
         raise
@@ -411,9 +411,10 @@ def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None =
     fd, path = mkstemp(suffix, prefix, dir)
     if os.name == "nt":
         # an open file cannot be removed there: it is when it is closed
+        raw = FileIO(fd, "rb+")
         if "b" in mode:
-            return NamedBinaryFile(fd, path, buffering, "+" in mode or "r" in mode, True, True)
-        return NamedTextFile(fd, path, mode, buffering, encoding, errors, newline, True, True)
+            return NamedBinaryFile(raw, path, buffering, "+" in mode or "r" in mode, True, True)
+        return NamedTextFile(raw, path, mode, buffering, encoding, errors, newline, True, True)
     os.unlink(path)
     file = BufferedRandom(FileIO(fd, "rb+"), buffering if buffering > 1 else 131072)
     if "b" in mode:

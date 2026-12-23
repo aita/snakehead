@@ -20,14 +20,14 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 836 72 return OSError(-code, _text(code), path)
 849 81 def encode_path(path: str) -> bytes:
 854 84 if "\0" in path:
-856 85 raise ValueError("embedded null byte")
-861 86 if lib.sys_is_windows():
-866 87 return path.encode("utf-8", "surrogatepass")
-872 88 return path.encode("utf-8", "surrogateescape")
-880 91 def decode_name(name: bytes) -> str:
-887 93 if lib.sys_is_windows():
-892 94 return name.decode("utf-8", "surrogatepass")
-897 95 return name.decode("utf-8", "surrogateescape")
+856 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+864 86 if lib.sys_is_windows():
+869 87 return path.encode("utf-8", "surrogatepass")
+875 88 return path.encode("utf-8", "surrogateescape")
+883 91 def decode_name(name: bytes) -> str:
+890 93 if lib.sys_is_windows():
+895 94 return name.decode("utf-8", "surrogatepass")
+900 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 321 54 class UnsupportedOperation(OSError):
 334 70 class IOBase:
@@ -1571,9 +1571,9 @@ f 116 171 15 attempt
 190 23 os.makedirs("build", exist_ok=True)
 193 24 place = "build/io_dynamic.tmp"
 196 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
-228 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+", "r+b"]])
-262 27 print(attempt(place, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
-306 28 os.remove(place)
-315 29 print(os.path.exists(place))
-f 175 326 1 <module>
-329 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+228 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
+261 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+305 28 os.remove(place)
+314 29 print(os.path.exists(place))
+f 175 325 1 <module>
+328 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""

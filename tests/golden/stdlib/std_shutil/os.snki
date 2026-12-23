@@ -2,11 +2,11 @@ snakehead-interface 1
 module os (../../stdlib/os/__init__.py)
 imports io os.path snakehead_files snakehead_osbase
 const X_OK: int = 1
-def mkdir(path: PathLike | str, mode: int) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
+def mkdir(path: PathLike | str, mode: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
 def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt; may allocate; escapes name, mode
-def rmdir(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
-def _entries(p: str) -> tuple[str, list[str]]: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes p
-def listdir(path: PathLike | str | None) -> list[str]: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
+def rmdir(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
+def _entries(p: str) -> tuple[str, list[str]]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes p
+def listdir(path: PathLike | str | None) -> list[str]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
 class DirEntry: heap
   field name: str
   field path: str
@@ -18,8 +18,8 @@ class DirEntry: heap
   def is_file(follow_symlinks: bool) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
   def is_symlink() -> bool: may raise Exception, LookupError; may allocate
   def stat(follow_symlinks: bool) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate
-  def inode() -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate
-def _kind_of(p: str) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate; escapes p
+  def inode() -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate
+def _kind_of(p: str) -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate; escapes p
 class ScandirIterator: heap
   field _entries: list[DirEntry]
   field _next: int
@@ -30,17 +30,17 @@ class ScandirIterator: heap
   def __enter__() -> ScandirIterator: noalloc; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may allocate
   def _snk_iterate() -> Iterator[DirEntry]: may allocate; escapes self
-def scandir(path: PathLike | str | None) -> ScandirIterator: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
+def scandir(path: PathLike | str | None) -> ScandirIterator: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
 class _Place: heap
   field path: str
   field listed: tuple[str, list[str], list[str]] | None
   def __init__(path: str, listed: tuple[str, list[str], list[str]] | None) -> None: noalloc; escapes path, listed
 def walk(top: PathLike | str, topdown: bool, onerror: Callable[[OSError], None] | None, followlinks: bool) -> Iterator[tuple[str, list[str], list[str]]]: generator; may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OSError, MemoryError, OverflowError; may allocate; escapes top, topdown, onerror, followlinks
-def unlink(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
-def rename(src: PathLike | str, dst: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
+def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
+def rename(src: PathLike | str, dst: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
 def symlink(src: PathLike | str, dst: PathLike | str, target_is_directory: bool) -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
-def chmod(path: PathLike | str, mode: int) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
-def access(path: PathLike | str, mode: int) -> bool: may raise ValueError, Exception, UnicodeEncodeError, LookupError; may allocate; escapes path, mode
+def chmod(path: PathLike | str, mode: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
+def access(path: PathLike | str, mode: int) -> bool: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path, mode
 def utime(path: PathLike | str, times: tuple[float, float] | None, ns: tuple[int, int] | None) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, OverflowError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _nanoseconds(seconds: float) -> int: may raise ValueError, OverflowError; may allocate
 class terminal_size: heap

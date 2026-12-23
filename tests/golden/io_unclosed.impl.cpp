@@ -325,7 +325,7 @@ void main()
             SNK_CHECK(46);
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

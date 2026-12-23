@@ -844,7 +844,7 @@ void files()
                      snakehead::str>{std::in_place_index<1>, p}, std::variant<std::pair<double,
                      double>, std::monostate>{std::in_place_index<1>},
                      std::variant<std::pair<snakehead::Int, snakehead::Int>,
-                     std::monostate>{std::in_place_index<0>, std::pair<snakehead::Int, snakehead::Int>{std::int64_t{500000000000000000}, std::int64_t{1234567890123456700}}});
+                     std::monostate>{std::in_place_index<0>, std::pair<snakehead::Int, snakehead::Int>{std::int64_t{500000000000000000}, std::int64_t{1234567890123000000}}});
     SNK_CHECK(109);
     // L110: print(os.stat(p).st_mtime_ns, os.stat(p).st_mtime)
     ::snk::snakehead_osbase::stat_result* stat_4 = ::snk::snakehead_osbase::stat(std::variant<::snk::snakehead_files::PathLike*,

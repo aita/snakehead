@@ -61,6 +61,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
 - `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
   values themselves are evaluated first in both.
+- `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
+  text there is `[WinError 6] The handle is invalid`.
+- On WebAssembly a file's times have node's precision, a millisecond.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.

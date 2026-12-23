@@ -49,14 +49,14 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 868 78 return OSError(-code, _text(code), path, None, path2)
 882 81 def encode_path(path: str) -> bytes:
 887 84 if "\0" in path:
-889 85 raise ValueError("embedded null byte")
-894 86 if lib.sys_is_windows():
-899 87 return path.encode("utf-8", "surrogatepass")
-905 88 return path.encode("utf-8", "surrogateescape")
-913 91 def decode_name(name: bytes) -> str:
-920 93 if lib.sys_is_windows():
-925 94 return name.decode("utf-8", "surrogatepass")
-930 95 return name.decode("utf-8", "surrogateescape")
+889 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+897 86 if lib.sys_is_windows():
+902 87 return path.encode("utf-8", "surrogatepass")
+908 88 return path.encode("utf-8", "surrogateescape")
+916 91 def decode_name(name: bytes) -> str:
+923 93 if lib.sys_is_windows():
+928 94 return name.decode("utf-8", "surrogatepass")
+933 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 321 54 class UnsupportedOperation(OSError):
 334 70 class IOBase:

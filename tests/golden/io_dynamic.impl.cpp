@@ -224,7 +224,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, read_1);
     snakehead::shadow::root<0>(snk_roots_, write_1);
     snakehead::shadow::safe_point();
-    // L26: print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+", "r+b"]])
+    // L26: print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
     snakehead::list<snakehead::Any> snk_h_comp_26_6;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_26_6);
     {
@@ -234,15 +234,14 @@ void snk_h_top()
                                                              snakehead::box(snakehead::str("tb")),
                                                              snakehead::box(snakehead::str("rbt")),
                                                              snakehead::box(snakehead::str("b")),
-                                                             snakehead::box(snakehead::str("+")),
-                                                             snakehead::box(snakehead::str("r+b"))};
+                                                             snakehead::box(snakehead::str("+"))};
         snakehead::shadow::root<7>(snk_roots_, snk_held_14);
         snakehead::shadow::safe_point();
         for (snakehead::Any snk_h_v_m_26_6 : snk_held_14) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_v_m_26_6);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
-            // L26: [attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+", "r+b"]])
+            // L26: [attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
             snakehead::Any attempt_1 = ::snk::io_dynamic::attempt(::snk::io_dynamic::place,
                                                                   snk_h_v_m_26_6);
             SNK_CHECK(26);
@@ -258,8 +257,8 @@ void snk_h_top()
     snakehead::print(tmp_3);
     snakehead::shadow::root<9>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
-    // L27: print(attempt(place, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
-    snakehead::Any attempt_2 = ::snk::io_dynamic::attempt(::snk::io_dynamic::place,
+    // L27: print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+    snakehead::Any attempt_2 = ::snk::io_dynamic::attempt(snakehead::box(::snk::os::path::devnull),
                                                           snakehead::box(snakehead::str("r") + snakehead::str("b")));
     snakehead::shadow::root<10>(snk_roots_, attempt_2);
     SNK_CHECK(27);

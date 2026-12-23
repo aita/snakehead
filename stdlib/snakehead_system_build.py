@@ -1061,6 +1061,11 @@ static int64_t sys_fstat(int64_t fd)
 
 /* The names in a directory: for each a letter (d a directory, f a file, l a link, o another kind,
    u not known), the name, a NUL */
+#if defined(__EMSCRIPTEN__)
+#define SYS_KIND(e) DT_UNKNOWN   /* (node's file system gives a link the kind of what it points to) */
+#else
+#define SYS_KIND(e) (e)->d_type
+#endif
 static int64_t sys_names(DIR *d, char **names, size_t *n_names)
 {
     char *all = NULL;
@@ -1087,7 +1092,7 @@ static int64_t sys_names(DIR *d, char **names, size_t *n_names)
             }
             all = more;
         }
-        all[used++] = e->d_type == DT_DIR ? 'd' : e->d_type == DT_REG ? 'f' : e->d_type == DT_LNK ? 'l' : e->d_type == DT_UNKNOWN ? 'u' : 'o';
+        all[used++] = SYS_KIND(e) == DT_DIR ? 'd' : SYS_KIND(e) == DT_REG ? 'f' : SYS_KIND(e) == DT_LNK ? 'l' : SYS_KIND(e) == DT_UNKNOWN ? 'u' : 'o';
         memcpy(all + used, e->d_name, n + 1);
         used += n + 1;
     }
