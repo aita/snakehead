@@ -3256,40 +3256,37 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 708 127 from ._compiler import dis, make_code
 file std_re_assertions.cppm std_re_assertions.py
 file std_re_assertions.impl.cpp std_re_assertions.py
-24 10 def spans(p: re.Pattern[str], text: str) -> list[tuple[int, int]]:
-30 11 return [m.span() for m in p.finditer(text)]
-l 44 57
-l 58 62
-f 26 65 10 spans
-68 14 def main() -> None:
-90 15 for sub in SUBS:
-97 16 for shape in SHAPES:
-104 17 a = shape.replace("{}", sub)
-107 18 for whole in [a + r"\w", a, r"\w" + a, "(?:" + a + r"(\w))+", a + a + "."]:
-117 19 p = re.compile(whole)
-120 20 for text in TEXTS:
-128 21 n = len(text)
-132 22 print(whole, spans(p, text), p.match(text, 1) is not None, p.fullmatch(text) is not None,
-147 23 p.search(text, 1, n - 1) is not None)
-151 22 print(whole, spans(p, text), p.match(text, 1) is not None, p.fullmatch(text) is not None,
-152 23 p.search(text, 1, n - 1) is not None)
-153 22 print(whole, spans(p, text), p.match(text, 1) is not None, p.fullmatch(text) is not None,
-164 24 b = re.compile(rb"(?<=\xe9)[\x80-\xff]|(?<!a)b")
-171 25 print([m.span() for m in b.finditer(b"\xe9\xe9bab")])
-l 181 194
-l 195 199
-204 27 for groups in range(5):
-210 28 for last in ["", "(z)?"]:
-217 29 p = re.compile(r"(\w)?-" * groups + "=" + last)
-220 30 for text in ["a-é-c-d-=z", "-b---=", "="]:
-229 31 m = p.search(text)
-234 32 if m is not None:
-236 33 print(groups, m.span(), m.groups(), m.lastindex, [m.span(i) for i in range(p.groups + 1)])
-f 69 315 14 main
-318 3 import re
-325 5 SUBS = ["a", "é", "ab", "éa", "[ab]", "[^a]", r"\w", r"[é-ü]", ".", "(?i:A)", "a|b", "(?:ab)", r"\b", ""]
-340 6 SHAPES = ["(?<={})", "(?<!{})", "(?={})", "(?!{})"]
-345 7 TEXTS = ["", "a", "é", "abab", "xéaüb é\nab", "ba é.a"]
-352 36 main()
-f 319 354 1 <module>
-357 3 import re
+24 6 def main() -> None:
+44 7 subs = ["a", "é", "ab", "éa", "[ab]", "[^a]", r"\w", r"[é-ü]", ".", "(?i:A)", "a|b", "(?:ab)", r"\b", ""]
+48 8 shapes = ["(?<={})", "(?<!{})", "(?={})", "(?!{})"]
+51 9 texts = ["", "a", "é", "abab", "xéaüb é\nab", "ba é.a"]
+56 10 for sub in subs:
+60 11 for shape in shapes:
+64 12 a = shape.replace("{}", sub)
+67 13 for whole in [a + r"\w", a, r"\w" + a, "(?:" + a + r"(\w))+", a + a + "."]:
+76 14 p = re.compile(whole)
+79 15 for text in texts:
+84 16 n = len(text)
+88 17 print(whole, [m.span() for m in p.finditer(text)], p.match(text, 1) is not None, p.fullmatch(text) is not None,
+l 98 111
+l 112 115
+127 18 p.search(text, 1, n - 1) is not None)
+130 17 print(whole, [m.span() for m in p.finditer(text)], p.match(text, 1) is not None, p.fullmatch(text) is not None,
+131 18 p.search(text, 1, n - 1) is not None)
+132 17 print(whole, [m.span() for m in p.finditer(text)], p.match(text, 1) is not None, p.fullmatch(text) is not None,
+140 19 b = re.compile(rb"(?<=\xe9)[\x80-\xff]|(?<!a)b")
+147 20 print([m.span() for m in b.finditer(b"\xe9\xe9bab")])
+l 157 170
+l 171 175
+180 22 for groups in range(5):
+186 23 for last in ["", "(z)?"]:
+193 24 p = re.compile(r"(\w)?-" * groups + "=" + last)
+196 25 for text in ["a-é-c-d-=z", "-b---=", "="]:
+205 26 m = p.search(text)
+210 27 if m is not None:
+212 28 print(groups, m.span(), m.groups(), m.lastindex, [m.span(i) for i in range(p.groups + 1)])
+f 25 291 6 main
+294 3 import re
+301 31 main()
+f 295 303 1 <module>
+306 3 import re

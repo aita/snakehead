@@ -15,7 +15,6 @@ module;
 export module std_re_assertions;
 
 import snakehead;
-import re;
 
 namespace snk::std_re_assertions {
 
@@ -47,24 +46,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_re_assertions {
 
-inline snakehead::list<snakehead::str> SUBS = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> SHAPES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> TEXTS = snakehead::list<snakehead::str>::of_object(nullptr);
-
-// L10: def spans(p: re.Pattern[str], text: str) -> list[tuple[int, int]]:
-snakehead::list<std::pair<snakehead::Int, snakehead::Int>> spans(::snk::re::Pattern<snakehead::str>* p,
-                                                                 snakehead::str text);
-
-// L14: def main() -> None:
+// L6: def main() -> None:
 void main();
-
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
-{
-    snakehead::trace(snk_h_tracer, SUBS);
-    snakehead::trace(snk_h_tracer, SHAPES);
-    snakehead::trace(snk_h_tracer, TEXTS);
-}
 
 // std_re_assertions.py's top, which the initialisation runs.
 void snk_h_top();
@@ -72,7 +55,7 @@ void snk_h_top();
 // The module's initialisation (std_re_assertions.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import re SUBS = ["a", "é", "ab", "éa", "[ab]", "[^a]", r"\w", r"[é-ü]", ".", "(?i:A)", "a|b", "(?:ab)", r"\b", ""] SHAPES = ["(?<={})", "(?<!{})", "(?={})", "(?!{})"] TEXTS = ["", "a", "é", "abab", "xéaüb é\nab", "ba é.a"] def spans(p: re.Pattern[str], text: str) -> list[tuple[int, int]]:
+// L3: import re def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::std_re_assertions
