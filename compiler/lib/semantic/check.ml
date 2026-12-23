@@ -445,7 +445,9 @@ and literal loc (c : A.constant) =
   | A.Bytes s -> mk (Bytes s) TBytes loc
   | A.Bool b -> mk (Bool b) TBool loc
   | A.None_ -> mk None_ TNone loc
-  | _ -> error loc "unsupported literal"
+  | A.Ellipsis ->
+    error loc "`...` is not supported as a value; as the body of a method (an abstract one, a Protocol's) it gives no types, so the method needs its hints (def f(self) -> T: ...)"
+  | A.Imag _ -> error loc "complex numbers are not supported"
 
 (* a op b: Flag values combine; other operands as check_binop has them *)
 and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
@@ -1036,6 +1038,14 @@ and plain_params loc what (ps : param list) =
   if List.exists (fun p -> p.pkind = VarArgs || (p.pkind = KwOnly && not (dynamic_now ()))) ps then
     error loc "%s has *args or keyword-only parameters: as a value it is not supported yet (call it, or wrap it in a lambda)" what
 
+(* In an inference run, a function without hints that the module's top calls is checked at that
+   call, in the middle of the initialisation: the variable [n] of the top, where the statements
+   before the call gave it a type (it is the module's once the initialisation is checked). *)
+and typed_by_top fs n =
+  match !top_scope with
+  | Some t when !Implicit.active && t.menv.globals == fs.menv.globals && t != fs && Hashtbl.mem pending_vars n -> Hashtbl.find_opt t.vars n
+  | _ -> None
+
 and check_name fs loc n =
   match lookup_local fs n with
   | Some v ->
@@ -1137,6 +1147,7 @@ and check_name fs loc n =
           (* read where CPython runs it when the def or class statement runs: a parameter's default,
              a field's default, a decorator *)
           def_time_var_read loc n
+        | _ when typed_by_top fs n <> None -> mk (Local (Option.get (typed_by_top fs n))) (Option.get (typed_by_top fs n)).vty loc
         | _ when Hashtbl.mem pending_vars n ->
           error loc "module variable %s is read here before its type is known (it is inferred from the module's initialisation): annotate it (%s: T = ...)" n n
         | _ when List.mem n fs.unbound ->
@@ -6944,6 +6955,8 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     (try
        enter_mod mod_name;
        if self_cls <> None then fctx.cls <- self_cls;
+       (* (a method's binding is set by its caller, instantiate_method) *)
+       with_binding (if self_cls = None then function_binding params else fctx.binding) @@ fun () ->
        let fs' = make_scope ~function_scope:true menv ~self_cls ~ret ~in_init ~gen_elt:gen ps body in
        (match self_cls with Some c when in_init -> init_shape c body | _ -> ());
        ignore (with_body_context menv [] (fun () -> share_targets (check_block fs' body)))
@@ -9857,6 +9870,10 @@ and make_scope ?(function_scope = false) menv ~self_cls ~ret ~in_init ~gen_elt (
         Hashtbl.replace vars n v;
         Hashtbl.replace rebound_vars (!cur_mod, n) ()
       | Some (GConst _) -> error loc "global %s: %s is a Final constant, which cannot be assigned" n n
+      | None when (match !top_scope with Some t -> !Implicit.active && t.menv.globals == menv.globals && Hashtbl.mem t.vars n | None -> false) ->
+        (* (typed_by_top) *)
+        Hashtbl.remove local_names n;
+        Hashtbl.replace vars n (Hashtbl.find (Option.get !top_scope).vars n)
       | Some (GVar _) | None ->
         error loc "global %s: %s is not a variable of this module; give it a value at the module's top (%s: T = ...), so that it has a type" n n n
       | Some _ -> error loc "global %s: %s is a function, class or import of the module, not a variable" n n) (W.global_decls body);
@@ -10148,12 +10165,15 @@ and discover_fields menv (c : cls) (m : meth) (bindings : (string * ty) list lis
           (if List.for_all (fun (_, t) -> t = TInt || t = TFloat) tys then "float" else "...")) first in
   c.fields <- saved_fields @ found
 
+(* How a module function's body is bound: a generator class method's has `cls`, the class of its
+   first parameter *)
+and function_binding (params : param list) =
+  match params with
+  | { pname; _ } :: _ when pname = Hidden.class_object -> Class (Some pname)
+  | _ -> Instance
+
 and check_function menv (f : func) : stmt list =
-  (* a generator class method's: `cls` is the class of its first parameter *)
-  let binding = match f.fsig.params with
-    | { pname; _ } :: _ when pname = Hidden.class_object -> Class (Some pname)
-    | _ -> Instance in
-  with_binding binding @@ fun () ->
+  with_binding (function_binding f.fsig.params) @@ fun () ->
   (* (a generator method's function: Decl gave its self the type) *)
   let of_class = match f.fsig.params with
     | { pname; pty = TClass ({ cself = true; _ } as s); _ } :: _ when pname = "self" || pname = Hidden.class_object -> Some (generic_of s)
