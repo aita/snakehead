@@ -304,7 +304,7 @@ let read_plain_string st start ~raw ~bytes =
   let v = Buffer.contents buf in
   emit st (STRING (if bytes then Ast.Bytes v else Ast.Str v)) start
 
-(* Skip a string literal inside an f-string replacement field. *)
+(* Skip a string literal (not an f-string) inside an f-string replacement field. *)
 let skip_nested_string st start =
   let qt = open_quote st in
   let buf = Buffer.create 16 in
@@ -328,6 +328,7 @@ let rec fstring_parts st start qt ~raw ~in_spec =
   while not !finished do
     if st.i >= st.stop then err st start "unterminated f-string";
     if in_spec && peek st 0 = '}' then finished := true
+    else if in_spec && at_close st qt then err st start "f-string: expecting '}'"
     else if (not in_spec) && at_close st qt then finished := true
     else
       match peek st 0 with
@@ -358,7 +359,18 @@ and replacement_field st start qt ~raw =
     | ')' | ']' -> decr depth; st.i <- st.i + 1
     | '}' -> if !depth = 0 then stop := true else (decr depth; st.i <- st.i + 1)
     | '\'' | '"' ->
-      skip_nested_string st start
+      (* the prefix before the quote: a nested f-string's own fields may hold any quote (PEP 701) *)
+      let rec from i = if i > e_start && is_ident_char st.src.[i - 1] then from (i - 1) else i in
+      let i0 = from st.i in
+      (match String.lowercase_ascii (String.sub st.src i0 (st.i - i0)) with
+       | ("f" | "rf" | "fr") as prefix ->
+         (* scanned only: the field's expression is parsed below, this string with it *)
+         let inner = { st with parse_expr = (fun _ _ _ _ _ -> fconst "") } in
+         let q = open_quote inner in
+         ignore (fstring_parts inner start q ~raw:(prefix <> "f") ~in_spec:false);
+         close_quote inner q;
+         st.i <- inner.i; st.line <- inner.line; st.bol <- inner.bol
+       | _ -> skip_nested_string st start)
     | '!' when !depth = 0 && peek st 1 <> '=' -> stop := true
     | ':' when !depth = 0 -> stop := true
     | '=' when !depth = 0 && peek st 1 <> '=' && (st.i = e_start || not (String.contains "=!<>" st.src.[st.i - 1])) ->
