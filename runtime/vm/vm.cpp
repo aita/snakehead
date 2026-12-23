@@ -2301,6 +2301,21 @@ const NativeEntry native_table[] = {
     {"type.ref", NV(x) *r = wp(const_cast<Descriptor*>(type_ref(iv(a[0]).value()))); NE},
     {"type.enum", NV(x) *r = wp(const_cast<Descriptor*>(enum_type_desc(native_image, static_cast<std::uint32_t>(iv(a[0]).value()), a[1]))); NE},
     {"type.of", NV(x) *r = wp(const_cast<Descriptor*>(snakehead::type_of(a[0].p))); NE},
+    // isinstance(o, C) of a generic class C: o's class or one above it is an instance of C, a class
+    // of its name and module
+    {"type.generic", NV(x)
+        bool found = false;
+        if (a[0].p != nullptr) {
+            const Descriptor* d = descriptor_of(a[0].p);
+            const auto named = [&](const Descriptor* k) {
+                return type_short_name(k) == as_str(a[1]).view() && k->module != nullptr && k->module == as_str(a[2]).view();
+            };
+            found = named(d);
+            for (std::uint32_t i = 0; i < d->depth && !found; i++)
+                found = named(d->display[i]);
+        }
+        *r = wi(found ? 1 : 0);
+        NE},
     {"tdesc.name", NV(x) *r = of_str(snakehead::type_attr_name(tdesc_of(a[0]))); NE},
     {"tdesc.module", NV(x) *r = of_str(snakehead::type_attr_module(tdesc_of(a[0]))); NE},
     {"tdesc.repr", NV(x) *r = of_str(snakehead::type_repr(tdesc_of(a[0]))); NE},

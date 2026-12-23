@@ -381,7 +381,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     }
     Object* o = w.p;
     if (o->type == &StrObject::gc_type) {
-        *out = snakehead::hash_str(as_str(w)).value();   // (CPython's, PYTHONHASHSEED=0)
+        *out = snakehead::detail::hash_text(as_str(w));   // (CPython's, PYTHONHASHSEED=0)
         return true;
     }
     if (is_typebox(o)) {   // a type object: by its class
@@ -393,7 +393,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         if (enum_box_value(e, &v))
             return hash_of(v, out, bad);
         const TypeDesc& d = e->im->types[e->t];
-        *out = snakehead::hash_str(as_str(e->im->consts[d.items[2 * e->pos]])).value();
+        *out = snakehead::detail::hash_text(as_str(e->im->consts[d.items[2 * e->pos]]));
         return true;
     }
     // a dataclass's generated __hash__: its eq fields' (boxed) as a tuple of them hashes
@@ -449,6 +449,21 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     return true;
 }
 
+// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// CPython finds one only as the same float object, which a float here does not tell
+bool has_nan(Word w)
+{
+    const int k = any_kind(w);
+    if (k == A_FLOAT)
+        return std::isnan(any_float(w));
+    if (k != A_OBJ || !is_tuple_object(w.p))
+        return false;
+    for (std::int64_t i = 0, n = tuple_size(w.p); i < n; i++)
+        if (has_nan(fields_of(w.p)[i]))
+            return true;
+    return false;
+}
+
 // hash(w) as a dict key or set element (`as`): CPython's TypeError for an unhashable one
 std::int64_t py_hash(Word w, const char* as)
 {
@@ -456,6 +471,8 @@ std::int64_t py_hash(Word w, const char* as)
     const char* bad = nullptr;
     if (!hash_of(w, &h, &bad))
         throw_text<TypeError>(std::string("cannot use '") + any_type_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    if (has_nan(w)) [[unlikely]]
+        throw_text<ValueError>("cannot use a nan as a dict key or a set element");
     return h;
 }
 
@@ -1401,7 +1418,8 @@ Word dyn_binary(DOp op, Word a, Word b)
         switch (op) {
         case DOp::Or: {
             Object* r = set_copy(a.p);
-            set_update(r, b);
+            if (b.p != a.p)
+                set_update(r, b);
             return wp(like(a.p, r));
         }
         case DOp::And: return wp(like(a.p, set_intersection(a.p, b)));
@@ -2637,17 +2655,35 @@ Word dyn_aslist(Word v)
     snakehead::dyn::not_iterable(to_any(v));
 }
 
-// a, b = v: v's values as a tuple of Anys, as many as the targets (CPython's ValueErrors)
+// a, b = v: v's values as a tuple of Anys, as many as the targets (CPython's ValueErrors).
+// "1*2" is a, *b, c, d = v: the values before and after the starred target, whose values are a
+// list between them.
 Word dyn_unpack(Word v, std::string_view count)
 {
-    const std::int64_t n = std::stoll(std::string(count));
-    if (is_tuple_w(v) && tuple_size(v.p) == n)
+    const std::size_t star = count.find('*');
+    const bool starred = star != std::string_view::npos;
+    const std::int64_t before = starred ? std::stoll(std::string(count.substr(0, star))) : 0;
+    const std::int64_t n = starred ? before + std::stoll(std::string(count.substr(star + 1))) : std::stoll(std::string(count));
+    if (!starred && is_tuple_w(v) && tuple_size(v.p) == n)
         return v;
     const AnyKind k = any_kind(v);
     const bool iterable = k == A_OBJ && (is_list_object(v.p) || is_tuple_object(v.p) || is_gen(v) || is_dyniter(v) || is_range(v)
                                          || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v) || is_dview(v));
     if (!iterable)
         throw_text<TypeError>(std::string("cannot unpack non-iterable ") + any_type_name(v) + " object");
+    if (starred) {   // every value is taken
+        Object* l = dyn_aslist(v).p;
+        const std::int64_t m = list_size(l);
+        if (m < n)
+            throw_text<ValueError>("not enough values to unpack (expected at least " + std::to_string(n) + ", got " + std::to_string(m) + ")");
+        list<Word> rest;
+        for (std::int64_t i = before; i < m - (n - before); i++)
+            rest.append(any_of_element(l, i));
+        Object* o = new_tuple(static_cast<std::uint32_t>(n + 1), TREF_ANY);
+        for (std::int64_t i = 0; i <= n; i++)
+            fields_of(o)[i] = i < before ? any_of_element(l, i) : i == before ? wp(rest.object()) : any_of_element(l, m - n - 1 + i);
+        return wp(o);
+    }
     Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
     if (is_gen(v) || is_dyniter(v) || is_range(v)) {   // n values, and one more is too many (not drained)
         auto* g = static_cast<DynIter*>(dyn_iter(v).p);
@@ -3026,6 +3062,14 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         Object* r = new_set();
         set_merge(r, s);
         return wp(r);
+    }
+    if (name == "set_keys") {   // set(d) of a typed dict, given the list of its keys: sized for them first
+        Object* s = new_set();
+        const std::int64_t keys = list_size(x[0].p);
+        if (keys * 5 >= 7 * 3)
+            set_resize(s, keys * 2);
+        set_update(s, x[0]);
+        return wp(s);
     }
     if (name == "set") {   // set(), set(iterable)
         if (n > 1)

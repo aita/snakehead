@@ -282,6 +282,57 @@ skip a local holding one; making one allocates. In a method a closure may read
 closure need each other there, so the struct comes before the class with `operator()` declared,
 and its body after the class.
 
+## Decorators
+
+A function takes the program's own decorators (`@d`, `@d(1)`, `@m.d`, several of them; the design is
+[design/decorators.md](design/decorators.md)). `Syntax.Decorate` rewrites them right after the
+module is parsed, into one of two forms with the same behaviour:
+
+- **As values**, any decorator that takes and gives a `Callable` of known types (or a generic one,
+  `def d[R](f: Callable[[int], R]) -> Callable[[int], R]`): the function is `_decorated_f`, and `f` a
+  module variable (a local, for a nested `def`) assigned what the decorators give, where the
+  `def` is: evaluated from the top down, applied from the bottom up, once, each at its own line.
+  A cache or a counter in the decorator lives in its closure. Calls of `f` are calls of a function
+  value (positional arguments only, as mypy says of a `Callable`).
+- **Expanded**, a function at the module's top whose decorators all only wrap: each is a function
+  of the same module that defines one function and returns it (one level more for a decorator
+  with arguments, which must be constants), and the wrapper assigns nothing of the decorator's,
+  has the parameters and the result its annotation gives, and binds none of the names written in
+  (the function's, the arguments') again in a nested function, a lambda, a comprehension or an
+  `except`. The arguments are module variables of the parameters' own types, so a test of one is
+  neither decided nor warned of when compiling. Then `f` is the wrapper, a plain function
+  whose calls of the decorated one are direct calls. The application is still type-checked
+  (`Check.check_stmt_`, `Decorate.checked_name`).
+
+A `ParamSpec` decorator (`def d[**P, R](f: Callable[P, R]) -> Callable[P, R]`, `*args: P.args, **kwargs:
+P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wrapper takes the
+decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
+a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
+None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
+nested function's parameter).
+
+`@functools.wraps(f)` on the wrapper is accepted and does nothing: a function value's `__name__`
+cannot be read; `f.__name__` in an expanded wrapper is the name CPython gives. A traceback shows the
+wrapper's frame and the function's by their own names, as CPython does
+(`Syntax.Ctxmgr.source_names`). In a dynamic module a decorator may be unannotated; elsewhere it is
+mypy's untyped decorator, an error.
+
+**A class** takes decorators that give it back, as registering ones do (`def register[T: Base](cls:
+type[T]) -> type[T]`, or `type[Base]`): the decorator is called with the class where the `class`
+statement is, and the class keeps its type, as mypy has it. The decorator's code must show that it
+gives the class back (every `return` is its parameter: `Decorate.gives_back`); one that may give
+another is a compile-time error, since CPython would bind the name to that. `type[T]` of a type
+parameter is a parameter's or a result's type for this (its `__name__`, a store where a `type[Base]` is
+expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since its call has no `T` to
+infer.
+
+Not yet: decorators of methods, of generator and async functions (which are not function values),
+of generic functions with a `ParamSpec`, on overloaded functions;
+`functools.cache` and the others of the standard library.
+
+`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/vm/cases/dynamic_decorators.py`,
+`tests/rejects/decorator_*.py`.
+
 ## Generics
 
 Generic functions, methods and classes in PEP 695's syntax, `def first[T](xs: list[T]) -> T`,
@@ -639,7 +690,7 @@ every test program). What strict mypy rejects for implicit `Any`, Snakehead reje
   `missing_annotation.py`: a function a host may call);
 - bare generic types, `list`, `dict`, `set`, `tuple`, `Callable`, `Iterator`, `Generator`,
   `Coroutine` and a generic class without arguments (`strict_bare_*.py`);
-- decorators other than the typed ones Snakehead knows (`strict_untyped_decorator.py`);
+- unannotated decorators (`strict_untyped_decorator.py`);
 - names from modules without types: only the program's own modules, the standard modules Snakehead
   types and host API stubs can be imported (`strict_untyped_import.py`, `bad_import.py`).
 

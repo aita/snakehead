@@ -76,12 +76,12 @@ f 212 233 59 first_word
 386 84 tags[2] = Color.BLUE
 388 85 print(tags[1], tags["x"], 2 in tags, "y" in tags, len(tags), tags)
 396 86 seen: set[str | int | None] = {1, "a", None}
-406 87 seen.add(1)
-409 88 seen.add("b")
-413 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
-420 90 h = Holder(Spot(1))
-425 91 print(isinstance(h.p, int), Holder(2).p)
-435 92 if a.next is not None:
-436 93 a.unlink()
-439 94 print(a.next.name)
-f 237 444 66 main
+407 87 seen.add(1)
+410 88 seen.add("b")
+414 89 print(len(seen), None in seen, "a" in seen, 2 in seen)
+421 90 h = Holder(Spot(1))
+426 91 print(isinstance(h.p, int), Holder(2).p)
+436 92 if a.next is not None:
+437 93 a.unlink()
+440 94 print(a.next.name)
+f 237 445 66 main

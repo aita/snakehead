@@ -543,6 +543,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
   | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
+  | CFunc ("snakehead::set_constant" as f), SetLit ->
+    let elt = match e.ty with TSet t -> cty t | _ -> assert false in
+    C.Call (C.Id (f ^ "<" ^ elt ^ ">"), [ C.Braced (None, cargs) ])
   | CFunc n, _ -> C.Call (C.Id n, cargs)
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
@@ -825,6 +828,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | t -> (pre, C.Id (type_desc t), KNone))   (* known when compiling (the checker reads no effect away) *)
   | InstanceOf (x, k) ->
     let pre, c = lexpr fx sx x in
+    if k.tparams <> [] then
+      (* a generic class: an object of any instance of it, which share its type id *)
+      let id = Printf.sprintf "snakehead::type_id(\"%s\", \"%s\")" (Hir.py_module_of k) k.cname in
+      (pre, C.Call (C.Id "snakehead::is_of_generic", [ c; C.Id id ]), KNone)
+    else
     (pre, C.Call (C.Id ("snakehead::is<" ^ desc_owner k ^ ">"), [ c ]), KNone)
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->

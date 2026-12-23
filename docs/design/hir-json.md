@@ -50,6 +50,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 
 - Version 1: the first.
 - Version 2: the document has `type_arguments`.
+- Version 3: a method has `traceback_name`, as a function.
 
 ## The document
 
@@ -230,7 +231,7 @@ place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C+
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
-A method also has `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
+A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
 `host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
 the attribute is stored.
 

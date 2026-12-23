@@ -481,7 +481,16 @@ addresses tell them apart.
   (names, kinds, fields with types, offsets and tags), one constant table per class, its address in
   the descriptor; nothing fills or reads it before step 1b.
 
-**Not yet:** `isinstance` with a generic class; `isinstance` of a union with a subclass of a
+**A generic class** (`isinstance(x, Box)`, `x` of a class Box derives from, a `T | None` or a
+union): an object of any instance of it is one. The instances (`Box[int]`, `Box[str]`) are types
+of their own with the generic class's type id, which the test looks for in the object's type and
+its ancestors (`snakehead::is_of_generic`; on the VM their name and module, `type.generic`). A
+union narrows to its members that are instances of it; anything else is not narrowed, since the
+test says nothing of the type arguments (mypy reads `Box[Any]`: reading `x.v` is an error here).
+`tests/cases/isinstance_generic.py`.
+
+**Not yet:** `isinstance` of an `Any` with a generic class (no instance of one is stored as an
+`Any`); `isinstance` of a union with a subclass of a
 member; `type()` of a union, a function or a generator; `type[C]` in annotations (a type object
 as a parameter or a field); `__qualname__` of nested classes (none are supported); `getattr` and
 `setattr` of an attribute several unrelated subclasses have; `hasattr` and `getattr` on values

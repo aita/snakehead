@@ -444,14 +444,12 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
          snk_held_1): an assignment to one changes the held value, which is stored again after
          it, its slot holding a copy *)
       let bound : (string, string) Hashtbl.t = Hashtbl.create 4 in
-      let rec bindings (xs : C.stmt list) =
-        List.iter (fun (x : C.stmt) ->
-            (match x.st with
-             | C.Decl (_, n, C.Eq (C.Id v)) when n <> "" && n.[0] = '[' && is_held v ->
-               String.sub n 1 (String.length n - 2) |> String.split_on_char ','
-               |> List.iter (fun b -> Hashtbl.replace bound (String.trim b) v)
-             | _ -> ());
-            bindings (sub_stmts x)) xs in
+      let binding (x : C.stmt) = match x.st with
+        | C.Decl (_, n, C.Eq (C.Id v)) when n <> "" && n.[0] = '[' && is_held v ->
+          String.sub n 1 (String.length n - 2) |> String.split_on_char ','
+          |> List.iter (fun b -> Hashtbl.replace bound (String.trim b) v)
+        | _ -> () in
+      let rec bindings (xs : C.stmt list) = List.iter (fun x -> binding x; bindings (sub_stmts x)) xs in
       bindings body;
       let rec ex (e : C.expr) : C.expr =
         match e with
@@ -593,6 +591,8 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
       and st ~later (x : C.stmt) : C.stmt list =
         let loop = blk ~later:true and blk = blk ~later in
         let init = function C.NoInit -> C.NoInit | C.Eq e -> C.Eq (ex e) | C.Brace es -> C.Brace (List.map ex es) in
+        (* (of two copies of a body, a range loop's two, each binds the names to its own) *)
+        binding x;
         match x.st with
         | C.Decl (t, name, i) ->
           let d = { x with st = C.Decl (t, name, init i) } in

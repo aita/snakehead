@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__hash__: may raise ValueError; noalloc
+K.__eq__: may raise KeyError; may allocate: line 22 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+main: may raise KeyError, ValueError; may allocate: line 28 allocates a set
+$init: may raise KeyError, ValueError; may allocate: line 60 calls main, which allocates a set (line 28)
+$start: may raise KeyError, ValueError; may allocate: line 60 calls $init, which calls main, which allocates a set (line 28)
