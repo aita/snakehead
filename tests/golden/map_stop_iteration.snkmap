@@ -1,0 +1,76 @@
+snakehead-sourcemap 1
+file map_stop_iteration.cppm map_stop_iteration.py
+57 18 def source(n: int) -> Iterator[int]:
+85 34 def inside(xs: list[int]) -> Iterator[int]:
+126 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+file map_stop_iteration.impl.cpp map_stop_iteration.py
+34 19 for i in range(n):
+43 20 yield i
+c 25 56 18 source
+108 36 for x in map(f, xs):
+113 37 yield x
+c 102 131 34 inside
+148 36 for x in map(f, xs):
+163 38 yield from filter(p, xs)
+181 39 yield f(2)
+c 135 201 34 inside
+254 6 def f(x: int) -> int:
+259 7 if x == 2:
+261 8 raise StopIteration
+263 9 return x
+f 255 264 6 f
+267 12 def p(x: int) -> bool:
+272 13 if x == 2:
+274 14 raise StopIteration("p")
+277 15 return True
+f 268 278 12 p
+280 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+f 281 289 30 <lambda>
+294 23 def nexts() -> None:
+300 24 k = filter(p, source(5))
+313 25 print(next(k), next(k))
+327 26 try:
+331 27 print(next(k))
+l 328 339
+341 29 print("StopIteration", e)
+l 340 343
+345 26 try:
+347 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+357 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
+f 295 400 23 nexts
+403 42 def main() -> None:
+423 43 nexts()
+426 44 g = inside([1, 2, 3])
+431 45 print(next(g), next(g))
+445 46 try:
+449 47 print(next(g))
+l 446 457
+459 49 print("RuntimeError", e)
+l 458 461
+463 46 try:
+464 50 xs = [0, 1, 2, 3]
+466 51 for how in range(9):
+472 52 try:
+475 53 if how == 0:
+479 54 for x in map(f, xs): print(x)
+493 55 elif how == 1: print(list(map(f, xs)))
+516 56 elif how == 2:
+520 57 for y in filter(p, xs): print(y)
+534 58 elif how == 3: print([a + 1 for a in map(f, xs)])
+557 59 elif how == 4:
+558 60 m = map(f, xs)
+563 61 print(next(m), next(m), next(m, -1))
+578 62 elif how == 5:
+579 63 for i, z in enumerate(map(f, xs)): print(i, z)
+602 64 elif how == 6:
+606 65 for u, w in zip(map(f, xs), xs): print(u, w)
+629 66 elif how == 7: print(sum(map(f, xs)))
+654 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
+702 68 print("after", how)
+l 473 703
+705 70 print(how, type(e).__name__, e)
+l 704 707
+708 52 try:
+f 404 711 42 main
+714 73 main()
+f 715 722 1 <module>

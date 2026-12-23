@@ -833,15 +833,28 @@ Iterator<std::pair<K, V>>* reversed_view(const dict_items<K, V>& v)
     return make<ReversedViewIter<dict_items<K, V>, std::pair<K, V>>>(v);
 }
 
+namespace detail {
+// Whether the function of a map() or a filter() raised StopIteration: the iterator's end, as a loop
+// over it takes it in CPython. Its args are kept for a next() (Iterator::stop_args).
+inline bool stopped_by_function(Object* owner, Object*& args)
+{
+    if (!raised_is<StopIteration>())
+        return false;
+    args = stored(owner, take_raised()->args_);
+    return true;
+}
+}  // namespace detail
+
 // map(f, *sources): f of the next element of each source, until one of them ends (the
-// sources taken in order, as CPython takes them). f may raise: the exception is pending
-// when next() gives false.
+// sources taken in order, as CPython takes them) or f raises StopIteration. Another exception of
+// f is pending when next() gives false.
 template <class F, class R, class... S>
 struct MapIter final : Iterator<R> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     F f;
     std::tuple<S...> sources;
+    Object* stop = nullptr;   // the args of f's StopIteration
     explicit MapIter(F fn, S... srcs) : f(fn), sources(srcs...) {}
     bool next(R& out) override
     {
@@ -859,8 +872,10 @@ struct MapIter final : Iterator<R> {
     void trace_fields(Tracer& t) const
     {
         trace(t, f);
+        t.edge(stop);
         std::apply([&](const auto&... s) { (detail::trace_source(t, s), ...); }, sources);
     }
+    Object* stop_args() override { return stop; }
 
 private:
     template <std::size_t... I>
@@ -877,7 +892,13 @@ private:
             return false;
         }
         out = f(std::get<I>(xs)...);
-        return !raised();
+        if (!raised()) [[likely]]
+            return true;
+        if (detail::stopped_by_function(this, stop)) {
+            this->state = -1;
+            std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
+        }
+        return false;
     }
 };
 template <class F, class R, class... S>
@@ -1015,6 +1036,7 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     static const Descriptor descriptor;
     F f;
     S source;
+    Object* stop = nullptr;   // the args of f's StopIteration
     explicit FilterIter(F fn, S src) : f(fn), source(src) {}
     bool next(T& out) override
     {
@@ -1033,8 +1055,13 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
                 keep = detail::truthy(out);
             else {
                 keep = detail::truthy(f(out));
-                if (raised())
+                if (raised()) [[unlikely]] {
+                    if (detail::stopped_by_function(this, stop)) {
+                        this->state = -1;
+                        detail::close_source(source);
+                    }
                     return false;
+                }
             }
             if (keep)
                 return true;
@@ -1046,8 +1073,10 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     {
         if constexpr (!std::is_same_v<F, std::nullptr_t>)
             trace(t, f);
+        t.edge(stop);
         detail::trace_source(t, source);
     }
+    Object* stop_args() override { return stop; }
 };
 template <class F, class S>
 const GcType FilterIter<F, S>::gc_type = heap_type<FilterIter<F, S>>();

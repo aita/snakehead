@@ -6453,6 +6453,19 @@ bool unwind(int stop)
             const ResumeMode mode = f.mode;
             const std::uint16_t ret = f.ret;
             nframes -= 1;
+            // the function of a map() or a filter() (an iterator built-in's generator) raised
+            // StopIteration: the iterator's end to a loop, the exception itself to a next()
+            if (e != nullptr && f.fn->file.empty() && is_instance(e, &StopIteration::descriptor)) {
+                if (mode != M_FOR && mode != M_FORANY && mode != M_FORTHROW)
+                    continue;
+                take_raised();
+                if (nframes <= stop)
+                    return false;
+                Word* const r = frames[nframes - 1].base + ret;
+                r[0].u = 0;
+                r[1] = wi(1);
+                return true;
+            }
             if (e != nullptr && is_instance(e, &StopIteration::descriptor)) {
                 // (stop_iteration_left's work, here outside a host entry: nothing raised, the
                 // RuntimeError made pending with the StopIteration its cause and context)

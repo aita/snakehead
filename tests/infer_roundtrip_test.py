@@ -833,6 +833,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/raising_operand_order.py::show": INT_FOR_FLOAT,
     "tests/cases/text_changes_container.py::World.__init__:self.k": PARTIAL_TYPES,
     "tests/cases/escape_kept_by_runtime.py::burn": RECURSION,
+    "tests/cases/map_stop_iteration.py::inside": GENERATOR_KINDS,
+    "tests/cases/next_default_order.py::bad": BY_DESIGN_RAISE_ONLY,
     "tests/cases/except_as_paths.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::quiet": NARROWED_UNIONS,

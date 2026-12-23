@@ -46,6 +46,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
   `FileNotFoundError` of it, with `errno` and `strerror`, shown as `[Errno 2] nope`.
+- A StopIteration raised by the function of a `map()` or a `filter()` ends a loop over it, as in CPython, but
+  for good: a later `next()` of the same iterator gives StopIteration, where CPython's goes on with the
+  source's next element.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
