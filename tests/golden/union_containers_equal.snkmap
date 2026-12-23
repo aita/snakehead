@@ -1,0 +1,85 @@
+snakehead-sourcemap 1
+file union_containers_equal.cppm union_containers_equal.py
+0 95 main()
+53 8 class A:
+72 13 class B:
+file union_containers_equal.impl.cpp union_containers_equal.py
+0 95 main()
+g 30
+g 36
+g 60
+78 17 def dicts(n: dict[str, int] | None, m: dict[str, int] | None) -> bool:
+84 18 return n == m
+f 80 85 17 dicts
+88 21 def several(
+96 24 return n == m
+f 92 97 21 several
+100 27 def of_class(n: dict[str, A] | A, m: dict[str, A] | A) -> bool:
+106 28 return n == m
+f 102 107 27 of_class
+110 31 def tuples(n: tuple[int, str] | int, m: tuple[int, str] | int) -> bool:
+116 32 return n == m
+f 112 117 31 tuples
+120 35 def nested(
+128 39 return n == m
+f 124 129 35 nested
+132 42 def partial(a: A | B, b: A | None) -> bool:
+137 43 return a == b
+f 133 141 42 partial
+144 46 def differ(a: A | None, b: A | B) -> bool:
+149 47 return a != b
+f 145 153 46 differ
+156 50 def one_shared(a: int | A, b: str | A | None) -> bool:
+162 51 return a == b
+f 158 164 50 one_shared
+167 54 def main() -> None:
+206 55 d: dict[str, int] | None = {"a": 1}
+216 57 dicts({"a": 1}, {"a": 1}),
+224 58 dicts({"a": 1}, {"a": 2}),
+232 59 dicts({"a": 1}, None),
+240 60 dicts(None, None),
+248 56 print(
+249 57 dicts({"a": 1}, {"a": 1}),
+250 58 dicts({"a": 1}, {"a": 2}),
+251 59 dicts({"a": 1}, None),
+252 60 dicts(None, None),
+255 62 print(dicts({"a": 1, "b": 2}, {"b": 2, "a": 1}), d == {"a": 1}, d != {"b": 1})
+274 64 several([1], [1]),
+284 65 several({"a": 1}, {"a": 1}),
+294 66 several([1], {"a": 1}),
+304 67 several({"a": 1}, {"b": 1}),
+314 63 print(
+315 64 several([1], [1]),
+316 65 several({"a": 1}, {"a": 1}),
+317 66 several([1], {"a": 1}),
+318 67 several({"a": 1}, {"b": 1}),
+325 70 of_class({"a": A(1)}, {"a": A(1)}),
+333 71 of_class(A(1), A(1)),
+341 72 of_class({"a": A(1)}, {"a": A(2)}),
+349 69 print(
+350 70 of_class({"a": A(1)}, {"a": A(1)}),
+351 71 of_class(A(1), A(1)),
+352 72 of_class({"a": A(1)}, {"a": A(2)}),
+354 74 xs: list[dict[str, int] | A] = [{"a": 1}, A(1)]
+362 75 ys: list[dict[str, int] | A] = [{"a": 1}, A(1)]
+370 76 print(xs == ys, {"a": 1} in xs, A(2) in xs)
+377 77 print(tuples((1, "a"), (1, "a")), tuples((1, "a"), 1))
+399 79 nested([(1, {2: "x"})], [(1, {2: "x"})]),
+409 80 nested([(1, {2: "x"})], [(1, {2: "y"})]),
+419 78 print(
+420 79 nested([(1, {2: "x"})], [(1, {2: "x"})]),
+421 80 nested([(1, {2: "x"})], [(1, {2: "y"})]),
+423 82 zs: list[tuple[int, int] | dict[int, str]] = [(1, 2), {3: "c"}]
+432 83 nn: tuple[dict[str, bool] | None, int] | str = ({"k": True}, 1)
+438 84 print(d, xs, zs, nn)
+446 85 print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
+469 87 differ(None, B(1)),
+473 88 differ(A(2), A(2)),
+478 89 one_shared(1, "a"),
+484 90 one_shared(A(1), A(1)),
+490 86 print(
+491 87 differ(None, B(1)),
+492 88 differ(A(2), A(2)),
+493 89 one_shared(1, "a"),
+494 90 one_shared(A(1), A(1)),
+f 168 496 54 main

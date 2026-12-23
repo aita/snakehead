@@ -1483,6 +1483,10 @@ read out as a typed copy (DYNTO's rules). SystemExit.code, random.seed()/random(
 third_party_notices(), a NamedTuple's fields as a tuple and its hash come from the shared
 runtime.
 
+A union with a member that holds a typed dict or a tuple of one (`dict[str, int] | None`) names its
+members' types in the image (type tag 18; image version 22): the dict's entries are typed words,
+which `==` and the text of the union read by the type of the member the value is of.
+
 A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
 traceback module read the shared runtime's entries of the exception (natives over
 exception_traceback_read and the `tb.*` accessors), and an `__exit__` gets the exception's

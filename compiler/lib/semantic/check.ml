@@ -1279,12 +1279,14 @@ and field_access fs loc (b : expr) attr =
 and union_field fs loc given (b : expr) ts attr =
   let left = match List.assq_opt given fctx.narrowed_reads with Some (TUnion us) -> us | _ -> ts in
   let has = function
-    | TClass c when not (is_typeddict c || is_protocol c) -> ensure_fields fs.menv c ~reader:fs; find_field c attr <> None
+    | TClass c when not (is_typeddict c || is_protocol c) ->
+      ensure_fields fs.menv c ~reader:fs;
+      find_field c attr <> None || (match find_method c attr with Some m -> is_property m | None -> false)
     | _ -> false in
   (match List.filter (fun t -> not (has t)) left with
    | t :: _ -> error loc "%s has no attribute %s: a field is read of a union where each member's class has it, and %s has none" (ty_name (TUnion left)) attr (ty_name t)
    | [] -> ());
-  bind_first "union" loc b (fun b ->
+  bind_first fs "union" loc b (fun b ->
       let reads = List.map (fun t ->
           let k = Option.get (List.find_index (equal_ty t) ts) in
           (k, field_access fs loc (mk (UnionGet (b, k)) t b.loc) attr)) left in
@@ -1296,13 +1298,31 @@ and union_field fs loc given (b : expr) ts attr =
         | (k, r) :: rest -> mk (IfExp (mk (IsInstance (b, k)) TBool loc, expect_ty loc ~target:ty r, chain rest)) ty loc in
       chain reads)
 
+(* [x] as the union [u], which has its type's members: a `T | None` of an object, a pointer, is
+   None or a T of it. *)
+and as_union fs loc u (x : expr) =
+  match (x.ty, u) with
+  | TOptional t, TUnion _ ->
+    bind_first fs "operand" loc x (fun x ->
+        mk (IfExp (mk (IsNone (x, true)) TBool loc,
+                   expect_ty loc ~target:u (mk None_ TNone loc),
+                   expect_ty loc ~target:u { x with ty = t })) u loc)
+  | _ -> expect_ty loc ~target:u x
+
 (* [k] of [x] held in a local, evaluated once and before what [k] makes evaluates: [x] itself where
    it is a local already, else in a hidden one (the statements of an expression, Comp). *)
-and bind_first name loc (x : expr) (k : expr -> expr) =
+and bind_first ?(always = false) fs name loc (x : expr) (k : expr -> expr) =
   match x.e with
-  | Local _ | Self -> k x
+  | (Local _ | Self) when not always -> k x
   | _ ->
+    (* a name of its own: each attribute of p.node.r.line starts at one place, and an expression
+       may be checked for several tests (p.node.line in (1, 2)) *)
+    let rec free n =
+      let part = if n = 1 then name else Printf.sprintf "%s%d" name n in
+      if Hashtbl.mem fs.vars (Hidden.part part loc) then free (n + 1) else part in
+    let name = free 1 in
     let v = new_var (Hidden.part name loc) x.ty in
+    Hashtbl.replace fs.vars v.vname v;
     (* (ids in order: Cpp_shape.place declares a local at the first statement by id) *)
     let first = mk_stmt (Assign (v, x)) x.loc in
     let r = k (mk (Local v) x.ty x.loc) in
@@ -1844,7 +1864,8 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     error loc "`is` on a frozen dataclass of values is not supported: it is a value here, with no identity of its own (compare with ==)"
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when compared_as_union x.ty y.ty <> None ->
     let u = union_operands loc x.ty y.ty in
-    let x = expect_ty loc ~target:u x and y = expect_ty loc ~target:u y in
+    let x = as_union fs loc u x in
+    let y = as_union fs loc u y in
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && not c.deq && find_method c "__eq__" = None ->
     (* @dataclass(eq=False): object's __eq__, identity *)

@@ -57,7 +57,7 @@ let items t = List.rev t.items
 type const = KInt of int64 | KFloat of float | KStr of string | KRaw of int64  (* KRaw: a word's bits (an Any's) *)
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict of int * int | DClass of int | DOpt of int
-           | DTuple of int list | DExc | DGen | DFn | DAny | DTupleOf of int
+           | DTuple of int list | DExc | DGen | DFn | DAny | DAnyOf of int list | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DType   (* a type object: its descriptor's address *)
            | DEnum of int * int * (int * int) list * int * int
@@ -485,6 +485,16 @@ let rec flag_of (t : ty) =
 (* an enum's own __str__ or __repr__ (a function taking the member): its funcref + 1, 0 for none *)
 let enum_dunder (f : func option) = match f with Some f -> funcref (func_link f) + 1 | None -> 0
 
+(* whether a value of type t holds a typed dict where nothing says its values' type: held as an
+   Any (a union's member), a dict's words are not Anys, so a union that may hold one names its
+   members (DAnyOf), for == and its text. An object's fields have their class's types. *)
+let rec holds_typed_dict (t : ty) =
+  match base_ty t with
+  | TDict _ as d -> not (is_adict d)
+  | TList e | TTupleOf e | TOptional e -> holds_typed_dict e
+  | TTuple ts | TUnion ts -> List.exists holds_typed_dict ts
+  | _ -> false
+
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
@@ -527,10 +537,11 @@ let rec type_index loc (t : ty) : int =
     | TJob _ | TExecutor -> DAny
     | TTraceback -> DAny   (* (the shared runtime's entry, an object an Any word holds as it is) *)
     | TBytes | TByteArray -> DAny   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)   (* (an object of dynamic.inc's: a Future, an executor) *)
-    | TUnion _ when union_ok t -> DAny
+    | TUnion ts when union_ok t -> any_of loc ts
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
+    | DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts)
     | DList (e, 0) -> Printf.sprintf "l%d" e
     | DList (e, k) -> Printf.sprintf "l%d/%d" e k
     | DTupleOf e -> Printf.sprintf "T%d" e
@@ -540,6 +551,26 @@ let rec type_index loc (t : ty) : int =
     | DClass c -> Printf.sprintf "c%d" c
     | DOpt e -> Printf.sprintf "o%d" e
     | DTuple ts -> "t" ^ String.concat "," (List.map string_of_int ts) in
+  intern !img.types key (fun () -> d)
+
+(* an Any that holds one of [ts]: its members' types where one may hold a typed dict (each list,
+   dict and tuple member; a tuple is held as one of Anys), else any Any *)
+and any_of loc (ts : ty list) =
+  let ts = List.concat_map (fun t -> match base_ty t with TUnion us -> us | TOptional u -> [ u ] | t -> [ t ]) ts in
+  if not (List.exists holds_typed_dict ts) then DAny
+  else begin
+    let item t = let d = any_of loc [ t ] in intern_any d in
+    DAnyOf (List.filter_map (fun t ->
+        match base_ty t with
+        | TTuple us -> let us = List.map item us in Some (intern !img.types ("t" ^ String.concat "," (List.map string_of_int us)) (fun () -> DTuple us))
+        | TTupleOf u -> let u = item u in Some (intern !img.types (Printf.sprintf "T%d" u) (fun () -> DTupleOf u))
+        | TList _ -> Some (type_index loc t)
+        | TDict _ as d when not (is_adict d) -> Some (type_index loc t)
+        | _ -> None) ts)
+  end
+
+and intern_any d =
+  let key = match d with DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts) | _ -> "a" in
   intern !img.types key (fun () -> d)
 
 (* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced
@@ -3950,7 +3981,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 21;
+  u16 b 22;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -3972,6 +4003,7 @@ let write_image ~entry =
       | DTuple ts -> Buffer.add_uint8 b 9; u32 b (List.length ts); List.iter (u32 b) ts
       | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11 | DFn -> Buffer.add_uint8 b 12
       | DAny -> Buffer.add_uint8 b 13
+      | DAnyOf ts -> Buffer.add_uint8 b 18; u32 b (List.length ts); List.iter (u32 b) ts
       | DTupleOf e -> Buffer.add_uint8 b 14; u32 b e
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DType -> Buffer.add_uint8 b 17
