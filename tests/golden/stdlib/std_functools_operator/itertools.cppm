@@ -12,9 +12,9 @@
 // when the function is called.
 //
 // Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-// argument). zip_longest() takes two iterables of one type, and groupby() a key giving the
-// elements' type: narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable
-// (an attribute of a function), starmap and zip_longest of other numbers or types of iterables
+// argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
+// groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
+// yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
 // (their types depend on the number of iterables), groupby with a key of another type (generic
 // overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
 // with a function of two types, count() of floats.
@@ -22,7 +22,8 @@
 // Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 // groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
 // pairwise(), product(), permutations(), combinations() and combinations_with_replacement(), among
-// others, the equivalents in Doc/library/itertools.rst. Copyright (c) 2001 Python Software
+// others, the equivalents in Doc/library/itertools.rst; the functions' docstrings are
+// Modules/itertoolsmodule.c's. Copyright (c) 2001 Python Software
 // Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 // CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). The documentation's code
 // is also under the Zero-Clause BSD license. Changes: written in Python (the C functions) in the
@@ -46,8 +47,8 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 export namespace snk::itertools {
 
-// L78: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
-// Running totals (with +, or func), starting from initial when it is given.
+// L91: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
+// Return series of accumulated sums (or other binary function results).
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
@@ -66,6 +67,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     T total;
     snakehead::list<T> first;
     T element;
+    snakehead::list<T> _take_1;
     T value_1;
     T result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
@@ -76,7 +78,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
                std::variant<T, std::monostate> initial = std::variant<T,
                std::monostate>{std::in_place_index<1>});
 
-    // L90: for: the body, to its next yield (false when it ends)
+    // L103: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -103,13 +105,13 @@ template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
 {
 }
 
-// L90: for: the body, to its next yield (false when it ends)
+// L103: for: the body, to its next yield (false when it ends)
 template <class T> bool accumulate<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L91: total = total + element if func is None else func(total, element)
+            // L104: total = total + element if func is None else func(total, element)
             if (func == nullptr) {
                 value_1 = total + element;
             } else {
@@ -121,7 +123,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
                 value_1 = result_1;
             }
             total = value_1;
-            // L92: yield total
+            // L105: yield total
             out = total;
             tstate_1 = 1;
             return true;
@@ -145,6 +147,9 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -153,19 +158,21 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         if (initial.index() != 1) {
             total = *std::get_if<0>(&initial);
         } else {
-            first = ::snk::itertools::_take<T>(it);
+            // L98: first = _take(it)
+            _take_1 = ::snk::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            first = _take_1;
             if (snakehead::len(first) == 0) {
                 state = -1;
                 return false;
             }
             total = first[0];
         }
-        // L89: yield total
-        out = total;
+        // L102: yield total
+        snakehead::shadow::root<1>(snk_roots_, out = total);
         state = 1;
         return true;
     case 1:;
@@ -173,12 +180,15 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L90: for element in it:
+        // L103: for element in it:
         generator_1 = it;
     case 2:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 2;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
         if (snakehead::raised()) {
             state = -1;
@@ -199,6 +209,7 @@ template <class T> SNK_ALWAYS_INLINE bool accumulate<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool accumulate<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -223,6 +234,7 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->first);
     snakehead::trace(t, this->element);
+    snakehead::trace(t, this->_take_1);
     snakehead::trace(t, this->value_1);
     snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
@@ -246,18 +258,23 @@ template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumu
 
 namespace snk::itertools {
 
-// L293: def _take[T](it: Iterator[T]) -> list[T]:
+// L364: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    // L294: for x in it:
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
+        snakehead::shadow::root<0>(snk_roots_, x);
         return snakehead::list<T>{x};
     }
-    SNK_CHECK(294);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_CHECK(365);
     return snakehead::list<T>();
 }
 

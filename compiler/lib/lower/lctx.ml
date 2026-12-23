@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The lowering's contexts: the function being lowered (fctx) and the place in it (sctx),
    fresh C++ names, and what leaving the function or a loop from here takes. *)
 
@@ -161,6 +162,11 @@ let tb_entry fx line : C.stmt list =
    lowered, which adds this frame's traceback entry (COMPILER.md "Exceptions", questions 3 and 7). *)
 let check_stmt fx sx : C.stmt =
   if fx.framed then C.s (C.Test (C.TCheck !cur_line)) else when_ raised (tb_entry fx !cur_line @ exit_stmt fx sx)
+
+(* The test after an operation whose own result says it failed (a false status, a null place):
+   SNK_REQUIRE(ok) at the line being lowered. *)
+let require_stmt fx sx (ok : C.expr) : C.stmt =
+  if fx.framed then C.s (C.Test (C.TRequire (ok, !cur_line))) else when_ (C.Un ("!", ok)) (tb_entry fx !cur_line @ exit_stmt fx sx)
 
 (* The test after a guard, whose body added the entry where the exception passed it: SNK_PASS. *)
 let pass_stmt fx sx : C.stmt =

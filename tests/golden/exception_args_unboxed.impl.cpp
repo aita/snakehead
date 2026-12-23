@@ -42,8 +42,8 @@ void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str> expected)
     static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->pos = pos;
-    this->expected = snakehead::shaded(expected);
+    this->pos = snakehead::stored<Pos>(this, pos);
+    this->expected = snakehead::stored<snakehead::list<snakehead::str>>(this, expected);
 }
 
 void ParseError::trace_fields(snakehead::Tracer& t) const
@@ -69,8 +69,14 @@ void KindError::init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where
     static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(where));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, where);
     snakehead::set_exception_args(this, snakehead::box(snakehead::str(enum_name_(kind))),
                                   snakehead::box(std::get<0>(where)));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, where);
+    snakehead::shadow::safe_point();
     this->kind = kind;
 }
 
@@ -95,37 +101,53 @@ void main()
     static constexpr snakehead::Function fn_{"main", "exception_args_unboxed.py", 31};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), ParseError*, KindError*, Kind, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L33: raise ParseError(Pos(1, 2), ["a", "b"])
             ParseError* parseerror_1 = snakehead::init(snakehead::make<ParseError>(), Pos{1, 2},
                                                        snakehead::list<snakehead::str>{"a", "b"});
+            snakehead::shadow::root<0>(snk_roots_, parseerror_1);
             SNK_CHECK(33);
+            snakehead::shadow::safe_point();
             SNK_RAISE(parseerror_1, 33);
         },
         snakehead::except<ParseError>([&](ParseError* e) {
             snakehead::print(e->pos, e->expected);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L37: raise KindError(Kind.PARSE, (3, 4))
-            KindError* kinderror_1 = snakehead::init(snakehead::make<KindError>(), Kind::PARSE,
-                                                     std::pair<snakehead::Int,
-                                                     snakehead::Int>{3, 4});
+            KindError* kinderror_1 = snakehead::init_rooted(snakehead::make<KindError>(),
+                                                            Kind::PARSE, std::pair<snakehead::Int,
+                                                            snakehead::Int>{3, 4});
+            snakehead::shadow::root<1>(snk_roots_, kinderror_1);
             SNK_CHECK(37);
+            snakehead::shadow::safe_point();
             SNK_RAISE(kinderror_1, 37);
         },
         snakehead::except<KindError>([&](KindError* k) {
             // L39: print(k.kind, k, repr(k), len(k.args))
             Kind snk_h_print_arg0_39_8 = k->kind;
+            snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg0_39_8);
             snakehead::str snk_h_print_arg2_39_8 = snakehead::exception_repr(k);
-            snakehead::Int snk_h_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k));
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_39_8);
+            snakehead::shadow::safe_point();
+            std::int64_t snk_h_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k)).value();
+            snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_39_8 = snakehead::exception_str(k);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_39_8);
+            snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_arg0_39_8, snk_h_print_text1_39_8, snk_h_print_arg2_39_8,
                              snk_h_print_arg3_39_8);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg0_39_8);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_39_8);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_39_8);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }
@@ -138,6 +160,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::exception_args_unboxed::main();
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (exception_args_unboxed.py's top): it runs once, at the first import of the module (again after one that raised).

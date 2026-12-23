@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 
 type __ = Obj.t
 
@@ -843,8 +844,8 @@ val ascending :
 val reverse_last_neq : 'a1 list -> int -> int -> 'a1 list
 
 val descending :
-  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int -> (('a1
-  list * int) * int) option
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int ->
+  (('a1 list * int) * int) option
 
 val count_run :
   ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> (int * 'a1 list)
@@ -1259,8 +1260,8 @@ val sum_vals :
   program -> heap -> value -> value list -> (value * heap) outcome
 
 val extreme :
-  program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string -> 'a1
-  outcome
+  program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string ->
+  'a1 outcome
 
 val int_truediv :
   program -> Big_int_Z.big_int -> Big_int_Z.big_int -> float option
@@ -1312,8 +1313,8 @@ val call :
 
 val show :
   program -> (ty -> exc list -> bool list -> value list -> heap ->
-  (value * heap) outcome) -> int -> bool -> value -> heap -> (int list * heap)
-  outcome
+  (value * heap) outcome) -> int -> bool -> value -> heap -> (int
+  list * heap) outcome
 
 val no_opq :
   ty -> exc list -> bool list -> value list -> heap -> (value * heap) outcome
@@ -1337,6 +1338,8 @@ val fact_local : fact -> int
 val fact_eqb : fact -> fact -> bool
 
 val forget : int -> fact list -> fact list
+
+val meet : fact list -> fact list -> fact list
 
 val narrow : bool -> expr -> fact list
 
@@ -1425,8 +1428,8 @@ val check_stmt :
   (fact list * bool) option
 
 val check_stmts :
-  cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt list
-  -> (fact list * bool) option
+  cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt
+  list -> (fact list * bool) option
 
 val check_func : cls list -> sig0 list -> func -> bool
 

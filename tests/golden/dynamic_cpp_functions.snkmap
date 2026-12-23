@@ -1,0 +1,127 @@
+snakehead-sourcemap 1
+file dynamic_cpp_functions.cppm dynamic_cpp_functions.py
+20 21 def counter(start):
+46 28 def evens(limit: int) -> Iterator[int]:
+77 15 def both(x):
+92 45 inc = lambda v, by=1: v + by
+100 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
+107 51 print(apply_all([p, inc, twice, len], [1, 2, 3]) if False else apply_all([p, inc, twice], 3))
+114 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+157 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+171 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+185 64 nums.sort(key=abs)
+192 66 nums.sort(key=lambda v: -v, reverse=True)
+file dynamic_cpp_functions.impl.cpp dynamic_cpp_functions.py
+35 22 n = start
+46 23 while True:
+53 24 yield n
+63 25 n += 1
+c 22 75 21 counter
+133 29 i = 0
+148 30 while i < limit:
+164 31 yield i
+180 32 i += 2
+c 120 192 28 evens
+236 10 def power(base, exp=2, *, scale=1):
+247 11 return scale * base**exp
+f 237 256 10 power
+258 15 def both(x):
+266 16 return f(g(x))
+f 259 275 15 both
+284 14 def compose(f, g):
+289 15 def both(x):
+295 18 return both
+f 285 298 14 compose
+301 35 def apply_all(fs, v):
+311 36 out = []
+327 37 for f in fs:
+341 38 out.append(f(v))
+348 37 for f in fs:
+350 39 return out
+f 302 351 35 apply_all
+353 45 inc = lambda v, by=1: v + by
+f 354 367 45 <lambda>
+371 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
+f 372 384 48 <lambda>
+388 51 print(apply_all([p, inc, twice, len], [1, 2, 3]) if False else apply_all([p, inc, twice], 3))
+f 389 402 51 <lambda>
+406 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+f 407 418 52 <lambda>
+f 426 438 52 <lambda>
+f 446 458 52 <lambda>
+f 466 478 52 <lambda>
+f 486 497 52 <lambda>
+505 42 def values():
+530 43 p = power
+570 44 print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))
+608 45 inc = lambda v, by=1: v + by
+612 46 twice = compose(inc, inc)
+617 47 print(inc(1), inc(1, by=5), twice(10), compose(p, inc)(2))
+648 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
+674 49 for name in sorted(table):
+692 50 print(name, table[name](7))
+702 49 for name in sorted(table):
+705 51 print(apply_all([p, inc, twice, len], [1, 2, 3]) if False else apply_all([p, inc, twice], 3))
+756 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+776 53 try:
+780 54 print(call())
+l 777 784
+786 56 print("TE", e)
+l 785 787
+788 53 try:
+f 506 791 42 values
+793 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+f 794 807 61 <lambda>
+f 812 825 61 <lambda>
+829 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+f 830 843 62 <lambda>
+f 848 861 62 <lambda>
+865 64 nums.sort(key=abs)
+f 866 878 64 <lambda>
+882 66 nums.sort(key=lambda v: -v, reverse=True)
+f 883 895 66 <lambda>
+900 59 def keys():
+905 60 words = ["pear", "fig", "banana", "kiwi"]
+920 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+940 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+954 63 nums = [5, -3, 2, -8]
+958 64 nums.sort(key=abs)
+962 65 print(nums)
+966 66 nums.sort(key=lambda v: -v, reverse=True)
+975 67 print(nums)
+f 901 978 59 keys
+981 70 def generators():
+986 71 c = counter(10)
+1047 72 print(next(c), next(c))
+1059 73 for i, v in enumerate(c):
+1089 74 if i == 2:
+1093 75 break
+1095 76 print("enum", i, v)
+1100 73 for i, v in enumerate(c):
+1103 77 print(list(zip("abc", counter(0))), list(evens(7)), sum(evens(10)))
+1132 78 g = evens(5)
+1136 79 a, b, c3 = g
+1151 80 print(a, b, c3)
+1156 81 try:
+1160 82 x, y = evens(8)
+l 1157 1168
+1170 84 print("VE", e)
+l 1169 1172
+1173 81 try:
+1174 85 it = evens(4)
+1178 86 print(next(it), next(it), next(it, "end"))
+1196 87 ev = evens(9)
+1200 88 print(2 in ev, 3 in ev, next(ev, "none"))
+1216 89 seen = []
+1222 90 for v in counter(1):
+1232 91 if v > 3:
+1236 92 break
+1238 93 seen.append(v)
+1242 90 for v in counter(1):
+1244 94 print(seen)
+f 982 1247 70 generators
+1250 98 values()
+1258 99 keys()
+1261 100 generators()
+f 1251 1264 1 <module>
+1267 98 values()

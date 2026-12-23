@@ -12,6 +12,17 @@
 // may only say that it is abstract (`...`, pass, a docstring, raise NotImplementedError): compiled,
 // it raises NotImplementedError, which only a call through super() could reach. Not yet
 // (COMPILER.md, Not yet): ABCMeta, register(), abstract properties and class methods.
+//
+// The docstrings of ABC and abstractmethod are CPython 3.14's Lib/abc.py, which says:
+// Copyright 2007 Google, Inc. All Rights Reserved.
+// Licensed to PSF under a Contributor Agreement.
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+// Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
+// Changes: a note where Snakehead is narrower.
+module;
+
+#include "snakehead/check.hpp"
+
 module abc;
 
 import snakehead;

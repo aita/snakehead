@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* A unified diff of two texts (snakehead fmt --diff), three lines of context. *)
 
 let lines s =

@@ -1,50 +1,50 @@
 snakehead-sourcemap 1
 file registry.hpp registry.py
-16 4 class Player:
+18 4 class Player:
 file registry.cpp registry.py
 25 5 def __init__(self, name: str) -> None:
-30 6 self.name = name
-31 7 REGISTRY.append(self)
-f 26 32 5 __init__
-35 10 def log(what: str) -> int:
-40 11 EVENTS.append(what)
-41 12 return len(EVENTS)
-f 36 42 10 log
-45 23 def bump() -> None:
-50 24 items.append(len(items) + LEVELS[2])
-f 46 51 23 bump
-54 15 EVENTS: list[str] = []
-60 16 REGISTRY: list[Player] = []
-61 17 LEVELS: tuple[int, ...] = (1, 2, 3)
-62 18 items: list[int] = [1, 2]
-64 19 HERO = Player("hero")
-69 20 FIRST = log("registry")
-f 55 73 1 <module>
-76 15 EVENTS: list[str] = []
+32 6 self.name = name
+35 7 REGISTRY.append(self)
+f 26 38 5 __init__
+41 10 def log(what: str) -> int:
+46 11 EVENTS.append(what)
+48 12 return len(EVENTS)
+f 42 49 10 log
+52 23 def bump() -> None:
+57 24 items.append(len(items) + LEVELS[2])
+f 53 59 23 bump
+62 15 EVENTS: list[str] = []
+69 16 REGISTRY: list[Player] = []
+71 17 LEVELS: tuple[int, ...] = (1, 2, 3)
+75 18 items: list[int] = [1, 2]
+79 19 HERO = Player("hero")
+89 20 FIRST = log("registry")
+f 63 97 1 <module>
+100 15 EVENTS: list[str] = []
 file rules.hpp rules.py
 file rules.cpp rules.py
 14 8 def rule_count() -> int:
 19 9 return len(RULES) + DONE
 f 15 20 8 rule_count
 23 2 import registry
-30 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
-33 5 DONE = registry.log("rules")
-f 24 37 1 <module>
-40 2 import registry
+31 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
+35 5 DONE = registry.log("rules")
+f 24 44 1 <module>
+47 2 import registry
 file lazy.hpp lazy.py
 file lazy.cpp lazy.py
 14 5 def made() -> list[int]:
 19 6 registry.log("lazy")
-21 7 return []
-f 15 22 5 made
-25 2 import registry
-33 10 calls = made()
-f 26 37 1 <module>
-40 2 import registry
+22 7 return []
+f 15 23 5 made
+26 2 import registry
+35 10 calls = made()
+f 27 44 1 <module>
+47 2 import registry
 file tables.hpp tables.py
 0 61 main()
-26 15 class Vec:
-35 29 class Walker:
+27 15 class Vec:
+36 29 class Walker:
 file tables.cpp tables.py
 0 61 main()
 41 30 def __init__(self) -> None:
@@ -58,30 +58,31 @@ f 51 57 33 where
 f 61 67 37 area
 70 41 def counted() -> int:
 75 42 import lazy
-77 43 lazy.calls.append(len(lazy.calls))
-78 44 return len(lazy.calls)
-f 71 79 41 counted
-82 47 def main() -> None:
-88 48 print(registry.EVENTS)
-89 49 registry.items.append(3)
-90 50 bump()
-92 51 print(registry.items, len(registry.items), LEVELS)
-95 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-105 53 NAMES.append("c")
-107 54 print(NAMES, LOOKUP, area(), START)
-111 55 print(RULES, rule_count())
-115 56 print(counted(), counted())
-120 57 print(registry.EVENTS)
-f 83 121 47 main
-124 9 import registry
-131 11 from rules import RULES, rule_count
-133 20 ORIGIN = Vec(1, 2)
-134 21 NAMES: list[str] = ["a", "b"]
-135 22 SIZES: Final = (3, 4)
-136 23 SCALE = 2.5
-137 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-143 25 _hidden = [10]
-145 26 START = log("tables")
-f 125 149 1 <module>
-152 9 import registry
-171 47 def main() -> None:
+78 43 lazy.calls.append(len(lazy.calls))
+80 44 return len(lazy.calls)
+f 71 81 41 counted
+84 47 def main() -> None:
+94 48 print(registry.EVENTS)
+96 49 registry.items.append(3)
+98 50 bump()
+101 51 print(registry.items, len(registry.items), LEVELS)
+105 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+127 53 NAMES.append("c")
+130 54 print(NAMES, LOOKUP, area(), START)
+138 55 print(RULES, rule_count())
+146 56 print(counted(), counted())
+158 57 print(registry.EVENTS)
+f 85 160 47 main
+163 9 import registry
+171 11 from rules import RULES, rule_count
+174 20 ORIGIN = Vec(1, 2)
+176 21 NAMES: list[str] = ["a", "b"]
+179 22 SIZES: Final = (3, 4)
+182 23 SCALE = 2.5
+183 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+197 25 _hidden = [10]
+200 26 START = log("tables")
+f 164 208 1 <module>
+211 9 import registry
+230 47 def main() -> None:
+235 61 main()

@@ -1,5 +1,5 @@
-// The deterministic mode of jobs (set_default_max_workers(0); COMPILER.md, Jobs,
-// V5-7): each job runs at its submit, on the caller's thread, on a heap of its own. The same
+// The deterministic mode of jobs (set_default_max_workers(0); COMPILER.md,
+// Jobs): each job runs at its submit, on the caller's thread, on a heap of its own. The same
 // program twice gives the same output, line for line: the jobs' prints (some in pieces, beside the
 // main thread's own unended line), their results, and a job that faults, whose fault result()
 // gives again. done() is true as soon as submit returns, and no thread is started. Built and run by

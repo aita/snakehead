@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The fields that may be read before they are set (follow-up; COMPILER.md, Classes).
 
    Every class with an __init__ is made in two phases, so a method a subclass overrides, called
@@ -374,3 +375,52 @@ let classes (p : program) =
           | _ -> ()) m.items) p.modules;
   protocol_bindings p;
   pattern_reads p
+
+(* -- reflection's facts, shared by the C++ path's member tables (Lower.Reflect_tables) and the
+   VM's class records -- *)
+
+(* The classes whose objects carry their descriptor and get a table. *)
+let has_table (c : cls) =
+  (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
+  && (match c.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false)
+
+(* 3.4: the table lists every non-dunder attribute CPython would find. *)
+let rec closed (c : cls) =
+  has_table c && c.ckind = CKPlain && match c.base with None -> true | Some b -> closed b
+
+(* The fields in the order CPython's __dict__ holds them: as __init__ first assigns them.
+   Where that leaves some out, a construction that may skip a base's __init__ (item 6): its
+   super().__init__() and its writes of a base's fields under an `if`, a loop or the like count
+   too, where they first come, so a path that runs them has them in its order, a field no path
+   sets comes last, and vars() leaves out the ones an object has not set. An object that is not
+   complete lists its set fields in the order it records instead (Semantic.Unset.order_root). *)
+let rec vars_order ?(nested = false) (c : cls) : string list =
+  let add acc n = if List.mem n acc then acc else acc @ [ n ] in
+  let base_order acc = match c.base with Some b -> List.fold_left add acc (vars_order ~nested b) | None -> acc in
+  let own n = List.exists (fun (f : field) -> f.fname = n) c.fields in
+  (* a statement below the top level: its base __init__ call and its writes of base fields *)
+  let rec inner acc (s : stmt) =
+    match s.s with
+    | SetField ({ e = Self; _ }, _, f, _) when not (own f.fname) -> add acc f.fname
+    | _ when is_base_init s -> base_order acc
+    | _ -> List.fold_left (List.fold_left inner) acc (stmt_blocks s) in
+  match own_init c with
+  | Some m ->
+    let order = List.fold_left (fun acc (s : stmt) ->
+        match s.s with
+        | SetField ({ e = Self; _ }, _, f, _) -> add acc f.fname
+        | _ when is_base_init s -> base_order acc
+        | _ when nested -> List.fold_left (List.fold_left inner) acc (stmt_blocks s)
+        | _ -> acc) [] m.mbody in
+    let rec all (k : cls) = (match k.base with Some b when has_table b -> all b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
+    (* a field no path of the construction sets comes last: only a write after it sets it, and
+       CPython's __dict__ puts it after the others. A class with fields that may be read before
+       they are set (a skipped base __init__, a late field, or a @dataclass(init=False)'s own
+       __init__ leaving one out) needs the full order, so that vars() falls back to the object's
+       record of the fields it set (the runtime reads it where the class is not complete) *)
+    if (not nested) && (c.skips_base_init || c.maybe_unset <> []) && List.length order < List.length (all c) then
+      List.fold_left add (vars_order ~nested:true c) (all c)
+    else order
+  | None when c.dataclass -> List.map (fun (f : field) -> f.fname) (dc_fields c)
+  | None -> (match c.base with Some b when has_table b -> vars_order ~nested b | _ -> [])
+

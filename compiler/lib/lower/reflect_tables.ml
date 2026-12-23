@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Reflection's member tables (step 1b; COMPILER.md, Reflection): one constant
    snakehead::TypeTable per class once the program reflects at all (R2 = b), which the class's
    descriptor points to (`members`), and the facts the runtime reads from it.
@@ -59,16 +60,8 @@ let pool_decls () =
 
 let is_dunder n = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n (String.length n - 2) 2 = "__"
 
-let mangle = Hir.mangle_private
-
-(* The classes whose objects carry their descriptor and get a table. *)
-let has_table (c : cls) =
-  (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
-  && (match c.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false)
-
-(* 3.4: the table lists every non-dunder attribute CPython would find. *)
-let rec closed (c : cls) =
-  has_table c && c.ckind = CKPlain && match c.base with None -> true | Some b -> closed b
+let has_table = Semantic.Unset.has_table
+let closed = Semantic.Unset.closed
 
 let own_init = Semantic.Unset.own_init
 let is_base_init = Semantic.Unset.is_base_init
@@ -103,41 +96,7 @@ let rec owner_of (c : cls) name =
   if List.exists (fun (f : field) -> f.fname = name) c.fields then Some c
   else match c.base with Some b when has_table b -> owner_of b name | _ -> None
 
-(* The fields in the order CPython's __dict__ holds them: as __init__ first assigns them.
-   Where that leaves some out, a construction that may skip a base's __init__ (item 6): its
-   super().__init__() and its writes of a base's fields under an `if`, a loop or the like count
-   too, where they first come, so a path that runs them has them in its order, a field no path
-   sets comes last, and vars() leaves out the ones an object has not set. An object that is not
-   complete lists its set fields in the order it records instead (Semantic.Unset.order_root). *)
-let rec vars_order ?(nested = false) (c : cls) : string list =
-  let add acc n = if List.mem n acc then acc else acc @ [ n ] in
-  let base_order acc = match c.base with Some b -> List.fold_left add acc (vars_order ~nested b) | None -> acc in
-  let own n = List.exists (fun (f : field) -> f.fname = n) c.fields in
-  (* a statement below the top level: its base __init__ call and its writes of base fields *)
-  let rec inner acc (s : stmt) =
-    match s.s with
-    | SetField ({ e = Self; _ }, _, f, _) when not (own f.fname) -> add acc f.fname
-    | _ when is_base_init s -> base_order acc
-    | _ -> List.fold_left (List.fold_left inner) acc (stmt_blocks s) in
-  match own_init c with
-  | Some m ->
-    let order = List.fold_left (fun acc (s : stmt) ->
-        match s.s with
-        | SetField ({ e = Self; _ }, _, f, _) -> add acc f.fname
-        | _ when is_base_init s -> base_order acc
-        | _ when nested -> List.fold_left (List.fold_left inner) acc (stmt_blocks s)
-        | _ -> acc) [] m.mbody in
-    let rec all (k : cls) = (match k.base with Some b when has_table b -> all b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
-    (* a field no path of the construction sets comes last: only a write after it sets it, and
-       CPython's __dict__ puts it after the others. A class with fields that may be read before
-       they are set (a skipped base __init__, a late field, or a @dataclass(init=False)'s own
-       __init__ leaving one out) needs the full order, so that vars() falls back to the object's
-       record of the fields it set (the runtime reads it where the class is not complete) *)
-    if (not nested) && (c.skips_base_init || c.maybe_unset <> []) && List.length order < List.length (all c) then
-      List.fold_left add (vars_order ~nested:true c) (all c)
-    else order
-  | None when c.dataclass -> List.map (fun (f : field) -> f.fname) (dc_fields c)
-  | None -> (match c.base with Some b when has_table b -> vars_order ~nested b | _ -> [])
+let vars_order = Semantic.Unset.vars_order
 
 (* -- the C++ ---------------------------------------------------------------------- *)
 
@@ -150,6 +109,8 @@ let ft_any_elems = 1 and ft_literal = 2 and ft_opaque = 4
 
 let kind_of_name = function
   | "None" -> "None" | k -> k
+
+let container t = Printf.sprintf "snakehead::reflect::container_descriptor<%s>()" (cty t)
 
 (* A field type: its kind, width, whether it may be None, its class or Enum, its flags. *)
 let rec field_type (t : ty) : string * int * bool * string * int =
@@ -168,10 +129,12 @@ let rec field_type (t : ty) : string * int * bool * string * int =
     ("Class", 0, false, "nullptr", ft_opaque)
   | TClass c -> ("Class", 0, false, "&" ^ desc_owner c ^ "::descriptor", 0)
   | TOptional t -> let k, w, _, c, f = field_type t in (k, w, true, c, f)
-  | TList TAny -> ("List", 0, false, "nullptr", ft_any_elems)
-  | TList _ -> ("List", 0, false, "nullptr", ft_opaque)
-  | TDict (TStr, TAny) -> ("Dict", 0, false, "nullptr", ft_any_elems)
-  | TDict _ -> ("Dict", 0, false, "nullptr", ft_opaque)
+  (* (a list's or dict's class: its container's descriptor, which reflect.get_list() and get_dict()
+     compare with the one asked for) *)
+  | TList TAny -> ("List", 0, false, container t, ft_any_elems)
+  | TList _ -> ("List", 0, false, container t, ft_opaque)
+  | TDict (TStr, TAny) -> ("Dict", 0, false, container t, ft_any_elems)
+  | TDict _ -> ("Dict", 0, false, container t, ft_opaque)
   | TSet _ | TFrozenSet _ -> ("Set", 0, false, "nullptr", ft_opaque)
   | TTuple _ | TTupleOf _ -> ("Tuple", 0, false, "nullptr", ft_opaque)
   | TFunc _ -> ("Function", 0, false, "nullptr", ft_opaque)
@@ -245,6 +208,9 @@ let rec initvar_default (x : expr) =
 
 (* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
    its InitVars), its ClassVars, its methods. *)
+(* The C++ name of a property's snakehead::PropertyAccess (its getter's: that and get_). *)
+let property_name (c : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp c.cname) ("prop_" ^ m.mname ^ "_")
+
 let members (c : cls) =
   let cn = cls_cpp c in
   let unset = maybe_unset c in
@@ -270,7 +236,7 @@ let members (c : cls) =
         Some (Printf.sprintf "static_cast<std::uint32_t>(offsetof(%s, fields_set_) - snakehead::object_offset_of<%s>%s), %d" gn gn
                 (if bit < 64 then "" else Printf.sprintf " + %d" (8 * (bit / 64))) (bit mod 64))
       | None -> None in
-    { mname_ = mangle c f.fname; mkind = "Field"; mflags = flags; mtype = Some f.fty; moffset = offset owner f; mtags = o.ftags; mmeta = o.fmeta;
+    { mname_ = f.fname; mkind = "Field"; mflags = flags; mtype = Some f.fty; moffset = offset owner f; mtags = o.ftags; mmeta = o.fmeta;
       mvalue = "nullptr"; mset; morder = order_index c f.fname;
       mdef = (match bit_field c f.fname with Some (g, _) when is_defaultable g f.fname -> default_words g | _ -> 0); mdefault = None } in
   let own_fields =
@@ -280,20 +246,47 @@ let members (c : cls) =
           let inherited = List.exists (fun (g : field) -> g.fname = f.fname && g == f) base_dfields in
           if inherited then None
           else if f.fopts.finitvar then
-            Some { mname_ = mangle c f.fname; mkind = "InitVar"; mflags = (if f.fdefault <> None then mf_has_default else 0);
+            Some { mname_ = f.fname; mkind = "InitVar"; mflags = (if f.fdefault <> None then mf_has_default else 0);
                    mtype = Some f.fty; moffset = "0"; mtags = []; mmeta = [];
                    mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = Option.bind f.fdefault initvar_default }
           else Some (field_member f)) c.dfields
       @ List.filter_map (fun (f : field) -> if List.exists (fun (g : field) -> g.fname = f.fname) c.dfields then None else Some (field_member f)) c.fields
     else List.map field_member c.fields in
   let classvars = List.map (fun (k : const) ->
-      { mname_ = mangle c k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some k.kty; moffset = "0"; mtags = []; mmeta = [];
+      (* an int ClassVar is a static constexpr std::int64_t (Decls.classvar_member), read as
+         one; one past 64 bits is a snakehead::Int *)
+      let mtype = match (k.kty, k.kvalue.e) with TInt, BigInt _ -> TInt | TInt, _ -> TFixed I64 | t, _ -> t in
+      { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some mtype; moffset = "0"; mtags = []; mmeta = [];
         mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
   let methods = List.filter_map (fun m ->
       if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
-      else Some { mname_ = mangle c m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None })
+      else if is_user_property m then
+        (* a property: its getter (property_access) *)
+        Some { mname_ = m.mname; mkind = "Property"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = [];
+               mvalue = "&" ^ property_name c m; mset = None; morder = None; mdef = 0; mdefault = None }
+      else Some { mname_ = m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None })
       c.methods in
   List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
+
+(* A property's getter (step 2): its method called on the object (virtual, where a subclass
+   overrides it), the result boxed where reflection reads its type by name; another type's
+   getter still runs (hasattr() runs it), and gives None. *)
+let property_access (c : cls) (m : meth) =
+  let p = cls_cpp c in
+  let call = Printf.sprintf "reinterpret_cast<%s*>(reinterpret_cast<char*>(const_cast<snakehead::Object*>(o)) - snakehead::object_offset_of<%s>)->%s()"
+      p p (Lexpr.method_cpp_name m) in
+  let boxed, readable = match m.msig.ret with
+    | TInt | TFloat | TBool | TStr | TAny | TList TAny | TDict (TStr, TAny) -> (Printf.sprintf "return snakehead::box(%s);" call, true)
+    | TNone -> (Printf.sprintf "%s; return {};" call, true)
+    | TClass k | TOptional (TClass k) when not (k.value || is_typeddict k || is_protocol k || k.chost <> None || k.origin <> None || k.cbuiltin || Semantic.Reflect_types.is_runtime_class k) ->
+      (Printf.sprintf "return snakehead::box(static_cast<const snakehead::Object*>(%s));" call, true)
+    | TFixed (F32 | F64) -> (Printf.sprintf "return snakehead::Any::of_float(static_cast<double>(%s));" call, true)
+    | TFixed U64 -> (Printf.sprintf "(void)%s; return {};" call, false)
+    | TFixed _ -> (Printf.sprintf "return snakehead::Any::of_int(static_cast<std::int64_t>(%s));" call, true)
+    | _ -> (Printf.sprintf "(void)%s; return {};" call, false) in
+  let n = property_name c m in
+  [ C.DText (Printf.sprintf "inline snakehead::Any %sget_(const snakehead::Object* o) { %s }" n boxed);
+    C.DText (Printf.sprintf "inline constexpr snakehead::PropertyAccess %s{&%sget_, %s};" n n (if readable then "true" else "false")) ]
 
 (* The C++ name of [c]'s table, which its descriptor's `members` points to. *)
 let table_name (c : cls) = Semantic.Names.join (Semantic.Names.cpp c.cname) "table_"
@@ -356,7 +349,7 @@ let class_decls (c : cls) : C.decl list =
     (* the fields() and vars() orders, as (depth, index) in the classes' own tables *)
     let ref_of name =
       let rec find (k : cls) =
-        match List.find_index (fun m -> m.mname_ = mangle k name && m.mkind = "Field") (members k) with
+        match List.find_index (fun m -> m.mname_ = name && m.mkind = "Field") (members k) with
         | Some i -> Some (depth k, i)
         | None -> (match k.base with Some b when has_table b -> find b | _ -> None) in
       find c in
@@ -383,7 +376,8 @@ let class_decls (c : cls) : C.decl list =
       C.DText "#pragma GCC diagnostic push";
       C.DText "#pragma GCC diagnostic ignored \"-Winvalid-offsetof\"";
       C.DText "#endif" ]
-    @ value_decls @ types_decl @ tags_decl @ meta_decl @ members_decl @ by_name_decl @ fields_decl @ vars_decl
+    @ value_decls @ List.concat_map (property_access c) (List.filter (fun m -> is_user_property m && not (is_dunder m.mname)) c.methods)
+    @ types_decl @ tags_decl @ meta_decl @ members_decl @ by_name_decl @ fields_decl @ vars_decl
     @ [ C.DText (Printf.sprintf "inline constexpr snakehead::TypeTable %s{%s, %s, %s, %d, %s, %s, %s, %d, %s, %d, %d%s};" (table_name c) pool_name
                    members_n by_name_n (List.length ms) tags_n meta_n fields_n (List.length (refs annotated)) vars_n
                    (if ordered then List.length order else 0) tflags order_offset);

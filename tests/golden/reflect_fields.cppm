@@ -72,13 +72,6 @@ inline int enum_name_index_(Team, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Team, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Team c) { return std::string("Team.") + enum_name_(c); }
 
 inline std::string repr_text(Team c)
@@ -161,8 +154,8 @@ inline constexpr snakehead::FieldType Drone_types_[] = {{snakehead::Kind::Float,
                                                         {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
                                                         {snakehead::Kind::Enum, 4, false, 0, &Team_type_, nullptr},
                                                         {snakehead::Kind::Fixed, 2, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::List, 0, false, 1, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+                                                        {snakehead::Kind::List, 0, false, 1, snakehead::reflect::container_descriptor<snakehead::list<snakehead::Any>>(), nullptr},
+                                                        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Tag Drone_tags_[] = {{&Range::descriptor, 0, 0.0, &Drone_tag0_, 0},
                                                  {&snakehead::StrObject::descriptor, 0, 0.0, reflect_pool_ + 6, 4},
                                                  {&Team_type_, 1, 0.0, nullptr, 0}};
@@ -290,7 +283,7 @@ inline constexpr snakehead::TypeTable Point3_table_{reflect_pool_, Point3_member
 struct Secret : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int snk_u_ZuZupin{};
+    snakehead::Int snk_u_ZuSecret_Zupin{};
     snakehead::str _hint{};
 
     // L57: def __init__(self) -> None:
@@ -308,7 +301,7 @@ struct Secret : snakehead::Object {
 #endif
 inline constexpr snakehead::FieldType Secret_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
                                                          {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Secret_members_[] = {{122, snakehead::MemberKind::Field, 1038, &Secret_types_[0], static_cast<std::uint32_t>(offsetof(Secret, snk_u_ZuZupin) - snakehead::object_offset_of<Secret>), 0, 0, 0, 0, nullptr},
+inline constexpr snakehead::Member Secret_members_[] = {{122, snakehead::MemberKind::Field, 1038, &Secret_types_[0], static_cast<std::uint32_t>(offsetof(Secret, snk_u_ZuSecret_Zupin) - snakehead::object_offset_of<Secret>), 0, 0, 0, 0, nullptr},
                                                         {135, snakehead::MemberKind::Field, 1038, &Secret_types_[1], static_cast<std::uint32_t>(offsetof(Secret, _hint) - snakehead::object_offset_of<Secret>), 0, 0, 0, 0, nullptr},
                                                         {141, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Secret_by_name_[] = {0, 1, 2};

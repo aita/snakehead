@@ -1,5 +1,6 @@
+// SPDX-License-Identifier: MIT
 /*
- * The store entry and the load check (XD-R1' under N1 (b), HG11): what
+ * The store entry and the load check: what
  * they cost over a plain store and a plain load, in the loop shapes of the
  * heap study's revision 4, section 5 (`xs4`), on 64-byte objects with four
  * references:

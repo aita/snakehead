@@ -154,6 +154,7 @@ template <class T> SNK_ALWAYS_INLINE bool each<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool each<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -266,6 +267,7 @@ template <class T> SNK_ALWAYS_INLINE bool last_of<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool last_of<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -421,6 +423,7 @@ template <class T> SNK_ALWAYS_INLINE bool tagged<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool tagged<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -475,7 +478,11 @@ struct pairs final : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, 
     snakehead::list<K> ks;
     snakehead::list<V> vs;
     std::int64_t i = 0;
-    snakehead::Int i_stop_1;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    std::int64_t i_a_1;
+    std::int64_t i_b_1;
+    bool i_cut_1;
 
     pairs(snakehead::list<K> ks, snakehead::list<V> vs);
 
@@ -509,8 +516,13 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
     case 0:
         // L37: for i in range(min(len(ks), len(vs))):
         //          yield (ks[i], vs[i])
-        i_stop_1 = snakehead::min_of<snakehead::Int>(snakehead::len(ks), snakehead::len(vs));
-        for (i = 0; i < i_stop_1; i++) {
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = snakehead::min_of<snakehead::Int>(snakehead::len(ks), snakehead::len(vs));
+        i_a_1 = 0;
+        i_b_1 = 0;
+        i_cut_1 = false;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -547,6 +559,7 @@ template <class K, class V> SNK_ALWAYS_INLINE bool pairs<K, V>::snk_h_next(std::
 // The next value into `out`, or false when the generator is finished.
 template <class K, class V> bool pairs<K, V>::next(std::pair<K, V>& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -560,7 +573,11 @@ template <class K, class V> void pairs<K, V>::trace_fields(snakehead::Tracer& t)
     snakehead::trace(t, this->ks);
     snakehead::trace(t, this->vs);
     snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_stop_1);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
+    snakehead::trace(t, this->i_cut_1);
 }
 
 template <class K, class V> const snakehead::GcType pairs<K, V>::gc_type{sizeof(pairs<K, V>),
@@ -685,6 +702,7 @@ template <class T> SNK_ALWAYS_INLINE bool Bag_each<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool Bag_each<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -725,7 +743,10 @@ struct Bag_twice final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     Bag<T>* self = nullptr;
     snakehead::Int n;
-    std::int64_t _ = 0;
+    snakehead::Int _;
+    snakehead::Int _from_1;
+    snakehead::Int _to_1;
+    snakehead::RangeLoop<true> _range_1;
     snakehead::Iterator<T>* inner_1 = nullptr;
 
     Bag_twice(Bag<T>* self, snakehead::Int n);
@@ -755,7 +776,10 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (_ = 0; _ < n; _++) {
+        _from_1 = snakehead::Int(0);
+        _to_1 = n;
+        _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        for (; _range_1.next(_); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -794,6 +818,7 @@ template <class T> SNK_ALWAYS_INLINE bool Bag_twice<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool Bag_twice<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -807,6 +832,9 @@ template <class T> void Bag_twice<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->self);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->_);
+    snakehead::trace(t, this->_from_1);
+    snakehead::trace(t, this->_to_1);
+    snakehead::trace(t, this->_range_1);
     snakehead::trace(t, this->inner_1);
 }
 
@@ -828,7 +856,7 @@ template <class T> void Bag<T>::init_(snakehead::list<T> items)
     static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->items = snakehead::shaded(items);
+    this->items = snakehead::stored<snakehead::list<T>>(this, items);
 }
 
 // L45: def each(self) -> Iterator[T]:

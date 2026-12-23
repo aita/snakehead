@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file fixed_abs_int.cppm fixed_abs_int.py
 file fixed_abs_int.impl.cpp fixed_abs_int.py
-21 6 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
-29 7 print(abs(i64(-9223372036854775807 - 1)))
-30 8 big = u64(0) - u64(1)
-32 9 try:
-34 10 print(int(big))
-l 33 35
-37 12 print("int", str(e))
-l 36 38
-39 9 try:
-40 13 try:
-42 14 print(abs(big))
-l 41 43
-45 16 print("abs", str(e))
-l 44 46
-47 13 try:
-f 22 48 1 <module>
-51 6 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
+22 7 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
+31 8 print(abs(i64(-9223372036854775807 - 1)))
+33 9 big = u64(0) - u64(1)
+36 10 try:
+38 11 print(int(big))
+l 37 40
+42 13 print("int", str(e))
+l 41 44
+45 10 try:
+47 14 try:
+49 15 print(abs(big))
+l 48 51
+53 17 print("abs", str(e))
+l 52 55
+56 14 try:
+f 23 58 1 <module>
+61 7 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))

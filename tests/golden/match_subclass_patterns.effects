@@ -1,0 +1,11 @@
+A.name: noraise; noalloc
+B.__init__: noraise; noalloc
+B.name: noraise; may allocate: line 17 allocates a str
+n: may raise TypeError, AttributeError; may allocate: line 32 allocates a str
+m: may raise TypeError, AttributeError; may allocate: line 43 allocates a str
+q: may raise TypeError, AttributeError; may allocate: line 53 allocates a str
+m4: noraise; may allocate: line 71 allocates a str
+m5: noraise; noalloc
+k: noraise; may allocate: line 98 makes an int that has no range (`n` is an int out of a union), which may be a big int, which allocates
+$init: may raise TypeError, AttributeError; may allocate: line 60 calls n, which allocates a str (line 32)
+$start: may raise TypeError, AttributeError; may allocate: line 60 calls $init, which calls n, which allocates a str (line 32)

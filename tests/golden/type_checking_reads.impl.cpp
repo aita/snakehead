@@ -103,14 +103,19 @@ double half()
     static constexpr snakehead::Function fn_{"make", "type_checking_reads.py", 28};
     SNK_FRAME(::snk::string::Template*);
     SNK_ENTER();
-    snakehead::stack<::snk::string::Template> template_obj;
     // L29: return Template(s)
+    SNK_ROOTS(depth_.context(), decltype(s), ::snk::string::Template*);
+    snakehead::shadow::root<0>(snk_roots_, s);
     if (true) {
         // L29: Template(s)
         SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
                   29);
     }
-    ::snk::string::Template* snk_h_read29_11_3 = snakehead::init(template_obj.make(), s);
+    ::snk::string::Template* snk_h_read29_11_3 = snakehead::init(snakehead::make<::snk::string::Template>(),
+                                                                 s);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_read29_11_3);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     return snk_h_read29_11_3;
 }
 
@@ -162,16 +167,23 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Holder> holder_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, ::snk::string::Template*,
+              snakehead::list<double>, snakehead::shadow::ErasedWide, snakehead::list<double>,
+              snakehead::fn<double(double)>, snakehead::Iterator<double>*);
+    snakehead::shadow::root<0>(snk_roots_, holder_obj);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L37: print(root())
             double root_1 = ::snk::type_checking_reads::root();
             SNK_CHECK(37);
+            snakehead::shadow::safe_point();
             snakehead::print(root_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             snakehead::print("NameError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -180,10 +192,13 @@ void snk_h_top()
             // L41: print(half())
             double half_1 = ::snk::type_checking_reads::half();
             SNK_CHECK(41);
+            snakehead::shadow::safe_point();
             snakehead::print(half_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             snakehead::print("NameError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -193,10 +208,13 @@ void snk_h_top()
             bool is_template_1 = ::snk::type_checking_reads::is_template(std::variant<::snk::string::Template*,
                                                                          snakehead::Int>{std::in_place_index<1>, 1});
             SNK_CHECK(45);
+            snakehead::shadow::safe_point();
             snakehead::print(is_template_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             snakehead::print("NameError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -204,27 +222,36 @@ void snk_h_top()
             SNK_FRAME(void);
             // L49: print(make("a").template)
             ::snk::string::Template* make_1 = ::snk::type_checking_reads::make("a");
+            snakehead::shadow::root<1>(snk_roots_, make_1);
             SNK_CHECK(49);
+            snakehead::shadow::safe_point();
             snakehead::print(make_1->template_);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             snakehead::print("NameError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L52: print(cond(True))
     double cond_1 = ::snk::type_checking_reads::cond(true);
     SNK_CHECK(52);
+    snakehead::shadow::safe_point();
     snakehead::print(cond_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L54: print(cond(False))
             double cond_2 = ::snk::type_checking_reads::cond(false);
             SNK_CHECK(54);
+            snakehead::shadow::safe_point();
             snakehead::print(cond_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             snakehead::print("NameError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -233,40 +260,64 @@ void snk_h_top()
             // L58: print(half())
             double half_2 = ::snk::type_checking_reads::half();
             SNK_CHECK(58);
+            snakehead::shadow::safe_point();
             snakehead::print(half_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             snakehead::print("NameError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L71: print(Holder().get())
-    double get_1 = snakehead::init(holder_obj.make(), 2.0)->get();
+    double get_1 = snakehead::init_rooted(holder_obj.make(), 2.0)->get();
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     snakehead::print(get_1);
+    snakehead::shadow::safe_point();
     // L78: print(scale(1.5))
     double scale_1 = ::snk::type_checking_reads::scale(1.5);
     SNK_CHECK(78);
+    snakehead::shadow::safe_point();
     snakehead::print(scale_1);
+    snakehead::shadow::safe_point();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
     snakehead::list<double> snk_h_comp_79_6;
-    for (double snk_h_v_pi_79_6 : snakehead::list<double>{1.0, 2.0}) {
-        SNK_SAFEPOINT(79);
-        snk_h_comp_79_6.append(snk_h_v_pi_79_6 * 2.0);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_79_6);
+    {
+        auto&& snk_held_1 = snakehead::list<double>{1.0, 2.0};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        for (double snk_h_v_pi_79_6 : snk_held_1) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(79);
+            snk_h_comp_79_6.append(snk_h_v_pi_79_6 * 2.0);
+        }
     }
     snakehead::print(snk_h_comp_79_6);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_79_6);
+    snakehead::shadow::safe_point();
     // L80: print(list(map(lambda pi: pi + 1.0, [1.0])))
     snakehead::list<double> snk_h_comp_80_11;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_80_11);
     double snk_h_elt_80_11;
     // L80: map(lambda pi: pi + 1.0, [1.0])))
     snakehead::fn<double(double)> snk_u = lambda_closure_0{};
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::Iterator<double>* generator_1 = snakehead::map_iter(snk_u,
                                                                    snakehead::iter_list(snakehead::list<double>{1.0}));
+    snakehead::shadow::root<6>(snk_roots_, generator_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     while (generator_1->next(snk_h_elt_80_11)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);
         snk_h_comp_80_11.append(snk_h_elt_80_11);
     }
     SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_80_11);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_80_11);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (type_checking_reads.py's top): it runs once, at the first import of the module (again after one that raised).

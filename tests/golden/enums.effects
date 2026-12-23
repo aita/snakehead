@@ -1,13 +1,13 @@
-weight: noraise; noalloc
+weight: noraise; may allocate: line 61 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 greet: noraise; may allocate: line 65 allocates a str
 Unit.__init__: noraise; noalloc
-Unit.hit: noraise; noalloc
+Unit.hit: noraise; may allocate: line 92 makes an int that has no range (`self.hp` is a field of plain int), which may be a big int, which allocates
 next_state: noraise; noalloc
 describe: noraise; may allocate: line 105 allocates a str
 main: may raise ValueError, KeyError; may allocate: line 110 allocates a str
-Level_doubled: noraise; noalloc
+Level_doubled: noraise; may allocate: line 30 makes an int that has no range (`self` is the value of an IntEnum, not of a member named), which may be a big int, which allocates
 Level_above: noraise; noalloc
 Color_shout: noraise; may allocate: line 41 allocates a str
-Dir_turned: may raise ValueError; noalloc
-Dir_opposite: may raise ValueError; noalloc
+Dir_turned: may raise ValueError; may allocate: line 51 makes an int that has no range (`self.value` is the value of an IntEnum, not of a member named), which may be a big int, which allocates
+Dir_opposite: may raise ValueError; may allocate: line 54 calls Dir_turned, which makes an int that has no range (`self.value` is the value of an IntEnum, not of a member named), which may be a big int, which allocates (line 51)
 Dir_label: noraise; may allocate: line 57 allocates a str

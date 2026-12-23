@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, the host trace: what crosses the boundary between script code and host
 // code, written to the file SNAKEHEAD_HOST_TRACE names, for `snakehead interp` to replay (the host
 // as external calls, whose results come from the trace). Generated code calls these only in a

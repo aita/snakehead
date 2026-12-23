@@ -40,26 +40,36 @@ bool counter::snk_h_step(snakehead::Int& out)
                                                               7};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         total = snakehead::make<snakehead::Cell<snakehead::Int>>();
+        snakehead::shadow::safe_point();
         total->value = 0;
         add = add_closure_0{total};
-        for (i = 0; i < n; i++) {
+        i_from_1 = snakehead::Int(0);
+        snakehead::shadow::safe_point();
+        i_to_1 = n;
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point();
+        for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            add(snakehead::Int(i));
+            add(i);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 15);
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L16: yield total
-            out = total->value;
+            snakehead::shadow::root<1>(snk_roots_, out = total->value);
             state = 1;
             return true;
         case 1:;
@@ -69,6 +79,7 @@ bool counter::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -90,6 +101,7 @@ SNK_ALWAYS_INLINE bool counter::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool counter::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -104,6 +116,9 @@ void counter::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->add);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_range_1);
 }
 
 const snakehead::GcType counter::gc_type{sizeof(counter), &snakehead::trace_object<counter>,
@@ -134,34 +149,42 @@ bool watcher::snk_h_step(snakehead::fn<snakehead::Int()>& out)
                                                               19};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         seen = snakehead::make<snakehead::Cell<snakehead::Int>>();
+        snakehead::shadow::safe_point();
         seen->value = 1;
         peek = lambda_closure_1{seen};
         // L22: yield peek
-        out = peek;
+        snakehead::shadow::root<1>(snk_roots_, out = peek);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 22);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         seen->value = 2;
         // L24: yield peek
-        out = peek;
+        snakehead::shadow::root<1>(snk_roots_, out = peek);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 24);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         seen->value = 3;
     }
     state = -1;
@@ -184,6 +207,7 @@ SNK_ALWAYS_INLINE bool watcher::snk_h_next(snakehead::fn<snakehead::Int()>& out)
 // The next value into `out`, or false when the generator is finished.
 bool watcher::next(snakehead::fn<snakehead::Int()>& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -211,26 +235,48 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int t;
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_closures::counter*,
+              snakehead::list<snakehead::fn<snakehead::Int()>>, snakehead::fn<snakehead::Int()>,
+              ::snk::generator_closures::watcher*, snakehead::fn<snakehead::Int()>);
+    snakehead::shadow::root<0>(snk_roots_, t);
     ::snk::generator_closures::counter* counter_1 = snakehead::make<::snk::generator_closures::counter>(4);
+    snakehead::shadow::root<1>(snk_roots_, counter_1);
+    snakehead::shadow::safe_point();
     while (counter_1->snk_h_next(t)) {
+        snakehead::shadow::root<0>(snk_roots_, t);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(29);
         snakehead::print("total", t);
+        snakehead::shadow::root<0>(snk_roots_, t);
     }
+    snakehead::shadow::root<0>(snk_roots_, t);
     SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
+    snakehead::shadow::root<2>(snk_roots_, peeks);
     snakehead::fn<snakehead::Int()> p;
+    snakehead::shadow::root<3>(snk_roots_, p);
     ::snk::generator_closures::watcher* watcher_1 = snakehead::make<::snk::generator_closures::watcher>();
+    snakehead::shadow::root<4>(snk_roots_, watcher_1);
+    snakehead::shadow::safe_point();
     while (watcher_1->snk_h_next(p)) {
+        snakehead::shadow::root<3>(snk_roots_, p);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
         // L33: print("peek now", p())
         snakehead::Int result_1 = p();
         SNK_CHECK(33);
         snakehead::print("peek now", result_1);
         peeks.append(p);
+        snakehead::shadow::root<3>(snk_roots_, p);
     }
+    snakehead::shadow::root<3>(snk_roots_, p);
     SNK_CHECK(32);
+    snakehead::shadow::safe_point();
     for (snakehead::fn<snakehead::Int()> p_item_1 : peeks) {
-        p = p_item_1;
+        snakehead::shadow::root<5>(snk_roots_, p_item_1);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<3>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(35);
         // L36: print("peek after", p())
         snakehead::Int result_2 = p();

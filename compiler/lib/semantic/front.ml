@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The front end as one call: load the program's modules, parse, check, definite
    assignment, effects, escapes and levels (Passes.analyse; specification 7.2).
 
@@ -524,7 +525,8 @@ and load_unit ?(again = false) st (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack;
       Hashtbl.replace st.provisional u.pyname ();
-      let parsed = Syntax.Parse.module_ (Syntax.Parse.read_file u.path) in
+      let src = Syntax.Parse.read_file u.path in
+      let parsed = Syntax.Parse.module_ src in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       let ast = Syntax.Suspend.module_ parsed in
@@ -532,6 +534,17 @@ and load_unit ?(again = false) st (u : unit_) =
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
+         compiles it (Syntax.Mangle) *)
+      let ast = Syntax.Mangle.module_ ast in
+      (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
+         names declared as Any, and its Any values used without narrowing *)
+      let ast =
+        if Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced then begin
+          Hashtbl.replace Types.dynamic_mods u.cname ();
+          Dynamic.module_ ast
+        end
+        else ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -611,6 +624,11 @@ and load_unit ?(again = false) st (u : unit_) =
         (* a module of a package beside the program that is not there: say so here *)
         let first = List.hd (String.split_on_char '.' absolute) in
         let in_package = first <> absolute && (find_file st first <> None || is_namespace st first) in
+        (* a module of the program's named snakehead would hide the support package (under
+           CPython too): rename it, as one named like an unsupported module (Stdmods) *)
+        if level = 0 && first = "snakehead" && not !std_importer && (find_file st first <> None || is_namespace st first) then
+          error s.sloc "from %s import ...: a module of the program is named snakehead (%s), the name of Snakehead's support package, which it would hide: rename it"
+            absolute (rel_path first (find_file st first |> Option.map snd |> Option.value ~default:true));
         if level = 0 && (is_builtin st absolute || (missing && not in_package)) then begin
           List.iter (fun (a : A.alias) -> if a.aname <> "*" then bound_at s true (Option.value a.asname ~default:a.aname)) names;
           [ s ]
@@ -1252,6 +1270,15 @@ let reach st (root : unit_) =
     | None -> Hashtbl.fold (fun k _ acc -> if is_private_in root k then acc else k :: acc) root.defs []
   in
   List.iter (visit root) roots;
+  (* reflect.find_type (reflection's step 4) reads any module's names by name: every definition
+     of every module is reached (compiled), as each is an attribute of its module in CPython *)
+  let is_find (e : A.expr) = match e.desc with A.Attribute (_, "find_type") | A.Name "find_type" -> true | _ -> false in
+  let rec uses (s : A.stmt) =
+    List.exists (W.exists_expr is_find) (W.stmt_exprs s)
+    || List.exists (List.exists uses) (W.blocks s)
+    || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
+  let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
+  if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
   (* each module's top: its initialisation runs it all (its variables, its statements), as
      CPython does *)
   List.iter (fun (u : unit_) ->

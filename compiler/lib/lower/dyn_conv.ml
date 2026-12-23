@@ -1,0 +1,76 @@
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code's conversions on the C++ path, as text: a value boxed into an Any, and an Any
+   converted to a type (Hir.DynTo's runtime functions). What the runtime's class tables
+   (Dyn_tables) and function values (Lexpr.box_value) pass to and from dynamic code. *)
+
+open Hir
+open Cnames
+
+(* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
+   yet. [field]: a field, where an object is a snakehead::member. *)
+let rec box_text ?(field = false) (t : ty) (c : string) =
+  match t with
+  | TAny -> Some c
+  | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TTuple _ -> Some ("snakehead::box(" ^ c ^ ")")
+  | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
+  (* a generator: an iterator of dynamic code over its values *)
+  | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
+  | TLiteral (b, _) -> box_text ~field b c
+  | _ -> None
+
+(* An Any [v] as a [t], or None *)
+let to_text (t : ty) (v : string) =
+  let f n = Some (Printf.sprintf "snakehead::dyn::%s(%s)" n v) in
+  match t with
+  | TAny -> Some v
+  | TInt -> f "to_int"
+  | TFloat -> f "to_float"
+  | TBool -> f "to_bool"
+  | TStr -> f "to_str"
+  | TList TAny -> f "to_list"
+  | TList TInt -> f "to_list_int"
+  | TList TFloat -> f "to_list_float"
+  | TList TBool -> f "to_list_bool"
+  | TList TStr -> f "to_list_str"
+  | TDict (TStr, TAny) -> f "to_dict"
+  | _ -> None
+
+(* A function value as an Any (snakehead::dyn::function): [fty] its type (a TFunc), [c] its C++,
+   [name] as CPython's errors name it, [params] its parameters where they are known (a module
+   function's, a lambda's, a nested def's), [default_of] a parameter's default as C++. The thunk
+   converts the bound arguments and calls it; it is null where a parameter or the result is of a
+   type dynamic code does not pass yet, or a default it cannot compute here. *)
+let function_text ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
+  let ps, ret = match fty with TFunc (ps, r) -> (ps, r) | _ -> ([], TAny) in
+  let fn_ty = cty fty in
+  let info_params = match params with
+    | Some ps -> List.map (fun (p : param) -> (p.pname, (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0), p.pdefault <> None)) ps
+    | None -> List.mapi (fun i _ -> (Printf.sprintf "arg%d" i, 1, false)) ps in
+  let info =
+    if info_params = [] then
+      Printf.sprintf "[]() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{%s, nullptr, 0}; return &info; }()" (c_string name)
+    else
+      Printf.sprintf "[]() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {%s}; static constexpr snakehead::dyn::FuncInfo info{%s, ps, %d}; return &info; }()"
+        (String.concat ", " (List.map (fun (n, k, d) -> Printf.sprintf "{%s, %d, %b}" (c_string n) k d) info_params)) (c_string name) (List.length info_params) in
+  let args = List.mapi (fun i t ->
+      let a = Printf.sprintf "a[%d]" i in
+      let p = match params with Some ps -> List.nth_opt ps i | None -> None in
+      match p with
+      | Some { pkind = VarArgs; _ } -> None
+      | _ ->
+        match to_text t a with
+        | None -> None
+        | Some x ->
+          match p with
+          | Some ({ pdefault = Some _; _ } as p) ->
+            Option.map (fun d -> Printf.sprintf "(snakehead::dyn::missing(%s) ? %s(%s) : %s)" a (cty t) d x) (default_of p)
+          | _ -> Some x) ps in
+  let call = Printf.sprintf "f(%s)" (String.concat ", " (List.filter_map Fun.id args)) in
+  let body =
+    if List.mem None args then None
+    else if ret = TNone then Some (call ^ "; return snakehead::Any();")
+    else Option.map (fun b -> "return " ^ b ^ ";") (box_text ret call) in
+  let thunk = match body with
+    | Some b -> Printf.sprintf "[](const %s& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" fn_ty b
+    | None -> "nullptr" in
+  Printf.sprintf "snakehead::dyn::function(%s(%s), %s, %s)" fn_ty c info thunk

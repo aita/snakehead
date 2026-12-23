@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* `snakehead check` compares its tree with CPython's ast for each file of the program
    (specification 7.1), when CPython and tests/parser/ast_dump.py are present. One CPython
    process dumps every file (`ast_dump.py --batch LIST`: the files' paths, one a line, in a file;

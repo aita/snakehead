@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, reflection step 1 (reflect.hpp): lookup through the member tables,
 // reading and writing fields by name, and the messages of the exceptions the wrappers raise
 // (SPEC.md 4.3, rows 14 to 23). Nothing here raises: every function returns a Status, and the
@@ -44,7 +45,8 @@ struct Found {
 // threads may fail a store at once)
 thread_local const Descriptor* last_value_type = nullptr;
 thread_local double last_float = 0.0;   // the float an f32 field could not hold
-thread_local std::string_view last_vars_field;   // the field vars() could not read (a table's pool)
+thread_local std::string_view last_vars_field;
+thread_local const char* last_want = "";   // the container reflect.get_list()/get_dict() asked for   // the field vars() could not read (a table's pool)
 
 bool is_dunder(std::string_view n)
 {
@@ -197,18 +199,18 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
     switch (t->kind) {
     case snakehead::Kind::None: *out = Any(); return Status::ok;
     case snakehead::Kind::Bool: *out = Any::of_bool(*reinterpret_cast<const bool*>(p)); return Status::ok;
-    case snakehead::Kind::Int: *out = Any::of_int(reinterpret_cast<const Int*>(p)->value()); return Status::ok;
+    case snakehead::Kind::Int: *out = Any::of_int(*reinterpret_cast<const Int*>(p)); return Status::ok;
     case snakehead::Kind::Float: *out = Any::of_float(*reinterpret_cast<const double*>(p)); return Status::ok;
     case snakehead::Kind::Str: *out = box(*reinterpret_cast<const str*>(p)); return Status::ok;
     case snakehead::Kind::Fixed:
         switch (t->width) {
         case 0: *out = Any::of_int(*reinterpret_cast<const std::int8_t*>(p)); return Status::ok;
         case 1: *out = Any::of_int(*reinterpret_cast<const std::int16_t*>(p)); return Status::ok;
-        case 2: *out = Any::of_int(*reinterpret_cast<const std::int32_t*>(p)); return Status::ok;
+        case 2: *out = Any::of_int(std::int64_t{*reinterpret_cast<const std::int32_t*>(p)}); return Status::ok;
         case 3: *out = Any::of_int(*reinterpret_cast<const std::int64_t*>(p)); return Status::ok;
         case 4: *out = Any::of_int(*reinterpret_cast<const std::uint8_t*>(p)); return Status::ok;
         case 5: *out = Any::of_int(*reinterpret_cast<const std::uint16_t*>(p)); return Status::ok;
-        case 6: *out = Any::of_int(*reinterpret_cast<const std::uint32_t*>(p)); return Status::ok;
+        case 6: *out = Any::of_int(static_cast<std::int64_t>(*reinterpret_cast<const std::uint32_t*>(p))); return Status::ok;
         case 7: {
             const std::uint64_t v = *reinterpret_cast<const std::uint64_t*>(p);
             if (v > static_cast<std::uint64_t>(INT64_MAX)) {
@@ -277,14 +279,14 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         if (is_float(v))
             *reinterpret_cast<double*>(p) = v.float_value();
         else if (convert && is_int(v))
-            *reinterpret_cast<double*>(p) = static_cast<double>(v.int_value());
+            *reinterpret_cast<double*>(p) = to_float(v.int_value());
         else
             return Status::wrong_type;
         return Status::ok;
     case snakehead::Kind::Str:
         if (v.type() != &StrObject::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<str*>(p) = shaded(str::of_object(static_cast<StrObject*>(v.object())));
+        *reinterpret_cast<str*>(p) = stored(p, str::of_object(static_cast<StrObject*>(v.object())));
         return Status::ok;
     case snakehead::Kind::Fixed: {
         if (t->width >= 8) {
@@ -292,7 +294,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             if (is_float(v))
                 x = v.float_value();
             else if (convert && is_int(v))
-                x = static_cast<double>(v.int_value());
+                x = to_float(v.int_value());
             else
                 return Status::wrong_type;
             if (t->width == 9) {
@@ -312,7 +314,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         }
         if (!is_int(v))
             return Status::wrong_type;
-        const std::int64_t x = v.int_value();   // stored modulo the width, as i32(x) is
+        const auto x = static_cast<std::int64_t>(v.int_value().low_bits());   // stored modulo the width, as i32(x) is
         switch (t->width) {
         case 0: *reinterpret_cast<std::int8_t*>(p) = static_cast<std::int8_t>(x); break;
         case 1: *reinterpret_cast<std::int16_t*>(p) = static_cast<std::int16_t>(x); break;
@@ -335,8 +337,8 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         }
         if (o == nullptr || v.kind() != snakehead::Kind::Class || !is_subtype(v.type(), t->cls))
             return Status::wrong_type;
+        (void)stored(p, o);
         *reinterpret_cast<char**>(p) = reinterpret_cast<char*>(o) - t->cls->object_offset;
-        shaded(o);
         return Status::ok;
     }
     case snakehead::Kind::List:
@@ -344,17 +346,17 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             return Status::unwritable;
         if (v.type() != &ListObject<Any>::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<list<Any>*>(p) = shaded(list<Any>::of_object(static_cast<ListObject<Any>*>(v.object())));
+        *reinterpret_cast<list<Any>*>(p) = stored(p, list<Any>::of_object(static_cast<ListObject<Any>*>(v.object())));
         return Status::ok;
     case snakehead::Kind::Dict:
         if ((t->flags & FieldType::any_elems) == 0)
             return Status::unwritable;
         if (v.type() != &DictObject<str, Any>::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<dict<str, Any>*>(p) = shaded(dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(v.object())));
+        *reinterpret_cast<dict<str, Any>*>(p) = stored(p, dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(v.object())));
         return Status::ok;
     case snakehead::Kind::Any:
-        *reinterpret_cast<Any*>(p) = shaded(v);
+        *reinterpret_cast<Any*>(p) = stored(p, v);
         return Status::ok;
     default:
         return Status::unwritable;
@@ -432,7 +434,7 @@ Status hasattr_status(const Object* o, const str& name, bool* out)
             return s;
         break;
     }
-    case MemberKind::Property: return Status::property;   // CPython runs the getter (step 2)
+    case MemberKind::Property: return Status::property;   // CPython runs the getter: the wrapper does (step 2)
     case MemberKind::InitVar:
         *out = (f.m->flags & MemberFlags::has_default) != 0;   // the class default, or none (row 19)
         return Status::ok;
@@ -492,7 +494,7 @@ Status setattr_status(Object* o, const str& name, const Any& v, bool convert)
             return s;
         }
     case MemberKind::ClassVar: return convert ? Status::not_field : Status::read_only;
-    case MemberKind::Property: return Status::property;
+    case MemberKind::Property: return convert ? Status::not_field : Status::no_setter;
     case MemberKind::Method: return convert ? Status::not_field : Status::read_only;
     case MemberKind::InitVar:
         if (convert)
@@ -500,6 +502,44 @@ Status setattr_status(Object* o, const str& name, const Any& v, bool convert)
         return (f.m->flags & MemberFlags::has_default) != 0 ? Status::read_only : Status::cannot_add;
     }
     return Status::unwritable;
+}
+
+const PropertyAccess* property_of(const Object* o, const str& name)
+{
+    Found f;
+    if (!find(descriptor_of(o), name.view(), &f) || f.m->kind != MemberKind::Property)
+        return nullptr;
+    return static_cast<const PropertyAccess*>(f.m->value);
+}
+
+Status container_status(const Object* o, const str& name, const Descriptor* type, const char* want, const Object** out)
+{
+    last_want = want;
+    const std::string_view n = name.view();
+    if (is_dunder(n))
+        return Status::dunder;
+    const Descriptor* d = descriptor_of(o);
+    Found f;
+    if (!find(d, n, &f))
+        return absent(d);
+    if (f.m->kind != MemberKind::Field)
+        return Status::not_field;
+    if ((f.m->flags & MemberFlags::annotated) == 0)
+        return Status::unannotated;
+    {
+        const Status s = unset_status(o, *f.m);
+        if (s != Status::ok)
+            return s;
+    }
+    const FieldType* t = f.m->type;
+    if ((t->kind != snakehead::Kind::List && t->kind != snakehead::Kind::Dict) || t->cls != type)
+        return Status::not_container;
+    // a list<T> or dict<K, V>: the heap object's pointer (null: None, of `T | None`)
+    const Object* v = *reinterpret_cast<const Object* const*>(at(o, *f.m));
+    if (v == nullptr)
+        return Status::container_none;
+    *out = v;
+    return Status::ok;
 }
 
 Status get_status(const Object* o, const str& name, Want want, bool optional, Any* out)
@@ -544,7 +584,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
         if (is_float(v) && (any || t->kind == snakehead::Kind::Float || t->kind == snakehead::Kind::Fixed))
             *out = v;
         else if (is_int(v) && (any || t->kind == snakehead::Kind::Int || t->kind == snakehead::Kind::Fixed))
-            *out = Any::of_float(static_cast<double>(v.int_value()));   // float(x), on both sides
+            *out = Any::of_float(to_float(v.int_value()));   // float(x), on both sides
         else
             return Status::not_wanted;
         return Status::ok;
@@ -569,7 +609,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             if (is_float(v))
                 x = v.float_value();
             else if (is_int(v) && t->kind != snakehead::Kind::Bool)
-                x = static_cast<double>(v.int_value());
+                x = to_float(v.int_value());
             else
                 return Status::not_wanted;
             if (want.width == 8) {
@@ -588,7 +628,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             return Status::not_wanted;
         {
             std::int64_t x;
-            if (!wrapped_int(v.int_value(), want.width, &x)) {
+            if (!wrapped_int(static_cast<std::int64_t>(v.int_value().low_bits()), want.width, &x)) {
                 last_value_type = nullptr;
                 return Status::overflow;
             }   // a u64 above 2**63 - 1, which no int holds
@@ -693,10 +733,12 @@ list<FieldInfo*> fields_list(const Descriptor* d)
     for (std::uint16_t i = 0; i < t->nfields; ++i) {
         const Found f = deref(d, t->fields[i]);
         FieldInfo* fi = make<FieldInfo>();
-        fi->name = shaded(str(name_of(f.table, *f.m)));
+        fi->name = stored(fi, str(name_of(f.table, *f.m)));
         fi->kind = kind_of(f.m->type);
         fi->optional = f.m->type->optional;
-        fi->metadata = shaded(metadata_of(f.table, *f.m));
+        if (const snakehead::Kind k = f.m->type->kind; k == snakehead::Kind::Class || k == snakehead::Kind::Value || k == snakehead::Kind::Enum)
+            fi->cls = f.m->type->cls;
+        fi->metadata = stored(fi, metadata_of(f.table, *f.m));
         fi->table = f.table;
         fi->member = f.m;
         out.append(fi);
@@ -725,7 +767,7 @@ Status dc_fields_status(const Descriptor* d, tuple_of<DcField*>* out)
         const Found f = deref(d, t->fields[i]);
         const std::uint16_t fl = f.m->flags;
         DcField* x = make<DcField>();
-        x->name = shaded(str(name_of(f.table, *f.m)));
+        x->name = stored(x, str(name_of(f.table, *f.m)));
         x->init = (fl & MemberFlags::init) != 0;
         x->repr = (fl & MemberFlags::repr) != 0;
         x->compare = (fl & MemberFlags::compare) != 0;
@@ -734,7 +776,7 @@ Status dc_fields_status(const Descriptor* d, tuple_of<DcField*>* out)
         else
             x->hash = (fl & MemberFlags::hash) != 0;
         x->kw_only = (fl & MemberFlags::kw_only) != 0;
-        x->metadata = shaded(metadata_of(f.table, *f.m));
+        x->metadata = stored(x, metadata_of(f.table, *f.m));
         out->append(x);
     }
     return Status::ok;
@@ -855,7 +897,11 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
         // the steps of 3.6 not built yet (rows 17 and 18): the fatal error for the raw calls
         case Status::property:
             outcome = Outcome::fatal;
-            m = q + " is a property of '" + cls + "': a property by name is not supported yet (reflection's step 2)";
+            m = q + " is a property of '" + cls + "' whose type reflection does not read by name yet (reflection's step 2)";
+            break;
+        case Status::no_setter:
+            *kind = FaultKind::AttributeError;
+            m = "property " + q + " of '" + cls + "' object has no setter";
             break;
         case Status::method:
             outcome = Outcome::fatal;
@@ -904,6 +950,8 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             break;
         case Status::not_field: m = q + " of '" + cls + "' is not a field"; break;
         case Status::is_none: m = "field " + q + " of '" + cls + "' is None: read it with reflect.get_optional()"; break;
+        case Status::not_container: m = "field " + q + " of '" + cls + "' is not a " + last_want; break;
+        case Status::container_none: m = "field " + q + " of '" + cls + "' is None, not a " + last_want; break;
         // row 22: CPython's text
         case Status::no_vars:
         case Status::slots: m = "vars() argument must have __dict__ attribute"; break;
@@ -922,13 +970,6 @@ const char* enum_missing_(Kind, Int value, int)
 {
     static thread_local std::string message;
     message = snakehead::to_text(value) + " is not a valid Kind";
-    return message.c_str();
-}
-
-const char* enum_missing_name_(Kind, const str& name, int)
-{
-    static thread_local std::string message;
-    message = snakehead::repr(name).text();
     return message.c_str();
 }
 

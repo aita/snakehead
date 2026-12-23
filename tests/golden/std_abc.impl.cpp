@@ -47,9 +47,13 @@ snakehead::str Shape::describe()
     SNK_ENTER();
     // L18: return f"{self.name()} of area {self.area():.2f}"
     snakehead::str name_1 = name();
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, name_1);
     SNK_CHECK(18);
+    snakehead::shadow::safe_point();
     double area_1 = area();
     SNK_CHECK(18);
+    snakehead::shadow::safe_point();
     return snakehead::format(name_1, " of area ", snakehead::fixed(area_1, 2));
 }
 
@@ -201,11 +205,21 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Tag> tag_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tag>, Square*, snakehead::list<Shape*>, Shape*,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, tag_obj);
     // L54: shapes: list[Shape] = [Square(2.0), Circle(1.0)]
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 2.0);
+    snakehead::shadow::root<1>(snk_roots_, square_1);
     SNK_CHECK(54);
-    snakehead::list<Shape*> shapes{square_1, snakehead::init(snakehead::make<Circle>(), 1.0)};
+    snakehead::shadow::safe_point();
+    snakehead::list<Shape*> shapes{square_1,
+                                   snakehead::init_rooted(snakehead::make<Circle>(), 1.0)};
+    snakehead::shadow::root<2>(snk_roots_, shapes);
+    snakehead::shadow::safe_point();
     for (Shape* s : shapes) {
+        snakehead::shadow::root<3>(snk_roots_, s);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
         // L56: print(s.describe())
         snakehead::str describe_1 = s->describe();
@@ -214,9 +228,14 @@ void main()
     }
     // L57: print(Tag().label())
     snakehead::str label_1 = tag_obj.make()->label();
+    snakehead::shadow::root<4>(snk_roots_, label_1);
     SNK_CHECK(57);
+    snakehead::shadow::safe_point();
     snakehead::print(label_1);
+    snakehead::shadow::root<4>(snk_roots_, label_1);
+    snakehead::shadow::safe_point();
     snakehead::print(true);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::std_abc

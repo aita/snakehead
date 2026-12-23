@@ -3,4 +3,4 @@ module flaky (flaky.py)
 imports state_
 def check() -> int: may raise state.Flaky, RecursionError; may allocate
 def $init() -> None: may raise RecursionError, state.Flaky; may allocate
-cpp-interface 7e43308cda52f86b4c7997ddf9eb37e9
+cpp-interface e572dc41a905f92cc86a6076499ee3e6

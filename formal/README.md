@@ -39,7 +39,8 @@ Objects live in a heap that only grows; soundness keeps it well typed. The heap 
 
 Locals of type `C | None` are narrowed as the checker narrows them: by `is None` /
 `is not None` tests in `if`, `while`, `and`, `or`, `not` and conditional expressions, after a
-branch that returns or breaks, and until the local is assigned. A loop keeps the narrowing of
+branch that returns or breaks, and until the local is assigned; a true `or` (a false `and`)
+shows what both its sides show. A loop keeps the narrowing of
 the locals its body does not assign. Union locals are narrowed the same way, by `isinstance()`
 and `is None`. Fields are not narrowed: a union field read as a member, or a narrowed
 `C | None` field read for an attribute (CPython's `AttributeError`), is outside the slice.
@@ -258,10 +259,14 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (530 programs) gives: 482
-identical to CPython, 30 stopping as their `# expect:` line and the compiled program do (9 of
-them replaying a host), 18 rejected by the compiler's checker (programs the compiler refuses,
-exit 1), none different and none not run.
+module as plain Python), as `tests/corpus_test.py` does. The corpus (593
+programs, 4 of them checked but not run) gives: 529 identical to CPython, 31 stopping as their
+`# expect:` line and the compiled program do (some of them replaying a host), 18 rejected by the
+compiler's checker (programs the compiler refuses, exit 1), none different, and 11 not run: they
+use what the interpreter does not model (dynamic code, type objects as values, reflection of
+properties and containers, a `UnicodeError`'s attributes). In a program built with 64-bit ints
+(`build(bigint=False)`) the interpreter wraps int arithmetic as the compiled program does; the
+theorems are about `int` as Python has it, of any size.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).
 
@@ -344,7 +349,10 @@ After a change to the checker, regenerate the OCaml:
 
 ```
 dune build --root formal
-cp formal/_build/default/extraction/formal_hir.ml* compiler/lib/formal/
+for e in ml mli; do
+  { echo '(* SPDX-License-Identifier: MIT *)'; cat formal/_build/default/extraction/formal_hir.$e; } \
+    > compiler/lib/formal/formal_hir.$e
+done
 ```
 
 ## Plan

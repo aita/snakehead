@@ -100,13 +100,6 @@ inline std::int64_t enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Color, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Color operator|(Color a,
                        Color b) { return static_cast<Color>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -145,7 +138,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L35: class Perm(IntFlag):
@@ -205,13 +198,6 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Perm, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Perm operator|(Perm a,
                       Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -251,7 +237,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 constexpr float THIRD = static_cast<float>(0.33333333333333331);

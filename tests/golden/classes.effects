@@ -3,8 +3,8 @@ P.norm1: noraise; noalloc
 Box.__init__: noraise; may allocate: line 36 allocates a list
 Shelf.__init__: noraise; may allocate: line 42 allocates a list
 Base.__init__: noraise; noalloc
-Base.describe: noraise; noalloc
-Derived.twice: noraise; noalloc
+Base.describe: noraise; may allocate: line 53 makes an int that has no range (`self.tag` is a field of plain int), which may be a big int, which allocates
+Derived.twice: noraise; may allocate: line 58 calls Base.describe, which makes an int that has no range (`self.tag` is a field of plain int), which may be a big int, which allocates (line 53)
 Cursor.__init__: noraise; noalloc
-Cursor.move: noraise; noalloc
+Cursor.move: noraise; may allocate: line 66 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 main: may raise IndexError; may allocate: line 73 calls Box.__init__, which allocates a list (line 36)

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The runtime operations the verified interpreter takes as given (Syntax.v, [runtime]): float
    text and arithmetic as CPython does them, str operations that need Unicode's tables, and
    format specifications. The proofs hold whatever these do; the corpus tests compare the
@@ -890,8 +891,8 @@ let sign_text sp neg = if neg then "-" else match sp.sign with '+' -> "+" | ' ' 
 
 let float_body sp typ (x : float) =
   let ax = Float.abs x in
-  if Float.is_nan x then (match typ with 'E' | 'F' | 'G' -> "NAN" | _ -> "nan")
-  else if not (Float.is_finite ax) then (match typ with 'E' | 'F' | 'G' -> "INF" | _ -> "inf")
+  if Float.is_nan x then (match typ with 'E' | 'F' | 'G' -> "NAN" | '%' -> "nan%" | _ -> "nan")
+  else if not (Float.is_finite ax) then (match typ with 'E' | 'F' | 'G' -> "INF" | '%' -> "inf%" | _ -> "inf")
   else
     let p = Option.value sp.prec ~default:6 in
     match typ with
@@ -933,7 +934,7 @@ let fmt_float_s sp (x : float) =
     let text = float_body sp typ x in
     (* 'z': a negative number that rounds to zero shown as positive *)
     let mant = match String.index_opt (String.lowercase_ascii text) 'e' with Some i -> String.sub text 0 i | None -> text in
-    let neg = neg && not (sp.coerce && not (Float.is_nan x) && String.for_all (fun c -> not (c >= '1' && c <= '9')) mant) in
+    let neg = neg && not (sp.coerce && Float.is_finite x && String.for_all (fun c -> not (c >= '1' && c <= '9')) mant) in
     Some (zero_grouped sp 3 (sign_text sp neg) text)
   | _ -> None
 

@@ -8,4 +8,4 @@ def monotonic_ns() -> int: noalloc
 def time() -> float: noalloc
 def time_ns() -> int: noalloc
 def sleep(secs: float | int) -> None: may raise ValueError, OverflowError; noalloc
-cpp-interface 18054d1190e8c4cb46d4027f98d5dfdf
+cpp-interface 3ba85d8217ef1b302c8486050d604e0b

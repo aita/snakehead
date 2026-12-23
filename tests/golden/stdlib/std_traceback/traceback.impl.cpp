@@ -29,7 +29,7 @@
 // StackSummary.
 //
 // The formatting follows CPython 3.14's Lib/traceback.py (StackSummary.format,
-// TracebackException's chain and format_exception_only). Copyright (c) 2001 Python Software
+// TracebackException's chain and format_exception_only), as do the public docstrings. Copyright (c) 2001 Python Software
 // Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's
 // LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 // frames read from the traceback's entries through the runtime instead of from frame objects; the
@@ -50,29 +50,56 @@ import snakehead;
 
 namespace snk::traceback {
 
-// L80: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+// L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+// Construct a FrameSummary.
+//
+// :param lookup_line: If True, `linecache` is consulted for the source
+// code line. Otherwise, the line will be looked up when first needed.
+// :param locals: If supplied the frame locals, which will be captured as
+// object representations.
+// :param line: If provided, use this instead of looking up the line in
+// the linecache.
+//
+// Snakehead: only line is taken (keyword-only); no lookup_line or locals.
 void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
                          std::monostate> lineno, snakehead::str name, std::variant<snakehead::str,
                          std::monostate> line)
 {
     SNK_LIB_FRAME(void);
-    this->filename = snakehead::shaded(filename);
-    this->lineno = lineno;
-    this->name = snakehead::shaded(name);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(lineno), decltype(name), decltype(line),
+              std::variant<snakehead::str, std::monostate>, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, lineno);
+    snakehead::shadow::root<2>(snk_roots_, name);
+    snakehead::shadow::root<3>(snk_roots_, line);
+    this->filename = snakehead::stored<snakehead::str>(this, filename);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
+    snakehead::shadow::root<1>(snk_roots_, lineno);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    snakehead::shadow::root<2>(snk_roots_, name);
+    snakehead::shadow::root<0>(snk_roots_, this);
     std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    snakehead::shadow::root<4>(snk_roots_, text);
     if (line.index() != 1) {
-        // L88: text = line.split("\n", 1)[0].strip()
+        // L111: text = line.split("\n", 1)[0].strip()
         snakehead::list<snakehead::str> tmp_1 = (*std::get_if<0>(&line)).split("\n", 1);
-        SNK_CHECK(88);
-        text = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                            tmp_1[0].strip()};
+        snakehead::shadow::root<5>(snk_roots_, tmp_1);
+        snakehead::shadow::root<3>(snk_roots_, line);
+        SNK_CHECK(111);
+        snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
+                                   std::monostate>{std::in_place_index<0>, tmp_1[0].strip()});
     } else if (lineno.index() != 1) {
-        text = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""};
+        snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
+                                   std::monostate>{std::in_place_index<0>, ""});
     }
-    this->line = snakehead::shaded(text);
+    this->line = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, text);
+    snakehead::shadow::root<4>(snk_roots_, text);
+    snakehead::shadow::root<0>(snk_roots_, this);
 }
 
-// L93: def __eq__(self, other: object) -> bool:
+// L116: def __eq__(self, other: object) -> bool:
 // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
 bool FrameSummary::eq_(FrameSummary* other)
@@ -83,9 +110,10 @@ bool FrameSummary::eq_(FrameSummary* other)
     return filename == other->filename && lineno == other->lineno && name == other->name;
 }
 
-// L100: def __repr__(self) -> str:
+// L123: def __repr__(self) -> str:
 snakehead::str FrameSummary::repr_()
 {
+    snakehead::Unrooted unrooted_;
     return snakehead::format("<FrameSummary file ", filename, ", line ", union_text_(lineno),
                              " in ", name, ">");
 }
@@ -111,35 +139,35 @@ const snakehead::Descriptor FrameSummary::descriptor{"traceback.FrameSummary", n
 
 namespace snk::traceback {
 
-// L48: def _tb_name(tb: TracebackType, /) -> str:
+// L49: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
 snakehead::str _tb_name(snakehead::Traceback* tb)
 {
     return snakehead::traceback_name(tb);
 }
 
-// L54: def _tb_filename(tb: TracebackType, /) -> str:
+// L55: def _tb_filename(tb: TracebackType, /) -> str:
 // The entry's file, as tracebacks name it.
 snakehead::str _tb_filename(snakehead::Traceback* tb)
 {
     return snakehead::traceback_filename(tb);
 }
 
-// L60: def _tb_source(tb: TracebackType, /) -> str:
+// L61: def _tb_source(tb: TracebackType, /) -> str:
 // The entry's source line, stripped; "" where the build has no source for it.
 snakehead::str _tb_source(snakehead::Traceback* tb)
 {
     return snakehead::traceback_source(tb);
 }
 
-// L66: def _type_name(exc: BaseException, /) -> str:
+// L67: def _type_name(exc: BaseException, /) -> str:
 // type(exc)'s name as the report writes it (its module before it outside __main__).
 snakehead::str _type_name(snakehead::BaseException* exc)
 {
     return snakehead::exception_type_name(exc);
 }
 
-// L72: def _safe_str(exc: BaseException, /) -> str:
+// L73: def _safe_str(exc: BaseException, /) -> str:
 // str(exc), or "<exception str() failed>" when its __str__ raises.
 snakehead::str _safe_str(snakehead::BaseException* exc)
 {
@@ -150,31 +178,61 @@ snakehead::str _safe_str(snakehead::BaseException* exc)
 
 namespace snk::traceback {
 
-// L104: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-// The frames of the traceback tb, outermost first: the first limit of them (a negative
-// limit: the last -limit).
+// L127: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+// Return a StackSummary object representing a list of
+// pre-processed entries from traceback.
+//
+// This is useful for alternate formatting of stack traces.  If
+// 'limit' is omitted or None, all entries are extracted.  A
+// pre-processed stack trace entry is a FrameSummary object
+// containing attributes filename, lineno, name, and line
+// representing the information that is usually printed for a stack
+// trace.  The line is a string with leading and trailing
+// whitespace stripped; if the source is not available it is None.
+//
+// Snakehead: the result is a list[FrameSummary] (no StackSummary yet).
 snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant<snakehead::Int,
                                           std::monostate> limit)
 {
     SNK_LIB_FRAME(snakehead::list<FrameSummary*>);
     snakehead::list<FrameSummary*> frames;
+    SNK_ROOTS(snakehead::ctx(), decltype(tb), decltype(limit), snakehead::list<FrameSummary*>,
+              snakehead::str, std::variant<snakehead::Int, std::monostate>, snakehead::str,
+              std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, tb);
+    snakehead::shadow::root<1>(snk_roots_, limit);
+    snakehead::shadow::root<2>(snk_roots_, frames);
     while (tb != nullptr) {
-        // L109: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+        // L145: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
         snakehead::str filename = snakehead::traceback_filename(tb);
+        snakehead::shadow::root<3>(snk_roots_, filename);
+        snakehead::shadow::root<0>(snk_roots_, tb);
         std::variant<snakehead::Int, std::monostate> lineno = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                            snakehead::traceback_lineno(tb)};
+        snakehead::shadow::root<4>(snk_roots_, lineno);
+        snakehead::shadow::root<0>(snk_roots_, tb);
         snakehead::str name = snakehead::traceback_name(tb);
+        snakehead::shadow::root<5>(snk_roots_, name);
+        snakehead::shadow::root<0>(snk_roots_, tb);
         std::variant<snakehead::str, std::monostate> line = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                          snakehead::traceback_source(tb)};
-        FrameSummary* framesummary_1 = snakehead::init(snakehead::make<FrameSummary>(), filename,
-                                                       lineno, name, line);
-        SNK_CHECK(109);
+        snakehead::shadow::root<6>(snk_roots_, line);
+        snakehead::shadow::root<0>(snk_roots_, tb);
+        FrameSummary* framesummary_1 = snakehead::init_rooted(snakehead::make<FrameSummary>(),
+                                                              filename, lineno, name, line);
+        snakehead::shadow::root<3>(snk_roots_, filename);
+        snakehead::shadow::root<4>(snk_roots_, lineno);
+        snakehead::shadow::root<5>(snk_roots_, name);
+        snakehead::shadow::root<6>(snk_roots_, line);
+        SNK_CHECK(145);
         frames.append(framesummary_1);
-        tb = snakehead::traceback_next(tb);
+        snakehead::shadow::root<0>(snk_roots_, tb = snakehead::traceback_next(tb));
+        snakehead::shadow::root<0>(snk_roots_, tb);
     }
     if (limit.index() != 1) {
-        frames = *std::get_if<0>(&limit) >= 0 ? frames.slice(0,
-                                                             *std::get_if<0>(&limit)) : frames.slice(*std::get_if<0>(&limit), std::int64_t{9223372036854775807});
+        snakehead::shadow::root<2>(snk_roots_,
+                                   frames = *std::get_if<0>(&limit) >= 0 ? frames.slice(0, *std::get_if<0>(&limit)) : frames.slice(*std::get_if<0>(&limit), std::int64_t{9223372036854775807}));
+        snakehead::shadow::root<1>(snk_roots_, limit);
     }
     return frames;
 }
@@ -183,20 +241,30 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
 
 namespace snk::traceback {
 
-// L116: def _format_frame(frame: FrameSummary) -> str:
+// L152: def _format_frame(frame: FrameSummary) -> str:
 // StackSummary.format_frame_summary, without colours or carets.
 snakehead::str _format_frame(FrameSummary* frame)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(frame), snakehead::str, std::variant<snakehead::str,
+              std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, frame);
     snakehead::str row = snakehead::format("  File \"", frame->filename, "\", line ",
                                            union_text_(frame->lineno), ", in ", frame->name, "\n");
+    snakehead::shadow::root<1>(snk_roots_, row);
     std::variant<snakehead::str, std::monostate> line = frame->line;
+    snakehead::shadow::root<2>(snk_roots_, line);
     if (line.index() != 1 && (*std::get_if<0>(&line)).strip() != "") {
-        row += snakehead::format("    ", (*std::get_if<0>(&line)).strip(), "\n");
+        snakehead::shadow::root<2>(snk_roots_, line);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   row += snakehead::format("    ", (*std::get_if<0>(&line)).strip(), "\n"));
+        snakehead::shadow::root<2>(snk_roots_, line);
+    } else {
+        snakehead::shadow::root<2>(snk_roots_, line);
     }
     return row;
 }
 
-// L125: def _repeated(count: int) -> str:
+// L161: def _repeated(count: int) -> str:
 snakehead::str _repeated(snakehead::Int count)
 {
     count -= ::snk::traceback::RECURSIVE_CUTOFF_;
@@ -204,20 +272,26 @@ snakehead::str _repeated(snakehead::Int count)
                              count > 1 ? "s" : "", "]\n");
 }
 
-// L130: def _format_frames(frames: list[FrameSummary]) -> list[str]:
+// L166: def _format_frames(frames: list[FrameSummary]) -> list[str]:
 // StackSummary.format: a string per frame; a frame repeated more than three times in a row
 // is shown three times, then counted.
 snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> frames)
 {
     snakehead::list<snakehead::str> result;
+    SNK_ROOTS(snakehead::ctx(), decltype(frames), snakehead::list<snakehead::str>, FrameSummary*,
+              FrameSummary*);
+    snakehead::shadow::root<0>(snk_roots_, frames);
+    snakehead::shadow::root<1>(snk_roots_, result);
     FrameSummary* last = nullptr;
-    snakehead::Int count = 0;
+    snakehead::shadow::root<2>(snk_roots_, last);
+    std::int64_t count = 0;
     for (FrameSummary* frame : frames) {
+        snakehead::shadow::root<3>(snk_roots_, frame);
         if (last == nullptr || last->filename != frame->filename || last->lineno != frame->lineno || last->name != frame->name) {
             if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
                 result.append(::snk::traceback::_repeated(count));
             }
-            last = frame;
+            snakehead::shadow::root<2>(snk_roots_, last = frame);
             count = 0;
         }
         count += 1;
@@ -225,6 +299,7 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
             continue;
         }
         result.append(::snk::traceback::_format_frame(frame));
+        snakehead::shadow::root<3>(snk_roots_, frame);
     }
     if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
         result.append(::snk::traceback::_repeated(count));
@@ -236,34 +311,58 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
 
 namespace snk::traceback {
 
-// L151: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
-// The frames of the traceback tb, a string each, as the report shows them.
+// L187: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
+// A shorthand for 'format_list(extract_tb(tb, limit))'.
 snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb, std::variant<snakehead::Int,
                                           std::monostate> limit)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    // L153: return _format_frames(extract_tb(tb, limit))
+    // L189: return _format_frames(extract_tb(tb, limit))
     snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(tb, limit);
-    SNK_CHECK(153);
+    SNK_CHECK(189);
     return ::snk::traceback::_format_frames(extract_tb_1);
 }
 
-// L156: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
-// The frames of an already extracted list, a string each, as the report shows them.
+// L192: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
+// Format a list of tuples or FrameSummary objects for printing.
+//
+// Given a list of tuples or FrameSummary objects as returned by
+// extract_tb() or extract_stack(), return a list of strings ready
+// for printing.
+//
+// Each string in the resulting list corresponds to the item with the
+// same index in the argument list.  Each string ends in a newline;
+// the strings may contain internal newlines as well, for those items
+// whose source text line is not None.
+//
+// Snakehead: a list of FrameSummary objects, as extract_tb gives.
 snakehead::list<snakehead::str> format_list(snakehead::list<FrameSummary*> extracted_list)
 {
     return ::snk::traceback::_format_frames(extracted_list);
 }
 
-// L161: def format_exception_only(exc: BaseException | None, /) -> list[str]:
-// The last line of exc as the report writes it, then its notes, a line each ("NoneType:
-// None\n" for None). Narrower than CPython's: an exception, not its class.
+// L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
+// Format the exception part of a traceback.
+//
+// The return value is a list of strings, each ending in a newline.
+//
+// The list contains the exception's message, which is
+// normally a single string; however, for :exc:`SyntaxError` exceptions, it
+// contains several lines that (when printed) display detailed information
+// about where the syntax error occurred. Following the message, the list
+// contains the exception's ``__notes__``.
+//
+// When *show_group* is ``True``, and the exception is an instance of
+// :exc:`BaseExceptionGroup`, the nested exceptions are included as
+// well, recursively, with indentation relative to their nesting depth.
+//
+// Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
 snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    // L164: return _exception_only(exc)
+    // L228: return _exception_only(exc)
     snakehead::list<snakehead::str> _exception_only_1 = ::snk::traceback::_exception_only(exc);
-    SNK_CHECK(164);
+    SNK_CHECK(228);
     return _exception_only_1;
 }
 
@@ -271,7 +370,7 @@ snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* 
 
 namespace snk::traceback {
 
-// L167: def _exception_only(exc: BaseException | None) -> list[str]:
+// L231: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
 {
@@ -279,34 +378,50 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     if (exc == nullptr) {
         return snakehead::list<snakehead::str>{"NoneType: None\n"};
     }
+    SNK_ROOTS(snakehead::ctx(), decltype(exc), snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, exc);
     snakehead::str text = snakehead::exception_report_str(exc);
+    snakehead::shadow::root<1>(snk_roots_, text);
+    snakehead::shadow::root<0>(snk_roots_, exc);
     snakehead::list<snakehead::str> lines{text != "" ? snakehead::format(snakehead::exception_type_name(exc),
                                                                          ": ", text,
                                                                          "\n") : snakehead::format(snakehead::exception_type_name(exc), "\n")};
+    snakehead::shadow::root<2>(snk_roots_, lines);
+    snakehead::shadow::root<0>(snk_roots_, exc);
+    snakehead::shadow::root<1>(snk_roots_, text);
     snakehead::list<snakehead::str> notes;
+    snakehead::shadow::root<3>(snk_roots_, notes);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            notes = snakehead::exception_notes(exc);
-            SNK_CHECK(174);
+            // L238: notes = exc.__notes__
+            snakehead::list<snakehead::str> tmp_1 = snakehead::exception_notes(exc);
+            snakehead::shadow::root<0>(snk_roots_, exc);
+            SNK_CHECK(238);
+            snakehead::shadow::root<3>(snk_roots_, notes = tmp_1);
         },
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
-            notes = snakehead::list<snakehead::str>();
+            snakehead::shadow::root<3>(snk_roots_, notes = snakehead::list<snakehead::str>());
         })));
     snakehead::onward_if_raised();
     for (snakehead::str note : notes) {
-        // L178: for part in note.split("\n"):
+        snakehead::shadow::root<4>(snk_roots_, note);
+        // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        snakehead::list<snakehead::str> tmp_1 = note.split("\n");
-        SNK_CHECK(178);
-        for (snakehead::str part : tmp_1) {
+        snakehead::list<snakehead::str> tmp_2 = note.split("\n");
+        snakehead::shadow::root<5>(snk_roots_, tmp_2);
+        SNK_CHECK(242);
+        for (snakehead::str part : tmp_2) {
+            snakehead::shadow::root<6>(snk_roots_, part);
             lines.append(part + "\n");
         }
     }
     return lines;
 }
 
-// L187: def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
+// L251: def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
 bool _seen_in(snakehead::BaseException* exc, snakehead::list<snakehead::BaseException*> seen)
 {
     for (snakehead::BaseException* s : seen) {
@@ -321,10 +436,14 @@ bool _seen_in(snakehead::BaseException* exc, snakehead::list<snakehead::BaseExce
 
 namespace snk::traceback {
 
-// L194: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
-// The report CPython writes for exc uncaught, as a list of strings (each ending in a newline;
-// a frame's with its source line): the chain from the first cause or context, each exception
-// with its traceback, its last line and its notes.
+// L258: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
+// Format a stack trace and the exception information.
+//
+// The arguments have the same meaning as the corresponding arguments
+// to print_exception().  The return value is a list of strings, each
+// ending in a newline and some containing internal newlines.  When
+// these lines are concatenated and printed, exactly the same text is
+// printed as does print_exception().
 snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
                                                  std::variant<snakehead::Int, std::monostate> limit,
                                                  bool chain)
@@ -334,41 +453,80 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
         return snakehead::list<snakehead::str>{"NoneType: None\n"};
     }
     snakehead::list<snakehead::BaseException*> seen{exc};
+    SNK_ROOTS(snakehead::ctx(), decltype(exc), decltype(limit),
+              snakehead::list<snakehead::BaseException*>, snakehead::list<std::pair<snakehead::str,
+              snakehead::BaseException*>>, snakehead::BaseException*, snakehead::BaseException*,
+              snakehead::BaseException*, snakehead::list<snakehead::str>, snakehead::BaseException*,
+              snakehead::list<FrameSummary*>, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, exc);
+    snakehead::shadow::root<1>(snk_roots_, limit);
+    snakehead::shadow::root<2>(snk_roots_, seen);
     snakehead::list<std::pair<snakehead::str, snakehead::BaseException*>> links{std::pair<snakehead::str,
                                                                                 snakehead::BaseException*>{"", exc}};
+    snakehead::shadow::root<3>(snk_roots_, links);
     snakehead::BaseException* e = exc;
+    snakehead::shadow::root<4>(snk_roots_, e);
     while (chain) {
         snakehead::BaseException* cause = snakehead::exception_cause(e);
+        snakehead::shadow::root<5>(snk_roots_, cause);
+        snakehead::shadow::root<4>(snk_roots_, e);
         snakehead::BaseException* context = snakehead::exception_context(e);
+        snakehead::shadow::root<6>(snk_roots_, context);
+        snakehead::shadow::root<4>(snk_roots_, e);
         if (cause != nullptr && !::snk::traceback::_seen_in(cause, seen)) {
+            snakehead::shadow::root<5>(snk_roots_, cause);
+            snakehead::shadow::root<2>(snk_roots_, seen);
             links.append(std::pair<snakehead::str,
                          snakehead::BaseException*>{::snk::traceback::CAUSE_, cause});
-            e = cause;
-        } else if (cause == nullptr && context != nullptr && !snakehead::exception_suppress_context(e) && !::snk::traceback::_seen_in(context,
-                                                                                                                                      seen)) {
-            links.append(std::pair<snakehead::str,
-                         snakehead::BaseException*>{::snk::traceback::CONTEXT_, context});
-            e = context;
+            snakehead::shadow::root<4>(snk_roots_, e = cause);
         } else {
-            break;
+            snakehead::shadow::root<5>(snk_roots_, cause);
+            snakehead::shadow::root<2>(snk_roots_, seen);
+            if (cause == nullptr && context != nullptr && !snakehead::exception_suppress_context(e) && !::snk::traceback::_seen_in(context,
+                                                                                                                                   seen)) {
+                snakehead::shadow::root<6>(snk_roots_, context);
+                snakehead::shadow::root<4>(snk_roots_, e);
+                snakehead::shadow::root<2>(snk_roots_, seen);
+                links.append(std::pair<snakehead::str,
+                             snakehead::BaseException*>{::snk::traceback::CONTEXT_, context});
+                snakehead::shadow::root<4>(snk_roots_, e = context);
+            } else {
+                snakehead::shadow::root<6>(snk_roots_, context);
+                snakehead::shadow::root<4>(snk_roots_, e);
+                snakehead::shadow::root<2>(snk_roots_, seen);
+                break;
+            }
         }
         seen.append(e);
+        snakehead::shadow::root<4>(snk_roots_, e);
     }
     snakehead::list<snakehead::str> out_;
-    for (std::int64_t k = (snakehead::len(links) - 1).value(); k > -1; k--) {
+    snakehead::shadow::root<7>(snk_roots_, out_);
+    for (std::int64_t k = snakehead::len(links).value() - 1; k > -1; k--) {
         snakehead::BaseException* exc_k = std::get<1>(links[k]);
-        // L220: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
+        snakehead::shadow::root<8>(snk_roots_, exc_k);
+        // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
         snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(exc_k),
                                                                                    limit);
-        SNK_CHECK(220);
+        snakehead::shadow::root<9>(snk_roots_, extract_tb_1);
+        snakehead::shadow::root<8>(snk_roots_, exc_k);
+        snakehead::shadow::root<1>(snk_roots_, limit);
+        SNK_CHECK(292);
         snakehead::list<snakehead::str> frames = ::snk::traceback::_format_frames(extract_tb_1);
+        snakehead::shadow::root<10>(snk_roots_, frames);
+        snakehead::shadow::root<9>(snk_roots_, extract_tb_1);
         if (snakehead::len(frames) != 0) {
+            snakehead::shadow::root<10>(snk_roots_, frames);
             out_.append("Traceback (most recent call last):\n");
             out_.extend(frames);
+            snakehead::shadow::root<10>(snk_roots_, frames);
+        } else {
+            snakehead::shadow::root<10>(snk_roots_, frames);
         }
-        // L224: out.extend(_exception_only(exc_k))
+        // L296: out.extend(_exception_only(exc_k))
         snakehead::list<snakehead::str> _exception_only_1 = ::snk::traceback::_exception_only(exc_k);
-        SNK_CHECK(224);
+        snakehead::shadow::root<8>(snk_roots_, exc_k);
+        SNK_CHECK(296);
         out_.extend(_exception_only_1);
         if (k > 0) {
             out_.append(std::get<0>(links[k]));
@@ -377,16 +535,20 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
     return out_;
 }
 
-// L230: def format_exc(limit: int | None = None, chain: bool = True) -> str:
-// format_exception of the exception being handled, joined ("NoneType: None\n" for none).
+// L302: def format_exc(limit: int | None = None, chain: bool = True) -> str:
+// Like print_exc() but return a string.
 snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bool chain)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L232: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+    // L304: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+    SNK_ROOTS(snakehead::ctx(), decltype(limit), snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, limit);
     snakehead::list<snakehead::str> format_exception_1 = ::snk::traceback::format_exception(snakehead::handling(),
                                                                                             limit,
                                                                                             chain);
-    SNK_CHECK(232);
+    snakehead::shadow::root<1>(snk_roots_, format_exception_1);
+    snakehead::shadow::root<0>(snk_roots_, limit);
+    SNK_CHECK(304);
     return snakehead::str("").join(format_exception_1);
 }
 
@@ -394,8 +556,8 @@ snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bo
 void snk_h_top()
 {
     ::snk::traceback::RECURSIVE_CUTOFF_ = 3;
-    ::snk::traceback::CAUSE_ = snakehead::shaded("\nThe above exception was the direct cause of the following exception:\n\n");
-    ::snk::traceback::CONTEXT_ = snakehead::shaded("\nDuring handling of the above exception, another exception occurred:\n\n");
+    ::snk::traceback::CAUSE_ = snakehead::stored_global<snakehead::str>("\nThe above exception was the direct cause of the following exception:\n\n");
+    ::snk::traceback::CONTEXT_ = snakehead::stored_global<snakehead::str>("\nDuring handling of the above exception, another exception occurred:\n\n");
 }
 
 // The module's initialisation (../../stdlib/traceback.py's top): it runs once, at the first import of the module (again after one that raised).

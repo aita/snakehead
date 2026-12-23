@@ -19,8 +19,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "counts.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::counts::COUNTS = snakehead::shaded(snakehead::list<snakehead::Int>{0});
+    ::snk::counts::COUNTS = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
+    snakehead::shadow::safe_point();
     snakehead::print("counts", snakehead::len(::snk::counts::COUNTS));
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (counts.py's top): it runs once, at the first import of the module (again after one that raised).

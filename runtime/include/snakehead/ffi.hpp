@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead.ffi (tier 1 step 1): what generated code needs to call a C
 // function of a module that cffi generates (a build file's cdef and set_source; COMPILER.md,
 // "snakehead.ffi").
@@ -36,13 +37,15 @@ void* symbol(void* library, const char* name);
 // it at the line of the call (a weak symbol; with cffi on CPython the extension does not build).
 void missing(const char* mod, const char* name);
 
-// A result past what an int holds (an unsigned 64-bit result above 2**63 - 1): an
-// OverflowError, reported the same way (ints past 64 bits wait).
+// A result past what an int holds (an unsigned 64-bit result above 2**63 - 1, with big integers
+// off): an OverflowError, reported the same way.
 void result_overflow();
 
 // An int argument that does not fit its C type: cffi's OverflowError, reported the same way.
 void overflow(std::int64_t v, int bits, bool is_unsigned);
 void negative_unsigned();
+// one past 64 bits (big integers): CPython's OverflowError of the conversion
+void too_big();
 
 // The first of two symbols that is there (a function looked up in set_source's libraries, in
 // order).
@@ -57,6 +60,24 @@ template <class T>
     requires std::is_integral_v<T>
 SNAKEHEAD_INLINE bool fits(Int v)
 {
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) [[unlikely]] {
+        // past the small range (no Int is made here: the host call may not allocate): the
+        // value when it fits 64 bits, else no C integer type holds it
+        std::int64_t w = 0;
+        std::uint64_t u = 0;
+        if (v.sign() < 0 && std::is_unsigned_v<T>) {
+            negative_unsigned();
+            return false;
+        }
+        if (!bigint::to_i64(v.word(), w)) {
+            if (std::is_unsigned_v<T> && sizeof(T) == 8 && bigint::to_u64(v.word(), u))
+                return true;
+            too_big();
+            return false;
+        }
+    }
+#endif
     const std::int64_t x = v.value();
     constexpr int bits = static_cast<int>(sizeof(T) * 8);
     if constexpr (std::is_unsigned_v<T>) {
@@ -90,14 +111,29 @@ SNAKEHEAD_INLINE auto result(T r)
     else if constexpr (std::is_floating_point_v<T>)
         return static_cast<double>(r);
     else if constexpr (std::is_unsigned_v<T> && sizeof(T) >= sizeof(std::int64_t)) {
+#if SNAKEHEAD_BIGINT
+        return static_cast<std::uint64_t>(r);   // made into an int after the host call (int_result)
+#else
         if (r > static_cast<T>(INT64_MAX)) [[unlikely]] {
             result_overflow();
             return std::int64_t(0);
         }
         return static_cast<std::int64_t>(r);
+#endif
     }
     else
         return static_cast<std::int64_t>(r);
 }
+
+// What a wrapper returns for a C result of type T.
+template <class T>
+using result_t = decltype(result(std::declval<T>()));
+
+#if SNAKEHEAD_BIGINT
+// A wrapper's int result as an int, after the host call (which may not allocate): an unsigned
+// 64-bit one above 2**63 - 1 is that integer (docs/design/integers.md section 6).
+SNAKEHEAD_INLINE Int int_result(std::int64_t r) { return Int(r); }
+SNAKEHEAD_INLINE Int int_result(std::uint64_t r) { return Int::from_u64(r); }
+#endif
 
 }  // namespace snakehead::ffi

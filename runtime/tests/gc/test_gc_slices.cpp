@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The collector's work cut into slices where S4's native runs found it uncut:
  * the sweep frees the unreached large objects a slice at a time

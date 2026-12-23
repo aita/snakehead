@@ -23,19 +23,27 @@ snakehead::Int parse(snakehead::str e)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
+    SNK_ROOTS(depth_.context(), decltype(e), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L7: return int(e)
             snakehead::Int tmp_1 = snakehead::parse_int(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, e);
             SNK_CHECK(7);
-            result = tmp_1;
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("bad", snakehead::exception_str(e));
-            result = 0;
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = 0);
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return result;
 }
 
@@ -47,10 +55,18 @@ void main()
     SNK_ENTER();
     // L14: print(parse("3"), parse("x"))
     snakehead::Int parse_1 = ::snk::except_as_parameter::parse("3");
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     snakehead::Int parse_2 = ::snk::except_as_parameter::parse("x");
+    snakehead::shadow::root<1>(snk_roots_, parse_2);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     snakehead::print(parse_1, parse_2);
+    snakehead::shadow::root<0>(snk_roots_, parse_1);
+    snakehead::shadow::root<1>(snk_roots_, parse_2);
+    snakehead::shadow::safe_point();
 }
 
 // except_as_parameter.py's top, which the initialisation runs.
@@ -61,6 +77,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::except_as_parameter::main();
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (except_as_parameter.py's top): it runs once, at the first import of the module (again after one that raised).

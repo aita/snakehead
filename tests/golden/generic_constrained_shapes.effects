@@ -1,8 +1,8 @@
 Holder.__init__: noraise; noalloc
-Holder.twice: noraise; noalloc
+Holder.twice: noraise; may allocate: line 25 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 Holder.pair: noraise; may allocate: line 28 allocates a list
 Plain.mix: noraise; may allocate: line 34 allocates a list
-Box.__init__: noraise; noalloc
-Box.bump: noraise; may allocate: line 44 allocates a list
+Box.__init__: noraise; may allocate: line 40 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+Box.bump: noraise; may allocate: line 43 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 doubles: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-main: noraise; may allocate: line 57 calls Holder.pair, which allocates a list (line 28)
+main: noraise; may allocate: line 56 calls Holder.twice, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 25)

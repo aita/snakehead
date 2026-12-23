@@ -1,0 +1,27 @@
+snakehead-interface 1
+module shadow_roots (shadow_roots.py)
+imports textwrap
+def churn(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def chunks(n: int) -> Iterator[list[str]]: generator; may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+def pairs(n: int) -> Iterator[tuple[str, list[int]]]: generator; may raise MemoryError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+class Resource: heap
+  field name: str
+  field closed: int
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __enter__() -> list[str]: may raise RecursionError; may allocate
+  def __exit__(kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None: may raise RecursionError; may allocate
+class Boom(Exception): heap
+  field tag: str
+  def __init__(tag: str) -> None: may raise RecursionError; noalloc; escapes tag
+def inner(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def both(a: list[int], b: list[int]) -> int: may raise IndexError, RecursionError; may allocate
+def made(i: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate; escapes i
+def generators() -> int: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
+def withs() -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
+def excepts() -> int: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def calls() -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
+def big(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def bigints() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
+def $start() -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
+cpp-interface db457594743d5817cb21c625486e6fa3

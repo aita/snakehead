@@ -1,86 +1,86 @@
 snakehead-sourcemap 1
 file name_spellings.cppm name_spellings.py
 0 115 main()
-110 83 class _Shape:
-138 90 def _corners(self) -> Iterator[int]:
-168 49 def inner() -> int:
+103 83 class _Shape:
+131 90 def _corners(self) -> Iterator[int]:
+161 49 def inner() -> int:
 file name_spellings.impl.cpp name_spellings.py
 0 115 main()
 g 35
 g 41
-77 91 yield self.type
-87 92 yield self._area()
-c 67 105 90 _Shape__corners
-151 87 def _area(self) -> int:
-156 88 return self._side * self._side
-f 152 157 87 _area
-160 90 def _corners(self) -> Iterator[int]:
-f 161 166 90 _corners
-173 18 def pairs() -> None:
-178 19 __x = 1
-179 20 x__ = 2
-180 21 _X = 3
-181 22 X_ = 4
-182 23 __y_ = 5
-183 24 ___y = 6
-184 25 __z__ = 7
-185 26 z____ = 8
-186 27 type = 9
-187 28 type_ = 10
-188 29 _NULL = 11
-189 30 NULL = 12
-190 31 NULL_ = 13
-191 32 _ = 14
-192 33 __ = 15
-193 34 _w = 16
-194 35 w_ = 17
-195 36 __1 = 18
-196 37 case = 19
-197 38 case_ = 20
-198 39 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
-200 40 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
-201 41 print(__1, case, case_)
-f 174 202 18 pairs
-204 49 def inner() -> int:
-209 50 return __n * 10 + n__
-f 205 210 49 inner
-219 44 def nested() -> None:
-224 46 __n = 1
-225 47 n__ = 2
-226 49 def inner() -> int:
-228 52 print(inner())
-f 220 231 44 nested
-234 55 def params(__a: int, a__: int) -> int:
-239 56 return __a * 100 + a__
-f 235 240 55 params
-247 59 def _Foo() -> int:
-252 60 return 1
-f 248 253 59 _Foo
-260 63 def Foo_() -> int:
-265 64 return 2
-f 261 266 63 Foo_
-269 67 def escapes() -> None:
-274 69 __x = 1
-275 70 snk_u_ZuZux = 2
-276 71 a__b = 3
-277 72 a_Zub = 4
-278 73 snk_u_a_Zub = 5
-279 74 Z__ = 6
-280 75 ZZ_Zu = 7
-281 76 snk_h_x = 8
-282 77 snk_ret_ = 9
-283 78 __init__ = 10
-284 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
-f 270 286 67 escapes
-289 100 def classes() -> None:
-294 101 s = _Shape(4, 3)
-296 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-313 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 290 325 100 classes
-328 106 def main() -> None:
-333 107 pairs()
-335 108 nested()
-338 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-345 110 escapes()
-347 111 classes()
-f 329 349 106 main
+80 91 yield self.type
+92 92 yield self._area()
+c 67 115 90 _Shape__corners
+162 87 def _area(self) -> int:
+167 88 return self._side * self._side
+f 163 168 87 _area
+171 90 def _corners(self) -> Iterator[int]:
+f 172 177 90 _corners
+184 18 def pairs() -> None:
+189 19 __x = 1
+190 20 x__ = 2
+191 21 _X = 3
+192 22 X_ = 4
+193 23 __y_ = 5
+194 24 ___y = 6
+195 25 __z__ = 7
+196 26 z____ = 8
+197 27 type = 9
+198 28 type_ = 10
+199 29 _NULL = 11
+200 30 NULL = 12
+201 31 NULL_ = 13
+202 32 _ = 14
+203 33 __ = 15
+204 34 _w = 16
+205 35 w_ = 17
+206 36 __1 = 18
+207 37 case = 19
+208 38 case_ = 20
+209 39 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
+211 40 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
+212 41 print(__1, case, case_)
+f 185 213 18 pairs
+215 49 def inner() -> int:
+220 50 return __n * 10 + n__
+f 216 221 49 inner
+230 44 def nested() -> None:
+235 46 __n = 1
+236 47 n__ = 2
+237 49 def inner() -> int:
+241 52 print(inner())
+f 231 248 44 nested
+251 55 def params(__a: int, a__: int) -> int:
+258 56 return __a * 100 + a__
+f 252 259 55 params
+266 59 def _Foo() -> int:
+271 60 return 1
+f 267 272 59 _Foo
+279 63 def Foo_() -> int:
+284 64 return 2
+f 280 285 63 Foo_
+288 67 def escapes() -> None:
+293 69 __x = 1
+294 70 snk_u_ZuZux = 2
+295 71 a__b = 3
+296 72 a_Zub = 4
+297 73 snk_u_a_Zub = 5
+298 74 Z__ = 6
+299 75 ZZ_Zu = 7
+300 76 snk_h_x = 8
+301 77 snk_ret_ = 9
+302 78 __init__ = 10
+303 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
+f 289 305 67 escapes
+308 100 def classes() -> None:
+313 101 s = _Shape(4, 3)
+321 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
+361 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 309 390 100 classes
+393 106 def main() -> None:
+398 107 pairs()
+401 108 nested()
+405 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+423 110 escapes()
+426 111 classes()
+f 394 429 106 main

@@ -27,8 +27,14 @@ void Player::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "registry.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     ::snk::registry::REGISTRY.append(this);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L10: def log(what: str) -> int:
@@ -38,6 +44,7 @@ snakehead::Int log(snakehead::str what)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     ::snk::registry::EVENTS.append(what);
+    snakehead::shadow::safe_point();
     return snakehead::len(::snk::registry::EVENTS);
 }
 
@@ -48,6 +55,7 @@ void bump()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::registry::items.append(snakehead::len(::snk::registry::items) + ::snk::registry::LEVELS[2]);
+    snakehead::shadow::safe_point();
 }
 
 // registry.py's top, which the initialisation runs.
@@ -56,20 +64,36 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "registry.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::registry::EVENTS = snakehead::shaded(snakehead::list<snakehead::str>());
-    ::snk::registry::REGISTRY = snakehead::shaded(snakehead::list<Player*>());
-    ::snk::registry::LEVELS = snakehead::shaded(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
-    ::snk::registry::items = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
+    ::snk::registry::EVENTS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
+    snakehead::shadow::safe_point();
+    ::snk::registry::REGISTRY = snakehead::stored_global<snakehead::list<Player*>>(snakehead::list<Player*>());
+    snakehead::shadow::safe_point();
+    ::snk::registry::LEVELS = snakehead::stored_global<snakehead::tuple_of<snakehead::Int>>(snakehead::tuple_of<snakehead::Int>{1,
+                                                                                                                                2,
+                                                                                                                                3});
+    snakehead::shadow::safe_point();
+    ::snk::registry::items = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
+                                                                                                                       2});
+    snakehead::shadow::safe_point();
     // L19: HERO = Player("hero")
-    Player* player_1 = snakehead::init(snakehead::make<Player>(), "hero");
+    Player* player_1 = snakehead::init_rooted(snakehead::make<Player>(), "hero");
+    SNK_ROOTS(depth_.context(), Player*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, player_1);
     SNK_CHECK(19);
-    ::snk::registry::HERO = snakehead::shaded(player_1);
+    snakehead::shadow::safe_point();
+    ::snk::registry::HERO = snakehead::stored_global<Player*>(player_1);
+    snakehead::shadow::root<0>(snk_roots_, player_1);
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
     // L20: FIRST = log("registry")
     snakehead::Int log_1 = ::snk::registry::log("registry");
+    snakehead::shadow::root<1>(snk_roots_, log_1);
     SNK_CHECK(20);
-    ::snk::registry::FIRST = log_1;
+    snakehead::shadow::safe_point();
+    ::snk::registry::FIRST = snakehead::stored_global<snakehead::Int>(log_1);
+    snakehead::shadow::root<1>(snk_roots_, log_1);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (registry.py's top): it runs once, at the first import of the module (again after one that raised).

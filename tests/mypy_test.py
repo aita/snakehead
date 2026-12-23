@@ -1,5 +1,6 @@
+# SPDX-License-Identifier: MIT
 """mypy --strict over the support package, the standard modules Snakehead ships (stdlib/), the
-corpus, the test programs (cases, modules, cycles, expect, escapes, ffi) and the host tests (specification 8,
+corpus, the test programs (cases, modules, cycles, expect, escapes, ranges, ffi) and the host tests (specification 8,
 3.1: every program Snakehead accepts passes mypy --strict).
 
     python tests/mypy_test.py
@@ -30,12 +31,21 @@ def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, st
     return r.returncode == 0, r.stdout.strip()
 
 
+def is_dynamic(path: Path) -> bool:
+    """A module of dynamic code: the marker line among its first lines, as the compiler reads it."""
+    head = path.read_text(encoding="utf-8").splitlines()[:10]
+    return any(line.strip() == "# snakehead: dynamic" for line in head)
+
+
 def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
         ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
-                                      ROOT / "cpython-compat" / "snakehead" / "futures.py"], ROOT, []),
+                                      ROOT / "cpython-compat" / "snakehead" / "futures.py",
+                                      ROOT / "cpython-compat" / "_snakehead_futures.py"], ROOT, []),
         ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
-        ("tests/cases", sorted((ROOT / "tests" / "cases").glob("*.py")), ROOT, []),
+        # not the modules of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): their unannotated
+        # names are Any on purpose, which --strict rejects; the compiler and the corpus check them
+        ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p)), ROOT, []),
     ]
     # programs of several modules, each from its own directory (where CPython finds its modules)
     # (tests/modules/shelf also finds modules in tests/modules/shared, as its snakehead.build says)
@@ -52,6 +62,7 @@ def main() -> int:
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
+    groups.append(("tests/ranges", sorted((ROOT / "tests" / "ranges").glob("*.py")), ROOT / "tests" / "ranges", []))
     # snakehead.ffi's programs, against stubs of the modules cffi generates (tests/ffi/typing;
     # the build files are CPython's, read by the compiler, not programs)
     ffi_dir = ROOT / "tests" / "ffi"

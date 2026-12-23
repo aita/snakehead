@@ -74,13 +74,6 @@ inline int enum_name_index_(Color_, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Color_, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Color_ c) { return std::string("_Color.") + enum_name_(c); }
 
 inline std::string repr_text(Color_ c)

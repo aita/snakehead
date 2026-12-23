@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Statements (specification 4.2, 7.5): HIR statements to the C++-shaped tree.
 
    - Python's int is snakehead::Int; range()-proven counters and folded constants
@@ -112,13 +113,122 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
-    let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
+    let cx = store_into v.vty (C.Id (var_id v)) cx in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.vglobal <> None ->
-    (* a module variable, at namespace scope: a root of the collector, stored through the barrier *)
+    (* a module variable, at namespace scope: a root of the collector, stored through the barrier
+       (and T7's store entry: every thread can read it) *)
     let pre, cx = lexpr fx sx x in
-    let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
+    let cx = store_global_into v.vty cx in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+  | Assign (v, x) when v.raw ->
+    (* a local held as a std::int64_t (C9b): the value, proven 64-bit; a call that may raise is
+       tested in its temporary before the store (Lexpr.checked_call) *)
+    let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
+    let pre, c, k = lexpr_k fx sx x in
+    let c = match Semantic.Ranges.local (Lazy.force fx.place.ranges) v with
+      | Some i -> proven ~line:s.sloc.line i.range (to64 c k) (as_int_k c k)
+      | None -> to64 c k in
+    split pre [ (if decl then C.s (C.Decl (var_ty v, v.cname_, C.Eq c)) else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), c)))) ]
+  | AugLocal (v, (Syntax.Ast.(FloorDiv | Mod | LShift | RShift | Pow) as op), x) when v.raw ->
+    (* v //= x, %=, <<=, >>=, **= of a std::int64_t local (C9b), the result proven 64-bit:
+       snakehead::floordiv64 and the rest where x is proven a machine integer too, else the
+       operation on snakehead::Int (x may pass 64 bits: h %= 10**30); the form that raises where
+       x may be zero or a negative count, tested into a temporary before the store. With
+       --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven). *)
+    let pre, c, k = lexpr_k fx sx x in
+    let target = C.Id (var_id v) in
+    let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
+        let o = fresh fx "old" in
+        ((C.s (C.Decl ("std::int64_t", o, C.Eq target))) :: pre, C.Id o)
+      end else (pre, target) in
+    let tested = Semantic.Effects.arith_raises op v.vty (Some x) <> [] in
+    let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | Pow -> "pow" | _ -> "rshift" in
+    let range = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
+      | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None -> Some r
+      | _ -> None in
+    let machine = range = None && machine64 fx.place x in
+    let f, args, ty =
+      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], "std::int64_t")
+      else ("snakehead::" ^ (if op = Pow then "ipow" else name), [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
+    let result r = match range with
+      | Some rg -> proven ~line:s.sloc.line rg target r
+      | None -> if machine then r else C.Call (C.Dot (r, "value"), []) in
+    if tested then begin
+      let t = fresh_temp fx "r" in
+      split pre [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ]));
+                  C.s (C.ExprS (C.Bin ("=", target, result (C.Id t)))) ]
+    end else
+      let value = match (machine, op, args) with
+        | false, Syntax.Ast.Mod, [ a; b ] -> C.Bin ("%", a, b)   (* Int's operator% *)
+        | _ -> C.Call (C.Id f, args) in
+      split pre [ C.s (C.ExprS (C.Bin ("=", target, result value))) ]
+  | AugLocal (v, op, x) when v.raw ->
+    (* v op= x of a std::int64_t local (C9b): + - * & | ^, whose result I2 proves 64-bit; x as a
+       machine integer where it is proven one, else the operation on snakehead::Int *)
+    let pre, c, k = lexpr_k fx sx x in
+    let target = C.Id (var_id v) in
+    let reorder = aug_reorder (mk (Local v) v.vty s.sloc) x in
+    let pre, old = if reorder then begin
+        let o = fresh fx "old" in
+        ((C.s (C.Decl ("std::int64_t", o, C.Eq target))) :: pre, C.Id o)
+      end else (pre, target) in
+    let value =
+      if (not reorder) && (k <> KInt || machine64 fx.place x) then None
+      else if k <> KInt && reorder then Some (C.Bin (binop_text op, old, c))
+      else Some (C.Call (C.Dot (C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ old ]), c), "value"), [])) in
+    let checked = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
+      | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None ->
+        Some (proven ~line:s.sloc.line r target (C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ old ]), as_int_k c k)))
+      | _ -> None in
+    (match (checked, value) with
+     | Some value, _ | None, Some value -> split pre [ C.s (C.ExprS (C.Bin ("=", target, value))) ]
+     | None, None -> split pre [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, to64 c k))) ])
+  | Assign (_, { e = Local w; _ }) when Eager.is_move s ->
+    (* v = w that moves w's value (Eager): the assignment, then w reset to the small word 0, so
+       that w's next assignment gives back nothing *)
+    let main = Eager.without_move s (fun () -> lstmt_ fx sx s) in
+    main @ [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id w), C.Call (C.Id "snakehead::Int", [])))) ]
+  | Assign (v, x) when Eager.exclusive v && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
+    (* an exclusive local assigned again: its old value given back after the new one is stored
+       (Eager); the new one cannot raise (an operation of Eager.owned or a literal) *)
+    (match x.e with
+     | Arith (op, { e = Local v'; _ }, y) when v'.vid = v.vid && Eager.safe_op op ->
+       (* v = v op y: as v op= y, the result built in v's cell where it fits (snakehead::own) *)
+       let pre, c, k = lexpr_k fx sx y in
+       let mask = if Eager.owned y && k = KInt then 3 else 1 in
+       split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v),
+                                        C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask),
+                                                [ C.Id (var_id v); as_int_k c k ])))) ]
+     | _ ->
+       let pre, c, k = lexpr_k fx sx x in
+       split pre [ C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); as_int_k c k ]))) ])
+  | AugLocal (v, op, x) when Eager.exclusive v && not (Eager.safe_op op) ->
+    (* v //= x, v %= x, v **= x, v <<= x, v >>= x of an exclusive local: as any local's, its old
+       value given back after the new one is stored (not where the operation raised: v keeps it) *)
+    let old = fresh fx "old" in
+    let keep = C.s (C.Decl ("const snakehead::Int", old, C.Eq (C.Id (var_id v)))) in
+    let give = C.s (C.ExprS (C.Call (C.Id "snakehead::drop", [ C.Id old; C.Id (var_id v) ]))) in
+    aug fx sx s (C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] (fun pre main -> split (keep :: pre) (main @ [ give ]))
+  | AugLocal (v, op, x) when Eager.exclusive v && not (aug_reorder (mk (Local v) v.vty s.sloc) x) ->
+    (* v op= x of an exclusive local: v's old value given back, and x's where it is owned *)
+    let pre, c, k = match x.e with
+      | Call (c, args, order) when raises_call x ->
+        (* a call that may raise: its result in a temporary, tested before v changes (as aug) *)
+        let pre, cx = lcall fx sx ~top:true x c args order in
+        let t = fresh_temp fx (callee_name c) in
+        (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq cx)); check_stmt fx sx ], C.Id t, KInt)
+      | _ -> lexpr_k fx sx x in
+    let mask = if Eager.owned x && k = KInt then 3 else 1 in
+    let value = C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ C.Id (var_id v); as_int_k c k ]) in
+    split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), value))) ]
+  | Assign (v, x) when raises_call x && x.ty <> TNone && (sx.in_lambda || fx.gen <> None)
+                      && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
+    (* a local that outlives a failure here (one a guard's body assigns, a generator's field):
+       the call's result in a temporary, tested before the store, so that a failed call leaves
+       the local as it was, as CPython does (Lexpr.checked_call) *)
+    let pre, cx = lexpr fx sx x in
+    split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ]
   | Assign (v, x) ->
     let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
     let pre, init = lvalue_init fx sx x ~decl in
@@ -133,9 +243,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetField (obj, _, f, x) ->
     let pre, xs = seq fx sx [ (x, "", false); (obj, "", false) ] in
     let cx, co = (List.nth xs 0, List.nth xs 1) in
-    (* the write barrier for a reference not in a member<T> (which shades by itself) *)
-    let cx = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
     let target = field_cpp ~write:true fx co obj f in
+    (* the write barrier for a reference not in a member<T> (which shades by itself), and T7's
+       store entry (snakehead::stored): the holder, an object's address or the field's *)
+    let cx = if (not (is_member_field f.fty)) && barrier_needed f.fty cx then stored (stored_field_ty obj f) (field_holder obj co target) cx else cx in
     (* in an __init__, a field of self without a set bit: its first write stamps it in the
        object's order of first assignments, where the class keeps one (Semantic.Unset) *)
     let target = match (obj.e, fx.self_cls) with
@@ -148,18 +259,25 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
-    let cx = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ List.nth xs 0 ]) else List.nth xs 0 in
-    (* a list's slot through store(): CPython's message for a store out of range *)
-    let target = match l.ty with
-      | TList _ when not (unchecked_index l i) -> C.Call (C.Dot (List.nth xs 1, "store"), [ List.nth xs 2 ])
-      | TList _ -> unchecked_at (List.nth xs 1) (List.nth xs 2) ki
-      | TByteArray -> C.Call (C.Dot (List.nth xs 1, "store"), [ List.nth xs 2 ])   (* range-checks the byte *)
-      | _ -> C.Index (List.nth xs 1, List.nth xs 2) in
-    split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
+    let cv, cl, ci = (List.nth xs 0, List.nth xs 1, List.nth xs 2) in
+    (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
+    let store = match l.ty with
+      | TList _ when not (unchecked_index l i) -> set_at cl ci cv
+      | TList _ -> set_unchecked_at cl ci ki cv
+      | TByteArray -> set_at cl ci cv
+      | _ ->
+        let cv = shaded_store x.ty cv in
+        C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
+    split pre [ C.s store ]
   | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
     (* a module variable holding references: the new value goes through the barrier, as a store does *)
-    let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id "snakehead::shaded", [ C.Id (var_id v) ])))) in
+    let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (C.Id (var_id v))))) in
     aug fx sx s (C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] (fun pre main -> split pre (main @ [ reshade ]))
+  | AugLocal (v, op, x) when v.boxed && holds_references v.vty && new_object_aug v.vty ->
+    (* a cell's new value through T7's store entry (a closure may share the cell) *)
+    let target = C.Arrow (C.Id (var_id v), "value") in
+    let write cv = C.ExprS (C.Bin ("=", target, stored v.vty (C.Id (var_id v)) cv)) in
+    aug fx sx s ~write target (mk (Local v) v.vty s.sloc) op x [] split
   | AugLocal (v, op, x) ->
     aug fx sx s (if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] split
   | AugField (obj, c, f, op, x) ->
@@ -167,30 +285,82 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, co, ko = lexpr_k fx sx obj in
     (* a target written as `t = t op v` names its object twice: evaluate it once *)
     let pre', co = if aug_twice op target_h x then once fx obj ko co else ([], co) in
+    (* a field that may be unset: tested first (Lexpr.field_test), its object read again *)
+    let pre', co, test =
+      if not (Semantic.Effects.checked obj f) then (pre', co, [])
+      else
+        let pre'', co = if rereadable co then ([], co) else once fx obj ko co in
+        (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
-    aug fx sx s (field_cpp ~update:true fx co obj f) target_h op x (pre @ pre') split
+    let target = field_cpp ~update:true fx co obj f in
+    let write = if (not (is_member_field f.fty)) && holds_references f.fty && new_object_aug f.fty then
+        Some (fun cv -> C.ExprS (C.Bin ("=", target, stored (stored_field_ty obj f) (field_holder obj co target) cv)))
+      else None in
+    aug fx sx s ?write target target_h op x (pre @ pre' @ test) split
   | AugIndex (l, i, op, x) ->
-    let target_h = mk (Index (l, i)) x.ty s.sloc in
+    (* the target's type is the element's (a list element's `*=` is the list's own, in place),
+       not the value's *)
+    let elem = match l.ty with TList t -> t | TDict (_, v) -> v | TByteArray -> TInt | _ -> x.ty in
+    let target_h = mk (Index (l, i)) elem s.sloc in
     let key = u64_key l i in
     let i = Option.value key ~default:i in
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, kl), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
-    let bytearray = l.ty = TByteArray in
+    (* a list's, a dict's and a bytearray's element is read, combined and stored back with
+       set(), as CPython's getitem and setitem: they name the container and the index twice *)
+    let by_value = key <> None || (match l.ty with TList _ | TDict _ | TByteArray -> true | _ -> false) in
     let pre', cl, ci =
-      if bytearray || aug_twice op target_h x then begin
+      if by_value || aug_twice op target_h x then begin
         let p1, cl = once fx l kl cl in
         let p2, ci = once fx i ki ci in
         (p1 @ p2, cl, ci)
       end else ([], cl, ci)
     in
-    let target =
-      if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else if bytearray then C.Call (C.Dot (cl, "store"), [ ci ])
-      else if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci) in
-    (* a bytearray's byte: read as an int, written back through store(), which checks the range *)
-    let read = if bytearray then Some (C.Index (cl, ci)) else None in
-    aug fx sx s ?read target target_h op x (pre @ pre') split
+    (* d[k] op= v in one lookup (dict::update), where the combination runs no user code and
+       raises nothing (an int's, a float's, a str's) and v is a name or a constant, so that
+       evaluating it after the lookup is the same as before *)
+    let one_lookup =
+      let simple = match x.e with Int _ | Float _ | Bool _ | Str _ -> true | Local _ -> An.stable x | _ -> false in
+      let name = match (l.ty, op) with
+        | TDict (_, TInt), Syntax.Ast.Add | TDict (_, TFloat), Syntax.Ast.Add | TDict (_, TStr), Syntax.Ast.Add -> Some "add"
+        | TDict (_, (TInt | TFloat)), Sub -> Some "sub"
+        | TDict (_, (TInt | TFloat)), Mult -> Some "mul"
+        | TDict (_, TInt), BitAnd -> Some "and"
+        | TDict (_, TInt), BitOr -> Some "or"
+        | TDict (_, TInt), BitXor -> Some "xor"
+        | _ -> None in
+      if key = None && simple && x.ty = elem then name else None in
+    let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
+    let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
+      else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in
+    begin match one_lookup with
+    | Some f ->
+      let pre_v, cx = lexpr fx sx x in
+      split (pre @ pre' @ pre_v)
+        [ C.s (C.ExprS (C.Call (C.Dot (cl, "update"), [ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ]))) ]
+    | None ->
+    if by_value then begin
+      let write v =
+        if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
+        else if unchecked then set_unchecked_at cl ci ki v
+        else set_at cl ci v in
+      aug fx sx s ~read ~write read target_h op x (pre @ pre') split
+    end else aug fx sx s read target_h op x (pre @ pre') split
+    end
+  | Unpack (vs, x) when Eager.is_parallel s && fx.gen = None
+                       && List.for_all (fun (v : var) -> Hashtbl.find_opt fx.place.decisions v.vid <> Some (An.Init s.id)) vs ->
+    (* a parallel assignment of exclusive locals (Eager): the items evaluated in order, then each
+       target stored, its old value given back unless it moved to another target *)
+    let xs = Option.get (Eager.parallel_items vs x) in
+    let items = List.map (fun (x : expr) ->
+        let t = fresh fx "item" in
+        let pre, c, k = lexpr_k fx sx x in
+        (t, pre @ [ C.s (C.Decl ("const snakehead::Int", t, C.Eq (as_int_k c k))) ])) xs in
+    let stores = List.map2 (fun (v : var) (t, _) ->
+        if Eager.moved_out vs xs v then C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id t)))
+        else C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); C.Id t ])))) vs items in
+    split (List.concat_map snd items) stores
   | Unpack (vs, x) ->
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
     let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in
@@ -202,14 +372,15 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let n = List.length vs in
       let get k = if n = 2 then C.Dot (C.Id t, if k = 0 then "first" else "second")
         else C.Call (C.Id (Printf.sprintf "std::get<%d>" k), [ C.Id t ]) in
-      (* in a generator the temporary becomes a field: it needs its type *)
-      let tt = if fx.gen <> None then cty x.ty else "auto" in
+      (* its type spelled: in a generator the temporary becomes a field, and the shadow stack
+         keeps it in a slot of its type (a tuple of Any is wider than an erased slot) *)
+      let tt = cty x.ty in
       split (pre @ [ C.s (C.Decl (tt, t, C.Eq cx)) ] @ check)
         (List.mapi (fun k v ->
              if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id) && fx.gen = None
              then C.s (C.Decl (var_ty v, v.cname_, C.Eq (get k)))
              else if v.vglobal <> None && holds_references v.vty then
-               C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id "snakehead::shaded", [ get k ]))))   (* a root: the barrier *)
+               C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (get k))))   (* a root: the barrier *)
              else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), get k)))) vs)
     end
   | ExprStmt x -> (
@@ -436,8 +607,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
 
 (* x op= v, keeping Python's order: the target is read before the value is
    evaluated, which matters when the value writes the heap. *)
-and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
+and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
   let source = Option.value read ~default:target in
+  (* the store of the new value: an assignment to the target, or a container's set() *)
+  let assign v = match write with Some w -> C.s (w v) | None -> C.s (C.ExprS (C.Bin ("=", target, v))) in
   let pre_v, cx =
     match x.e with
     | Call (c, args, order) when raises_call x ->
@@ -454,15 +627,16 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), "value"), [])
     else cx in
-  (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset has no
-     such operator: a new frozenset is made and stored back, as CPython does *)
+  (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset or a
+     tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,
+     as CPython does *)
   let in_place =
     match (target_h.ty, op) with
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
     | TList _, (Add | Mult) -> true
     | TDict _, BitOr -> true
     | _ -> false in
-  let frozen = (match target_h.ty with TFrozenSet _ -> true | _ -> false) in
+  let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in
   let combine a b =
     match op with
     | _ when fixed <> None -> fixed_arith (Option.get fixed) op a b   (* wraps modulo the width *)
@@ -482,27 +656,43 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
   in
   if in_place then begin
     let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, cx))) in
-    if reorder then begin
+    (* a container's element is stored back after it changes in place, as CPython's
+       __setitem__ follows __iadd__ *)
+    if reorder || write <> None then begin
       (* CPython: old = t; v; old.__ior__(v); t = old: the target, read first, updated, and stored back
          (the value's evaluation may have rebound it) *)
       let old = fresh fx "old" in
       split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
-        [ update (C.Id old); C.s (C.ExprS (C.Bin ("=", target, C.Id old))) ]
+        [ update (C.Id old); assign (C.Id old) ]
     end else split (pre_target @ pre_v) [ update source ]
   end else
+  (* target = c, c an operation that may raise (Effects.arith_raises): the runtime function that
+     says whether it failed, into a temporary tested at once, then the store (as Lexpr.tested_arith) *)
+  let tested = List.mem op Syntax.Ast.[ Div; FloorDiv; Mod; Pow; LShift; RShift ] && Semantic.Effects.arith_raises op target_h.ty (Some x) <> [] in
+  let store c =
+    if not tested then [ assign c ]
+    else
+      let f, args = match c with
+        | C.Call (C.Id f, args) -> (f, args)
+        | C.Bin ("%", a, b) -> ("snakehead::mod", [ a; b ])
+        | C.Bin ("/", a, b) -> ("snakehead::div", [ a; b ])
+        | _ -> internal "line %d: an operation that may raise lowered as %s" s.sloc.line (Cppgen.Emit.expr c) in
+      let t = fresh_temp fx "r" in
+      [ C.s (C.Decl (cty target_h.ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ]));
+        assign (C.Id t) ] in
   if reorder then begin
     let old = fresh fx "old" in
     split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
-      [ C.s (C.ExprS (C.Bin ("=", target, combine (C.Id old) cx))) ]
+      (store (combine (C.Id old) cx))
   end else begin
     match op with
-    | _ when fixed <> None -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
-    | _ when read <> None -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
+    | _ when fixed <> None -> split (pre_target @ pre_v) (store (combine source cx))
+    | _ when read <> None -> split (pre_target @ pre_v) (store (combine source cx))
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
-      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, C.Call (C.Id "snakehead::div", [ target; cx ])))) ]
-    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen ->
+      split (pre_target @ pre_v) (store (C.Call (C.Id "snakehead::div", [ source; cx ])))
+    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen && write = None ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
-    | _ -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
+    | _ -> split (pre_target @ pre_v) (store (combine source cx))
   end
 
 and lblock fx sx (b : stmt list) = List.concat_map (lstmt fx sx) b
@@ -538,11 +728,49 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       (pre @ decls @ [ C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", args)))) ],
        C.Call (C.Id "snakehead::range_last", args), KInt)
     | _ -> lexpr_k fx sx start in
+  (* with big integers, an int bound may be past 64 bits: both are read once, in Python's order,
+     and given to the counter by snakehead::range_bounds, which counts a range past 64 bits from
+     a base, or, for a counter that is the variable itself, cuts it at the 64-bit edge with a
+     flag the loop's condition faults on there (snakehead::range_cut) *)
+  let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
+  let cut_name = lazy (fresh fx (v.cname_ ^ "_cut")) in
+  let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
+  (* a counter that is not the variable itself, with such a bound: a snakehead::RangeLoop
+     (integers.md section 8), whose counter is a machine integer while the values are small and
+     whose cold path goes on with big integers, the body written once *)
+  let range_loop = if big_bounds && not raw then Some (fresh fx (v.cname_ ^ "_range")) else None in
+  (* the bounds' temporaries, for a raw counter's RangeLoop where it is cut (below) *)
+  let bound_names = ref None in
+  let pre_a, ca, ka, pre_b, cb, kb, bounds =
+    if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
+    else begin
+      let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
+      bound_names := Some (from, upto);
+      let lo = fresh fx (v.cname_ ^ "_a") and hi = fresh fx (v.cname_ ^ "_b") in
+      let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
+      (* a raw counter (the variable itself, a RangeLoop otherwise): cut at the 64-bit edge,
+         with a flag its loop's condition faults on there *)
+      let base_decl, base_args =
+        if range_loop <> None then ([], [])
+        else ([ C.s (C.Decl ("bool", Lazy.force cut_name, C.Eq (C.Id "false"))) ], [ C.Id "nullptr"; C.Un ("&", C.Id (Lazy.force cut_name)) ]) in
+      (* the start is evaluated first: held while the stop is *)
+      let bounds_decls = match range_loop with
+        | Some rl ->
+          [ C.s (C.Decl (Printf.sprintf "snakehead::RangeLoop<%b>" (Int64.compare step 0L > 0), rl,
+                         C.Eq (C.Call (C.Id (Printf.sprintf "snakehead::RangeLoop<%b>" (Int64.compare step 0L > 0)),
+                                       [ C.Id from; C.Id upto; C.Id (int_literal step) ])))) ]
+        | None ->
+          [ C.s (C.Decl ("std::int64_t", lo, C.Eq (C.Id "0")));
+            C.s (C.Decl ("std::int64_t", hi, C.Eq (C.Id "0"))) ] @ base_decl
+          @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args))) ] in
+      (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
+       @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb))) ] @ bounds_decls,
+       C.Id lo, KRaw, [], C.Id hi, KRaw, true)
+    end in
   (* the counter is a std::int64_t: a snakehead::Int start gives its value (no implicit conversion back) *)
   let ca = if ka = KInt then C.Call (C.Dot (ca, "value"), []) else ca in
-  let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
   let stop_pre, ca, cb =
-    if reversed <> None || An.stop_is_stable stop b then ([], ca, cb)
+    if reversed <> None || bounds || An.stop_is_stable stop b then ([], ca, cb)
     else begin
       (* in a generator these temporaries become fields *)
       (* the stop is evaluated once, before the loop; so is the start, which Python evaluates first *)
@@ -579,12 +807,16 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     else if far then C.Bin ("+=", C.Id n, lit step)
     else C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_step", [ C.Id n; lit step; stop ]))
   in
+  (* the loop's end: past a cut stop (a raw counter's range past 64 bits), the fault *)
+  let cond n =
+    if raw && bounds && fx.gen <> None then C.Bin ("||", C.Bin (cmp, C.Id n, cb), C.Call (C.Id "snakehead::range_cut", [ C.Id (Lazy.force cut_name) ]))
+    else C.Bin (cmp, C.Id n, cb) in
   let head ~ty n =
     match left with
     | Some left ->
       { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin ("!=", C.Post ("--", C.Id left), C.Id "0");
         fstep = C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_next", [ C.Id n; C.Id (int_literal step) ])) }
-    | None -> { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = incr n } in
+    | None -> { C.ftype = ty; fvar = n; fstart = ca; fcond = cond n; fstep = incr n } in
   (* the loop, strip-mined where [strip]: the outer loop polls and takes the next block (the
      steps left, at most poll_block_steps, counted down on the trip count where it is counted;
      elsewhere the block's last value, which snakehead::range_block_end finds without overflow);
@@ -608,7 +840,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       | None ->
         let e = fresh fx (n ^ "_end") in
         let stop64 = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
-        C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = none },
+        C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = cond n; fstep = none },
                     [ sp;
                       C.s (C.Decl ("const std::int64_t", e,
                                    C.Eq (C.Call (C.Id "snakehead::range_block_end", [ C.Id n; stop64; C.Id (int_literal step) ]))));
@@ -619,15 +851,59 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   if raw then begin
     let ty = if fx.gen <> None then None else Some "std::int64_t" in   (* a generator's counter is a field *)
     let out = stop_pre @ [ loop ~ty v.cname_ body ] in
+    (* a stop or a start past 64 bits when the loop starts (the cut flag; outside a generator):
+       the loop is a snakehead::RangeLoop over the same bounds, its body lowered again with the
+       variable an int of its own (a std::int64_t cannot hold the values) *)
+    let out = match !bound_names with
+      | Some (from, upto) when bounds && fx.gen = None ->
+        let rl = fresh fx (v.cname_ ^ "_range") and big = fresh fx (v.cname_ ^ "_big") in
+        let saved = v.cname_ in
+        let body2 =
+          v.raw <- false;
+          v.cname_ <- big;
+          Fun.protect ~finally:(fun () -> v.raw <- true; v.cname_ <- saved) (fun () ->
+              let lp2 = { break_flag = None; cont_flag = None } in
+              let sx2 = { sx with loop = Some lp2; crossed = false } in
+              loop_flags lp2 (if strip then lblock fx sx2 b else polled fx sx2 s (lblock fx sx2 b))) in
+        let poll = if strip then begin
+            uses_tests := true;
+            [ { (C.s (C.Test (C.TSafepoint s.sloc.line))) with C.src = Some s.id } ]
+          end else [] in
+        let up = Int64.compare step 0L > 0 in
+        let ty = Printf.sprintf "snakehead::RangeLoop<%b>" up in
+        let cold =
+          [ C.s (C.Decl (ty, rl, C.Eq (C.Call (C.Id ty, [ C.Id from; C.Id upto; C.Id (int_literal step) ]))));
+            C.s (C.Decl ("snakehead::Int", big, C.NoInit));
+            C.s (C.For ({ C.ftype = None; fvar = ""; fstart = C.Id ""; fcond = C.Call (C.Dot (C.Id rl, "next"), [ C.Id big ]); fstep = C.Id "" },
+                        poll @ body2)) ] in
+        [ C.s (C.If (C.Id (Lazy.force cut_name), cold, out)) ]
+      | _ -> out in
     let pre = pre_a @ pre_b in
     (if pre <> [] || stop_pre <> [] then C.s (C.Comment (stmt_comment fx.src s.sloc)) :: [] else [])
     @ with_src s.id (pre @ out)
+  end else if range_loop <> None then begin
+    (* while (r.next(i)) { body }: the variable set by next(); one declared in the loop's header
+       is declared in a block of its own around it *)
+    let rl = Option.get range_loop in
+    let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None in
+    let target = if header then C.Id v.cname_ else C.Id (var_id v) in
+    let poll = if strip then begin
+        uses_tests := true;
+        [ { (C.s (C.Test (C.TSafepoint s.sloc.line))) with C.src = Some s.id } ]
+      end else [] in
+    let none = C.Id "" in
+    let loop = C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Call (C.Dot (C.Id rl, "next"), [ target ]); fstep = none },
+                           poll @ body)) in
+    with_src s.id
+      (pre_a @ pre_b @ stop_pre
+       @ (if header then [ C.s (C.Block [ C.s (C.Decl ("snakehead::Int", v.cname_, C.NoInit)); loop ]) ] else [ loop ]))
   end else begin
     let counter = fresh fx (v.cname_ ^ "_i") in
+    let value = C.Id counter in
     let set =
       if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None
-      then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq (C.Id counter)))
-      else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id counter)))
+      then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq value))
+      else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), value)))
     in
     (* a generator's counter is a field (declared here, hoisted) *)
     let counter_decl, ty =
@@ -753,11 +1029,18 @@ and lguard fx sx (s : stmt) =
         | Some v when v.vglobal <> None ->
           (* a module variable: the guard's parameter is stored into it first *)
           let p = fresh fx v.cname_ in
-          let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ C.Id p ]) else C.Id p in
+          let cx = store_global_into v.vty (C.Id p) in
           (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ])
         | Some v -> (match Hashtbl.find_opt fx.place.decisions v.vid with
             | Some (An.Param id) when id = s.id -> (Some v.cname_, [])
-            | _ -> internal "line %d: a with target used after the block (Restrictions rejects it)" s.sloc.line)
+            | _ ->
+              (* used after the block too (declared before it): the guard's parameter is stored
+                 into it first, as a module variable's is *)
+              let p = fresh fx v.cname_ in
+              if v.boxed then
+                let cx = store_into v.vty (C.Id (var_id v)) (C.Id p) in
+                (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) ])
+              else (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id p))) ]))
         | None -> (None, [])
       in
       let body = into_global @ body_of b in

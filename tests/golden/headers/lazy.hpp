@@ -7,6 +7,8 @@
 // Imported only inside a function of tables.py: initialised at the first call reaching it.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "registry.hpp"

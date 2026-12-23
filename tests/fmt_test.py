@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """snakehead fmt (specification 7.6, COMPILER.md "The formatter"): `snakehead fmt --no-infer` must write
 what `ruff format` writes (line length 88, ruff's defaults) for every test case, every corpus
 program and the formatter's own inputs (tests/fmt), and formatting its output again must change

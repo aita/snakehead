@@ -24,7 +24,7 @@ void B::init_(snakehead::Int n)
     SNK_ENTER();
     ::snk::tcheck_shapes::Shape::init_(n);
     SNK_CHECK(10);
-    this->n = n;
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L13: def text(self) -> str:
@@ -35,7 +35,10 @@ snakehead::str B::text()
     SNK_ENTER();
     // L14: return tcheck_a.describe(self) + " " + str(self.n)
     snakehead::str describe_1 = ::snk::tcheck_a::describe(this);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, describe_1);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     return describe_1 + " " + snakehead::to_str(n);
 }
 

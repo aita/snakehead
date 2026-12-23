@@ -22,7 +22,7 @@ void Shape::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     sides = 0;
 }
 
@@ -47,9 +47,9 @@ void Square::init_(snakehead::Int size)
     SNK_ENTER();
     Shape::init_("rect");
     SNK_CHECK(13);
-    name = snakehead::shaded("square");
+    name = snakehead::stored<snakehead::str>(this, "square");
     sides = 4;
-    this->size = size;
+    this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 void Square::trace_fields(snakehead::Tracer& t) const
@@ -73,7 +73,7 @@ void Boom::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Boom::trace_fields(snakehead::Tracer& t) const

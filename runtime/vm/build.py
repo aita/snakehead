@@ -1,0 +1,162 @@
+# SPDX-License-Identifier: MIT
+"""Builds shvm, the register VM for a desktop (docs/design/microcontroller.md):
+the runtime, the mini collector and runtime/vm, with clang++.
+
+    python runtime/vm/build.py [-o DIR] [--debug] [--profile desktop|mcu|mcu-fast] [VM OPTIONS]
+        [--host-glue GLUE.cpp [--host-source SRC]... [--include DIR]... [--define D]... [--modules]]
+
+prints the executable's path. Objects are kept in DIR/obj and rebuilt when their
+source is newer (or a header is: any header change rebuilds everything).
+
+With --host-glue, shvm is built with a program's host glue (`snakehead vm` writes it,
+vm_host.hpp) and its hosts' sources; --modules builds the runtime as the C++ module
+snakehead, for hosts given as C++ modules (their interfaces among the sources).
+
+The VM's options (--profile, --image, --quicken, --caches, --dispatch) are runtime/vm/profiles.py's;
+the default profile is desktop. A microcontroller's profile built here is a check of its code
+paths on this machine (--hot-sram does nothing here).
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import hashlib
+import concurrent.futures
+import os
+import pathlib
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+RUNTIME = HERE.parent
+ROOT = RUNTIME.parent
+
+sys.path.insert(0, str(HERE))
+import profiles  # noqa: E402 (runtime/vm/profiles.py)
+
+
+def newest_header() -> float:
+    files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
+    files += [HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
+    return max(f.stat().st_mtime for f in files)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
+    ap.add_argument("--debug", action="store_true", help="-O0 -g and the runtime's debug checks")
+    ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
+    ap.add_argument("--arena", type=int, default=64 << 20,
+                    help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
+    ap.add_argument("--gc-measure", action="store_true",
+                    help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
+    ap.add_argument("--host-glue", help="a program's host glue (snakehead vm writes IMAGE.host.cpp)")
+    ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
+    ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
+    ap.add_argument("--define", action="append", default=[], help="a macro the hosts are compiled with")
+    ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
+    ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
+                    "the glue then links the program's image in")
+    profiles.add_arguments(ap, "desktop")
+    a = ap.parse_args()
+    vm_options = profiles.options(a)
+    out = pathlib.Path(a.out)
+    flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
+             "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
+    flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
+    if a.gc_measure:
+        flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
+    if a.modules:
+        flags += ["-DSNAKEHEAD_VM_MODULES", "-Wno-reserved-module-identifier"]
+    else:
+        flags.append("-DSNAKEHEAD_NO_MODULES")
+    flags += profiles.defines(vm_options, board=False)
+    headers = newest_header()
+    # the objects of each set of flags in their own directory: a changed flag rebuilds them
+    # (with a host glue, the runtime's objects are shared with every such build, in build/vm, and
+    # the hosts' own are this program's, in DIR)
+    key = "obj-" + hashlib.sha1(" ".join([a.cxx, *flags]).encode()).hexdigest()[:10]
+    objdir = (ROOT / "build" / "vm" if a.host_glue else out) / key
+    objdir.mkdir(parents=True, exist_ok=True)
+    hostdir = out / (key + "-host")
+    hostdir.mkdir(parents=True, exist_ok=True)
+    host_flags = [f"-I{HERE}"] + [f"-I{d}" for d in a.include] + [f"-D{d}" for d in a.define]
+    if a.modules:
+        host_flags += [f"-fprebuilt-module-path={objdir}", f"-fprebuilt-module-path={hostdir}"]
+
+    def run(cmd: list[str], src: pathlib.Path) -> str:
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        return f"{src}:\n{r.stderr}" if r.returncode != 0 else ""
+
+    def compile_one(src: pathlib.Path, extra: list[str] = [], newest: float = 0.0, where: pathlib.Path = objdir) -> tuple[pathlib.Path, str]:
+        obj = where / (src.stem + ".o")
+        if obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, headers, newest):
+            return obj, ""
+        return obj, run([a.cxx, *flags, *extra, "-c", str(src), "-o", str(obj)], src)
+
+    # a module interface: its BMI (named as the module, where -fprebuilt-module-path finds it), then
+    # its object from the BMI
+    def interface(src: pathlib.Path, extra: list[str], where: pathlib.Path, newest: float = 0.0) -> tuple[pathlib.Path, str]:
+        m = re.search(r"^export\s+module\s+([\w.]+)\s*;", src.read_text(), re.M)
+        if m is None:
+            return src, f"{src}: no `export module NAME;`"
+        pcm = where / (m.group(1) + ".pcm")
+        obj = where / (m.group(1) + ".pcm.o")
+        if obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, headers, newest):
+            return obj, ""
+        e = run([a.cxx, *flags, *extra, "--precompile", str(src), "-o", str(pcm)], src)
+        # (its object from the BMI: the modules it imports found as the BMI was)
+        mods = [f for f in extra if f.startswith("-fprebuilt-module-path=")]
+        return obj, e or run([a.cxx, *flags, *mods, "-Wno-unused-command-line-argument", "-c", str(pcm), "-o", str(obj)], src)
+
+    objects: list[pathlib.Path] = []
+    errors: list[str] = []
+    if a.modules:
+        # the runtime's interface first: everything else imports it
+        # (with the runtime's flags only: it is shared by programs whose hosts have other flags)
+        rt, e = interface(RUNTIME / "modules" / "snakehead.cppm", [f"-I{HERE}"], objdir)
+        objects.append(rt)
+        for src in [pathlib.Path(s) for s in a.host_source if s.endswith((".cppm", ".ixx"))]:
+            if not e:
+                o, e = interface(src, host_flags, hostdir, rt.stat().st_mtime)
+                objects.append(o)
+        if e:
+            sys.stderr.write(e)
+            return 1
+        sources = [RUNTIME / "modules" / "snakehead_impl.cpp"]
+    else:
+        sources = sorted((RUNTIME / "src").glob("*.cpp"))
+    sources += [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "vm.cpp"]
+    hosts = [pathlib.Path(s) for s in a.host_source if not s.endswith((".cppm", ".ixx"))]
+    if a.host_glue:
+        hosts.append(pathlib.Path(a.host_glue))
+    if a.host_main:
+        hosts.append(pathlib.Path(a.host_main))
+    else:
+        sources.append(HERE / "shvm_main.cpp")
+    newest_bmi = max([o.stat().st_mtime for o in objects], default=0.0)
+    # (the runtime's and the VM's objects with their own flags: shared by every program)
+    own = [f"-I{HERE}", f"-fprebuilt-module-path={objdir}"] if a.modules else []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+        results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
+        # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the
+        # vtable of a module's class, strongly, in every unit that constructs one, beside the
+        # module's own, and the link fails with two definitions; clang 19 emits it in the
+        # module's unit only. The hosts' own code, in their modules, keeps the flags.)
+        importer = host_flags + (["-O0"] if a.modules and any(s.endswith((".cppm", ".ixx")) for s in a.host_source) else [])
+        results += list(ex.map(lambda s: compile_one(s, importer, newest_bmi, hostdir), hosts))
+    errors = [e for _, e in results if e]
+    if errors:
+        sys.stderr.write("\n".join(errors))
+        return 1
+    results = [(o, "") for o in objects] + results
+    exe = out / "shvm"
+    r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
+    if r.returncode != 0:
+        return 1
+    print(exe)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

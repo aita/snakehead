@@ -27,8 +27,8 @@ namespace snk::match_statements {
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -90,8 +90,8 @@ void Box::init_(snakehead::Int w, snakehead::Int h)
     static constexpr snakehead::Function fn_{"__init__", "match_statements.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->w = w;
-    this->h = h;
+    this->w = snakehead::stored<snakehead::Int>(this, w);
+    this->h = snakehead::stored<snakehead::Int>(this, h);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -114,6 +114,8 @@ snakehead::str http(snakehead::Int status)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_41_4 = false;
+    SNK_ROOTS(depth_.context(), decltype(status), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, status);
     if (status == 200) {
         return "OK";
     } else if (status == 301 || status == 302) {
@@ -122,6 +124,7 @@ snakehead::str http(snakehead::Int status)
         return "not found";
     } else {
         snakehead::Int code = status;
+        snakehead::shadow::root<1>(snk_roots_, code);
         if (code >= 500) {
             snk_h_matched_41_4 = true;
             return snakehead::format("server error ", code);
@@ -131,6 +134,7 @@ snakehead::str http(snakehead::Int status)
         }
     }
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L54: def color_name(c: Color) -> str:
@@ -168,34 +172,39 @@ snakehead::str where(Point* p)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_73_4 = false;
+    SNK_ROOTS(depth_.context(), decltype(p), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, p);
     if (p->x == 0 && p->y == 0) {
         return "origin";
     } else {
         snakehead::Int y;
+        snakehead::shadow::root<1>(snk_roots_, y);
         if (p->x == 0) {
-            y = p->y;
+            snakehead::shadow::root<1>(snk_roots_, y = p->y);
             return snakehead::format("on the y axis at ", y);
         } else {
             snakehead::Int x;
+            snakehead::shadow::root<2>(snk_roots_, x);
             if (p->y == 0) {
-                x = p->x;
+                snakehead::shadow::root<2>(snk_roots_, x = p->x);
                 return snakehead::format("on the x axis at ", x);
             } else {
-                x = p->x;
-                y = p->y;
+                snakehead::shadow::root<2>(snk_roots_, x = p->x);
+                snakehead::shadow::root<1>(snk_roots_, y = p->y);
                 if (x == y) {
                     snk_h_matched_73_4 = true;
                     return snakehead::format("on the diagonal at ", x);
                 }
                 if (!snk_h_matched_73_4) {
-                    x = p->x;
-                    y = p->y;
+                    snakehead::shadow::root<2>(snk_roots_, x = p->x);
+                    snakehead::shadow::root<1>(snk_roots_, y = p->y);
                     return snakehead::format("at ", x, ", ", y);
                 }
             }
         }
     }
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L86: def shape(s: Point | Line | Circle | Box | None) -> str:
@@ -205,59 +214,107 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_87_4 = false;
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::Int, Point*, Point*, Point*,
+              Point*, snakehead::Int, snakehead::Int, Point*, Circle*, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, s);
     if (s.index() == 4) {
         return "nothing";
-    } else if (s.index() == 3) {
-        snakehead::Int x = (*std::get_if<3>(&s))->x;
-        snakehead::Int y = (*std::get_if<3>(&s))->y;
-        return snakehead::format("point ", x, " ", y);
     } else {
-        if (s.index() == 2) {
-            Point* snk_h_part_start_92_18 = (*std::get_if<2>(&s))->start;
-            if (snk_h_part_start_92_18->x == 0 && snk_h_part_start_92_18->y == 0) {
-                Point* end = (*std::get_if<2>(&s))->end;
-                snk_h_matched_87_4 = true;
-                return snakehead::format("line from the origin to ", end->x, " ", end->y);
-            }
-        }
-        if (!snk_h_matched_87_4) {
+        if (s.index() == 3) {
+            snakehead::Int x = (*std::get_if<3>(&s))->x;
+            snakehead::shadow::root<1>(snk_roots_, x);
+            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            snakehead::Int y = (*std::get_if<3>(&s))->y;
+            snakehead::shadow::root<2>(snk_roots_, y);
+            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            return snakehead::format("point ", x, " ", y);
+        } else {
             if (s.index() == 2) {
-                Point* snk_h_part_start_94_24 = (*std::get_if<2>(&s))->start;
-                Point* snk_h_part_end_94_41 = (*std::get_if<2>(&s))->end;
-                snakehead::Int x1 = snk_h_part_start_94_24->x;
-                snakehead::Int x2 = snk_h_part_end_94_41->x;
-                if (x1 == x2) {
+                Point* snk_h_part_start_92_18 = (*std::get_if<2>(&s))->start;
+                snakehead::shadow::root<3>(snk_roots_, snk_h_part_start_92_18);
+                snakehead::shadow::root<0>(snk_roots_, s);
+                snakehead::shadow::safe_point();
+                if (snk_h_part_start_92_18->x == 0 && snk_h_part_start_92_18->y == 0) {
+                    Point* end = (*std::get_if<2>(&s))->end;
+                    snakehead::shadow::root<4>(snk_roots_, end);
+                    snakehead::shadow::root<0>(snk_roots_, s);
+                    snakehead::shadow::safe_point();
                     snk_h_matched_87_4 = true;
-                    return snakehead::format("vertical line at ", x1);
+                    return snakehead::format("line from the origin to ", end->x, " ", end->y);
                 }
             }
+            snakehead::shadow::safe_point();
             if (!snk_h_matched_87_4) {
                 if (s.index() == 2) {
-                    return "line";
-                } else {
-                    if (s.index() == 1) {
-                        Point* c = (*std::get_if<1>(&s))->center;
-                        double r = (*std::get_if<1>(&s))->r;
-                        if (r > 5.0) {
-                            snk_h_matched_87_4 = true;
-                            return snakehead::format("big circle at ", c->x, " ", c->y);
-                        }
+                    Point* snk_h_part_start_94_24 = (*std::get_if<2>(&s))->start;
+                    snakehead::shadow::root<5>(snk_roots_, snk_h_part_start_94_24);
+                    snakehead::shadow::root<0>(snk_roots_, s);
+                    snakehead::shadow::safe_point();
+                    Point* snk_h_part_end_94_41 = (*std::get_if<2>(&s))->end;
+                    snakehead::shadow::root<6>(snk_roots_, snk_h_part_end_94_41);
+                    snakehead::shadow::root<0>(snk_roots_, s);
+                    snakehead::shadow::safe_point();
+                    snakehead::Int x1 = snk_h_part_start_94_24->x;
+                    snakehead::shadow::root<7>(snk_roots_, x1);
+                    snakehead::Int x2 = snk_h_part_end_94_41->x;
+                    snakehead::shadow::root<8>(snk_roots_, x2);
+                    if (x1 == x2) {
+                        snk_h_matched_87_4 = true;
+                        return snakehead::format("vertical line at ", x1);
                     }
-                    if (!snk_h_matched_87_4) {
+                }
+                snakehead::shadow::safe_point();
+                if (!snk_h_matched_87_4) {
+                    if (s.index() == 2) {
+                        return "line";
+                    } else {
                         if (s.index() == 1) {
-                            Circle* circle = *std::get_if<1>(&s);
-                            return snakehead::format("circle of ", circle->r);
-                        } else {
-                            snakehead::Int w = (*std::get_if<0>(&s))->w;
-                            snakehead::Int h = (*std::get_if<0>(&s))->h;
-                            return snakehead::format("box ", w, "x", h);
+                            Point* c = (*std::get_if<1>(&s))->center;
+                            snakehead::shadow::root<9>(snk_roots_, c);
+                            snakehead::shadow::root<0>(snk_roots_, s);
+                            snakehead::shadow::safe_point();
+                            double r = (*std::get_if<1>(&s))->r;
+                            snakehead::shadow::root<0>(snk_roots_, s);
+                            snakehead::shadow::safe_point();
+                            if (r > 5.0) {
+                                snk_h_matched_87_4 = true;
+                                return snakehead::format("big circle at ", c->x, " ", c->y);
+                            }
+                        }
+                        snakehead::shadow::safe_point();
+                        if (!snk_h_matched_87_4) {
+                            if (s.index() == 1) {
+                                Circle* circle = *std::get_if<1>(&s);
+                                snakehead::shadow::root<10>(snk_roots_, circle);
+                                snakehead::shadow::root<0>(snk_roots_, s);
+                                snakehead::shadow::safe_point();
+                                return snakehead::format("circle of ", circle->r);
+                            } else {
+                                snakehead::Int w = (*std::get_if<0>(&s))->w;
+                                snakehead::shadow::root<11>(snk_roots_, w);
+                                snakehead::shadow::root<0>(snk_roots_, s);
+                                snakehead::shadow::safe_point();
+                                snakehead::Int h = (*std::get_if<0>(&s))->h;
+                                snakehead::shadow::root<12>(snk_roots_, h);
+                                snakehead::shadow::root<0>(snk_roots_, s);
+                                snakehead::shadow::safe_point();
+                                return snakehead::format("box ", w, "x", h);
+                            }
+                            snakehead::shadow::safe_point();
                         }
                     }
+                    snakehead::shadow::safe_point();
                 }
             }
         }
+        snakehead::shadow::safe_point();
     }
+    snakehead::shadow::safe_point();
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L106: def flag(b: bool) -> str:
@@ -280,38 +337,71 @@ snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::m
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_115_4 = false;
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0 && *std::get_if<0>(&v) == 0 || v.index() == 1 && *std::get_if<1>(&v) == 0) {
+        snakehead::shadow::root<0>(snk_roots_, v);
         return "zero";
-    } else if (v.index() == 0 && *std::get_if<0>(&v) == 1.5 || v.index() == 1 &&
-    *std::get_if<1>(&v) == 1.5) {
-        return "one and a half";
-    } else if (v.index() == 2 && *std::get_if<2>(&v) == "") {
-        return "empty";
     } else {
-        snakehead::Int n;
-        if (v.index() == 1) {
-            n = *std::get_if<1>(&v);
-            if (n < 0) {
-                snk_h_matched_115_4 = true;
-                return snakehead::format("negative ", n);
-            }
-        }
-        if (!snk_h_matched_115_4) {
-            if (v.index() == 1) {
-                n = *std::get_if<1>(&v);
-                return snakehead::format("int ", n + 1);
-            } else if (v.index() == 2) {
-                snakehead::str s = *std::get_if<2>(&v);
-                return "str " + s.upper();
-            } else if (v.index() == 0) {
-                double f = *std::get_if<0>(&v);
-                return snakehead::format("float ", f * 2.0);
+        snakehead::shadow::root<0>(snk_roots_, v);
+        if (v.index() == 0 && *std::get_if<0>(&v) == 1.5 || v.index() == 1 && *std::get_if<1>(&v) == 1.5) {
+            snakehead::shadow::root<0>(snk_roots_, v);
+            return "one and a half";
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, v);
+            if (v.index() == 2 && *std::get_if<2>(&v) == "") {
+                snakehead::shadow::root<0>(snk_roots_, v);
+                return "empty";
             } else {
-                return "none";
+                snakehead::shadow::root<0>(snk_roots_, v);
+                snakehead::Int n;
+                snakehead::shadow::root<1>(snk_roots_, n);
+                if (v.index() == 1) {
+                    snakehead::shadow::root<1>(snk_roots_, n = *std::get_if<1>(&v));
+                    snakehead::shadow::root<0>(snk_roots_, v);
+                    snakehead::shadow::safe_point();
+                    if (n < 0) {
+                        snk_h_matched_115_4 = true;
+                        return snakehead::format("negative ", n);
+                    }
+                }
+                snakehead::shadow::safe_point();
+                if (!snk_h_matched_115_4) {
+                    if (v.index() == 1) {
+                        snakehead::shadow::root<1>(snk_roots_, n = *std::get_if<1>(&v));
+                        snakehead::shadow::root<0>(snk_roots_, v);
+                        snakehead::shadow::safe_point();
+                        return snakehead::format("int ", n + 1);
+                    } else {
+                        if (v.index() == 2) {
+                            snakehead::str s = *std::get_if<2>(&v);
+                            snakehead::shadow::root<2>(snk_roots_, s);
+                            snakehead::shadow::root<0>(snk_roots_, v);
+                            snakehead::shadow::safe_point();
+                            return "str " + s.upper();
+                        } else {
+                            if (v.index() == 0) {
+                                double f = *std::get_if<0>(&v);
+                                snakehead::shadow::root<0>(snk_roots_, v);
+                                snakehead::shadow::safe_point();
+                                return snakehead::format("float ", f * 2.0);
+                            } else {
+                                return "none";
+                            }
+                            snakehead::shadow::safe_point();
+                        }
+                        snakehead::shadow::safe_point();
+                    }
+                    snakehead::shadow::safe_point();
+                }
             }
+            snakehead::shadow::safe_point();
         }
+        snakehead::shadow::safe_point();
     }
+    snakehead::shadow::safe_point();
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L134: def command(words: list[str]) -> str:
@@ -321,41 +411,82 @@ snakehead::str command(snakehead::list<snakehead::str> words)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_135_4 = false;
+    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, words);
     if (snakehead::len(words) == 0) {
+        snakehead::shadow::root<0>(snk_roots_, words);
         return "nothing";
-    } else if (snakehead::len(words) == 2 && words[0] == "go") {
-        snakehead::str direction = words[1];
-        return "going " + direction;
-    } else if (snakehead::len(words) == 3 && words[0] == "take" && words[1] == "the" ||
-    snakehead::len(words) == 2 &&
-    words[0] == "take") {
-        snakehead::str item = snakehead::len(words) == 3 && words[0] == "take" &&
-                              words[1] == "the" ? words[2] : words[1];
-        return "taking " + item;
-    } else if (snakehead::len(words) >= 1 && words[0] == "drop") {
-        snakehead::list<snakehead::str> items = words.slice(1, std::int64_t{9223372036854775807});
-        return "dropping " + snakehead::str(", ").join(items);
     } else {
-        if (snakehead::len(words) >= 2) {
-            snakehead::str first = words[0];
-            snakehead::list<snakehead::str> middle = words.slice(1, -1);
-            snakehead::str last = words[-1];
-            if (snakehead::len(middle) > 1) {
-                snk_h_matched_135_4 = true;
-                return snakehead::format(first, " ... ", last, " (", snakehead::len(middle),
-                                         " between)");
-            }
-        }
-        if (!snk_h_matched_135_4) {
-            if (snakehead::len(words) == 1) {
-                snakehead::str only = words[0];
-                return "just " + only;
+        snakehead::shadow::root<0>(snk_roots_, words);
+        if (snakehead::len(words) == 2 && words[0] == "go") {
+            snakehead::shadow::root<0>(snk_roots_, words);
+            snakehead::str direction = words[1];
+            return "going " + direction;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, words);
+            if (snakehead::len(words) == 3 && words[0] == "take" && words[1] == "the" || snakehead::len(words) == 2 && words[0] == "take") {
+                snakehead::shadow::root<0>(snk_roots_, words);
+                snakehead::str item = snakehead::len(words) == 3 && words[0] == "take" &&
+                                      words[1] == "the" ? words[2] : words[1];
+                snakehead::shadow::root<1>(snk_roots_, item);
+                snakehead::shadow::root<0>(snk_roots_, words);
+                snakehead::shadow::safe_point();
+                return "taking " + item;
             } else {
-                return snakehead::format(snakehead::len(words), " words");
+                snakehead::shadow::root<0>(snk_roots_, words);
+                if (snakehead::len(words) >= 1 && words[0] == "drop") {
+                    snakehead::shadow::root<0>(snk_roots_, words);
+                    snakehead::list<snakehead::str> items = words.slice(1,
+                                                                        std::int64_t{9223372036854775807});
+                    snakehead::shadow::root<2>(snk_roots_, items);
+                    snakehead::shadow::safe_point();
+                    return "dropping " + snakehead::str(", ").join(items);
+                } else {
+                    snakehead::shadow::root<0>(snk_roots_, words);
+                    if (snakehead::len(words) >= 2) {
+                        snakehead::shadow::root<0>(snk_roots_, words);
+                        snakehead::str first = words[0];
+                        snakehead::shadow::root<3>(snk_roots_, first);
+                        snakehead::list<snakehead::str> middle = words.slice(1, -1);
+                        snakehead::shadow::root<4>(snk_roots_, middle);
+                        snakehead::shadow::safe_point();
+                        snakehead::str last = words[-1];
+                        snakehead::shadow::root<5>(snk_roots_, last);
+                        if (snakehead::len(middle) > 1) {
+                            snakehead::shadow::root<4>(snk_roots_, middle);
+                            snk_h_matched_135_4 = true;
+                            return snakehead::format(first, " ... ", last, " (",
+                                                     snakehead::len(middle), " between)");
+                        } else {
+                            snakehead::shadow::root<4>(snk_roots_, middle);
+                        }
+                        snakehead::shadow::safe_point();
+                    } else {
+                        snakehead::shadow::root<0>(snk_roots_, words);
+                    }
+                    snakehead::shadow::safe_point();
+                    if (!snk_h_matched_135_4) {
+                        if (snakehead::len(words) == 1) {
+                            snakehead::shadow::root<0>(snk_roots_, words);
+                            snakehead::str only = words[0];
+                            return "just " + only;
+                        } else {
+                            snakehead::shadow::root<0>(snk_roots_, words);
+                            return snakehead::format(snakehead::len(words), " words");
+                        }
+                        snakehead::shadow::safe_point();
+                    }
+                }
+                snakehead::shadow::safe_point();
             }
+            snakehead::shadow::safe_point();
         }
+        snakehead::shadow::safe_point();
     }
+    snakehead::shadow::safe_point();
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L152: def pair(t: tuple[int, int]) -> str:
@@ -364,32 +495,38 @@ snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> t)
     static constexpr snakehead::Function fn_{"pair", "match_statements.py", 152};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    auto [snk_h_subject0_153_4, snk_h_subject1_153_4] = t;
+    auto snk_held_1 = t;
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+    auto& [snk_h_subject0_153_4, snk_h_subject1_153_4] = snk_held_1;
     bool snk_h_matched_153_4 = false;
     if (snk_h_subject0_153_4 == 0 && snk_h_subject1_153_4 == 0) {
         return "origin";
     } else {
         snakehead::Int y;
+        snakehead::shadow::root<1>(snk_roots_, y);
         if (snk_h_subject0_153_4 == 0) {
-            y = snk_h_subject1_153_4;
+            snakehead::shadow::root<1>(snk_roots_, y = snk_h_subject1_153_4);
             return snakehead::format("y ", y);
         } else {
             snakehead::Int x;
+            snakehead::shadow::root<2>(snk_roots_, x);
             if (snk_h_subject1_153_4 == 0) {
-                x = snk_h_subject0_153_4;
+                snakehead::shadow::root<2>(snk_roots_, x = snk_h_subject0_153_4);
                 if (x > 0) {
                     snk_h_matched_153_4 = true;
                     return snakehead::format("positive x ", x);
                 }
             }
             if (!snk_h_matched_153_4) {
-                x = snk_h_subject0_153_4;
-                y = snk_h_subject1_153_4;
+                snakehead::shadow::root<2>(snk_roots_, x = snk_h_subject0_153_4);
+                snakehead::shadow::root<1>(snk_roots_, y = snk_h_subject1_153_4);
                 return snakehead::format(x, ", ", y);
             }
         }
     }
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L164: def nested(points: list[Point]) -> str:
@@ -399,16 +536,26 @@ snakehead::str nested(snakehead::list<Point*> points)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_165_4 = false;
+    SNK_ROOTS(depth_.context(), decltype(points), Point*, snakehead::list<Point*>, Point*);
+    snakehead::shadow::root<0>(snk_roots_, points);
     if (snakehead::len(points) >= 1) {
+        snakehead::shadow::root<0>(snk_roots_, points);
         Point* snk_h_part_item_166_14 = points[0];
+        snakehead::shadow::root<1>(snk_roots_, snk_h_part_item_166_14);
         if (snk_h_part_item_166_14->x == 0 && snk_h_part_item_166_14->y == 0) {
             snakehead::list<Point*> rest = points.slice(1, std::int64_t{9223372036854775807});
+            snakehead::shadow::root<2>(snk_roots_, rest);
+            snakehead::shadow::safe_point();
             snk_h_matched_165_4 = true;
             return snakehead::format("starts at the origin, ", snakehead::len(rest), " more");
         }
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, points);
     }
+    snakehead::shadow::safe_point();
     if (!snk_h_matched_165_4) {
         if (snakehead::len(points) == 2) {
+            snakehead::shadow::root<0>(snk_roots_, points);
             Point* snk_h_part_item_168_14 = points[0];
             Point* snk_h_part_item_168_26 = points[1];
             snakehead::Int x = snk_h_part_item_168_14->x;
@@ -417,17 +564,25 @@ snakehead::str nested(snakehead::list<Point*> points)
                 snk_h_matched_165_4 = true;
                 return "two in a column";
             }
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, points);
         }
+        snakehead::shadow::safe_point();
         if (!snk_h_matched_165_4) {
             if (snakehead::len(points) >= 1) {
+                snakehead::shadow::root<0>(snk_roots_, points);
                 Point* p = points[0];
+                snakehead::shadow::root<3>(snk_roots_, p);
                 return snakehead::format("starts at ", p->x, " ", p->y);
             } else {
+                snakehead::shadow::root<0>(snk_roots_, points);
                 return "none";
             }
+            snakehead::shadow::safe_point();
         }
     }
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L176: def grid(x: int, y: int) -> str:
@@ -464,26 +619,47 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Int w;
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::Int, snakehead::Int,
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::shadow::ErasedWide,
+              snakehead::dict<snakehead::str, snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::root<1>(snk_roots_, w);
     if (d.contains("width") && d.contains("height")) {
-        w = d["width"];
+        snakehead::shadow::root<1>(snk_roots_, w = d["width"]);
         snakehead::Int h = d["height"];
+        snakehead::shadow::root<2>(snk_roots_, h);
         snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_192_13;
-        for (auto [snk_h_rest_key_192_13, snk_h_rest_value_192_13] : d.items()) {
-            SNK_SAFEPOINT(192);
-            if (snk_h_rest_key_192_13 != "width" && snk_h_rest_key_192_13 != "height") {
-                snk_h_comp_192_13.set(snk_h_rest_key_192_13, snk_h_rest_value_192_13);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_comp_192_13);
+        {
+            auto&& snk_held_2 = d.items();
+            snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+            snakehead::shadow::safe_point();
+            for (auto [snk_h_rest_key_192_13, snk_h_rest_value_192_13] : snk_held_2) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(192);
+                if (snk_h_rest_key_192_13 != "width" && snk_h_rest_key_192_13 != "height") {
+                    snk_h_comp_192_13.set(snk_h_rest_key_192_13, snk_h_rest_value_192_13);
+                }
             }
         }
         snakehead::dict<snakehead::str, snakehead::Int> others = snk_h_comp_192_13;
+        snakehead::shadow::root<5>(snk_roots_, others);
         return snakehead::format(w, "x", h, " and ", snakehead::len(others), " more");
-    } else if (d.contains("width") && d["width"] == 0) {
-        return "no width";
-    } else if (d.contains("width")) {
-        w = d["width"];
-        return snakehead::format("width ", w);
     } else {
-        return snakehead::format(snakehead::len(d), " other settings");
+        if (d.contains("width") && d["width"] == 0) {
+            return "no width";
+        } else {
+            if (d.contains("width")) {
+                snakehead::shadow::root<1>(snk_roots_, w = d["width"]);
+                return snakehead::format("width ", w);
+            } else {
+                return snakehead::format(snakehead::len(d), " other settings");
+            }
+            snakehead::shadow::safe_point();
+        }
+        snakehead::shadow::safe_point();
     }
+    snakehead::shadow::safe_point();
 }
 
 // L202: def maybe(n: int | None) -> int:
@@ -492,12 +668,18 @@ snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n)
     static constexpr snakehead::Function fn_{"maybe", "match_statements.py", 202};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     if (n.index() == 1) {
         return -1;
     } else {
         snakehead::Int k = *std::get_if<0>(&n);
+        snakehead::shadow::root<1>(snk_roots_, k);
+        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::safe_point();
         return k * 2;
     }
+    snakehead::shadow::safe_point();
 }
 
 // L210: def rows(table: list[tuple[str, int]]) -> list[str]:
@@ -508,25 +690,34 @@ snakehead::list<snakehead::str> rows(snakehead::list<std::pair<snakehead::str,
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> out_;
+    SNK_ROOTS(depth_.context(), decltype(table), snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, table);
+    snakehead::shadow::root<1>(snk_roots_, out_);
     for (auto [snk_h_subject0_213_8, snk_h_subject1_213_8] : table) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(212);
         bool snk_h_matched_213_8 = false;
         snakehead::str name;
+        snakehead::shadow::root<2>(snk_roots_, name);
         if (snk_h_subject1_213_8 == 0) {
-            name = snk_h_subject0_213_8;
+            snakehead::shadow::root<2>(snk_roots_, name = snk_h_subject0_213_8);
             out_.append(name + " has none");
             continue;
         } else {
-            name = snk_h_subject0_213_8;
+            snakehead::shadow::root<2>(snk_roots_, name = snk_h_subject0_213_8);
             snakehead::Int count = snk_h_subject1_213_8;
+            snakehead::shadow::root<3>(snk_roots_, count);
             if (count > 100) {
                 snk_h_matched_213_8 = true;
                 out_.append(name + " has many");
             }
             if (!snk_h_matched_213_8) {
-                name = snk_h_subject0_213_8;
-                count = snk_h_subject1_213_8;
+                snakehead::shadow::root<2>(snk_roots_, name = snk_h_subject0_213_8);
+                snakehead::shadow::root<3>(snk_roots_, count = snk_h_subject1_213_8);
                 out_.append(snakehead::format(name, " has ", count));
+                snakehead::shadow::root<3>(snk_roots_, count);
+                snakehead::shadow::root<2>(snk_roots_, name);
             }
         }
     }
@@ -539,65 +730,133 @@ void main()
     static constexpr snakehead::Function fn_{"main", "match_statements.py", 224};
     SNK_FRAME(void);
     SNK_ENTER();
-    for (snakehead::Int s : snakehead::list<snakehead::Int>{200, 301, 302, 404, 503, 418}) {
-        SNK_SAFEPOINT(225);
-        // L226: print(s, http(s))
-        snakehead::str http_1 = ::snk::match_statements::http(s);
-        SNK_CHECK(226);
-        snakehead::print(s, http_1);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::shadow::ErasedWide, Color, snakehead::str, snakehead::shadow::ErasedWide,
+              Point*, std::variant<Box*, Circle*, Line*, Point*, std::monostate>, std::variant<Box*,
+              Circle*, Line*, Point*, std::monostate>, std::variant<Box*, Circle*, Line*, Point*,
+              std::monostate>, std::variant<Box*, Circle*, Line*, Point*, std::monostate>,
+              std::variant<Box*, Circle*, Line*, Point*, std::monostate>, std::variant<Box*,
+              Circle*, Line*, Point*, std::monostate>, Box*, snakehead::list<std::variant<Box*,
+              Circle*, Line*, Point*, std::monostate>>, std::variant<Box*, Circle*, Line*, Point*,
+              std::monostate>, snakehead::str, snakehead::str, snakehead::list<std::variant<double,
+              snakehead::Int, snakehead::str, std::monostate>>, std::variant<double, snakehead::Int,
+              snakehead::str, std::monostate>, snakehead::list<snakehead::list<snakehead::str>>,
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
+              std::pair<snakehead::Int, snakehead::Int>, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::list<snakehead::str>);
+    {
+        auto&& snk_held_3 = snakehead::list<snakehead::Int>{200, 301, 302, 404, 503, 418};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
+        for (snakehead::Int s : snk_held_3) {
+            snakehead::shadow::root<1>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(225);
+            // L226: print(s, http(s))
+            snakehead::str http_1 = ::snk::match_statements::http(s);
+            snakehead::shadow::root<1>(snk_roots_, s);
+            SNK_CHECK(226);
+            snakehead::print(s, http_1);
+            snakehead::shadow::root<1>(snk_roots_, s);
+        }
     }
-    for (Color c : enum_members_(Color{})) {
-        SNK_SAFEPOINT(227);
-        // L228: print(color_name(c), warm(c))
-        snakehead::str color_name_1 = ::snk::match_statements::color_name(c);
-        SNK_CHECK(228);
-        bool warm_1 = ::snk::match_statements::warm(c);
-        SNK_CHECK(228);
-        snakehead::print(color_name_1, warm_1);
+    {
+        auto&& snk_held_4 = enum_members_(Color{});
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
+        snakehead::shadow::safe_point();
+        for (Color c : snk_held_4) {
+            snakehead::shadow::root<3>(snk_roots_, c);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(227);
+            // L228: print(color_name(c), warm(c))
+            snakehead::str color_name_1 = ::snk::match_statements::color_name(c);
+            snakehead::shadow::root<4>(snk_roots_, color_name_1);
+            snakehead::shadow::root<3>(snk_roots_, c);
+            SNK_CHECK(228);
+            bool warm_1 = ::snk::match_statements::warm(c);
+            snakehead::shadow::root<3>(snk_roots_, c);
+            SNK_CHECK(228);
+            snakehead::print(color_name_1, warm_1);
+            snakehead::shadow::root<4>(snk_roots_, color_name_1);
+        }
     }
-    for (Point* p : snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
-                                            snakehead::init(snakehead::make<Point>(), 0, 5),
-                                            snakehead::init(snakehead::make<Point>(), 3, 0),
-                                            snakehead::init(snakehead::make<Point>(), 4, 4),
-                                            snakehead::init(snakehead::make<Point>(), 1, 2)}) {
-        SNK_SAFEPOINT(229);
-        // L230: print(where(p))
-        snakehead::str where_1 = ::snk::match_statements::where(p);
-        SNK_CHECK(230);
-        snakehead::print(where_1);
+    {
+        auto&& snk_held_5 = snakehead::list<Point*>{snakehead::init_rooted(snakehead::make<Point>(), 0, 0),
+                                                    snakehead::init_rooted(snakehead::make<Point>(), 0, 5),
+                                                    snakehead::init_rooted(snakehead::make<Point>(), 3, 0),
+                                                    snakehead::init_rooted(snakehead::make<Point>(), 4, 4),
+                                                    snakehead::init_rooted(snakehead::make<Point>(), 1, 2)};
+        snakehead::shadow::root<5>(snk_roots_, snk_held_5);
+        snakehead::shadow::safe_point();
+        for (Point* p : snk_held_5) {
+            snakehead::shadow::root<6>(snk_roots_, p);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(229);
+            // L230: print(where(p))
+            snakehead::str where_1 = ::snk::match_statements::where(p);
+            snakehead::shadow::root<6>(snk_roots_, p);
+            SNK_CHECK(230);
+            snakehead::print(where_1);
+        }
     }
     // L231: shapes: list[Point | Line | Circle | Box | None] = [
     //           None, Point(1, 2), Line(Point(0, 0), Point(3, 4)), Line(Point(2, 1), Point(2, 9)),
     //           Line(Point(1, 1), Point(2, 2)), Circle(Point(1, 1), 7.5), Circle(Point(0, 0), 1.0), Box(3, 4)]
     std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_1 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<3>,
-                                                                                                                                  snakehead::init(snakehead::make<Point>(), 1, 2)};
+                                                                                                                                  snakehead::init_rooted(snakehead::make<Point>(), 1, 2)};
+    snakehead::shadow::root<7>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_2 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-                                                                                                                                  snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 0, 0), snakehead::init(snakehead::make<Point>(), 3, 4))};
+                                                                                                                                  snakehead::init_rooted(snakehead::make<Line>(), snakehead::init_rooted(snakehead::make<Point>(), 0, 0), snakehead::init_rooted(snakehead::make<Point>(), 3, 4))};
+    snakehead::shadow::root<8>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
     std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_3 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-                                                                                                                                  snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 2, 1), snakehead::init(snakehead::make<Point>(), 2, 9))};
+                                                                                                                                  snakehead::init_rooted(snakehead::make<Line>(), snakehead::init_rooted(snakehead::make<Point>(), 2, 1), snakehead::init_rooted(snakehead::make<Point>(), 2, 9))};
+    snakehead::shadow::root<9>(snk_roots_, tmp_3);
+    snakehead::shadow::safe_point();
     std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_4 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-                                                                                                                                  snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 1, 1), snakehead::init(snakehead::make<Point>(), 2, 2))};
+                                                                                                                                  snakehead::init_rooted(snakehead::make<Line>(), snakehead::init_rooted(snakehead::make<Point>(), 1, 1), snakehead::init_rooted(snakehead::make<Point>(), 2, 2))};
+    snakehead::shadow::root<10>(snk_roots_, tmp_4);
+    snakehead::shadow::safe_point();
     std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_5 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
-                                                                                                                                  snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 1, 1), 7.5)};
+                                                                                                                                  snakehead::init_rooted(snakehead::make<Circle>(), snakehead::init_rooted(snakehead::make<Point>(), 1, 1), 7.5)};
+    snakehead::shadow::root<11>(snk_roots_, tmp_5);
+    snakehead::shadow::safe_point();
     std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_6 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
-                                                                                                                                  snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 0, 0), 1.0)};
+                                                                                                                                  snakehead::init_rooted(snakehead::make<Circle>(), snakehead::init_rooted(snakehead::make<Point>(), 0, 0), 1.0)};
+    snakehead::shadow::root<12>(snk_roots_, tmp_6);
+    snakehead::shadow::safe_point();
     Box* box_1 = snakehead::init(snakehead::make<Box>(), 3, 4);
+    snakehead::shadow::root<13>(snk_roots_, box_1);
     SNK_CHECK(233);
+    snakehead::shadow::safe_point();
     snakehead::list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>> shapes{std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<4>}, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<0>,
             box_1}};
+    snakehead::shadow::root<14>(snk_roots_, shapes);
     for (std::variant<Box*, Circle*, Line*, Point*, std::monostate> sh : shapes) {
+        snakehead::shadow::root<15>(snk_roots_, sh);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(234);
         // L235: print(shape(sh))
         snakehead::str shape_1 = ::snk::match_statements::shape(sh);
+        snakehead::shadow::root<15>(snk_roots_, sh);
         SNK_CHECK(235);
         snakehead::print(shape_1);
     }
     // L236: print(flag(True), flag(False))
     snakehead::str flag_1 = ::snk::match_statements::flag(true);
+    snakehead::shadow::root<16>(snk_roots_, flag_1);
     SNK_CHECK(236);
+    snakehead::shadow::safe_point();
     snakehead::str flag_2 = ::snk::match_statements::flag(false);
+    snakehead::shadow::root<17>(snk_roots_, flag_2);
     SNK_CHECK(236);
+    snakehead::shadow::safe_point();
     snakehead::print(flag_1, flag_2);
+    snakehead::shadow::root<16>(snk_roots_, flag_1);
+    snakehead::shadow::root<17>(snk_roots_, flag_2);
+    snakehead::shadow::safe_point();
     snakehead::list<std::variant<double, snakehead::Int, snakehead::str, std::monostate>> values{std::variant<double,
                                                                                                  snakehead::Int,
                                                                                                  snakehead::str,
@@ -638,10 +897,14 @@ void main()
                                                                                                  snakehead::Int,
                                                                                                  snakehead::str,
                                                                                                  std::monostate>{std::in_place_index<0>, 0.0}};
+    snakehead::shadow::root<18>(snk_roots_, values);
     for (std::variant<double, snakehead::Int, snakehead::str, std::monostate> v : values) {
+        snakehead::shadow::root<19>(snk_roots_, v);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(238);
         // L239: print(value(v))
         snakehead::str value_1 = ::snk::match_statements::value(v);
+        snakehead::shadow::root<19>(snk_roots_, v);
         SNK_CHECK(239);
         snakehead::print(value_1);
     }
@@ -654,83 +917,159 @@ void main()
                                                               snakehead::list<snakehead::str>{"look"},
                                                               snakehead::list<snakehead::str>{"a", "b"},
                                                               snakehead::list<snakehead::str>{"drop"}};
+    snakehead::shadow::root<20>(snk_roots_, commands);
+    snakehead::shadow::safe_point();
     for (snakehead::list<snakehead::str> ws : commands) {
+        snakehead::shadow::root<21>(snk_roots_, ws);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(242);
         // L243: print(command(ws))
         snakehead::str command_1 = ::snk::match_statements::command(ws);
+        snakehead::shadow::root<21>(snk_roots_, ws);
         SNK_CHECK(243);
         snakehead::print(command_1);
     }
-    for (std::pair<snakehead::Int, snakehead::Int> t : snakehead::list<std::pair<snakehead::Int,
-         snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 3}, std::pair<snakehead::Int, snakehead::Int>{5, 0}, std::pair<snakehead::Int, snakehead::Int>{-5, 0}, std::pair<snakehead::Int, snakehead::Int>{2, 3}}) {
-        SNK_SAFEPOINT(244);
-        // L245: print(pair(t))
-        snakehead::str pair_1 = ::snk::match_statements::pair(t);
-        SNK_CHECK(245);
-        snakehead::print(pair_1);
+    {
+        auto&& snk_held_6 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{0, 0},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{0, 3},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{5, 0},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{-5, 0},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{2, 3}};
+        snakehead::shadow::root<22>(snk_roots_, snk_held_6);
+        for (std::pair<snakehead::Int, snakehead::Int> t : snk_held_6) {
+            snakehead::shadow::root<23>(snk_roots_, t);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(244);
+            // L245: print(pair(t))
+            snakehead::str pair_1 = ::snk::match_statements::pair(t);
+            snakehead::shadow::root<23>(snk_roots_, t);
+            SNK_CHECK(245);
+            snakehead::print(pair_1);
+        }
     }
     // L246: print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
-    snakehead::str nested_1 = ::snk::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
-                                                                                      snakehead::init(snakehead::make<Point>(), 1, 1),
-                                                                                      snakehead::init(snakehead::make<Point>(), 2, 2)});
+    snakehead::str nested_1 = ::snk::match_statements::nested(snakehead::list<Point*>{snakehead::init_rooted(snakehead::make<Point>(), 0, 0),
+                                                                                      snakehead::init_rooted(snakehead::make<Point>(), 1, 1),
+                                                                                      snakehead::init_rooted(snakehead::make<Point>(), 2, 2)});
+    snakehead::shadow::root<24>(snk_roots_, nested_1);
     SNK_CHECK(246);
+    snakehead::shadow::safe_point();
     snakehead::print(nested_1);
+    snakehead::shadow::root<24>(snk_roots_, nested_1);
+    snakehead::shadow::safe_point();
     // L247: print(nested([Point(3, 1), Point(3, 7)]))
-    snakehead::str nested_2 = ::snk::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 3, 1),
-                                                                                      snakehead::init(snakehead::make<Point>(), 3, 7)});
+    snakehead::str nested_2 = ::snk::match_statements::nested(snakehead::list<Point*>{snakehead::init_rooted(snakehead::make<Point>(), 3, 1),
+                                                                                      snakehead::init_rooted(snakehead::make<Point>(), 3, 7)});
+    snakehead::shadow::root<25>(snk_roots_, nested_2);
     SNK_CHECK(247);
+    snakehead::shadow::safe_point();
     snakehead::print(nested_2);
+    snakehead::shadow::root<25>(snk_roots_, nested_2);
+    snakehead::shadow::safe_point();
     // L248: print(nested([Point(3, 1)]))
-    snakehead::str nested_3 = ::snk::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(),
-                                                                                                      3,
-                                                                                                      1)});
+    snakehead::str nested_3 = ::snk::match_statements::nested(snakehead::list<Point*>{snakehead::init_rooted(snakehead::make<Point>(),
+                                                                                                             3,
+                                                                                                             1)});
+    snakehead::shadow::root<26>(snk_roots_, nested_3);
     SNK_CHECK(248);
+    snakehead::shadow::safe_point();
     snakehead::print(nested_3);
+    snakehead::shadow::root<26>(snk_roots_, nested_3);
+    snakehead::shadow::safe_point();
     // L249: print(nested([]))
     snakehead::str nested_4 = ::snk::match_statements::nested(snakehead::list<Point*>());
+    snakehead::shadow::root<27>(snk_roots_, nested_4);
     SNK_CHECK(249);
+    snakehead::shadow::safe_point();
     snakehead::print(nested_4);
-    for (auto [x, y] : snakehead::list<std::pair<snakehead::Int,
-         snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 2}, std::pair<snakehead::Int, snakehead::Int>{2, 0}, std::pair<snakehead::Int, snakehead::Int>{3, 3}, std::pair<snakehead::Int, snakehead::Int>{1, 2}}) {
-        SNK_SAFEPOINT(250);
-        // L251: print(grid(x, y))
-        snakehead::str grid_1 = ::snk::match_statements::grid(x, y);
-        SNK_CHECK(251);
-        snakehead::print(grid_1);
+    snakehead::shadow::root<27>(snk_roots_, nested_4);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_7 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{0, 0},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{0, 2},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{2, 0},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{3, 3},
+                                                                                       std::pair<snakehead::Int,
+                                                                                       snakehead::Int>{1, 2}};
+        snakehead::shadow::root<28>(snk_roots_, snk_held_7);
+        for (auto [x, y] : snk_held_7) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(250);
+            // L251: print(grid(x, y))
+            snakehead::str grid_1 = ::snk::match_statements::grid(x, y);
+            SNK_CHECK(251);
+            snakehead::print(grid_1);
+        }
     }
     // L252: print(settings({"width": 3, "height": 4, "depth": 5}))
     snakehead::str settings_1 = ::snk::match_statements::settings(snakehead::dict<snakehead::str,
                                                                   snakehead::Int>{{"width", 3}, {"height", 4}, {"depth", 5}});
+    snakehead::shadow::root<29>(snk_roots_, settings_1);
     SNK_CHECK(252);
+    snakehead::shadow::safe_point();
     snakehead::print(settings_1);
+    snakehead::shadow::root<29>(snk_roots_, settings_1);
+    snakehead::shadow::safe_point();
     // L253: print(settings({"width": 0}))
     snakehead::str settings_2 = ::snk::match_statements::settings(snakehead::dict<snakehead::str,
                                                                   snakehead::Int>{{"width", 0}});
+    snakehead::shadow::root<30>(snk_roots_, settings_2);
     SNK_CHECK(253);
+    snakehead::shadow::safe_point();
     snakehead::print(settings_2);
+    snakehead::shadow::root<30>(snk_roots_, settings_2);
+    snakehead::shadow::safe_point();
     // L254: print(settings({"width": 7}))
     snakehead::str settings_3 = ::snk::match_statements::settings(snakehead::dict<snakehead::str,
                                                                   snakehead::Int>{{"width", 7}});
+    snakehead::shadow::root<31>(snk_roots_, settings_3);
     SNK_CHECK(254);
+    snakehead::shadow::safe_point();
     snakehead::print(settings_3);
+    snakehead::shadow::root<31>(snk_roots_, settings_3);
+    snakehead::shadow::safe_point();
     // L255: print(settings({"depth": 1, "color": 2}))
     snakehead::str settings_4 = ::snk::match_statements::settings(snakehead::dict<snakehead::str,
                                                                   snakehead::Int>{{"depth", 1}, {"color", 2}});
+    snakehead::shadow::root<32>(snk_roots_, settings_4);
     SNK_CHECK(255);
+    snakehead::shadow::safe_point();
     snakehead::print(settings_4);
+    snakehead::shadow::root<32>(snk_roots_, settings_4);
+    snakehead::shadow::safe_point();
     // L256: print(maybe(None), maybe(21))
     snakehead::Int maybe_1 = ::snk::match_statements::maybe(std::variant<snakehead::Int,
                                                             std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<33>(snk_roots_, maybe_1);
     SNK_CHECK(256);
+    snakehead::shadow::safe_point();
     snakehead::Int maybe_2 = ::snk::match_statements::maybe(std::variant<snakehead::Int,
                                                             std::monostate>{std::in_place_index<0>, 21});
+    snakehead::shadow::root<34>(snk_roots_, maybe_2);
     SNK_CHECK(256);
+    snakehead::shadow::safe_point();
     snakehead::print(maybe_1, maybe_2);
+    snakehead::shadow::root<33>(snk_roots_, maybe_1);
+    snakehead::shadow::root<34>(snk_roots_, maybe_2);
+    snakehead::shadow::safe_point();
     // L257: print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
     snakehead::list<snakehead::str> rows_1 = ::snk::match_statements::rows(snakehead::list<std::pair<snakehead::str,
                                                                            snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"apples", 0}, std::pair<snakehead::str, snakehead::Int>{"pears", 500}, std::pair<snakehead::str, snakehead::Int>{"plums", 7}});
+    snakehead::shadow::root<35>(snk_roots_, rows_1);
     SNK_CHECK(257);
+    snakehead::shadow::safe_point();
     snakehead::print(rows_1);
+    snakehead::shadow::root<35>(snk_roots_, rows_1);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::match_statements

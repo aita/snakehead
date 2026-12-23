@@ -1,4 +1,4 @@
-cleanup: noraise; may allocate: line 19 makes a function value, which allocates
+cleanup: noraise; may allocate: line 8 makes an int that has no range (`sum(items)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 nested: noraise; may allocate: line 34 allocates a str
 $init: noraise; may allocate: line 42 allocates a list
 $start: noraise; may allocate: line 42 calls $init, which allocates a list (line 42)

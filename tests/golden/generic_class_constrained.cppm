@@ -88,7 +88,10 @@ template <class T> void Acc<T>::init_(T first)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::list<T>{first});
+    SNK_ROOTS(depth_.context(), decltype(first));
+    snakehead::shadow::root<0>(snk_roots_, first);
+    items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{first});
+    snakehead::shadow::safe_point();
 }
 
 // L31: def add(self, x: T) -> None:
@@ -98,6 +101,7 @@ template <class T> void Acc<T>::add(T x)
     SNK_FRAME(void);
     SNK_ENTER();
     items.append(x);
+    snakehead::shadow::safe_point();
 }
 
 template <class T> void Acc<T>::trace_fields(snakehead::Tracer& t) const
@@ -220,8 +224,8 @@ struct Pair : snakehead::Object {
 // (the __init__ @dataclass generates)
 template <class T> void Pair<T>::init_(T a, T b)
 {
-    this->a = snakehead::shaded(a);
-    this->b = snakehead::shaded(b);
+    this->a = snakehead::stored<T>(this, a);
+    this->b = snakehead::stored<T>(this, b);
 }
 
 // (the __repr__ @dataclass generates)

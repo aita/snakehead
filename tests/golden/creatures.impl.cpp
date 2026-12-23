@@ -24,7 +24,7 @@ void Animal::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L11: def sound(self) -> str:
@@ -57,7 +57,7 @@ void Dog::init_(snakehead::str name, snakehead::Int tricks)
     SNK_ENTER();
     Animal::init_(name);
     SNK_CHECK(17);
-    this->tricks = tricks;
+    this->tricks = snakehead::stored<snakehead::Int>(this, tricks);
 }
 
 // L20: def sound(self) -> str:
@@ -111,7 +111,7 @@ const snakehead::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descripto
 // (the __init__ @dataclass generates)
 void Tag::init_(snakehead::str label)
 {
-    this->label = snakehead::shaded(label);
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)
@@ -148,8 +148,8 @@ const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_t
 // (the __init__ @dataclass generates)
 void Badge::init_(snakehead::str label, snakehead::Int level)
 {
-    this->label = snakehead::shaded(label);
-    this->level = level;
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->level = snakehead::stored<snakehead::Int>(this, level);
 }
 
 // (the __repr__ @dataclass generates)
@@ -214,6 +214,8 @@ snakehead::str kind(Animal* a)
     static constexpr snakehead::Function fn_{"kind", "creatures.py", 53};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
     return snakehead::type_attr_module(snakehead::type_of(a)) + "." +
            snakehead::type_attr_name(snakehead::type_of(a));
 }

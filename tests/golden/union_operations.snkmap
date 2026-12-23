@@ -1,71 +1,71 @@
 snakehead-sourcemap 1
 file union_operations.cppm union_operations.py
 0 90 main()
-125 14 class Tagged:
-142 19 class Node:
-155 25 class Counter:
+118 14 class Tagged:
+135 19 class Node:
+148 25 class Counter:
 file union_operations.impl.cpp union_operations.py
 0 90 main()
-g 33
-53 20 def __init__(self, name: str, next: "Node | None") -> None:
-58 21 self.name = name
-59 22 self.next = next
-f 54 60 20 __init__
-76 26 def __init__(self) -> None:
-81 27 self.count: int | None = None
-82 28 self.label: int | str = 0
-84 29 self.head: Node | None = None
-f 77 85 26 __init__
-88 31 def bump(self) -> None:
-93 32 if self.count is None:
-94 33 self.count = 0
-96 34 self.count += 1
-98 35 self.count *= 2
-f 89 100 31 bump
-103 37 def relabel(self) -> None:
-108 38 if isinstance(self.label, str):
-109 39 self.label += "!"
-112 41 self.label += 10
-f 104 115 37 relabel
-118 43 def drop_first(self) -> str:
-123 44 if self.head is not None:
-124 45 name = self.head.name
-125 46 self.head = self.head.next
-126 47 return name
-128 48 return "-"
-f 119 129 43 drop_first
-146 51 def same(a: int | str, b: int | str) -> bool:
-152 52 return a == b
-f 148 153 51 same
-156 55 def describe(k: int | str | None) -> str:
-161 56 if k == None:   # noqa: E711
-162 57 return "none"
-164 58 if k == 0 or k == "zero":
-167 59 return "zero"
-169 60 if k != 1:
-171 61 return "other"
-173 62 return "one"
-f 157 174 55 describe
-177 65 def main() -> None:
-183 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-209 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-228 68 print([describe(k) for k in keys])
-237 69 shade: Color | int = Color.RED
-239 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-244 71 flag: bool | str = True
-246 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-249 73 c = Counter()
-251 74 c.bump()
-253 75 c.bump()
-255 76 print(c.count)
-256 77 c.relabel()
-258 78 print(c.label)
-259 79 c.label = "x"
-261 80 c.relabel()
-263 81 c.relabel()
-265 82 print(c.label)
-268 83 c.head = Node("a", Node("b", None))
-274 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-281 85 a = Tagged(1, [1, "x"])
-285 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 178 289 65 main
+g 35
+55 20 def __init__(self, name: str, next: "Node | None") -> None:
+60 21 self.name = name
+61 22 self.next = next
+f 56 62 20 __init__
+78 26 def __init__(self) -> None:
+83 27 self.count: int | None = None
+86 28 self.label: int | str = 0
+89 29 self.head: Node | None = None
+f 79 90 26 __init__
+93 31 def bump(self) -> None:
+100 32 if self.count is None:
+101 33 self.count = 0
+109 34 self.count += 1
+118 35 self.count *= 2
+f 94 126 31 bump
+129 37 def relabel(self) -> None:
+136 38 if isinstance(self.label, str):
+138 39 self.label += "!"
+148 41 self.label += 10
+f 130 158 37 relabel
+161 43 def drop_first(self) -> str:
+166 44 if self.head is not None:
+168 45 name = self.head.name
+171 46 self.head = self.head.next
+173 47 return name
+175 48 return "-"
+f 162 176 43 drop_first
+193 51 def same(a: int | str, b: int | str) -> bool:
+199 52 return a == b
+f 195 200 51 same
+203 55 def describe(k: int | str | None) -> str:
+208 56 if k == None:   # noqa: E711
+209 57 return "none"
+211 58 if k == 0 or k == "zero":
+214 59 return "zero"
+216 60 if k != 1:
+218 61 return "other"
+220 62 return "one"
+f 204 221 55 describe
+224 65 def main() -> None:
+230 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+262 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+287 68 print([describe(k) for k in keys])
+302 69 shade: Color | int = Color.RED
+305 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+311 71 flag: bool | str = True
+314 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+318 73 c = Counter()
+322 74 c.bump()
+325 75 c.bump()
+328 76 print(c.count)
+330 77 c.relabel()
+333 78 print(c.label)
+335 79 c.label = "x"
+340 80 c.relabel()
+343 81 c.relabel()
+347 82 print(c.label)
+353 83 c.head = Node("a", Node("b", None))
+364 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+381 85 a = Tagged(1, [1, "x"])
+387 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 225 392 65 main

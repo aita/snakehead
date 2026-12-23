@@ -1,178 +1,178 @@
 snakehead-sourcemap 1
 file runtime_hunt.cppm runtime_hunt.py
-26 102 class Boom:
-42 111 class N:
-64 119 class Spelled:
+27 102 class Boom:
+43 111 class N:
+65 119 class Spelled:
 file runtime_hunt.impl.cpp runtime_hunt.py
-26 103 def __init__(self, i: int) -> None:
-31 104 self.i = i
-f 27 32 103 __init__
-35 106 def __repr__(self) -> str:
-41 107 return str([1, 2][self.i])
-f 36 42 106 __repr__
-g 66
-g 79
-g 109
-g 122
-142 11 def float_pow() -> None:
-147 14 b, two, half = 10.0, 2.0, 0.5
-148 15 try:
-150 16 print(b**10000.0)
-l 149 151
-153 18 print(type(e).__name__)
-l 152 154
-155 15 try:
-156 19 try:
-158 20 print(two**1024.0)
-l 157 159
-161 22 print(type(e).__name__)
-l 160 162
-163 19 try:
-164 23 try:
-166 24 print(half**-2000.0)
-l 165 167
-169 26 print(type(e).__name__)
-l 168 170
-171 23 try:
-172 27 n = 10
-173 28 try:
-175 29 print(n**400.0)
-l 174 176
-178 31 print("OverflowError")
-l 177 179
-180 28 try:
-181 32 print(two**1023.0, half**1074.0)
-f 143 182 11 float_pow
-185 35 def dict_iteration() -> None:
-190 36 d = {1: 1, 2: 2, 3: 3}
-193 37 seen: list[int] = []
-195 38 for k in d:
-198 39 seen.append(k)
-199 40 if k == 2:
-200 41 del d[3]
-202 42 d[4] = 4
-205 43 print(seen, d)
-206 45 e = {1: 1, 2: 2}
-208 46 got: list[int] = []
-209 47 try:
-212 48 for k in e:
-215 49 got.append(k)
-216 50 if k == 2:
-217 51 del e[1]
-219 52 e[5] = 5
-l 210 222
-224 54 print("RuntimeError", err, got)
-l 223 225
-226 47 try:
-227 55 f = {1: 1, 2: 2}
-229 56 try:
-232 57 for k in f:
-235 58 f[k + 10] = 0
-l 230 237
-239 60 print("RuntimeError", err)
-l 238 240
-241 56 try:
-242 61 g = {"a": 1, "b": 2, "c": 3}
-245 62 vals: list[int] = []
-246 63 for v in g.values():
-248 64 vals.append(v)
-249 65 if v == 1:
-250 66 del g["c"]
-252 67 g["d"] = 4
-255 68 print(vals)
-256 70 h = {1: 1, 2: 2}
-258 71 it = iter(h.keys())
-260 72 print(next(it), next(it))
-265 73 del h[1]
-267 74 h[3] = 3
-268 75 try:
-272 76 print(next(it))
-l 269 275
-277 78 print("RuntimeError", err)
-l 276 278
-279 75 try:
-280 79 try:
-284 80 print(next(it))
-l 281 287
-289 82 print("StopIteration")
-l 288 290
-291 79 try:
-f 186 292 35 dict_iteration
-295 85 def bytearray_slices() -> None:
-300 86 b = bytearray(b"abcdef")
-302 87 b[::2] = b""
-304 88 print(b)
-305 89 c = bytearray(b"abcdefgh")
-307 90 c[1:7:3] = bytearray()
-309 91 print(c)
-310 92 d = bytearray(b"abc")
-312 93 d[::-1] = b""
-314 94 print(d)
-315 95 e = bytearray(b"abc")
-317 96 try:
-320 97 e[::2] = b"x"
-l 318 322
-324 99 print("ValueError", err)
-l 323 325
-326 96 try:
-f 296 327 85 bytearray_slices
-330 126 def dataclass_repr() -> None:
-335 127 a = N(1)
-336 128 a.nxt = a
-337 129 print(a)
-338 130 b = N(2)
-339 131 c = N(3, b)
-340 132 b.kids.append(c)
-341 133 b.kids.append(b)
-342 134 print(repr(b))
-343 135 print([a, b])
-344 137 d = N(4)
-345 138 d.nxt = d
-347 139 d.boom = Boom(5)
-350 140 try:
-352 141 print(d)
-l 351 353
-355 143 print("IndexError", err)
-l 354 356
-357 140 try:
-359 144 d.boom = Boom(1)
-362 145 print(d)
-363 146 sp = Spelled(1, 2)
-364 147 sp.other = sp
-365 148 print(sp)
-f 331 366 126 dataclass_repr
-369 151 def percent_c() -> None:
-375 152 print("%c|%3c|%-3c|" % (65, 66, 67))
-384 153 for n in [0x110000, -1]:
-386 154 try:
-390 155 print("%c" % n)
-l 387 393
-395 157 print("OverflowError", e)
-l 394 396
-397 154 try:
-398 158 try:
-402 159 print(chr(n))
-l 399 405
-407 161 print("ValueError", e)
-l 406 408
-409 158 try:
-f 370 411 151 percent_c
-414 164 def surrogates() -> None:
-419 165 s = "a\ud800b\udc807"  # lone surrogates in a literal (octal escapes in the C++)
-420 166 print(len(s), repr(s), repr("\udfff\udbff"))
-427 167 for t in [s, "xy" + chr(0xD800), chr(0xDC00) * 3 + "z", "\udfff\udbff"]:
-434 168 try:
-436 169 print(t)
-l 435 437
-439 171 print("UnicodeEncodeError", e)
-l 438 440
-441 168 try:
-f 415 443 164 surrogates
-446 174 float_pow()
-453 175 dict_iteration()
-455 176 bytearray_slices()
-457 177 dataclass_repr()
-459 178 percent_c()
-461 179 surrogates()
-f 447 463 1 <module>
-466 174 float_pow()
+27 103 def __init__(self, i: int) -> None:
+32 104 self.i = i
+f 28 33 103 __init__
+36 106 def __repr__(self) -> str:
+43 107 return str([1, 2][self.i])
+f 37 44 106 __repr__
+g 68
+g 81
+g 111
+g 124
+144 11 def float_pow() -> None:
+149 14 b, two, half = 10.0, 2.0, 0.5
+153 15 try:
+157 16 print(b**10000.0)
+l 154 162
+164 18 print(type(e).__name__)
+l 163 166
+167 15 try:
+168 19 try:
+172 20 print(two**1024.0)
+l 169 177
+179 22 print(type(e).__name__)
+l 178 181
+182 19 try:
+183 23 try:
+187 24 print(half**-2000.0)
+l 184 192
+194 26 print(type(e).__name__)
+l 193 196
+197 23 try:
+198 27 n = 10
+199 28 try:
+203 29 print(n**400.0)
+l 200 208
+210 31 print("OverflowError")
+l 209 212
+213 28 try:
+215 32 print(two**1023.0, half**1074.0)
+f 145 223 11 float_pow
+226 35 def dict_iteration() -> None:
+231 36 d = {1: 1, 2: 2, 3: 3}
+243 37 seen: list[int] = []
+247 38 for k in d:
+252 39 seen.append(k)
+254 40 if k == 2:
+255 41 del d[3]
+257 42 d[4] = 4
+260 43 print(seen, d)
+264 45 e = {1: 1, 2: 2}
+267 46 got: list[int] = []
+269 47 try:
+272 48 for k in e:
+277 49 got.append(k)
+279 50 if k == 2:
+280 51 del e[1]
+282 52 e[5] = 5
+l 270 285
+287 54 print("RuntimeError", err, got)
+l 286 290
+291 47 try:
+292 55 f = {1: 1, 2: 2}
+295 56 try:
+298 57 for k in f:
+303 58 f[k + 10] = 0
+l 296 305
+307 60 print("RuntimeError", err)
+l 306 309
+310 56 try:
+311 61 g = {"a": 1, "b": 2, "c": 3}
+315 62 vals: list[int] = []
+317 63 for v in g.values():
+325 64 vals.append(v)
+327 65 if v == 1:
+328 66 del g["c"]
+330 67 g["d"] = 4
+334 68 print(vals)
+337 70 h = {1: 1, 2: 2}
+340 71 it = iter(h.keys())
+344 72 print(next(it), next(it))
+358 73 del h[1]
+361 74 h[3] = 3
+363 75 try:
+367 76 print(next(it))
+l 364 375
+377 78 print("RuntimeError", err)
+l 376 379
+380 75 try:
+381 79 try:
+385 80 print(next(it))
+l 382 393
+395 82 print("StopIteration")
+l 394 397
+398 79 try:
+f 227 399 35 dict_iteration
+402 85 def bytearray_slices() -> None:
+407 86 b = bytearray(b"abcdef")
+413 87 b[::2] = b""
+416 88 print(b)
+419 89 c = bytearray(b"abcdefgh")
+423 90 c[1:7:3] = bytearray()
+426 91 print(c)
+429 92 d = bytearray(b"abc")
+433 93 d[::-1] = b""
+436 94 print(d)
+439 95 e = bytearray(b"abc")
+443 96 try:
+446 97 e[::2] = b"x"
+l 444 449
+451 99 print("ValueError", err)
+l 450 453
+454 96 try:
+f 403 456 85 bytearray_slices
+459 126 def dataclass_repr() -> None:
+464 127 a = N(1)
+468 128 a.nxt = a
+469 129 print(a)
+471 130 b = N(2)
+474 131 c = N(3, b)
+478 132 b.kids.append(c)
+481 133 b.kids.append(b)
+484 134 print(repr(b))
+487 135 print([a, b])
+489 137 d = N(4)
+492 138 d.nxt = d
+494 139 d.boom = Boom(5)
+499 140 try:
+501 141 print(d)
+l 500 503
+505 143 print("IndexError", err)
+l 504 507
+508 140 try:
+511 144 d.boom = Boom(1)
+516 145 print(d)
+518 146 sp = Spelled(1, 2)
+521 147 sp.other = sp
+522 148 print(sp)
+f 460 524 126 dataclass_repr
+527 151 def percent_c() -> None:
+533 152 print("%c|%3c|%-3c|" % (65, 66, 67))
+557 153 for n in [0x110000, -1]:
+564 154 try:
+568 155 print("%c" % n)
+l 565 574
+576 157 print("OverflowError", e)
+l 575 577
+578 154 try:
+579 158 try:
+583 159 print(chr(n))
+l 580 587
+589 161 print("ValueError", e)
+l 588 590
+591 158 try:
+f 528 594 151 percent_c
+597 164 def surrogates() -> None:
+602 165 s = "a\ud800b\udc807"  # lone surrogates in a literal (octal escapes in the C++)
+606 166 print(len(s), repr(s), repr("\udfff\udbff"))
+615 167 for t in [s, "xy" + chr(0xD800), chr(0xDC00) * 3 + "z", "\udfff\udbff"]:
+631 168 try:
+633 169 print(t)
+l 632 635
+637 171 print("UnicodeEncodeError", e)
+l 636 638
+639 168 try:
+f 598 642 164 surrogates
+645 174 float_pow()
+653 175 dict_iteration()
+656 176 bytearray_slices()
+659 177 dataclass_repr()
+662 178 percent_c()
+665 179 surrogates()
+f 646 668 1 <module>
+671 174 float_pow()

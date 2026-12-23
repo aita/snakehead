@@ -1,0 +1,16 @@
+snakehead-interface 1
+module std_traceback_text (std_traceback_text.py)
+imports traceback
+def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
+def strip(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def down(n: int) -> int: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+class Temp: heap
+  field c: float
+  def __init__(c: float) -> None: may raise RecursionError; noalloc; escapes c
+  def kelvin() -> float: may raise ValueError, RecursionError; noalloc
+def outer() -> int: may raise ZeroDivisionError, RecursionError; may allocate
+def chained() -> None: may raise RuntimeError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError; may allocate
+cpp-interface 1ecc5b8c56a6507ceafcb9fc8d1d410d

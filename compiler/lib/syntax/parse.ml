@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Entry points: tokens from the hand-written lexer fed to the Menhir parser. *)
 
 let position (p : Lexer.pos) =

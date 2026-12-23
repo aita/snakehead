@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Suspensions inside larger expressions: `total += yield n`, `print(await fetch(k))`,
    `if (await ready()) and x:`. The checker and the lowering take a suspension (yield, yield
    from, await) only as a statement or as the whole value of an assignment to a name (or of

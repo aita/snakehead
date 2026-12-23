@@ -1,0 +1,18 @@
+snakehead-sourcemap 1
+file inherited_field_top.cppm inherited_field_top.py
+20 3 class B:
+32 8 class C(B):
+40 12 class D(C):
+file inherited_field_top.impl.cpp inherited_field_top.py
+20 4 def __init__(self, n: int) -> None:
+25 5 self.n = n
+f 21 26 4 __init__
+53 13 def label(self) -> str:
+58 14 return "d" + str(self.n)
+f 54 59 13 label
+74 17 c = C(5)
+89 18 print(c.n)
+92 19 d = D(7)
+101 20 print(d.n, d.label())
+f 75 111 1 <module>
+114 17 c = C(5)

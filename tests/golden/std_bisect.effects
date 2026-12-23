@@ -1,10 +1,10 @@
 [../../stdlib/bisect.py]
-bisect_right: may raise ValueError, IndexError; noalloc
-bisect_left: may raise ValueError, IndexError; noalloc
-insort_right: may raise ValueError, IndexError; may allocate: line 49 grows a list, which can allocate
-insort_left: may raise ValueError, IndexError; may allocate: line 54 grows a list, which can allocate
-bisect: may raise ValueError, IndexError; noalloc
-insort: may raise ValueError, IndexError; may allocate: line 64 calls insort_right, which grows a list, which can allocate (line 49)
+bisect_right: may raise ValueError, IndexError; may allocate: line 39 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+bisect_left: may raise ValueError, IndexError; may allocate: line 65 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+insort_right: may raise ValueError, IndexError; may allocate: line 85 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 39)
+insort_left: may raise ValueError, IndexError; may allocate: line 100 calls bisect_left, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 65)
+bisect: may raise ValueError, IndexError; may allocate: line 117 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 39)
+insort: may raise ValueError, IndexError; may allocate: line 132 calls insort_right, which calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 39)
 [std_bisect.py]
 grade: may raise ValueError, IndexError; may allocate: line 9 allocates a list
 main: may raise ValueError, IndexError; may allocate: line 14 allocates a list

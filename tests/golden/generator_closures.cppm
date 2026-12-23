@@ -36,7 +36,10 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::Int n;
     snakehead::Cell<snakehead::Int>* total = nullptr;
     snakehead::fn<void(snakehead::Int)> add;
-    std::int64_t i = 0;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     explicit counter(snakehead::Int n);
 

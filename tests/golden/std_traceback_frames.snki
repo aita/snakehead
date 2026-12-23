@@ -1,0 +1,17 @@
+snakehead-interface 1
+module std_traceback_frames (std_traceback_frames.py)
+imports traceback
+def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
+def names(e: BaseException) -> list[str]: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+class Box: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def get(i: int) -> int: may raise IndexError, RecursionError; may allocate
+  def twice(i: int) -> int: may raise IndexError, RecursionError; may allocate
+def fails(k: int) -> bool: may raise ValueError, RecursionError; noalloc
+def cleanup(k: int) -> int: may raise ZeroDivisionError, RecursionError; noalloc
+def handler_raises() -> None: may raise ValueError, RecursionError; noalloc
+def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, BaseException; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, BaseException; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, BaseException; may allocate
+cpp-interface dc96168b8983018b17e65ee474d3bb54

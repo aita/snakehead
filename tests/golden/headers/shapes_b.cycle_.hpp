@@ -5,6 +5,8 @@
 // keeps its name through a forwarding header, and its bodies in its own source.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 
@@ -49,6 +51,7 @@ snakehead::Int total_area();
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, registry);
+    snakehead::trace(snk_h_tracer, count);
 }
 
 // shapes_a.py's top, which the initialisation runs.

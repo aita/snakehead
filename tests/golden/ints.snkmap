@@ -5,44 +5,53 @@ file ints.impl.cpp ints.py
 0 67 main()
 27 16 def triangle(n: int) -> int:
 32 17 total = 0
-33 18 for i in range(n):
-37 19 total += i
-40 20 return total
-f 28 41 16 triangle
-44 23 def mixed(n: int) -> float:
-49 24 acc = 0.0
-50 25 for i in range(1, n, 2):
-54 26 acc += i / n + float(i * STEP)
-58 27 return acc
-f 45 59 23 mixed
-62 30 def floors() -> None:
-67 31 for a in [-7, -1, 0, 1, 7]:
-69 32 print(a // 2, a % 3, -a // 3, a % -4)
-f 63 72 30 floors
-75 35 def weighted(xs: list[int]) -> int:
-80 36 s = 0
-81 37 for i in range(len(xs)):
-85 38 s += (i + 1) * xs[i]
-88 39 return s
-f 76 89 35 weighted
-92 42 def last_index(xs: list[int], target: int) -> int:
-97 43 found = -1
-98 44 for i in range(len(xs)):
-102 45 if xs[i] == target:
-103 46 found = i
-107 47 return found
-f 93 108 42 last_index
-111 50 def countdown(n: int) -> int:
-116 51 steps = 0
-117 52 for k in range(n, 0, -1):
-121 53 steps += k % STEP
-124 54 return steps
-f 112 125 50 countdown
-128 57 def main() -> None:
-134 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-142 59 floors()
-145 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
-151 61 k = -7
-152 62 for i in range(-2, 3):
-153 63 print(abs(i), abs(k * i), abs(-LIMIT))
-f 129 156 57 main
+39 18 for i in range(n):
+64 19 total += i
+72 18 for i in range(n):
+76 19 total += i
+82 20 return total
+f 28 83 16 triangle
+86 23 def mixed(n: int) -> float:
+91 24 acc = 0.0
+97 25 for i in range(1, n, 2):
+123 26 acc += i / n + float(i * STEP)
+133 25 for i in range(1, n, 2):
+138 26 acc += i / n + float(i * STEP)
+145 27 return acc
+f 87 146 23 mixed
+149 30 def floors() -> None:
+155 31 for a in [-7, -1, 0, 1, 7]:
+162 32 print(a // 2, a % 3, -a // 3, a % -4)
+f 150 167 30 floors
+170 35 def weighted(xs: list[int]) -> int:
+175 36 s = 0
+182 37 for i in range(len(xs)):
+209 38 s += (i + 1) * xs[i]
+217 37 for i in range(len(xs)):
+221 38 s += (i + 1) * xs[i]
+227 39 return s
+f 171 228 35 weighted
+231 42 def last_index(xs: list[int], target: int) -> int:
+236 43 found = -1
+240 44 for i in range(len(xs)):
+251 45 if xs[i] == target:
+252 46 found = i
+257 44 for i in range(len(xs)):
+260 45 if xs[i] == target:
+261 46 found = i
+266 47 return found
+f 232 267 42 last_index
+270 50 def countdown(n: int) -> int:
+275 51 steps = 0
+279 52 for k in range(n, 0, -1):
+297 53 steps += k % STEP
+302 54 return steps
+f 271 303 50 countdown
+306 57 def main() -> None:
+312 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
+329 59 floors()
+333 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
+346 61 k = -7
+347 62 for i in range(-2, 3):
+349 63 print(abs(i), abs(k * i), abs(-LIMIT))
+f 307 352 57 main

@@ -1,0 +1,20 @@
+7
+9
+[0, 1, 4, 9, 16]
+hi 5
+ZeroDivisionError: division by zero
+4
+64
+TypeError: can only concatenate str (not "int") to str
+13
+0
+10
+20
+729
+{'a': 1, 'b': 2}
+KeyError: 'zz'
+0
+2
+[4, 6]
+42
+['a', 'bb', 'ccc']

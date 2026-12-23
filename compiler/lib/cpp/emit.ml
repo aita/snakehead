@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The emitter: prints the C++ tree with its own formatting (4-space indents,
    functions with the brace on its own line, statements K&R style) and records
    which C++ line each statement starts on, for the source map. *)
@@ -52,11 +53,19 @@ let rec clarify op (x : expr) =
     | _ -> false)
   | _ -> false
 
-let rec expr e =
+(* A call's argument: one on a continuation line through snakehead::line_arg (core.hpp), which
+   keeps its line under GCC. *)
+let rec arg e =
+  match e with
+  | Lined (id, a) -> String.make 1 mark_start ^ string_of_int id ^ String.make 1 mark_end
+                     ^ "snakehead::line_arg(" ^ expr a ^ ")"
+  | e -> expr e
+
+and expr e =
   match e with
   | Id s -> s
   | Line l -> string_of_int (if !src_lines then l else 0)
-  | Call (f, args) -> postfix f ^ "(" ^ String.concat ", " (List.map expr args) ^ ")"
+  | Call (f, args) -> postfix f ^ "(" ^ String.concat ", " (List.map arg args) ^ ")"
   | Dot (b, m) -> postfix b ^ "." ^ m
   | Arrow (b, m) -> postfix b ^ "->" ^ m
   | Index (b, i) -> postfix b ^ "[" ^ expr i ^ "]"

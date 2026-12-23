@@ -2,6 +2,6 @@ doubles: noraise; may allocate: line 10 is a generator, whose call allocates its
 labelled: may raise IndexError; may allocate: line 15 is a generator, whose call allocates its frame
 chained: noraise; may allocate: line 21 is a generator, whose call allocates its frame
 sums: noraise; may allocate: line 26 is a generator, whose call allocates its frame
-Seq.items: noraise; noalloc
-main: may raise IndexError, ValueError; may allocate: line 42 allocates a list
+Seq.items: noraise; may allocate: line 32 calls Seq_items, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 33)
+main: may raise IndexError, ValueError; may allocate: line 38 calls doubles, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 11)
 Seq_items: noraise; may allocate: line 32 is a generator, whose call allocates its frame

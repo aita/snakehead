@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* bytes and bytearray (COMPILER.md, "bytes and bytearray"): their constructors, methods and
    codecs, checked. The checker passes its own check of an expression ([chk]: Check.check_expr
    of the function's state), so that this module stays apart from its recursion. *)

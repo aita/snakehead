@@ -78,28 +78,40 @@ bool scoped::snk_h_step(snakehead::Int& out)
                                                               22};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L23: with Scope():
         with_1 = snakehead::make<Scope>();
+        snakehead::shadow::safe_point();
         with_1->enter_();
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 23);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { with_1->exit_(nullptr); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         if (snakehead::exit_with(with_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -121,6 +133,7 @@ SNK_ALWAYS_INLINE bool scoped::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool scoped::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -181,6 +194,9 @@ bool catching::snk_h_step(snakehead::Int& out)
                                                               "generator_dropped_exit.py", 27};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -188,23 +204,38 @@ bool catching::snk_h_step(snakehead::Int& out)
         // L28: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::BaseException>()) {
             // L30: except BaseException as e:
             e = snakehead::take_raised<snakehead::BaseException>();
+            snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
+            snakehead::shadow::root<0>(snk_roots_, this);
+            snakehead::shadow::safe_point();
             snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
             // L32: raise
             snakehead::raise(e);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
-        } else if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
+            snakehead::shadow::root<0>(snk_roots_, this);
+            snakehead::shadow::safe_point();
+        } else {
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::shadow::safe_point();
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -226,6 +257,7 @@ SNK_ALWAYS_INLINE bool catching::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool catching::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -264,15 +296,31 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* s = snakehead::make<::snk::generator_dropped_exit::scoped>();
+    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     // L37: print(next(s))
     snakehead::Int tmp_1 = snakehead::next_or_stop(s);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, s);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_exit::catching>();
+    snakehead::shadow::root<2>(snk_roots_, c);
+    snakehead::shadow::safe_point();
     // L39: print(next(c))
     snakehead::Int tmp_2 = snakehead::next_or_stop(c);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, c);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -281,6 +329,7 @@ void main()
         },
         snakehead::finally([&] {
             snakehead::print("finally of main");
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }

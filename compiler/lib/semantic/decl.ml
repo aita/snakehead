@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Declarations: what a module's definitions declare before any body is checked. Signatures,
    Enums, classes (bases, decorators, fields, methods, overrides, value structs), constants,
    what may run at import time (module_shape) and what __init__ must do first (init_shape).
@@ -210,9 +211,11 @@ let rec signature ~const ?(loc = A.no_loc) ?none_params menv (f : A.funcdef) ~is
     fctx.type_vars <- names @ saved;
     fctx.type_bounds <- type_param_bounds menv tps @ saved_b;
     let s = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> plain_signature ~const ~loc ?none_params menv f ~is_method) in
+    let constrained n = match List.assoc_opt n (type_param_bounds menv tps) with Some (TConstraints _) -> true | _ -> false in
     List.iter (fun p ->
         match p.pdefault with
         | Some { e = (None_ | ToUnion (_, { e = None_; _ })); _ } -> ()   (* None (of `T | None`): typed at each call (Check.infer_generic) *)
+        | Some _ when (match p.pty with TVar n -> constrained n | _ -> false) -> ()   (* a value of each constraint (plain_signature), converted at each call *)
         | Some _ when has_type_var p.pty ->
           error loc "a default value for %s, whose type has a type parameter, is not supported yet (None is)" p.pname
         | _ -> ()) s.params;
@@ -253,7 +256,20 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
     Option.iter check_default d;
-    let pdefault = Option.map (fun d -> at_def_time (fun () -> if Implicit.is_placeholder ty then const menv d else expect_ty d.A.loc ~target:ty (const menv d))) d in
+    let pdefault = Option.map (fun d -> at_def_time (fun () ->
+        if Implicit.is_placeholder ty then const menv d
+        else match ty with
+          | TVar n when (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
+            (* a constrained type parameter's default (`b: T = 0`, T: (int, float)): a value of
+               each constraint, as mypy checks it; each call converts it to the type it gives T
+               (Check.infer_generic) *)
+            let x = const menv d in
+            let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> [] in
+            List.iter (fun c ->
+                if not (assignable ~target:c x.ty || (c = TFloat && x.ty = TInt)) then
+                  error d.A.loc "expected %s, got %s (the default of a parameter of type %s is a value of each of its constraints)" (ty_name c) (ty_name x.ty) n) cs;
+            x
+          | _ -> expect_ty d.A.loc ~target:ty (const menv d))) d in
     { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
@@ -445,7 +461,20 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
               (* an Enum's static and class methods and properties: their decorators are known *)
               let known (d : A.expr) =
                 (enum && (match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false))
-                || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false) in
+                || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false)
+                || (match d.desc with A.Name "property" -> true | _ -> false) in
+              (* a script class's read-only property: a getter of self alone, not a dunder *)
+              if not enum then
+                List.iter (fun (d : A.expr) ->
+                    match d.desc with
+                    | A.Name "property" ->
+                      if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error d.loc "a property named %s is not supported" f.fname;
+                      (match f.fargs.args with
+                       | [ { name = "self"; _ } ] when f.fargs.vararg = None && f.fargs.kwarg = None && f.fargs.kwonlyargs = [] -> ()
+                       | _ -> error st.sloc "a property's getter takes self alone")
+                    | A.Attribute ({ desc = A.Name _; _ }, ("setter" | "deleter")) ->
+                      error d.loc "a property's setter and deleter are not supported yet (a read-only property is)"
+                    | _ -> ()) f.decorators;
               List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
               List.iter (fun d -> if not (is_claim d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               (* CPython evaluates a method's default in the class body, where the class's own
@@ -711,17 +740,23 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
           | TStr, Some s -> mk (Str s) TStr x.loc
           | TStr, None -> error x.loc "a str constant must be a literal, or literals and str constants joined by +"
           | _ -> x in
+        (* with big integers, a constant folds exactly: one past 64 bits is a BigInt, which the
+           lowering writes into the program's data (Types.exact_int_const) *)
+        let x =
+          if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
+            Option.value (exact_int_const x) ~default:x
+          else x in
         let kint = if x.ty = TInt then const_value x else None in
         (* an int constant is a constexpr std::int64_t: its value must fold (one past 64 bits
-           wraps, Types.fold_int, with a warning). A fixed-width value read as an int is
-           written as its C++ expression. *)
+           wraps, Types.fold_int, with a warning; with big integers it is a BigInt). A
+           fixed-width value read as an int is written as its C++ expression. *)
         let rec widens (e : expr) = match e.e with
           | Widen _ -> true
           | Arith (_, a, b) -> widens a || widens b
           | Neg a -> widens a
           | _ -> false in
-        if x.ty = TInt && kint = None && not (widens x) then
-          error x.loc "constant expression does not fold to a 64-bit int";
+        if x.ty = TInt && kint = None && not (widens x) && (match x.e with BigInt _ -> false | _ -> true) then
+          error x.loc (if !Syntax.Int_mode.bigint then "constant expression does not fold to an int" else "constant expression does not fold to a 64-bit int");
         let k = { kname = n; kty = x.ty; kvalue = x; kint; kmod = mod_name; kruntime = None; kcls = None } in
         Hashtbl.replace menv.globals n (GConst k)
       in
@@ -766,6 +801,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
     if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
+    List.iter (fun (d : A.expr) -> match d.desc with A.Name "property" -> error d.loc "a property in a Protocol is not supported yet" | _ -> ()) f.decorators;
     if f.fargs.defaults <> [] then error s.sloc "a default value in a Protocol's method is not supported yet";
     if f.is_async || W.contains_yield f.body then error s.sloc "a generator or async method in a Protocol is not supported yet";
     List.iter (fun (st : A.stmt) ->
@@ -777,11 +813,22 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let abstract, decorators = List.partition (fun (d : A.expr) ->
       match d.desc with A.Name n -> Stdmods.is_abstractmethod (Hashtbl.find_opt menv.globals n) | _ -> false) f.decorators in
   if abstract <> [] then Hashtbl.replace Stdmods.abstract (Stdmods.abstract_key cls f.fname) ();
+  (* @property: a read-only property (Hir.is_user_property reads it from the method's AST); not
+     a generator, a coroutine or a generic method *)
+  if List.exists (fun (d : A.expr) -> match d.desc with A.Name "property" -> true | _ -> false) f.decorators
+     && (f.is_async || W.contains_yield f.body || f.type_params <> []) then
+    error s.sloc "a property that is a generator, a coroutine or generic is not supported";
+  let decorators = List.filter (fun (d : A.expr) -> match d.desc with A.Name "property" -> false | _ -> true) decorators in
   let claims = claims_of menv "method" decorators in
   let key = Stdmods.abstract_key cls f.fname in
   if claims.c_final <> None then Hashtbl.replace final_methods key ();
   if claims.c_override <> None then Hashtbl.replace override_methods key ();
-  fctx.eq_other <- Some cls;
+  (* `other: object` of __eq__ is the class, or, in an override of a base's __eq__ that took it
+     so, that base's class: the override keeps its base's signature, so that a == through the
+     base calls it (an `other` of a subclass is then narrowed with isinstance) *)
+  fctx.eq_other <- Some (match Option.bind cls.base (fun b -> find_method b "__eq__") with
+      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> c
+      | _ -> cls);
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
   let mdoc = W.docstring f.body in
   let gen = ref None in
@@ -1111,6 +1158,10 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         let v = match d with Some v -> v | None -> error s.sloc "a ClassVar needs its value here (ClassVar[int] = 3)" in
         if cls.tparams <> [] then error s.sloc "a ClassVar in a generic class is not supported yet";
         let x = at_def_time (fun () -> expect_ty v.loc ~target:ty (const menv v)) in
+        let x =
+          if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
+            Option.value (exact_int_const x) ~default:x
+          else x in
         if List.exists (fun (k : const) -> k.kname = f) cls.classvars then error loc "%s is defined twice" f;
         cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
                                               kmod = cls.cmod; kruntime = None; kcls = Some cls } ];
@@ -1222,6 +1273,9 @@ let overrides classes =
             if m.mname <> "__init__" then
               match find_method b m.mname with
               | Some bm when own_post_init bm -> ()
+              | Some bm when bm.mcls.chost = None && is_user_property bm <> is_user_property m ->
+                error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname
+                  (if is_user_property bm then "property" else "method") (if is_user_property m then "property" else "method")
               | Some bm when bm.mcls.chost = None ->
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 if not (same_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;

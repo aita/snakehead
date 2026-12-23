@@ -27,9 +27,10 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = n;
+    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
+                         0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("b");
+                         1) = snakehead::stored<snakehead::str>(this, "b");
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -80,7 +81,8 @@ void Patch::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stamp_field(this->k, this->fields_order_, 2) = k;
+    snakehead::stamp_field(this->k, this->fields_order_,
+                           2) = snakehead::stored<snakehead::Int>(this, k);
     if (k == 1) {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 8;
     }
@@ -132,15 +134,31 @@ void show(Base* o)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::str> names;
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::list<snakehead::str>,
+              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::shadow::root<1>(snk_roots_, names);
     // L36: for k, v in vars(o).items():
     //          names.append(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, o);
     SNK_CHECK(36);
-    for (auto [k, v] : tmp_1.items()) {
-        SNK_SAFEPOINT(36);
-        names.append(k);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_1 = tmp_1.items();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (auto [k, v] : snk_held_1) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(36);
+            names.append(k);
+        }
     }
     snakehead::print(snakehead::type_attr_name(snakehead::type_of(o)), names);
+    snakehead::shadow::root<1>(snk_roots_, names);
+    snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::shadow::safe_point();
 }
 
 // L41: def main() -> None:
@@ -150,42 +168,77 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
+    SNK_ROOTS(depth_.context(), Lazy*, Lazy*, Lazy*, Patch*, Patch*, Top*, Base*);
+    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
+    snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(43);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(a);
+    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(b);
+    snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(45);
+    snakehead::shadow::safe_point();
     snakehead::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(b);
+    snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(47);
+    snakehead::shadow::safe_point();
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
+    snakehead::shadow::root<2>(snk_roots_, c);
     SNK_CHECK(48);
+    snakehead::shadow::safe_point();
     snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("direct");
+                         1) = snakehead::stored<snakehead::str>(c, "direct");
+    snakehead::shadow::root<2>(snk_roots_, c);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(c);
+    snakehead::shadow::root<2>(snk_roots_, c);
     SNK_CHECK(50);
+    snakehead::shadow::safe_point();
     // L51: show(Patch(1))
     Patch* patch_1 = snakehead::init(snakehead::make<Patch>(), 1);
+    snakehead::shadow::root<3>(snk_roots_, patch_1);
     SNK_CHECK(51);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(patch_1);
+    snakehead::shadow::root<3>(snk_roots_, patch_1);
     SNK_CHECK(51);
+    snakehead::shadow::safe_point();
     // L52: show(Patch(0))
     Patch* patch_2 = snakehead::init(snakehead::make<Patch>(), 0);
+    snakehead::shadow::root<4>(snk_roots_, patch_2);
     SNK_CHECK(52);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(patch_2);
+    snakehead::shadow::root<4>(snk_roots_, patch_2);
     SNK_CHECK(52);
+    snakehead::shadow::safe_point();
     // L53: show(Top())
     Top* top_1 = snakehead::init(snakehead::make<Top>());
+    snakehead::shadow::root<5>(snk_roots_, top_1);
     SNK_CHECK(53);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(top_1);
+    snakehead::shadow::root<5>(snk_roots_, top_1);
     SNK_CHECK(53);
+    snakehead::shadow::safe_point();
     // L54: show(Base(2))
     Base* base_1 = snakehead::init(snakehead::make<Base>(), 2);
+    snakehead::shadow::root<6>(snk_roots_, base_1);
     SNK_CHECK(54);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_vars::show(base_1);
+    snakehead::shadow::root<6>(snk_roots_, base_1);
     SNK_CHECK(54);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::super_init_skipped_vars

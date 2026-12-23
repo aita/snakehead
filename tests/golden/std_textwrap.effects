@@ -1,8 +1,8 @@
 [../../stdlib/textwrap.py]
-dedent: may raise ValueError, IndexError; may allocate: line 25 allocates a list
-indent: noraise; may allocate: line 42 allocates a list
+dedent: may raise ValueError, IndexError; may allocate: line 39 allocates a list
+indent: noraise; may allocate: line 63 allocates a list
 [std_textwrap.py]
-main: may raise ValueError, IndexError; may allocate: line 7 calls dedent, which allocates a list (line 25)
+main: may raise ValueError, IndexError; may allocate: line 7 calls dedent, which allocates a list (line 39)
 lambda (line 12): noraise; noalloc
 lambda (line 13): noraise; noalloc
 lambda (line 13): noraise; noalloc

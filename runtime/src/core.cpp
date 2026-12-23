@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, core: the descriptors of the built-in types, the heap's entry points, int division, slices.
 // (The faults are errors.cpp's, their report report.cpp's.)
 // slice_range is adapted from CPython 3.14's Objects/sliceobject.c (PySlice_Unpack and
@@ -15,6 +16,8 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
+#if defined(SNAKEHEAD_GC_MINI)
+#endif
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -63,6 +66,7 @@ const Descriptor list_type = builtin_type("list", Kind::List);
 const Descriptor dict_type = builtin_type("dict", Kind::Dict);
 const Descriptor set_type = builtin_type("set", Kind::Set);
 const Descriptor tuple_type = builtin_type("tuple", Kind::Tuple);
+const Descriptor type_type = builtin_type("type", Kind::Type);
 
 void detail::descriptor_without_display(const Descriptor* d)
 {
@@ -102,14 +106,85 @@ namespace {
 // The pending user exception is a root of the collector.
 void trace_raised(Tracer& t, void*) noexcept
 {
-    t.mark(ctx().raised);
+    t.edge(ctx().raised);
 }
 [[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
+// The compiled frames' references (the shadow stack, snakehead/gc/shadow.hpp).
+[[maybe_unused]] const bool frames_rooted = (snakehead::add_root_tracer(&snakehead::shadow::trace_frames, nullptr), true);
 }  // namespace
 
 void add_root_tracer(RootTracerFn fn, void* data)
 {
     const snakehead::gc::Status status = snakehead::gc::add_root_tracer(fn, data);
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
+}
+
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace {
+// T7's store entry (SPEC.md 5.3): a refused publication (a value that may not be shared) is the
+// runtime's broken invariant.
+[[noreturn]] void publish_fault(snakehead::gc::Access, const snakehead::gc::Object*)
+{
+    fatal(Fatal::host_contract, "a store into a shared object refused its value (the store entry)");
+}
+[[maybe_unused]] const bool publish_fault_set = (snakehead::gc::set_publish_fault(&publish_fault), true);
+
+// The shared heap's work at a boundary where the program's one region is idle: a cycle begun if
+// one is due (or `force`), run to its end, then its sweep.
+void shared_boundary(bool force)
+{
+    namespace gc = snakehead::gc;
+    gc::shared_boundary_begin(force);
+    for (int round = 0; round < 8 && gc::shared_marking(); ++round) {
+        if (gc::owes_shared_mark()) {
+            const gc::Status status = gc::collect();
+            if (status != gc::Status::ok)
+                gc_failed(status);
+        }
+        gc::shared_collect_until(INT64_MAX);
+        gc::shared_boundary_end();
+    }
+    gc::SharedBoxReport rep;
+    do {
+        gc::shared_collect_until(INT64_MAX, &rep);
+    } while (rep.sweeping);
+}
+}  // namespace
+
+void detail::check_store_entry()
+{
+    shared_boundary(true);
+    if (snakehead::gc::shared_stats().violations != 0)
+        fatal(Fatal::host_contract, "a shared object refers to an unshared one: a store passed the store entry by");
+}
+#endif
+
+// A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
+// rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
+// back. Nothing here runs script code: the generators it finds dropped are closed at an idle
+// point or at the program's end, and the low-memory callback is called there too.
+void shadow::step()
+{
+    const std::uint32_t depth = snakehead::gc::unrooted_frames();
+    if (depth != ctx().rooted_depth)
+        return;
+#if defined(SNAKEHEAD_GC_STRESS)
+    // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
+    // live); past that, once a quarter of what is live was allocated since the last one, so that a
+    // program that builds a large heap (a chain of a million objects) stays linear.
+    static thread_local std::uint64_t stressed_at = 0;
+    const std::uint64_t live = snakehead::gc::stats().live_bytes;
+    if (live > (std::uint64_t{4} << 20) && snakehead::gc::allocated_bytes() - stressed_at < live / 4)
+        return;
+    stressed_at = snakehead::gc::allocated_bytes();
+    snakehead::gc::set_unrooted_frames(0);
+    const snakehead::gc::Status status = snakehead::gc::collect();
+#else
+    snakehead::gc::set_unrooted_frames(0);
+    const snakehead::gc::Status status = snakehead::gc::collect_step();
+#endif
+    snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
 }
@@ -133,6 +208,9 @@ bool collect()
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    shared_boundary(false);
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -142,8 +220,15 @@ namespace {
 
 // A dropped generator's close (SPEC.md 5.2 A8): under a host entry of its own, at depth 0. After
 // a fatal error none runs (4.4): the generator is only marked finished, so that it is freed.
+const snakehead::gc::Type* foreign_type = nullptr;
+void (*foreign_close)(snakehead::gc::Object*, bool) = nullptr;
+
 void close_dropped(snakehead::gc::Object* o)
 {
+    if (o->type == foreign_type && foreign_type != nullptr) {
+        foreign_close(o, stopped() == Fatal::none);
+        return;
+    }
     // (only generators set the keep test: keep_suspended)
     auto* g = static_cast<IteratorBase*>(static_cast<Object*>(o));
     if (stopped() != Fatal::none) {
@@ -170,6 +255,8 @@ std::size_t close_handed_over(std::size_t& budget)
         if (budget > 0) {
             budget -= 1;
             close_dropped(o);
+        } else if (o->type == foreign_type && foreign_type != nullptr) {
+            foreign_close(o, false);
         } else {
             static_cast<IteratorBase*>(static_cast<Object*>(o))->state = -1;
         }
@@ -180,6 +267,12 @@ std::size_t close_handed_over(std::size_t& budget)
 
 }  // namespace
 
+void set_generator_closer(const snakehead::gc::Type* type, void (*close)(snakehead::gc::Object* o, bool run))
+{
+    foreign_type = type;
+    foreign_close = close;
+}
+
 std::size_t close_dropped_generators()
 {
     if (snakehead::gc::unrooted_frames() != 0)
@@ -187,6 +280,22 @@ std::size_t close_dropped_generators()
     std::size_t unbounded = ~std::size_t{0};
     return close_handed_over(unbounded);
 }
+
+#if defined(SNAKEHEAD_GC_MINI)
+// Clears the C stack below the caller, where the program's dead frames may still hold a
+// generator's address that the mini collector scans conservatively (a dropped generator would
+// then be closed a collection late, out of CPython's order).
+[[gnu::noinline]] static void scrub_stack()
+{
+#if defined(SNAKEHEAD_MCU)
+    volatile unsigned char pad[1024];
+#else
+    volatile unsigned char pad[16384];
+#endif
+    for (auto& b : pad)
+        b = 0;
+}
+#endif
 
 void close_suspended_generators()
 {
@@ -206,6 +315,9 @@ void close_suspended_generators()
     // generator holds waits for the next collection, after its holder was closed.
     while (budget > 0 && stopped() == Fatal::none) {
         const std::uint64_t before = snakehead::gc::stats().collections;
+#if defined(SNAKEHEAD_GC_MINI)
+        scrub_stack();
+#endif
         const snakehead::gc::Status status = snakehead::gc::collect();
         if (status != snakehead::gc::Status::ok)
             gc_failed(status);
@@ -288,7 +400,9 @@ bool check_low_memory()
 
 // Int against C++ integers compares as integers, never through double (each compiler that
 // builds the runtime checks it here): 2**53 and 2**53 + 1 differ, the int64 limits hold, and
-// an unsigned 64-bit operand above 2**63 - 1 is above every Int.
+// an unsigned 64-bit operand above 2**63 - 1 is above every Int. (With big integers the limits
+// are big words, made when the program runs: tests/runtime/int_word.cpp checks the same there.)
+#if !SNAKEHEAD_BIGINT
 namespace {
 constexpr std::int64_t two53 = std::int64_t(1) << 53;
 constexpr std::int64_t int64_max = 0x7fffffffffffffffLL;
@@ -306,6 +420,7 @@ static_assert(Int(-1) < 0xffffffffffffffffULL && Int(-1) != 0xffffffffffffffffUL
 static_assert(Int(-1) < std::size_t(0) && Int(3) == std::size_t(3) && std::uint32_t(4000000000u) == Int(std::int64_t{4000000000}));
 static_assert(Int(-1) < 0u && Int(-128) == std::int8_t(-128) && Int(255) == std::uint8_t(255));
 }  // namespace
+#endif
 
 namespace detail {
 

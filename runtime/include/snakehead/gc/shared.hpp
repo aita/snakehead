@@ -1,10 +1,8 @@
+// SPDX-License-Identifier: MIT
 /*
- * The shared heap, the store entry and run-time promotion (HG5, HG6,
- * HG11; the decision N1 (b), N2, N3, N5, A5 (a'); XD-R1' as settled
- * under N1 (b); the corrections of the promotion model, models/
- * promotion). The collector's part of "any object may be shared; local is the
+ * The shared heap, the store entry and run-time promotion. The collector's part of "any object may be shared; local is the
  * explicit case". Where Snakehead places an allocation (the shared heap from birth,
- * or a region's heap) is its analysis's business (HG1); these are the entries
+ * or a region's heap) is its analysis's business; these are the entries
  * its code calls, and they are sound whatever it decides.
  *
  * - **Three kinds of object.** *Data* (the default): a region's until a shared
@@ -86,7 +84,7 @@
  * that follow overwrite references with no W1). The container's own stores of
  * new elements still go through the entry, and before_move() is not paired
  * with another region's promotion of the container as store() is: a container
- * that may be promoted under its owner's moves is HG4's (its lock).
+ * that may be promoted under its owner's moves is the caller's (its lock).
  */
 #ifndef SNAKEHEAD_GC_SHARED_HPP
 #define SNAKEHEAD_GC_SHARED_HPP
@@ -100,7 +98,7 @@ namespace snakehead::gc {
 enum class Access : std::uint8_t {
     ok,
     local_escape,  /* store: a local object into a shared holder (N2 (i); test mode: one below the value, A5) */
-    cross_region,  /* store: an unshared object of another region (XD-R1 (a)) */
+    cross_region,  /* store: an unshared object of another region */
     other_region,  /* load: a region-bound or local object of another region (N3, A5) */
     region_ended,  /* load: an object of a region that has ended (N3) */
 };
@@ -136,6 +134,58 @@ bool is_local(const Object *o) noexcept;
 bool is_shared(const Object *o) noexcept;
 /* Whether o is promoted and its region's walk has not handled it yet. */
 bool is_unscanned(const Object *o) noexcept;
+
+/* -- T7's store entry (SPEC.md 5.3) ------------------------------------------- */
+
+namespace detail {
+bool shared_at_slow(const void *p, std::uint16_t entry) noexcept;
+}  // namespace detail
+
+/* Whether the object at p is shared: p is its address or any address inside it
+ * (a field's, a container's storage member), so that a holder that does not
+ * know where its object starts (a Ref<T>, a container's vector) can ask. The
+ * fast path is the store entry's: a page of the current heap with no promoted
+ * object in it. Memory outside every heap (null, a stack, a static) is not
+ * shared. */
+SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
+{
+    const std::uint16_t e = detail::entry_of(p);
+    if (e == detail::current->state.id) [[likely]]
+        return false;
+    return detail::shared_at_slow(p, e);
+}
+
+/* T7's promotion at a store (SPEC.md 5.3): value, a data object of the current
+ * region stored into a shared holder, is promoted together with every
+ * unpromoted data object of the region it reaches, each one marked scanned, so
+ * that a shared object never refers to an unpromoted one and no load needs a
+ * check. A region-bound object it reaches (a generator) is put into the
+ * region's inbound set and not entered; a local one, and another region's
+ * unshared one, are refused (what was promoted before stays promoted). Null,
+ * memory outside every heap and shared objects are ok at once. */
+[[nodiscard]] Access promote_graph(const Object *value) noexcept;
+
+/* What a refused publication does: fn(access, value) (it does not return: a
+ * fatal error), set by the program's runtime; std::abort() while none is set. */
+using PublishFaultFn = void (*)(Access access, const Object *value);
+void set_publish_fault(PublishFaultFn fn) noexcept;
+
+namespace detail {
+[[noreturn]] void publish_refused(Access access, const Object *value);
+/* A Tracer::VisitFn: promote_graph(o), a refusal to the fault handler. */
+void publish_visit(const Object *o, void *data) noexcept;
+}  // namespace detail
+
+/* The store entry of a holder that knows an address inside itself (a field's,
+ * a container's member): value promote_graph()'d when the holder is shared. */
+SNAKEHEAD_GC_INLINE void publish_at(const void *holder, const Object *value)
+{
+    if (shared_at(holder)) [[unlikely]] {
+        const Access a = promote_graph(value);
+        if (a != Access::ok) [[unlikely]]
+            detail::publish_refused(a, value);
+    }
+}
 
 /* -- allocation in the shared heap --------------------------------------------- */
 

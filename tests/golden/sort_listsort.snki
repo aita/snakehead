@@ -4,9 +4,9 @@ imports heapq
 class Lcg: heap
   field state: int
   def __init__(seed: int) -> None: may raise RecursionError; noalloc; escapes seed
-  def next() -> int: may raise RecursionError; noalloc
-def signature(xs: list[float]) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
-def index_signature(idx: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; noalloc
+  def next() -> int: may raise RecursionError; may allocate
+def signature(xs: list[float]) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def index_signature(idx: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def make(kind: str, n: int, seed: int) -> list[float]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes seed
 def small_cases() -> None: may raise ValueError, KeyboardInterrupt, IndexError, RecursionError; may allocate
 def big_cases() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError; may allocate

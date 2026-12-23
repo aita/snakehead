@@ -150,13 +150,17 @@ Qed.
 Definition forget (x : nat) (n : list fact) : list fact :=
   filter (fun f => negb (Nat.eqb (fact_local f) x)) n.
 
+(** The facts of [m] that [n] has too: what two ways to the same place both show. *)
+Definition meet (m n : list fact) : list fact :=
+  filter (fun f => existsb (fact_eqb f) n) m.
+
 Fixpoint narrow (b : bool) (e : expr) : list fact :=
   match e with
   | IsNone (Local x) is_ => if Bool.eqb b is_ then [FIs x VKNone] else [FIsNot x VKNone]
   | X (XIsKind k) [Local x] => if b then [FIs x k] else [FIsNot x k]
   | Not a => narrow (negb b) a
-  | And a c => if b then narrow true a ++ narrow true c else []
-  | Or a c => if b then [] else narrow false a ++ narrow false c
+  | And a c => if b then narrow true a ++ narrow true c else meet (narrow false a) (narrow false c)
+  | Or a c => if b then meet (narrow true a) (narrow true c) else narrow false a ++ narrow false c
   | _ => []
   end.
 

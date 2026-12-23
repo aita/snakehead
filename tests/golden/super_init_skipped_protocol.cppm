@@ -237,6 +237,8 @@ template <Named_protocol Named_n> snakehead::str show(Named_n n)
     static constexpr snakehead::Function fn_{"show", "super_init_skipped_protocol.py", 57};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L58: return n.name
+    SNK_REQUIRE(snakehead::proto_ready(Named_name_(n), "name"), 58);
     return snakehead::proto_get(Named_name_(n), "name");
 }
 
@@ -246,7 +248,7 @@ template <Named_protocol Named_n> void rename(Named_n n, snakehead::str to)
     static constexpr snakehead::Function fn_{"rename", "super_init_skipped_protocol.py", 61};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::proto_set(Named_name_(n)) = snakehead::shaded(to);
+    snakehead::proto_set(Named_name_(n)) = snakehead::stored<snakehead::str>(n, to);
 }
 
 // L65: def both(x: Labelled) -> str:
@@ -256,7 +258,18 @@ template <Labelled_protocol Labelled_x> snakehead::str both(Labelled_x x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L66: return x.name + " " + str(x.size)
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_REQUIRE(snakehead::proto_ready(Labelled_name_(x), "name"), 66);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_1 = snakehead::proto_get(Labelled_name_(x), "name") + " ";
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_REQUIRE(snakehead::proto_ready(Labelled_size_(x), "size"), 66);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point();
     return tmp_1 + snakehead::to_str(snakehead::proto_get(Labelled_size_(x), "size"));
 }
 

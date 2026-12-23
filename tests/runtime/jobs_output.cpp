@@ -6,6 +6,7 @@
 // methods CPython generates; a fault's location read from the source map) keep to their own
 // thread's state. Built and run by tests/runtime_test.py; the race checks are TSan's
 // (-fsanitize=thread), which runs it too.
+// runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
 #include <cstdio>

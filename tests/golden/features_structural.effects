@@ -4,9 +4,9 @@ Square.area: noraise; noalloc
 Circle.__init__: noraise; noalloc
 Circle.area: noraise; noalloc
 describe: noraise; may allocate: line 33 allocates a str
-Point.norm1: noraise; noalloc
+Point.norm1: noraise; may allocate: line 41 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 speed: may raise AssertionError; noalloc
-double: noraise; may allocate: line 73 allocates a str
+double: noraise; may allocate: line 72 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
 find: noraise; may allocate: line 82 allocates a str
 main: may raise KeyError, ValueError, AssertionError, TypeError; may allocate: line 89 calls describe, which allocates a str (line 33)
 $init: may raise KeyError, ValueError, AssertionError, TypeError; may allocate: line 121 calls main, which calls describe, which allocates a str (line 33)

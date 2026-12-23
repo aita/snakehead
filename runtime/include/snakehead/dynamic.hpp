@@ -1,0 +1,282 @@
+// SPDX-License-Identifier: MIT
+// Dynamic code's operations on Any (docs/design/microcontroller.md, 9.8): what `a + b`, `a < b`,
+// `len(a)`, `str(a)`, `a[i]`... do when the compiler does not know the operands' types, with
+// CPython's results and CPython's error texts. They know the values every engine shares: None,
+// bool, int, float and str. A value they do not know (an engine's list, dict or object) makes
+// them answer false; the engine (the register VM) then does what its own values do, and calls
+// the *_error functions here when they do nothing either, so that the texts stay CPython's.
+#pragma once
+
+#ifndef SNAKEHEAD_IN_MODULE
+#include <cstdint>
+#include <functional>
+#include <initializer_list>
+#include <string>
+#include <type_traits>
+#include <utility>
+#endif
+
+#include "any.hpp"
+#include "generators.hpp"
+#include "str.hpp"
+
+SNAKEHEAD_EXPORT namespace snakehead::dyn {
+
+// The operations, numbered as the compiler numbers them (compiler/lib/vm/vmgen.ml, dyn_ops):
+// keep the two in the same order.
+enum class Op : std::uint8_t {
+    Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
+    Eq, Ne, Lt, Le, Gt, Ge, Contains, NotContains, Is, IsNot,                             // comparisons
+    Neg, Pos, Invert, Abs, Truth, Len, Str, Repr, Int, Float,                             // unary
+    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack, Builtin, IAdd,   // the rest
+    Count
+};
+
+// "+", "<", "unary -" ...: as CPython's messages spell them
+const char* op_symbol(Op op);
+// type(a).__name__
+const char* type_name(const Any& a);
+// None, bool, int, float or str: a value these operations know
+bool known(const Any& a);
+
+// a op b of two values they know (false otherwise: an operand is the engine's). Raises
+// CPython's error where CPython raises one (1 + "a", 1 / 0).
+bool binary(Op op, const Any& a, const Any& b, Any& out);
+// a == b, a < b...: the same (Eq and Ne of values of different types are an answer, not an error)
+bool compare(Op op, const Any& a, const Any& b, bool& out);
+// -a, +a, ~a, abs(a), bool(a), len(a), str(a), repr(a), int(a), float(a)
+bool unary(Op op, const Any& a, Any& out);
+// format(a, spec), f"{a:spec}"
+bool format(const Any& a, std::string_view spec, Any& out);
+// a[key] of a str
+bool getitem(const Any& a, const Any& key, Any& out);
+// x in a, a a str
+bool contains(const Any& a, const Any& x, bool& out);
+
+// fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(i, repr)
+// the str() (or repr()) of one these operations do not know (the engine's list, object...).
+str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
+            const std::function<std::string(std::size_t, bool)>& text);
+
+// -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
+// Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
+// ':' in the compiler's spelling ("upper" of "callmethod:upper", "" for none). The values the
+// operations above know, and lists of Anys and dict[str, Any] in part, are handled; another
+// operand raises CPython's error, or a TypeError naming what the C++ path does not run yet.
+Any eval(Op op, std::string_view name, std::initializer_list<Any> args);
+// An operation's typed result (a comparison's bool, len()'s int, str()'s str)
+bool as_bool(const Any& a);
+Int as_int(const Any& a);
+double as_float(const Any& a);
+str as_str(const Any& a);
+// An Any where a T is expected (Hir.DynTo): an int where a float is, None where an Optional is;
+// another type a TypeError ("expected int, got str")
+Int to_int(const Any& a);
+double to_float(const Any& a);
+bool to_bool(const Any& a);
+str to_str(const Any& a);
+list<Any> to_list(const Any& a);
+list<Int> to_list_int(const Any& a);
+list<double> to_list_float(const Any& a);
+list<bool> to_list_bool(const Any& a);
+list<str> to_list_str(const Any& a);
+dict<str, Any> to_dict(const Any& a);
+// str(a) and repr(a)
+std::string text(const Any& a, bool as_str);
+// a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
+template <class T>
+Any box_copy(const list<T>& xs)
+{
+    list<Any> out;
+    for (const T& x : xs)
+        out.append(box(x));
+    return box(out);
+}
+// repr(a) of a dict of any key, a set, a dict view or a range into out (errors.cpp's report of an
+// exception's args); false for any other value
+bool repr_dynamic(std::string& out, const Any& a);
+// a, b = v: the tuple eval(Op::Unpack) gives, as the pair or the items the C++ holds
+std::pair<Any, Any> as_pair(const Any& a);
+Any item(const Any& a, std::int64_t i);
+
+// -- the classes of dynamic code on the C++ path ---------------------------------------------
+//
+// The compiler writes one ClassTable for each class of a dynamic module: its own fields, methods
+// and class attributes (class C: x = 1, the module variable _dyncls_C__x) by name, each reached
+// through a function it writes, and, on the root of a chain of plain classes, where an object
+// keeps the attributes set after __init__ (`p.y = 5`: CPython's instance dict). register_class
+// files it when the program starts; getattr, setattr, a method call and the operators' dunder
+// methods find it by the object's class and its bases, as the VM finds its image's classes.
+
+// A field (get and set the object's member) or a class attribute (the object is not read). A
+// null set: a field of a type dynamic code does not write yet.
+struct Field {
+    const char* name;
+    Any (*get)(Object* self);
+    void (*set)(Object* self, const Any& v);
+};
+
+// A method's parameter, after self: how a call passes it (0 by position or keyword, 1 only by
+// position, 2 only by keyword) and whether it has a default.
+struct Param {
+    const char* name;
+    std::uint8_t kind;
+    bool has_default;
+};
+
+// A method: its parameters, and the function that converts the arguments bound to them (one an
+// omitted default left as missing()) and calls it. A null call: a method whose parameters or
+// result dynamic code does not pass yet.
+struct Method {
+    const char* name;
+    const Param* params;
+    std::uint16_t nparams;
+    Any (*call)(Object* self, const Any* args);
+};
+
+struct ClassTable {
+    const Descriptor* type;
+    const Field* fields;
+    std::uint16_t nfields;
+    const Method* methods;
+    std::uint16_t nmethods;
+    const Field* attrs;
+    std::uint16_t nattrs;
+    Any* (*extras)(Object* self);   // the attributes set after __init__ (None, or a dict); null: none
+    // its constructor, for a call of the class as a value (t(args) of a type object): __init__'s
+    // parameters after self, and the function that converts the arguments bound to them and
+    // makes the object; a null make: one dynamic code cannot make yet
+    const Param* init_params = nullptr;
+    std::uint16_t ninit = 0;
+    Any (*make)(const Any* args) = nullptr;
+};
+
+// Files a class's table (the value is for a static initialiser).
+bool register_class(const ClassTable* t);
+// Whether an argument was omitted: its parameter's default is taken.
+bool missing(const Any& a);
+// What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
+[[noreturn]] SNAKEHEAD_COLD void not_supported(const char* what);
+
+// -- function values and iterators of dynamic code on the C++ path ---------------------------
+
+// A function as a value (g = f, a lambda, a nested def): its name as CPython's errors show it,
+// its parameters, and `invoke`, which converts the arguments bound to them (an omitted one
+// missing()) and calls it. The compiler writes the conversion where it boxes the function
+// (Lexpr.box_value): FnBox<Sig> keeps the snakehead::fn it boxed.
+struct FuncInfo {
+    const char* name;
+    const Param* params;
+    std::uint16_t nparams;
+};
+
+struct FuncObj : Object {
+    const FuncInfo* info = nullptr;
+    Any (*invoke)(FuncObj* self, const Any* args) = nullptr;
+};
+
+template <class Sig>
+struct FnBox final : FuncObj {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    using Thunk = Any (*)(const fn<Sig>& f, const Any* args);
+    fn<Sig> f;
+    Thunk thunk;
+    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(shaded(f_)), thunk(thunk_)
+    {
+        info = info_;
+        invoke = [](FuncObj* self, const Any* args) -> Any {
+            FnBox* b = static_cast<FnBox*>(self);
+            if (b->thunk == nullptr)
+                not_supported("calling this function from dynamic code");
+            return b->thunk(b->f, args);
+        };
+    }
+    void trace_fields(Tracer& t) const { f.trace_fields(t); }
+};
+template <class Sig>
+const GcType FnBox<Sig>::gc_type = heap_type<FnBox<Sig>>();
+template <class Sig>
+const Descriptor FnBox<Sig>::descriptor{"function", nullptr, &FnBox<Sig>::gc_type, "builtins", 0, Kind::Function,
+                                        DescFlags::dyn_function, object_offset_of<FnBox<Sig>>};
+
+// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
+// type dynamic code does not pass yet)
+template <class Sig>
+Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
+{
+    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
+    return Any::of_object(&FnBox<Sig>::descriptor, b);
+}
+
+// An iterator of dynamic code: iter(), enumerate(), zip(), reversed() of an Any, and a generator
+// boxed into an Any (GenAdapter). next() gives the next value, or false at the end (or with an
+// exception pending, a generator's). A for over an Any walks one (iterate), a step at a time, as
+// CPython does: an endless generator can be left with break, a list appended to is read up to its
+// current end.
+struct DynIterator : Iterator<Any> {};
+
+template <class T>
+struct GenAdapter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Iterator<T>* it;
+    explicit GenAdapter(Iterator<T>* i) : it(shaded(i)) {}
+    bool next(Any& out) override
+    {
+        T v{};
+        if (!it->next(v))
+            return false;
+        if constexpr (std::is_same_v<T, Any>)
+            out = v;
+        else
+            out = box(v);
+        return true;
+    }
+    void trace_fields(Tracer& t) const { t.edge(it); }
+};
+template <class T>
+const GcType GenAdapter<T>::gc_type = heap_type<GenAdapter<T>>();
+template <class T>
+const Descriptor GenAdapter<T>::descriptor{"generator", nullptr, &GenAdapter<T>::gc_type, "builtins", 0, Kind::Class,
+                                           DescFlags::dyn_iterator, object_offset_of<GenAdapter<T>>};
+
+// a generator (an Iterator[T]) as an Any
+template <class T>
+Any from_iterator(Iterator<T>* it)
+{
+    if (it == nullptr)
+        return Any();
+    GenAdapter<T>* g = make<GenAdapter<T>>(it);
+    return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(g)));
+}
+
+// The iterator eval(Op::Iter) gave, for a for loop
+Iterator<Any>* iterate(const Any& it);
+
+// CPython's errors, for the engine's values too
+[[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
+[[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
+[[noreturn]] SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
+// CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
+[[noreturn]] SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
+// A class table's set for a property (listed with the class attributes): it is never called; a
+// setattr that finds it raises no_setter
+void property_set(Object* self, const Any& v);
+[[noreturn]] SNAKEHEAD_COLD void not_callable(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void not_subscriptable(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void no_item_assignment(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void not_iterable(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void not_container(const Any& a);
+
+}  // namespace snakehead::dyn
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+// print(), str() and repr() of an Any in generated code (dynamic code's print(x)): found by
+// argument-dependent lookup from str.hpp's str_text and repr_text
+inline std::string to_text(const Any& a) { return dyn::text(a, true); }
+inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
+
+}  // namespace snakehead

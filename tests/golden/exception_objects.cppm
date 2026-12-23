@@ -10,6 +10,7 @@
 // program's is used wherever the exception is shown, chosen by the object's class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module exception_objects;

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "init_dispatch_more
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::init_dispatch_more::main, argc, argv, &snk_module_, 101);
+    return snakehead::run_main(snk::init_dispatch_more::main, argc, argv, &snk_module_, 117);
 }

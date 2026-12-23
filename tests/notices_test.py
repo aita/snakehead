@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """THIRD-PARTY-NOTICES.txt beside a built program.
 
 `snakehead build` writes the file beside the executable on every build: the runtime's

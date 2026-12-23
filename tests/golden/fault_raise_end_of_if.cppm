@@ -51,8 +51,8 @@ template <class T> void Pair<T>::init_(T a, snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "fault_raise_end_of_if.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->a = snakehead::shaded(a);
-    this->n = n;
+    this->a = snakehead::stored<T>(this, a);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L20: def first(self, limit: int) -> T:

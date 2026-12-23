@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: MIT
+// The headers snakehead.cppm includes before the runtime's own: in its global module fragment,
+// or, from clang 19, in the linkage specification that attaches the runtime to the global module
+// (an importer would otherwise not find the operators of their templates, measured with clang 19).
+#include <algorithm>
+#include <atomic>
+#include <array>
+#include <bit>
+#include <cmath>
+#include <compare>
+#include <csetjmp>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <functional>
+#include <initializer_list>
+#include <iterator>
+#include <limits>
+#include <new>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <variant>
+#include <vector>
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <intrin.h>
+#endif
+// the collector (snakehead::gc, snakehead/gc/gc.hpp): plain headers, not attached to the module; Snakehead's
+// headers name it as snakehead::gc. Its debug checks are on with Snakehead's.
+#if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
+#define SNAKEHEAD_GC_DEBUG 1
+#endif
+#include "snakehead/gc/gc.hpp"
+#include "snakehead/gc/ref.hpp"

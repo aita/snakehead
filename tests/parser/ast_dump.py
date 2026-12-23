@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The normalised dump of CPython's `ast` that `snakehead parse --dump` must reproduce.
 
     python tests/parser/ast_dump.py FILE

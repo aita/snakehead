@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What the checker knows while it checks a module: the names the module sees, and the
    classes the compiler makes itself. *)
 
@@ -85,6 +86,33 @@ module Hidden = struct
 
   let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
 
+  (* a call of a type object, t(args) (Check.type_call): the type, argument [k] and the object *)
+  let tcall_type (loc : A.loc) = h (Printf.sprintf "tcall_type_%d_%d" loc.line loc.col)
+
+  let tcall_arg k (loc : A.loc) = h (Printf.sprintf "tcall_arg%d_%d_%d" k loc.line loc.col)
+
+  let tcall_value (loc : A.loc) = h (Printf.sprintf "tcall_value_%d_%d" loc.line loc.col)
+
+  (* reflect.method(o, name, ...) (Check.reflect_method): the object, the name and the method *)
+  let rmeth_obj (loc : A.loc) = h (Printf.sprintf "rmeth_obj_%d_%d" loc.line loc.col)
+
+  let rmeth_name (loc : A.loc) = h (Printf.sprintf "rmeth_name_%d_%d" loc.line loc.col)
+
+  let rmeth_value (loc : A.loc) = h (Printf.sprintf "rmeth_value_%d_%d" loc.line loc.col)
+
+
+  (* reflect.find_type(name, C) (Check.reflect_find_type): the name, its last part and the class *)
+  let ftype_name (loc : A.loc) = h (Printf.sprintf "ftype_name_%d_%d" loc.line loc.col)
+
+  let ftype_attr (loc : A.loc) = h (Printf.sprintf "ftype_attr_%d_%d" loc.line loc.col)
+
+  let ftype_value (loc : A.loc) = h (Printf.sprintf "ftype_value_%d_%d" loc.line loc.col)
+
+  (* reflect.method's, reflect.find_type's and a type object call's value: set in branches of an
+     if chain, the others raising *)
+  let is_reflect_value name =
+    List.exists (fun p -> String.starts_with ~prefix:(h p) name) [ "rmeth_value_"; "ftype_value_"; "tcall_value_" ]
+
   (* argument [k] of "...".format(...), evaluated once before the formatting *)
   let arg k = h (Printf.sprintf "arg%d" k)
 
@@ -107,6 +135,11 @@ module Hidden = struct
 
   (* the text "...".format(...) gives when its arguments were evaluated first *)
   let formatted = h "formatted"
+
+  (* the value of `a and b` / `a or b` of dynamic code: an operand, as CPython gives it *)
+  let boolop = h "boolop"
+
+  let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
 
   let formatted_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "formatted_%d_%d" loc.line loc.col))
 

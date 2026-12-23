@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Inference reusing instances across runs gives what whole-program restarts give (
 decision 1).
 

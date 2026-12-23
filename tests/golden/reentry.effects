@@ -1,3 +1,3 @@
-Mover.__init__: noraise; may allocate: line 19 allocates a list
+Mover.__init__: noraise; may allocate: line 15 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 Mover.update: may raise Exception; may allocate: line 26 calls the host function emit, which can re-enter script code
-Mover.on_bounce: may raise IndexError; noalloc
+Mover.on_bounce: may raise IndexError; may allocate: line 31 makes an int that has no range (`self.hits` is a field of plain int), which may be a big int, which allocates

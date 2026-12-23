@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What each built-in is and does (Hir.builtin_info): how C++ calls it, whether it can fail,
    what it allocates, its side effects, whether it writes its receiver and what it does with
    its arguments. The checker attaches the facts to every call of a built-in it makes (through
@@ -93,6 +94,9 @@ let info_of (bk : bkind) (ret : ty) : info =
   | RangeLast -> fact (CFunc "snakehead::range_last")
   (* the box is a value: storing a number or an object pointer in it allocates nothing (the
      escape analysis follows the object through it, Escape.flows) *)
+  (* dynamic code (only the VM runs it): may raise anything, allocate, call script code *)
+  | Dyn _ -> fact ~fails:true ~allocates:"runs a dynamic operation, which may do anything" ~level:Heap ~writes:true ~escape:ArgsPassed CForm
+  | DynTo _ -> fact ~fails:true ~escape:ArgsPrinted CForm   (* another type: TypeError *)
   | AnyBox | AnyIs _ -> fact ~escape:ArgsPrinted CForm
   | AnyGet _ -> fact ~fails:true ~escape:ArgsPrinted CForm   (* another type by now: TypeError *)
   | Narrow _ -> fact ~fails:true ~escape:ArgsPrinted CForm   (* another type: TypeError *)

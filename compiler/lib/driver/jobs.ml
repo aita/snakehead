@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The build's jobs (COMPILER.md "Build speed", S3): the compiler processes of a build, run by
    up to N at a time, each as soon as the jobs it waits for have succeeded. A worker is a system
    thread blocked in waitpid, which OCaml's Unix supports on Windows too.

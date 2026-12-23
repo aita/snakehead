@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Import cycles (PR 4a, 4b, 4c): the programs of tests/cycles, each a directory whose modules
 import each other, at their tops, inside a function, in a package (among its modules, or with its
 __init__.py), through a re-export, three in one cycle, a module importing itself, and inference

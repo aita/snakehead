@@ -21,9 +21,9 @@ namespace snk::future_annotations {
 // (the __init__ @dataclass generates)
 void Node::init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> children)
 {
-    this->value = value;
+    this->value = snakehead::stored<snakehead::Int>(this, value);
     this->tree = tree;
-    this->children = snakehead::shaded(children);
+    this->children = snakehead::stored<snakehead::list<Node*>>(this, children);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -47,7 +47,13 @@ void Tree::init_(snakehead::Int root_value)
     SNK_FRAME(void);
     SNK_ENTER();
     count = 1;
-    root = snakehead::init(snakehead::make<Node>(), root_value, nullptr, snakehead::list<Node*>());
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(root_value));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, root_value);
+    root = snakehead::init_rooted(snakehead::make<Node>(), root_value, nullptr,
+                                  snakehead::list<Node*>());
+    snakehead::shadow::root<1>(snk_roots_, root_value);
+    snakehead::shadow::safe_point();
     root->tree = this;
 }
 
@@ -67,15 +73,22 @@ Node* Tree::deepest()
     SNK_FRAME(Node*);
     SNK_ENTER();
     Node* best = root;
+    SNK_ROOTS(depth_.context(), Node*, Node*, ::snk::future_annotations::Node_walk*);
+    snakehead::shadow::root<0>(snk_roots_, best);
     Node* n;
     ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(root);
+    snakehead::shadow::root<2>(snk_roots_, Node_walk_1);
+    snakehead::shadow::safe_point();
     while (Node_walk_1->snk_h_next(n)) {
+        snakehead::shadow::root<1>(snk_roots_, n);
         SNK_SAFEPOINT(44);
         if (n->value > best->value) {
-            best = n;
+            snakehead::shadow::root<0>(snk_roots_, best = n);
         }
     }
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     return best;
 }
 
@@ -101,25 +114,31 @@ bool Node_walk::snk_h_step(Node*& out)
                                                               25};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         todo = snakehead::list<Node*>{self};
         while (snakehead::len(todo) != 0) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            n = todo.pop(0);
+            // L28: n = todo.pop(0)
+            tmp_1 = todo.pop(0);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 28);
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            n = tmp_1;
             todo = n->children + todo;
             // L30: yield n
-            out = n;
+            snakehead::shadow::root<1>(snk_roots_, out = n);
             state = 1;
             return true;
         case 1:;
@@ -129,6 +148,7 @@ bool Node_walk::snk_h_step(Node*& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -150,6 +170,7 @@ SNK_ALWAYS_INLINE bool Node_walk::snk_h_next(Node*& out)
 // The next value into `out`, or false when the generator is finished.
 bool Node_walk::next(Node*& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -163,6 +184,7 @@ void Node_walk::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->self);
     snakehead::trace(t, this->todo);
     snakehead::trace(t, this->n);
+    snakehead::trace(t, this->tmp_1);
 }
 
 const snakehead::GcType Node_walk::gc_type{sizeof(Node_walk), &snakehead::trace_object<Node_walk>,
@@ -177,11 +199,23 @@ Node* Node::add(snakehead::Int value)
     static constexpr snakehead::Function fn_{"add", "future_annotations.py", 18};
     SNK_FRAME(Node*);
     SNK_ENTER();
-    Node* child = snakehead::init(snakehead::make<Node>(), value, tree, snakehead::list<Node*>());
+    SNK_ROOTS(depth_.context(), decltype(value), Node*);
+    snakehead::shadow::root<0>(snk_roots_, value);
+    Node* child = snakehead::init_rooted(snakehead::make<Node>(), value, tree,
+                                         snakehead::list<Node*>());
+    snakehead::shadow::root<1>(snk_roots_, child);
+    snakehead::shadow::root<0>(snk_roots_, value);
+    snakehead::shadow::safe_point();
     children.append(child);
+    snakehead::shadow::root<1>(snk_roots_, child);
+    snakehead::shadow::safe_point();
     if (tree != nullptr) {
-        snakehead::not_none_attr(tree, "grew")->grew();
+        // L22: self.tree.grew()
+        SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
+        snakehead::shadow::safe_point();
+        snakehead::not_none(tree)->grew();
         SNK_CHECK(22);
+        snakehead::shadow::safe_point();
     }
     return child;
 }
@@ -201,23 +235,32 @@ Tree* build(snakehead::list<snakehead::Int> values)
     static constexpr snakehead::Function fn_{"build", "future_annotations.py", 50};
     SNK_FRAME(Tree*);
     SNK_ENTER();
-    Tree* tree = snakehead::init(snakehead::make<Tree>(), 0);
+    SNK_ROOTS(depth_.context(), decltype(values), Tree*, Node*, snakehead::Int, Node*);
+    snakehead::shadow::root<0>(snk_roots_, values);
+    Tree* tree = snakehead::init_rooted(snakehead::make<Tree>(), 0);
+    snakehead::shadow::root<1>(snk_roots_, tree);
     SNK_CHECK(51);
+    snakehead::shadow::safe_point();
     Node* node = tree->root;
+    snakehead::shadow::root<2>(snk_roots_, node);
     for (snakehead::Int v : values) {
+        snakehead::shadow::root<3>(snk_roots_, v);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(53);
         // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
         Node* value_1;
         if (v % 2 == 0) {
             Node* add_1 = node->add(v);
+            snakehead::shadow::root<3>(snk_roots_, v);
             SNK_CHECK(54);
-            value_1 = add_1;
+            snakehead::shadow::root<4>(snk_roots_, value_1 = add_1);
         } else {
             Node* add_2 = tree->root->add(v);
+            snakehead::shadow::root<3>(snk_roots_, v);
             SNK_CHECK(54);
-            value_1 = add_2;
+            snakehead::shadow::root<4>(snk_roots_, value_1 = add_2);
         }
-        node = value_1;
+        snakehead::shadow::root<2>(snk_roots_, node = value_1);
     }
     return tree;
 }
@@ -230,13 +273,23 @@ snakehead::Int total(Tree* tree)
     SNK_ENTER();
     // L59: return sum(n.value for n in tree.root.walk())
     snakehead::list<snakehead::Int> snk_h_comp_59_14;
+    SNK_ROOTS(depth_.context(), decltype(tree), snakehead::list<snakehead::Int>, Node*,
+              ::snk::future_annotations::Node_walk*);
+    snakehead::shadow::root<0>(snk_roots_, tree);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_59_14);
     Node* snk_h_v_n_59_14;
     ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
+    snakehead::shadow::root<3>(snk_roots_, Node_walk_1);
+    snakehead::shadow::safe_point();
     while (Node_walk_1->snk_h_next(snk_h_v_n_59_14)) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_n_59_14);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
         snk_h_comp_59_14.append(snk_h_v_n_59_14->value);
     }
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_n_59_14);
     SNK_CHECK(59);
+    snakehead::shadow::safe_point();
     return snakehead::list_sum(snk_h_comp_59_14);
 }
 
@@ -247,12 +300,21 @@ snakehead::Int depth(Node* node)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     snakehead::Int d = 1;
+    SNK_ROOTS(depth_.context(), decltype(node), snakehead::Int, Node*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, node);
+    snakehead::shadow::root<1>(snk_roots_, d);
     for (Node* c : node->children) {
+        snakehead::shadow::root<2>(snk_roots_, c);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(64);
         // L65: d = max(d, 1 + depth(c))
         snakehead::Int depth_1 = ::snk::future_annotations::depth(c);
+        snakehead::shadow::root<3>(snk_roots_, depth_1);
+        snakehead::shadow::root<2>(snk_roots_, c);
         SNK_CHECK(65);
-        d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1);
+        snakehead::shadow::root<1>(snk_roots_,
+                                   d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1));
+        snakehead::shadow::root<1>(snk_roots_, d);
     }
     return d;
 }
@@ -264,29 +326,58 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Tree* tree = ::snk::future_annotations::build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
+    SNK_ROOTS(depth_.context(), Tree*, snakehead::Int, snakehead::Int, Node*, snakehead::Int,
+              snakehead::Int, snakehead::list<snakehead::Int>, Node*,
+              ::snk::future_annotations::Node_walk*);
+    snakehead::shadow::root<0>(snk_roots_, tree);
     SNK_CHECK(70);
+    snakehead::shadow::safe_point();
     // L71: print(tree.count, total(tree))
     snakehead::Int snk_u = tree->count;
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::Int total_1 = ::snk::future_annotations::total(tree);
+    snakehead::shadow::root<2>(snk_roots_, total_1);
+    snakehead::shadow::root<0>(snk_roots_, tree);
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, total_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, total_1);
+    snakehead::shadow::safe_point();
     // L72: print(tree.deepest().value, depth(tree.root))
     Node* deepest_1 = tree->deepest();
+    snakehead::shadow::root<3>(snk_roots_, deepest_1);
     SNK_CHECK(72);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = deepest_1->value;
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
     snakehead::Int depth_1 = ::snk::future_annotations::depth(tree->root);
+    snakehead::shadow::root<5>(snk_roots_, depth_1);
     SNK_CHECK(72);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, depth_1);
+    snakehead::shadow::root<5>(snk_roots_, depth_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     // L73: print([n.value for n in tree.root.walk()])
     snakehead::list<snakehead::Int> snk_h_comp_73_10;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_73_10);
     Node* snk_h_v_n_73_10;
     ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
+    snakehead::shadow::root<8>(snk_roots_, Node_walk_1);
+    snakehead::shadow::safe_point();
     while (Node_walk_1->snk_h_next(snk_h_v_n_73_10)) {
+        snakehead::shadow::root<7>(snk_roots_, snk_h_v_n_73_10);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(73);
         snk_h_comp_73_10.append(snk_h_v_n_73_10->value);
     }
+    snakehead::shadow::root<7>(snk_roots_, snk_h_v_n_73_10);
     SNK_CHECK(73);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_73_10);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_73_10);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::future_annotations

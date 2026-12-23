@@ -1,21 +1,21 @@
 [../../stdlib/heapq.py]
-heappush: may raise IndexError; may allocate: line 30 appends to a list, which can allocate
-heappop: may raise IndexError, KeyError, ValueError; noalloc
-heapreplace: may raise IndexError; noalloc
-heappushpop: may raise IndexError; noalloc
-heapify: may raise IndexError; noalloc
-nsmallest: may raise IndexError, KeyError, ValueError; may allocate: line 80 allocates a list
-nlargest: may raise IndexError, KeyError, ValueError; may allocate: line 109 allocates a list
-_sorted_entries: may raise IndexError, ValueError; may allocate: line 138 allocates a list
-merge: may raise ValueError, IndexError, KeyError; may allocate: line 147 is a generator, whose call allocates its frame
-_siftdown: may raise IndexError; noalloc
-_siftup: may raise IndexError; noalloc
+heappush: may raise IndexError; may allocate: line 32 appends to a list, which can allocate
+heappop: may raise IndexError, KeyError, ValueError; may allocate: line 44 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 304)
+heapreplace: may raise IndexError; may allocate: line 64 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 304)
+heappushpop: may raise IndexError; may allocate: line 77 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 304)
+heapify: may raise IndexError; may allocate: line 86 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 304)
+nsmallest: may raise IndexError, KeyError, ValueError; may allocate: line 101 allocates a list
+nlargest: may raise IndexError, KeyError, ValueError; may allocate: line 136 allocates a list
+_sorted_entries: may raise IndexError, ValueError; may allocate: line 165 allocates a list
+merge: may raise ValueError, IndexError, KeyError; may allocate: line 174 is a generator, whose call allocates its frame
+_siftdown: may raise IndexError; may allocate: line 290 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup: may raise IndexError; may allocate: line 304 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
 _merge_before: may raise IndexError; noalloc
-_merge_siftdown: may raise IndexError; noalloc
-_merge_siftup: may raise IndexError; noalloc
-_take: may raise IndexError, KeyError, ValueError; may allocate: line 342 allocates a list
-lambda (line 138): may raise IndexError; noalloc
-lambda (line 143): may raise IndexError; noalloc
+_merge_siftdown: may raise IndexError; may allocate: line 362 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_merge_siftup: may raise IndexError; may allocate: line 376 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_take: may raise IndexError, KeyError, ValueError; may allocate: line 390 allocates a list
+lambda (line 165): may raise IndexError; noalloc
+lambda (line 170): may raise IndexError; noalloc
 [std_heapq.py]
 drain: may raise IndexError, KeyError, ValueError; may allocate: line 9 allocates a list
 main: may raise IndexError, KeyError, ValueError; may allocate: line 16 allocates a list

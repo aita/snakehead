@@ -188,53 +188,88 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<A> a_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<C>, snakehead::stack<B>,
+              snakehead::stack<A>, snakehead::stack<C>, snakehead::stack<A>, snakehead::stack<C>,
+              snakehead::stack<A>, snakehead::stack<C>, snakehead::stack<A>, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::list<std::variant<A*, snakehead::Int,
+              std::monostate>>, std::variant<A*, snakehead::Int, std::monostate>, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::list<std::variant<Base*, snakehead::Int>>, std::variant<Base*,
+              snakehead::Int>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<C> c_obj;
+    snakehead::shadow::root<1>(snk_roots_, c_obj);
     snakehead::stack<B> b_obj;
+    snakehead::shadow::root<2>(snk_roots_, b_obj);
     snakehead::stack<A> a_obj_1;
+    snakehead::shadow::root<3>(snk_roots_, a_obj_1);
     snakehead::stack<C> c_obj_1;
+    snakehead::shadow::root<4>(snk_roots_, c_obj_1);
     snakehead::stack<A> a_obj_2;
+    snakehead::shadow::root<5>(snk_roots_, a_obj_2);
     snakehead::stack<C> c_obj_2;
+    snakehead::shadow::root<6>(snk_roots_, c_obj_2);
     snakehead::stack<A> a_obj_3;
+    snakehead::shadow::root<7>(snk_roots_, a_obj_3);
     snakehead::stack<C> c_obj_3;
+    snakehead::shadow::root<8>(snk_roots_, c_obj_3);
     snakehead::stack<A> a_obj_4;
+    snakehead::shadow::root<9>(snk_roots_, a_obj_4);
     // L55: print(pick_a(A()), pick_a(C()))
     snakehead::str pick_a_1 = ::snk::narrow_unions::pick_a(std::variant<A*,
                                                            B*>{std::in_place_index<0>, a_obj.make()});
+    snakehead::shadow::root<10>(snk_roots_, pick_a_1);
     SNK_CHECK(55);
+    snakehead::shadow::safe_point();
     snakehead::str pick_a_2 = ::snk::narrow_unions::pick_a(std::variant<A*,
                                                            B*>{std::in_place_index<0>, c_obj.make()});
+    snakehead::shadow::root<11>(snk_roots_, pick_a_2);
     SNK_CHECK(55);
+    snakehead::shadow::safe_point();
     snakehead::print(pick_a_1, pick_a_2);
+    snakehead::shadow::root<10>(snk_roots_, pick_a_1);
+    snakehead::shadow::root<11>(snk_roots_, pick_a_2);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::narrow_unions::pick_a(std::variant<A*,
                                          B*>{std::in_place_index<1>, b_obj.make()});
             SNK_CHECK(57);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
             ::snk::narrow_unions::report(snakehead::exception_str(e));
             SNK_CHECK(59);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L60: print(pick_a3(A()))
     snakehead::str pick_a3_1 = ::snk::narrow_unions::pick_a3(std::variant<A*, snakehead::Int,
                                                              std::monostate>{std::in_place_index<0>, a_obj_1.make()});
+    snakehead::shadow::root<12>(snk_roots_, pick_a3_1);
     SNK_CHECK(60);
+    snakehead::shadow::safe_point();
     snakehead::print(pick_a3_1);
+    snakehead::shadow::root<12>(snk_roots_, pick_a3_1);
+    snakehead::shadow::safe_point();
     snakehead::list<std::variant<A*, snakehead::Int, std::monostate>> vs{std::variant<A*,
                                                                          snakehead::Int,
                                                                          std::monostate>{std::in_place_index<1>, 3},
                                                                          std::variant<A*,
                                                                          snakehead::Int,
                                                                          std::monostate>{std::in_place_index<2>}};
+    snakehead::shadow::root<13>(snk_roots_, vs);
     for (std::variant<A*, snakehead::Int, std::monostate> v : vs) {
+        snakehead::shadow::root<14>(snk_roots_, v);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(62);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 ::snk::narrow_unions::pick_a3(v);
+                snakehead::shadow::root<14>(snk_roots_, v);
                 SNK_CHECK(64);
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -246,44 +281,69 @@ void main()
     }
     // L67: print(up(C()))
     snakehead::str up_1 = ::snk::narrow_unions::up(c_obj_1.make());
+    snakehead::shadow::root<15>(snk_roots_, up_1);
     SNK_CHECK(67);
+    snakehead::shadow::safe_point();
     snakehead::print(up_1);
+    snakehead::shadow::root<15>(snk_roots_, up_1);
+    snakehead::shadow::safe_point();
     // L68: print(to_base(A()), to_base(C()))
     snakehead::str to_base_1 = ::snk::narrow_unions::to_base(a_obj_2.make());
+    snakehead::shadow::root<16>(snk_roots_, to_base_1);
     SNK_CHECK(68);
+    snakehead::shadow::safe_point();
     snakehead::str to_base_2 = ::snk::narrow_unions::to_base(c_obj_2.make());
+    snakehead::shadow::root<17>(snk_roots_, to_base_2);
     SNK_CHECK(68);
+    snakehead::shadow::safe_point();
     snakehead::print(to_base_1, to_base_2);
+    snakehead::shadow::root<16>(snk_roots_, to_base_1);
+    snakehead::shadow::root<17>(snk_roots_, to_base_2);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::narrow_unions::to_base(nullptr);
             SNK_CHECK(70);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
             ::snk::narrow_unions::report(snakehead::exception_str(e));
             SNK_CHECK(72);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L73: print(down(A()), down(C()))
     snakehead::str down_1 = ::snk::narrow_unions::down(std::variant<Base*,
                                                        snakehead::Int>{std::in_place_index<0>, a_obj_3.make()});
+    snakehead::shadow::root<18>(snk_roots_, down_1);
     SNK_CHECK(73);
+    snakehead::shadow::safe_point();
     snakehead::str down_2 = ::snk::narrow_unions::down(std::variant<Base*,
                                                        snakehead::Int>{std::in_place_index<0>, c_obj_3.make()});
+    snakehead::shadow::root<19>(snk_roots_, down_2);
     SNK_CHECK(73);
+    snakehead::shadow::safe_point();
     snakehead::print(down_1, down_2);
+    snakehead::shadow::root<18>(snk_roots_, down_1);
+    snakehead::shadow::root<19>(snk_roots_, down_2);
+    snakehead::shadow::safe_point();
     snakehead::list<std::variant<Base*, snakehead::Int>> ws{std::variant<Base*,
                                                             snakehead::Int>{std::in_place_index<0>, snakehead::make<B>()},
                                                             std::variant<Base*,
                                                             snakehead::Int>{std::in_place_index<1>, 5}};
+    snakehead::shadow::root<20>(snk_roots_, ws);
+    snakehead::shadow::safe_point();
     for (std::variant<Base*, snakehead::Int> w : ws) {
+        snakehead::shadow::root<21>(snk_roots_, w);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(75);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 ::snk::narrow_unions::down(w);
+                snakehead::shadow::root<21>(snk_roots_, w);
                 SNK_CHECK(77);
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -296,23 +356,30 @@ void main()
     // L80: print(widen(A()))
     snakehead::str widen_1 = ::snk::narrow_unions::widen(std::variant<A*,
                                                          snakehead::Int>{std::in_place_index<0>, a_obj_4.make()});
+    snakehead::shadow::root<22>(snk_roots_, widen_1);
     SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     snakehead::print(widen_1);
+    snakehead::shadow::root<22>(snk_roots_, widen_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::narrow_unions::widen(std::variant<A*,
                                         snakehead::Int>{std::in_place_index<1>, 7});
             SNK_CHECK(82);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
             ::snk::narrow_unions::report(snakehead::exception_str(e));
             SNK_CHECK(84);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     bool flag = true;
-    snakehead::print((flag ? snakehead::Int(1) : snakehead::Int(0)) + 1);
+    snakehead::print((flag ? snakehead::Int(1) : snakehead::Int(0)).value() + 1);
+    snakehead::shadow::safe_point();
 }
 
 // narrow_unions.py's top, which the initialisation runs.
@@ -323,6 +390,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::narrow_unions::main();
     SNK_CHECK(89);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (narrow_unions.py's top): it runs once, at the first import of the module (again after one that raised).

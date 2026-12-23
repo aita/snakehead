@@ -16,24 +16,24 @@ f 23 29 12 __enter__
 f 33 39 16 __exit__
 60 24 yield 1
 c 54 72 22 scoped
-86 23 with Scope():
-c 76 106 22 scoped
-163 29 yield 1
-c 157 175 27 catching
-190 28 try:
-198 31 print("caught", type(e).__name__)
-200 32 raise
-204 28 try:
-c 179 211 27 catching
-261 35 def main() -> None:
-266 36 s = scoped()
-268 37 print(next(s))
-271 38 c = catching()
-273 39 print(next(c))
-276 40 try:
-280 41 sys.exit(3)
-l 277 281
-283 43 print("finally of main")
-l 282 284
-285 40 try:
-f 262 286 35 main
+89 23 with Scope():
+c 76 118 22 scoped
+176 29 yield 1
+c 170 188 27 catching
+206 28 try:
+221 31 print("caught", type(e).__name__)
+224 32 raise
+232 28 try:
+c 192 242 27 catching
+293 35 def main() -> None:
+298 36 s = scoped()
+304 37 print(next(s))
+312 38 c = catching()
+316 39 print(next(c))
+324 40 try:
+328 41 sys.exit(3)
+l 325 329
+331 43 print("finally of main")
+l 330 333
+334 40 try:
+f 294 335 35 main

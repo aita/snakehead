@@ -17,42 +17,42 @@ f 36 42 25 __init__
 63 20 self.name = name
 64 21 self.items = items
 f 59 65 19 __init__
-87 9 if n > 0:
-89 10 yield from pong(n - 1)
-c 79 104 8 ping
-161 32 yield "  " * depth + "group " + g.name
-170 33 for it in g.items:
-180 34 for line in walk_item(it, depth + 1):
-c 155 196 30 walk_group
-203 37 print("left group", g.name)
-c 200 204 30 walk_group
-214 34 for line in walk_item(it, depth + 1):
-219 35 yield line
-c 208 237 30 walk_group
-252 31 try:
-c 241 268 30 walk_group
-340 14 yield n
-350 15 yield from ping(n)
-c 331 364 13 pong
-408 41 yield "  " * depth + "item " + it.name
-417 42 for g in it.groups:
-427 43 yield from walk_group(g, depth + 1)
-c 398 442 40 walk_item
-479 46 def main() -> None:
-485 47 for x in ping(3):
-488 48 print(x)
-490 47 for x in ping(3):
-492 49 leaf = Group("leaf", [Item("a", []), Item("b", [])])
-500 50 root = Group("root", [Item("c", [leaf]), Item("d", [])])
-508 51 for line in walk_group(root, 0):
-515 52 print(line)
-l 511 518
-l 519 521
-522 51 for line in walk_group(root, 0):
-523 53 for line in walk_group(root, 0):
-530 54 print("first only:", line)
-531 55 break
-l 526 534
-l 535 537
-538 53 for line in walk_group(root, 0):
-f 480 539 46 main
+90 9 if n > 0:
+92 10 yield from pong(n - 1)
+c 79 114 8 ping
+172 32 yield "  " * depth + "group " + g.name
+181 33 for it in g.items:
+191 34 for line in walk_item(it, depth + 1):
+c 166 207 30 walk_group
+214 37 print("left group", g.name)
+c 211 215 30 walk_group
+225 34 for line in walk_item(it, depth + 1):
+230 35 yield line
+c 219 248 30 walk_group
+266 31 try:
+c 252 293 30 walk_group
+369 14 yield n
+381 15 yield from ping(n)
+c 357 402 13 pong
+450 41 yield "  " * depth + "item " + it.name
+463 42 for g in it.groups:
+475 43 yield from walk_group(g, depth + 1)
+c 437 494 40 walk_item
+532 46 def main() -> None:
+542 47 for x in ping(3):
+549 48 print(x)
+553 47 for x in ping(3):
+556 49 leaf = Group("leaf", [Item("a", []), Item("b", [])])
+570 50 root = Group("root", [Item("c", [leaf]), Item("d", [])])
+585 51 for line in walk_group(root, 0):
+597 52 print(line)
+l 591 603
+l 604 608
+609 51 for line in walk_group(root, 0):
+610 53 for line in walk_group(root, 0):
+622 54 print("first only:", line)
+624 55 break
+l 616 629
+l 630 634
+635 53 for line in walk_group(root, 0):
+f 533 636 46 main

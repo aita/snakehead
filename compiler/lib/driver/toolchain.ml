@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* C++ toolchains (specification 7.6): clang++, MSVC, GCC (the header form only) and Emscripten
    (WebAssembly, run by node). The runtime is built once per toolchain as the C++ module `snakehead` (in the header form,
    its sources as ordinary translation units) and reused;
@@ -333,6 +334,9 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
    --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
+(* --no-bigint (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_BIGINT 0 *)
+let int_mode_defines d = if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_BIGINT=0" ]
+
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
     ?(generated = false) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
@@ -359,7 +363,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Clang exe ->
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the error report would lose its line *)
-    let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
+    let debug = (if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ int_mode_defines "-D" in
     let flags = clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () in
     (* [pch]: the runtime's headers, precompiled (the header form's; Build.runtime_pch) *)
     let pch_args = match pch with Some p -> [ "-include-pch"; p ] | None -> [] in
@@ -371,14 +375,15 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     else [ step exe (flags @ pch_args @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
-    let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else [] in
+    let debug = (if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else []) @ int_mode_defines "-D" in
     [ step exe (clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
-    let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
-    [ step exe (clang_flags @ opt_flags t @ gen_flags @ emscripten_flags @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    let debug = (if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else []) @ int_mode_defines "-D" in
+    (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
+    [ step exe (clang_flags @ opt_flags t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
-    let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
+    let debug = (if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else []) @ int_mode_defines "/D" in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
       else List.map (fun d -> "/ifcSearchDir" ^ d) bmi_dirs
@@ -394,7 +399,7 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   match t.kind with
   | Clang exe ->
-    let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
+    let debug = (if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ int_mode_defines "-D" in
     (* no -flto=thin: a precompiled header is no object to link, and clang 23 refuses it *)
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
     [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
@@ -422,7 +427,7 @@ let c_compile_steps t ~includes ~deps src obj =
    information or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
-  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; profile_name t.profile;
+  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "bigint=" ^ string_of_bool !Syntax.Int_mode.bigint; profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
@@ -592,3 +597,15 @@ let link t ?(libraries = []) ?(undefined = []) objs exe =
 let link_flags_key t ~libraries ~undefined =
   let prog, _, _, args = link_command t ~libraries ~undefined [ "<objects>" ] "<exe>" in
   String.concat "\n" [ "link"; t.name; prog; String.concat " " args ]
+
+(* A runtime module whose entities are attached to the global module (snakehead.cppm, from
+   clang 19): a host header that includes the runtime's headers declares the same entities
+   again, which the compiler merges, so such a host builds in the module form. Clang 18 fails
+   to merge a class with inline virtual members (measured), and MSVC is not measured. *)
+let runtime_global (t : t) =
+  match t.kind with
+  | Clang _ -> (
+    match String.split_on_char '-' t.name with
+    | _ :: v :: _ -> (match int_of_string_opt v with Some m -> m >= 19 | None -> false)
+    | _ -> false)
+  | _ -> false

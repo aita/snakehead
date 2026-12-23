@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Micro-benchmark of a job's cost (runtime/src/jobs.cpp; COMPILER.md, Jobs): a
 // job that adds two ints, so what is timed is the submit (the Job, a heap, the arguments sent), the
 // run (a worker taking it, the seal) and the result (the wait, the adoption).

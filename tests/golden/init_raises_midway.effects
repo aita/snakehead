@@ -2,6 +2,6 @@ Refused.__init__: noraise; noalloc
 Part.__init__: may raise Refused; may allocate: line 19 allocates a list
 Part.check: may raise Refused; noalloc
 Strict.__init__: may raise Refused; may allocate: line 34 calls Part.__init__, which allocates a list (line 19)
-Strict.check: may raise Refused; noalloc
+Strict.check: may raise Refused; may allocate: line 40 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
 build: may raise Refused; may allocate: line 45 allocates a Strict object (its __init__ keeps self)
 main: may raise IndexError, KeyError, ValueError; may allocate: line 50 allocates a list

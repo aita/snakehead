@@ -1,0 +1,6 @@
+gen: noraise; may allocate: line 4 is a generator, whose call allocates its frame
+sgen: noraise; may allocate: line 8 is a generator, whose call allocates its frame
+$init: may raise ValueError; may allocate: line 12 allocates a list
+$start: may raise ValueError; may allocate: line 12 calls $init, which allocates a list (line 12)
+lambda (line 15): noraise; may allocate: line 15 makes an int that has no range (`$key` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 16): noraise; noalloc

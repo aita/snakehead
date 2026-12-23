@@ -1,4 +1,4 @@
-# error: 9:21: set_sum can only be called here
+# error: 9:21: sizes, which runs as a job (submit() at line 13), calls the host function set_sum
 from concurrent.futures import InterpreterPoolExecutor
 from tables import set_sum
 

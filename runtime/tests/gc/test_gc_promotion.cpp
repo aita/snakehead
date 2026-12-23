@@ -1,8 +1,8 @@
+// SPDX-License-Identifier: MIT
 /*
  * The store entry, promotion in place, the load check, inbound sets, local
- * objects and a region's end (HG6, HG11, XD-R1' under N1 (b), N2, N3,
- * A5 (a')), and the promotion model's scripted cases A to H and its mutants
- * (models/promotion) as tests of the engine's collector.
+ * objects and a region's end, and the promotion model's scripted cases A to H
+ * and its mutants as tests of this collector.
  *
  * One thread plays every region (a Heap::Scope at a time), so each case's
  * interleaving is the one written. An "off-frame" region here is one that said
@@ -11,9 +11,9 @@
  *
  * A mutant is a part of the design left out (SNAKEHEAD_GC_MUTANTS; the number is the
  * model's). Each mutant's test first shows the full design sound on the same
- * script. Where the engine differs from the model, the test says so:
+ * script. Where this collector differs from the model, the test says so:
  *
- * - the model's region marks are snapshot-at-the-beginning; the engine's use an
+ * - the model's region marks are snapshot-at-the-beginning; this collector's use an
  *   insertion barrier and trace the roots again at the mark's end. So case A
  *   (the owner moves a child of its own unscanned object to a root and clears
  *   the field) is sound here even without the walk's deletion barrier, and the
@@ -21,7 +21,7 @@
  *   region's end);
  * - mutants 2 and 13 (no load check; the copier without it) are obligations of
  *   the caller of these entries, 7 (the page filter alone) only over-promotes
- *   here, and 22 to 26 are about arenas, which the engine does not have yet.
+ *   here, and 22 to 26 are about arenas, which this collector does not have yet.
  */
 #include "check.hpp"
 #include "shared_test.hpp"
@@ -219,7 +219,7 @@ TEST(region_bound_object_in_a_shared_object_stays_its_regions)
     CHECK(globals.set(0, nullptr) == Access::ok);
 }
 
-/* N2 (i) and A5 (a'). */
+/* A local object is refused at a shared store. */
 TEST(local_object_is_refused_at_a_shared_store)
 {
     Settle settle;
@@ -288,7 +288,7 @@ TEST(local_object_is_refused_at_a_shared_store)
     CHECK(globals.set(0, nullptr) == Access::ok && globals.set(1, nullptr) == Access::ok);
 }
 
-/* XD-R1 (a): an unshared object of another region is refused at every store. */
+/* An unshared object of another region is refused at every store. */
 TEST(another_regions_unshared_object_is_refused_at_a_store)
 {
     Settle settle;
@@ -1048,7 +1048,7 @@ TEST(region_end_releases_at_once_when_nothing_is_shared)
     CHECK_EQ(gc::shared_stats().ended_regions, ended);
 }
 
-/* The HG6 done line: `squad.leader = node` works in one region, raises in
+/* The main case: `squad.leader = node` works in one region, raises in
  * another, and gives "region X has ended" after the end; and what was promoted
  * lives on in the shared space (mutants 14, 15, 17 and 29). */
 TEST(region_end_hands_over_tombstones_and_releases)

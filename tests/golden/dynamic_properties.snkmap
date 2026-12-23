@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file dynamic_properties.cppm dynamic_properties.py
+17 2 class P:
+36 39 class Q(P):
+file dynamic_properties.impl.cpp dynamic_properties.py
+17 3 def __init__(self, x):
+22 4 self.x = x
+f 18 23 3 __init__
+26 7 def double(self):
+34 8 return self.x * 2
+f 27 40 7 double
+43 11 def bad(self):
+49 12 raise AttributeError("nope")
+f 44 51 11 bad
+67 40 def __init__(self, x):
+72 41 super().__init__(x)
+f 68 74 40 __init__
+77 44 def triple(self):
+85 45 return self.x * 3
+f 78 91 44 triple
+106 15 def f(o):
+114 16 return o.double + 1
+f 107 124 15 f
+127 0 
+142 19 print(f(P(4)))
+155 20 print(P(2).double)
+167 21 p = P(3)
+175 22 print(getattr(p, "double"))
+184 23 print(hasattr(p, "double"), hasattr(p, "bad"))
+199 24 print(getattr(p, "bad", "dflt"))
+207 25 try:
+210 26 p.double = 5
+l 208 214
+216 28 print(e)
+l 215 218
+219 25 try:
+220 29 try:
+223 30 setattr(p, "double", 5)
+l 221 227
+229 32 print(e)
+l 228 231
+232 29 try:
+233 33 try:
+237 34 print(p.bad)
+l 234 245
+247 36 print("caught", e)
+l 246 249
+250 33 try:
+252 48 q = Q(5)
+260 49 print(q.double, q.triple, f(q))
+280 50 print(hasattr(q, "double"), getattr(q, "triple"))
+294 51 try:
+297 52 q.double = 1
+l 295 301
+303 54 print(e)
+l 302 305
+306 51 try:
+f 128 307 1 <module>
+310 0 

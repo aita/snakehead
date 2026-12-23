@@ -34,29 +34,33 @@ f 68 84 27 bounds
 100 43 return x
 f 88 101 38 last_even
 104 46 def chain(n: int) -> Node:
-109 47 head = Node(0)
-111 48 cur = head
-112 49 for i in range(1, n):
-116 50 nxt = Node(i)
-118 51 cur.next = nxt
-119 52 cur = nxt
-122 53 return head
-f 105 123 46 chain
-126 56 def total(node: Node | None) -> int:
-131 57 s = 0
-132 58 while node is not None:
-134 59 s += node.value
-135 60 node = node.next
-137 61 return s
-f 127 138 56 total
-141 64 def first_value(node: Node | None) -> int:
-146 65 if node is not None:
-147 66 return node.value
-149 67 return -1
-f 142 150 64 first_value
-153 70 def main() -> None:
-159 71 print(sign(-3), sign(0), sign(8))
-166 72 lo, hi = bounds([4, -2, 9, 0])
-169 73 print(lo, hi, last_even([1, 3, 4, 5]))
-174 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-f 154 187 70 main
+112 47 head = Node(0)
+116 48 cur = head
+122 49 for i in range(1, n):
+147 50 nxt = Node(i)
+150 51 cur.next = nxt
+151 52 cur = nxt
+157 49 for i in range(1, n):
+161 50 nxt = Node(i)
+163 51 cur.next = nxt
+164 52 cur = nxt
+168 53 return head
+f 105 169 46 chain
+172 56 def total(node: Node | None) -> int:
+177 57 s = 0
+181 58 while node is not None:
+184 59 s += node.value
+186 60 node = node.next
+188 61 return s
+f 173 189 56 total
+192 64 def first_value(node: Node | None) -> int:
+197 65 if node is not None:
+198 66 return node.value
+200 67 return -1
+f 193 201 64 first_value
+204 70 def main() -> None:
+210 71 print(sign(-3), sign(0), sign(8))
+230 72 lo, hi = bounds([4, -2, 9, 0])
+236 73 print(lo, hi, last_even([1, 3, 4, 5]))
+245 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
+f 205 277 70 main

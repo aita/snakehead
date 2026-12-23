@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* C++ spellings of Python names, one to one (cpp below): keywords get a trailing underscore,
    reserved names move their leading underscores to the end, and the names those forms could
    meet are escaped; the compiler's own locals (hidden) have a prefix of their own. *)

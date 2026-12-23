@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The verified HIR on the compiler's HIR (formal/, compiler/lib/formal).
 
 tests/formal/*.py against their *.txt, the expected `snakehead check --formal` output, and each

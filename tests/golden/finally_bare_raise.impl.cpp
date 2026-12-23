@@ -32,6 +32,7 @@ void in_flight()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
             snakehead::print("handling", snakehead::exception_repr(e));
+            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -44,6 +45,7 @@ void in_flight()
                     // L13: raise
                     SNK_REQUIRE(snakehead::reraise(), 13);
                     SNK_PASS
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         }));
@@ -66,15 +68,18 @@ void nothing_in_flight()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
             snakehead::print("handling", snakehead::exception_repr(e));
+            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     snakehead::print("body");
+                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     SNK_FRAME(void);
                     // L24: raise
                     SNK_REQUIRE(snakehead::reraise(), 24);
                     SNK_PASS
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         }));
@@ -92,10 +97,12 @@ void main()
             SNK_FRAME(void);
             ::snk::finally_bare_raise::in_flight();
             SNK_CHECK(29);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             snakehead::print("caught", snakehead::exception_repr(v),
                              snakehead::exception_repr_or_none(snakehead::exception_context(v)));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -103,10 +110,12 @@ void main()
             SNK_FRAME(void);
             ::snk::finally_bare_raise::nothing_in_flight();
             SNK_CHECK(33);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
             snakehead::print("caught", snakehead::exception_repr(k),
                              snakehead::exception_repr_or_none(snakehead::exception_context(k)));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }
@@ -119,6 +128,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::finally_bare_raise::main();
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (finally_bare_raise.py's top): it runs once, at the first import of the module (again after one that raised).

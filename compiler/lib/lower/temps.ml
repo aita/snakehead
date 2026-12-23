@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Temporaries: a fresh name for one, and their numbers in order of appearance, once a
    function's body is lowered. *)
 

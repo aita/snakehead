@@ -1,4 +1,4 @@
-pair: noraise; noalloc
+pair: noraise; may allocate: line 23 makes an int that has no range (`t[0]` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 label: noraise; may allocate: line 27 allocates a str
 nested: noraise; may allocate: line 31 allocates a str
 run: noraise; may allocate: line 35 allocates a A object (its field score is a float | None)

@@ -386,6 +386,7 @@ template <class T> SNK_ALWAYS_INLINE bool _contextmanager_first<T>::snk_h_next(T
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool _contextmanager_first<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -674,6 +675,8 @@ template <class T> ::snk::contextlib::GeneratorContextManager_<T>* first(snakehe
     static constexpr snakehead::Function fn_{"first", "contextlib_contextmanager.py", 84};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<T>*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(items));
+    snakehead::shadow::root<0>(snk_roots_, items);
     return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<T>>(),
                            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_first<T>>(items));
 }

@@ -21,7 +21,7 @@ namespace snk::generic_class_more {
 // (the __init__ @dataclass generates)
 void Leaf::init_(snakehead::str name)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
@@ -51,8 +51,8 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "_
 // (the __init__ @dataclass generates)
 void Branch::init_(snakehead::str label, snakehead::list<Leaf*> leaves)
 {
-    this->label = snakehead::shaded(label);
-    this->leaves = snakehead::shaded(leaves);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->leaves = snakehead::stored<snakehead::list<Leaf*>>(this, leaves);
 }
 
 // (the __repr__ @dataclass generates)
@@ -109,64 +109,147 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Pair<snakehead::Int, snakehead::str>>,
+              snakehead::stack<Pair<snakehead::Int, snakehead::str>>,
+              snakehead::stack<Pair<snakehead::Int, snakehead::str>>,
+              snakehead::stack<Pair<snakehead::Int, snakehead::str>>,
+              snakehead::stack<Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str,
+              double>*>>, snakehead::stack<Pair<snakehead::list<snakehead::Int>,
+              Pair<snakehead::str, double>*>>,
+              snakehead::stack<Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str,
+              double>*>>, snakehead::stack<Point<double>>, snakehead::stack<Point<double>>,
+              snakehead::stack<Point<snakehead::str>>, snakehead::stack<Branch>,
+              snakehead::stack<Branch>, Pair<snakehead::Int, snakehead::str>*,
+              Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>*, Point<double>*,
+              Point<snakehead::str>*, Branch*, Holder*, snakehead::Int, snakehead::str,
+              snakehead::fn<snakehead::list<double>()>, snakehead::list<double>, snakehead::Int,
+              snakehead::Int, Box<snakehead::str>*, snakehead::fn<snakehead::str()>, snakehead::str,
+              snakehead::fn<std::pair<snakehead::str, snakehead::Int>()>, std::pair<snakehead::str,
+              snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, pair_obj);
     snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_1;
+    snakehead::shadow::root<1>(snk_roots_, pair_obj_1);
     snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_2;
+    snakehead::shadow::root<2>(snk_roots_, pair_obj_2);
     snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_3;
+    snakehead::shadow::root<3>(snk_roots_, pair_obj_3);
     snakehead::stack<Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>> pair_obj_4;
+    snakehead::shadow::root<4>(snk_roots_, pair_obj_4);
     snakehead::stack<Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>> pair_obj_5;
+    snakehead::shadow::root<5>(snk_roots_, pair_obj_5);
     snakehead::stack<Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>> pair_obj_6;
+    snakehead::shadow::root<6>(snk_roots_, pair_obj_6);
     snakehead::stack<Point<double>> point_obj;
+    snakehead::shadow::root<7>(snk_roots_, point_obj);
     snakehead::stack<Point<double>> point_obj_1;
+    snakehead::shadow::root<8>(snk_roots_, point_obj_1);
     snakehead::stack<Point<snakehead::str>> point_obj_2;
+    snakehead::shadow::root<9>(snk_roots_, point_obj_2);
     snakehead::stack<Branch> branch_obj;
+    snakehead::shadow::root<10>(snk_roots_, branch_obj);
     snakehead::stack<Branch> branch_obj_1;
-    Pair<snakehead::Int, snakehead::str>* a = snakehead::init(pair_obj.make(), 1, "a");
-    snakehead::print(a->eq_(snakehead::init(pair_obj_1.make(), 1, "a")),
-                     a->eq_(snakehead::init(pair_obj_2.make(), 2, "a")),
-                     !a->eq_(snakehead::init(pair_obj_3.make(), 1, "b")));
-    Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>* nested = snakehead::init(pair_obj_4.make(),
-                                                                                                   snakehead::list<snakehead::Int>{1, 2},
-                                                                                                   snakehead::init(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5));
-    snakehead::print(nested->eq_(snakehead::init(pair_obj_5.make(), snakehead::list<snakehead::Int>{1, 2}, snakehead::init(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))),
-                     nested->eq_(snakehead::init(pair_obj_6.make(), snakehead::list<snakehead::Int>{1}, snakehead::init(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))));
-    Point<double>* p = snakehead::init(point_obj.make(), 1.5, 2.5);
-    snakehead::print(p, p->eq_(snakehead::init(point_obj_1.make(), 1.5, 2.5)), p->x + p->y);
-    Point<snakehead::str>* q = snakehead::init(point_obj_2.make(), "a", "b");
+    snakehead::shadow::root<11>(snk_roots_, branch_obj_1);
+    Pair<snakehead::Int, snakehead::str>* a = snakehead::init_rooted(pair_obj.make(), 1, "a");
+    snakehead::shadow::root<12>(snk_roots_, a);
+    snakehead::shadow::safe_point();
+    snakehead::print(a->eq_(snakehead::init_rooted(pair_obj_1.make(), 1, "a")),
+                     a->eq_(snakehead::init_rooted(pair_obj_2.make(), 2, "a")),
+                     !a->eq_(snakehead::init_rooted(pair_obj_3.make(), 1, "b")));
+    snakehead::shadow::safe_point();
+    Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>* nested = snakehead::init_rooted(pair_obj_4.make(),
+                                                                                                          snakehead::list<snakehead::Int>{1, 2},
+                                                                                                          snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5));
+    snakehead::shadow::root<13>(snk_roots_, nested);
+    snakehead::shadow::safe_point();
+    snakehead::print(nested->eq_(snakehead::init_rooted(pair_obj_5.make(), snakehead::list<snakehead::Int>{1, 2}, snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))),
+                     nested->eq_(snakehead::init_rooted(pair_obj_6.make(), snakehead::list<snakehead::Int>{1}, snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))));
+    snakehead::shadow::safe_point();
+    Point<double>* p = snakehead::init_rooted(point_obj.make(), 1.5, 2.5);
+    snakehead::shadow::root<14>(snk_roots_, p);
+    snakehead::shadow::safe_point();
+    snakehead::print(p, p->eq_(snakehead::init_rooted(point_obj_1.make(), 1.5, 2.5)), p->x + p->y);
+    snakehead::shadow::root<14>(snk_roots_, p);
+    snakehead::shadow::safe_point();
+    Point<snakehead::str>* q = snakehead::init_rooted(point_obj_2.make(), "a", "b");
+    snakehead::shadow::root<15>(snk_roots_, q);
+    snakehead::shadow::safe_point();
     snakehead::print(q, q->y);
-    Branch* br = snakehead::init(branch_obj.make(), "top",
-                                 snakehead::list<Leaf*>{snakehead::init(snakehead::make<Leaf>(), "l1")});
-    br->leaves.append(snakehead::init(snakehead::make<Leaf>(), "l2"));
+    snakehead::shadow::root<15>(snk_roots_, q);
+    snakehead::shadow::safe_point();
+    Branch* br = snakehead::init_rooted(branch_obj.make(), "top",
+                                        snakehead::list<Leaf*>{snakehead::init_rooted(snakehead::make<Leaf>(), "l1")});
+    snakehead::shadow::root<16>(snk_roots_, br);
+    snakehead::shadow::safe_point();
+    br->leaves.append(snakehead::init_rooted(snakehead::make<Leaf>(), "l2"));
+    snakehead::shadow::safe_point();
     snakehead::print(br,
-                     br->eq_(snakehead::init(branch_obj_1.make(), "top", snakehead::list<Leaf*>{snakehead::init(snakehead::make<Leaf>(), "l1"), snakehead::init(snakehead::make<Leaf>(), "l2")})));
+                     br->eq_(snakehead::init_rooted(branch_obj_1.make(), "top", snakehead::list<Leaf*>{snakehead::init_rooted(snakehead::make<Leaf>(), "l1"), snakehead::init_rooted(snakehead::make<Leaf>(), "l2")})));
+    snakehead::shadow::root<16>(snk_roots_, br);
+    snakehead::shadow::safe_point();
     Holder* h = snakehead::init(snakehead::make<Holder>());
+    snakehead::shadow::root<17>(snk_roots_, h);
     SNK_CHECK(76);
+    snakehead::shadow::safe_point();
     // L77: print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
     snakehead::Int apply_1 = h->apply<snakehead::Int>(3);
+    snakehead::shadow::root<18>(snk_roots_, apply_1);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::str apply_2 = h->apply<snakehead::str>("s");
+    snakehead::shadow::root<19>(snk_roots_, apply_2);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::list<double>()> maker_1 = h->maker<double>(2.5);
+    snakehead::shadow::root<20>(snk_roots_, maker_1);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::list<double> result_1 = maker_1();
+    snakehead::shadow::root<21>(snk_roots_, result_1);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::Int counted_1 = h->counted<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::shadow::root<22>(snk_roots_, counted_1);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::Int counted_2 = h->counted<snakehead::str>(snakehead::list<snakehead::str>{"a"});
+    snakehead::shadow::root<23>(snk_roots_, counted_2);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::print(apply_1, apply_2, result_1, counted_1, counted_2);
+    snakehead::shadow::root<18>(snk_roots_, apply_1);
+    snakehead::shadow::root<19>(snk_roots_, apply_2);
+    snakehead::shadow::root<22>(snk_roots_, counted_1);
+    snakehead::shadow::root<23>(snk_roots_, counted_2);
+    snakehead::shadow::root<21>(snk_roots_, result_1);
+    snakehead::shadow::safe_point();
     Box<snakehead::str>* b = snakehead::init(snakehead::make<Box<snakehead::str>>(), "x");
+    snakehead::shadow::root<24>(snk_roots_, b);
     SNK_CHECK(78);
+    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::str()> g = b->getter();
+    snakehead::shadow::root<25>(snk_roots_, g);
     SNK_CHECK(79);
-    b->item = snakehead::shaded("y");
+    snakehead::shadow::safe_point();
+    b->item = snakehead::stored<snakehead::str>(b, "y");
+    snakehead::shadow::root<24>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     // L81: print(g(), b.pair_with(3)())
     snakehead::str result_2 = g();
+    snakehead::shadow::root<26>(snk_roots_, result_2);
     SNK_CHECK(81);
+    snakehead::shadow::safe_point();
     snakehead::fn<std::pair<snakehead::str, snakehead::Int>()> pair_with_1 = b->pair_with<snakehead::Int>(3);
+    snakehead::shadow::root<27>(snk_roots_, pair_with_1);
     SNK_CHECK(81);
+    snakehead::shadow::safe_point();
     std::pair<snakehead::str, snakehead::Int> result_3 = pair_with_1();
+    snakehead::shadow::root<28>(snk_roots_, result_3);
     SNK_CHECK(81);
+    snakehead::shadow::safe_point();
     snakehead::print(result_2, result_3);
+    snakehead::shadow::root<26>(snk_roots_, result_2);
+    snakehead::shadow::root<28>(snk_roots_, result_3);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::generic_class_more

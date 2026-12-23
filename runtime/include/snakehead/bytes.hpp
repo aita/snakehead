@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::bytes and snakehead::bytearray. A bytes is immutable, one heap object laid out as a
 // str is: the header with the length, then the bytes and a NUL (a C API may take them as a
 // `const char*`, as snakehead.ffi's `char *` will). A bytearray is a handle to a growable
@@ -326,7 +327,7 @@ public:
             return *this;
         }
         inline bool operator!=(const iterator&) const { return o_ != nullptr && i_ < o_->size; }
-        inline void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         BytesObject* o_ = nullptr;
@@ -335,31 +336,21 @@ public:
     inline iterator begin() const { return {o_, 0}; }
     inline iterator end() const { return {o_, 0}; }
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline BytesObject* object() const { return o_; }
+    // a handle on an object (null: the empty bytes, as bytes() holds)
+    inline static bytes of_object(BytesObject* o)
+    {
+        bytes b;
+        b.o_ = o;
+        return b;
+    }
 
 private:
     // of_count and of_ints's work: a fault is deferred (detail::defer_fault)
     static bytes make_count(Int n);
     static bytes make_ints(const list<Int>& xs);
     BytesObject* o_;
-};
-
-class bytearray;
-
-// ba[i] = v and ba[i] op= v: the slot, which takes an int in range(256)
-class ByteSlot {
-public:
-    inline explicit ByteSlot(std::uint8_t* p) : p_(p) {}
-    SNAKEHEAD_INLINE ByteSlot& operator=(Int v)
-    {
-        *p_ = detail::byte_of(v);
-        return *this;
-    }
-    inline operator Int() const { return *p_; }
-
-private:
-    std::uint8_t* p_;
 };
 
 class bytearray : public ByteMethods<bytearray> {
@@ -408,7 +399,8 @@ public:
 
     SNAKEHEAD_INLINE Int operator[](Int index) const { return o_->items[position(index, "bytearray index out of range")]; }
     inline Int unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
-    SNAKEHEAD_INLINE ByteSlot store(Int index) const { return ByteSlot(&o_->items[position(index, "bytearray index out of range")]); }
+    // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
+    SNAKEHEAD_INLINE void set(Int index, Int value) const { o_->items[position(index, "bytearray index out of range")] = detail::byte_of(value); }
 
     SNAKEHEAD_INLINE void append(Int value) const { o_->items.push_back(detail::byte_of(value)); }
     inline void extend(ByteView b) const { o_->items.insert(o_->items.end(), b.data, b.data + b.size); }   // safe when b is this one
@@ -529,7 +521,7 @@ public:
             return *this;
         }
         inline bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
-        inline void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         ByteArrayObject* o_ = nullptr;
@@ -538,7 +530,7 @@ public:
     inline iterator begin() const { return {o_, 0}; }
     inline iterator end() const { return {o_, 0}; }
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline ByteArrayObject* object() const { return o_; }
 
 private:
@@ -678,5 +670,47 @@ inline std::string repr_text(const bytearray& b) { return to_text(b); }
 Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
+
+// id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
+inline Int id_of(const bytearray& b)
+{
+    std::uint64_t n = 0;
+    const snakehead::gc::Status status = snakehead::gc::identity(b.object(), &n);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
+    return Int(static_cast<std::int64_t>(n));
+}
+
+// UnicodeDecodeError's and UnicodeEncodeError's own attributes (exceptions.hpp, UnicodeError): what
+// the codec that raised it set, or the five arguments a script made it with (any.hpp,
+// detail::unicode_error_of_args). One made otherwise (a subclass's constructor, arguments of other
+// types) has none: reading them raises TypeError.
+namespace detail {
+SNAKEHEAD_COLD void unicode_error_unset();
+SNAKEHEAD_INLINE const UnicodeError* unicode_error(const UnicodeError* e)
+{
+    if (!e->filled_) [[unlikely]]
+        unicode_error_unset();
+    return e;
+}
+}  // namespace detail
+inline str unicode_error_encoding(const UnicodeError* e)
+{
+    return str::of_object(static_cast<StrObject*>(detail::unicode_error(e)->encoding_));
+}
+inline str unicode_error_reason(const UnicodeError* e)
+{
+    return str::of_object(static_cast<StrObject*>(detail::unicode_error(e)->reason_));
+}
+inline Int unicode_error_start(const UnicodeError* e) { return detail::unicode_error(e)->start_; }
+inline Int unicode_error_end(const UnicodeError* e) { return detail::unicode_error(e)->end_; }
+inline bytes unicode_error_decode_object(const UnicodeError* e)
+{
+    return bytes::of_object(static_cast<BytesObject*>(detail::unicode_error(e)->object_));
+}
+inline str unicode_error_encode_object(const UnicodeError* e)
+{
+    return str::of_object(static_cast<StrObject*>(detail::unicode_error(e)->object_));
+}
 
 }  // namespace snakehead

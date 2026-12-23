@@ -19,10 +19,10 @@ def chain() -> None: may raise RecursionError; may allocate
 def chain_none() -> None: may raise RecursionError; may allocate
 def counter(n: int) -> Generator[int, int, str]: generator; may raise TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def cleanup(n: int) -> Generator[int, None, None]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
-def inner(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
+def inner(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def outer(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def throwing() -> Generator[int, None, None]: generator; may raise RecursionError; may allocate
 def main() -> None: may raise RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $init() -> None: may raise RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $start() -> None: may raise RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
-cpp-interface 8221c2f2384effa6aade77e1280ce418
+cpp-interface b881457763ec8a05e337d2f4727d0645

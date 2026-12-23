@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Narrowing: what a test tells of a local or a field where it holds and where it does not
    (`x is not None`, isinstance(x, T) of a union), how a narrowed value is read, and what an
    assignment or a block that may assign undoes. *)
@@ -38,6 +39,10 @@ let rec narrow_key (x : expr) =
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
   | NarrowedAs (y, _, None, _) | NotNone (y, _) -> narrow_key y   (* a narrowed field, tested again *)
   | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, y :: _, _) -> narrow_key y   (* a closure's read of a local assigned later, tested (Check.forward_ref) *)
+  (* an exception's __cause__ and __context__ (Check.exception_attribute): as fields, which a
+     program cannot assign here *)
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::exception_cause" | "snakehead::exception_context" as f); _ }; _ }, [ b ], _) ->
+    Option.map (fun k -> path_id k (if f = "snakehead::exception_cause" then "__cause__" else "__context__")) (base_key b)
   | _ -> None
 
 (* the key of an object a path goes through: also a union narrowed to one member (`x.f` of an
@@ -135,7 +140,7 @@ let runs_code (x : expr) =
   | Chain (xs, _) -> List.exists obj xs
   | Truth y -> obj y
   | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> obj y) ps
-  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _
   | And _ | Or _ | IfExp _ | ListLit _ | TupleLit _ | Pack _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _
   | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _
   | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | IsNone _ | EnumMember _ -> false
@@ -324,6 +329,16 @@ let member_index ts t =
   let rec index i = function [] -> assert false | m :: rest -> if equal_ty m t then i else index (i + 1) rest in
   index 0 ts
 
+(* A union narrowed to [d], a class derived from one of its member classes (isinstance(x, D)):
+   that member, read as a D (checked again where it is read, as a field narrowed to a subclass) *)
+let subclass_of_member ts (t : ty) =
+  match t with
+  | TClass d when not (List.exists (equal_ty t) ts) ->
+    List.find_map (fun (i, m) -> match m with TClass c when subclass d (generic_of c) -> Some (i, c, d) | _ -> None) (List.mapi (fun i m -> (i, m)) ts)
+  | _ -> None
+
+let read_as_subclass (x : expr) (i, c, d) = mk (NarrowedAs (mk (UnionGet (x, i)) (TClass c) x.loc, d, None, Passed)) (TClass d) x.loc
+
 (* An Any narrowed to [t] by isinstance, read as a [t]. *)
 let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
 
@@ -336,6 +351,7 @@ let local_expr fs (v : var) loc =
     let x = mk (Local v) v.vty loc in
     fctx.narrowed_reads <- (x, ty) :: fctx.narrowed_reads;
     x
+  | TUnion ts, _ when subclass_of_member ts ty <> None -> read_as_subclass (mk (Local v) v.vty loc) (Option.get (subclass_of_member ts ty))
   | TUnion ts, _ ->
     (* narrowed to one member: that member's value *)
     mk (UnionGet (mk (Local v) v.vty loc, member_index ts ty)) ty loc
@@ -367,6 +383,7 @@ let narrowed_field fs (x : expr) =
       mk (NarrowedAs (x, d, None, Passed)) (TClass d) x.loc
     | Some t, TOptional _ -> mk (NotNone (x, Passed)) t x.loc
     | Some (TUnion _ as t), TUnion _ -> fctx.narrowed_reads <- (x, t) :: fctx.narrowed_reads; x
+    | Some t, TUnion ts when subclass_of_member ts t <> None -> read_as_subclass x (Option.get (subclass_of_member ts t))
     | Some t, TUnion ts ->
       mk (UnionGet (x, member_index ts t)) t x.loc
     | Some t, TAny when t <> TAny -> any_get x t   (* checked again: a call may have changed the field *)
@@ -430,6 +447,11 @@ let rec narrowings fs (c : expr) =
     let none, other = split (Option.get (narrow_key x)) ts TNone in
     if is then (none, other) else (other, none)
   | IsInstance (({ ty = TUnion ts; _ } as x), k) when narrow_key x <> None -> split (Option.get (narrow_key x)) ts (List.nth ts k)
+  (* isinstance(x, D) of a union with a member class D derives from (Check.isinstance): a D where
+     it holds; where it does not, x may still be that member *)
+  | And [ { e = IsInstance (({ ty = TUnion _; _ } as x), k); _ }; { e = InstanceOf ({ e = UnionGet (_, k'); _ }, d); _ } ]
+    when k = k' && narrow_key x <> None ->
+    ([ (Option.get (narrow_key x), TClass d) ], [])
   | Or (({ e = IsInstance (({ ty = TUnion ts; _ } as x), _); _ } :: _) as xs)
     when narrow_key x <> None
          && List.for_all (fun (y : expr) -> match y.e with IsInstance (z, _) -> narrow_key z = narrow_key x | _ -> false) xs ->
@@ -466,7 +488,22 @@ let rec narrowings fs (c : expr) =
   | Not x -> let a, b = narrowings fs x in (b, a)
   (* each operand under what the earlier ones narrow (as it was checked), its narrowings first *)
   | And xs -> (in_turn fs fst xs, [])
-  | Or xs -> ([], in_turn fs snd xs)
+  | Or xs ->
+    (* where it holds, one operand held (each where the earlier ones did not): what every
+       operand narrows alike (`K(p, "s") | K(p, "t")`: the subject is a K) *)
+    let saved = fs.narrowed in
+    let rec common acc yes = function
+      | [] -> yes
+      | x :: later ->
+        fs.narrowed <- acc @ saved;
+        let a, b = narrowings fs x in
+        let yes = match yes with
+          | None -> a
+          | Some y -> List.filter (fun (id, t) -> List.exists (fun (id', t') -> id = id' && equal_ty t t') a) y in
+        common (b @ acc) (Some yes) later in
+    let yes = Option.value (common [] None xs) ~default:[] in
+    fs.narrowed <- saved;
+    (yes, in_turn fs snd xs)
   | _ -> ([], [])
 
 (* `type(x) is C` (either way round) of an object x a narrowing key names, C a class below x's

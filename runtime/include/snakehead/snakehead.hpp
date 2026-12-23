@@ -1,11 +1,14 @@
+// SPDX-License-Identifier: MIT
 // The Snakehead runtime: include this from generated code.
 #pragma once
 
 #include "builtins.hpp"
 #include "bytes.hpp"
 #include "any.hpp"
+#include "bigint.hpp"
 #include "core.hpp"
 #include "dict.hpp"
+#include "dynamic.hpp"
 #include "ffi.hpp"
 #include "jobs.hpp"
 #include "list.hpp"

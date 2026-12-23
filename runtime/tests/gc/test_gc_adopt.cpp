@@ -1,5 +1,6 @@
+// SPDX-License-Identifier: MIT
 /*
- * Adopting a heap (execution model v5, V5-6): a job fills a heap of its own on
+ * Adopting a heap (SPEC.md 5.3 J2): a job fills a heap of its own on
  * a worker thread and seals it; the main thread's heap adopts it. The adopted
  * objects stay where they are and become the main heap's: its collector keeps
  * what it reaches of them and frees and finalizes the rest, during a mark or a

@@ -12,21 +12,21 @@ f 34 43 11 parse
 f 47 56 32 report
 59 36 def main() -> None:
 65 37 print(report(), CFG)
-f 60 68 36 main
-71 17 if len(sys.argv) < 100:
-77 18 MODE: str = "short"
-80 20 OTHER: str = "long"
-83 21 for ITEM in [1, 2, 3]:
-88 23 try:
-92 24 VALUE: int = parse("x")
-l 89 96
-98 26 VALUE = -1
-l 97 99
-100 23 try:
-101 27 WHOLE: list[int] = []
-102 28 if len(sys.argv) >= 0:
-103 29 WHOLE.append(1)
-105 41 CFG: int = 3
-106 42 main()
-f 72 108 1 <module>
-111 17 if len(sys.argv) < 100:
+f 60 73 36 main
+76 17 if len(sys.argv) < 100:
+82 18 MODE: str = "short"
+86 20 OTHER: str = "long"
+92 21 for ITEM in [1, 2, 3]:
+101 23 try:
+105 24 VALUE: int = parse("x")
+l 102 113
+115 26 VALUE = -1
+l 114 117
+118 23 try:
+119 27 WHOLE: list[int] = []
+121 28 if len(sys.argv) >= 0:
+122 29 WHOLE.append(1)
+126 41 CFG: int = 3
+127 42 main()
+f 77 130 1 <module>
+133 17 if len(sys.argv) < 100:

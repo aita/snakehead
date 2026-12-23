@@ -21,7 +21,8 @@
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
 // (math_isclose_impl), degrees() and radians() (math_degrees_impl, math_radians_impl, with their
-// constants) and the argument checks and messages of the int functions. Copyright (c) 2001 Python
+// constants), the argument checks and messages of the int functions, and the functions'
+// docstrings. Copyright (c) 2001 Python
 // Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 // CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: Snakehead
 // (typed Python) instead of C; fsum's partials in a list and its special values summed as
@@ -40,12 +41,14 @@ export namespace snk::math {
 inline double inf{};
 inline double nan{};
 
-// L375: def fma(x: float, y: float, z: float, /) -> float:
-// x * y + z, rounded once.
+// L439: def fma(x: float, y: float, z: float, /) -> float:
+// Fused multiply-add operation.
+//
+// Compute (x * y) + z with a single round.
 double fma(double x, double y, double z);
 
-// L434: def isnan(x: float, /) -> bool:
-// Whether x is a nan.
+// L517: def isnan(x: float, /) -> bool:
+// Return True if x is a NaN (not a number), and False otherwise.
 bool isnan(double x);
 
 // ../../stdlib/math.py's top, which the initialisation runs.

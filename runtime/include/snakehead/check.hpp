@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime: the test macros of generated code (COMPILER.md "Exceptions (planned)",
 // question 7, decided the return form, the prefix SNK_, a test on a line of its own).
 // Macros only, so a generated module includes this header in its global module fragment (a macro
@@ -16,6 +17,15 @@
 //         return y;
 //     }
 #pragma once
+
+// The shadow stack's frame (snakehead/gc/shadow.hpp, SPEC.md 10, Snakehead 0.2), for the module
+// form: the same definition as there.
+#ifndef SNK_ROOTS
+#define SNK_ROOTS(C, ...)                                                                          \
+    snakehead::Context& snk_roots_ctx_ = (C);                                                      \
+    snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
+    snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
+#endif
 
 // On a function the inliner must take whatever its size: a generator's next without the running
 // link (snk_h_next), called by a loop over the generator call and by its next(), so that the loop
@@ -55,7 +65,7 @@
 
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
-// under the engine (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it
+// under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it
 // compiles for the program: its modules, the host's sources and main; the runtime is the same
 // in every kind) has none: SNK_ENTER_POLL counts the depth alone and SNK_POLL() is true. The
 // generated code is the same in every kind of build.

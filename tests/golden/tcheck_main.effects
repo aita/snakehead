@@ -13,4 +13,4 @@ $init: noraise; noalloc
 [tcheck_main.py]
 main: noraise; may allocate: line 11 calls describe, which allocates a str (line 14)
 $init: noraise; noalloc
-$start: noraise; may allocate: line 10 calls main, which calls describe, which allocates a str (line 14)
+$start: noraise; may allocate: line 17 calls main, which calls describe, which allocates a str (line 14)

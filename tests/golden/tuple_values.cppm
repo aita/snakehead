@@ -10,6 +10,7 @@
 // about, as a nan makes CPython's answer differ).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

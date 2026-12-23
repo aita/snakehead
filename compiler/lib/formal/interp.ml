@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
    errors): a constructor added to the HIR stops the build until this file decides about it.
    A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
@@ -503,9 +504,10 @@ let wrap_fixed (k : fixed) (v : F.expr) =
     xp (F.PBin F.Sub) [ xp (F.PBin F.Mod) [ xp (F.PBin F.Add) [ v; h ]; m ]; h ]
   | U8 | U16 | U32 | U64 -> xp (F.PBin F.Mod) [ v; F.Int (Z.shift_left Z.one w) ]
 
-(* An operation's result of type [t]: wrapped when [t] is a fixed-width integer. *)
+(* An operation's result of type [t]: wrapped when [t] is a fixed-width integer, or an int of a
+   program built with 64-bit ints (bigint=False). *)
 let keep_fixed (t : ty) (v : F.expr) =
-  match[@warning "-4"] t with TFixed (F64 | F32) -> v | TFixed k -> wrap_fixed k v | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> v
+  match[@warning "-4"] t with TInt when not !Syntax.Int_mode.bigint -> wrap_fixed I64 v | TFixed (F64 | F32) -> v | TFixed k -> wrap_fixed k v | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> v
 
 let cmpop (op : Syntax.Ast.cmpop) : F.cmpop option =
   match op with
@@ -865,9 +867,8 @@ let generated (m : meth) = m.mast.body = [] && m.mhost = None
 
 let unset_mark = xp F.PTuple [ str "\000unset" ]
 
-(* A field's name as CPython stores it: a private one (__x) mangled by the class declaring it *)
-let pub (k : cls) name =
-  match Hir.field_owner k name with Some g -> Hir.mangle_private g name | None -> Hir.mangle_private k name
+(* A field's name as CPython stores it (Syntax.Mangle has mangled the private ones, __x) *)
+let pub (_ : cls) name = name
 
 (* A store of field [fi] (named [name]) of [o], a pure expression: its name recorded where the
    object records its assignment order. *)
@@ -887,6 +888,7 @@ let int_lit (t : ty) (n : int64) =
 let rec const_value (x : expr) : F.expr =
   match x.e with
   | Int n -> F.Int (int_lit x.ty n)
+  | BigInt n -> F.Int (Z.of_string (Syntax.Bigint.to_string n))
   | Float (f, _) -> F.X (F.XFloat f, [])
   | Bool b -> F.Bool b
   | Str t -> str t
@@ -1025,7 +1027,7 @@ let range_step (start : expr) step =
   | Operator _
   | EnumMember _
   | Comp _
-  | Bytes _ -> Z.of_int64 step
+  | Bytes _ | BigInt _ -> Z.of_int64 step
 
 (* The causes `raise X from Y` gave: a dict from the exception (by identity) to its cause, a
    hidden global the start sets. *)
@@ -1339,6 +1341,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | None -> outside "dataclasses.Field.%s" f.fname)
   | Field (_, c, _) when is_dc_field c -> outside "a dataclasses.Field as a value"
   | Int n -> F.Int (int_lit x.ty n)
+  | BigInt n -> F.Int (Z.of_string (Syntax.Bigint.to_string n))
   | Float (f, _) -> F.X (F.XFloat f, [])
   | Bool b -> F.Bool b
   | Str s -> str s
@@ -1390,7 +1393,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
             let inf = xp (F.PCmp F.Eq0) [ xp F.PAbs [ r ]; F.X (F.XFloat Float.infinity, []) ] in
             push pre (F.If (F.And (finite a, F.And (finite b, inf)), [ raise_ (new_exc "OverflowError" [ int 34; str why ]) ], []));
             arith op a b) a b)
-    | (Syntax.Ast.Add | Syntax.Ast.Sub | Syntax.Ast.Mult | Syntax.Ast.MatMult | Syntax.Ast.Div | Syntax.Ast.Mod | Syntax.Ast.Pow | Syntax.Ast.LShift | Syntax.Ast.RShift | Syntax.Ast.BitOr | Syntax.Ast.BitXor | Syntax.Ast.BitAnd | Syntax.Ast.FloorDiv), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> two env ctx pre (arith op) a b)
+    | (Syntax.Ast.Add | Syntax.Ast.Sub | Syntax.Ast.Mult | Syntax.Ast.MatMult | Syntax.Ast.Div | Syntax.Ast.Mod | Syntax.Ast.Pow | Syntax.Ast.LShift | Syntax.Ast.RShift | Syntax.Ast.BitOr | Syntax.Ast.BitXor | Syntax.Ast.BitAnd | Syntax.Ast.FloorDiv), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> keep_fixed x.ty (two env ctx pre (arith op) a b))
   | Neg a -> keep_fixed x.ty (xp F.PNeg (exprs env ctx pre [ a ]))
   | Not a -> xp F.PNot (exprs env ctx pre [ a ])
   | Compare ((In | NotIn) as op, a, b) ->
@@ -1514,17 +1517,17 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | Compare (op, a, b) ->
     (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
        explicit float(n) (at the call's place) is the rounded float *)
-    let unf (e : expr) = match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> e in
+    let unf (e : expr) = match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _ | BigInt _) -> e in
     (match exprs env ctx pre [ unf a; unf b ] with [ va; vb ] -> compare op (view_val a va) (view_val b vb) | _ -> assert false)
   | Chain (es, ops) ->
     (* a < b < c: each operand evaluated once, the comparisons stopping at the first false *)
     let t = fresh ctx in
-    let first = let e = List.hd es in expr env ctx pre (match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> e) in
+    let first = let e = List.hd es in expr env ctx pre (match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _ | BigInt _) -> e) in
     let rec go prev es ops =
       match (es, ops) with
       | e :: es', op :: ops' ->
         let sub = ref [] in
-        let e = match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> e in
+        let e = match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _ | BigInt _) -> e in
         let v = spill ctx sub (expr env ctx sub e) in
         let rest = if es' = [] then [] else [ F.If (F.Local t, go v es' ops', []) ] in
         stmts_of sub @ [ F.Assign (t, compare op prev v) ] @ rest
@@ -1572,8 +1575,8 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
           xp F.PFormat [ v; str (Printf.sprintf ".%df" k) ]) parts)
   | ToFloat a -> xp F.PToFloat (exprs env ctx pre [ a ])
   | Widen ({ ty = TFixed F32; _ } as y) -> expr env ctx pre y   (* an f32 is a float *)
-  | Widen { e = Widen ({ ty = TFixed U64; _ } as y); _ } ->
-    (* int(x) of a u64 (Builtins.int_of): one above 2**63 - 1 does not fit (compiled code's int) *)
+  | Widen { e = Widen ({ ty = TFixed U64; _ } as y); _ } when not !Syntax.Int_mode.bigint ->
+    (* int(x) of a u64 (Builtins.int_of): one above 2**63 - 1 does not fit a 64-bit int *)
     let v = spill ctx pre (expr env ctx pre y) in
     push pre (F.If (xp (F.PCmp F.GtE) [ v; F.Int (Z.shift_left Z.one 63) ],
                     [ raise_ (new_exc "OverflowError" [ str "a u64 value above 2**63 - 1 does not fit in an int" ]) ], []));
@@ -1872,7 +1875,14 @@ and call env ctx pre (x : expr) callee args order =
   | Ctor (c, site) ->
     let lead = match[@warning "-4"] Hashtbl.find_opt exception_sites site with Some (Leading k) -> Some k | _ -> None in
     direct (KCtor (canon c, List.length args, lead, c.targs))
-  | Builtin b -> builtin env ctx pre x b args order
+  | Builtin b ->
+    (* with 64-bit ints, int arithmetic wraps (abs, round(n, -k), math's int functions, sum of
+       ints); a conversion (int() of a float or a str) does not *)
+    let ints = List.for_all (fun (a : expr) -> match[@warning "-4"] a.ty with
+        | TInt | TBool | TFixed _ -> true
+        | TList TInt -> (match[@warning "-4"] b.info.bcall with CFunc f -> String.starts_with ~prefix:"snakehead::sum" f | _ -> false)
+        | _ -> false) args in
+    keep_fixed (if x.ty = TInt && ints then TInt else TNone) (builtin env ctx pre x b args order)
 
 and builtin env ctx pre (x : expr) (b : builtin) args order =
   (* a generator object is a list underneath: a built-in other than these would take it as one *)
@@ -1931,7 +1941,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
    | JobSubmit
    | JobOp _
    | ExecutorNew
-   | Reflect _ -> ());
+   | Reflect _ | Dyn _ | DynTo _ -> ());
   (* a dict or set whose keys have a user __eq__: only what user_keyed models, and what does not
      compare its keys *)
   (let keyed = List.exists (fun (a : expr) -> ukey a.ty <> None) args || ukey x.ty <> None in
@@ -1979,7 +1989,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
      | JobSubmit
      | JobOp _
      | ExecutorNew
-     | Reflect _ -> false in
+     | Reflect _ | Dyn _ | DynTo _ -> false in
    if keyed && not ok then outside "%s on a dict or set whose keys have a user __eq__" (bk_name b));
   let raw_vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | (F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _) -> assert false) in
   let vs () = let xs = raw_vs () in if List.length xs = List.length args then List.map2 view_val args xs else xs in
@@ -2314,7 +2324,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     F.Call (F.Func (fidx env (KFlagOf e)), [ v ])
   | (EnumOf e | EnumNamed e), [ _ ] ->
     let ci = enum_index env e in
-    let by_name = match b.bk with EnumNamed _ -> true | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | ThirdPartyNotices | Append | DictView _ | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | Sorted | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | EnumName | EnumValue | EnumOf _ | EnumAll _ | Runtime | AssertFail | StoreFixed _ | WrapFixed _ | GenOp _ | Round | RoundDigits _ | DivMod _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | RangeLast | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _) -> false in
+    let by_name = match b.bk with EnumNamed _ -> true | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | ThirdPartyNotices | Append | DictView _ | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | Sorted | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | EnumName | EnumValue | EnumOf _ | EnumAll _ | Runtime | AssertFail | StoreFixed _ | WrapFixed _ | GenOp _ | Round | RoundDigits _ | DivMod _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | RangeLast | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _ | Dyn _ | DynTo _) -> false in
     let v = spill ctx pre (List.hd (vs ())) in
     let r = fresh ctx and it = fresh ctx and k = fresh ctx and l = fresh ctx in
     push pre (F.Assign (r, F.None_));
@@ -2461,7 +2471,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some f.fname else None) (generic_of c).dfields) mro)
         |> List.filter (fun n -> not (List.exists (fun (f : field) -> f.fname = n) (layout k))) in
       let initvar_cases = List.map (fun n ->
-          (is_ (Hir.mangle_private k n), match op, initvar_default n with
+          (is_ n, match op, initvar_default n with
             | "setattr", Some (Some _) -> [ read_only ]
             | "setattr", Some None -> [ no_dict ]
             | _, None -> [ stuck ]
@@ -2473,12 +2483,12 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             | _, Some _ -> [ stuck ])) initvars in
       let method_fatal = fatal (q @ [ str (" is a method of '" ^ k.cname ^ "': getattr() of a method, the bound method, is not supported yet (reflection's step 3)") ]) in
       let others = initvar_cases @ List.concat_map (fun (c : cls) ->
-          List.map (fun (m : meth) -> (is_ (Hir.mangle_private c m.mname), match op with
+          List.map (fun (m : meth) -> (is_ m.mname, match op with
             | "hasattr" -> [ F.Assign (r, F.Bool true) ]
             | "setattr" -> [ read_only ]
             | _ -> [ method_fatal ])) c.methods
           @ List.map (fun (q : const) ->
-              (is_ (Hir.mangle_private c q.kname), match (op, q.kint) with
+              (is_ q.kname, match (op, q.kint) with
                 | "hasattr", _ -> [ F.Assign (r, F.Bool true) ]
                 | ("getattr" | "getattr_or"), Some n -> [ F.Assign (r, F.Int (Z.of_int64 n)) ]
                 | "setattr", _ -> [ read_only ]
@@ -2611,8 +2621,8 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             | TLiteral _ -> [ stuck ] in
         (is_ (pub k f.fname), body) in
       let others = List.concat_map (fun (c : cls) ->
-          List.map (fun (m : meth) -> (is_ (Hir.mangle_private c m.mname), [ unannotated ])) c.methods
-          @ List.map (fun (q : const) -> (is_ (Hir.mangle_private c q.kname), [ unannotated ])) c.classvars) mro in
+          List.map (fun (m : meth) -> (is_ m.mname, [ unannotated ])) c.methods
+          @ List.map (fun (q : const) -> (is_ q.kname, [ unannotated ])) c.classvars) mro in
       let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
                           F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
                                  xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
@@ -2691,8 +2701,8 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
               [ F.Assign (x, cur); F.If (xp (F.PTypeIs 4) [ F.Local x ], on_none, read) ] in
         (is_ (pub k f.fname), body) in
       let others = List.concat_map (fun (c : cls) ->
-          List.map (fun (m : meth) -> (is_ (Hir.mangle_private c m.mname), [ unannotated ])) c.methods
-          @ List.map (fun (q : const) -> (is_ (Hir.mangle_private c q.kname), [ unannotated ])) c.classvars) (user_mro k) in
+          List.map (fun (m : meth) -> (is_ m.mname, [ unannotated ])) c.methods
+          @ List.map (fun (q : const) -> (is_ q.kname, [ unannotated ])) c.classvars) (user_mro k) in
       let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
                           F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
                                  xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
@@ -2795,7 +2805,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | ThirdPartyNotices, [] -> (
     (* the runtime's notices, which a program without hosts' notices returns, as CPython's copy *)
     match !notices_text with Some t -> str t | None -> outside "the built-in notices (no runtime notices given)")
-  | ((RandomRandom | RandomSeed | ThirdPartyNotices | DictView _ | DictSet | StrOf | ReprOf | EnumName | EnumValue | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _) as k), _ -> outside "the built-in %s" (bk_name { b with bk = k })
+  | ((RandomRandom | RandomSeed | ThirdPartyNotices | DictView _ | DictSet | StrOf | ReprOf | EnumName | EnumValue | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _ | Dyn _ | DynTo _) as k), _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
 and bk_name (b : builtin) =
   match b.bk with
@@ -2805,7 +2815,7 @@ and bk_name (b : builtin) =
       | JobSubmit | JobOp _ | ExecutorNew -> "a job" | EnumName | EnumValue | EnumOf _ | EnumNamed _ | EnumAll _ -> "an enum's"
       | StoreFixed _ | WrapFixed _ -> "a fixed-width type's" | RandomRandom | RandomSeed -> "random"
       | ThirdPartyNotices -> "notices" | DictView v -> "dict view " ^ v | Sorted -> "sorted" | AnyIs _ -> "AnyIs"
-      | Narrow _ -> "narrow" | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | Append | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | AssertFail | Round | RoundDigits _ | DivMod _ | AnyBox | AnyGet _) -> "(other)"
+      | Dyn _ | DynTo _ -> "dynamic code" | Narrow _ -> "narrow" | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | Append | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | AssertFail | Round | RoundDigits _ | DivMod _ | AnyBox | AnyGet _) -> "(other)"
 
 (* Whether a function may add to a list (directly or through the functions it calls): a key that
    does so during list.sort is outside the translation, as CPython tells such a change from the
@@ -2864,7 +2874,7 @@ and may_grow_lists ?(depth = 3) (f : func) =
              | Operator _
              | EnumMember _
              | Comp _
-             | Bytes _ -> false) x) (block_exprs f.body)
+             | Bytes _ | BigInt _ -> false) x) (block_exprs f.body)
 
 (* x in a list, list.index(x), list.count(x) where == is a user's: CPython's item == x for each
    item (identity first), the item on the left. *)
@@ -3523,7 +3533,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           (* its state: pos, left, the dict, used0, ver0, the kind, back *)
           F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("view", 1))), []); int 0; F.None_;
                                 F.Local pos; F.Local left; dv; F.Local used0; F.Local ver0; int kind; F.Bool rev ])
-        | None -> outside "iter() of a dict view held elsewhere (%s)" (match[@warning "-4"] a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> "other"))
+        | None -> outside "iter() of a dict view held elsewhere (%s)" (match[@warning "-4"] a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _ | BigInt _) -> "other"))
       | _ -> outside "iter_view"
     else if fn = "snakehead::free_var" then
       (* a closure's read of a local its function assigns later: the value once assigned (read
@@ -3750,7 +3760,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           | Operator _
           | EnumMember _
           | Comp _
-          | Bytes _ -> false in
+          | Bytes _ | BigInt _ -> false in
         if List.exists (fun (e : expr) -> match[@warning "-4"] e.ty with TDictView (VValues, _, _) -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) args then
           (* values views by identity: one local with itself, or a view made for this == *)
           match[@warning "-4"] args with
@@ -3828,12 +3838,30 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         let ks, a = keyed env ctx pre key (F.ListLit (F.TNone, xs)) in
         xp (if fn = "snakehead::max_by" then F.PMaxBy else F.PMinBy) [ ks; a ]
       | "snakehead::same_object", [ a; b ] -> xp F.PIs [ a; b ]
+      | "snakehead::Int", [ a ] -> xp F.PIntOf [ a ]   (* int() of a bool *)
+      (* id() of an object: its place in the heap. A value's (an int, a str) hangs on the
+         implementation: outside *)
+      | "snakehead::id_of", [ a ] when (match[@warning "-4"] (List.hd args).ty with
+          | TList _ | TDict _ | TSet _ | TClass _ | TByteArray -> true | _ -> false) -> xp F.PId [ a ]
+      | "snakehead::int_bit_length", [ a ] ->
+        let v = spill ctx pre a in
+        F.IfExp (xp (F.PCmp F.Eq0) [ v; int 0 ], int 0,
+                 xp (F.PBin F.Sub) [ xp F.PLen [ xp F.PBin2 [ xp F.PAbs [ v ] ] ]; int 2 ])
+      | "snakehead::math::gcd2", [ a; b ] ->
+        (* Euclid's: while y: x, y = y, x % y *)
+        let x = fresh ctx and y = fresh ctx and t = fresh ctx in
+        push pre (F.Assign (x, xp F.PAbs [ a ]));
+        push pre (F.Assign (y, xp F.PAbs [ b ]));
+        push pre (F.While (xp (F.PCmp F.NotEq) [ F.Local y; int 0 ],
+                           [ F.Assign (t, xp (F.PBin F.Mod) [ F.Local x; F.Local y ]);
+                             F.Assign (x, F.Local y); F.Assign (y, F.Local t) ]));
+        F.Local x
       | "snakehead::py_contains", [ c; v ] -> xp F.PContains [ v; c ]
       | "snakehead::abs_int", [ a ] -> (
         match args with
-        | [ { e = Widen { ty = TFixed k; _ }; _ } ] ->
-          (* abs of a fixed-width value: an int (a u64 above 2**63 - 1 does not fit), wrapped as
-             compiled int arithmetic wraps; a plain int's abs is CPython's *)
+        | [ { e = Widen { ty = TFixed k; _ }; _ } ] when not !Syntax.Int_mode.bigint ->
+          (* abs of a fixed-width value: a 64-bit int (a u64 above 2**63 - 1 does not fit), wrapped
+             as its arithmetic wraps; a plain int's abs is CPython's *)
           let v = spill ctx pre a in
           if k = U64 then
             push pre (F.If (xp (F.PCmp F.GtE) [ v; F.Int (Z.shift_left Z.one 63) ],
@@ -4418,7 +4446,7 @@ and exit_args_only_tested (m : meth) =
         | Operator _
         | EnumMember _
         | Comp _
-        | Bytes _ -> ())) (block_exprs m.mbody);
+        | Bytes _ | BigInt _ -> ())) (block_exprs m.mbody);
     !all = !tested
   | _ -> false
 
@@ -4714,7 +4742,7 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
         (* a list as it is (changes during the loop are seen); a tuple the type calls a list (args) *)
         let v = spill ctx pre e in
         F.IfExp (xp (F.PTypeIs 5) [ v ], v, xp F.PListOf [ v ])
-      | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> xp F.PListOf [ e ] in
+      | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _ | BigInt _) -> xp F.PListOf [ e ] in
     let tmp = fresh ctx and k = fresh ctx in
     let i, copy = loop_var env ctx v in
     fin [ F.Assign (tmp, lst); F.Assign (k, int 0); F.ListLoop (i, tmp, k, copy @ block env ctx body) ]
@@ -4873,7 +4901,7 @@ and loop_closers (x : expr) (v : F.expr) =
   | Operator _
   | EnumMember _
   | Comp _
-  | Bytes _ -> []
+  | Bytes _ | BigInt _ -> []
 
 and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx) ss
 
@@ -4890,7 +4918,7 @@ and sized_source (x : expr) =
   | TDictView (w, _, _), _ -> Some (x, (match w with VKeys -> 0 | VValues -> 1 | VItems -> 2), dmsg)   (* its value is its dict *)
   | TDict _, _ -> Some (x, 0, dmsg)
   | TSet _, _ -> Some (x, 0, "Set changed size during iteration")
-  | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> None
+  | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _ | BigInt _) -> None
 
 (* A loop over a dict or a set, CPython's iterator: the keys as they were at the start; at each
    step RuntimeError when the size changed; the same size with other keys (CPython then follows
@@ -5463,7 +5491,7 @@ let new_ctx self = { tbl = Hashtbl.create 16; n = 0; self; handlers = []; vararg
 let boxed_locals (params : var list) (body : stmt list) =
   let seen = Hashtbl.create 8 in
   let add (v : var) = if v.boxed && v.vglobal = None && not (List.memq v params) then Hashtbl.replace seen v.vid v in
-  let rec in_e (x : expr) = iter_expr (fun (x : expr) -> match x.e with Local v -> add v | Comp (ss, v) -> add v; List.iter in_s ss | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Bytes _) -> ()) x
+  let rec in_e (x : expr) = iter_expr (fun (x : expr) -> match x.e with Local v -> add v | Comp (ss, v) -> add v; List.iter in_s ss | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Bytes _ | BigInt _) -> ()) x
   and in_s (s : stmt) =
     iter_stmt (fun (s : stmt) ->
         (match s.s with

@@ -1,0 +1,703 @@
+# The language: built-in types and functions
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## Operators, assert and comprehensions
+
+- `for ... else` and `while ... else`: the else block runs when the loop ends without a break
+  of its own. A loop with no such break is followed by the block; otherwise a hidden flag
+  (`Context.Hidden.broke`) is set before each break (not those of a nested loop, but those of a
+  nested loop's else block) and tested after the loop. Definite assignment does not follow the
+  flag: a variable the loop assigns before its break, read after an else block that returns, is
+  "may be used before it is assigned".
+
+- `**`: `int ** n` for a constant `n` (an int for `n >= 0`, a float for a negative one, as
+  CPython gives); any power with a float operand. `int ** n` for an `n` known only when the
+  program runs is an int, and a negative `n` there is a ValueError fault: CPython gives a float,
+  which an int expression cannot hold (SPEC.md 3.1; `0 ** -n` is CPython's own
+  ZeroDivisionError). Write `float(a) ** n` for a float. A negative float to a fractional power is a
+  nan, with no error (CPython gives a complex number; SPEC.md 4.3 row 5, which the warning
+  `cpython-may-diff` points out; `math.pow` and `math.sqrt` keep CPython's ValueError); 0.0 to a negative power a
+  ZeroDivisionError; a result beyond double an OverflowError.
+- `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
+  (CPython's); with `--no-bigint`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
+  more leaves the sign.
+- **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
+  and C9c built"): every operation, conversion and constant gives CPython's value, a result
+  past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
+  constant expression past 64 bits is folded exactly and written into the program's data.
+  The rest of this item, and the folding below, describe `--no-bigint`
+  (`tests/expect/no_bigint/`).
+- **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
+  `i64`'s does: `+ - *`, unary minus, `abs()`, `<<`, `**`, `sum()`, `round(n, -k)`, and `//`,
+  `%`, `divmod()` with the most negative int `// -1` itself and `% -1` 0. Nothing raises
+  OverflowError but the conversions (`int()` of a large float, `round()` of a large float);
+  `int()` of a str beyond 64 bits is a catchable ValueError. A wrapped value can pass an index check where CPython's would fail (`xs[i * 4]` with
+  `i = 2**62 + 1` reads `xs[4]`; CPython raises IndexError). `snakehead::Int` computes `+ - *` on 64 unsigned bits, so no signed C++ overflow
+  (undefined behaviour) is evaluated, and the raise sets and `fails` flags list none of it. A
+  `range()` loop whose step is not 1 or -1 steps with `snakehead::range_step`, which gives the
+  stop where the step would reach or pass it, so a counter near the limit ends the loop instead
+  of wrapping (`i += step` only where the stop is a constant far from the limit, or a length and
+  the step is negative or below 2**62). `reversed(range(a, z, k))` counts its loop down by the
+  number of values (`snakehead::range_count`, on 64 unsigned bits) instead of comparing with
+  `a - k`, which would wrap at either end of the span.
+  **Constant int expressions fold** (`Types.fold_int`; with big integers on, `Types.const_big`, exactly): int literals, `Final` int constants,
+  and `+ - * // % ** & | ^ ~ << >>` and unary minus of those (`0xFFFFFFFF`, `M32 - 1`,
+  `(1 << 32) - 1`, `2 ** 10`), wrapped as at run time; a negative shift count or exponent
+  is not folded (ValueError at run time; a float for a constant negative exponent). Where a
+  constant expression's wrapped value is not CPython's, the outermost operation gets a
+  cpython-diff warning (`Types.warn_wrapped`: `1 << 64`, `2**64`, `3 * 2**62`; not
+  `2**63 - 1`, which wraps on the way and is exact at the end; tests/warnings/int_wraps.py),
+  and the C++ is the wrapped value as a literal (`Types.const_exact`), never a C++ expression
+  that overflows. An int module constant (`X: Final = ...`, a `constexpr std::int64_t`) must
+  fold.
+  **`(x << n) & mask`** (or `mask & (x << n)`) with a `mask` that folds to a constant that
+  is not negative (`0xFFFFFFFF`, `M32`, `(1 << 32) - 1`), the shift itself not a constant, is
+  one operation, `snakehead::lshift_masked`, with no overflow check: the mask's bits are among the
+  low 63, which are the same whether or not `x << n` fits 64 bits, so the result is CPython's
+  for every `x` (`(x << 13) & 0xFFFFFFFF`, how Python code keeps a shift to 32 bits, never
+  faults and is a 32-bit shift in the generated code). A negative count is still a ValueError.
+  With a mask that is negative or not a constant the shift wraps as any other (the same value
+  for a mask that is not negative: the fused form only saves the 64-bit shift).
+  `a % b` on ints takes the unsigned remainder where neither operand is negative (no sign to
+  put right), and Python's signed one otherwise.
+- `%` and `//` on floats, with CPython's signs (`-7.5 % 2.0` is `0.5`).
+- `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
+- `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
+  underscores between digits); another str is a ValueError fault with CPython's message, and
+  with `--no-bigint` an int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
+  SPEC.md 8.1 item 20; `tests/expect/no_bigint/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
+  a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
+  in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
+  also warned of when compiling (`always-raises`, as for a constant zero
+  divisor or negative shift count; `tests/cases/int_base.py`, `tests/cases/constant_raises.py`,
+  `tests/warnings/int_base_range.py`).
+- **A constant that always raises** (`W.always_raises`: a division or modulo by a zero int or
+  float, or a shift by a negative int, of literals, signs, `+ - *` and the module's `Final`
+  constants of them). A `Final` of one is no constant but a variable the module's
+  initialisation computes, so it raises there, as in CPython (it was the misleading "does not
+  fold to a 64-bit int"), and so is a `Final` that names it. A def's default value of one is
+  evaluated once, where the def runs, as CPython evaluates defaults: `Check.def_time_raises`
+  puts it into the module's initialisation as a statement at the def (a top-level def's, or a
+  top-level class's methods'), where it raises, so no call follows; before, the program ran
+  on and each call that left the argument out raised. A nested def's default already ran where
+  the def does. Other defaults are constants, which read the same however often. Known gap: a
+  method's default raises in a frame named `<module>`, where CPython names the class body's
+  frame by the class. A method's default that reads a name its class body binds (a field, a
+  method) is rejected (`Decl.module_shape`, "not supported yet"): CPython reads the class's
+  value there, where Snakehead reads module names only
+  (`tests/rejects/default_class_name.py`). `tests/expect/raise/final_divide_zero.py`,
+  `final_shift_negative.py`, `default_divide_zero.py`.
+- `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
+  message, a str, is made only then.
+- **Raising a built-in fault** (decision 2): `raise ValueError("bad")` in any module, and
+  likewise `IndexError`, `KeyError`, `ZeroDivisionError`, `OverflowError`, `RuntimeError`,
+  `TypeError` and `NotImplementedError` (`Stdmods.fault_kinds`), as a bare name, with no argument
+  or with one `str`. It is the runtime call `snakehead::raise_fault<K>(message)`, a fault: it stops
+  the program with CPython's type and message at the line of the `raise`, running the cleanups
+  on the way out. A `KeyError`'s message is its argument's repr, and an empty message prints the
+  type alone, as CPython's traceback does (`tests/expect/raise`). It cannot be caught, by the
+  rules every fault has: `except ValueError` (or any of these names) is rejected by
+  `Check.check_try` (`Builtins.fault_types`), and `except Exception` / `BaseException` around a
+  body that can fault, this call included, directly or in a function it calls, by
+  `Effects.reject_broad_handlers`. A handler of a user exception class is allowed around it, as
+  it would not catch the fault under CPython either. Creating one of these exceptions outside
+  a `raise`, other arguments, and the other built-in exceptions (`raise LookupError(...)`) stay
+  rejected (`tests/rejects/raise_fault_*.py`, `builtin_exception_raised.py`).
+- An empty list, dict or set (`[]`, `{}`, `set()`, `dict()`) takes its type from where it goes,
+  as mypy does: an annotated variable, a parameter, a field, a declared return type, or the other
+  branch of a conditional expression (`ys = [n] if n else []`). `x or []` is rejected: `and` and
+  `or` outside a condition give a bool only (write `x if x is not None else []`). `any()`,
+  `all()`, `len()` and `sum()` of an empty literal without a type give CPython's answer
+  (`False`, `True`, `0`, `0`).
+- A comparison chain `a < b < c`: each operand evaluated once, a later one only if the
+  comparisons before it hold. Where a later operand needs statements before it (a raising
+  call, a comprehension) or a middle one is read twice and is not stable (`a < f() < g() < c`),
+  the chain is a bool set step by step, each step under an `if` on the one before.
+- `[elt for x in xs if c]`, `{elt for ...}` and `{k: v for ...}`, with several `for`s, tuple
+  targets and conditions, anywhere an expression may appear. It becomes loops adding to a
+  hidden list, set or dict (a dict's key before its value, as CPython evaluates them); its
+  variables are its own, as in Python 3. As the whole value of an assignment or a return the
+  loops come before the statement; elsewhere the HIR holds it as a `Comp` (its statements and
+  the hidden local), lowered where it is among the statement's other operands, so Python's
+  order of evaluation and short-circuiting (`and`, `or`, `if`-`else`, a `while` condition) hold.
+- A generator expression as the one argument of `sum`, `min`, `max`, `sorted`, `list`, `set` and
+  `str.join`, which take all its elements before doing anything else, is the list (set)
+  comprehension it amounts to. `any()` and `all()` (of a generator expression, a list or any
+  iterable) are a loop that stops at the first true (false) element, as CPython stops taking
+  elements; with several `for`s the outer loops stop too. `min()` and `max()` of a generator
+  expression with `key=` are rejected: CPython calls the key between the elements.
+
+The runtime functions for these (`ipow`, `lshift`, `rshift`, `mod` and `floordiv` on doubles,
+`fpow`, `assertion_text`) are in `runtime/` (core.hpp, str.hpp).
+
+## Lists
+
+Besides `append`, `xs[i]` and `len`: `pop()`, `pop(i)`, `insert(i, x)` (the index clamped),
+`extend(ys)`, `remove(x)` and `index(x)` (ValueError when absent), `count(x)`, `clear()`,
+`reverse()`, `copy()`, `sort()` and `sort(reverse=True)` (CPython's sort, below); `xs + ys`, `xs * n`,
+and `xs += ys` and `xs *= n`, which change the list itself (other names for it see the
+change), as in Python; `del xs[i]`; `list(xs)`; `sorted(xs)`, `min(xs)`, `max(xs)`, `min(a, b,
+...)` and `max(a, b, ...)` of one type (CPython returns the argument itself, so int and float
+are not mixed). Without `key=`, `sort()`, `sorted()`, `min()` and `max()` of a list order what a
+key may give (below), the missing key being the identity: a list of tuples of ints, floats,
+strs and bools sorts in CPython's order. `remove`, `index` and `count` on dataclass elements are rejected, as `in` is
+(CPython compares their fields).
+
+- **Order**: `<`, `<=`, `>` and `>=` of two lists of one type (chains of them too), as
+  CPython's `list_richcompare` orders them: the first position whose items are not equal
+  (`py_eq`) decides, by the operator on those items; when one list is a prefix of the other,
+  the lengths do (`snakehead::list`'s operators, `runtime/include/snakehead/dict.hpp`). The items
+  are what a key may give, or lists of those (below), so a list of lists sorts, and `min()` and
+  `max()` take lists (`max([a, b])`, `max(a, b)`). A float item is one of the
+  container-comparison warnings (a nan compares by value; "Warnings").
+  `tests/cases/list_order.py`.
+
+- Slices: `xs[a:b]`, and with a step `xs[a:b:c]`, `xs[::-1]` (bounds and step as CPython's
+  `PySlice_AdjustIndices` takes them; an omitted bound is `nullptr` in the C++, a zero step a
+  ValueError); `xs[a:b] = ys` (any length) and `xs[a:b:c] = ys` (as many values as positions,
+  CPython's ValueError otherwise; `ys` may be `xs`); `del xs[a:b]` and `del xs[a:b:c]`.
+- `key=None` is no key, for `sort()`, `sorted()`, `min()` and `max()`.
+- **CPython's sort** (`runtime/include/snakehead/listsort.hpp`, a port of CPython 3.14.0's
+  `listsort` in Objects/listobject.c, used under the PSF License Agreement, with the rest of CPython's LICENSE:
+  `snakehead/runtime/LICENSE-CPYTHON`): Timsort with
+  the powersort merge policy, its runs (a descending one reversed, its equal stretches first),
+  binary insertion up to minrun, and the merges with galloping and `min_gallop`. It makes
+  CPython's comparisons, the same number, in the same order, with the same operands (the
+  runtime test `tests/runtime/listsort_counts.cpp` counts them against CPython's), so a float
+  list with a nan, or nan keys, sort in CPython's order: `sort()`, `sorted()`, `key=` and
+  `reverse=True`, which reverses the list, sorts it and reverses it again, as CPython does
+  (equal elements keep their order). `min()` and `max()` walk the elements as CPython's
+  `min_max` does (the first kept, replaced only by one that compares less, or greater), so a
+  nan is the result only where it comes first. A tuple holding a nan, as an element or a key,
+  compares by value (below). This settles SPEC.md 4.3 row 9 (the nan sort).
+- `sort(key=f, reverse=...)` and `sorted(xs, key=f, reverse=...)`: the keys computed first, once
+  each and in order, while the list is empty (CPython empties it during a sort: a key that looks
+  at it sees no elements, one that adds to it is a ValueError), then CPython's sort by them. `f` is
+  a lambda, a function, a function value, or `len`, `abs`, `str`, `int`, `float`, `ord`, `repr`
+  or `str.lower` and the like (the compiler writes the lambda); a closure is passed as its
+  struct, so it is not allocated. Keys are ints, floats, strs, bools, or tuples of them; a nan
+  float key sorts in CPython's order (above). A tuple holding a nan, as an element or a key, for
+  `min()` and `max()` too, compares by value with no error (SPEC.md 4.3 row 8, V1): under
+  C++20, `std::pair` and `std::tuple` compare through `<=>`, which stops at the first item that
+  is not equal, an unordered nan included, so their `<` and `==` compare by value (`(nan, 1) <
+  (nan, 2)` is False, as CPython answers for two nan objects; `tests/runtime/nan_by_value.cpp`).
+  Only CPython's identity shortcut (the same nan object equal to itself) is left out, which is
+  8.1 item 13.
+- `min(xs, key=f)`, `max(xs, key=f)`, `min(a, b, key=f)`, `default=` (of the elements' type, or
+  `None` for objects): the key of each element once, in order; elements of any type.
+- `sum(xs)` and `sum(xs, start)` of ints and of floats. Floats are added as CPython 3.12 and
+  later add them: the start plus the first element, then Neumaier's compensated sum, its
+  compensation added at the end when it is finite. `sum()` of floats needs a float start
+  (`sum(xs, 0.0)`): without one it is a compile error (SPEC.md 4.3 row 6, option (b)), since of
+  an empty list CPython gives back the int start, which a float result cannot hold.
+
+A list of bools keeps its elements in a struct of one bool: `std::vector<bool>` packs them into
+bits that no `bool&` can refer to.
+
+**Elements are values** (SPEC.md 5.3 T7): `xs[i]`, `xs.unchecked(i)`, a tuple's `t[i]`, a
+dict's `d[k]` (and `getitem_u64`) and a list's iterator give the element by value, never a
+reference into the storage, which a resize or a `pop` would leave pointing at a stale slot.
+`xs[i] = v` is `xs.set(i, v)` (`set_unchecked(i, v)` for a proven index), which runs the write
+barrier itself; `xs[i] op= v` reads, combines and stores back with `set()`, as CPython's
+`__getitem__` and `__setitem__` do, the container and the index evaluated once (`Lstmt`,
+`AugIndex`); an element that changes in place (a list's `+=`, a set's `|=`) is changed and then
+stored back. `d[k] op= v` looks the key up twice, as CPython does, except where the combination
+runs no user code and raises nothing (`+ - *` of an int or a float, `& | ^` of an int, `+` of a
+str) and `v` is a name or a constant: there `d.update(k, snakehead::aug_add{}, v)` looks it up
+once, which is what may run under the dict's lock (SPEC.md 5.3 T7).
+
+**Range proofs** (R1, R2, `Analysis.prove_indices`). `xs[e]` on a local list (or str)
+compiles to `xs.unchecked(e)`, without the bounds check and the negative wrap, where `e >= 0`
+and `e <= len(xs) - 1` are proven wherever it runs; every other index keeps its check, and its
+IndexError. A field path (`self.items[i]`) always keeps its check, even where the same proof
+would hold of a local: another thread may resize a field's list between the proof and the read
+(the shared heap has data races). A field path still names a length in the bounds (`len(self.items)`,
+a length alias `n = len(self.items)`, R2), just never an unchecked index. Known of an int
+expression are a lower bound and upper bounds `len(xs) - c`: for constants, `len(xs)`, a length
+alias, a `range()` counter, and any of them plus or minus a constant. A counter (one only its
+`range()` loops assign, `Hir.var.raw`) of step 1 is at least its start's lower bound and at most
+its stop minus one; of step -1, at most its start and above its stop; `reversed(range(a, b))` (a
+start of `RangeLast (a, b, 1)`) is at most `b - 1`. So `range(len(xs) - 1)` proves `xs[i + 1]`,
+`range(1, len(xs))` proves `xs[i - 1]`, and in n-body's `n = len(bodies)`,
+`for i in range(n)`, `for j in range(i + 1, n)` both indexes are proven. A counter's upper
+bounds hold only where its loop's body keeps every length (`body_keeps_lengths`: no call but
+pure builtins and pure methods of value classes, no call of a function value, no augmented
+assignment to a list through any name, field or element (`ys *= 0`), no print, format, comparison
+or truth test of a value that may run the program's code (an item's `__repr__`), no `try`,
+`with`, iterator loop, `yield` or `await`; an append to the list a comprehension builds is
+allowed) and does not assign the list. A length alias `n = len(xs)` holds from its assignment
+on, in its block and the blocks inside, up to a statement that may change a length or assigns
+`xs`; `n` must be assigned once in the function and not be shared with a closure. Proven counter
+arithmetic (`i + c`) keeps the checked `snakehead::Int` arithmetic: R4 is dropped (the
+measurement asked for does not justify turning defined wrapping into signed-overflow
+assumptions). `snakehead check --checks FILE` lists each list index that keeps its check, with
+why (`tests/checks`).
+
+## str
+
+`str()` and `repr()` take what `print` shows, lists, dicts and tuples included, and `None`
+(`print(None)` too).
+
+Besides the first slice's methods: `upper`, `lower`, `capitalize`, `title`, `swapcase`,
+`casefold`, and `isdigit`, `isdecimal`, `isnumeric`, `isalpha`, `isalnum`, `isupper`,
+`islower`, `istitle`, `isprintable`, `isidentifier`, `isspace`, `isascii`, on any text with
+CPython's results: full case mappings with the special casings (`'ß'.upper() == 'SS'`,
+`'İ'.lower()`, `'ﬃ'.upper()`), the final sigma rule wherever CPython lowers a character
+(`lower`, `capitalize`, `title`, `swapcase`), title-case digraphs (`'ǆ'.title() == 'ǅ'`).
+`repr()` escapes what `isprintable()` rejects. `zfill`, `center`, `ljust`, `rjust` (a fill of
+one character), `rfind`, `index`, `rindex`. `for ch in s` walks the code points.
+
+`find`, `rfind`, `index`, `rindex`, `count`, `startswith` and `endswith` within `s[start:end]`
+(positions in code points, adjusted as CPython adjusts them), `startswith` and `endswith` of a
+tuple of strs, `expandtabs`, `removeprefix`, `removesuffix`, `partition` and `rpartition` (an
+empty separator is a ValueError), `replace` with a count, `split` and `rsplit` with `maxsplit`
+(and `sep=None`: whitespace, the rest's trailing whitespace kept), `splitlines` (CPython's line
+boundaries; `keepends`). Keyword arguments of `split`, `rsplit`, `splitlines`, `expandtabs` and
+`replace` are taken. Slices with a step (`s[::-1]`) are in code points.
+
+`fmt % args` with a literal `fmt`: each conversion (`d i u x X o e E f F g G s r c`, flags
+`- + space # 0`, a width and a precision) becomes the f-string field it amounts to, over a tuple
+written out, a tuple value (evaluated once, its items read in order) or one value; a wrong count
+or type is CPython's TypeError, an error here. `%(name)s` conversions take a `dict[str, ...]`
+(evaluated once; a missing key is a KeyError fault); mixing them with positional ones is
+rejected. A `*` width or precision takes an int argument before the value (`"%*.*f" % (w, p,
+x)`): the arguments are then evaluated first, in order, and the spec is made when the program
+runs (`snakehead::percent_spec`: a negative width left-aligns, a negative precision is 0, as in
+CPython). `%a` and `%c` of a str are rejected. `"...".format(args)` with a literal template:
+numbered, automatic and named fields, `!r` and `!s`, specs with fields of their own, and lookups
+in a field, `{0.x}`, `{p[1]}`, `{d[key]}`, `{0[1].name}` (an index of digits is an int, of a
+list, a tuple, a str or a `dict[int, ...]`; another a str key of a `dict[str, ...]`, as CPython
+reads it); the arguments are evaluated first, once each, in order (hidden locals where they
+could have effects), as CPython evaluates them before formatting. `"...".format_map(d)` of a
+`dict[str, ...]`: the template's named fields are `d`'s items (positional ones are CPython's
+ValueError, an error here).
+
+`str.maketrans(x, y)` gives a `dict[int, int]`, `str.maketrans(x, y, z)` a `dict[int, int |
+None]`, `str.maketrans(d)` of a `dict[str, V]` or `dict[int, V]` a `dict[int, V]`;
+`s.translate(table)` takes a `dict[int, V]` with `V` an int, a str, or a union of int, str and
+None (`snakehead::str_translate`: an int beyond `range(0x110000)` is CPython's ValueError, a fault).
+Unequal lengths and a str key of more than one character are CPython's ValueErrors (an error
+here when both are literals).
+
+The Unicode tables are `runtime/src/unicode_data.cpp` (and `.hpp`), generated by
+`python tools/unicode_tables.py` (`--check` to compare) with CPython 3.14, so they match its
+Unicode 16.0.0: every property and mapping is CPython's own answer for the character
+(Case_Ignorable from where `lower()` puts a final sigma), never read from Unicode data files.
+308 distinct records behind a three-level index up to U+E01EF, about 35 KiB in all.
+`tests/cases/unicode.py` compares the methods with CPython over words in many scripts and over
+whole blocks of code points (those Unicode 15 and 16 agree on, so CPython 3.12 in WSL gives
+the same output); a run over all 1,114,112 code points matched CPython 3.14 when the tables
+were made.
+
+f-string format specs follow Python's mini-language, `[[fill]align][sign][z][#][0][width]
+[,|_][.precision][type]`, for ints (`b c d o x X n` and the float types), floats (`e E f F g G n
+%` and none), strs and bools (as ints, as `bool.__format__` does with a spec): `z` (a negative
+float that rounds to zero loses its sign), `#` for floats (a point always; `g` keeps its
+trailing zeros), and zero padding with a separator (the zeros grouped too, as CPython groups
+them). The compiler checks a written spec as CPython would and rejects it with CPython's reason;
+the runtime's `format_int`, `format_float`, `format_str` and `format_bool` write it. A spec with
+fields of its own (`f"{x:{w}.{p}f}"`) is made when the program runs, after the value, and
+checked then (`snakehead::check_spec`: CPython's ValueError and message).
+
+## bytes and bytearray
+
+`bytes` and `bytearray` follow CPython 3.14's behaviour and messages. A `bytes` is an
+immutable heap object laid out as a str is (`snakehead::BytesObject`: its length, then its bytes
+and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one is a null
+handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
+`HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
+`runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
+`compiler/lib/semantic/bytes_check.ml`.
+
+- **Literals**: `b"..."` with every escape the parser takes.
+- **Constructors**: `bytes()`, `bytes(n)` (zeros; a negative `n` is CPython's ValueError, a
+  fault), `bytes(xs)` of a `list[int]`, a tuple display or a `range()` (a byte outside
+  `range(256)` is a ValueError fault), `bytes(b)` of a bytes or a bytearray, `bytes(s, encoding)`
+  and `bytes(s, encoding=..., errors="strict")`; `bytearray(...)` alike. `bytes.fromhex(s)` and
+  `bytearray.fromhex(s)` (CPython's whitespace rules and messages).
+- **Operations**: `len`, indexing (an `int`; IndexError fault), slicing with or without a step
+  (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
+  `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
+  left operand's type), `*` by an int on either side, truth, `hash` of a bytes (CPython's
+  SipHash13 of the bytes, so `hash(b"abc")` equals CPython's under `PYTHONHASHSEED=0`; a bytearray
+  is unhashable, an error), `repr`, `str` and `print` (`b'...'`, `bytearray(b'...')`, quotes
+  chosen as CPython chooses them), `!r` and `{}` in f-strings, `list(b)`.
+- **bytearray changes**: item assignment (`set()`: an int outside `range(256)` is the ValueError
+  `byte must be in range(0, 256)`, the index CPython's IndexError), `ba[i] += n` (read as an int,
+  written back through the same `set()`: a byte does not wrap), slice assignment with or without a
+  step (an extended slice of another length is CPython's ValueError), `del ba[i]`, `del ba[a:b:c]`,
+  `append`, `extend` (a bytes, a bytearray or a list of ints), `pop`, `insert` (clamped, as
+  CPython clamps it), `remove`, `clear`, `reverse`, `copy`, `+=` and `*=` in place. On a `bytes`
+  each of these is an error (CPython's TypeError or AttributeError); `b += x` and `b *= n` of a
+  bytes make a new one, as in CPython.
+- **Methods** of both: `decode`, `hex`, `find`, `index`, `count`, `startswith`, `endswith` (each
+  with `start` and `end`, positions adjusted as CPython adjusts them; a part may be an int),
+  `split` (whitespace, or a separator; `maxsplit`), `join` of a `list[bytes]` or
+  `list[bytearray]`, `replace` (a count; an empty `old`), `strip`, `lstrip` and `rstrip` (with
+  bytes to strip or none), `upper` and `lower` (ASCII only, as CPython). `str.encode`.
+- **Sizes**: `bytes(n)`, `bytearray(n)`, `b * n`, `ba * n` and `ba *= n` follow SPEC.md 4.3's
+  memory rule (`check_request`, "Memory" under "Exceptions"): `b * n` past 2**63 - 1 bytes is
+  CPython's `OverflowError: repeated bytes are too long`, `bytes(n)` within 33 bytes of it
+  `OverflowError: byte string is too large`; above 2**60 bytes a `MemoryError`.
+- **Codecs**: utf-8, ascii and latin-1, by any of CPython's spellings and aliases, looked up as
+  CPython's codec registry looks them up: lower case, `encodings.normalize_encoding`, then
+  `encodings.aliases` (the name, then with each `.` a `_`), then the codecs' module names
+  (`Bytes_check.codec_of_name`, and `codec_named` in `runtime/src/bytes.cpp` for a name given
+  when the program runs). A non-ASCII character in a name counts as a letter, which is dropped
+  (CPython takes a non-ASCII character that is not a letter or a digit as punctuation).
+- **The codec's name and `errors`**: any str, in `str.encode`,
+  `bytes.decode`, `bytearray.decode`, `bytes(s, encoding, errors)` and `bytearray(...)`.
+  - A literal name the runtime has, with `errors` "strict" or none, is resolved when compiling:
+    the codec's own encoder or decoder is called, with no lookup when it runs.
+  - A computed name or errors is looked up when the program runs (`snakehead::encode_named`, `decode_named`), as CPython does: a
+    NUL in the name or the errors is its ValueError (`embedded null character`); an unknown
+    name its LookupError (`unknown encoding: NAME`); the error handler is looked up only when
+    the codec meets an error, and an unsupported one is then the LookupError of an unknown
+    handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
+    catchable.
+  - The handlers "strict" (the default), "ignore", "replace" and "backslashreplace" are applied,
+    for a literal `errors` too (which is compiled to the named path): "ignore" drops
+    the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
+    and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
+    byte of a decode error, or each character's code point of an encode error (`\xNN`,
+    `\uNNNN` or `\UNNNNNNNN`). A run of code points is one encode error, as in CPython's message.
+  - A literal name the runtime does not have is an error, as is one holding a NUL:
+    CPython may have that codec (utf-16), and telling its names
+    apart would need their list in the compiler (`tests/rejects/bytes_unknown_encoding.py`).
+  - A literal `errors` naming a handler the runtime does not have is an error. A computed
+    `errors` gets a `cpython-may-diff` warning ("Warnings" in differences.md):
+    `tests/warnings/codec_errors.py`.
+  - Differences from CPython: CPython's other codecs (utf-16, cp1252, ...) are unknown here, so
+    a computed name of one raises LookupError (`unknown encoding`) where CPython encodes, and
+    its non-text codecs (rot13, base64) give CPython's other LookupError text; a computed
+    `errors` naming one of CPython's other handlers ("surrogateescape", "xmlcharrefreplace", ...)
+    raises LookupError where the codec meets an error, where CPython applies it
+    (`tests/expect/bytes/error_handler_unsupported.py`).
+- **Decoding and encoding errors**: decoding errors are CPython's UnicodeDecodeError (`'utf-8'
+  codec can't decode byte 0xff in position 1: invalid start byte`, the range of bytes for a
+  truncated sequence), encoding errors its UnicodeEncodeError (`characters in position a-b` for a
+  run). Both are catchable, as the other built-in errors are (their args are the message alone,
+  not CPython's five items yet). Their own attributes are CPython's: `encoding`, `object` (the
+  bytes decoded, the str encoded: the whole of it), `start`, `end` (in bytes, in code points) and
+  `reason`, which the codec stages with the message and the fault puts into the object
+  (`detail::stage_unicode_error`, `UnicodeError`'s fields; print()'s strict stdout too).
+  `UnicodeEncodeError(encoding, object, start, end, reason)` made by the script takes them from
+  its five arguments; one made otherwise has none, and reading one raises TypeError
+  (`tests/cases/unicode_error_attributes.py`). They are read, not assigned.
+- **Typing**: `bytes` and `bytearray` in annotations, lists, dict values and dict keys (bytes;
+  hashed and compared by content).
+
+**Left out** (each an error that says so):
+- `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
+  `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
+- error handlers other than `"strict"`, codecs other than the three (above);
+- `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
+  `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be
+  read by a job, as a str one);
+- `startswith`/`endswith` of a tuple, `hex(sep)`, `int(b)` of a bytes, `%` formatting of bytes,
+  and the other methods (`rfind`, `rindex`, `partition`, `rsplit`, `splitlines`, `center`,
+  `isdigit` and the other tests, `translate`, `maketrans`, `title`, `zfill`, ...);
+- a bytes or a bytearray where a `list[int]` is expected (they are taken where an argument is
+  a bytes-like object; `list(b)` converts).
+
+**Later**: snakehead.ffi's `char` and `char *` map to `bytes` (a pointer into the
+object's NUL-terminated data, for an argument) and a bytearray for writable buffers.
+
+## Tuples
+
+A pair is a `std::pair`, a longer tuple a `std::tuple`. `t[k]` with a constant `k` (negative
+from the end) is the item, of its own type (`std::get<k>(t)`); an index known only when the
+program runs needs items of one type (`snakehead::tuple_index`: an IndexError fault past either
+end).
+
+**Unpacking** (`a, b = t`, `[a, b] = t`) takes a tuple (or a NamedTuple) of as many items. Its
+targets may be fields, items and nested tuples as well as names (`self.x, self.y = x, y`,
+`xs[i], xs[j] = xs[j], xs[i]`, `a, (b, c) = v`, `for i, (a, b) in ...`, in comprehensions too):
+the checker unpacks the value into hidden locals (`Context.Hidden.unpacked`) and then assigns
+each target from left to right, its own operands (an object, an index) evaluated when it is
+assigned, which is CPython's order. In `__init__` a field assigned so is declared as by
+`self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
+(`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
+right; an empty container there (`a = b = []`) is rejected, since its type would come from
+neither target. Starred targets (`first, *rest = xs`) are not supported yet. At a module's top both are rejected for now: a module variable is assigned one name at a time there (`tests/rejects/module_chained.py`).
+
+`tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
+copies them: a later change to the list does not reach it), and of a tuple itself (the same
+value, as CPython gives it); `tuple()` is `()`. `x in t` of a fixed tuple of one item type
+compares `x` with each item by `==` (`snakehead::py_contains`); a tuple of several item types
+is rejected, and a u64 is not looked up there yet. The order comparisons `<`, `<=`, `>`, `>=`
+of two tuples of one type compare the items in turn (`std::pair`'s and `std::tuple`'s
+lexicographic order) when the items are ints, floats, strs, bools or such tuples; a float item
+is one of the container-comparison warnings (a nan; "Warnings"). Concatenation `t + u` of two
+fixed tuples is their items joined in order, of any item types (`snakehead::tuple_concat`: a
+`std::tuple_cat`, a two-item result made a `std::pair` as a fixed two-item tuple is).
+`len(t)` and `bool(t)` of a fixed tuple are constants (its length is its type's), where `t` is a
+name, a field or a literal of such reads (`len((1, 2))`, `bool(())`; another expression is
+rejected for now, since its evaluation would be left out; `tests/cases/tuple_len_truth.py`).
+`tests/cases/tuple_values.py` and `tuple_concat.py` cover these, `tests/rejects/tuple_*.py` the
+rejects.
+
+## Dicts and sets
+
+Keys and elements are ints, floats, strs, bools, Enum members, fixed-width numbers, or tuples of
+them (nested too), objects with a `__hash__` of their own and frozen dataclasses (Classes), and
+some unions (Unions).
+A dict keeps insertion order and a set is walked only through `sorted()`, so the hash needs only
+to agree with equality: `-0.0` and `0.0` are one key, as in CPython. A nan key or element (alone
+or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
+compiled code cannot tell. The check is inlined in each dict and set method that takes a key,
+so the fault is reported at the Python line.
+
+A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,
+`d.pop(k)`/`d.pop(k, default)`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
+`d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
+get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
+std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a
+default), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
+new dict). A set's are `s.add`, `s.remove`, `s.discard`, `s.clear`, `s | s2`, `s & s2`, `s - s2`
+and `sorted(s)`. A list, a set, a frozenset or a `tuple[T, ...]` makes a set (`set(xs)`, a copy
+for a set; `snakehead::set_of`), `set()` and `dict()` are empty where their type is annotated,
+and `dict(d)` copies a dict. A dict display may unpack another dict (`{**d, "k": v}`): each
+unpacked dict is copied where it stands and its entries merged in source order, a later key
+winning, as CPython's display does (`snakehead::dict_merged`; `tests/cases/dict_unpack.py`).
+
+**Dict views**. `d.keys()`, `d.values()` and `d.items()` outside a
+`for` are values of their own types, typeshed's `dict_keys[K, V]`, `dict_values[K, V]` and
+`dict_items[K, V]` (`Hir.TDictView`), as ty and mypy type them: C++ values
+`snakehead::dict_keys<K, V>`... (`dict::keys_view()`...) holding the dict's heap object, so they are
+live, as CPython's: a key added after the call is in the view. `len()`, truth, iteration (a `for`
+over a view value uses the dict's iterator, which faults with CPython's `RuntimeError`,
+"dictionary changed size during iteration", when the dict's size changed meanwhile, and "keys
+changed" only for an entry found after as many as it had at the start, as CPython's dictiter),
+`in`
+(a keys view is the dict's lookup; a values or items view searches its elements, a value
+compared by `==`), `print`/`str`/`repr`/f-strings (`dict_keys(['a'])`, as CPython's repr), and
+`==` as CPython compares them: a keys or items view as a set, with a view of its kind, a `set` or a
+`frozenset` (`snakehead::view_eq`), a values view by identity (each call makes a new view with a
+serial of its own, so `d.values() == d.values()` is `False` and `vs == vs` is `True`). A keys or
+items view takes `&`, `|`, `-` and `^` with a view of the same elements, a set or a frozenset,
+giving a new `set` (both operands made sets first; `set ^ set` is supported for it). What takes
+all the elements at once (`list()`, `tuple()`, `sorted()`, `set()`, `frozenset()`, `sum()`,
+`min()`/`max()`, `str.join()`) takes the view's list (`dict_keys::list()`, one allocation:
+`list(d.keys())` makes the one list CPython makes). The lazy consumers, `iter()`, `zip()`, `map()`,
+`filter()` and `enumerate()` outside a `for`, take the dict's own iterator
+(`snakehead::iter_view`), and `reversed()` walks the entries from the last
+(`snakehead::reversed_view`), both live with CPython's `RuntimeError` when the dict changes size
+between two steps (`for x in enumerate(d.items())` and the other `for` forms loop over the dict
+itself, no iterator made). Indexing a view, `append()` and the other list methods are compile-time errors with
+mypy's messages; `isdisjoint()`, `.mapping`, `is` between views and `==` with other types (a list:
+CPython's `False`) are not supported by Snakehead yet. A view has no name in `typing` (typeshed's
+classes are private), so a hint cannot name one: `snakehead annotate` leaves such a variable or
+field unwritten (`KeysView[K]` and the other abstract types are not supported yet). `for k in
+d.keys()`, `for k, v in d.items()` and `sorted(d)` are what they were: loops over the dict itself,
+no view made (`tests/cases/dict_views.py`). A dict itself where its keys are taken at once
+(`list(d)`, `tuple(d)`, `set(d)`, `sorted(d)`, `min(d)`, `max(d)`) gives its keys view's list, a
+snapshot in the dict's order (`tests/cases/dict_keys_taken.py`).
+
+Dicts and sets cross the host boundary as themselves, without a copy (The host API and the
+project file; SPEC.md 5.2 B13–B16).
+
+`==` and `!=` on lists, dicts and tuples compare item by item, on sets by their elements (the
+same size, and each element of one in the other), as CPython compares them
+(`snakehead::py_eq`). A float nan item makes two containers unequal even when CPython finds the same
+float object in both (its identity check), as for dataclass fields.
+
+## Built-in functions
+
+Besides those of the sections above (`print`, `len`, `abs`, `int`, `float`, `str`, `repr`,
+`bool`, `ord`, `chr`, `sorted`, `min`, `max`, `sum`, `any`, `all`, `isinstance`, `next`), with
+their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
+
+- `print(..., sep=s, end=e)`: strs (or None, the default), evaluated after the values in the
+  order written (`snakehead::print_with`, `print_stderr_with` with `file=sys.stderr`). Every
+  argument is evaluated first, then each value is converted to its text in order (its `__str__`
+  where its class has one), as CPython does: where a conversion comes before an argument that
+  can have effects, the values are held in hidden locals first
+  (`tests/cases/print_argument_order.py`). The text
+  goes to the stream as it is, so a line may be written in parts (`end=""`); a line sink
+  (`set_line_sink`, a host collecting each thread's lines) gets a line once its newline is
+  written. In the browser build without node each write is shown as a line of its own.
+
+- `round(x)` of a float is an int, a half to even (nan a ValueError, an infinity or a value
+  beyond 64 bits an OverflowError: a conversion); of an int, the int. `round(x, n)` of a float is x correctly
+  rounded to n decimal places on its exact binary value, a half to even, as CPython's
+  `double_round` gives it (`round(2.675, 2)` is 2.67); the runtime takes the exact decimal
+  expansion (`std::to_chars`, 1074 places) and reads the rounded digits back with `strtod`.
+  `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; a result beyond 64
+  bits wraps modulo 2**64, as int arithmetic does (CPython gives a bigger int; SPEC.md 8.1 item 20). `round(x, None)` is `round(x)`.
+- `divmod(a, b)`: `(a // b, a % b)` of ints, or of floats where either is one, by the same
+  rules (and faults) as `//` and `%`.
+- `pow(a, b)` is `a ** b`; `pow(a, b, m)` of ints is computed modulo m (64-bit products done in
+  128 bits, or by doubling where there is no 128-bit division), a negative b through a's
+  inverse modulo m as CPython 3.8 does, the result of m's sign; m 0 and a base with no inverse
+  are ValueErrors. Floats with a modulus are rejected (CPython's TypeError).
+- `id(x)` of a value with an identity of its own, as `is` compares it (SPEC.md 3.6 N9): an
+  object of a class (not a value struct or a NamedTuple), a list, a dict, a set or a bytearray,
+  whose identity number it gives (`snakehead::id_of`, `snakehead::gc::identity`), the same for
+  the object's life, as CPython's. It is not the object's address: the collector numbers an
+  object at the first ask (an odd number, from a table of the object's heap with no lock), so
+  that a collector that moves objects keeps it; an object in its function's frame, which never
+  moves, gives its address (even). `id()` of a value that is no heap object here (an int, a float, a str, a bytes, a
+  tuple, a frozenset, a value struct), and of one that may be None, is not supported yet
+  (`tests/cases/id_identity.py`, `tests/rejects/id_of_*.py`).
+- A bool where CPython takes its int (bool derives from int): `True + True`, `2 * flag`,
+  `-flag`, `+flag`, `~flag`, `int(flag)`, `float(flag)`, `abs(flag)`, and a bool compared with
+  ints and floats or ordered (`5 > 3 == True`, `False < True`) compute with its int 1 or 0
+  (`Builtins.bool_int`) and give an int (a float), as in CPython; `&`, `|` and `^` of two bools
+  stay a bool. `~flag` warns (cpython-diff): CPython 3.14 also prints a DeprecationWarning there.
+  A bool stored where an int is expected stays rejected (a compiled int cannot keep it a bool,
+  SPEC.md 8.1 item 19; `tests/cases/bool_arithmetic.py`).
+- `hex(n)`, `bin(n)`, `oct(n)` are `f"{n:#x}"` and so on; `format(x)` and `format(x, spec)` are
+  `f"{x}"` and `f"{x:spec}"`, a spec that is not a literal read when the program runs (an
+  invalid one CPython's ValueError, a fault).
+- `hash(x)` gives CPython 3.14's values on a 64-bit platform: ints modulo the Mersenne prime
+  `2 ** 61 - 1` with their sign, floats by their exact value (`hash(2.0) == hash(2)`), infinities
+  +-314159, tuples by CPython's xxHash-based combination, frozensets by its shuffled exclusive
+  or, a plain Enum member by its name's hash, an IntEnum or StrEnum member by its value's, an
+  object by its own `__hash__` (-1 made -2, as CPython makes it). `hash()` of a nan is a
+  ValueError, `cannot hash a nan` (SPEC.md 4.3 row 7): CPython hashes the float object's
+  identity, which compiled code has not; a nan as a dict key or a set element is `cannot use a
+  nan as a dict key or a set element`.
+  **A str is hashed as CPython hashes it under `PYTHONHASHSEED=0`** (SipHash-1-3 of its code
+  points as CPython stores them, one, two or four bytes each, with a key of zeros): CPython's
+  own key is random per process, so a program printing a str's hash gives another number
+  under CPython each run unless PYTHONHASHSEED is set; Snakehead gives the one fixed answer
+  CPython gives with the seed 0. `tests/corpus_test.py` runs CPython with `PYTHONHASHSEED=0`.
+  These are the hashes `hash()` gives; dicts and sets keep their own (they need only agree
+  with equality, Dicts and sets).
+- `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
+  the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
+- `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
+  `enumerate(xs, start)` give iterators: script-heap
+  objects with a generator's protocol (`snakehead::Iterator<T>`), so they are `Iterator[T]` values
+  wherever a generator is one: in a `for` loop, `next()`, as an argument or a field, and in the
+  builtins that take every element (`list`, `set`, `frozenset`, `sorted`, `sum`, `min`, `max`,
+  `any`, `all`, `str.join`), which take them through the comprehension that collects them. So
+  do generators: a generator call, or a generator (any `Iterator[T]`) held in a local or in a
+  field of self or of a local (`sorted(g)`, `list(self.items)`); an iterator given by another
+  expression (a method's result) is not taken yet: assign it to a local first.
+  - `iter()` of a list follows CPython's list iterator (it sees appends, and stays at its end
+    once it got there); of a str, its code points; of a generator, the generator. `for x in
+    iter(xs)` is `for x in xs`.
+  - `reversed()` of a list follows CPython's reverse iterator (it stops where its index is no
+    longer in a list that shrank); of a str, its code points backwards. `reversed(range(...))`
+    is supported only in a `for` loop (or a comprehension's), where it counts down from the
+    range's last value (`snakehead::range_last`), its start read once.
+  - `map()` takes a function value, a lambda, or a built-in of one argument (`map(str, xs)`,
+    `map(str.upper, words)`, as the lambda calling it), whose parameter types are the
+    sources' element types; several sources stop at the shortest, taken in order as CPython
+    takes them. `filter(None, xs)` keeps the elements that are true; a function's result is
+    tested as a condition is. What the function raises comes out of the loop or `next()`
+    (Effects: resuming a map's iterator may raise what its function's type may).
+  - `zip()` (`snakehead::zip_iter`) gives tuples of its sources' elements, taken in order, and
+    stops at the first source that ends (an element taken before it from an earlier source is
+    dropped, as in CPython); `strict=` is not supported yet. `enumerate()`
+    (`snakehead::enumerate_iter`) gives `(count, element)` pairs, its `start` (positional or
+    `start=`) an int. **`for t in enumerate(xs, start)`**, in a loop or a comprehension, makes no
+    iterator: it is a loop over `xs` itself (any `for` source: a range, a dict's view, a
+    generator...) with a hidden count (`Context.Hidden.count`) assigned with each element and
+    increased before the body runs; a `start` that runs code (other than a constant or a name)
+    keeps the iterator, which evaluates it after `xs` as CPython does. `dict(it)` of an iterator
+    of pairs (`dict(zip(keys, values))`, `dict(enumerate(xs))`) is the dict comprehension taking
+    them.
+  - Sources are lists, strs and iterators (a dict and a set are rejected: loop over a dict, sort
+    a set). A loop that lets go of a map or filter closes the generators it made itself
+    (`map(f, gen())`), so their `finally` runs as CPython runs it when the map is dropped; one
+    held elsewhere (`map(f, g)` with `g` a local or a field) is borrowed (`snakehead::borrow`) and
+    stays open. A loop over an iterator that owns no generator (a list's, a map of lists) has
+    no closing guard.
+- `frozenset[T]` (`snakehead::frozenset<T>`, the set's table behind a handle no method changes) is
+  hashable, so a dict key or a set's element (its key hash is an exclusive or of its
+  elements', which no order changes). `frozenset()` (of a type annotated), `frozenset(xs)` of a
+  list, a set, a str, a generator expression or an iterator; `len`, `in`, truth, `==`, `!=`,
+  `<=`, `<`, `>=`, `>` (subsets), `| & - ^`, `union`, `intersection`, `difference`,
+  `symmetric_difference`, `issubset`, `issuperset`, `isdisjoint` of one other frozenset, and
+  `sorted()`. Like a set it is not iterated in its own order, nor printed (CPython's order is
+  its hash order); a KeyError's message shows its elements in insertion order.
+
+## Fixed-width types
+
+`from snakehead import i8, i16, i32, i64, u8, u16, u32, u64, f32, f64` (SPEC.md 3.3). In CPython
+they derive from `int` and `float` (`cpython-compat/snakehead`), so the program runs unchanged and mypy
+checks it. A value of one is stored in its width:
+
+- fields (of classes and dataclasses, frozen value ones too), list elements, locals,
+  parameters and results, constants, and host API parameters and results (`counter.scale`);
+- **the integer types wrap**: `+ - * // % & | ^`, unary `- + ~` and
+  `<< >>` of one keep its type and wrap modulo its width, with nothing to check
+  (`Check.fixed_binop`, lowered to `snakehead::fixed_add<T>` and the rest in `core.hpp`). The
+  other operand is the same type or an int, on either side; a shift takes the type of its left
+  operand and an int count (`int << u8` is an int). `/`, `**` and a float operand give what the
+  int they read as gives. Two widths do not mix (rejected: convert one). `x += 1` on an `i32`
+  target keeps the `i32`;
+- storing an `int` is explicit, as mypy requires: `i32(x)` keeps `x` modulo the width, the same
+  as `wrap_i32(x)` (`WrapFixed`; a constant is wrapped by the compiler). A literal above
+  2**63 - 1, up to 2**64 - 1, is accepted as the argument of `u64(...)` (bitboard masks:
+  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` compute an int first, which has
+  64 bits, so they are written as the literal;
+- a tuple literal (`(u8(255), u8(1))` is a `tuple[u8, u8]`, so its items and an unpacking of
+  it keep the type), a conditional expression whose branches are of one fixed type, and
+  `max()`/`min()` of arguments of one fixed type keep it, as CPython keeps the object. A
+  fixed-width branch or argument beside an int (or another width) is rejected: convert one;
+- a `u64` holds 0 to 2**64 - 1. Comparisons of one (with an int, a u64 or a float, exactly:
+  `snakehead::cmp_lt` and the rest), its truth (a condition and `bool()`), `print`, `str()`, `repr()`, f-strings and format
+  specs (`snakehead::format_u64`), `float()` and a float operand (one rounding of the u64), `/`
+  (`snakehead::truediv_u64` and the two mixed forms: the exact quotient rounded once) and
+  `hash()` (`snakehead::hash_u64`) take the whole range. `%d`, `%x` and `%o` read a
+  fixed-width item of a tuple as an int (`"%d %x" % (u8(250), u8(3))`);
+- a fixed-width integer where an `int` is expected (a parameter, a return, a typed variable or
+  field, an element or key stored) is rejected with "write int(x)": CPython would keep the
+  object there, and its arithmetic would wrap where compiled code's would not. Where it is only
+  compared or taken as an index (`n in xs`, `xs.pop(n)`, `xs.insert(n, v)`, `xs.remove(n)`,
+  `d[n]`, `d.get(n, v)`, `s.discard(n)`, `s.zfill(n)`: `Check.expect_read`) nothing keeps it,
+  and CPython's `==` and `__index__` give an int's result, so it is accepted. A `u64` is
+  compared there by its value (`snakehead::contains_u64`, `getitem_u64`, `get_u64`,
+  `pop_u64`, `count_u64`, `index_u64`, `remove_u64`, `discard_u64`): above 2**63 - 1 no int
+  of a list, set or dict equals it, so `m in xs` is False, `d.get(m, v)` is v and `d[m]` a
+  KeyError, as in CPython. `d[m]` stays an `Index` in the HIR, so `d[m] op= v` and `del d[m]`
+  take a u64 key too (`Lexpr.u64_key` lowers it to `getitem_u64`, the store of `d[m] op= v` to `setitem_u64`, `del` to `delitem_u64`);
+  `d[m] = v` stores the key and asks for `int(m)`. Taken as an index (`xs.pop(m)`, `xs.insert(m, v)`, `xs[m]`,
+  `s.zfill(m)`), one above 2**63 - 1 is an OverflowError fault, where CPython raises
+  IndexError or OverflowError;
+- `int(x)` gives a plain int; of a `u64` above 2**63 - 1, which no 64-bit int holds, it is an
+  OverflowError fault (`snakehead::widen_u64`), where CPython gives the big int (documented;
+  `tests/expect/fixed`). So are what read a u64 as an int and give an int: `round()`, `abs()`,
+  `divmod()`, `**` and `pow(m, e, mod)` of one above 2**63 - 1 (until `int` has arbitrary
+  precision). `round(x)` of a fixed-width integer is a plain int, as CPython's
+  `int.__round__` gives, so it no longer wraps. `abs(i64(-2**63))` and `divmod(i64(-2**63),
+  -1)` wrap as `abs(-2**63)` of an int does (`-2**63`; SPEC.md 8.1 item 20);
+- `f32(x)` rounds to the nearest float (OverflowError for a finite value beyond its range), and
+  arithmetic on an `f32` gives a plain `float`, so `x += 1.0` on an `f32` target is rejected;
+- a local, field or constant first assigned `i32(...)` is an `i32`, and so is a list, set, dict
+  or tuple literal of them, as mypy infers;
+- dict keys and set elements of a fixed-width type are stored in the width; printed in
+  containers too;
+- `reflect.set` of a fixed-width integer field keeps the int modulo the width, on both sides;
+- a module constant `f32(...)` of a constant float expression (`f32(1.0 / 3.0)`) is folded by
+  the compiler, as double arithmetic gives it, then rounded; one of another value (`f32(math.pi
+  / 2)`) would need a check when it is made, and is rejected.
+
+An `i32` is a `std::int32_t`, an `f32` a `float`. `f32(x)` checks where it is, through
+`fixed_overflow_`, which is not inlined and takes the Python line as an unused argument: the
+fault is reported by its return address, and without the line the C++ compiler merges the
+fault calls of two lines into one (the enum lookup's `enum_missing_` does the same).
+
+That alone does not stop clang: its tail merging still shares the final `snakehead::fault` call
+of several lines in one function (fault calls are cold and `[[noreturn]]`), and with it the
+return address, so the fault was reported at another line, or at none when the shared call
+lay in inlined runtime code. A build with debug information therefore passes
+`-mllvm -enable-tail-merge=false` to clang and em++ (a build with `--no-debug` keeps the
+merging; it reports no lines). `tests/corpus_test.py` checks the line: the innermost
+traceback frame in the program's file must be CPython's (on wasm as node runs it: the runtime
+reads the frames from V8's stack and resolves them with `llvm-symbolizer`; a report that still has
+a wasm offset goes through `snakehead run`, which turns the offset into the line).
+
+An uncaught user exception is reported the same way, at the line where it was first raised
+(CPython's innermost frame): `snakehead::raise` is not inlined and keeps its return address in the
+exception the first time, so a bare `raise` or a finally raising it again keeps that line.
+
+A fault in a cleanup (`finally`, `__exit__`) on the way out of another fault replaces it, and
+the report shows the first as its context, as CPython does: the first traceback, then "During
+handling of the above exception, another exception occurred:", then the second (decided
+`tests/cases/cleanups.py`).

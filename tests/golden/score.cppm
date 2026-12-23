@@ -39,7 +39,10 @@ struct ticker final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    std::int64_t _ = 0;
+    snakehead::Int _;
+    snakehead::Int _from_1;
+    snakehead::Int _to_1;
+    snakehead::RangeLoop<true> _range_1;
 
     explicit ticker(snakehead::Int n);
 
@@ -74,8 +77,10 @@ snakehead::Int counter();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
+    snakehead::trace(snk_h_tracer, SCORE);
     snakehead::trace(snk_h_tracer, HISTORY);
     snakehead::trace(snk_h_tracer, NAME);
+    snakehead::trace(snk_h_tracer, TICKS);
 }
 
 // score.py's top, which the initialisation runs.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """CPython 3.14 as the tests' oracle (X1).
 
 Every test that compares a compiled program with CPython runs the program under the CPython that

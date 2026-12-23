@@ -7,17 +7,17 @@ file totals.impl.cpp totals.py
 27 8 self.added = 0
 f 22 28 6 __init__
 31 10 def add_all(self, xs: list[int]) -> int:
-36 11 for x in xs:
-38 12 add(x)
-40 13 self.added += x
-43 14 return total()
-f 32 46 10 add_all
+38 11 for x in xs:
+42 12 add(x)
+45 13 self.added += x
+48 14 return total()
+f 32 52 10 add_all
 file report.cppm report.py
 0 13 main()
 file report.impl.cpp report.py
 0 13 main()
 22 6 def main() -> None:
-28 7 t = totals.Tally("report")
-31 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
-40 9 print(label(t.name), share(4))
-f 23 45 6 main
+31 7 t = totals.Tally("report")
+36 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
+55 9 print(label(t.name), share(4))
+f 23 65 6 main

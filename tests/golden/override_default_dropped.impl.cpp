@@ -107,27 +107,41 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<A> a_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<D>, A*, A*);
+    snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<D> d_obj;
+    snakehead::shadow::root<1>(snk_roots_, d_obj);
     A* a = a_obj.make();
+    snakehead::shadow::root<2>(snk_roots_, a);
+    snakehead::shadow::safe_point();
     // L17: print(a.g())
     double snk_h_dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_dflt_g_1);
+    snakehead::shadow::safe_point();
     A* d = d_obj.make();
+    snakehead::shadow::root<3>(snk_roots_, d);
+    snakehead::shadow::safe_point();
     // L19: print(d.g(3.0, k=1))
     double g_1 = d->g(3.0, 1);
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
     snakehead::print(g_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L21: print(d.g(k=1))
             double snk_h_dflt_g_2 = d->snk_h_dflt_g(1, 1.5, 1);
             SNK_CHECK(21);
+            snakehead::shadow::safe_point();
             snakehead::print(snk_h_dflt_g_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -136,10 +150,13 @@ void main()
             // L25: print(d.g(2.0))
             double snk_h_dflt_g_3 = d->snk_h_dflt_g(2, 2.0, 2);
             SNK_CHECK(25);
+            snakehead::shadow::safe_point();
             snakehead::print(snk_h_dflt_g_3);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -148,14 +165,18 @@ void main()
             // L29: print(d.g())
             double snk_h_dflt_g_4 = d->snk_h_dflt_g(3, 1.5, 2);
             SNK_CHECK(29);
+            snakehead::shadow::safe_point();
             snakehead::print(snk_h_dflt_g_4);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     d->snk_h_dflt_g(2, 4.0, 2);
     SNK_CHECK(32);
+    snakehead::shadow::safe_point();
 }
 
 // override_default_dropped.py's top, which the initialisation runs.
@@ -166,6 +187,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::override_default_dropped::main();
     SNK_CHECK(35);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (override_default_dropped.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -1,5 +1,5 @@
-// The tasks test's host (hand-written host code): a mock of the engine's 0.2 scheduler as SPEC.md
-// 9.4 C6 proposes it, before the core's own exists. A task runs a coroutine (an async def's
+// The tasks test's host (hand-written host code): a mock of a host's scheduler as SPEC.md
+// 9.4 C6 proposes it. A task runs a coroutine (an async def's
 // call); resuming it gives waiting, done, failed or stopped; what it waits on is a host object
 // deriving from snakehead::Awaitable, whose result generated code reads after the suspension
 // (typed per awaitable: Sleep gives an int, Fetch a str, Task nothing). The core carries no

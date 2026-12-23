@@ -12,21 +12,21 @@ f 43 48 14 visit
 63 18 def walk(node: Node, depth: int) -> int:
 68 19 if depth > 3:
 69 20 return depth
-72 21 return node.visit(depth + 1)
-f 64 75 18 walk
-78 24 def countdown(n: int) -> int:
-83 25 if n < 0:
-85 26 raise Bad()
-87 27 if n == 0:
-88 28 return 0
-91 29 return countdown(n - 1)
-f 79 94 24 countdown
-97 32 def leaf(n: int) -> int:
-102 33 return n + 1
-f 98 103 32 leaf
-106 36 def twice(n: int) -> int:
-112 37 return leaf(leaf(n))
-f 107 117 36 twice
+75 21 return node.visit(depth + 1)
+f 64 80 18 walk
+83 24 def countdown(n: int) -> int:
+90 25 if n < 0:
+92 26 raise Bad()
+94 27 if n == 0:
+95 28 return 0
+98 29 return countdown(n - 1)
+f 84 103 24 countdown
+106 32 def leaf(n: int) -> int:
+111 33 return n + 1
+f 107 112 32 leaf
+115 36 def twice(n: int) -> int:
+121 37 return leaf(leaf(n))
+f 116 132 36 twice
 file cycles.cppm cycles.py
 0 81 main()
 27 10 class Other(Exception):
@@ -38,57 +38,57 @@ file cycles.impl.cpp cycles.py
 0 81 main()
 37 15 def visit(self, depth: int) -> int:
 43 16 return walk(self, depth)
-f 38 46 15 visit
-64 20 def visit(self, depth: int) -> int:
-70 21 return leaf(depth)
-f 65 73 20 visit
-91 43 def __init__(self) -> None:
-96 44 self.calls = 0
-f 92 97 43 __init__
-100 46 def down(self, n: int) -> int:
-105 47 self.calls += 1
-106 48 if n == 0:
-107 49 return 0
-110 50 return self.down(n - 1) + 1
-f 101 113 46 down
-128 54 def __init__(self, n: int) -> None:
-133 55 self.n = n
-134 56 self.next: Chain | None = None
-135 57 if n > 0:
-137 58 self.next = Chain(n - 1)
-f 129 141 54 __init__
-144 60 def length(self) -> int:
-149 61 nxt = self.next
-151 62 return 1 if nxt is None else 1 + nxt.length()
-f 145 160 60 length
-176 24 def ping(n: int) -> int:
-181 25 if n == 1:
-183 26 raise Other()
-185 27 if n <= 0:
-186 28 return 0
-189 29 return pong(n - 1)
-f 177 192 24 ping
-195 32 def pong(n: int) -> int:
-200 33 if n == 7:
-202 34 raise Bad()
-205 35 return ping(n - 1) + countdown(n)
-f 196 210 32 pong
-213 38 def caller(n: int) -> int:
-219 39 return ping(n) + twice(n)
-f 214 224 38 caller
-227 65 def main() -> None:
-238 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
-252 67 print(caller(4))
-255 68 for n in [1, 8, -1]:
-257 69 try:
-261 70 print(ping(n), countdown(n))
-l 258 266
-268 72 print("other", n)
-l 267 269
-271 74 print("bad", n)
-l 270 272
-273 69 try:
-275 75 c = Counter()
-278 76 print(c.down(5), c.calls)
-282 77 print(Chain(4).length())
-f 228 287 65 main
+f 38 49 15 visit
+67 20 def visit(self, depth: int) -> int:
+73 21 return leaf(depth)
+f 68 79 20 visit
+97 43 def __init__(self) -> None:
+102 44 self.calls = 0
+f 98 103 43 __init__
+106 46 def down(self, n: int) -> int:
+111 47 self.calls += 1
+112 48 if n == 0:
+113 49 return 0
+118 50 return self.down(n - 1) + 1
+f 107 123 46 down
+138 54 def __init__(self, n: int) -> None:
+145 55 self.n = n
+148 56 self.next: Chain | None = None
+149 57 if n > 0:
+151 58 self.next = Chain(n - 1)
+f 139 157 54 __init__
+160 60 def length(self) -> int:
+165 61 nxt = self.next
+169 62 return 1 if nxt is None else 1 + nxt.length()
+f 161 182 60 length
+198 24 def ping(n: int) -> int:
+205 25 if n == 1:
+207 26 raise Other()
+209 27 if n <= 0:
+210 28 return 0
+213 29 return pong(n - 1)
+f 199 218 24 ping
+221 32 def pong(n: int) -> int:
+228 33 if n == 7:
+230 34 raise Bad()
+233 35 return ping(n - 1) + countdown(n)
+f 222 243 32 pong
+246 38 def caller(n: int) -> int:
+254 39 return ping(n) + twice(n)
+f 247 265 38 caller
+268 65 def main() -> None:
+289 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
+322 67 print(caller(4))
+329 68 for n in [1, 8, -1]:
+336 69 try:
+340 70 print(ping(n), countdown(n))
+l 337 349
+351 72 print("other", n)
+l 350 353
+355 74 print("bad", n)
+l 354 357
+358 69 try:
+361 75 c = Counter()
+366 76 print(c.down(5), c.calls)
+374 77 print(Chain(4).length())
+f 269 385 65 main

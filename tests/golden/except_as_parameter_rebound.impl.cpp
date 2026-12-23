@@ -24,18 +24,30 @@ snakehead::Int parse(snakehead::str e)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = -1;
+    SNK_ROOTS(depth_.context(), decltype(e), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            n = snakehead::parse_int(e);
+            // L9: n = int(e)
+            snakehead::Int tmp_1 = snakehead::parse_int(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, e);
             SNK_CHECK(9);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, n = tmp_1);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
             snakehead::print("bad", snakehead::exception_str(err));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
-    e = "fallback";
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<0>(snk_roots_, e = "fallback");
     snakehead::print("then", e);
+    snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::safe_point();
     return n;
 }
 
@@ -46,28 +58,37 @@ snakehead::str first(snakehead::list<snakehead::str> words)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
+    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, words);
+    snakehead::shadow::root<1>(snk_roots_, result);
     bool returning = false;
     snakehead::str w = "none";
+    snakehead::shadow::root<2>(snk_roots_, w);
     for (snakehead::str x : words) {
+        snakehead::shadow::root<3>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L21: return str(int(x))
                 snakehead::Int tmp_1 = snakehead::parse_int(x);
+                snakehead::shadow::root<3>(snk_roots_, x);
                 SNK_CHECK(21);
-                result = snakehead::to_str(tmp_1);
+                snakehead::shadow::root<1>(snk_roots_, result = snakehead::to_str(tmp_1));
                 returning = true;
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
                 returning = false;
                 snakehead::print("skip", x, snakehead::exception_str(err));
+                snakehead::shadow::root<3>(snk_roots_, x);
             }));
         snakehead::onward_if_raised();
         if (returning)
             return result;
-        w = "after " + x;
+        snakehead::shadow::root<2>(snk_roots_, w = "after " + x);
         snakehead::print("last", w);
+        snakehead::shadow::root<2>(snk_roots_, w);
     }
     return "none";
 }
@@ -80,16 +101,28 @@ void main()
     SNK_ENTER();
     // L30: print(parse("3"), parse("x"))
     snakehead::Int parse_1 = ::snk::except_as_parameter_rebound::parse("3");
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(30);
+    snakehead::shadow::safe_point();
     snakehead::Int parse_2 = ::snk::except_as_parameter_rebound::parse("x");
+    snakehead::shadow::root<1>(snk_roots_, parse_2);
     SNK_CHECK(30);
+    snakehead::shadow::safe_point();
     snakehead::print(parse_1, parse_2);
+    snakehead::shadow::root<0>(snk_roots_, parse_1);
+    snakehead::shadow::root<1>(snk_roots_, parse_2);
+    snakehead::shadow::safe_point();
     // L31: print(first(["a", "b", "7"]))
     snakehead::str first_1 = ::snk::except_as_parameter_rebound::first(snakehead::list<snakehead::str>{"a",
                                                                                                        "b",
                                                                                                        "7"});
+    snakehead::shadow::root<2>(snk_roots_, first_1);
     SNK_CHECK(31);
+    snakehead::shadow::safe_point();
     snakehead::print(first_1);
+    snakehead::shadow::root<2>(snk_roots_, first_1);
+    snakehead::shadow::safe_point();
 }
 
 // except_as_parameter_rebound.py's top, which the initialisation runs.
@@ -100,6 +133,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::except_as_parameter_rebound::main();
     SNK_CHECK(34);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (except_as_parameter_rebound.py's top): it runs once, at the first import of the module (again after one that raised).

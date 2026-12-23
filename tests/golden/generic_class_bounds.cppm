@@ -78,7 +78,10 @@ template <class S> void Gallery<S>::init_(S first)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::list<S>{first});
+    SNK_ROOTS(depth_.context(), decltype(first));
+    snakehead::shadow::root<0>(snk_roots_, first);
+    items = snakehead::stored<snakehead::list<S>>(this, snakehead::list<S>{first});
+    snakehead::shadow::safe_point();
 }
 
 // L27: def add(self, s: S) -> None:
@@ -88,6 +91,7 @@ template <class S> void Gallery<S>::add(S s)
     SNK_FRAME(void);
     SNK_ENTER();
     items.append(s);
+    snakehead::shadow::safe_point();
 }
 
 // L30: def total(self) -> float:
@@ -115,7 +119,11 @@ template <class S> snakehead::str Gallery<S>::names()
     SNK_ENTER();
     // L37: return ", ".join([s.name for s in self.items])
     snakehead::list<snakehead::str> snk_h_comp_37_25;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, S);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_37_25);
     for (S snk_h_v_s_37_25 : items) {
+        snakehead::shadow::root<1>(snk_roots_, snk_h_v_s_37_25);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(37);
         snk_h_comp_37_25.append(snk_h_v_s_37_25->name);
     }
@@ -185,7 +193,7 @@ template <class N> void Tally<N>::init_(N start)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 48};
     SNK_FRAME(void);
     SNK_ENTER();
-    total = snakehead::shaded(start);
+    total = snakehead::stored<N>(this, start);
 }
 
 // L51: def add(self, n: N) -> None:
@@ -194,7 +202,7 @@ template <class N> void Tally<N>::add(N n)
     static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
-    total = snakehead::shaded(total + n);
+    total = snakehead::stored<N>(this, total + n);
 }
 
 // L54: def over(self, limit: N) -> bool:

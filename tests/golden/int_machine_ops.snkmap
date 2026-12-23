@@ -1,0 +1,136 @@
+snakehead-sourcemap 1
+file int_machine_ops.cppm int_machine_ops.py
+file int_machine_ops.impl.cpp int_machine_ops.py
+24 9 def floors() -> int:
+29 11 total = 0
+32 12 for a in range(-7, 8):
+38 13 for b in range(-3, 4):
+40 14 if b != 0:
+42 15 total = total * 3 + a // b + 7 * (a % b)
+50 16 total %= 1000003
+58 17 return total
+f 25 59 9 floors
+62 20 def by_constant() -> int:
+67 22 total = 0
+68 23 for i in range(-50, 50):
+69 24 total += i // 4 - i % 4 + (i % -3) * 5 + i // -6
+72 25 return total
+f 63 73 20 by_constant
+76 28 def hashing(s: str) -> int:
+81 30 h = 0
+85 31 for c in s:
+94 32 h = (h * 31 + ord(c)) % 4294967291
+101 33 return h
+f 77 102 28 hashing
+105 36 def shifts() -> int:
+110 37 total = 0
+111 38 for a in range(-5, 6):
+115 39 for n in range(0, 70, 3):
+117 40 total += (a >> n) + (n << 2) + ((a & 15) << (n % 40) >> 5)
+126 41 return total
+f 106 127 36 shifts
+130 44 def powers() -> int:
+135 46 total = 0
+138 47 for a in range(-2000, 2001, 7):
+140 48 total += a**0 + a**1 + a**2 - a**3 + a**5 // 1000 + (a % 7) ** 10
+144 49 for k in range(3037000490, 3037000500):
+146 50 total ^= k**2
+150 51 for m in range(-2097152, -2097148):
+152 52 total ^= m**3
+156 53 return total
+f 131 157 44 powers
+160 56 def divide(a: int, b: int) -> int:
+166 58 return a // b + a % b
+f 161 184 56 divide
+187 61 def zero(n: int) -> str:
+192 62 out = ""
+198 63 for b in range(-1, 2):
+209 64 for a in range(n):
+232 65 try:
+236 66 out += str(a // b) + str(a % b) + ","
+l 233 253
+255 68 out += "z,"
+l 254 256
+257 65 try:
+262 64 for a in range(n):
+266 65 try:
+270 66 out += str(a // b) + str(a % b) + ","
+l 267 285
+287 68 out += "z,"
+l 286 288
+289 65 try:
+295 69 return out
+f 188 296 61 zero
+299 72 def negative_count(n: int) -> str:
+304 73 out = ""
+310 74 for c in range(-2, 2):
+321 75 for a in range(n):
+344 76 try:
+348 77 out += str(a << c) + str(a >> c) + ","
+l 345 366
+368 79 out += "v,"
+l 367 369
+370 76 try:
+375 75 for a in range(n):
+379 76 try:
+383 77 out += str(a << c) + str(a >> c) + ","
+l 380 399
+401 79 out += "v,"
+l 400 402
+403 76 try:
+409 80 return out
+f 300 410 72 negative_count
+413 83 def updates(n: int) -> str:
+418 88 out = ""
+424 89 for a in range(1, 40):
+426 90 h = a * 1000
+427 91 h //= 7
+428 92 h %= 97
+429 93 h >>= 1
+430 94 h //= a
+433 95 out += str(h) + " "
+435 96 p = 12345
+436 97 p //= abs(n) + 1
+444 98 out += str(p) + " "
+446 99 r = 12345
+448 100 r //= n
+456 101 out += str(r) + " "
+459 102 q = 3
+461 103 q <<= n % 60
+468 104 out += str(q) + " "
+471 105 m = 12345
+473 106 m %= n
+481 107 out += str(m) + " "
+484 108 for b in range(-1, 1):
+486 109 g = 100
+488 110 g >>= 0
+490 111 try:
+493 112 g //= b
+499 113 out += str(g) + " "
+l 491 501
+503 115 out += "z "
+l 502 504
+505 111 try:
+506 116 try:
+509 117 g >>= b
+515 118 out += str(g) + " "
+l 507 517
+519 120 out += "v "
+l 518 520
+521 116 try:
+523 121 return out
+f 414 524 83 updates
+527 124 def main() -> None:
+533 125 print(floors())
+544 126 print(by_constant())
+552 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
+560 128 print(shifts())
+568 129 print(powers())
+576 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
+591 131 print(zero(3))
+599 132 print(negative_count(3))
+607 133 print(updates(10**30))
+618 134 print(updates(-17))
+f 528 625 124 main
+628 137 main()
+f 629 636 1 <module>

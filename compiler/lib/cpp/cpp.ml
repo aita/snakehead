@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The C++-shaped tree the lowering produces and the emitter prints. Statements
    carry the HIR node id they come from, for the source map. *)
 

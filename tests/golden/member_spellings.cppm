@@ -10,6 +10,7 @@
 // holds the captured self in. Each is a program name of its own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module member_spellings;

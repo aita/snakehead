@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Analyses the lowering needs: side-effect levels (for evaluation order),
    stable expressions, where each local is declared, range()-proven counters,
    and whether a statement always returns. *)
@@ -43,7 +44,7 @@ type decision = Semantic.Cpp_shape.decision =
   | Header of int  (** declared by the loop with this id *)
   | Param of int  (** the value parameter of the with statement with this id *)
 
-type placement = Semantic.Cpp_shape.placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t }
+type placement = Semantic.Cpp_shape.placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t; ranges : Semantic.Ranges.result Lazy.t }
 
 let place = Semantic.Cpp_shape.place
 

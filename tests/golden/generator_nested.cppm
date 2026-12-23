@@ -99,7 +99,10 @@ struct count_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     static constexpr bool holds_exc = false;
     snakehead::Int start;
     snakehead::Int n;
-    std::int64_t i = 0;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     count_gen(snakehead::Int start, snakehead::Int n);
 
@@ -153,6 +156,8 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
     double total;
     snakehead::Int n;
     double x;
+    double value_1;
+    double div_1;
 
     explicit avg_gen(double scale);
 

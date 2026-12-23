@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, errors: the exception classes' descriptors, the faults (each makes its exception
 // object, then jumps), the returning raises, the recovery jump, fatal errors, and what the collector
 // reports as a status. (The report of a fault is report.cpp's.)
@@ -302,13 +303,20 @@ void finish_running(Context& c, const Recovery* r)
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
+#if defined(__EMSCRIPTEN__)
+    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
+#endif
     c.raised = nullptr;
     c.fault.pending = false;
     c.fault_object = nullptr;
     making_fault_object = false;   // (out of memory while one was being made)
     snakehead::gc::set_unrooted_frames(r->script_depth);
+#if defined(__EMSCRIPTEN__)
+    wasm_forget_stack();
+#endif
     std::longjmp(r->jump, 2);
 }
 
@@ -364,6 +372,7 @@ void restart()
     c.host_fault = false;
     c.host_raised = nullptr;
     c.depth = 0;
+    c.shadow_frames = nullptr;
     drop_reprs(c, 0);
 }
 
@@ -383,6 +392,12 @@ void gc_failed(snakehead::gc::Status status)
 {
     switch (status) {
     case snakehead::gc::Status::out_of_memory:
+        // a heap with no id: more heaps alive at once than the collector's side table names
+        // (SPEC.md 5.3 J2: jobs' heaps whose results are never taken, among them)
+        if (snakehead::gc::current_heap().records != nullptr && snakehead::gc::current_heap().state.id == 0)
+            fatal(Fatal::memory, "out of heap ids: more than 16k heaps are alive at once (each job whose "
+                                 "arguments or work allocate has one until its result is taken or its Future "
+                                 "is let go of: SPEC.md 5.3 J2)");
         fatal(Fatal::memory, "out of memory");   // (SPEC.md 4.3: exhaustion is not catchable)
     case snakehead::gc::Status::in_finalizer:
         finalizer_misuse("allocates");
@@ -392,6 +407,8 @@ void gc_failed(snakehead::gc::Status status)
         fatal(Fatal::host_contract, "the incremental mark missed an object a stop-the-world mark reaches");
     case snakehead::gc::Status::cross_heap:
         fatal(Fatal::host_contract, "an object refers to an object of another heap");
+    case snakehead::gc::Status::not_owned:
+        fatal(Fatal::host_contract, "id() of an object of another heap or of the shared space");
     case snakehead::gc::Status::ok:
     case snakehead::gc::Status::not_idle:
         break;
@@ -506,22 +523,31 @@ BaseException* make_of_kind(FaultKind kind)
     return make<RuntimeError>();
 }
 
+}  // namespace
+
+void shadow::HeldException::trace_held(const Frame* f, Tracer& t) noexcept
+{
+    t.mark(static_cast<const HeldException*>(f)->e_);
+}
+
+namespace {
+
 // The exceptions a thread holds outside the heap are roots: the one being handled and a fault's
 // object (the pending one is core.cpp's root).
 void trace_exceptions(Tracer& t, void*) noexcept
 {
     const Context& c = ctx();
-    t.mark(c.handling);
-    t.mark(c.fault_object);
-    t.mark(c.host_raised);
+    t.edge(c.handling);
+    t.edge(c.fault_object);
+    t.edge(c.host_raised);
     for (const OuterState& o : outer_states) {
-        t.mark(o.raised);
-        t.mark(o.fault_object);
-        t.mark(o.handling);
-        t.mark(o.host_raised);
+        t.edge(o.raised);
+        t.edge(o.fault_object);
+        t.edge(o.handling);
+        t.edge(o.host_raised);
     }
     for (const HostKept& k : host_kept)
-        t.mark(k.raised);
+        t.edge(k.raised);
 }
 [[maybe_unused]] const bool exceptions_rooted = (snakehead::add_root_tracer(&trace_exceptions, nullptr), true);
 
@@ -556,6 +582,10 @@ Traceback* exception_traceback(const BaseException* e) { return e != nullptr ? e
 BaseException* fault_exception() { return ctx().fault_object; }
 
 // -- str(e), repr(e) and the other attributes scripts read (C2) -----------------------
+
+// repr() of a value only dynamic code makes (dynamic.cpp): set by its first operation, so that a
+// program without dynamic code (the VM's image among them) does not link that code in
+bool (*dyn_repr_hook)(std::string& out, const Any& a) = nullptr;
 
 namespace {
 
@@ -612,8 +642,12 @@ void any_repr_into(std::string& out, const Any& a, int depth)
         if (!first && items.size().value() == 1)
             out += ",";
         out += ')';
+    } else if (a.kind() == Kind::Type) {
+        out += type_repr(a.type_value()).view();   // <class 'm.C'>
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
         exception_repr_into(out, static_cast<const BaseException*>(a.object()));
+    } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
+        // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
     } else {
         // object.__repr__: <module.Name object at 0x...>
         const Descriptor* d = a.type();
@@ -755,7 +789,7 @@ int system_exit_status(const BaseException* e)
         if (a.is_none())
             return 0;
         if (a.type() == &int_type)
-            return static_cast<int>(a.int_value());
+            return static_cast<int>(a.int_value().clamped());
         if (a.type() == &bool_type)
             return a.bool_value() ? 1 : 0;
     }
@@ -801,14 +835,14 @@ void set_text_args(BaseException* e, const char* text, std::size_t size)
     }
     tuple_of<Any> args;
     args.append(box(str(std::string_view(text, size))));
-    e->args_ = shaded(static_cast<Object*>(args.object()));
+    e->args_ = stored(e, static_cast<Object*>(args.object()));
 }
 
 void add_note(BaseException* e, const char* text, std::size_t size)
 {
     if (e->notes_ == nullptr) {
         list<str> notes;
-        e->notes_ = shaded(static_cast<Object*>(notes.object()));
+        e->notes_ = stored(e, static_cast<Object*>(notes.object()));
     }
     list<str>::of_object(static_cast<ListObject<str>*>(e->notes_)).append(str(std::string_view(text, size)));
 }
@@ -819,16 +853,17 @@ void tb_here(const Function* f, std::int32_t line)
     if (f == nullptr || e == nullptr)
         return;
     Traceback* tb = make<Traceback>();
-    tb->next = shaded(e->traceback);
+    tb->next = stored(tb, e->traceback);
     tb->function = f;
     tb->line = line;
-    e->traceback = shaded(tb);
+    e->traceback = stored(e, tb);
 }
 
-void raise_kind(FaultKind kind, const char* text)
+void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
+void raise_kind(FaultKind kind, const char* text, std::size_t size)
 {
     BaseException* e = make_of_kind(kind);
-    set_text_args(e, text, std::strlen(text));
+    set_text_args(e, text, size);
     raise(e);
 }
 void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of range"); }
@@ -855,7 +890,7 @@ void detail::stop_iteration_left(bool coroutine)
     BaseException* stop = take_raised();
     RuntimeError* e = exception_of<RuntimeError>(coroutine ? "coroutine raised StopIteration" : "generator raised StopIteration",
                                                  30);   // (both 30 characters)
-    e->cause = shaded(stop);
+    e->cause = stored(e, stop);
     e->suppress_context = true;
     BaseException* const outer = c.handling;
     c.handling = stop;   // (its __context__ too, as CPython's _PyErr_FormatFromCause sets it)
@@ -868,7 +903,7 @@ void raise_key_error(const Any& key)
     KeyError* e = make<KeyError>();
     tuple_of<Any> args;
     args.append(key);
-    e->args_ = shaded(static_cast<Object*>(args.object()));
+    e->args_ = stored(e, static_cast<Object*>(args.object()));
     raise(e);
 }
 
@@ -1018,11 +1053,18 @@ namespace {
     // uncatchable fault, an int's overflow, is taken by no clause)
     if (r->quiet == nullptr || c.fault_object == nullptr || uncatchable_fault || !r->quiet(c.fault_object))
         native_leg(c.fault_object, r);
+#if defined(__EMSCRIPTEN__)
+    wasm_forget_stack();   // (a fault's: native_leg read it, or nothing did)
+#endif
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
+#if defined(__EMSCRIPTEN__)
+    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
+#endif
     if (c.outer_level != r->outer_level) {   // (a try_ in a cleanup the fault jumped out of)
         outer_states.resize(r->outer_level);
         c.outer_level = r->outer_level;
@@ -1047,7 +1089,7 @@ void set_context(BaseException* e, BaseException* handled)
         }
         o = o->context;
     }
-    e->context = shaded(handled);
+    e->context = stored(e, handled);
 }
 
 // The exception object of a fault: of its kind's class, args = (message,) or the given tuple,
@@ -1077,7 +1119,7 @@ void record_fault(BaseException* e, FaultKind kind, const char* message, std::si
         return;
     making_fault_object = true;
     e->fault_kind_ = kind;
-    e->fault_text_ = shaded(static_cast<Object*>(str(std::string_view(message, size)).object()));
+    e->fault_text_ = stored(e, static_cast<Object*>(str(std::string_view(message, size)).object()));
     making_fault_object = false;
 }
 
@@ -1093,9 +1135,11 @@ BaseException* make_fault_object(FaultKind kind, const char* message, std::size_
     making_fault_object = true;
     BaseException* e = make_of_kind(kind);
     if (args != nullptr)
-        e->args_ = shaded(args);
+        e->args_ = stored(e, args);
     else
         set_text_args(e, message, size);
+    if (kind == FaultKind::UnicodeDecodeError || kind == FaultKind::UnicodeEncodeError)
+        detail::fill_unicode_error(static_cast<UnicodeError*>(e));   // a codec's attributes, staged with the message
     set_context(e, context);
     making_fault_object = false;
     return e;
@@ -1163,6 +1207,7 @@ BaseException* make_fault_object(FaultKind kind, const char* message, std::size_
     c.fault.message_size = size;
     c.fault.address = address;
 #if defined(__EMSCRIPTEN__)
+    wasm_keep_stack();
     wasm_location();
     wasm_all_frames = false;
 #endif
@@ -1241,15 +1286,9 @@ void fault_staged_args(FaultKind kind, Object* args)
     fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
 }
 
-void fault_missing_key(const char* key)
+void raise_missing_key(const char* key)
 {
-    Object* args;
-    {   // the key and its repr, destroyed before the fault's longjmp (5.2 I1)
-        const str k{std::string_view(key)};
-        staged_text = repr_text(k);
-        args = key_args(k);
-    }
-    fault_at_sized(FaultKind::KeyError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
+    raise_key_error(box(str{std::string_view(key)}));
 }
 
 void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)
@@ -1348,69 +1387,74 @@ void fault_store_index(std::int64_t, std::int64_t)
 }
 
 // located at the caller (narrowed_as and attr_as are inlined into the generated function)
-void detail::narrowed_type_fault(NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
+namespace {
+std::string narrowed_type_text(detail::NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
+                               const char* object_name)
+{
+    std::string got;
+    if (object_name != nullptr) {
+        got = object_name;
+    } else if (names != nullptr) {
+        // the index-th of "int|str|NoneType"
+        const char* p = names;
+        for (std::size_t i = 0; i < index && *p != '\0'; ++p)
+            if (*p == '|')
+                ++i;
+        const char* end = std::strchr(p, '|');
+        got.assign(p, end != nullptr ? static_cast<std::size_t>(end - p) : std::strlen(p));
+    } else {
+        got = "another type";
+    }
+    std::string message;
+    if (form == detail::NarrowForm::overload) {
+        message = name;
+        message += "() returned ";
+        message += got == "NoneType" ? "None" : got;   // a value, not its type
+        message += ", but the overload chosen for this call gives ";
+        message += expected;
+    } else {
+        if (name != nullptr) {
+            message = name;
+            message += ": ";
+        }
+        message += "expected ";
+        message += expected;
+        message += ", got ";
+        message += got;
+    }
+    return message;
+}
+
+std::string no_attribute_text(const Object* o, const char* attr)
+{
+    std::string message = "'";
+    message += type_name(o);
+    message += "' object has no attribute '";
+    message += attr;
+    message += "'";
+    return message;
+}
+}  // namespace
+
+void detail::raise_narrowed_type(NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
                                  const char* object_name)
 {
-    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
-        std::string got;
-        if (object_name != nullptr) {
-            got = object_name;
-        } else if (names != nullptr) {
-            // the index-th of "int|str|NoneType"
-            const char* p = names;
-            for (std::size_t i = 0; i < index && *p != '\0'; ++p)
-                if (*p == '|')
-                    ++i;
-            const char* end = std::strchr(p, '|');
-            got.assign(p, end != nullptr ? static_cast<std::size_t>(end - p) : std::strlen(p));
-        } else {
-            got = "another type";
-        }
-        std::string message;
-        if (form == NarrowForm::overload) {
-            message = name;
-            message += "() returned ";
-            message += got == "NoneType" ? "None" : got;   // a value, not its type
-            message += ", but the overload chosen for this call gives ";
-            message += expected;
-        } else {
-            if (name != nullptr) {
-                message = name;
-                message += ": ";
-            }
-            message += "expected ";
-            message += expected;
-            message += ", got ";
-            message += got;
-        }
-        staged_text.assign(message);
-    }
-    fault_at(FaultKind::TypeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    const std::string text = narrowed_type_text(form, name, expected, names, index, object_name);
+    raise_kind(FaultKind::TypeError, text.data(), text.size());
 }
 
-void detail::none_store_fault(const char* attr)
+void detail::raise_no_attribute(const Object* o, const char* attr)
 {
-    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
-        std::string message = "'NoneType' object has no attribute '";
-        message += attr;
-        message += "' and no __dict__ for setting new attributes";
-        staged_text.assign(message);
-    }
-    fault_at(FaultKind::AttributeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    const std::string text = no_attribute_text(o, attr);
+    raise_kind(FaultKind::AttributeError, text.data(), text.size());
 }
 
-void detail::narrowed_fault(const Object* o, const Descriptor* to, const char* attr)
+void detail::raise_none_store(const char* attr)
 {
-    (void)to;
-    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
-        std::string message = "'";
-        message += type_name(o);
-        message += "' object has no attribute '";
-        message += attr;
-        message += "'";
-        staged_text.assign(message);
-    }
-    fault_at_sized(FaultKind::AttributeError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    std::string text = "'NoneType' object has no attribute '";
+    text += attr;
+    text += "' and no __dict__ for setting new attributes";
+    raise_kind(FaultKind::AttributeError, text.data(), text.size());
 }
 
 // The return address where the program's own code called the generated method calling
@@ -1468,8 +1512,8 @@ void detail::unset_fault_in_caller(const Object* o, const char* attr)
 void fault_slice_size(std::int64_t given, std::int64_t positions)
 {
     char text[120];
-    const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %lld to extended slice of size %lld",
-                                static_cast<long long>(given), static_cast<long long>(positions));
+    const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %ld to extended slice of size %ld",
+                                static_cast<long>(given), static_cast<long>(positions));
     staged_text.assign(text, static_cast<std::size_t>(n));
     fault_at_sized(FaultKind::ValueError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
@@ -1510,6 +1554,19 @@ void fault_float_range()
     char text[128];
     const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
     fault_at_sized(FaultKind::OverflowError, text, static_cast<std::size_t>(n), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
+void raise_float_range()
+{
+#if defined(_WIN32)
+    char why[96];
+    strerror_s(why, sizeof why, ERANGE);
+#else
+    const char* why = std::strerror(ERANGE);
+#endif
+    char text[128];
+    const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
+    raise_kind(FaultKind::OverflowError, text, static_cast<std::size_t>(n));
 }
 
 void fault_recursion()
@@ -1573,6 +1630,14 @@ std::string detail::uncaught_message(const BaseException* e)
     return text + ": " + arg;
 }
 
+// repr(a), as any_repr_into writes it (dynamic code's repr() and str() on the C++ path)
+std::string any_repr_text(const Any& a)
+{
+    std::string out;
+    any_repr_into(out, a, 0);
+    return out;
+}
+
 }  // namespace snakehead
 
 // The host's C API (snakehead/host.h).
@@ -1628,6 +1693,17 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
     c.host_raised = nullptr;
     c.host_fault = true;
 }
+
+namespace snakehead::detail {
+
+void host_arg_too_big()
+{
+    static const char text[] = "int too big to convert";
+    if (!ctx().host_fault)   // the first argument that does not convert
+        snakehead_host_fault("OverflowError", text, sizeof text - 1);
+}
+
+}  // namespace snakehead::detail
 
 extern "C" void snakehead_host_raise(void* exception)
 {

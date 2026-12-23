@@ -1,12 +1,16 @@
+# SPDX-License-Identifier: MIT
 """Differential parser test (specification 7.1): Snakehead's tree against CPython's.
 
     python tests/parser/diff_test.py [--snakehead PATH] [FILE_OR_DIR ...]
+    python tests/parser/diff_test.py --stdlib [--snakehead PATH]
 
 For every file (default: tests/corpus/*.py and tests/parser/cases/*.py) the normalised
 dump of `snakehead parse --dump` must equal tests/parser/ast_dump.py's dump of
 CPython's `ast`. With `--allow-reject`, a file Snakehead rejects with a syntax error
 counts as passing (for running over files outside the subset, such as CPython's
-own Lib); a file it accepts must still give an equal tree.
+own Lib); a file it accepts must still give an equal tree. `--stdlib` runs over the standard
+library of the CPython running the test (its Lib, without site-packages: thousands of real files,
+its test suite included), with `--allow-reject` implied.
 
 Then `ast_dump.py --batch` (what `snakehead check` runs, once for all the files of a program) must
 give each file the line its single dump gives, and an empty line to a file CPython cannot parse;
@@ -16,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import subprocess
+import sysconfig
 import sys
 import tempfile
 from pathlib import Path
@@ -39,6 +44,12 @@ def files(args: list[str]) -> list[Path]:
         p = Path(a)
         out += sorted(p.rglob("*.py")) if p.is_dir() else [p]
     return out
+
+
+def stdlib_files() -> list[Path]:
+    """The .py files of this CPython's standard library, without third-party packages."""
+    lib = Path(sysconfig.get_paths()["stdlib"])
+    return [p for p in sorted(lib.rglob("*.py")) if "site-packages" not in p.relative_to(lib).parts]
 
 
 def first_difference(a: str, b: str) -> str:
@@ -74,11 +85,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=default_snakehead())
     ap.add_argument("--allow-reject", action="store_true")
+    ap.add_argument("--stdlib", action="store_true")
     ap.add_argument("-q", "--quiet", action="store_true")
     ap.add_argument("paths", nargs="*")
     args = ap.parse_args()
+    if args.stdlib:
+        args.allow_reject = True
+    targets = stdlib_files() if args.stdlib else files(args.paths)
     passed = rejected = failed = skipped = 0
-    for f in files(args.paths):
+    for f in targets:
         try:
             source = f.read_bytes()
             expected = ast_dump.node(ast_dump.ast.parse(source, filename=str(f)))
@@ -102,10 +117,10 @@ def main() -> int:
             failed += 1
             print(f"FAIL {f}: trees differ\n{first_difference(got, expected)}")
     print(f"{passed} equal, {rejected} rejected, {failed} different, {skipped} not valid Python")
-    problems = batch_differences(files(args.paths))
+    problems = batch_differences(targets)
     # a program of several modules: every module compared, by one CPython
     program = ROOT / "tests" / "modules" / "zoo" / "zoo.py"
-    if not args.paths and program.exists():
+    if not args.paths and not args.stdlib and program.exists():
         # the trees, not the warnings: a cpython-may-diff warning is warnings_test's business
         r = subprocess.run([str(args.snakehead), "check", str(program),
                             "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",

@@ -39,8 +39,8 @@ struct Pair : snakehead::Object {
 // (the __init__ @dataclass generates)
 template <class A, class B> void Pair<A, B>::init_(A first, B second)
 {
-    this->first = snakehead::shaded(first);
-    this->second = snakehead::shaded(second);
+    this->first = snakehead::stored<A>(this, first);
+    this->second = snakehead::stored<B>(this, second);
 }
 
 // (the __eq__ @dataclass generates)
@@ -93,8 +93,8 @@ struct Point : snakehead::Object {
 // (the __init__ @dataclass generates)
 template <class T> void Point<T>::init_(T x, T y)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->x = snakehead::stored<T>(this, x);
+    this->y = snakehead::stored<T>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
@@ -225,9 +225,13 @@ struct Holder : snakehead::Object {
         SNK_FRAME(T);
         SNK_ENTER();
         snakehead::fn<T()> same = same_closure_0<T>{x};
+        SNK_ROOTS(depth_.context(), snakehead::fn<T()>, T);
+        snakehead::shadow::root<0>(snk_roots_, same);
         // L39: return same()
         T result_1 = same();
+        snakehead::shadow::root<1>(snk_roots_, result_1);
         SNK_CHECK(39);
+        snakehead::shadow::safe_point();
         return result_1;
     }
 
@@ -247,8 +251,11 @@ struct Holder : snakehead::Object {
         SNK_FRAME(snakehead::Int);
         SNK_ENTER();
         snakehead::fn<void()> bump = bump_closure_2<T>{this, xs};
+        SNK_ROOTS(depth_.context(), snakehead::fn<void()>);
+        snakehead::shadow::root<0>(snk_roots_, bump);
         bump();
         SNK_CHECK(47);
+        snakehead::shadow::safe_point();
         return n;
     }
 
@@ -317,7 +324,7 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_more.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->item = snakehead::shaded(item);
+    this->item = snakehead::stored<T>(this, item);
 }
 
 // L55: def getter(self) -> Callable[[], T]:
@@ -365,6 +372,7 @@ template <class T> void bump_closure_2<T>::operator()()
     SNK_FRAME(void);
     SNK_ENTER();
     self_->n += snakehead::len(xs);
+    snakehead::shadow::safe_point();
 }
 // L56: lambda:
 template <class T> T lambda_closure_3<T>::operator()()

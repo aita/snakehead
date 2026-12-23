@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Types: annotations read into types, unions, type parameters and their bounds, generic
    class instances, what may be a dict key, what a value fits (assignable, expect_ty) and
    matching types with type parameters to infer (unify). *)
@@ -37,6 +38,18 @@ let view_list (x : expr) =
 
 (* The same for a dict view: its elements as a list (view_list). *)
 let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq_tuple x
+
+(* A dict where its keys are taken at once (list(d), sorted(d), tuple(d), set(d), min(d)...): the
+   list of its keys, as iterating the dict gives them (its keys view's list, view_list). *)
+let dict_keys_list (x : expr) =
+  match x.ty with
+  | TDict (k, v) ->
+    view_list (Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view")
+                 (TDictView (VKeys, k, v)) x.loc [ x ])
+  | _ -> x
+
+(* as_seq, also of a dict (its keys) *)
+let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
 (* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. *)
 let instantiate (g : cls) (args : ty list) : cls =
@@ -85,7 +98,7 @@ let rec member_ty (c : cls) (t : ty) =
    is a null pointer. *)
 let is_reference = function
   | TClass c -> not c.value
-  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ -> true
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ | TType _ -> true
   | _ -> false
 
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
@@ -312,6 +325,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GAlias t) -> t
     | Some (GTyping "TracebackType") -> TTraceback
     | Some (GTyping "Any") -> TAny
+    | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
       error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
@@ -344,6 +358,13 @@ let rec ann_ty menv (e : A.expr) : ty =
     TFunc (List.map (ann_ty menv) ps, ann_ty menv r)
   | A.Subscript ({ desc = A.Name "Callable"; _ }, _) -> error e.loc "write Callable[[A, B], R] (from collections.abc)"
   | A.Subscript ({ desc = A.Name "type"; _ }, { desc = A.Name "BaseException"; _ }) -> TExcType
+  | A.Subscript ({ desc = A.Name "type"; _ }, t) -> (
+    (* a type object (reflection's step 2, SPEC.md 3.6): a class's, an Enum's, a built-in
+       scalar's, or any (type[Any]) *)
+    match ann_ty menv t with
+    | TClass c when c.tparams = [] && c.targs = [] && not (is_protocol c) -> TType (TClass c)
+    | (TEnum _ | TInt | TFloat | TBool | TStr | TAny) as b -> TType b
+    | b -> error t.loc "type[%s] is not supported yet (a class, an Enum, int, float, bool, str or Any)" (ty_name b))
   | A.Subscript ({ desc = A.Name "Optional"; _ }, t) when Hashtbl.find_opt menv.globals "Optional" = Some (GTyping "Optional") ->
     (* Optional[T] (from typing) is T | None *)
     union_ty e.loc [ (t.loc, ann_ty menv t); (e.loc, TNone) ]
@@ -370,6 +391,16 @@ let rec ann_ty menv (e : A.expr) : ty =
     ann_ty menv (fst (Option.get (annotated_parts menv e)))
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
   | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
+  | A.Subscript ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("Method0" | "Method1" | "Method2" | "Method3" | "Method4" as m)); _ }, args)
+    when is_reflect_module menv r ->
+    (* reflect.MethodN[R, A1, ..., An]: a method read by name (step 3), a function value of that signature *)
+    let ts = List.map (fun (t : A.expr) -> match t.desc with A.Constant A.None_ -> TNone | _ -> ann_ty menv t)
+        (match args.desc with A.Tuple xs -> xs | _ -> [ args ]) in
+    let n = Char.code m.[6] - Char.code '0' in
+    if List.length ts <> n + 1 then
+      error e.loc "reflect.%s takes the return type and %s" m
+        (match n with 0 -> "no parameter type" | 1 -> "one parameter type" | n -> string_of_int n ^ " parameter types");
+    TFunc (List.tl ts, List.hd ts)
   | A.Attribute ({ desc = A.Name r; _ }, n) when is_reflect_module menv r -> error e.loc "snakehead.reflect has no type %s" n
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
@@ -436,6 +467,8 @@ let rec assignable ~target (t : ty) =
   | TOptional a, TOptional b -> assignable ~target:a b   (* Sub | None where Base | None *)
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
+  | TType (TClass d), TType (TClass c) -> subclass c d   (* type[Sub] where type[Base] is *)
+  | TType TAny, TType _ -> true
   | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
   | TExcType, TType (TClass c) ->
     (* an exception class's type object where a type[BaseException] is expected *)
@@ -568,7 +601,7 @@ let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 (* Whether a type mentions Any (a list[Any], a tuple holding one). *)
 let rec mentions_any = function
   | TAny -> true
-  | TList t | TSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_any t
+  | TList t | TSet t | TOptional t | TIter t | TCoro t | TJob t -> mentions_any t
   | TGen (y, s, r) -> List.exists mentions_any [ y; s; r ]
   | TDict (a, b) -> mentions_any a || mentions_any b
   | TTuple ts | TUnion ts -> List.exists mentions_any ts
@@ -599,6 +632,7 @@ let rec unboxable (t : ty) =
   | TList _ -> Some "only a list[Any] can be stored as Any (isinstance(x, list) narrows to list[Any]): build the list as a list[Any]"
   | TDict _ -> Some "only a dict[str, Any] can be stored as Any (isinstance(x, dict) narrows to dict[str, Any]): build the dict as a dict[str, Any]"
   | TClass c | TOptional (TClass c) -> class_problem c
+  | TType _ | TOptional (TType _) -> None   (* a type object (Any::of_type) *)
   | TUnion ts -> List.find_map unboxable ts
   | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
 
@@ -610,6 +644,23 @@ let any_reads_as (t : ty) =
   | TClass _ -> unboxable t = None
   | _ -> false
 
+(* -- dynamic code (docs/design/microcontroller.md, 9.8) ----------------------------------- *)
+
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+let dynamic_now () = Hashtbl.length dynamic_mods > 0 && Hashtbl.mem dynamic_mods !cur_mod
+
+(* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
+let rec dyn_tuple_item (t : ty) =
+  match t with
+  | TTuple ts -> List.for_all dyn_tuple_item ts
+  | TList e -> unboxable e = None
+  | TOptional e -> dyn_tuple_item e
+  | t -> unboxable t = None
+
 (* [e] stored where an Any is expected: boxed. *)
 let to_any loc (e : expr) =
   match (e.e, e.ty) with
@@ -617,10 +668,57 @@ let to_any loc (e : expr) =
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
+  (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
+  | _, TList t when dynamic_now () && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
+  | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
+  (* a function or a generator in dynamic code: an object, as it is *)
+  | _, (TFunc _ | TGen _ | TIter _) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, t -> (
     match unboxable t with
     | Some why -> error loc "%s where Any is expected: %s" (ty_name t) why
     | None -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ])
+
+(* A dynamic operation on [args] (each boxed), of result type [ty]. *)
+let dyn op ty loc (args : expr list) =
+  Builtin_facts.call (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args)
+
+(* The same, its arguments evaluated in [order] (indices into [args]) *)
+let dyn_ordered op ty loc (args : expr list) order =
+  Builtin_facts.call_ (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args) order
+
+(* The dynamic operations' names of Python's operators *)
+let dyn_binop : Syntax.Ast.binop -> string = function
+  | Add -> "add" | Sub -> "sub" | Mult -> "mul" | MatMult -> "matmul" | Div -> "truediv" | Mod -> "mod"
+  | Pow -> "pow" | LShift -> "lshift" | RShift -> "rshift" | BitOr -> "or" | BitXor -> "xor"
+  | BitAnd -> "and" | FloorDiv -> "floordiv"
+
+let dyn_cmpop : Syntax.Ast.cmpop -> string = function
+  | Eq -> "eq" | NotEq -> "ne" | Lt -> "lt" | LtE -> "le" | Gt -> "gt" | GtE -> "ge"
+  | Is -> "is" | IsNot -> "isnot" | In -> "contains" | NotIn -> "notcontains"
+
+(* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
+let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
+
+(* Whether dynamic code can run an operation on these typed values as Anys (one the types
+   refuse, as CPython's TypeError when it runs): each can be boxed. *)
+let dyn_boxable (xs : expr list) =
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
+
+(* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
+let rec dyn_reads_as (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) | TNone -> true
+  | TOptional t -> dyn_reads_as t
+  | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
+  | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
+  | TClass _ -> unboxable t = None
+  | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
+  | _ -> false
+
+let dyn_to loc ~target (e : expr) =
+  if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
+  else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
 
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
    or a constant of one of them. *)
@@ -703,7 +801,7 @@ and settle loc (target : ty) (t : ty) =
         Implicit.set_partial key (ty_name t);
         raise Implicit.Restart
       | _ -> ())
-    | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b) -> go a b
+    | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b | TJob a, TJob b) -> go a b
     | TDict (a, b), TDict (c, d) -> go a c; go b d
     | _ -> () in
   go target t
@@ -721,6 +819,18 @@ let int_as_float (e : expr) =
     "an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2)";
   mk (ToFloat e) TFloat e.loc
 
+(* A bool where an int is expected (mypy accepts it, bool deriving from int): an int cannot
+   hold a bool, which CPython keeps (it prints True), so it is rejected, saying how to write it. *)
+let bool_as_int_hint (target : ty) (t : ty) =
+  let rec takes_int = function
+    | TInt -> true
+    | TOptional t -> takes_int t
+    | TUnion ts -> List.exists takes_int ts
+    | _ -> false in
+  if t = TBool && takes_int target then
+    ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
+  else ""
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
@@ -733,6 +843,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
       (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
@@ -797,7 +908,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in
       mk (ToUnion (k, int_as_float e)) target e.loc
-    | None -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty))
+    | None -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty))
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with
@@ -810,7 +921,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | _ when mentions_any target && not (mentions_any e.ty) ->
         error loc "expected %s, got %s: a container of Any holds boxes, so build it as %s (mypy would accept this, Snakehead does not)"
           (ty_name target) (ty_name e.ty) (ty_name target)
-      | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)
+      | _ -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty)
     end;
     (* an int where a float is expected (mypy's promotion): converted to a float, which prints
        as one (2.0 where CPython, keeping the int, prints 2): COMPILER.md, differences *)
@@ -823,7 +934,9 @@ let widen (x : expr) =
   | TLiteral (b, _) -> mk (Widen x) b x.loc   (* a Literal's value as its type's *)
   | _ -> x
 
-let unwiden (x : expr) = match x.e with Widen y -> y | _ -> x
+(* A widened fixed-width value as itself; int(u8(3)), a Widen of a widened value of the same
+   type (Builtins.int_of), stays the plain int it reads as *)
+let unwiden (x : expr) = match x.e with Widen y when y.ty <> x.ty -> y | _ -> x
 
 let to_float (e : expr) = match e.ty with TInt -> mk (ToFloat e) TFloat e.loc | _ -> e
 
@@ -835,7 +948,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   let unify = unify ~unknown ~bind ~leaf in
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
-  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify p t
+  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t | TJob p, TJob t) -> unify p t
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts
@@ -908,12 +1021,77 @@ let rec const_value (e : expr) : int64 option =
   | _ when (match e.ty with TFixed _ -> true | _ -> false) -> None   (* wraps: not an int's value *)
   | Int n -> Some n
   | Const k -> k.kint
+  | Neg x when !Syntax.Int_mode.bigint -> (match const_value x with Some v when v <> Int64.min_int -> Some (Int64.neg v) | _ -> None)
   | Neg x -> Option.map Int64.neg (const_value x)   (* -(min_int) wraps to itself *)
   | Arith (op, a, b) -> (
     match (const_value a, const_value b) with
+    | Some x, Some y when !Syntax.Int_mode.bigint -> (
+      (* with big integers a value past 64 bits is not folded: computed when the program runs *)
+      match fold_int_wrapped e.loc op x y with Some (v, false) -> Some v | _ -> None)
     | Some x, Some y -> fold_int e.loc op x y
     | _ -> None)
   | _ -> None
+
+(* A constant int expression's exact value, of any size (big integers on: docs/design/integers.md
+   section 1, rule 7; C9c): None where it is not a constant, a zero divides, a shift count or
+   exponent is negative, or the value would pass [big_fold_bits] (computed when the program
+   runs instead). *)
+let big_fold_bits = 1_000_000
+
+let rec const_big (e : expr) : Syntax.Bigint.t option =
+  let module B = Syntax.Bigint in
+  match e.e with
+  | _ when (match e.ty with TFixed _ -> true | _ -> false) -> None
+  | BigInt b -> Some b
+  | Int n -> Some (B.of_int64 n)
+  | Const k -> (match (k.kint, k.kvalue.e) with Some n, _ -> Some (B.of_int64 n) | None, BigInt b -> Some b | _ -> None)
+  | Neg x -> Option.map B.neg (const_big x)
+  | Arith (op, a, b) -> (
+    match (const_big a, const_big b) with
+    | Some x, Some y -> (
+      let small_count y = match B.to_int y with Some k when k >= 0 -> Some k | _ -> None in
+      match op with
+      | A.Add -> Some (B.add x y)
+      | A.Sub -> Some (B.sub x y)
+      | A.Mult -> if B.bit_length x + B.bit_length y > big_fold_bits then None else Some (B.mul x y)
+      | A.FloorDiv -> if B.is_zero y then None else Some (B.fdiv x y)
+      | A.Mod -> if B.is_zero y then None else Some (B.fmod x y)
+      | A.BitAnd -> Some (B.logand x y)
+      | A.BitOr -> Some (B.logor x y)
+      | A.BitXor -> Some (B.logxor x y)
+      | A.LShift -> (
+        match small_count y with
+        | Some k when B.is_zero x -> ignore k; Some B.zero
+        | Some k when B.bit_length x + k <= big_fold_bits -> Some (B.shift_left x k)
+        | _ -> None)
+      | A.RShift -> (
+        match small_count y with
+        | Some k -> Some (B.shift_right x (min k (B.bit_length x + 1)))
+        | None when B.sign y > 0 -> Some (if B.sign x < 0 then B.minus_one else B.zero)
+        | None -> None)
+      | A.Pow -> (
+        match small_count y with
+        | Some k when B.is_zero x || B.equal (B.abs x) B.one || B.bit_length x * k <= big_fold_bits -> Some (B.pow x k)
+        | _ -> None)
+      | _ -> None)
+    | _ -> None)
+  | _ -> Option.map B.of_int64 (const_value e)
+
+(* A constant int expression as the value it folds to: an Int where it fits 64 bits, else a
+   BigInt (big integers on); None where it does not fold. *)
+let exact_int_const (x : expr) : expr option =
+  match const_big x with
+  | Some b -> (
+    match Syntax.Bigint.to_int64 b with
+    | Some n -> Some { x with e = Int n }
+    | None -> Some { x with e = BigInt b })
+  | None -> None
+
+(* Whether an int expression is a constant the compiler folds: a 64-bit value, or with big
+   integers one of any size (the lowering writes it as a literal, Lexpr's BigInt case), so it
+   cannot raise where the program runs. *)
+let int_folded (e : expr) =
+  e.ty = TInt && (const_value e <> None || (!Syntax.Int_mode.bigint && const_big e <> None))
 
 (* Whether a constant int expression's folding wrapped nowhere: its value is CPython's, and
    C++ can compute it as written (std::int64_t arithmetic, whose overflow is undefined). *)
@@ -972,6 +1150,7 @@ let wrapped_what = "this constant does not fit in 64 bits"
    warnings this one replaces (`2**63 - 1` is exact, though 2**63 wraps): only the outermost
    operation of a constant expression keeps one. *)
 let warn_wrapped (e : expr) (xs : expr list) =
+  if not !Syntax.Int_mode.bigint then begin
   let prefix = String.length wrapped_what in
   let mine (w : Syntax.Diag.warning) =
     w.wtag = Syntax.Diag.Diff && String.length w.what >= prefix && String.sub w.what 0 prefix = wrapped_what
@@ -984,6 +1163,7 @@ let warn_wrapped (e : expr) (xs : expr list) =
     Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint:"keep the value within 64 bits, or write the wrapped value itself"
       "%s: int arithmetic wraps it to %Ld, where CPython gives another int" wrapped_what k.w
   | _ -> ()
+  end
 
 (* `(x << n) & mask` or `mask & (x << n)` on ints, the mask a constant that is not negative and
    the shift not a constant itself: x, n and the mask. Lexpr lowers it unchecked

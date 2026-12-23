@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The C++ of an import cycle (PR 4b): the modules of a strongly connected component of the
    imports share one unit, since C++ modules (and headers) cannot import each other in a cycle.
 

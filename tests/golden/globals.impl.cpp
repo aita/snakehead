@@ -23,7 +23,8 @@ void double_()
     static constexpr snakehead::Function fn_{"double", "globals.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::globals::LOCAL = ::snk::globals::LOCAL * 2;
+    ::snk::globals::LOCAL = snakehead::stored_global<snakehead::Int>(::snk::globals::LOCAL * 2);
+    snakehead::shadow::safe_point();
 }
 
 // L14: def main() -> None:
@@ -33,35 +34,64 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<::snk::score::Board> board_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::score::Board>,
+              snakehead::list<snakehead::Int>, snakehead::Int, ::snk::score::ticker*,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, board_obj);
     ::snk::score::add(3);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     ::snk::score::add(4);
     SNK_CHECK(16);
+    snakehead::shadow::safe_point();
     ::snk::score::rename("hero");
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::score::SCORE, ::snk::globals::SCORE, ::snk::score::HISTORY,
                      ::snk::globals::HISTORY, ::snk::score::NAME, ::snk::globals::NAME);
+    snakehead::shadow::safe_point();
     board_obj.make()->reset();
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::score::SCORE, ::snk::score::HISTORY, ::snk::globals::HISTORY);
+    snakehead::shadow::safe_point();
     // L21: print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
     snakehead::list<snakehead::Int> snk_h_comp_21_15;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_21_15);
     snakehead::Int snk_h_elt_21_15;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
     ::snk::score::ticker* ticker_1 = snakehead::make<::snk::score::ticker>(3);
+    snakehead::shadow::root<3>(snk_roots_, ticker_1);
+    snakehead::shadow::safe_point();
     while (ticker_1->snk_h_next(snk_h_elt_21_15)) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
         snk_h_comp_21_15.append(snk_h_elt_21_15);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
     }
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u = ::snk::score::TICKS;
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::Int counter_1 = ::snk::score::counter();
+    snakehead::shadow::root<5>(snk_roots_, counter_1);
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_21_15, snk_u, counter_1, ::snk::score::TICKS);
+    snakehead::shadow::root<5>(snk_roots_, counter_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_21_15);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     ::snk::globals::double_();
     SNK_CHECK(22);
+    snakehead::shadow::safe_point();
     ::snk::globals::double_();
     SNK_CHECK(23);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::globals::LOCAL);
+    snakehead::shadow::safe_point();
 }
 
 // globals.py's top, which the initialisation runs.
@@ -72,9 +102,13 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::score::snk_h_init();
     SNK_CHECK(3);
-    ::snk::globals::HISTORY = snakehead::shaded(::snk::score::HISTORY);
-    ::snk::globals::NAME = snakehead::shaded(::snk::score::NAME);
-    ::snk::globals::SCORE = ::snk::score::SCORE;
+    snakehead::shadow::safe_point();
+    ::snk::globals::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::score::HISTORY);
+    snakehead::shadow::safe_point();
+    ::snk::globals::NAME = snakehead::stored_global<snakehead::str>(::snk::score::NAME);
+    snakehead::shadow::safe_point();
+    ::snk::globals::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
+    snakehead::shadow::safe_point();
     ::snk::globals::LOCAL = 1;
 }
 
@@ -104,7 +138,7 @@ void snk_h_start()
     ::snk::globals::snk_h_init();
     SNK_CHECK(14);
     ::snk::globals::main();
-    SNK_CHECK(14);
+    SNK_CHECK(28);
 }
 
 }  // namespace snk::globals

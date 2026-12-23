@@ -100,13 +100,6 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Perm, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Perm operator|(Perm a,
                       Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -145,7 +138,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 // L15: class Mode(IntFlag):
@@ -205,13 +198,6 @@ inline std::int64_t enum_name_index_(Mode, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Mode, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Mode operator|(Mode a,
                       Mode b) { return static_cast<Mode>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -251,7 +237,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Mode c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Mode c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Mode a, Mode b) { return a == b; }
 
 // L21: class Color(Enum):
@@ -306,13 +292,6 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     if (name == "LIME")   // an alias of GREEN
         return 1;
     return -1;
-}
-
-[[gnu::noinline]] inline const char* enum_missing_name_(Color, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
 }
 
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
@@ -373,13 +352,6 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
         if (name == enum_name_(c))
             return static_cast<int>(c);
     return -1;
-}
-
-[[gnu::noinline]] inline const char* enum_missing_name_(Suit, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
 }
 
 snakehead::str Suit_str_(Suit self);

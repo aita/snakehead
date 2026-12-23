@@ -31,20 +31,40 @@ void snk_h_top()
     SNK_ENTER();
     // L10: print(delete.errno.code())
     snakehead::Int code_1 = ::snk::delete_::errno_::code();
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, code_1);
     SNK_CHECK(10);
+    snakehead::shadow::safe_point();
     snakehead::print(code_1);
+    snakehead::shadow::root<0>(snk_roots_, code_1);
+    snakehead::shadow::safe_point();
     // L11: print(default.pick(), template.number())
     snakehead::str pick_1 = ::snk::default_::pick();
+    snakehead::shadow::root<1>(snk_roots_, pick_1);
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     snakehead::Int number_1 = ::snk::template_::number();
+    snakehead::shadow::root<2>(snk_roots_, number_1);
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     snakehead::print(pick_1, number_1);
+    snakehead::shadow::root<2>(snk_roots_, number_1);
+    snakehead::shadow::root<1>(snk_roots_, pick_1);
+    snakehead::shadow::safe_point();
     // L12: print(a__b.twice(4), _Up.thrice(4))
     snakehead::Int twice_1 = ::snk::snk_u_a_Zub::twice(4);
+    snakehead::shadow::root<3>(snk_roots_, twice_1);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     snakehead::Int thrice_1 = ::snk::Up_::thrice(4);
+    snakehead::shadow::root<4>(snk_roots_, thrice_1);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     snakehead::print(twice_1, thrice_1);
+    snakehead::shadow::root<4>(snk_roots_, thrice_1);
+    snakehead::shadow::root<3>(snk_roots_, twice_1);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (reservednames.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -18,6 +18,7 @@ snakehead::list<snakehead::Int> made()
     SNK_ENTER();
     ::snk::registry::log("lazy");
     SNK_CHECK(6);
+    snakehead::shadow::safe_point();
     return snakehead::list<snakehead::Int>();
 }
 
@@ -29,11 +30,17 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::registry::snk_h_init();
     SNK_CHECK(2);
+    snakehead::shadow::safe_point();
     // L10: calls = made()
     snakehead::list<snakehead::Int> made_1 = ::snk::lazy::made();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, made_1);
     SNK_CHECK(10);
-    ::snk::lazy::calls = snakehead::shaded(made_1);
+    snakehead::shadow::safe_point();
+    ::snk::lazy::calls = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
+    snakehead::shadow::root<0>(snk_roots_, made_1);
     SNK_CHECK(10);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (lazy.py's top): it runs once, at the first import of the module (again after one that raised).

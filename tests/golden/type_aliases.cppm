@@ -7,6 +7,7 @@
 // Type aliases (implicit and TypeAlias) and typing's Optional and Union.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -78,7 +79,7 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "type_aliases.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->item = snakehead::shaded(item);
+    this->item = snakehead::stored<T>(this, item);
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const

@@ -25,12 +25,37 @@ snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     bool snk_h_broke8_4 = false;
-    for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
-        SNK_SAFEPOINT(8);
-        if (xs.unchecked(i) == x) {
-            snakehead::print("found at", i);
-            snk_h_broke8_4 = true;
-            break;
+    // L8: for i in range(len(xs)):
+    //         if xs[i] == x:
+    //             print("found at", i)
+    //             break
+    //     else:
+    //         return -1
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(8);
+            if (xs.unchecked(i_big_1.value()) == x) {
+                snakehead::print("found at", i_big_1);
+                snk_h_broke8_4 = true;
+                break;
+            }
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            SNK_SAFEPOINT(8);
+            if (xs.unchecked(i) == x) {
+                snakehead::print("found at", i);
+                snk_h_broke8_4 = true;
+                break;
+            }
         }
     }
     if (!snk_h_broke8_4) {
@@ -49,10 +74,15 @@ snakehead::Int first_square_above(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int k = 0;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, k);
     bool snk_h_broke19_4 = false;
     while (k * k <= n) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
-        k += 1;
+        snakehead::shadow::root<1>(snk_roots_, k = snakehead::own::add<1>(k, snakehead::Int(1)));
+        snakehead::shadow::root<1>(snk_roots_, k);
         if (k > 100) {
             snk_h_broke19_4 = true;
             break;
@@ -60,6 +90,7 @@ snakehead::Int first_square_above(snakehead::Int n)
     }
     if (!snk_h_broke19_4) {
         snakehead::print("found without a break");
+        snakehead::shadow::safe_point();
     }
     return k * k;
 }
@@ -73,76 +104,133 @@ void main()
     // L29: print(find([3, 1, 4], 4), find([3, 1, 4], 9))
     snakehead::Int find_1 = ::snk::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4},
                                                          4);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, find_1);
     SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     snakehead::Int find_2 = ::snk::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4},
                                                          9);
+    snakehead::shadow::root<1>(snk_roots_, find_2);
     SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     snakehead::print(find_1, find_2);
+    snakehead::shadow::root<0>(snk_roots_, find_1);
+    snakehead::shadow::root<1>(snk_roots_, find_2);
+    snakehead::shadow::safe_point();
     // L30: print(first_square_above(10))
     snakehead::Int first_square_above_1 = ::snk::loop_else_print::first_square_above(10);
+    snakehead::shadow::root<2>(snk_roots_, first_square_above_1);
     SNK_CHECK(30);
+    snakehead::shadow::safe_point();
     snakehead::print(first_square_above_1);
-    for (snakehead::list<snakehead::Int> row : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
-                                                                                                snakehead::list<snakehead::Int>{3, 4}}) {
-        SNK_SAFEPOINT(31);
-        bool snk_h_broke32_8 = false;
-        for (snakehead::Int v : row) {
-            SNK_SAFEPOINT(32);
-            if (v == 2) {
-                snk_h_broke32_8 = true;
-                break;
+    snakehead::shadow::root<2>(snk_roots_, first_square_above_1);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
+                                                                             snakehead::list<snakehead::Int>{3, 4}};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        for (snakehead::list<snakehead::Int> row : snk_held_1) {
+            snakehead::shadow::root<4>(snk_roots_, row);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(31);
+            bool snk_h_broke32_8 = false;
+            for (snakehead::Int v : row) {
+                SNK_SAFEPOINT(32);
+                if (v == 2) {
+                    snk_h_broke32_8 = true;
+                    break;
+                }
             }
-        }
-        if (!snk_h_broke32_8) {
-            snakehead::print("row without 2:", row);
+            if (!snk_h_broke32_8) {
+                snakehead::print("row without 2:", row);
+                snakehead::shadow::root<4>(snk_roots_, row);
+            }
         }
     }
     bool snk_h_broke37_4 = false;
-    for (snakehead::Int a : snakehead::list<snakehead::Int>{1, 2, 3}) {
-        SNK_SAFEPOINT(37);
-        for (snakehead::Int b : snakehead::list<snakehead::Int>{10, 20}) {
-            SNK_SAFEPOINT(38);
+    {
+        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 2, 3};
+        snakehead::shadow::root<5>(snk_roots_, snk_held_2);
+        for (snakehead::Int a : snk_held_2) {
+            snakehead::shadow::root<6>(snk_roots_, a);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(37);
+            {
+                auto&& snk_held_3 = snakehead::list<snakehead::Int>{10, 20};
+                snakehead::shadow::root<7>(snk_roots_, snk_held_3);
+                for (snakehead::Int b : snk_held_3) {
+                    SNK_SAFEPOINT(38);
+                }
+            }
+            if (a == 2) {
+                snk_h_broke37_4 = true;
+                break;
+            }
+            snakehead::print("after inner", a);
+            snakehead::shadow::root<6>(snk_roots_, a);
         }
-        if (a == 2) {
-            snk_h_broke37_4 = true;
-            break;
-        }
-        snakehead::print("after inner", a);
     }
     if (!snk_h_broke37_4) {
         snakehead::print("not reached");
+        snakehead::shadow::safe_point();
     }
     snakehead::list<snakehead::Int> none;
+    snakehead::shadow::root<8>(snk_roots_, none);
     for (snakehead::Int x : none) {
+        snakehead::shadow::root<9>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(47);
         snakehead::print(x);
+        snakehead::shadow::root<9>(snk_roots_, x);
     }
     snakehead::print("empty loop: else runs");
+    snakehead::shadow::safe_point();
     snakehead::Int n = 0;
+    snakehead::shadow::root<10>(snk_roots_, n);
     while (n < 3) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(52);
-        n += 1;
+        snakehead::shadow::root<10>(snk_roots_, n += 1);
         if (n == 2) {
             continue;
         }
         snakehead::print("n", n);
+        snakehead::shadow::root<10>(snk_roots_, n);
     }
     snakehead::print("while done", n);
+    snakehead::shadow::root<10>(snk_roots_, n);
+    snakehead::shadow::safe_point();
     snakehead::print_with("-", "\n", "a", "b", "c");
+    snakehead::shadow::safe_point();
     snakehead::print_with(" ", "", "no newline");
+    snakehead::shadow::safe_point();
     snakehead::print(" ...then this");
+    snakehead::shadow::safe_point();
     snakehead::print_with(", ", ".\n", 1, 2.5, true, nullptr);
+    snakehead::shadow::safe_point();
     snakehead::print_with(" ", "\n", "x", "y");
+    snakehead::shadow::safe_point();
     snakehead::print_with("", "\n", 1, 2, 3);
+    snakehead::shadow::safe_point();
     snakehead::print_with(" ", "");
+    snakehead::shadow::safe_point();
     snakehead::print_with(" ", "|", "");
+    snakehead::shadow::safe_point();
     snakehead::print();
+    snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < 3; i++) {
+        snakehead::shadow::safe_point();
         snakehead::print_with(" ", i < 2 ? " " : "\n", i);
     }
     snakehead::print_stderr_with("_", "!\n", "to", "stderr");
+    snakehead::shadow::safe_point();
     snakehead::print_with("\n", "\n", "multi\nline", "text");
+    snakehead::shadow::safe_point();
     snakehead::print_with(" ", "", "last without newline");
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::loop_else_print

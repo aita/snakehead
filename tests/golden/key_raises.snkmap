@@ -9,71 +9,71 @@ f 22 26 56 __enter__
 35 61 return note("exit")
 f 30 39 59 __exit__
 51 7 def key(n: int) -> int:
-56 8 if n == 2:
-58 9 raise ValueError("no key for 2")
-61 10 return -n
-f 52 62 7 key
-65 13 def deep(n: int) -> int:
-71 14 return deep(n + 1)
-f 66 74 13 deep
-77 17 def deep_key(n: int) -> int:
-83 18 return deep(0) if n == 1 else n
-f 78 92 17 deep_key
-94 47 xs.sort(key=lambda n: -n)
-f 95 100 47 <lambda>
-105 21 def sorts() -> None:
-110 22 xs = [3, 2, 1, 4]
-111 23 try:
-114 24 xs.sort(key=key)
-l 112 116
-118 26 print("sort: ValueError", xs)
-l 117 119
-120 23 try:
-121 27 try:
-124 28 xs.sort(key=key, reverse=True)
-l 122 126
-128 30 print("sort reverse: ValueError", xs)
-l 127 129
-130 27 try:
-131 31 try:
-134 32 xs.sort(key=deep_key)
+58 8 if n == 2:
+60 9 raise ValueError("no key for 2")
+63 10 return -n
+f 52 64 7 key
+67 13 def deep(n: int) -> int:
+75 14 return deep(n + 1)
+f 68 80 13 deep
+83 17 def deep_key(n: int) -> int:
+89 18 return deep(0) if n == 1 else n
+f 84 103 17 deep_key
+105 47 xs.sort(key=lambda n: -n)
+f 106 111 47 <lambda>
+116 21 def sorts() -> None:
+121 22 xs = [3, 2, 1, 4]
+125 23 try:
+128 24 xs.sort(key=key)
+l 126 131
+133 26 print("sort: ValueError", xs)
 l 132 136
-138 34 print("sort deep:", xs)
-l 137 139
-140 31 try:
-141 35 try:
-145 36 print(sorted(xs, key=key))
-l 142 149
-151 38 print("sorted: ValueError", xs)
-l 150 152
-153 35 try:
-154 39 try:
-158 40 print(min(xs, key=key))
-l 155 161
-163 42 print("min: ValueError")
-l 162 164
-165 39 try:
-166 43 try:
-170 44 print(max(5, 2, 7, key=key))
-l 167 173
-175 46 print("max: ValueError")
-l 174 176
-177 43 try:
-178 47 xs.sort(key=lambda n: -n)
-180 48 print("sorted after", xs)
-f 106 181 21 sorts
-184 51 def note(s: str) -> None:
-189 52 print("note", s)
-f 185 190 51 note
-193 64 def exits() -> None:
-199 65 with Quiet():
-200 66 print("in")
-l 199 201
-202 65 with Quiet():
-f 194 203 64 exits
-206 69 def main() -> None:
-211 70 sorts()
-213 71 exits()
-f 207 215 69 main
-218 74 main()
-f 219 225 1 <module>
+137 23 try:
+138 27 try:
+141 28 xs.sort(key=key, reverse=True)
+l 139 144
+146 30 print("sort reverse: ValueError", xs)
+l 145 149
+150 27 try:
+151 31 try:
+154 32 xs.sort(key=deep_key)
+l 152 157
+159 34 print("sort deep:", xs)
+l 158 162
+163 31 try:
+164 35 try:
+168 36 print(sorted(xs, key=key))
+l 165 177
+179 38 print("sorted: ValueError", xs)
+l 178 182
+183 35 try:
+184 39 try:
+188 40 print(min(xs, key=key))
+l 185 196
+198 42 print("min: ValueError")
+l 197 200
+201 39 try:
+202 43 try:
+206 44 print(max(5, 2, 7, key=key))
+l 203 213
+215 46 print("max: ValueError")
+l 214 217
+218 43 try:
+219 47 xs.sort(key=lambda n: -n)
+222 48 print("sorted after", xs)
+f 117 225 21 sorts
+228 51 def note(s: str) -> None:
+233 52 print("note", s)
+f 229 234 51 note
+237 64 def exits() -> None:
+243 65 with Quiet():
+244 66 print("in")
+l 243 245
+246 65 with Quiet():
+f 238 247 64 exits
+250 69 def main() -> None:
+255 70 sorts()
+258 71 exits()
+f 251 261 69 main
+264 74 main()
+f 265 272 1 <module>

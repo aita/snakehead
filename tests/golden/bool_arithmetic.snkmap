@@ -1,0 +1,20 @@
+snakehead-sourcemap 1
+file bool_arithmetic.cppm bool_arithmetic.py
+file bool_arithmetic.impl.cpp bool_arithmetic.py
+21 5 def main() -> None:
+26 6 three: int = 3
+27 7 one: int = 1
+28 8 print(True + True, -True, abs(True), int(True), 5 > three == True, 5 > one == True)
+33 9 t = True
+34 10 f = False
+35 11 print(t + 1, t * 2.5, t - f, t / 2, t // 1, t % 2, t ** 3, t << 3, t & 3, t | f, t ^ t, 7 - t)
+46 12 print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
+80 13 n = 3
+81 14 n += t
+83 15 n -= f
+85 16 print(n, sum([int(t), int(f), int(t)]), 2.0 == t + t)
+89 17 flags = [True, False, True]
+92 18 print(sum(int(x) for x in flags), [x * 10 for x in flags])
+f 22 114 5 main
+117 21 main()
+f 118 125 1 <module>

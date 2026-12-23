@@ -1,0 +1,54 @@
+snakehead-sourcemap 1
+file addons.cppm addons.py
+19 5 class Plugin:
+34 13 class Upper(Plugin):
+49 22 class Settings:
+file addons.impl.cpp addons.py
+19 6 def __init__(self, n: int) -> None:
+24 7 self.n = n
+f 20 25 6 __init__
+28 9 def run(self) -> str:
+33 10 return "plugin " + str(self.n)
+f 29 34 9 run
+49 14 def run(self) -> str:
+54 15 return "UPPER " + str(self.n)
+f 50 55 14 run
+58 17 def shout(self, word: str) -> str:
+65 18 return word.upper()
+f 59 66 17 shout
+100 26 DEFAULT = 2
+f 101 106 1 <module>
+file finder.cppm finder.py
+0 34 main()
+file finder.impl.cpp finder.py
+0 34 main()
+22 9 def load(name: str) -> None:
+35 10 try:
+40 11 t = reflect.find_type(name, Plugin)
+l 36 124
+126 13 print("TypeError:", e)
+128 14 return
+l 125 129
+130 10 try:
+134 15 if t is None:
+135 16 print(name, "not found")
+138 17 return
+142 18 p = t(3)
+163 19 print(name, t.__name__, t.__module__, p.run())
+181 20 try:
+187 21 shout = reflect.method(p, "shout", str, str)
+226 22 print(shout("hi"))
+l 182 233
+235 24 print("AttributeError:", e)
+l 234 237
+238 20 try:
+f 23 239 9 load
+242 27 def main() -> None:
+248 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
+258 29 load(name)
+263 30 print(get_type_hints(Settings))
+f 243 266 27 main
+269 5 from addons import Plugin, Settings
+f 270 276 1 <module>
+293 27 def main() -> None:
+298 34 main()

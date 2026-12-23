@@ -69,6 +69,7 @@ struct Node_walk final : snakehead::Generator<Node*, snakehead::NoneType, snakeh
     Node* self = nullptr;
     snakehead::list<Node*> todo;
     Node* n = nullptr;
+    Node* tmp_1 = nullptr;
 
     explicit Node_walk(Node* self);
 

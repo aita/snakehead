@@ -60,7 +60,10 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    std::int64_t i = 0;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     explicit numbers(snakehead::Int n);
 

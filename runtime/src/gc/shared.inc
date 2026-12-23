@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The shared heap, the store entry, promotion and a region's end (shared.hpp):
  * part of gc.cpp, which includes it.
@@ -392,7 +393,7 @@ void settle_ref(const Object *x, std::atomic<std::uint64_t> Counters::*how, cons
 
 void trace_whole(Object *o, Tracer &t) noexcept;
 
-/* Test mode (A5 (a')): whether the graph of unpromoted data objects below
+/* Test mode: whether the graph of unpromoted data objects below
  * `value` holds no local object. If it does, the fault names the chain. */
 bool graph_is_free_of_locals(Heap &h, const Object *value) noexcept
 {
@@ -750,6 +751,8 @@ void Tracer::other(const Object *o) noexcept
         if (o != nullptr)
             visit_(o, context_);
         break;
+    case Mode::update:  /* the mini collector's compaction alone: this collector never moves an object */
+        break;
     }
 }
 
@@ -778,7 +781,7 @@ namespace {
  * shared object is as late as that, which the heap's acknowledgement of the
  * cycle waits for (it is given at a mark's end, after the log); and test
  * mode finds a store of another heap's object at the mark's end, not at the
- * store. The shared heap is stopped (execution model v5): if it returns,
+ * store. The shared heap is not in use (SPEC.md 5.3): if it returns,
  * W2's order against the log is to be gone through again. */
 bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
 {
@@ -908,6 +911,97 @@ void walk_all(Heap &h, Records &r) noexcept
     while (walk_pending(h, r))
         walk_some(h, r, ~std::uint64_t{0}, ~std::uint64_t{0});
 }
+
+}  // namespace
+
+bool detail::shared_at_slow(const void *p, std::uint16_t e) noexcept
+{
+    if ((e & id_mask) == shared_id)
+        return true;
+    if ((e & cont_bit) != 0) {
+        /* inside a run of pages after its first: the run's first page holds the object */
+        std::size_t i = (reinterpret_cast<std::uintptr_t>(p) - detail::space_base.load(std::memory_order_relaxed)) >> 16;
+        while (i > 0 && (detail::side_entry(i).load(std::memory_order_relaxed) & cont_bit) != 0)
+            --i;
+        const std::uintptr_t first = detail::space_base.load(std::memory_order_relaxed) + (std::uintptr_t{i} << 16);
+        return detail::shared_at_slow(reinterpret_cast<const void *>(first + page_header),
+                                      detail::side_entry(i).load(std::memory_order_relaxed));
+    }
+    if (!heap_entry(e))
+        return false;
+    const Cell c = cell_of(p);
+    const Bits *b = bits_of(c.page);
+    return b != nullptr && test_bit(b->shared, c);
+}
+
+namespace {
+std::atomic<PublishFaultFn> publish_fault{nullptr};
+}  // namespace
+
+void set_publish_fault(PublishFaultFn fn) noexcept
+{
+    publish_fault.store(fn, std::memory_order_release);
+}
+
+void detail::publish_refused(Access access, const Object *value)
+{
+    if (const PublishFaultFn fn = publish_fault.load(std::memory_order_acquire))
+        fn(access, value);
+    std::abort();
+}
+
+void detail::publish_visit(const Object *o, void *) noexcept
+{
+    const Access a = promote_graph(o);
+    if (a != Access::ok) [[unlikely]]
+        publish_refused(a, o);
+}
+
+Access promote_graph(const Object *value) noexcept
+{
+    Heap &h = *detail::current;
+    std::vector<Object *> list;
+    const WalkContext context{&list, h.state.id};
+    std::vector<const Object *> children;
+    Tracer t(h, Tracer::Mode::collect, &children);
+    /* x is referred to by a shared object: settled as the walk would settle it,
+     * except that a data object goes onto `list`, to be entered here */
+    auto consider = [&](const Object *x) -> Access {
+        const std::uint16_t e = detail::entry_of(x);
+        if (!heap_entry(e))
+            return Access::ok;
+        const std::uint16_t id = e & id_mask;
+        const Cell c = cell_of(x);
+        const Bits *b = bits_of(c.page);
+        if (b != nullptr && test_bit(b->shared, c))
+            return Access::ok;
+        if (id != h.state.id)
+            return refuse(Access::cross_region, x, id);
+        if (region_bound(x->type)) {
+            inbound_add(owner(id), x);
+            return Access::ok;
+        }
+        if (b != nullptr && test_bit(b->local, c))
+            return refuse(Access::local_escape, x, id);
+        promote(x, e, &Counters::promoted_at_store, &context);
+        return Access::ok;
+    };
+    if (const Access a = consider(value); a != Access::ok)
+        return a;
+    while (!list.empty()) {
+        Object *o = list.back();
+        list.pop_back();
+        children.clear();
+        trace_whole(o, t);
+        for (const Object *x : children)
+            if (const Access a = consider(x); a != Access::ok)
+                return a;
+        set_scanned(o);
+    }
+    return Access::ok;
+}
+
+namespace {
 
 /* At a mark's start: the promoted objects of the heap the last shared cycle
  * found unreached are the heap's own again (this mark does not reach them

@@ -1,5 +1,5 @@
 Stop.__init__: noraise; noalloc
-check_positive: may raise Stop; noalloc
+check_positive: may raise Stop; may allocate: line 21 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 apply: may raise Stop; may allocate: line 25 calls a function value, which may do anything
 apply_all: noraise; may allocate: line 29 allocates a list
 run: noraise; may allocate: line 41 calls a function value, which may do anything
@@ -8,7 +8,7 @@ Gate.__init__: noraise; noalloc
 Gate.pass_: may raise Stop; noalloc
 main: may raise Stop; may allocate: line 65 makes a function value, which allocates
 capped (line 72): may raise Stop; noalloc
-lambda (line 76): noraise; noalloc
-flaky (line 80): may raise Retry; noalloc
+lambda (line 76): noraise; may allocate: line 76 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+flaky (line 80): may raise Retry; may allocate: line 82 makes an int that has no range (`attempts` is shared with a closure that assigns it), which may be a big int, which allocates
 lambda (line 93): noraise; noalloc
 lambda (line 94): noraise; noalloc

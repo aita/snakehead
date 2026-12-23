@@ -9,6 +9,7 @@
 // once, the targets assigned from left to right).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

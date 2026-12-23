@@ -24,7 +24,7 @@ void Scope::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "generator_fault_inside.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L12: def __enter__(self) -> "Scope":
@@ -171,6 +171,9 @@ bool inner::snk_h_step(snakehead::Int& out)
                                                               21};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -179,17 +182,28 @@ bool inner::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -211,6 +225,7 @@ SNK_ALWAYS_INLINE bool inner::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool inner::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -368,6 +383,9 @@ bool middle::snk_h_step(snakehead::Int& out)
                                                               33};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -376,17 +394,28 @@ bool middle::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -408,6 +437,7 @@ SNK_ALWAYS_INLINE bool middle::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool middle::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -457,28 +487,40 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generator_fault_inside.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_fault_inside::middle*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::Int m;
+            snakehead::shadow::root<0>(snk_roots_, m);
             ::snk::generator_fault_inside::middle* middle_1 = snakehead::make<::snk::generator_fault_inside::middle>(snakehead::list<snakehead::Int>{1,
                                                                                                                                                      2});
+            snakehead::shadow::root<1>(snk_roots_, middle_1);
+            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     while (middle_1->snk_h_next(m)) {
+                        snakehead::shadow::root<0>(snk_roots_, m);
+                        snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(44);
                         snakehead::print("got", m);
+                        snakehead::shadow::root<0>(snk_roots_, m);
                     }
+                    snakehead::shadow::root<0>(snk_roots_, m);
                     SNK_CHECK(44);
+                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(middle_1);
+                    snakehead::shadow::root<1>(snk_roots_, middle_1);
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
         snakehead::finally([&] {
             snakehead::print("main finally");
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }

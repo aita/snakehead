@@ -20,46 +20,106 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Box<snakehead::Int>> box_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Box<snakehead::Int>>,
+              snakehead::stack<Box<snakehead::str>>, snakehead::stack<Node<snakehead::Int>>,
+              snakehead::stack<Node<snakehead::str>>, snakehead::stack<Holder<double>>,
+              Box<snakehead::Int>*, snakehead::Int, snakehead::str, Box<snakehead::str>*,
+              snakehead::str, Node<snakehead::Int>*, Node<snakehead::Int>*, Node<snakehead::Int>*,
+              snakehead::Int, snakehead::Int, Node<snakehead::str>*, Box<double>*, Holder<double>*);
+    snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Box<snakehead::str>> box_obj_1;
+    snakehead::shadow::root<1>(snk_roots_, box_obj_1);
     snakehead::stack<Node<snakehead::Int>> node_obj;
+    snakehead::shadow::root<2>(snk_roots_, node_obj);
     snakehead::stack<Node<snakehead::str>> node_obj_1;
+    snakehead::shadow::root<3>(snk_roots_, node_obj_1);
     snakehead::stack<Holder<double>> holder_obj;
+    snakehead::shadow::root<4>(snk_roots_, holder_obj);
     // L36: print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
     Box<snakehead::Int>* box_1 = snakehead::init(box_obj.make(), 3);
+    snakehead::shadow::root<5>(snk_roots_, box_1);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     snakehead::Int get_1 = ::snk::generic_optional_param::get<snakehead::Int>(box_1, 0);
+    snakehead::shadow::root<6>(snk_roots_, get_1);
+    snakehead::shadow::root<5>(snk_roots_, box_1);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     snakehead::str get_2 = ::snk::generic_optional_param::get<snakehead::str>(nullptr, "d");
+    snakehead::shadow::root<7>(snk_roots_, get_2);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     Box<snakehead::str>* box_2 = snakehead::init(box_obj_1.make(), "x");
+    snakehead::shadow::root<8>(snk_roots_, box_2);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     snakehead::str get_3 = ::snk::generic_optional_param::get<snakehead::str>(box_2, "y");
+    snakehead::shadow::root<9>(snk_roots_, get_3);
+    snakehead::shadow::root<8>(snk_roots_, box_2);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     snakehead::print(get_1, get_2, get_3);
+    snakehead::shadow::root<6>(snk_roots_, get_1);
+    snakehead::shadow::root<7>(snk_roots_, get_2);
+    snakehead::shadow::root<9>(snk_roots_, get_3);
+    snakehead::shadow::safe_point();
     // L37: n = Node(1, Node(2, Node(3)))
     Node<snakehead::Int>* node_1 = snakehead::init(snakehead::make<Node<snakehead::Int>>(), 3,
                                                    nullptr);
+    snakehead::shadow::root<10>(snk_roots_, node_1);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     Node<snakehead::Int>* node_2 = snakehead::init(snakehead::make<Node<snakehead::Int>>(), 2,
                                                    node_1);
+    snakehead::shadow::root<11>(snk_roots_, node_2);
+    snakehead::shadow::root<10>(snk_roots_, node_1);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     Node<snakehead::Int>* n = snakehead::init(node_obj.make(), 1, node_2);
+    snakehead::shadow::root<12>(snk_roots_, n);
+    snakehead::shadow::root<11>(snk_roots_, node_2);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     // L38: print(n.v, n.total(), n.nxt is None)
     snakehead::Int snk_u = n->v;
+    snakehead::shadow::root<13>(snk_roots_, snk_u);
     snakehead::Int total_1 = n->total();
+    snakehead::shadow::root<14>(snk_roots_, total_1);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, total_1, n->nxt == nullptr);
+    snakehead::shadow::root<13>(snk_roots_, snk_u);
+    snakehead::shadow::root<14>(snk_roots_, total_1);
+    snakehead::shadow::safe_point();
     Node<snakehead::str>* s = snakehead::init(node_obj_1.make(), "a", nullptr);
+    snakehead::shadow::root<15>(snk_roots_, s);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     snakehead::print(s->v, s->nxt == nullptr);
+    snakehead::shadow::safe_point();
     // L41: h = Holder(Box(2.5))
     Box<double>* box_3 = snakehead::init(snakehead::make<Box<double>>(), 2.5);
+    snakehead::shadow::root<16>(snk_roots_, box_3);
     SNK_CHECK(41);
+    snakehead::shadow::safe_point();
     Holder<double>* h = snakehead::init(holder_obj.make(), box_3);
+    snakehead::shadow::root<17>(snk_roots_, h);
+    snakehead::shadow::root<16>(snk_roots_, box_3);
     SNK_CHECK(41);
-    snakehead::print(h->b == nullptr,
-                     h->b != nullptr ? snakehead::not_none_attr(h->b, "v")->v : 0.0);
+    snakehead::shadow::safe_point();
+    // L42: print(h.b is None, h.b.v if h.b is not None else 0.0)
+    bool snk_u_1 = h->b == nullptr;
+    double value_1;
+    if (h->b != nullptr) {
+        SNK_REQUIRE(snakehead::not_none_attr_ok(h->b, "v"), 42);
+        snakehead::shadow::safe_point();
+        value_1 = snakehead::not_none(h->b)->v;
+        snakehead::shadow::safe_point();
+    } else {
+        value_1 = 0.0;
+    }
+    snakehead::print(snk_u_1, value_1);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::generic_optional_param

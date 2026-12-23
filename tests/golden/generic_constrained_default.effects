@@ -1,0 +1,5 @@
+dflt: noraise; noalloc
+second: noraise; noalloc
+run: noraise; noalloc
+$init: noraise; noalloc
+$start: noraise; noalloc

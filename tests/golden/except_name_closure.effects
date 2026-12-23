@@ -1,0 +1,8 @@
+ret_closure: may raise NameError; may allocate: line 10 makes a function value, which allocates
+lam: may raise NameError, IndexError; may allocate: line 17 allocates a list
+direct: may raise NameError; may allocate: line 37 allocates a str
+$init: may raise NameError, IndexError; may allocate: line 44 calls ret_closure, which makes a function value, which allocates (line 10)
+$start: may raise NameError, IndexError; may allocate: line 44 calls $init, which calls ret_closure, which makes a function value, which allocates (line 10)
+g (line 10): may raise NameError; may allocate: line 11 allocates a str
+lambda (line 23): may raise NameError; may allocate: line 23 allocates a str
+g (line 38): may raise NameError; may allocate: line 39 allocates a str

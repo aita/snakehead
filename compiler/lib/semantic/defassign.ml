@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Definite assignment: every read of a local is preceded by an assignment on
    every path (CPython would raise UnboundLocalError otherwise).
 
@@ -56,9 +57,17 @@ let init_of : string option ref = ref None
    the message. *)
 let unbound_by : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
 
+(* Dynamic code's: a local's first value, "unbound" (Dynamic.local_declaration), is no assignment;
+   a read that may come before one is recorded (by its variable and place) for the VM to check,
+   where typed code's is an error *)
+let dynamic_fn = ref false
+let maybe_unbound : (int * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 8
+let is_unbound_value (e : expr) = match e.e with Call (Builtin { bk = Dyn "builtin:unbound"; _ }, [], _) -> true | _ -> false
+
 let rec expr (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
+  | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> Hashtbl.replace maybe_unbound (v.vid, e.loc) ()
   | Local v when v.vglobal <> None && v.vglobal <> !init_of -> ()
   | Local v when not (S.mem v.vid set) && Hashtbl.mem unbound_by v.vid ->
     (* a compile-time difference: CPython raises UnboundLocalError only where the read runs after
@@ -85,6 +94,7 @@ and stmt (st : state) (s : stmt) : state =
     let e = expr set in
     match s.s with
     | Assign (v, { e = Bool b; _ }) when is_flag v -> set_flag v b st
+    | Assign (_, x) when is_unbound_value x -> st
     | Assign (v, x) -> e x; add v st
     | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> List.iter e xs; []   (* assert_never(): unreachable *)
     | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> List.iter e (stmt_exprs s); st
@@ -129,8 +139,9 @@ and stmt (st : state) (s : stmt) : state =
       e m;
       let start = match v with Some v -> add v st | None -> st in
       let after = block start body in
-      (* an __exit__ that can return True may swallow an exception anywhere in the body *)
-      if exit.msig.ret = TBool then join after st else after)
+      (* an __exit__ that can return True may swallow an exception anywhere in the body, which
+         runs after the `as` name is bound (__exit__ is not called when __enter__ raises) *)
+      if exit.msig.ret = TBool then join after start else after)
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =
@@ -148,11 +159,13 @@ let check_func (f : func) =
   (* a closure's captures were assigned when it was made *)
   let assigned = List.fold_left (fun s (v : var) -> S.add v.vid s) (params f.fsig.params) f.captures in
   init_of := (if f.name = Names.hidden "init" then Some f.fmod else None);
-  let st = Fun.protect ~finally:(fun () -> init_of := None) (fun () -> block [ (assigned, []) ] f.body) in
+  dynamic_fn := Hashtbl.mem Types.dynamic_mods f.fmod;
+  let st = Fun.protect ~finally:(fun () -> init_of := None; dynamic_fn := false) (fun () -> block [ (assigned, []) ] f.body) in
   if f.generator = None then check_end ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
 
 let check_meth (m : meth) =
   if m.mcls.ckind = CKProtocol then () else
-  let st = block [ (params m.msig.params, []) ] m.mbody in
+  let () = dynamic_fn := Hashtbl.mem Types.dynamic_mods m.mcls.cmod in
+  let st = Fun.protect ~finally:(fun () -> dynamic_fn := false) (fun () -> block [ (params m.msig.params, []) ] m.mbody) in
   (* __exit__ -> bool too, as mypy asks (a missing return): its end returns None, a false *)
   if m.mname <> "__init__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st

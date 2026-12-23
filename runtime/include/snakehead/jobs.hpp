@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Jobs (SPEC.md 5.3, J1 and J2), as CPython's concurrent.futures names them:
 // InterpreterPoolExecutor(max_workers).submit(f, *args) runs f(*args) on another thread, on a heap
 // of its own, and gives a snakehead::Future<R>; future.result() waits for it and delivers what f
@@ -47,12 +48,9 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
-// Int is copied bit for bit by send() and counted sendable below, which is right only while an
-// Int never lives on a heap. The arbitrary-precision int must set this to true, and the
-// static_assert below then fails: send(Int) must copy the digits into the current heap and
-// is_sendable<Int> must account for them.
-inline constexpr bool int_lives_on_heap = false;
-static_assert(!int_lives_on_heap, "send(Int) and is_sendable<Int> assume an Int is never on a heap");
+// An Int is sendable: a small word is copied bit for bit, a big integer (SNAKEHEAD_BIGINT, which
+// lives on the heap that made it) by its digits into the current heap (bigint::copy), as a str
+// is, so a job's result does not point into the job's heap once that heap is freed.
 
 // -- send(x): a sendable value copied into the current heap ------------------------------------
 
@@ -62,7 +60,14 @@ T send(const T& x)
 {
     return x;
 }
-inline Int send(const Int& x) { return x; }
+inline Int send(const Int& x)
+{
+#if SNAKEHEAD_BIGINT
+    if (bigint::is_big(x.word())) [[unlikely]]
+        return Int::of_word(bigint::copy(x.word()));
+#endif
+    return x;
+}
 inline NoneType send(const NoneType& x) { return x; }
 inline std::monostate send(const std::monostate& x) { return x; }
 inline str send(const str& s) { return s.object() == nullptr ? str() : str(s.view()); }
@@ -160,6 +165,10 @@ struct JobState {
     std::string fault_message;
     bool fault_uncatchable = false;       // an int's overflow: uncaught in the caller too
     BaseException* fault_object = nullptr;   // in the job's heap (null: it has none)
+    // The shadow stack's head when the job began (snakehead/gc/shadow.hpp): the frames above it
+    // are the job's, roots of its heap; those below, of the caller's heap when the job runs on
+    // the caller's thread, are not.
+    void* shadow_base = nullptr;
 
     JobState();   // (jobs.cpp: counted, live_job_states())
     JobState(const JobState&) = delete;
@@ -267,7 +276,7 @@ struct Future final : Object {
                 // and the copy is made once, so result() still gives the same value every time.
                 if (s->raised == nullptr && !s->faulted && s->result && detail::copy_out(s)) {
                     value = send(*s->result);
-                    shaded(*value);
+                    (void)stored(this, *value);
                     copied = true;
                 }
             }
@@ -275,15 +284,15 @@ struct Future final : Object {
                 detail::adopt_job(s);
                 value = s->result;
                 if (value)
-                    shaded(*value);
-                error = shaded(s->raised);
-                fault_error = shaded(s->fault_object);
+                    (void)stored(this, *value);
+                error = stored(this, s->raised);
+                fault_error = stored(this, s->fault_object);
             }
             if (s->faulted) [[unlikely]] {
                 faulted = true;
                 fault_kind = s->fault_kind;
                 fault_uncatchable = s->fault_uncatchable;
-                fault_message = shaded(str(std::string_view(s->fault_message)));
+                fault_message = stored(this, str(std::string_view(s->fault_message)));
             }
             taken = true;
             state = nullptr;

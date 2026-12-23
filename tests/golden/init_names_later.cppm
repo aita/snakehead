@@ -67,7 +67,10 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     snakehead::Int step;
-    std::int64_t i = 0;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     numbers(snakehead::Int n, snakehead::Int step);
 

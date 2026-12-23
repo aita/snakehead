@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file callable_module_function.cppm callable_module_function.py
+23 19 class Cell:
+39 28 class Opts:
+52 33 class Counter:
+81 15 def ident[T](x: T) -> T:
+86 16 return x
+f 82 87 15 ident
+file callable_module_function.impl.cpp callable_module_function.py
+21 20 def __init__(self) -> None:
+28 21 self.f: Callable[[], bool] = no
+f 22 31 20 __init__
+34 23 def flip(self) -> bool:
+40 24 return not self.f()
+f 35 44 23 flip
+79 34 def __init__(self) -> None:
+84 35 self.n = 0
+f 80 85 34 __init__
+88 37 def bump(self) -> bool:
+93 38 self.n += 1
+94 39 return self.n % 2 == 1
+f 89 95 37 bump
+110 7 def yes() -> bool:
+115 8 return True
+f 111 116 7 yes
+119 11 def no() -> bool:
+124 12 return False
+f 120 125 11 no
+128 42 c = Cell()
+148 43 print(c.f())
+153 44 c.f = yes
+157 45 print(c.f(), c.flip())
+165 47 fs: list[Callable[[], bool]] = [yes, no]
+168 48 fs.append(yes)
+171 49 print([f() for f in fs])
+185 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
+188 52 table["z"] = yes
+191 53 print(sorted((k, v()) for k, v in table.items()))
+209 55 o = Opts(yes)
+214 56 print(o.check(), Opts(no).check())
+224 58 k = Counter()
+232 59 c.f = k.bump
+236 60 print(c.f(), c.f(), k.n)
+244 62 g: Callable[[int], int] = ident
+247 63 print(g(4))
+254 64 h: list[Callable[[str], str]] = [ident, ident]
+258 65 print(h[1]("s"))
+f 129 265 1 <module>
+268 42 c = Cell()

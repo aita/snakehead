@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The project file `snakehead.build` and the stub generator's `.snkstub` files.
    Both are Python syntax restricted to literals and a few known calls; they are
    read by Snakehead's own parser, never executed. Paths are relative to the file
@@ -180,6 +181,7 @@ type t = {
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
+  bigint : bool;  (** Python's int of any size, or with build(bigint=False) (--no-bigint) 64 bits that wrap *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -189,10 +191,16 @@ type t = {
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  vm_profile : string option;
+      (** the register VM's options by profile: build(vm_profile="desktop" | "mcu" | "mcu-fast")
+          (runtime/vm/profiles.py; shvm's default is desktop) *)
+  vm_options : string list;
+      (** the VM's options over the profile's: build(vm_options=["quicken=off", ...]), each
+          NAME=VALUE of runtime/vm/profiles.py (image, quicken, caches, hot_sram, dispatch) *)
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; notices = []; ffi_libraries = []; cffi_modules = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -213,6 +221,23 @@ let read path : t =
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
+            | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
+            | "vm_profile" ->
+              let prof = str loc "vm_profile" v in
+              if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then
+                error loc "vm_profile= takes \"desktop\", \"mcu\" or \"mcu-fast\", not %S" prof;
+              p := { !p with vm_profile = Some prof }
+            | "vm_options" ->
+              let os = strs loc "vm_options" v in
+              let known = [ ("image", [ "ram"; "flash" ]); ("quicken", [ "on"; "off" ]); ("caches", [ "on"; "off" ]);
+                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]) ] in
+              List.iter (fun o ->
+                  match String.index_opt o '=' with
+                  | Some k when (match List.assoc_opt (String.sub o 0 k) known with
+                      | Some vs -> List.mem (String.sub o (k + 1) (String.length o - k - 1)) vs
+                      | None -> false) -> ()
+                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch; not %S" o) os;
+              p := { !p with vm_options = os }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->
               let ds = strs loc "defines" v in

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The layout language of the formatter and its printer: a document of text, line breaks and
    groups, printed to fit a line width. It is the IR ruff format's printer works on (itself
    Prettier's): a group is printed flat when it fits on the rest of the line (measured up to the

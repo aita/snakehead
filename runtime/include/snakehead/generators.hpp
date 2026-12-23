@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, generators: the generator and coroutine objects, and the operations on
 // them (close, next, send, throw, yield from, await). Included by core.hpp after the user
 // exceptions, not on its own. The code is core.hpp's, moved here.
@@ -137,13 +138,14 @@ struct Generator : Iterator<Y> {
     sent_slot_t<S> sent = none_value<sent_slot_t<S>>();
     R returned{};
     BaseException* exc_ = nullptr;
-    BaseException* caller_exc_ = nullptr;   // (while it runs; the caller keeps it alive)
+    BaseException* caller_exc_ = nullptr;   // (while it runs; traced: nothing else holds it then)
 
     void trace_fields(Tracer& t) const
     {
         trace(t, sent);
         trace(t, returned);
-        t.mark(exc_);
+        t.edge(exc_);
+        t.edge(caller_exc_);
     }
 
     Object* stop_args() override
@@ -303,6 +305,7 @@ SNAKEHEAD_INLINE void generator_unhandle(G* g, BaseException* prev)
 template <class G, class Body, class Cleanup>
 SNAKEHEAD_NOINLINE bool region_step(G* g, int& tstate, BaseException*& hexc, Body&& body, Cleanup&& cleanup)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     if constexpr (G::handles_exc) {
         if (tstate == 0)
             hexc = g->exc_;
@@ -348,6 +351,7 @@ extern bool finalizing_globals;
 template <class Y>
 void close_generator(Iterator<Y>* g)
 {
+    const Unrooted held;   // (the exception pending before the close is in no root meanwhile)
     if (g->state == running_state)
         return;
     if (g->state <= 0) {
@@ -409,7 +413,7 @@ namespace detail {
 inline StopIteration* stop_iteration(Object* args)
 {
     StopIteration* s = make<StopIteration>();
-    s->args_ = shaded(args);
+    s->args_ = stored(s, args);
     return s;
 }
 }  // namespace detail
@@ -561,6 +565,7 @@ bool delegate(G* sub, Y& out)
 {
     if (raised_is<GeneratorExit>()) {
         BaseException* e = take_raised();
+        const Unrooted held;   // (e is in no root while the subgenerator closes)
         close_by_hand(sub);
         if (!raised())
             raise(e);

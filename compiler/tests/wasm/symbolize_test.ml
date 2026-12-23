@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Driver.Wasm.rewrite_with: each "  in f (wasm offset 0x..)" becomes the Python and C++ lines
    of the innermost frame in a generated file; anything else is left as it was. A location with
    several offsets (a fault reported at the caller of a method CPython generates) takes the

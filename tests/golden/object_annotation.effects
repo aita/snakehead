@@ -1,0 +1,7 @@
+N.__enter__: noraise; noalloc
+N.__exit__: noraise; noalloc
+f: may raise TypeError, AttributeError; may allocate: line 16 makes an int that has no range (`x` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+g: noraise; noalloc
+h: noraise; noalloc
+$init: may raise TypeError, AttributeError; may allocate: line 33 calls f, which makes an int that has no range (`x` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 16)
+$start: may raise TypeError, AttributeError; may allocate: line 30 calls $init, which calls f, which makes an int that has no range (`x` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 16)

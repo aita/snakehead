@@ -19,88 +19,88 @@ f 23 29 9 __init__
 41 16 self.i += 1
 42 17 return self.i
 f 33 43 13 step
-71 25 it = iter([1])
-73 26 yield helper(it)
-89 27 yield helper(it)
-c 62 107 24 through_a_call
-162 31 yield 1
-172 32 raise StopIteration("explicit")
-c 152 179 30 explicit
-229 36 yield 1
-239 37 yield 2
-c 219 251 35 thrown
-300 41 it = iter([5])
-301 42 while True:
-306 43 try:
-308 44 v = next(it)
-l 307 313
-315 46 print("kept caught it")
-316 47 return
-l 314 317
-318 43 try:
-327 48 yield v
-c 291 340 40 kept
-392 52 while True:
-397 53 try:
-399 54 v = c.step()
-l 398 404
-406 56 return
-l 405 407
-408 53 try:
-417 57 yield v
-c 383 430 51 counting
-470 20 def helper(it: Iterator[int]) -> int:
-476 21 return next(it)
-f 471 479 20 helper
-482 60 def main() -> None:
-489 61 try:
-492 62 for x in through_a_call():
-495 63 print(x)
-497 62 for x in through_a_call():
-l 490 498
-502 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
-l 499 510
-511 61 try:
-512 68 try:
-515 69 for x in explicit():
-518 70 print(x)
-520 69 for x in explicit():
-l 513 521
-524 72 print("RuntimeError:", e, "| cause", repr(e.__cause__))
-l 522 528
-529 68 try:
-530 74 t = thrown()
-532 75 print(next(t))
-535 76 try:
-538 77 t.throw(StopIteration("in"))
-l 536 541
-544 79 print("RuntimeError:", e, "| cause", repr(e.__cause__))
-l 542 548
-549 76 try:
-550 80 try:
-553 81 next(t)
-l 551 555
-557 83 print("thrown is finished")
-l 556 558
-559 80 try:
-560 85 for x in kept():
-563 86 print(x)
-565 85 for x in kept():
-566 88 c = Counter(2)
-569 89 print(c.step(), c.step())
-574 90 try:
-577 91 c.step()
-l 575 579
-581 93 print("the counter is done")
-l 580 582
-583 90 try:
-585 94 print(list(counting(Counter(3))))
-597 96 it = iter([1])
-598 97 next(it)
-600 98 try:
-603 99 next(it)
-l 601 605
-607 101 print("StopIteration", repr(s))
-l 606 608
-609 98 try:
-f 483 610 60 main
+74 25 it = iter([1])
+77 26 yield helper(it)
+98 27 yield helper(it)
+c 62 121 24 through_a_call
+177 31 yield 1
+187 32 raise StopIteration("explicit")
+c 167 194 30 explicit
+245 36 yield 1
+255 37 yield 2
+c 235 267 35 thrown
+320 41 it = iter([5])
+322 42 while True:
+328 43 try:
+330 44 v = next(it)
+l 329 340
+342 46 print("kept caught it")
+343 47 return
+l 341 344
+345 43 try:
+354 48 yield v
+c 308 367 40 kept
+423 52 while True:
+429 53 try:
+431 54 v = c.step()
+l 430 441
+443 56 return
+l 442 444
+445 53 try:
+454 57 yield v
+c 411 467 51 counting
+508 20 def helper(it: Iterator[int]) -> int:
+514 21 return next(it)
+f 509 520 20 helper
+523 60 def main() -> None:
+540 61 try:
+543 62 for x in through_a_call():
+550 63 print(x)
+554 62 for x in through_a_call():
+l 541 556
+560 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
+l 557 577
+578 61 try:
+579 68 try:
+582 69 for x in explicit():
+589 70 print(x)
+593 69 for x in explicit():
+l 580 595
+598 72 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+l 596 609
+610 68 try:
+611 74 t = thrown()
+615 75 print(next(t))
+623 76 try:
+626 77 t.throw(StopIteration("in"))
+l 624 631
+634 79 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+l 632 645
+646 76 try:
+647 80 try:
+650 81 next(t)
+l 648 654
+656 83 print("thrown is finished")
+l 655 658
+659 80 try:
+660 85 for x in kept():
+667 86 print(x)
+671 85 for x in kept():
+673 88 c = Counter(2)
+678 89 print(c.step(), c.step())
+690 90 try:
+693 91 c.step()
+l 691 696
+698 93 print("the counter is done")
+l 697 700
+701 90 try:
+703 94 print(list(counting(Counter(3))))
+729 96 it = iter([1])
+732 97 next(it)
+736 98 try:
+739 99 next(it)
+l 737 743
+745 101 print("StopIteration", repr(s))
+l 744 747
+748 98 try:
+f 524 749 60 main

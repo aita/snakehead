@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Build and run the collector's C++ tests (``snakehead/runtime/tests/gc``): one executable of the
 collector's source (``snakehead/runtime/src/gc/gc.cpp``, with its debug checks and its mutants on), the
 runner (``main.cpp``, ``check.hpp``) and the tests, on the standard library alone.
@@ -10,8 +11,6 @@ They are built with the compiler setuptools finds (MSVC on Windows, the C++ driv
     python runtime/tests/gc/build.py --tsan          # under ThreadSanitizer (gcc/clang)
     python runtime/tests/gc/build.py -- some_test    # only the named tests
 
-The engine's tests of the collector under its core and region pool stay in the engine
-(its tests/core), and the engine's Python suite runs this file too (test_core_cpp.py).
 """
 from __future__ import annotations
 

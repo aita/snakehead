@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What the subset does not support yet, decided on the checked HIR so that the lowering never
    has to reject a program the checker accepted: the lowering only asserts these (an
    "internal error" if it meets one). Two passes:
@@ -133,13 +134,10 @@ and stmt ctx (s : stmt) =
     end
   | Try (b, hs, o, f) -> block guarded b; List.iter (fun h -> block guarded h.hbody) hs; block guarded o; block guarded f
   | With (m, _, _, _, b) when ctx.gen && Cpp_shape.has_yield b -> v m; block region b
-  | With (m, target, _, _, b) ->
+  | With (m, _, _, _, b) ->
+    (* the guard's lambda takes the value as its parameter (stored into the local where it is
+       used after the block, Lstmt.lguard) *)
     v m;
-    (* the guard's lambda takes the value as its parameter *)
-    (match target with
-     | Some t when t.vglobal = None && Hashtbl.find_opt ctx.decisions t.vid <> Some (Cpp_shape.Param s.id) ->
-       error s.sloc "using the with target after the block is not supported yet"
-     | _ -> ());
     block guarded b
 
 (* A function's body, as the lowering writes it: in a generator's state machine or not. *)

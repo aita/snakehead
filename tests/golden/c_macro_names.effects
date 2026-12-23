@@ -1,8 +1,8 @@
-FLT_MAX: noraise; noalloc
-errno: noraise; noalloc
-CLOCK_REALTIME.__init__: noraise; noalloc
-CLOCK_REALTIME.stdout: noraise; noalloc
+FLT_MAX: noraise; may allocate: line 13 makes an int that has no range (`EOF` is a parameter of plain int), which may be a big int, which allocates
+errno: noraise; may allocate: line 18 makes an int that has no range (`stdin` is a parameter of plain int), which may be a big int, which allocates
+CLOCK_REALTIME.__init__: noraise; may allocate: line 23 makes an int that has no range (`EPERM` is a parameter of plain int), which may be a big int, which allocates
+CLOCK_REALTIME.stdout: noraise; may allocate: line 27 makes an int that has no range (`self.EACCES` is a field of plain int), which may be a big int, which allocates
 PATH_MAX_.__init__: noraise; noalloc
-main: noraise; may allocate: line 49 allocates a list
+main: noraise; may allocate: line 41 calls FLT_MAX, which makes an int that has no range (`EOF` is a parameter of plain int), which may be a big int, which allocates (line 13)
 $init: noraise; noalloc
-$start: noraise; may allocate: line 39 calls main, which allocates a list (line 49)
+$start: noraise; may allocate: line 54 calls main, which calls FLT_MAX, which makes an int that has no range (`EOF` is a parameter of plain int), which may be a big int, which allocates (line 13)

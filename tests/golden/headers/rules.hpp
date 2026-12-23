@@ -7,6 +7,8 @@
 // Imported after registry by tables.py: reads registry's variables while it is initialised.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "registry.hpp"
@@ -23,6 +25,7 @@ snakehead::Int rule_count();
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, RULES);
+    snakehead::trace(snk_h_tracer, DONE);
 }
 
 // rules.py's top, which the initialisation runs.

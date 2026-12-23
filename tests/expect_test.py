@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Programs that must stop with a given message (runtime checks that CPython has no twin of).
 
 Each tests/expect/*/*.py starts with `# expect: TEXT`: built with Snakehead (its directory's
@@ -24,11 +25,16 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
 A file whose first line is `# expect-helper` is not a program: a module beside one, which it
 imports (tests/expect/cycles: import cycles).
 
-    python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...]
+    python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...] [--stress]
 
 --modules builds them with C++20 modules (snakehead build --modules); the header form is the default; a program whose host API
 is a C++ module must then be rejected with the error that says so, and is skipped. GCC (--cc gcc)
 builds only the header form, so it is tested as with --no-modules.
+
+--stress (clang or GCC) builds them with the shadow stack's frames and safe points, a whole
+collection at each (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live and
+SNAKEHEAD_GC_STRESS, as tests/corpus_test.py --stress), without the cache, in a directory of
+their own.
 """
 import argparse
 import os
@@ -90,6 +96,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --modules; the header form is the default)")
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
+    ap.add_argument("--stress", action="store_true", help="collect at every safe point of the shadow stack (clang and GCC)")
     ap.add_argument("--python", action="append", help="a CPython for the expect-cpython lines (default: this one)")
     args = ap.parse_args()
     pythons = args.python or [sys.executable]
@@ -101,6 +108,10 @@ def main() -> int:
     cpython_checks = 0
     helpers = 0
     files = sorted((ROOT / "tests" / "expect").glob("*/*.py"))
+    if args.stress:
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_NO_CACHE"] = "1"
+        os.environ["SNAKEHEAD_CLANG_FLAGS"] = " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), "-DSNAKEHEAD_GC_STRESS"]).strip()
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "cpython-compat"), env.get("PYTHONPATH", "")])
     for f in files:
@@ -130,7 +141,7 @@ def main() -> int:
             print(f"FAIL {f.name}: no `# expect: TEXT` line")
             failed += 1
             continue
-        out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("" if args.modules else "-headers"))
+        out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("" if args.modules else "-headers") + ("-stress" if args.stress else ""))
         b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out), *form], capture_output=True, text=True)
         headers = not args.modules or args.cc.split("=")[0] == "gcc"
         if headers and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:

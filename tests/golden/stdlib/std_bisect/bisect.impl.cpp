@@ -11,7 +11,8 @@
 // of the key's type, not the elements': generic overloads), and sequences other than lists.
 //
 // Adapted from CPython 3.14's Lib/bisect.py (the loops, their order and message) and
-// Modules/_bisectmodule.c (hi == -1 standing for "not given", converted to C by Dmitry Vasiliev).
+// Modules/_bisectmodule.c (hi == -1 standing for "not given", converted to C by Dmitry Vasiliev), and
+// the functions' docstrings, from Modules/_bisectmodule.c.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: type annotations; no key=; lists only; hi of None or -1.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Inference recovers the hints it was given (COMPILER.md, "Inference"): every program of
 tests/cases and corpus, with its hints taken out, must get them back.
 
@@ -65,6 +66,7 @@ WITH_UNHINTED = "`with` on a class whose __enter__/__exit__ have no hints: they 
 GENERATOR_KINDS = "generators: send() values, return values, throw()/close() and yield from need a written Generator[Y, S, R] or Iterator[Y]"
 POST_INIT = "__post_init__ is not filled before the run as __init__ is (-> None, its InitVar parameters)"
 VARARGS = "*args and **kwargs parameters are not inferred"
+NEVER_FILLED = "an empty dict nothing fills before it is read (the KeyError is the test): its types are the hint's alone"
 RECURSION = "a recursive function whose every return is a recursive call"
 LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
 GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
@@ -80,7 +82,7 @@ PARTIAL_TYPES = "a partial local or field (None, an empty container) that no lat
 PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bound or constraints (heapq, bisect, functools.reduce): the bound is checked while the element type is still partial"
 STD_ITERABLE_PARTIAL = "an empty list first passed to a standard module's non-generic Iterable[float] parameter (math.fsum): its element type is still partial where the list becomes an iterator"
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
-LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone; the same on 0.2)"
+LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
 INT_FOR_FLOAT = "an int where the hint says float (numeric promotion: a default, argument or return of an int): inference writes int, or cannot join it with a float"
 ALIAS_OF_NAMED_TYPE = "a hint written as an alias of a type named by one word (Score: TypeAlias = int, Target = Ship): inference writes the word, so that the alias does not rename every hint of that type"
@@ -96,7 +98,12 @@ CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]
 SHORTER_CALLABLE = "a function with default values passed where a Callable of fewer parameters is written: without its hints it is a function value of a different arity (labelled not supported yet); a nested def's parameters are not inferred from its default, and an empty list it is appended to takes the def's whole type, as mypy's would"
 NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which only __eq__ takes (narrowed to its class); a __ne__ needs its hint"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
+ALIASED_IMPORT = "a hint naming a type imported `as` another name (Future as F): inference writes the type's own name, which the module does not bind"
+DYNAMIC_MODULE = "by design: a module of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): a name left unannotated there is an Any, so a stripped hint gives an Any, never an inferred type"
 BOOL_INT_JOIN = "a bool and an int meeting in a function without its hints (a parameter inferred from call sites that give a bool and an int): inference does not join them as a constrained type parameter does, so the comparison or the operation is rejected"
+REFLECTION_ONLY = "a method reached only by name through reflection (reflect.method, getattr, a name list), never called directly: it is not inferred"
+BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
+BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
@@ -349,6 +356,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/hunted.py::empty_into_unions:xs": PARTIAL_TYPES,
     "tests/cases/hunted.py::accumulate": GENERATOR_KINDS,
     "tests/cases/hunted.py::accumulate_twice": GENERATOR_KINDS,
+    "tests/cases/int_eager.py::Manager.__exit__": WITH_UNHINTED,
+    "tests/cases/int_eager.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/int_bits.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/int_to_float.py::Mover.__init__": INT_FOR_FLOAT,
     "tests/cases/int_to_float.py::scale": INT_FOR_FLOAT,
     "tests/cases/int_to_float.py::half": INT_FOR_FLOAT,
@@ -394,6 +404,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/protocols.py::Scene.__init__": BY_DESIGN_PROTOCOL,
     "tests/cases/protocols.py::grow": BY_DESIGN_PROTOCOL,
     "tests/cases/raising_values.py::Gate.pass_": PLACEHOLDER_USE,
+    "tests/cases/reflect_method_values.py::Counter.bump": REFLECTION_ONLY,
+    "tests/cases/reflect_methods.py::Shape.scaled": REFLECTION_ONLY,
+    "tests/cases/reflect_methods.py::Shape.describe": REFLECTION_ONLY,
+    "tests/cases/reflect_properties.py::Rect.broken": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/reflect_properties.py::Rect.bad": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/type_values.py::make": BY_DESIGN_TYPE_VALUE,
     "tests/cases/reflect_errors.py::Packed.__post_init__": POST_INIT,
     "tests/cases/reflect_errors.py::Plain.__post_init__": POST_INIT,
     "tests/cases/reflect_errors.py::text": BY_DESIGN_ANY,
@@ -420,6 +436,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
     "tests/cases/std_math.py::sums:empty": STD_ITERABLE_PARTIAL,
     "tests/cases/std_traceback.py::Watch.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::Guard.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__enter__": WITH_UNHINTED,
+    "tests/cases/std_traceback_generators.py::BadEnter.__exit__": WITH_UNHINTED,
+    "tests/cases/std_traceback_text.py::down": RECURSION,
+    "tests/cases/std_traceback_text.py::chained:e0": NEVER_FILLED,
+    "tests/cases/std_traceback_text.py::main:d": NEVER_FILLED,
     "tests/cases/std_functools_operator.py::main:empty": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:h": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:tasks": PARTIAL_INTO_BOUND,
@@ -498,6 +520,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/init_dispatch_more.py::Box.__init__": GENERIC_CLASSES,
     "tests/cases/init_dispatch_more.py::GBox.__init__": GENERIC_CLASSES,
     "tests/cases/init_late_fields.py::main:seen": PARTIAL_TYPES,
+    "tests/cases/jobs_generic.py::Holder.__init__": GENERIC_CLASSES,
+    "tests/cases/jobs_generic.py::Holder.get": PLACEHOLDER_USE,
+    "tests/cases/jobs_generic.py::gather": ALIASED_IMPORT,
+    "tests/cases/jobs_generic.py::one": ALIASED_IMPORT,
     "tests/cases/super_calls.py::Entity.update": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.parts": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
@@ -622,6 +648,43 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/features_exceptions_generators.py::cleanup": GENERATOR_KINDS,
     "tests/cases/features_exceptions_generators.py::outer": GENERATOR_KINDS,
     "tests/cases/features_exceptions_generators.py::throwing": GENERATOR_KINDS,
+    # the cases of private names, `object` hints, with targets, subclass patterns and generator methods
+    "tests/cases/eq_reflected.py::Sub.__eq__": BY_DESIGN_ANY,   # `object` written is Any (SPEC 8.1 item 30)
+    "tests/cases/object_annotation.py::h": BY_DESIGN_ANY,
+    "tests/cases/object_annotation.py::f": NARROWED_UNIONS,
+    "tests/cases/object_annotation.py::g": NARROWED_UNIONS,
+    "tests/cases/object_annotation.py::N.__enter__": WITH_UNHINTED,
+    "tests/cases/object_annotation.py::N.__exit__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::Res.__enter__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::Res.__exit__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::N.__enter__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::N.__exit__": WITH_UNHINTED,
+    "tests/cases/callable_module_function.py::Counter.bump": PLACEHOLDER_USE,   # a module function stored as a value before its result is inferred
+    "tests/cases/except_name_closure.py::lam:fs": NESTED_FUNCTIONS,
+    "tests/cases/generic_constrained_default.py::dflt": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_default.py::second": GENERIC_CLASSES,
+    "tests/cases/list_display_compare.py::g": SUBCLASS_PARAMETER,
+    "tests/cases/list_of_generator_method.py::C.gen": PLACEHOLDER_USE,
+    "tests/cases/list_of_generator_method.py::C.it": PLACEHOLDER_USE,
+    "tests/cases/match_subclass_patterns.py::n": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::m": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::q": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::m4": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::m5": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::k": NARROWED_UNIONS,
+    "tests/cases/dict_keys_taken.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/id_identity.py::main:d": PARTIAL_TYPES,
+    "tests/cases/id_identity.py::main:below": PARTIAL_TYPES,
+    "tests/cases/id_identity.py::main:keep": PARTIAL_TYPES,
+    "tests/cases/id_numbers.py::main:d": PARTIAL_TYPES,
+    "tests/cases/id_numbers.py::main:s": PARTIAL_TYPES,
+    "tests/cases/dynamic_cpp_functions.py::evens": DYNAMIC_MODULE,
+    "tests/cases/std_itertools_inline.py::add": FUNCTION_VALUE_ONLY,
+    "tests/cases/std_itertools_inline.py::label": FUNCTION_VALUE_ONLY,
+    "tests/cases/tuple_of_ops.py::collect": VARARGS,
+    "tests/cases/field_aug_stores.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/shadow_roots.py::Resource.__enter__": PLACEHOLDER_USE,
+    "tests/cases/shadow_roots.py::Resource.__exit__": WITH_UNHINTED,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

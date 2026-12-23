@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The C declarations of a cffi build file's `ffibuilder.cdef("""...""")` (
    tier 1 step 1; COMPILER.md, "snakehead.ffi"): cffi's cdef grammar, read without a C compiler
    and without a preprocessor. Step 1 reads functions of scalar types and typedefs of scalar

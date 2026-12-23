@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Walking the syntax tree: the children of every node, and the questions the checker and
    the loader ask of definitions and bodies (what a name is defined by, which names a body
    assigns, which names a definition refers to, the main guard, docstrings). *)
@@ -183,9 +184,15 @@ let type_alias (body : A.stmt list) (s : A.stmt) : (string * A.expr) option =
       | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "TypeAlias"; _ }, Some _, _) -> before (n :: acc) rest
       | A.Assign ([ { desc = A.Name n; _ } ], v) when named ~aliases:acc v -> before (n :: acc) rest
       | _ -> before acc rest) in
+  (* a name annotated as a variable at the top (`t: type[Ship]`, dynamic code's `t: Any = None`)
+     is a variable: assigning it a class later is no alias *)
+  let declared n = List.exists (fun (st : A.stmt) ->
+      match st.s with
+      | A.AnnAssign ({ desc = A.Name m; _ }, ann, _, _) -> m = n && (match ann.desc with A.Name "TypeAlias" -> false | _ -> true)
+      | _ -> false) body in
   match s.s with
   | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "TypeAlias"; _ }, Some v, _) -> Some (n, v)
-  | A.Assign ([ { desc = A.Name n; _ } ], v) when named ~aliases:(before [] body) v -> Some (n, v)
+  | A.Assign ([ { desc = A.Name n; _ } ], v) when named ~aliases:(before [] body) v && not (declared n) -> Some (n, v)
   | _ -> None
 
 (* The module whose top the questions below are about (Check and the loader set it), the names

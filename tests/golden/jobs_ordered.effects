@@ -1,4 +1,4 @@
 Odd.__init__: noraise; noalloc
 count: noraise; may allocate: line 17 allocates a list
-check: may raise Odd; noalloc
+check: may raise Odd; may allocate: line 28 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 main: may raise ValueError, RuntimeError, Odd; may allocate: line 32 makes an executor, which allocates

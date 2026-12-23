@@ -1,0 +1,8 @@
+Plugin.__init__: noraise; noalloc
+Plugin.run: noraise; may allocate: line 12 allocates a str
+Echo.run: noraise; may allocate: line 17 allocates a str
+helper: noraise; noalloc
+load: may raise TypeError; may allocate: line 33 makes an int that has no range (`reflect.find_type(name, Plugin)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+main: may raise TypeError; may allocate: line 45 allocates a list
+$init: noraise; noalloc
+$start: may raise TypeError; may allocate: line 50 calls main, which allocates a list (line 45)

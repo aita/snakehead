@@ -11,6 +11,11 @@
 // sleep() blocks the thread (only where the platform allows blocking: a desktop program);
 // it raises CPython's ValueError for a negative or nan length. Not yet: the calendar functions
 // (localtime, strftime, struct_time) and the other clocks (process_time, thread_time).
+//
+// The functions' docstrings are CPython 3.14's Modules/timemodule.c.
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+// Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
+// Changes: none.
 module;
 
 #include <variant>
@@ -22,55 +27,71 @@ import snakehead;
 
 namespace snk::time {
 
-// L17: def perf_counter() -> float:
-// The monotonic clock, in seconds: for measuring intervals.
+// L23: def perf_counter() -> float:
+// perf_counter() -> float
+//
+// Performance counter for benchmarking.
 double perf_counter()
 {
     return snakehead::time::perf_counter();
 }
 
-// L23: def perf_counter_ns() -> int:
-// perf_counter() in nanoseconds.
+// L32: def perf_counter_ns() -> int:
+// perf_counter_ns() -> int
+//
+// Performance counter for benchmarking as nanoseconds.
 snakehead::Int perf_counter_ns()
 {
     return snakehead::time::perf_counter_ns();
 }
 
-// L29: def monotonic() -> float:
-// The monotonic clock, in seconds (perf_counter's).
+// L41: def monotonic() -> float:
+// monotonic() -> float
+//
+// Monotonic clock, cannot go backward.
 double monotonic()
 {
     return snakehead::time::perf_counter();
 }
 
-// L35: def monotonic_ns() -> int:
-// monotonic() in nanoseconds.
+// L50: def monotonic_ns() -> int:
+// monotonic_ns() -> int
+//
+// Monotonic clock, cannot go backward, as nanoseconds.
 snakehead::Int monotonic_ns()
 {
     return snakehead::time::perf_counter_ns();
 }
 
-// L41: def time() -> float:
-// The system clock: seconds since the epoch.
+// L59: def time() -> float:
+// time() -> floating-point number
+//
+// Return the current time in seconds since the Epoch.
+// Fractions of a second may be present if the system clock provides them.
 double time()
 {
     return snakehead::time::time();
 }
 
-// L47: def time_ns() -> int:
-// time() in nanoseconds.
+// L69: def time_ns() -> int:
+// time_ns() -> int
+//
+// Return the current time in nanoseconds since the Epoch.
 snakehead::Int time_ns()
 {
     return snakehead::time::time_ns();
 }
 
-// L53: def sleep(secs: int | float, /) -> None:
-// Block for secs seconds.
+// L78: def sleep(secs: int | float, /) -> None:
+// sleep(seconds)
+//
+// Delay execution for a given number of seconds.  The argument may be
+// a floating-point number for subsecond precision.
 void sleep(std::variant<double, snakehead::Int> secs)
 {
     SNK_LIB_FRAME(void);
     snakehead::time::sleep(secs);
-    SNK_CHECK(53);
+    SNK_CHECK(78);
 }
 
 }  // namespace snk::time

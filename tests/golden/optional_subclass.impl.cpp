@@ -53,11 +53,17 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Base* b = ::snk::optional_subclass::to_base(snakehead::make<Sub>());
+    SNK_ROOTS(depth_.context(), Base*, Base*);
+    snakehead::shadow::root<0>(snk_roots_, b);
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     // L18: print(b is not None, to_base(None) is None)
     Base* to_base_1 = ::snk::optional_subclass::to_base(nullptr);
+    snakehead::shadow::root<1>(snk_roots_, to_base_1);
     SNK_CHECK(18);
+    snakehead::shadow::safe_point();
     snakehead::print(b != nullptr, to_base_1 == nullptr);
+    snakehead::shadow::safe_point();
 }
 
 // optional_subclass.py's top, which the initialisation runs.
@@ -68,6 +74,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::optional_subclass::main();
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (optional_subclass.py's top): it runs once, at the first import of the module (again after one that raised).

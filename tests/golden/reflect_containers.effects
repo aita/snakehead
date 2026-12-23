@@ -1,0 +1,3 @@
+read_all: noraise; may allocate: line 35 reflects on an object by name, which may allocate
+$init: may raise AttributeError, TypeError, IndexError; may allocate: line 22 allocates a list
+$start: may raise AttributeError, TypeError, IndexError; may allocate: line 40 calls $init, which allocates a list (line 22)

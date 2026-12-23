@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead.ffi's C++ (Semantic.Ffi; COMPILER.md, "snakehead.ffi"): for each module that cffi
    generates and a module imports, how its C functions are reached and a wrapper per function,
    in the importing module's namespace before its functions.
@@ -36,13 +37,13 @@ let wrapper (m : F.cmod) (f : D.fn) : C.decl =
     | KFloat -> Printf.sprintf "double a%d" i
     | KBool -> Printf.sprintf "bool a%d" i in
   let conv i (t : D.ctype) = match t.kind with
-    | KInt -> Printf.sprintf "static_cast<%s>(a%d.value())" t.cpp i
+    | KInt -> Printf.sprintf "static_cast<%s>(a%d.low_bits())" t.cpp i   (* checked by fits() *)
     | KFloat when t.cpp = "float" -> Printf.sprintf "static_cast<float>(a%d)" i
     | KFloat | KBool -> Printf.sprintf "a%d" i in
   (* what host_call gives back, as a host function returns it *)
   let ret = match f.ret with
     | None -> "void"
-    | Some { kind = KInt; _ } -> "std::int64_t"
+    | Some { kind = KInt; cpp; _ } -> Printf.sprintf "snakehead::ffi::result_t<%s>" cpp
     | Some { kind = KFloat; _ } -> "double"
     | Some { kind = KBool; _ } -> "bool" in
   let fail = C.s (C.Return (if f.ret = None then None else Some (C.Id "{}"))) in

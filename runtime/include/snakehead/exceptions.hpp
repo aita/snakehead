@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, exceptions: the exception object (E1, COMPILER.md "Exceptions (
 // planned)", question 2), its traceback entries and CPython's built-in hierarchy as classes.
 // Included by core.hpp after the objects and their descriptors (make, describe), before
@@ -41,7 +42,7 @@ struct Traceback : Object {
     inline void* const* pcs() const { return reinterpret_cast<void* const*>(this + 1); }
     inline void** pcs() { return reinterpret_cast<void**>(this + 1); }
 
-    inline void trace_fields(Tracer& t) const { t.mark(next); }
+    inline void trace_fields(Tracer& t) const { t.edge(next); }
 };
 
 // -- the exception object -------------------------------------------------------------------
@@ -78,12 +79,12 @@ struct BaseException : Object {
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
     inline void trace_exception(Tracer& t) const
     {
-        t.mark(fault_text_);
-        t.mark(args_);
-        t.mark(cause);
-        t.mark(context);
-        t.mark(traceback);
-        t.mark(notes_);
+        t.edge(fault_text_);
+        t.edge(args_);
+        t.edge(cause);
+        t.edge(context);
+        t.edge(traceback);
+        t.edge(notes_);
     }
     inline void trace_fields(Tracer&) const {}
 };
@@ -145,7 +146,30 @@ SNAKEHEAD_EXCEPTION_CLASS(TabError, IndentationError)
 SNAKEHEAD_EXCEPTION_CLASS(SystemError, Exception)
 SNAKEHEAD_EXCEPTION_CLASS(TypeError, Exception)
 SNAKEHEAD_EXCEPTION_CLASS(ValueError, Exception)
-SNAKEHEAD_EXCEPTION_CLASS(UnicodeError, ValueError)
+// UnicodeError holds what UnicodeDecodeError and UnicodeEncodeError give (CPython's encoding,
+// object, start, end and reason), set when a codec raises one (detail::fill_unicode_error, from
+// what it staged); the objects are a StrObject (null: the empty str) and, for object, a
+// BytesObject (decoding) or a StrObject (encoding). bytes.hpp reads them
+// (snakehead::unicode_error_start and the others).
+struct UnicodeError : ValueError {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* encoding_ = nullptr;
+    Object* object_ = nullptr;
+    Object* reason_ = nullptr;
+    std::int64_t start_ = 0;
+    std::int64_t end_ = 0;
+    bool filled_ = false;   // a codec set them (not so for one a script made)
+
+    // traced for every subclass, a script's too (trace_object calls the most derived one's)
+    inline void trace_exception(Tracer& t) const
+    {
+        BaseException::trace_exception(t);
+        t.edge(encoding_);
+        t.edge(object_);
+        t.edge(reason_);
+    }
+};
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeDecodeError, UnicodeError)
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeEncodeError, UnicodeError)
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeTranslateError, UnicodeError)
@@ -180,6 +204,15 @@ const Descriptor* fault_class(FaultKind kind);
 
 // e.args = (text,), or () for an empty text: what a built-in exception made from a message has.
 void set_text_args(BaseException* e, const char* text, std::size_t size);
+
+namespace detail {
+// What a codec's UnicodeDecodeError or UnicodeEncodeError holds, staged with its message (the
+// bytes decoded or the str encoded, as UTF-8, and the positions in bytes or code points) and put
+// into the exception object when the fault makes it (fill_unicode_error; bytes.cpp).
+void stage_unicode_error(const char* encoding, std::string_view object, std::size_t start, std::size_t end,
+                         const char* reason);
+void fill_unicode_error(UnicodeError* e);
+}  // namespace detail
 // e.add_note(text)
 void add_note(BaseException* e, const char* text, std::size_t size);
 
@@ -209,6 +242,15 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_index_error();          // list index
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();        // division by zero
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();            // maximum recursion depth exceeded
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);   // fault_class(kind)(text)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text, std::size_t size);
+// The same with a text built as a std::string (or anything with data() and size()) by build(),
+// on the cold path only: fault_built's returning form.
+template <class Build>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void raise_built(FaultKind kind, Build build)
+{
+    const auto text = build();
+    raise_kind(kind, text.data(), text.size());
+}
 // KeyError(key): args = (key,), the key itself (any.hpp boxes it: raise_key_error(box(k)))
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_error(const Any& key);
 

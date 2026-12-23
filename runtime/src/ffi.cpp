@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, snakehead.ffi's loader (ffi.hpp; tier 1 step 1): the one
 // translation unit that sees <windows.h> or <dlfcn.h>, so that generated code never does.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -11,7 +12,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#elif !defined(__EMSCRIPTEN__)
+#elif !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
 #include <dlfcn.h>
 #include <unistd.h>
 #endif
@@ -124,7 +125,7 @@ void* symbol(void* library, const char* name)
     return reinterpret_cast<void*>(GetProcAddress(reinterpret_cast<HMODULE>(library), name));
 }
 
-#elif defined(__EMSCRIPTEN__)
+#elif defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)   // (linked statically, as a microcontroller program is)
 
 namespace {
 
@@ -216,6 +217,12 @@ void overflow(std::int64_t v, int bits, bool is_unsigned)
 void negative_unsigned()
 {
     static const char text[] = "can't convert negative number to unsigned";
+    snakehead_host_fault("OverflowError", text, sizeof text - 1);
+}
+
+void too_big()
+{
+    static const char text[] = "int too big to convert";
     snakehead_host_fault("OverflowError", text, sizeof text - 1);
 }
 

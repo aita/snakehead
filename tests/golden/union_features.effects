@@ -1,10 +1,10 @@
 Node.__init__: noraise; noalloc
 Node.describe: may raise AttributeError; may allocate: line 23 allocates a str
-Node.value_text: may raise TypeError; may allocate: line 28 allocates a str
+Node.value_text: may raise TypeError; may allocate: line 28 makes an int that has no range (`self.value` is an int out of a union), which may be a big int, which allocates
 Node.unlink: noraise; noalloc
 show: noraise; may allocate: line 39 allocates a str
 kind: noraise; may allocate: line 47 allocates a str
-total: noraise; noalloc
+total: noraise; may allocate: line 55 makes an int that has no range (`t` has no range), which may be a big int, which allocates
 first_word: noraise; may allocate: line 62 calls show, which allocates a str (line 39)
 main: may raise AttributeError, TypeError, KeyError; may allocate: line 67 allocates a Node object (its field value is a int | str | None)
 Holder.__init__: noraise; noalloc

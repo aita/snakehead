@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The escape analysis: tests/escapes/*.py against their *.txt, the
 expected `snakehead check --escapes` output (where each object lives, and why).
 

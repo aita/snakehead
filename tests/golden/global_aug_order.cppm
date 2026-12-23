@@ -44,6 +44,7 @@ snakehead::Int rebind_list();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
+    snakehead::trace(snk_h_tracer, gx);
     snakehead::trace(snk_h_tracer, gv);
     snakehead::trace(snk_h_tracer, gl);
 }

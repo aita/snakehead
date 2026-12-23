@@ -37,16 +37,65 @@ snakehead::Int work(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(12);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
-        for (; i < i_end_1; i++) {
-            if (i == 3) {
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, total);
+    // L12: for i in range(n):
+    //          if i == 3:
+    //              raise Stop("at", i)
+    //          total += i
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int i_to_1 = n;
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    snakehead::shadow::safe_point();
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<4>(snk_roots_, i_range_1);
+        snakehead::shadow::root<2>(snk_roots_, i_from_1);
+        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(12);
+            if (i_big_1 == 3) {
                 // L14: raise Stop("at", i)
-                SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")), snakehead::box(snakehead::Int(i))),
+                SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")), snakehead::box(i_big_1)),
                           14);
             }
-            total += i;
+            snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, i_big_1));
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<1>(snk_roots_, total);
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(12);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
+                if (i == 3) {
+                    // L14: raise Stop("at", i)
+                    SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")), snakehead::box(snakehead::Int(i))),
+                              14);
+                }
+                snakehead::shadow::root<1>(snk_roots_,
+                                           total = snakehead::own::add<1>(total, snakehead::Int(i)));
+                snakehead::shadow::root<1>(snk_roots_, total);
+            }
         }
     }
     return total;
@@ -59,19 +108,28 @@ snakehead::str guarded(snakehead::Int n)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L21: return str(work(n))
             snakehead::Int work_1 = ::snk::keyboard_interrupt::work(n);
+            snakehead::shadow::root<2>(snk_roots_, work_1);
+            snakehead::shadow::root<0>(snk_roots_, n);
             SNK_CHECK(21);
-            result = snakehead::to_str(work_1);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = snakehead::to_str(work_1));
+            snakehead::shadow::root<2>(snk_roots_, work_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
-            result = "caught by except Exception";
+            snakehead::shadow::root<1>(snk_roots_, result = "caught by except Exception");
         })),
         snakehead::finally([&] {
             snakehead::print("finally ran");
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     return result;
@@ -83,24 +141,34 @@ void main()
     static constexpr snakehead::Function fn_{"main", "keyboard_interrupt.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::Int);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L30: print(guarded(10))
             snakehead::str guarded_1 = ::snk::keyboard_interrupt::guarded(10);
+            snakehead::shadow::root<0>(snk_roots_, guarded_1);
             SNK_CHECK(30);
+            snakehead::shadow::safe_point();
             snakehead::print(guarded_1);
+            snakehead::shadow::root<0>(snk_roots_, guarded_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyboardInterrupt>([&](snakehead::KeyboardInterrupt* e) {
             snakehead::print("interrupted:", snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::len(snakehead::exception_args(e)),
                              snakehead::exception_str(e), true, false);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L33: print(guarded(2))
     snakehead::str guarded_2 = ::snk::keyboard_interrupt::guarded(2);
+    snakehead::shadow::root<1>(snk_roots_, guarded_2);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::print(guarded_2);
+    snakehead::shadow::root<1>(snk_roots_, guarded_2);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -109,12 +177,18 @@ void main()
         },
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* e) {
             snakehead::print(snakehead::exception_repr(e), snakehead::exception_str(e) == "");
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     // L38: print(work(5))
     snakehead::Int work_1 = ::snk::keyboard_interrupt::work(5);
+    snakehead::shadow::root<2>(snk_roots_, work_1);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::print(work_1);
+    snakehead::shadow::root<2>(snk_roots_, work_1);
+    snakehead::shadow::safe_point();
 }
 
 // keyboard_interrupt.py's top, which the initialisation runs.
@@ -125,6 +199,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::keyboard_interrupt::main();
     SNK_CHECK(41);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (keyboard_interrupt.py's top): it runs once, at the first import of the module (again after one that raised).

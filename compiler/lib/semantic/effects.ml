@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Effects (specification 4.1, 4.2, 7.2, 7.3, 7.4): which exceptions a function may raise, by
    class (those of its raise statements and those of the runtime's operations it performs: an
    IndexError of xs[i], a KeyError of d[k], ...), and whether it may allocate, as fixed points
@@ -325,6 +326,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
   | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
+  | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
@@ -374,6 +376,13 @@ let rec builtin_raises (b : builtin) =
     | DelItem -> [ index_error; key_error; value_error ]   (* a nan key *)
     | Hash _ | FrozenSetOf -> [ value_error ]   (* a nan *)
     | AnyGet _ -> [ type_error; attribute_error ]
+    (* dynamic code (docs/design/microcontroller.md, 9.8): an operation may run any method of
+       the program and raise what CPython's operations raise; a conversion, a TypeError *)
+    | Dyn _ ->
+      let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
+      union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
+              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] own
+    | DynTo _ -> [ type_error ]
     | Narrow _ -> [ type_error ]
     (* SPEC.md 4.3 rows 14 to 23 *)
     | Reflect (("setattr" | "set"), _) -> [ attribute_error; type_error; overflow ]   (* FrozenInstanceError is an AttributeError *)
@@ -525,13 +534,43 @@ let small_repeat (a : expr) (b : expr) =
 
 let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TList _ -> true | _ -> false
 
+(* An arithmetic operation the lowering writes as a function whose own result says whether it
+   failed, tested where it is (SNK_REQUIRE, in a temporary): / // % ** << >> that may raise
+   (arith_raises), and (x << n) & mask with a count that may be negative; not one folded at
+   compile time. A divisor that is a constant other than zero keeps the operator, which has no
+   test to make (COMPILER.md "Exceptions", question 1, "The forms"). Lexpr and Cpp_shape.needs_pre
+   both read it. *)
+let arith_tested (e : expr) =
+  match e.e with
+  | Arith _ when Types.int_folded e -> false   (* folded *)
+  | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
+    let _, n, _ = Option.get (Types.masked_shift e a b) in
+    (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+  | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises op a.ty (Some b) <> []
+  | _ -> false
+
+(* An operation whose failure the lowering tests where it is, before its value is read
+   (SNK_REQUIRE): arith_tested's, a u64 read as an int, a field read again after a narrowing (a
+   union's member, a union narrowed, not None, a subclass), an overload's result, a field read
+   that may find it unset. Lexpr.tested_read and Cpp_shape.needs_pre both read it. *)
+let op_tested (e : expr) =
+  arith_tested e
+  ||
+  match e.e with
+  | Widen { ty = TFixed U64; _ } -> not !Syntax.Int_mode.bigint   (* an int of any size holds it *)
+  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) -> true
+  | UnionCast { e = Field _ | Local { boxed = true; _ } | Call (Func _, _, _); _ } -> true
+  | NotNone _ | NarrowedAs _ -> true
+  | Field (o, _, f) -> checked o f
+  | _ -> false
+
 (* What an expression's own operation raises (not its operands'): the classes of the runtime's
-   errors (SPEC.md 4.3), which jump to the innermost guard until the conversion (COMPILER.md
-   "Exceptions", question 1, step 3) and are caught there by class. *)
+   errors (SPEC.md 4.3), left pending where the operation is converted (COMPILER.md "Exceptions",
+   question 1, step 3), else jumping to the innermost guard, and caught there by class. *)
 let op_raises (e : expr) =
   let open Exceptions in
   match e.e with
-  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> []   (* -1, 2 * 3: folded *)
+  | (Neg _ | Arith _) when Types.int_folded e -> []   (* -1, 2 * 3: folded *)
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count raises *)
     let _, n, _ = Option.get (Types.masked_shift e a b) in
@@ -547,7 +586,7 @@ let op_raises (e : expr) =
     | _ -> [ index_error; key_error ])
   | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
-  | Widen { ty = TFixed U64; _ } -> [ overflow ]   (* above 2**63 - 1 *)
+  | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
   | NotNone (_, Passed) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
@@ -676,7 +715,7 @@ let rec has_checked_read (e : expr) =
 let rec expr_fails (e : expr) =
   let any = List.exists expr_fails in
   match e.e with
-  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> false   (* -1, 2 * 3: folded *)
+  | (Neg _ | Arith _) when Types.int_folded e -> false   (* -1, 2 * 3: folded *)
   | Arith (Syntax.Ast.Mult, a, b) when repeated_ty e.ty && small_repeat a b -> expr_fails a || expr_fails b
   | Arith (Syntax.Ast.Mult, _, _) when repeated_ty e.ty -> true   (* MemoryError, OverflowError (4.3); before n * s's int case *)
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
@@ -700,7 +739,7 @@ let rec expr_fails (e : expr) =
   | Neg x -> expr_fails x
   | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
   | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
-  | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)
+  | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fail *)
   | NotNone _ -> true   (* None again: AttributeError or TypeError *)
@@ -777,13 +816,92 @@ let dc_ctor_unsafe at (c : cls) =
     | None -> None)
   | _ -> None
 
-let rec expr_unsafe (e : expr) : unsafe option =
+(* -- an int that may be big (docs/design/integers.md 2.7) --------------------------------------
+
+   With big integers on, an operation that makes a new int makes a big one, which allocates, when
+   its result leaves the small range; I2's ranges say when it cannot. The ranges of the function
+   being looked at, computed once for its body. *)
+let cur_ranges : Ranges.result Lazy.t option ref = ref None
+
+module Bodies = Hashtbl.Make (struct
+    type t = stmt list
+    let equal = ( == )
+    let hash = Hashtbl.hash
+  end)
+
+let ranges_cache : Ranges.result Lazy.t Bodies.t = Bodies.create 64
+
+(* each module's source, by its C++ module name, for the reasons' quotes *)
+let mod_texts : (string, loc -> string) Hashtbl.t = Hashtbl.create 8
+
+let with_ranges (params : param list) (body : stmt list) k =
+  if not !Syntax.Int_mode.bigint then k ()
+  else begin
+    let r =
+      match Bodies.find_opt ranges_cache body with
+      | Some r -> r
+      | None ->
+        let text = Option.value (Hashtbl.find_opt mod_texts !cur_mod) ~default:(fun _ -> "the expression") in
+        let r = lazy (Ranges.analyse ~text ~params:(List.map (fun (p : param) -> p.pvar) params) body) in
+        Bodies.replace ranges_cache body r;
+        r
+    in
+    let saved = !cur_ranges in
+    cur_ranges := Some r;
+    Fun.protect ~finally:(fun () -> cur_ranges := saved) k
+  end
+
+let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
+
+(* the operations that make a new int: 2.3's table, int(), round(), sum(), divmod(), abs(),
+   pow(), an int of a fixed-width value, a host function's int; not min, max, a conditional
+   expression, a copy, a read or a comparison *)
+let makes_int (e : expr) =
+  match e.e with
+  | Arith _ | Neg _ -> is_int_result e.ty
+  | Widen y -> is_int_result e.ty && not (is_int_result y.ty)
+  | Call (Builtin { bk = ParseInt | ParseIntBase | FloatToInt | Abs | Round | RoundDigits _ | PowMod; _ }, _, _) -> is_int_result e.ty
+  | Call (Builtin { bk = DivMod TInt; _ }, _, _) -> true
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, _, _) ->
+    List.mem n [ "snakehead::abs_int"; "snakehead::list_sum"; "snakehead::to_int"; "snakehead::round_float"; "snakehead::round_int_digits";
+                 "snakehead::divmod_int"; "snakehead::pow_mod"; "snakehead::parse_int"; "snakehead::parse_int_base" ]
+  | Call (Func { extern = Some _; _ }, _, _) -> is_int_result e.ty
+  | _ -> false
+
+let big_why (r : Ranges.range) =
+  if Ranges.is_full r then
+    Printf.sprintf "may make an int outside the small range ([%s, %s]), a big int, which allocates" (Ranges.show_bound r.lo) (Ranges.show_bound r.hi)
+  else
+    Printf.sprintf "makes an int that has no range (%s), which may be a big int, which allocates"
+      (match r.why with Some w when w <> "" -> w | _ -> "no rule gives it one")
+
+let big_range r = if Ranges.in_small r then None else Some (big_why r)
+
+let big_int_site (e : expr) =
+  if not (!Syntax.Int_mode.bigint && makes_int e) then None
+  else
+    let r = match !cur_ranges with
+      | Some r when is_int_result e.ty -> Ranges.of_expr (Lazy.force r) e
+      | _ -> Ranges.none "" in
+    Option.map (site e.loc) (big_range r)
+
+let aug_int_site (s : stmt) ty =
+  if not (!Syntax.Int_mode.bigint && is_int_result ty) then None
+  else
+    let r = match !cur_ranges with
+      | Some r -> Option.value (Ranges.aug (Lazy.force r) s) ~default:(Ranges.none "")
+      | None -> Ranges.none "" in
+    Option.map (site s.sloc) (big_range r)
+
+let rec expr_unsafe (e : expr) : unsafe option = first (expr_unsafe_ e) (lazy (big_int_site e))
+
+and expr_unsafe_ (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
   let subs xs = first_of expr_unsafe xs in
   match e.e with
   (* executor.submit(f, ...): f is named, not made into a function value; the job is the allocation *)
   | Call ((Builtin { bk = JobSubmit; _ } as c), ex :: { e = FuncRef _; _ } :: xs, order) ->
-    expr_unsafe { e with e = Call (c, ex :: xs, order) }
+    expr_unsafe_ { e with e = Call (c, ex :: xs, order) }
   | Call (c, xs, _) ->
     first (subs xs) (lazy (
       match c with
@@ -844,9 +962,10 @@ and stmt_unsafe (s : stmt) =
   | _ ->
     first (first_of expr_unsafe (stmt_exprs s)) (lazy (
       match s.s with
-      | AugLocal (v, _, _) -> aug_unsafe s.sloc v.vty
-      | AugField (_, _, f, _, _) -> aug_unsafe s.sloc f.fty
-      | AugIndex (l, _, _, _) -> ( match l.ty with TList t | TDict (_, t) -> aug_unsafe s.sloc t | _ -> None)
+      | AugLocal (v, _, _) -> first (aug_unsafe s.sloc v.vty) (lazy (aug_int_site s v.vty))
+      | AugField (_, _, f, _, _) -> first (aug_unsafe s.sloc f.fty) (lazy (aug_int_site s f.fty))
+      | AugIndex (l, _, _, _) -> (
+        match l.ty with TList t | TDict (_, t) -> first (aug_unsafe s.sloc t) (lazy (aug_int_site s t)) | _ -> None)
       | With (_, _, enter, exit, body) ->
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) ->
@@ -1061,7 +1180,7 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ~(value : ty -> Callgraph.node) body =
+let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
@@ -1079,6 +1198,7 @@ let calls_of ~(value : ty -> Callgraph.node) body =
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+     | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
      | Compare (op, a, _) -> runtime (cmp_dunders op) a
@@ -1086,7 +1206,16 @@ let calls_of ~(value : ty -> Callgraph.node) body =
      | Index (({ ty = TDict _; _ }), k) -> keys k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
      | Operator (_, _, m, _, _) -> add (V m)
-     | CallValue (c, _, _) -> add (value c.ty)
+     | CallValue (c, _, _) -> (
+       (* a nested function called by its name (in a closure, maybe through the test of a
+          forward reference): that function, not every function value of its type *)
+       let callee = match c.e with
+         | Local v -> Some v
+         | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, { e = Local v; _ } :: _, _) -> Some v
+         | _ -> None in
+       match Option.bind callee direct with
+       | Some f -> add (F f)
+       | None -> add (value c.ty))
      | _ -> ());
     List.iter e (children x)
   in
@@ -1198,6 +1327,22 @@ let raises_and_fails (p : program) =
     | Some k -> Callgraph.S k
     | None -> let k = !next_value in incr next_value; Hashtbl.replace value_types k t; S k in
   let iterator_values () = List.map value (List.rev !iterator_fns) in
+  (* the locals that only ever hold one nested function (its def, assigned once): a call of one
+     runs that function (calls_of) *)
+  let assigns = Hashtbl.create 16 and defs = Hashtbl.create 16 in
+  let rec def_s (s : stmt) =
+    (match s.s with
+     | Assign (v, { e = Closure f; _ }) -> Hashtbl.replace defs v.vid f; Hashtbl.replace assigns v.vid (1 + Option.value (Hashtbl.find_opt assigns v.vid) ~default:0)
+     | Assign (v, _) | AugLocal (v, _, _) -> Hashtbl.replace assigns v.vid 2
+     | Unpack (vs, _) -> List.iter (fun (v : var) -> Hashtbl.replace assigns v.vid 2) vs
+     | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> Hashtbl.replace assigns v.vid 2
+     | With (_, Some v, _, _, _) -> Hashtbl.replace assigns v.vid 2
+     | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter (fun (v : var) -> Hashtbl.replace assigns v.vid 2) h.hvar) hs
+     | _ -> ());
+    List.iter (List.iter def_s) (sub_blocks s) in
+  List.iter (fun (f : func) -> List.iter def_s f.body) funcs;
+  List.iter (fun (me : meth) -> List.iter def_s me.mbody) meths;
+  let direct (v : var) = if v.vglobal = None && Hashtbl.find_opt assigns v.vid = Some 1 then Hashtbl.find_opt defs v.vid else None in
   let calls = Callgraph.build ~reach:true roots (fun _ n ->
       match n with
       | V m -> M m :: List.map (fun o -> Callgraph.V o) m.moverrides   (* each override, and theirs *)
@@ -1208,7 +1353,7 @@ let raises_and_fails (p : program) =
         match m.mcls.dstr with
         | Some d when d == m -> runtime_runs m.mcls "__repr__"
         | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
-      | F _ | M _ -> calls_of ~value (body_of n)
+      | F _ | M _ -> calls_of ~direct ~value (body_of n)
       | S k when k < 0 -> generated_callees k
       | S k when k = resumed_by_call ->
         List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs @ iterator_values ()
@@ -1352,7 +1497,13 @@ let user_classes (cs : cls list) = List.filter (fun (c : cls) -> not c.cbuiltin)
 (* Which functions and methods may allocate, and the rules on effects: the claims @noalloc and
    @noraise, what the methods the runtime and the host call and generators may raise. After the
    escape analysis: an object in its function's frame is not an allocation. *)
+let func_unsafe (f : func) = with_ranges f.fsig.params f.body (fun () -> block_unsafe f.body)
+let meth_body_unsafe (me : meth) = with_ranges me.msig.params me.mbody (fun () -> block_unsafe me.mbody)
+
 let claims_and_rules (p : program) =
+  Bodies.reset ranges_cache;
+  Hashtbl.reset mod_texts;
+  List.iter (fun (m : module_) -> Hashtbl.replace mod_texts m.mod_name (Ranges.source_text m.source)) p.modules;
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset raise_sites;
   Hashtbl.reset raise_busy;
@@ -1370,18 +1521,18 @@ let claims_and_rules (p : program) =
       | F f ->
         enter_mod f.fmod;
         if f.unsafe = None && f.extern = None then
-          (match block_unsafe f.body with Some r -> f.unsafe <- Some r; found i | None -> ())
+          (match func_unsafe f with Some r -> f.unsafe <- Some r; found i | None -> ())
       | M me ->
         enter_mod me.mcls.cmod;
         if me.munsafe = None then
-          (match block_unsafe me.mbody with Some r -> me.munsafe <- Some r; found i | None -> ())
+          (match meth_body_unsafe me with Some r -> me.munsafe <- Some r; found i | None -> ())
       | V _ | S _ -> ());
   (* The fixed point keeps the site it found first, which may be a later line than a call
      found unsafe only in a later round. With every unsafe callee now known, take the first
      site in source order; a call's cause stays the callee's site from the fixed point, which
      never leads back round a cycle. All are computed before any is stored. *)
-  let fs' = List.filter_map (fun (f : func) -> enter_mod f.fmod; if f.unsafe <> None then Some (f, block_unsafe f.body) else None) funcs in
-  let ms' = List.filter_map (fun (me : meth) -> enter_mod me.mcls.cmod; if me.munsafe <> None then Some (me, block_unsafe me.mbody) else None) meths in
+  let fs' = List.filter_map (fun (f : func) -> enter_mod f.fmod; if f.unsafe <> None then Some (f, func_unsafe f) else None) funcs in
+  let ms' = List.filter_map (fun (me : meth) -> enter_mod me.mcls.cmod; if me.munsafe <> None then Some (me, meth_body_unsafe me) else None) meths in
   List.iter (fun ((f : func), u) -> f.unsafe <- u) fs';
   List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
   check_noalloc funcs meths;

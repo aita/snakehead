@@ -1,5 +1,6 @@
+(* SPDX-License-Identifier: MIT *)
 (* What CPython 3.14's compiler reports as a SyntaxWarning, which Snakehead always rejects
-    (docs/design/pedantic.md 2.0). The lexer rejects the lexical ones (an
+    (SPEC.md 7.1). The lexer rejects the lexical ones (an
    invalid escape sequence, an invalid octal escape, a number followed at once by a keyword:
    SW1 to SW3) and the checker `return`, `break` and `continue` leaving a `finally` (PEP 765, SW6
    and SW7). This pass rejects the rest, which CPython's code generator finds on the tree

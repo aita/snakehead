@@ -1,0 +1,72 @@
+line 16, in shifts: local a: [0, 255]; 64 bits
+line 16, in shifts: n & 0xFF: [0, 255]; 64 bits
+line 17, in shifts: local b: [0, 2040]; 64 bits
+line 17, in shifts: a << 3: [0, 2040]; 64 bits
+line 18, in shifts: local c: [0, 255]; 64 bits
+line 18, in shifts: a >> (k & 7): [0, 255]; 64 bits
+line 19, in shifts: local d: none (at least 1); `d = 1 << k` on line 19 has none: leaves 128 bits
+line 19, in shifts: 1 << k: none (at least 1); leaves 128 bits
+line 20, in shifts: local e: [-64, 0]; 64 bits
+line 20, in shifts: -a >> 2: [-64, 0]; 64 bits
+line 20, in shifts: -a: [-255, 0]; 64 bits
+line 21, in shifts: b + c + d + e: none (at least -63); leaves 128 bits
+line 21, in shifts: b + c + d: none (at least 1); leaves 128 bits
+line 21, in shifts: b + c: [0, 2295]; 64 bits
+line 25, in divisions: local a: [0, 999]; 64 bits
+line 25, in divisions: n % 1000: [0, 999]; 64 bits
+line 26, in divisions: local q: [-999, 999]; 64 bits
+line 26, in divisions: a // int(m): [-999, 999]; 64 bits
+line 27, in divisions: local r: [-127, 126]; 64 bits
+line 27, in divisions: a % int(m): [-127, 126]; 64 bits
+line 28, in divisions: local s: [0, 999]; 64 bits
+line 28, in divisions: (a + 1000) % 1000: [0, 999]; 64 bits
+line 28, in divisions: a + 1000: [1000, 1999]; 64 bits
+line 29, in divisions: local t: [-143, 0]; 64 bits
+line 29, in divisions: -a // 7: [-143, 0]; 64 bits
+line 29, in divisions: -a: [-999, 0]; 64 bits
+line 30, in divisions: q + r + s + t: [-1269, 2124]; 64 bits
+line 30, in divisions: q + r + s: [-1126, 2124]; 64 bits
+line 30, in divisions: q + r: [-1126, 1125]; 64 bits
+line 34, in powers: local a: [-5, 4]; 64 bits
+line 34, in powers: n % 10 - 5: [-5, 4]; 64 bits
+line 34, in powers: n % 10: [0, 9]; 64 bits
+line 35, in powers: local p2: [0, 25]; 64 bits
+line 35, in powers: a**2: [0, 25]; 64 bits
+line 36, in powers: local p3: [-125, 64]; 64 bits
+line 36, in powers: a**3: [-125, 64]; 64 bits
+line 37, in powers: local p0: [1, 1]; 64 bits
+line 37, in powers: a**0: [1, 1]; 64 bits
+line 38, in powers: local pm: [0, 6]; 64 bits
+line 38, in powers: pow(n, 3, 7): [0, 6]; 64 bits
+line 39, in powers: local px: none; `px = a**a` on line 39 has none: its exponent is not a constant
+line 39, in powers: a**a: none; its exponent is not a constant
+line 40, in powers: p2 + p3 + p0 + pm: [-124, 96]; 64 bits
+line 40, in powers: p2 + p3 + p0: [-124, 90]; 64 bits
+line 40, in powers: p2 + p3: [-125, 89]; 64 bits
+line 44, in sources: local n: [0, 2**60]; 64 bits
+line 44, in sources: len(xs): [0, 2**60]; 64 bits
+line 45, in sources: local t: [1, 2]; 64 bits
+line 45, in sources: flag + 1: [1, 2]; 64 bits
+line 45, in sources: flag: [0, 1]; 64 bits
+line 46, in sources: local v: [80, 80]; 64 bits
+line 46, in sources: Level.HIGH * 2: [80, 80]; 64 bits
+line 47, in sources: local w: none; `w = lv * 2` on line 47 has none: `lv` is the value of an IntEnum, not of a member named
+line 47, in sources: lv * 2: none; `lv` is the value of an IntEnum, not of a member named
+line 47, in sources: lv: none; `lv` is the value of an IntEnum, not of a member named
+line 48, in sources: local x: [6, 24]; 64 bits
+line 48, in sources: mode * 3: [6, 24]; 64 bits
+line 49, in sources: local y: [1, 2**64]; 128 bits
+line 49, in sources: int(big) + 1: [1, 2**64]; 128 bits
+line 50, in sources: local z: [0, 2**60 - 100]; 64 bits
+line 50, in sources: abs(n - 100): [0, 2**60 - 100]; 64 bits
+line 50, in sources: n - 100: [-100, 2**60 - 100]; 64 bits
+line 51, in sources: n + t + v + w + x + y + z: none; `lv` is the value of an IntEnum, not of a member named
+line 51, in sources: n + t + v + w + x + y: none; `lv` is the value of an IntEnum, not of a member named
+line 51, in sources: n + t + v + w + x: none; `lv` is the value of an IntEnum, not of a member named
+line 51, in sources: n + t + v + w: none; `lv` is the value of an IntEnum, not of a member named
+line 51, in sources: n + t + v: [81, 2**60 + 82]; 64 bits
+line 51, in sources: n + t: [1, 2**60 + 2]; 64 bits
+line 55, in main: shifts(300, u8(3)): none; `shifts(300, u8(3))` is a call's result of plain int
+line 55, in main: divisions(12345, i8(-7)): none; `divisions(12345, i8(-7))` is a call's result of plain int
+line 55, in main: powers(17): none; `powers(17)` is a call's result of plain int
+line 55, in main: sources([1, 2], True, Level.LOW, 4, u64(5)): none; `sources([1, 2], True, Level.LOW, 4, u64(5))` is a call's result of plain int

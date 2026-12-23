@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Build speed: Snakehead against Rust on the same generated game code (COMPILER.md "Build speed").
 
     python tools/buildbench.py                      # chain and wide, 100 modules

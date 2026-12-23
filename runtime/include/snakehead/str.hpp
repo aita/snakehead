@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::str and text output: str's methods, print(), repr in Python's spelling,
 // f-string pieces. A str is immutable UTF-8 in a heap object, which also keeps
 // its length in code points: indexes and lengths are in code points, as in
@@ -26,8 +27,11 @@ SNAKEHEAD_EXPORT namespace snakehead {
 struct StrObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    std::int64_t length = 0;   // in code points; size when all ASCII
+    // (size first: on a 32-bit target it takes the 4 bytes the 8-aligned header leaves after
+    // its type pointer, and the header is 16 bytes where it was 24; docs/design/microcontroller.md,
+    // open point 2)
     std::size_t size = 0;      // in bytes
+    std::int64_t length = 0;   // in code points; size when all ASCII
     inline const char* data() const { return reinterpret_cast<const char*>(this + 1); }
     inline char* data() { return reinterpret_cast<char*>(this + 1); }
 };
@@ -35,6 +39,14 @@ struct StrObject : Object {
 class str {
 public:
     inline str() : o_(nullptr) {}
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    str(const str&) = default;
+    str(str&&) = default;
+    str& operator=(const str&) & = default;
+    str& operator=(str&&) & = default;
+    str& operator=(const str&) && = delete;
+    str& operator=(str&&) && = delete;
     str(const char* text);
     // Explicit, so that std::string arithmetic inside the runtime never turns into
     // str arithmetic; a C string literal converts implicitly, as generated code needs.
@@ -217,7 +229,7 @@ public:
     list<str> split_whitespace(Int maxsplit, bool from_right = false) const;
     list<str> splitlines(bool keepends = false) const;
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     // Its heap object (null: the empty str), and a str of one: how snakehead::Any holds a str.
     inline StrObject* object() const { return o_; }
@@ -300,16 +312,17 @@ str repr(const str& s);
 str type_attr_name(const Descriptor* d);
 str type_attr_module(const Descriptor* d);
 str type_repr(const Descriptor* d);
+// A type form that is no class (list[int], int | None), as typing.get_type_hints gives it: a
+// descriptor of the text, made once per text and kept for the program's run (DescFlags::type_form)
+const Descriptor* type_form(const str& text);
 
-// A failed assert with a message: its AssertionError text, as the str holds it (a NUL is kept).
-// Inline, so that the fault is reported at the assert's line.
-SNAKEHEAD_INLINE void assertion_fault(const str& message)
+// A failed assert with a message: AssertionError(message), the text as the str holds it (a NUL
+// is kept), raised (pending); the assert's statement tests after it. (With no message the compiler
+// raises raise_kind(AssertionError, "").)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void raise_assertion(const str& message)
 {
-    fault_message(FaultKind::AssertionError, message.view().data(), message.view().size());
+    raise_kind(FaultKind::AssertionError, message.view().data(), message.view().size());
 }
-// A failed assert with no message. Not inlined, so that the fault is reported at the assert's
-// line; the line number, unused, keeps the C++ compiler from merging two asserts' fault calls.
-SNAKEHEAD_NOINLINE const char* assertion_text(int line);
 
 namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
@@ -320,6 +333,10 @@ bool parse_float(std::string_view text, double& out);
 int parse_int(std::string_view text, std::int64_t& out);
 // int(s, base): as CPython's for a base in 2..36 or 0 (a prefix); 3 for a base it rejects
 int parse_int_base(std::string_view text, int base, std::int64_t& out);
+// int(text, base) of a text the two above found well-formed but past 64 bits (status 2): the big
+// int, or CPython's ValueError past 4300 decimal digits (pending, the result 0). Base 0 reads the
+// prefix, as parse_int_base does.
+SNAKEHEAD_RAISES Int parse_big(std::string_view text, int base);
 }  // namespace detail
 
 // ord(c)
@@ -329,8 +346,8 @@ SNAKEHEAD_INLINE Int ord(const str& c)
     if (code < 0) [[unlikely]] {
         char message[96];
         const int n = std::snprintf(message, sizeof message,
-                                    "ord() expected a character, but string of length %lld found",
-                                    static_cast<long long>(c.size().value()));
+                                    "ord() expected a character, but string of length %ld found",
+                                    static_cast<long>(c.size().value()));
         fault_message(FaultKind::TypeError, message, static_cast<std::size_t>(n));
     }
     return code;
@@ -426,12 +443,51 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
 // Dict keys and set elements: int, float, str, bool, and tuples of them. Their order is
 // insertion order (a set is walked only through sorted()), so the hash needs only to agree
 // with equality.
-inline std::uint64_t hash_key(Int v)
+namespace detail {
+// splitmix64's finaliser
+inline std::uint64_t key_mix(std::uint64_t x)
 {
-    auto x = static_cast<std::uint64_t>(v.value());   // splitmix64's finaliser
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
     return x ^ (x >> 31);
+}
+// What hash_key(Int) mixes of a 64-bit value, without making the Int: the value in the small
+// range, else the hash() a big one has (CPython's: the magnitude modulo 2**61 - 1, signed, -1
+// made -2), so that a std::int64_t key, a float's bits and a key of a fixed width hash as the
+// int does with no allocation (a host's dict lookup may not allocate)
+inline std::uint64_t key_bits(std::int64_t x)
+{
+#if SNAKEHEAD_BIGINT
+    constexpr std::int64_t small = std::int64_t{1} << 62;
+    if (x >= small || x < -small) [[unlikely]] {
+        const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
+        const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
+        const std::int64_t r = x < 0 ? -h : h;
+        return static_cast<std::uint64_t>(r == -1 ? -2 : r);
+    }
+#endif
+    return static_cast<std::uint64_t>(x);
+}
+// An unsigned 64-bit value at or above 2**63 is the int it is (always big), not the negative
+// int64 its bits read as
+inline std::uint64_t key_bits(std::uint64_t x)
+{
+#if SNAKEHEAD_BIGINT
+    if (x > static_cast<std::uint64_t>(INT64_MAX)) [[unlikely]]
+        return x % ((std::uint64_t(1) << 61) - 1);
+#endif
+    return key_bits(static_cast<std::int64_t>(x));
+}
+}  // namespace detail
+
+inline std::uint64_t hash_key(Int v)
+{
+    // the value's bits mixed (of a big one, its hash: equal values, equal keys)
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) [[unlikely]]
+        return detail::key_mix(static_cast<std::uint64_t>(bigint::hash(v.word())));
+#endif
+    return detail::key_mix(static_cast<std::uint64_t>(v.value()));
 }
 inline std::uint64_t hash_key(bool v) { return hash_key(Int(v ? 1 : 0)); }
 std::uint64_t hash_key(const str& s);
@@ -462,7 +518,7 @@ inline std::uint64_t hash_key(double v)
         v = 0.0;
     std::uint64_t bits;
     std::memcpy(&bits, &v, sizeof bits);
-    return hash_key(Int(static_cast<std::int64_t>(bits)));
+    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(bits)));
 }
 inline bool key_equal(double a, double b) { return a == b; }
 
@@ -471,9 +527,12 @@ template <class T>
     requires(std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, std::int64_t>)
 std::uint64_t hash_key(T v)
 {
-    return hash_key(Int(static_cast<std::int64_t>(v)));
+    if constexpr (std::is_unsigned_v<T>)
+        return detail::key_mix(detail::key_bits(static_cast<std::uint64_t>(v)));
+    else
+        return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(v)));
 }
-inline std::uint64_t hash_key(std::int64_t v) { return hash_key(Int(v)); }
+inline std::uint64_t hash_key(std::int64_t v) { return detail::key_mix(detail::key_bits(v)); }
 inline std::uint64_t hash_key(float v) { return hash_key(static_cast<double>(v)); }
 template <class T>
     requires(std::is_arithmetic_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, double>)
@@ -493,7 +552,7 @@ template <class... Ts>
 bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
 
 // A tuple: its elements' hashes combined, its elements compared in turn.
-inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return hash_key(Int(static_cast<std::int64_t>(h * 31 + x))); }
+inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h * 31 + x))); }
 template <class A, class B>
 std::uint64_t hash_key(const std::pair<A, B>& p)
 {
@@ -573,6 +632,8 @@ inline std::string to_text(std::uint32_t v) { return to_text(static_cast<std::in
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
+// a type object (an element of a list[type[C]], a value of get_type_hints()): <class 'mod.C'>
+inline std::string to_text(const Descriptor* d) { return d ? type_repr(d).text() : "None"; }
 
 // an object, or None (a `T | None` is a pointer that may be null)
 template <class T>

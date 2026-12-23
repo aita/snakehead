@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, interrupts (specification 4.6, C8): KeyboardInterrupt raised at the
 // next safe point of the running script: a loop's back edge (once per block of steps in a
 // strip-mined range loop) or the entry of a function on a cycle of calls. Included by core.hpp
@@ -23,7 +24,7 @@
 // - A safe point costs one relaxed atomic load and a branch predicted not taken
 //   (snakehead::safepoint()); everything else is out of line.
 // - Generated code reaches these through the macros of check.hpp (SNK_ENTER_POLL, SNK_POLL),
-//   which a shipping build under the engine (SNAKEHEAD_NO_INTERRUPT_CHECKS) turns into the depth
+//   which a shipping build under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS) turns into the depth
 //   count alone and `true`: the runtime itself is the same in every kind of build.
 #pragma once
 
@@ -40,8 +41,12 @@ namespace detail {
 // safe point tests. Bits: a request is waiting; a poll callback is set.
 enum : std::uint32_t { interrupt_requested = 1u, interrupt_poll_set = 2u };
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
-// a signal handler may touch it: it must be lock-free on every target
+// a signal handler may touch it: it must be lock-free on every target (a microcontroller has no
+// signals; Cortex-M0+ has no atomic read-modify-write, and the board port's atomics turn
+// interrupts off around one: docs/design/microcontroller.md)
+#if !defined(SNAKEHEAD_MCU)
 static_assert(std::atomic<std::uint32_t>::is_always_lock_free);
+#endif
 
 // A safe point found the state non-zero: delivers a request (KeyboardInterrupt pending, false),
 // or counts down to the poll callback. Not inlined.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime: interrupts (specification 4.6; interrupt.hpp): the slow path of a safe point,
 // the host's poll callback and the stand-alone program's SIGINT handler.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -11,6 +12,9 @@
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress
 #endif
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
@@ -20,6 +24,19 @@ namespace snakehead::host_trace {
 void safepoint_seen();
 void interrupted();
 }
+#endif
+
+#if defined(__EMSCRIPTEN__)
+// Under node: the process kills itself with SIGINT, which ends it at once while node has no
+// listener for the signal (as a program of the native targets ends); nothing where it cannot (a
+// browser, Windows, where node has no SIGINT to send).
+EM_JS(void, snakehead_wasm_kill_sigint, (), {
+    try {
+        if (typeof process !== "undefined" && process.platform != "win32" && process.listenerCount("SIGINT") == 0)
+            process.kill(process.pid, "SIGINT");
+    } catch (e) {
+    }
+});
 #endif
 
 namespace snakehead {
@@ -101,7 +118,7 @@ bool detail::safepoint_slow()
     return true;
 }
 
-#if defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)   // (no signals: no Ctrl+C to catch)
 void catch_sigint() {}
 #elif defined(_WIN32)
 namespace {
@@ -146,6 +163,9 @@ void catch_sigint()
 int detail::interrupted_exit()
 {
 #if defined(__EMSCRIPTEN__)
+    snakehead_wasm_kill_sigint();
+    return 130;   // (it could not: 128 + 2)
+#elif defined(SNAKEHEAD_MCU)
     return 130;
 #elif defined(_WIN32)
     return static_cast<int>(0xC000013AL);

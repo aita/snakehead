@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file fault_continuation_arg.cppm fault_continuation_arg.py
+0 32 main()
+file fault_continuation_arg.impl.cpp fault_continuation_arg.py
+0 32 main()
+17 7 def join(a: str, b: str) -> str:
+22 8 return a + b
+f 18 23 7 join
+26 11 def total(a: int, b: int) -> int:
+31 12 return a + b
+f 27 32 11 total
+35 15 def pick(xs: list[str], i: int) -> str:
+45 16 return join(xs[0],
+46 17 xs[i])
+48 16 return join(xs[0],
+f 36 51 15 pick
+54 20 def main() -> None:
+60 21 try:
+65 22 print(total(1,
+66 23 [1, 2][5]))
+68 22 print(total(1,
+l 61 73
+75 25 print("caught", e)
+l 74 77
+78 21 try:
+81 26 print(pick(["a", "b"],
+90 28 print(pick(["a", "b"], 7))
+f 55 98 20 main

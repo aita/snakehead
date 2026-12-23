@@ -112,7 +112,7 @@ template <class T> void closing<T>::init_(T thing)
     static constexpr snakehead::Function fn_{"__init__", "generic_protocol_bound.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->thing = snakehead::shaded(thing);
+    this->thing = snakehead::stored<T>(this, thing);
 }
 
 // L31: def __enter__(self) -> T:

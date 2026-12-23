@@ -9,7 +9,8 @@
 // Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with
 // re, tier 3).
 //
-// Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent), which says:
+// Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent, with
+// their docstrings), which says:
 // Copyright (C) 1999-2001 Gregory P. Ward.
 // Copyright (C) 2002 Python Software Foundation.
 // Written by Greg Ward <gward@python.net>
@@ -28,77 +29,130 @@ import snakehead;
 
 namespace snk::textwrap {
 
-// L22: def dedent(text: str) -> str:
-// text without the whitespace every line begins with (tabs and spaces are not equal);
-// lines of whitespace alone become empty.
+// L24: def dedent(text: str) -> str:
+// Remove any common leading whitespace from every line in `text`.
+//
+// This can be used to make triple-quoted strings line up with the left
+// edge of the display, while still presenting them in the source code
+// in indented form.
+//
+// Note that tabs and spaces are both treated as whitespace, but they
+// are not equal: the lines "  hello" and "\thello" are
+// considered to have no common leading whitespace.
+//
+// Entirely blank lines are normalized to a newline character.
 snakehead::str dedent(snakehead::str text)
 {
     SNK_LIB_FRAME(snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::list<snakehead::str>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::list<snakehead::str> lines = text.split("\n");
-    SNK_CHECK(25);
-    snakehead::list<snakehead::str> snk_h_comp_28_22;
-    for (snakehead::str snk_h_v_ln_28_22 : lines) {
-        if (snakehead::len(snk_h_v_ln_28_22) != 0 && !snk_h_v_ln_28_22.isspace_()) {
-            snk_h_comp_28_22.append(snk_h_v_ln_28_22);
+    snakehead::shadow::root<1>(snk_roots_, lines);
+    SNK_CHECK(39);
+    snakehead::list<snakehead::str> snk_h_comp_42_22;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_42_22);
+    for (snakehead::str snk_h_v_ln_42_22 : lines) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
+        if (snakehead::len(snk_h_v_ln_42_22) != 0 && !snk_h_v_ln_42_22.isspace_()) {
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
+            snk_h_comp_42_22.append(snk_h_v_ln_42_22);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
+        } else {
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
         }
     }
-    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_28_22;
-    // L29: l1 = min(non_blank_lines) if non_blank_lines else ""
+    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_42_22;
+    snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
+    // L43: l1 = min(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_1;
+    snakehead::shadow::root<5>(snk_roots_, value_1);
     if (snakehead::len(non_blank_lines) != 0) {
+        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         snakehead::str tmp_1 = snakehead::list_min(non_blank_lines);
-        SNK_CHECK(29);
-        value_1 = tmp_1;
+        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
+        SNK_CHECK(43);
+        snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_1);
     } else {
-        value_1 = "";
+        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
+        snakehead::shadow::root<5>(snk_roots_, value_1 = "");
     }
     snakehead::str l1 = value_1;
-    // L30: l2 = max(non_blank_lines) if non_blank_lines else ""
+    snakehead::shadow::root<6>(snk_roots_, l1);
+    // L44: l2 = max(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_2;
+    snakehead::shadow::root<7>(snk_roots_, value_2);
     if (snakehead::len(non_blank_lines) != 0) {
+        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         snakehead::str tmp_2 = snakehead::list_max(non_blank_lines);
-        SNK_CHECK(30);
-        value_2 = tmp_2;
+        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
+        SNK_CHECK(44);
+        snakehead::shadow::root<7>(snk_roots_, value_2 = tmp_2);
     } else {
-        value_2 = "";
+        snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
+        snakehead::shadow::root<7>(snk_roots_, value_2 = "");
     }
     snakehead::str l2 = value_2;
+    snakehead::shadow::root<8>(snk_roots_, l2);
     snakehead::Int margin = 0;
+    snakehead::shadow::root<9>(snk_roots_, margin);
     while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::str(" \t").contains(l1[margin])) {
-        margin += 1;
+        snakehead::shadow::root<6>(snk_roots_, l1);
+        snakehead::shadow::root<9>(snk_roots_, margin += 1);
     }
-    // L36: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    snakehead::list<snakehead::str> snk_h_comp_36_21;
-    for (snakehead::str snk_h_v_ln_36_21 : lines) {
-        snk_h_comp_36_21.append(!snk_h_v_ln_36_21.isspace_() ? snk_h_v_ln_36_21.slice(margin,
-                                                                                      snakehead::len(snk_h_v_ln_36_21)) : "");
+    snakehead::shadow::root<6>(snk_roots_, l1);
+    // L50: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+    snakehead::list<snakehead::str> snk_h_comp_50_21;
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_50_21);
+    for (snakehead::str snk_h_v_ln_50_21 : lines) {
+        snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
+        snk_h_comp_50_21.append(!snk_h_v_ln_50_21.isspace_() ? snk_h_v_ln_50_21.slice(margin,
+                                                                                      snakehead::len(snk_h_v_ln_50_21)) : "");
+        snakehead::shadow::root<9>(snk_roots_, margin);
+        snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
     }
-    return snakehead::str("\n").join(snk_h_comp_36_21);
+    return snakehead::str("\n").join(snk_h_comp_50_21);
 }
 
-// L39: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-// prefix added to the lines of text for which predicate is true (by default, the lines
-// that are not whitespace alone).
+// L53: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+// Adds 'prefix' to the beginning of selected lines in 'text'.
+//
+// If 'predicate' is provided, 'prefix' will only be added to the lines
+// where 'predicate(line)' is True. If 'predicate' is not provided,
+// it will default to adding 'prefix' to all non-empty lines that do not
+// consist solely of whitespace characters.
 snakehead::str indent(snakehead::str text, snakehead::str prefix,
                       snakehead::fn<bool(snakehead::str)> predicate)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> prefixed_lines;
+    SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(prefix), decltype(predicate),
+              snakehead::list<snakehead::str>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::root<1>(snk_roots_, prefix);
+    snakehead::shadow::root<2>(snk_roots_, predicate);
+    snakehead::shadow::root<3>(snk_roots_, prefixed_lines);
     for (snakehead::str line : text.splitlines(true)) {
-        // L44: if (not line.isspace()) if predicate is None else predicate(line):
+        snakehead::shadow::root<4>(snk_roots_, line);
+        // L65: if (not line.isspace()) if predicate is None else predicate(line):
         //          prefixed_lines.append(prefix)
         bool value_1;
         if (predicate == nullptr) {
             value_1 = !line.isspace_();
         } else {
             bool result_1 = predicate(line);
-            SNK_CHECK(44);
+            snakehead::shadow::root<4>(snk_roots_, line);
+            SNK_CHECK(65);
             value_1 = result_1;
         }
         if (value_1) {
             prefixed_lines.append(prefix);
+            snakehead::shadow::root<1>(snk_roots_, prefix);
         }
         prefixed_lines.append(line);
+        snakehead::shadow::root<4>(snk_roots_, line);
     }
     return snakehead::str("").join(prefixed_lines);
 }

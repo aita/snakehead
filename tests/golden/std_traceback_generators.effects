@@ -1,0 +1,10 @@
+lines: noraise; may allocate: line 8 allocates a list
+gen: may raise ZeroDivisionError; may allocate: line 15 is a generator, whose call allocates its frame
+gen2: may raise ZeroDivisionError; may allocate: line 21 is a generator, whose call allocates its frame
+Guard.__enter__: noraise; noalloc
+Guard.__exit__: noraise; may allocate: line 31 calls lines, which allocates a list (line 8)
+BadEnter.__enter__: may raise RuntimeError; noalloc
+BadEnter.__exit__: noraise; noalloc
+main: may raise StopIteration, ValueError; may allocate: line 45 creates a generator, which allocates its frame
+$init: may raise StopIteration, ValueError; may allocate: line 74 calls main, which creates a generator, which allocates its frame (line 45)
+$start: may raise StopIteration, ValueError; may allocate: line 74 calls $init, which calls main, which creates a generator, which allocates its frame (line 45)

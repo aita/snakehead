@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::Any: an explicit `Any` of the program (specification 3.2). A tagged box of 16 bytes,
 // a value: None, an int, a float, a bool, or a heap object (a str, a list[Any], a dict[str, Any],
 // an object of a class), with the object's type. The tag is the boxed value's own Descriptor,
@@ -10,7 +11,7 @@
 // The compiler uses a box only through these functions: box() stores a value, any_is_*()
 // test what it holds (isinstance), unbox_*() read it back as the type a test narrowed it to.
 // A read checks the tag again: a bool read as an int (isinstance(True, int) holds, but the
-// value would print as 1) and a field changed since its test are TypeError faults.
+// value would print as 1) and a field changed since its test are TypeErrors, raised (pending).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -28,6 +29,14 @@ SNAKEHEAD_EXPORT namespace snakehead {
 class Any {
 public:
     Any() = default;   // None
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    Any(const Any&) = default;
+    Any(Any&&) = default;
+    Any& operator=(const Any&) & = default;
+    Any& operator=(Any&&) & = default;
+    Any& operator=(const Any&) && = delete;
+    Any& operator=(Any&&) && = delete;
 
     inline bool is_none() const { return type_ == nullptr; }
     inline const Descriptor* type() const { return type_; }
@@ -39,16 +48,20 @@ public:
     inline void trace_fields(Tracer& t) const
     {
         if (holds_object())
-            t.mark(p_);
+            t.edge(p_);
+        else if (kind() == Kind::Int)
+            trace(t, i_);   // a big int's Big
     }
 
-    static inline Any of_int(std::int64_t v)
+    static inline Any of_int(Int v)
     {
         Any a;
         a.type_ = &int_type;
         a.i_ = v;
         return a;
     }
+    static inline Any of_int(std::int64_t v) { return of_int(Int(v)); }
+    static inline Any of_int(int v) { return of_int(Int(v)); }
     static inline Any of_float(double v)
     {
         Any a;
@@ -72,7 +85,18 @@ public:
         return a;
     }
 
-    inline std::int64_t int_value() const { return i_; }
+    // A type object (type[C], a class named as a value): its descriptor, a static one that the
+    // collector never sees (the box's tag is type_type)
+    static inline Any of_type(const Descriptor* d)
+    {
+        Any a;
+        a.type_ = &type_type;
+        a.d_ = d;
+        return a;
+    }
+    inline const Descriptor* type_value() const { return d_; }
+
+    inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
     inline bool bool_value() const { return b_; }
 
@@ -80,21 +104,22 @@ private:
     inline bool holds_object() const
     {
         const Kind k = kind();
-        return k != Kind::None && k != Kind::Int && k != Kind::Bool && k != Kind::Float;
+        return k != Kind::None && k != Kind::Int && k != Kind::Bool && k != Kind::Float && k != Kind::Type;
     }
 
     const Descriptor* type_ = nullptr;
     union {
-        std::int64_t i_ = 0;
+        Int i_ = Int();
         double f_;
         bool b_;
         Object* p_;
+        const Descriptor* d_;
     };
 };
 
 // -- boxing -----------------------------------------------------------------------------
 
-inline Any box(Int v) { return Any::of_int(v.value()); }
+inline Any box(Int v) { return Any::of_int(v); }
 inline Any box(double v) { return Any::of_float(v); }
 inline Any box(bool v) { return Any::of_bool(v); }
 inline Any box(std::monostate) { return Any(); }   // a union's None
@@ -102,6 +127,8 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+// a type object (snakehead::Any::of_type)
+inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.
 inline Any box(const Object* o)
@@ -131,7 +158,12 @@ inline Any box(const std::pair<A, B>& p)
 }
 
 // x is obj: the box holds that very object (or both are None).
-inline bool any_is(const Any& a, const Any& b) { return a.type() == b.type() && a.object() == b.object() && (a.is_none() || a.object() != nullptr); }
+inline bool any_is(const Any& a, const Any& b)
+{
+    if (a.kind() == Kind::Type || b.kind() == Kind::Type)   // type objects: the same class
+        return a.kind() == b.kind() && a.type_value() == b.type_value();
+    return a.type() == b.type() && a.object() == b.object() && (a.is_none() || a.object() != nullptr);
+}
 
 // -- isinstance --------------------------------------------------------------------------
 
@@ -156,56 +188,56 @@ bool any_is_object(const Any& a)
 // is read (a call since the test changed the field): a TypeError (SPEC.md 4.3 row 10),
 // "[where: ]expected T, got U" (where: "field 'n' of 'C'" for a field, null otherwise).
 namespace detail {
-// Inlined, as the fault takes its caller's return address for the line it reports.
-[[noreturn]] SNAKEHEAD_INLINE void unbox_fault(const Any& a, const char* expected, const char* where)
+// The TypeError raised (pending); the unbox then gives the type's zero.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void raise_unbox(const Any& a, const char* expected, const char* where)
 {
     if (a.type() == &bool_type && std::strcmp(expected, "int") == 0)
-        fault(FaultKind::TypeError, "a bool narrowed to int by isinstance(): test isinstance(x, bool) first (the value would lose its bool type)");
-    narrowed_type_fault(NarrowForm::narrowed, where, expected, nullptr, 0, a.is_none() ? "NoneType" : type_short_name(a.type()));
+        return raise_kind(FaultKind::TypeError, "a bool narrowed to int by isinstance(): test isinstance(x, bool) first (the value would lose its bool type)");
+    raise_narrowed_type(NarrowForm::narrowed, where, expected, nullptr, 0, a.is_none() ? "NoneType" : type_short_name(a.type()));
 }
 }  // namespace detail
 
-SNAKEHEAD_INLINE Int unbox_int(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int unbox_int(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &int_type) [[unlikely]]
-        detail::unbox_fault(a, "int", where);
+        return detail::raise_unbox(a, "int", where), Int{};
     return a.int_value();
 }
-SNAKEHEAD_INLINE double unbox_float(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double unbox_float(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &float_type) [[unlikely]]
-        detail::unbox_fault(a, "float", where);
+        return detail::raise_unbox(a, "float", where), 0.0;
     return a.float_value();
 }
-SNAKEHEAD_INLINE bool unbox_bool(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool unbox_bool(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &bool_type) [[unlikely]]
-        detail::unbox_fault(a, "bool", where);
+        return detail::raise_unbox(a, "bool", where), false;
     return a.bool_value();
 }
-SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &StrObject::descriptor) [[unlikely]]
-        detail::unbox_fault(a, "str", where);
+        return detail::raise_unbox(a, "str", where), str{};
     return str::of_object(static_cast<StrObject*>(a.object()));
 }
-SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
-        detail::unbox_fault(a, "list", where);
+        return detail::raise_unbox(a, "list", where), list<Any>{};
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
-SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
-        detail::unbox_fault(a, "dict", where);
+        return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
 }
 template <class T>
-SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
 {
     if (!any_is_object<T>(a)) [[unlikely]]
-        detail::unbox_fault(a, type_short_name(&T::descriptor), where);
+        return detail::raise_unbox(a, type_short_name(&T::descriptor), where), nullptr;
     return static_cast<T*>(a.object());
 }
 
@@ -222,6 +254,28 @@ Object* key_args(const K& key)
     }
 }
 
+namespace detail {
+// UnicodeEncodeError(encoding, object, start, end, reason) made by the script: its own attributes
+// from the five arguments, when they are of CPython's types (a str, a str, two ints and a str; a
+// bytes, UnicodeDecodeError's object, cannot be boxed). Otherwise they stay unset, and reading one
+// raises TypeError (bytes.hpp), where CPython's constructor would have.
+inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
+{
+    const bool decode = is_instance(e, &UnicodeDecodeError::descriptor);
+    const Any &encoding = args.unchecked(0), &object = args.unchecked(1), &start = args.unchecked(2),
+              &end = args.unchecked(3), &reason = args.unchecked(4);
+    if (decode || !any_is_str(encoding) || !any_is_str(object) || start.kind() != Kind::Int || end.kind() != Kind::Int
+        || !any_is_str(reason))
+        return;
+    e->encoding_ = stored(e, static_cast<Object*>(unbox_str(encoding).object()));
+    e->object_ = stored(e, static_cast<Object*>(unbox_str(object).object()));
+    e->reason_ = stored(e, static_cast<Object*>(unbox_str(reason).object()));
+    e->start_ = unbox_int(start).value();
+    e->end_ = unbox_int(end).value();
+    e->filled_ = true;
+}
+}  // namespace detail
+
 // E(a, b, ...) of a built-in exception class E (the compiler's `raise ValueError("bad")` and
 // `KeyError(k)`): args are the arguments, boxed by the compiler; E() has args ().
 template <class E, class... A>
@@ -231,7 +285,9 @@ E* exception_with(const A&... a)
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
-        e->args_ = shaded(static_cast<Object*>(args.object()));
+        e->args_ = stored(e, static_cast<Object*>(args.object()));
+        if constexpr (std::is_base_of_v<UnicodeError, E> && sizeof...(A) == 5)
+            detail::unicode_error_of_args(e, args);
     }
     return e;
 }
@@ -251,7 +307,7 @@ void set_exception_args(BaseException* e, const A&... a)
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
-        e->args_ = shaded(static_cast<Object*>(args.object()));
+        e->args_ = stored(e, static_cast<Object*>(args.object()));
     } else {
         e->args_ = nullptr;
     }
@@ -272,7 +328,7 @@ inline tuple_of<Any> exception_args(BaseException* e)
 {
     if (e->args_ == nullptr) {
         tuple_of<Any> args;
-        e->args_ = shaded(static_cast<Object*>(args.object()));
+        e->args_ = stored(e, static_cast<Object*>(args.object()));
     }
     return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_)));
 }
@@ -350,6 +406,12 @@ Int traceback_lineno(Traceback* tb);
 str traceback_name(Traceback* tb);
 str traceback_filename(Traceback* tb);
 str traceback_source(Traceback* tb);
+// A source line for tracebacks to show, from an engine that has no source map (the VM's image)
+void add_source_line(std::string_view file, long line, std::string_view text);
+// Or a function that finds one where the engine keeps them (the VM: in its images, read in
+// place): true and the line's text in *text, or false
+using SourceLookup = bool (*)(std::string_view file, long line, std::string_view* text);
+void add_source_lookup(SourceLookup find);
 inline str exception_str_or_none(const BaseException* e) { return e != nullptr ? exception_str(e) : str("None"); }
 inline str exception_repr_or_none(const BaseException* e) { return e != nullptr ? exception_repr(e) : str("None"); }
 
@@ -366,7 +428,7 @@ inline void exception_add_note(BaseException* e, const str& note)
 template <class E>
 E* with_traceback(E* e, Traceback* tb)
 {
-    e->traceback = shaded(tb);
+    e->traceback = stored(e, tb);
     return e;
 }
 
@@ -375,7 +437,7 @@ E* with_traceback(E* e, Traceback* tb)
 template <class E>
 E* with_cause(E* e, BaseException* cause)
 {
-    e->cause = shaded(cause);
+    e->cause = stored(e, cause);
     e->suppress_context = true;
     return e;
 }

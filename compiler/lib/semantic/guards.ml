@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The run-time checks of reads of a module still initialising (PR 4c): the HIR they are
    made of. Front.cycle_guards decides which reads need one; this module writes them.
 
@@ -71,7 +72,7 @@ let guard (r : read) (loc : Syntax.Ast.loc) = mk_stmt (If (unbound r.md r.bound 
 (* An expression with its operands replaced by [f]'s (comprehensions' statements by [b]'s). *)
 let map_children (f : expr -> expr) (b : stmt list -> stmt list) (x : expr) : expr =
   let e = match x.e with
-    | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | TypeRef _
+    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | TypeRef _
     | Closure _ | FuncRef _ | GenericRef _ -> x.e
     | Comp (body, v) -> Comp (b body, v)
     | Call (c, xs, o) -> Call (c, List.map f xs, o)

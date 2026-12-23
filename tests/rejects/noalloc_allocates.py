@@ -4,4 +4,4 @@ from snakehead import noalloc
 
 @noalloc
 def step(x: int) -> list[int]:
-    return [x, x + 1]
+    return [x, x]

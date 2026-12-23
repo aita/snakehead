@@ -3,5 +3,5 @@ module std_heapq (std_heapq.py)
 imports heapq
 def drain(h: list[int]) -> list[int]: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
-def sevens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
-cpp-interface e2b29984651226bab65762e19ebfc944
+def sevens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
+cpp-interface 41cd8213f8be741550ea75dcd7fa4aef

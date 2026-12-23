@@ -1,0 +1,4 @@
+tests/warnings/bool_invert.py:5:11: warning: differs from CPython: ~ on a bool gives the int's inverted bits (-2 or -1) as in CPython, where CPython 3.14 also prints a DeprecationWarning (~ on a bool is removed in 3.16); compiled code prints none [cpython-diff]
+  hint: write `not x` for the negation, or ~int(x) for the int's bits
+tests/warnings/bool_invert.py:5:18: warning: differs from CPython: ~ on a bool gives the int's inverted bits (-2 or -1) as in CPython, where CPython 3.14 also prints a DeprecationWarning (~ on a bool is removed in 3.16); compiled code prints none [cpython-diff]
+  hint: write `not x` for the negation, or ~int(x) for the int's bits

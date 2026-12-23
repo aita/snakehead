@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Writes unicode_tables.ml: the Unicode properties and case mappings the formal interpreter's
 runtime takes (str's case methods and predicates), as the running CPython (3.14, Unicode 16.0)
 has them. Run: python -X utf8 gen/unicode_tables.py > unicode_tables.ml"""

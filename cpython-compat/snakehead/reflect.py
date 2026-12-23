@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """snakehead.reflect: fields by name, typed (step 1; specification 3.6).
 
 Under CPython these are ordinary Python. They check what compiled code checks, and raise the
@@ -9,10 +10,25 @@ both sides:
 - `get(o, name, T)`, `get_optional(o, name, T)`: a field read as a `T` (or `T | None`). `T` is
   int, float, bool, str, a class, an Enum or a fixed-width type; an int field read as a float
   converts, as `float(x)` does.
+- `get_list(o, name, T)`, `get_dict(o, name, K, V)` (step 2): a field declared `list[T]` or
+  `dict[K, V]` (or that `| None`), with exactly those types, read as itself: the list or dict the
+  object holds, not a copy. `T` and `V` are a `type[T]` form or `Any`; another declared type is
+  `TypeError: field 'n' of 'C' is not a list[T]`, and None `... is None, not a list[T]`.
 - `set(o, name, value)`: a field written, converted (an int into a float field, a float into an f32 by rounding, a range check for fixed-width ints).
 - `tag(f, T)`, `tags(f, T)`: the field's `Annotated[...]` extras of type `T` (exactly: a bool
   is not an int here). Extras and `field(metadata=...)` values are constants (N5).
 - `Kind`: what kind of value a field holds, one member per `snakehead::Kind`.
+- `method(o, name, R, A1, ..., An)`, `as_method(m, R, A1, ..., An)` (step 3, N1): a bound method
+  read by name, as a `MethodN[R, A1, ..., An]` (0 to 4 parameters), whose signature must be
+  exactly that (an int parameter is not a float one): another is `TypeError: method 'n' of 'C' is
+  not a (A1, ...) -> R`, a field, property, static or class method `TypeError: 'n' of 'C' is not a
+  method` (`reflect.as_method() takes a bound method` for what getattr read), a name that is no
+  attribute (or a dunder) CPython's AttributeError.
+- `find_type(name, C)` (step 4): the class named "module.Name" ("Name": the main module's) where
+  it is C or derives from C, or None where the program has no such module or the module no such
+  name; another attribute, or a dunder name, is `TypeError: 'name' is not a class derived from
+  C`. The standard library's modules and snakehead's are not the program's (None). A class found
+  is constructed by calling it, as a `type[C]` value is.
 
 Fields reflection reads by name from step 2 on (a `list[int]`, a union, a value struct...) are
 listed by `fields()`, and `get`/`set` of one raise `TypeError` here as compiled code does.
@@ -25,6 +41,8 @@ from __future__ import annotations
 
 import dataclasses
 import enum
+import inspect
+import sys
 import types
 import typing
 from collections.abc import Callable, Mapping
@@ -32,9 +50,15 @@ from typing import Any, TypeVar
 
 import snakehead
 
-__all__ = ["Kind", "FieldInfo", "fields", "get", "get_optional", "set", "tag", "tags"]
+__all__ = ["Kind", "FieldInfo", "fields", "get", "get_optional", "get_list", "get_dict", "set", "tag", "tags",
+           "Method0", "Method1", "Method2", "Method3", "Method4", "method", "as_method", "find_type"]
 
 T = TypeVar("T")
+R = TypeVar("R", covariant=True)
+A1 = TypeVar("A1", contravariant=True)
+A2 = TypeVar("A2", contravariant=True)
+A3 = TypeVar("A3", contravariant=True)
+A4 = TypeVar("A4", contravariant=True)
 
 
 class Kind(enum.Enum):
@@ -233,10 +257,22 @@ def _field(o: object, name: str) -> tuple[_Type, dataclasses.Field[Any]]:
     for f in _dataclass_fields(cls):
         if f.name == name:
             return _classify(_hints(cls)[name]), f
+    if _class_member(cls, name):
+        raise TypeError(f"'{name}' of '{cls.__name__}' is not a field")
     if not hasattr(o, name):
         raise _absent(o, name)
     raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation: "
                     "reflect.get() and reflect.set() read annotated fields (M5)")
+
+
+def _class_member(cls: type, name: str) -> bool:
+    """A member of the class that is no field (a method, a property, a ClassVar, an InitVar's
+    default), found without running a property's getter, as compiled code's table finds it."""
+    try:
+        inspect.getattr_static(cls, name)
+    except AttributeError:
+        return False
+    return True
 
 
 def _int_like(v: object) -> bool:
@@ -303,6 +339,41 @@ def get_optional(o: object, name: str, t: type[T]) -> T | None:
     return result
 
 
+def _container(o: object, name: str, origin: type, args: tuple[Any, ...]) -> Any:
+    ty, _ = _field(o, name)
+    cls = type(o).__name__
+    want = f"{origin.__name__}[{', '.join(_type_text(a) for a in args)}]"
+    ann = _hints(type(o))[name]
+    if typing.get_origin(ann) is typing.Annotated:
+        ann = typing.get_args(ann)[0]
+    if typing.get_origin(ann) in (typing.Union, types.UnionType):
+        rest = [a for a in typing.get_args(ann) if a is not type(None)]
+        if len(rest) == 1 and len(typing.get_args(ann)) == 2:
+            ann = rest[0]
+    if typing.get_origin(ann) is not origin or typing.get_args(ann) != args:
+        raise TypeError(f"field '{name}' of '{cls}' is not a {want}")
+    v = getattr(o, name)
+    if v is None:
+        raise TypeError(f"field '{name}' of '{cls}' is None, not a {want}")
+    return v
+
+
+def get_list(o: object, name: str, t: type[T]) -> list[T]:
+    """Field [name] of o, declared list[T], as the list itself."""
+    result: list[T] = _container(o, name, list, (t,))
+    return result
+
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+
+def get_dict(o: object, name: str, k: type[K], v: type[V]) -> dict[K, V]:
+    """Field [name] of o, declared dict[K, V], as the dict itself."""
+    result: dict[K, V] = _container(o, name, dict, (k, v))
+    return result
+
+
 def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's name)
     """Field [name] of o written, converted: an int into a float field, a float into an f32."""
     cls = type(o)
@@ -315,6 +386,8 @@ def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's n
         raise _absent(o, name)
     found = [f for f in _dataclass_fields(cls) if f.name == name]
     if not found:
+        if _class_member(cls, name):
+            raise TypeError(f"'{name}' of '{cls.__name__}' is not a field")
         if not hasattr(o, name):
             raise AttributeError(f"'{cls.__name__}' object has no attribute '{name}' and no __dict__ for setting new attributes")
         raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation: "
@@ -387,3 +460,98 @@ def tag(f: FieldInfo, t: type[T]) -> T | None:
 def tags(f: FieldInfo, t: type[T]) -> list[T]:
     """The field's Annotated extras of type T (exactly)."""
     return [x for x in f._tags if type(x) is t]
+
+
+# -- methods by name (step 3, N1) -----------------------------------------------------------
+
+class Method0(typing.Protocol[R]):
+    """A bound method of no parameters returning R, read by name."""
+    def __call__(self) -> R: ...
+
+
+class Method1(typing.Protocol[R, A1]):
+    """A bound method of one parameter, read by name."""
+    def __call__(self, a1: A1, /) -> R: ...
+
+
+class Method2(typing.Protocol[R, A1, A2]):
+    """A bound method of two parameters, read by name."""
+    def __call__(self, a1: A1, a2: A2, /) -> R: ...
+
+
+class Method3(typing.Protocol[R, A1, A2, A3]):
+    """A bound method of three parameters, read by name."""
+    def __call__(self, a1: A1, a2: A2, a3: A3, /) -> R: ...
+
+
+class Method4(typing.Protocol[R, A1, A2, A3, A4]):
+    """A bound method of four parameters, read by name."""
+    def __call__(self, a1: A1, a2: A2, a3: A3, a4: A4, /) -> R: ...
+
+
+def _none(t: Any) -> Any:
+    return type(None) if t is None else t
+
+
+def _signature_text(r: Any, params: tuple[Any, ...]) -> str:
+    return "(" + ", ".join(_type_text(p) for p in params) + ") -> " + _type_text(r)
+
+
+def _checked(o: object, name: str, f: Any, r: Any, params: tuple[Any, ...]) -> None:
+    """f, the function of o's method [name], has exactly the signature (params) -> r."""
+    sig = inspect.signature(f)
+    ps = list(sig.parameters.values())[1:]
+    hints = typing.get_type_hints(f)
+    same = (len(ps) == len(params)
+            and all(p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) and p.name in hints
+                    and hints[p.name] == _none(t) for p, t in zip(ps, params))
+            and "return" in hints and hints["return"] == _none(r))
+    if not same:
+        raise TypeError(f"method '{name}' of '{type(o).__name__}' is not a {_signature_text(r, params)}")
+
+
+def method(o: object, name: str, r: Any, *params: Any) -> Any:
+    """o's bound method [name], of exactly the signature (params) -> r."""
+    if len(params) > 4:
+        raise TypeError("reflect.method() takes at most 4 parameter types (Method0 to Method4)")
+    if _is_dunder(name):
+        raise _absent(o, name)
+    cls = type(o)
+    try:
+        static = inspect.getattr_static(cls, name)
+    except AttributeError:
+        if hasattr(o, name):
+            raise TypeError(f"'{name}' of '{cls.__name__}' is not a method") from None
+        raise _absent(o, name) from None
+    if not inspect.isfunction(static):
+        raise TypeError(f"'{name}' of '{cls.__name__}' is not a method")
+    _checked(o, name, static, r, params)
+    return getattr(o, name)
+
+
+def as_method(m: Any, r: Any, *params: Any) -> Any:
+    """m, a bound method (getattr(o, name)), checked to be of exactly the signature (params) -> r."""
+    if not inspect.ismethod(m) or isinstance(m.__self__, type):   # a field's value, a static or class method
+        raise TypeError("reflect.as_method() takes a bound method")
+    return method(m.__self__, m.__func__.__name__, r, *params)
+
+
+# -- classes by name (step 4) ---------------------------------------------------------------
+
+def find_type(name: str, base: type[T]) -> type[T] | None:
+    """The class [name] ("module.Name", or "Name" of the main module) that is base or derives from it."""
+    mod, _, attr = name.rpartition(".")
+    mod = mod or "__main__"
+    if _is_dunder(attr):
+        raise TypeError(f"'{name}' is not a class derived from {base.__name__}")
+    top = mod.split(".")[0]
+    if top in sys.stdlib_module_names or top in ("builtins", "snakehead"):
+        return None
+    m = sys.modules.get(mod)
+    if m is None or not hasattr(m, attr):
+        return None
+    t = getattr(m, attr)
+    if not (isinstance(t, type) and issubclass(t, base)):
+        raise TypeError(f"'{name}' is not a class derived from {base.__name__}")
+    found: type[T] = t
+    return found

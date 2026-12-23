@@ -1,0 +1,31 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; noalloc
+_tb_filename: noraise; noalloc
+_tb_source: noraise; noalloc
+_type_name: noraise; noalloc
+_safe_str: noraise; noalloc
+FrameSummary.__init__: may raise IndexError, ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise IndexError, ValueError; may allocate: line 143 allocates a list
+_format_frame: noraise; may allocate: line 154 allocates a str
+_repeated: noraise; may allocate: line 162 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
+_format_frames: noraise; may allocate: line 169 allocates a list
+format_tb: may raise IndexError, ValueError; may allocate: line 189 calls extract_tb, which allocates a list (line 143)
+_exception_only: may raise ValueError; may allocate: line 234 allocates a list
+_seen_in: noraise; noalloc
+format_exception: may raise IndexError, ValueError; may allocate: line 271 allocates a list
+format_exc: may raise IndexError, ValueError; may allocate: line 304 calls format_exception, which allocates a list (line 271)
+$init: noraise; noalloc
+[std_traceback_text.py]
+lines: noraise; may allocate: line 8 allocates a list
+strip: may raise ValueError; may allocate: line 16 allocates a list
+down: may raise ValueError; may allocate: line 30 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Temp.__init__: noraise; noalloc
+Temp.kelvin: may raise ValueError; noalloc
+outer: may raise ZeroDivisionError; may allocate: line 46 makes a function value, which allocates
+chained: may raise RuntimeError; may allocate: line 54 allocates a dict
+main: may raise ValueError, IndexError; may allocate: line 62 calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+$init: may raise ValueError, IndexError; may allocate: line 100 calls main, which calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+$start: may raise ValueError, IndexError; may allocate: line 3 calls $init, which calls main, which calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+inner (line 46): may raise ZeroDivisionError; may allocate: line 47 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

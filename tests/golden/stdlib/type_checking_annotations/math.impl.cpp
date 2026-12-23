@@ -21,7 +21,8 @@
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
 // (math_isclose_impl), degrees() and radians() (math_degrees_impl, math_radians_impl, with their
-// constants) and the argument checks and messages of the int functions. Copyright (c) 2001 Python
+// constants), the argument checks and messages of the int functions, and the functions'
+// docstrings. Copyright (c) 2001 Python
 // Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 // CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: Snakehead
 // (typed Python) instead of C; fsum's partials in a list and its special values summed as
@@ -41,16 +42,16 @@ namespace snk::math {
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    // L44: inf: Final = float("inf")
+    // L46: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    SNK_CHECK(44);
+    SNK_CHECK(46);
     ::snk::math::inf = tmp_1;
-    SNK_CHECK(44);
-    // L45: nan: Final = float("nan")
+    SNK_CHECK(46);
+    // L47: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    SNK_CHECK(45);
+    SNK_CHECK(47);
     ::snk::math::nan = tmp_2;
-    SNK_CHECK(45);
+    SNK_CHECK(47);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

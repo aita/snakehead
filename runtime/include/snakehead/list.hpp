@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::list<T>: a handle to a list on the script heap. Copying the handle copies
 // the reference, as assigning a list does in Python. `xs[i]` takes Python's
 // negative indexes and faults when out of range; where the compiler proves the
@@ -77,9 +78,9 @@ struct ListObject : Object {
     detail::HeapVec<typename detail::ListSlot<T>::type> items;
     void trace_fields(Tracer& t) const
     {
-        items.trace_buffer(t);
         for (const auto& x : items)
             trace(t, detail::ListSlot<T>::get(x));
+        items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
     // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
     // slices of a time box. The block first, then the elements from `from` until max_marks
@@ -106,6 +107,34 @@ const GcType ListObject<T>::gc_type = heap_type<ListObject<T>>();
 template <class T>
 const Descriptor ListObject<T>::descriptor = detail::runtime_descriptor<ListObject<T>>("list", Kind::List);
 
+namespace detail {
+// list.sort(key=)'s scratch: the elements set aside and their keys, in a heap object of their
+// own, so that a collection inside a key traces both precisely through it. The frame refers to
+// it, so the conservative stack scan keeps (and pins) the object, and its blocks are found
+// through it and may move (moving_gc.md). After a jump over the frame it is garbage.
+template <class T, class K>
+struct SortScratch final : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    HeapVec<typename ListSlot<T>::type> items;
+    HeapVec<K> keys;
+    void trace_fields(Tracer& t) const
+    {
+        for (const auto& x : items)
+            trace(t, ListSlot<T>::get(x));
+        if constexpr (requires(Tracer& u, const K& k) { trace(u, k); })   // (a host's key may hold no references)
+            for (const auto& k : keys)
+                trace(t, k);
+        items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+        keys.trace_buffer(t);
+    }
+};
+template <class T, class K>
+const GcType SortScratch<T, K>::gc_type = heap_type<SortScratch<T, K>>();
+template <class T, class K>
+const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<T, K>>("sort scratch");
+}  // namespace detail
+
 template <class T>
 class list {
     using Slot = detail::ListSlot<T>;
@@ -116,7 +145,9 @@ public:
 
     Int size() const { return static_cast<std::int64_t>(o_->items.size()); }
 
-    SNAKEHEAD_INLINE T& operator[](Int index) const
+    // Elements are given and taken as values, never as references into the storage, which a
+    // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
+    SNAKEHEAD_INLINE T operator[](Int index) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
@@ -127,8 +158,8 @@ public:
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
 
-    // xs[i] = v: the slot, with CPython's message for an index out of range in a store
-    SNAKEHEAD_INLINE T& store(Int index) const
+    // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
+    SNAKEHEAD_INLINE void set(Int index, T value) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
@@ -136,10 +167,12 @@ public:
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
             fault_store_index(index.value(), n);
-        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value));
     }
 
-    T& unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
+    T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
+    // xs[i] = v for an index proven in range
+    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
     void append(T value) const { o_->items.push_back(shaded(value)); }
 
     // x in xs (heap objects by identity, which is what a class without __eq__ has)
@@ -342,6 +375,8 @@ public:
     void sort_by(F key, bool descending = false) const
     {
         moving();
+        // the elements and their keys are in this frame's blocks only while the keys run
+        const Unrooted held;
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
             fault(FaultKind::ValueError, error);
     }
@@ -352,7 +387,7 @@ public:
     // local HeapVec (CPython sets ob_item aside the same way), and swapped back at the end. A key
     // may also stop with an operation error (1 // 0, an IndexError), which jumps (longjmp) to the
     // innermost recovery record until exceptions step 3. So that the jump neither leaves
-    // the list empty nor leaks: (a) the elements and the keys are in HeapVecs, whose blocks are
+    // the list empty nor leaks: (a) the elements and the keys are in HeapVecs of a heap object (SortScratch), whose blocks are
     // the collector's and which have no destructor, so a jump over this frame skips nothing
     // (SPEC.md 5.2 I1); (b) the keys are computed under a cleanup record (try_finally), whose
     // cleanup puts the elements back whatever way the computation ends. An error an except
@@ -366,9 +401,10 @@ public:
     const char* sort_keyed_(F& key, bool descending) const
     {
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
-        detail::HeapVec<typename Slot::type> items;
+        auto* scratch = make<detail::SortScratch<T, K>>();
+        auto& items = scratch->items;
+        auto& keys = scratch->keys;
         items.swap(o_->items);
-        detail::HeapVec<K> keys;
         keys.reserve(items.size());
         bool computed = false;
         try_finally(
@@ -475,14 +511,14 @@ public:
     public:
         iterator() = default;  // a generator's field, set before it is used
         iterator(ListObject<T>* o, std::size_t i) : o_(o), i_(i) {}
-        T& operator*() const { return Slot::get(o_->items[i_]); }
+        T operator*() const { return Slot::get(o_->items[i_]); }
         iterator& operator++()
         {
             ++i_;
             return *this;
         }
         bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
-        void trace_fields(Tracer& t) const { t.mark(o_); }
+        void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         ListObject<T>* o_ = nullptr;
@@ -529,7 +565,7 @@ private:
     }
 
 public:
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
 
     // Its heap object, and a list of one: how snakehead::Any holds a list[Any].
     ListObject<T>* object() const { return o_; }
@@ -614,6 +650,7 @@ list<double> list_as_floats(const list<T>& xs)
 template <class T, class F>
 T list_min_by_(const list<T>& xs, F key)
 {
+    const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -633,6 +670,7 @@ T list_min_by_(const list<T>& xs, F key)
 template <class T, class F>
 T list_max_by_(const list<T>& xs, F key)
 {
+    const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -689,6 +727,7 @@ T list_max_or(const list<T>& xs, std::type_identity_t<T> fallback)
 template <class F, class T, class... Ts>
 T min_by(F key, T first, Ts... rest)
 {
+    const Unrooted held;
     T best = first;
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -709,6 +748,7 @@ T min_by(F key, T first, Ts... rest)
 template <class F, class T, class... Ts>
 T max_by(F key, T first, Ts... rest)
 {
+    const Unrooted held;
     T best = first;
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -782,7 +822,7 @@ public:
     }
 
     // args[i]: with CPython's message for a tuple
-    SNAKEHEAD_INLINE T& operator[](Int index) const
+    SNAKEHEAD_INLINE T operator[](Int index) const
     {
         const std::int64_t n = this->size().value();
         std::int64_t i = index.value();
@@ -792,6 +832,14 @@ public:
             fault(FaultKind::IndexError, "tuple index out of range");
         return this->unchecked(i);
     }
+
+    // t + u and t * n: a new tuple (list's + and *, kept a tuple_of)
+    friend tuple_of operator+(const tuple_of& a, const tuple_of& b)
+    {
+        return tuple_of(static_cast<const list<T>&>(a) + static_cast<const list<T>&>(b));
+    }
+    friend SNAKEHEAD_INLINE tuple_of operator*(const tuple_of& a, Int n) { return tuple_of(static_cast<const list<T>&>(a) * n); }
+    friend tuple_of operator*(Int n, const tuple_of& a) { return a * n; }
 
     tuple_of slice(Int start, Int stop) const { return tuple_of(list<T>::slice(start, stop)); }
     SNAKEHEAD_INLINE tuple_of slice(Bound start, Bound stop, Int step) const { return tuple_of(list<T>::slice(start, stop, step)); }

@@ -72,7 +72,7 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "features_generics_unions.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->item = snakehead::shaded(item);
+    this->item = snakehead::stored<T>(this, item);
 }
 
 // L30: def get(self) -> T:
@@ -133,9 +133,15 @@ template <class T> snakehead::str describe(T s)
     SNK_ENTER();
     // L47: return s.name + ":" + str(s.area())
     snakehead::str tmp_1 = s->name + ":";
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     double area_1 = s->area();
     SNK_CHECK(47);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::to_str(area_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
     return tmp_1 + tmp_2;
 }
 

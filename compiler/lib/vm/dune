@@ -1,0 +1,3 @@
+(library
+ (name vmgen)
+ (libraries syntax hir semantic lowering cppgen))

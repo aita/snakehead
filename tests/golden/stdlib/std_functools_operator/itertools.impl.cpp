@@ -12,9 +12,9 @@
 // when the function is called.
 //
 // Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-// argument). zip_longest() takes two iterables of one type, and groupby() a key giving the
-// elements' type: narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable
-// (an attribute of a function), starmap and zip_longest of other numbers or types of iterables
+// argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
+// groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
+// yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
 // (their types depend on the number of iterables), groupby with a key of another type (generic
 // overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
 // with a function of two types, count() of floats.
@@ -22,7 +22,8 @@
 // Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 // groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
 // pairwise(), product(), permutations(), combinations() and combinations_with_replacement(), among
-// others, the equivalents in Doc/library/itertools.rst. Copyright (c) 2001 Python Software
+// others, the equivalents in Doc/library/itertools.rst; the functions' docstrings are
+// Modules/itertoolsmodule.c's. Copyright (c) 2001 Python Software
 // Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 // CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). The documentation's code
 // is also under the Zero-Clause BSD license. Changes: written in Python (the C functions) in the

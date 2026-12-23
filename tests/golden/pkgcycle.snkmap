@@ -44,5 +44,6 @@ f 26 36 9 main
 f 40 48 1 <module>
 51 5 import pc.a
 65 9 def main() -> None:
+70 14 main()
 file pc.b.cycle_.cppm pc/b.py
 file pc.b.cycle_.cppm pc/a.py

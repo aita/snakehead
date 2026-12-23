@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* How the lowering will write a checked program's C++, where a restriction depends on it:
    decided here on the HIR, read by the restrictions (Restrictions.program rejects what the
    lowering cannot write) and by the lowering itself, so that the two cannot disagree. The
@@ -26,7 +27,7 @@ open Hir
 let rec stable (e : expr) =
   match e.e with
   | Local v -> not v.boxed && not (is_rebound v)   (* a call may write either *)
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
   | InstanceOf (x, _) | TypeOf x -> stable x
   | HasField (x, f, opt) -> has_field_static x f && ((not opt) || stable x)   (* else a bit a write may set: as a field *)
   | Field (x, c, _) -> c.value && stable x
@@ -53,6 +54,14 @@ let rec has_raising_call (e : expr) =
    are statements before the operands: an operand with statements of its own already makes
    some, and one without is a temporary only when it is made of literals, which are pure,
    stable and cannot fail anyway. *)
+(* A u64 read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
+   (Lexpr.is_u64_read, u64_unread). *)
+let u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true | _ -> false
+let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
+
+(* A HasField that needs no test: True, left out of the C++ (Lexpr.static_true) *)
+let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
+
 let rec seq_needs_pre (xs : expr list) =
   List.exists needs_pre xs
   || begin
@@ -103,13 +112,24 @@ and store_needs_pre k (x : expr) =
 
 (* Whether the C++ of an expression inside another (the lowering's Lexpr.lexpr_k, which asserts
    that the two agree) needs statements before it: a comprehension's loops, a call that can
-   raise checked in a temporary, Color(v) and i32(x) checked where they are, operands that
+   raise checked in a temporary, an operation that may raise tested in one (Effects.arith_tested),
+   Color(v) and i32(x) checked where they are, operands that
    become temporaries to keep Python's order, a conditional or `and` whose later operands
    have statements of their own. *)
 and needs_pre (x : expr) =
   match x.e with
   | Comp _ -> true
-  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
+  (* a local of dynamic code that may not be assigned yet: read through a checked call *)
+  | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, x.loc) -> true
+  (* a u64 compared or printed is the u64 itself, not read as an int (Lexpr) *)
+  | Compare (_, a, b) when u64_read a || u64_read b -> seq_needs_pre [ u64_unread a; u64_unread b ]
+  | Call ((Builtin { bk = Print _ | StrOf | ReprOf; _ } as callee), args, order) when List.exists u64_read args ->
+    needs_pre { x with e = Call (callee, List.map u64_unread args, order) }
+  | ToFloat ({ e = Widen ({ ty = TFixed U64; _ } as y); _ }) -> needs_pre y   (* the u64 itself, rounded once *)
+  | Index (({ ty = TDict _; _ } as l), ({ e = Widen ({ ty = TFixed U64; _ } as m); ty = TInt; _ })) ->
+    seq_needs_pre [ l; m ]   (* d[m]: looked up by the u64's value (Lexpr.u64_key) *)
+  | _ when Effects.op_tested x -> true   (* tested where it is (Lexpr.tested_read) *)
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
   | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
   | Field (o, _, _) | BoundMethod (o, _) -> needs_pre o
@@ -122,14 +142,16 @@ and needs_pre (x : expr) =
   | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a
   | Call (callee, args, order) ->
     args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
-  | Arith _ when x.ty = TInt && Types.const_value x <> None -> false   (* folded, or literal operands *)
+  | Arith _ when Types.int_folded x -> false   (* folded, or literal operands *)
+  | Arith _ when Effects.arith_tested x -> true   (* tested in a temporary *)
   | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> seq_needs_pre [ a; b ]
   | Chain (xs, _) ->
     (* the middle operands, read twice, become temporaries unless they are stable *)
     let middles = match List.rev (List.tl xs) with _ :: m -> m | [] -> [] in
     List.exists needs_pre xs || List.exists (fun m -> not (stable m)) middles
-  | And xs | Or xs -> List.exists needs_pre xs
+  | And xs | Or xs -> List.exists needs_pre (List.filter (fun y -> not (static_true y)) xs)   (* Lexpr: left out *)
+  | IfExp (c, a, _) when static_true c -> needs_pre a
   | IfExp (c, a, b) -> needs_pre c || needs_pre a || needs_pre b
   | ListLit xs | TupleLit xs -> seq_needs_pre xs
   | Pack items -> seq_needs_pre (List.map fst items)
@@ -154,6 +176,9 @@ let rec vars_in_expr acc (e : expr) =
   match e.e with
   | Local v -> v :: acc
   | Closure f -> List.rev_append f.captures acc   (* read when it is made *)
+  (* reflect.method's and find_type's value, set in branches of its block's if chain (the others
+     raise): read where the block's statement is, so declared before it *)
+  | Comp (_, v) when Context.Hidden.is_reflect_value v.vname -> List.fold_left vars_in_expr (v :: acc) (children e)
   | _ -> List.fold_left vars_in_expr acc (children e)
 
 (* Variables a statement mentions itself (not in its nested blocks). *)
@@ -210,11 +235,11 @@ type decision =
   | Header of int  (** declared by the loop with this id *)
   | Param of int  (** the value parameter of the with statement with this id *)
 
-type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t }
+type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t; ranges : Ranges.result Lazy.t }
 
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
-let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
+let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var list) : placement =
   let occ : (int, (var * (int * int) list) list) Hashtbl.t = Hashtbl.create 32 in
   let stmts : (int, stmt) Hashtbl.t = Hashtbl.create 64 in
   let vars : (int, var) Hashtbl.t = Hashtbl.create 32 in
@@ -235,6 +260,7 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
   in
   walk [] 0 body;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
+  let ranges = lazy (Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->
       let v = Hashtbl.find vars vid in
       let paths = List.map snd occs in
@@ -282,13 +308,60 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
             List.length (List.filter (fun (id, _) -> match (Hashtbl.find stmts id).s with
                 | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
       in
-      if raw && v.vty = TInt && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
+      (* with big integers, a counter is the variable itself only where its values are 64-bit:
+         a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
+         otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
+         (past the last value by a step), or one that only a loop of 2**46 steps or more can
+         pass (range(n) of a parameter n), outside a generator: where such a stop is past 64
+         bits when the loop starts, the loop runs as a snakehead::RangeLoop instead, the body
+         lowered a second time with the variable an int (Lstmt.lfor_range). A stop past 64
+         bits that a shorter loop reaches (range(2**63 - 2, 2**63 + 2)) counts from a base, as
+         any other loop does. *)
+      let values_64 start stop step =
+        let r x = Ranges.of_expr (Lazy.force ranges) x in
+        let module B = Syntax.Bigint in
+        let rs = r start and rt = r stop in
+        let far = B.mul (B.of_int64 (Int64.abs step)) (B.pow2 46) in
+        if Int64.compare step 0L > 0 then
+          (match rt.hi with Ranges.Fin h -> B.compare h (B.pow2 63) <= 0 | _ -> false)
+          || (not generator) && (match rs.hi with Ranges.Fin h -> B.compare (B.sub (B.pow2 63) h) far >= 0 | _ -> false)
+        else
+          (match rt.lo with Ranges.Fin l -> B.compare l (B.pred Ranges.i64_lo) >= 0 | _ -> false)
+          || (not generator) && (match rs.lo with Ranges.Fin l -> B.compare (B.sub l (B.pred Ranges.i64_lo)) far >= 0 | _ -> false) in
+      let start_64 =
+        (not !Syntax.Int_mode.bigint)
+        || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with
+            | ForRange (v', start, stop, step, _) when v'.vid = vid -> (
+              match start.e with
+              | Call (Builtin { bk = RangeLast; _ }, _, _) -> true
+              | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start) && values_64 start stop step)
+            | _ -> true) stmts true in
+      if raw && v.vty = TInt && start_64 && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
         v.raw <- true;
         Hashtbl.iter (fun id (s : stmt) -> match s.s with
             | ForRange (v', _, _, _, _) when v'.vid = vid -> Hashtbl.replace raw_loops id ()
             | _ -> ()) stmts
       end) occ;
-  { decisions; raw_loops }
+  (* C9b (docs/design/integers.md 2.7): with big integers, a local I2 holds as a 64-bit machine
+     integer (a range inside int64, every definition held) is a std::int64_t, where it is only
+     assigned (`=`) and updated by `+= -= *= &= |= ^=` and `//= %= <<= >>=` (the last tested
+     where they raise, before the store) *)
+  if raw && !Syntax.Int_mode.bigint then
+    Hashtbl.iter (fun vid _ ->
+        let v = Hashtbl.find vars vid in
+        let defs = Hashtbl.fold (fun _ (s : stmt) acc -> match s.s with
+            | Assign (v', _) when v'.vid = vid -> `Ok :: acc
+            | AugLocal (v', (Syntax.Ast.Add | Sub | Mult | BitAnd | BitOr | BitXor | FloorDiv | Mod | LShift | RShift | Pow), _) when v'.vid = vid -> `Ok :: acc
+            | Assign _ | AugLocal _ -> acc
+            | Unpack (vs, _) when List.exists (fun (x : var) -> x.vid = vid) vs -> `Other :: acc
+            | ForRange (v', _, _, _, _) | ForList (v', _, _) | ForIter (v', _, _) | With (_, Some v', _, _, _)
+            | Yield (_, Some v') | YieldFrom (_, Some v') | Await (_, Some v') | Raise (_, Some v') when v'.vid = vid -> `Other :: acc
+            | _ -> acc) stmts [] in
+        if (not v.raw) && v.vty = TInt && (not v.boxed) && v.vglobal = None && v.vforward = None
+           && defs <> [] && List.for_all (( = ) `Ok) defs
+           && (match Ranges.local (Lazy.force ranges) v with Some { held = Ranges.H64; _ } -> true | _ -> false)
+        then v.raw <- true) occ;
+  { decisions; raw_loops; ranges }
 
 (* -- generators ------------------------------------------------------------------- *)
 
@@ -486,7 +559,7 @@ let cpp_name_clash (ordered : item list) =
 
 let rec constant_init (x : expr) =
   match x.e with
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
   | Neg a -> constant_init a
   | ListLit xs -> List.for_all constant_init xs
   | Call (Ctor (c, _), xs, _) -> c.value && List.for_all constant_init xs

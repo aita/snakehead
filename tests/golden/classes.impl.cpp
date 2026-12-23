@@ -56,7 +56,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int count, double weight)
 {
-    this->count = count;
+    this->count = snakehead::stored<snakehead::Int>(this, count);
     this->weight = weight;
 }
 
@@ -91,8 +91,14 @@ void Box::init_(snakehead::Int size)
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->size = size;
-    items = snakehead::shaded(snakehead::list<Item*>());
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    this->size = snakehead::stored<snakehead::Int>(this, size);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
+    items = snakehead::stored<snakehead::list<Item*>>(this, snakehead::list<Item*>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     opened = false;
 }
 
@@ -116,19 +122,69 @@ void Shelf::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    boxes = snakehead::shaded(snakehead::list<Box*>());
-    for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(43);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
-        for (; i < i_end_1; i++) {
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<Box*>,
+              snakehead::list<Box*>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    boxes = snakehead::stored<snakehead::list<Box*>>(this, snakehead::list<Box*>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
+    // L43: for i in range(n):
+    //          self.boxes.append(Box(i + 1))
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int i_to_1 = n;
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    snakehead::shadow::safe_point();
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<4>(snk_roots_, i_range_1);
+        snakehead::shadow::root<2>(snk_roots_, i_from_1);
+        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(43);
             // L44: self.boxes.append(Box(i + 1))
-            snakehead::list<Box*> snk_u = boxes;
-            Box* box_1 = snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1);
+            snakehead::list<Box*> snk_u_1 = boxes;
+            snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+            Box* box_1 = snakehead::init_rooted(snakehead::make<Box>(), i_big_1 + 1);
             SNK_CHECK(44);
-            snk_u.append(box_1);
+            snk_u_1.append(box_1);
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(43);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
+                // L44: self.boxes.append(Box(i + 1))
+                snakehead::list<Box*> snk_u = boxes;
+                snakehead::shadow::root<7>(snk_roots_, snk_u);
+                Box* box_2 = snakehead::init_rooted(snakehead::make<Box>(), snakehead::Int(i) + 1);
+                SNK_CHECK(44);
+                snk_u.append(box_2);
+            }
         }
     }
-    total = n;
+    total = snakehead::stored<snakehead::Int>(this, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 void Shelf::trace_fields(snakehead::Tracer& t) const
@@ -150,7 +206,7 @@ void Base::init_(snakehead::Int tag)
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 49};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->tag = tag;
+    this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
 // L52: def describe(self) -> int:
@@ -182,7 +238,10 @@ snakehead::Int Derived::twice()
     SNK_ENTER();
     // L58: return self.describe() * 2
     snakehead::Int describe_1 = describe();
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, describe_1);
     SNK_CHECK(58);
+    snakehead::shadow::safe_point();
     return describe_1 * 2;
 }
 
@@ -238,43 +297,81 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Box> box_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Box>, snakehead::stack<Shelf>,
+              snakehead::stack<Derived>, snakehead::stack<Cursor>, P, Box*, snakehead::Int, Item*,
+              snakehead::str, Shelf*, Derived*, snakehead::Int, Cursor*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Shelf> shelf_obj;
+    snakehead::shadow::root<1>(snk_roots_, shelf_obj);
     snakehead::stack<Derived> derived_obj;
+    snakehead::shadow::root<2>(snk_roots_, derived_obj);
     snakehead::stack<Cursor> cursor_obj;
+    snakehead::shadow::root<3>(snk_roots_, cursor_obj);
     P p = P{1.0, -2.0} + P{0.5, 0.5};
+    snakehead::shadow::root<4>(snk_roots_, p);
     // L72: print(p.x, p.y, p.norm1())
     double norm1_1 = p.norm1();
     SNK_CHECK(72);
+    snakehead::shadow::safe_point();
     snakehead::print(p.x, p.y, norm1_1);
-    Box* b = snakehead::init(box_obj.make(), 3);
+    snakehead::shadow::safe_point();
+    Box* b = snakehead::init_rooted(box_obj.make(), 3);
+    snakehead::shadow::root<5>(snk_roots_, b);
     SNK_CHECK(73);
-    b->items.append(snakehead::init(snakehead::make<Item>(), 2, 1.0));
-    b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
+    snakehead::shadow::safe_point();
+    b->items.append(snakehead::init_rooted(snakehead::make<Item>(), 2, 1.0));
+    snakehead::shadow::safe_point();
+    b->items.append(snakehead::init_rooted(snakehead::make<Item>(), 5, 0.25));
+    snakehead::shadow::safe_point();
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
     snakehead::Int snk_h_print_arg0_76_4 = b->size;
-    snakehead::Int snk_h_print_arg1_76_4 = snakehead::len(b->items);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg0_76_4);
+    std::int64_t snk_h_print_arg1_76_4 = snakehead::len(b->items).value();
+    snakehead::shadow::safe_point();
     Item* snk_h_print_arg2_76_4 = b->items[1];
+    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg2_76_4);
     bool snk_h_print_arg3_76_4 = b->opened;
     snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();
+    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text2_76_4);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_print_arg0_76_4, snk_h_print_arg1_76_4, snk_h_print_text2_76_4,
                      snk_h_print_arg3_76_4);
-    Shelf* s = snakehead::init(shelf_obj.make(), 3);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg0_76_4);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text2_76_4);
+    snakehead::shadow::safe_point();
+    Shelf* s = snakehead::init_rooted(shelf_obj.make(), 3);
+    snakehead::shadow::root<9>(snk_roots_, s);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::print(s->total, s->boxes[2]->size);
+    snakehead::shadow::safe_point();
     // L79: print(Derived(4).twice())
     Derived* derived_1 = snakehead::init(derived_obj.make(), 4);
+    snakehead::shadow::root<10>(snk_roots_, derived_1);
     SNK_CHECK(79);
+    snakehead::shadow::safe_point();
     snakehead::Int twice_1 = derived_1->twice();
+    snakehead::shadow::root<11>(snk_roots_, twice_1);
     SNK_CHECK(79);
+    snakehead::shadow::safe_point();
     snakehead::print(twice_1);
+    snakehead::shadow::root<11>(snk_roots_, twice_1);
+    snakehead::shadow::safe_point();
     Cursor* c = snakehead::init(cursor_obj.make());
+    snakehead::shadow::root<12>(snk_roots_, c);
     SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     c->move(3);
     SNK_CHECK(81);
+    snakehead::shadow::safe_point();
     // L82: print(c.move(4))
     snakehead::Int move_1 = c->move(4);
+    snakehead::shadow::root<13>(snk_roots_, move_1);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     snakehead::print(move_1);
+    snakehead::shadow::root<13>(snk_roots_, move_1);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::classes

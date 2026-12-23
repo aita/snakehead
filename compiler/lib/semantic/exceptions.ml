@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The built-in exception classes: one record each for the whole program (Builtins includes
    them; the effects name the classes the runtime's operations raise). CPython 3.14's hierarchy
    without the groups (SPEC.md 4.2), as the runtime defines it (runtime/include/snakehead/

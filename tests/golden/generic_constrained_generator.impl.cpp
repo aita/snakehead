@@ -39,30 +39,37 @@ bool doubles<snakehead::Int>::snk_h_step(snakehead::Int& out)
                                                               10};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L11: yield x * 2
-        out = x_1 * 2;
+        snakehead::shadow::root<1>(snk_roots_, out = x_1 * 2);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 11);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L12: yield x + 1
-        out = x_1 + 1;
+        snakehead::shadow::root<1>(snk_roots_, out = x_1 + 1);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 12);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -84,6 +91,7 @@ SNK_ALWAYS_INLINE bool doubles<snakehead::Int>::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool doubles<snakehead::Int>::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -117,30 +125,37 @@ bool doubles<double>::snk_h_step(double& out)
                                                               10};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L11: yield x * 2
-        out = x_2 * 2.0;
+        snakehead::shadow::root<1>(snk_roots_, out = x_2 * 2.0);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 11);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L12: yield x + 1
-        out = x_2 + 1.0;
+        snakehead::shadow::root<1>(snk_roots_, out = x_2 + 1.0);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 12);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -162,6 +177,7 @@ SNK_ALWAYS_INLINE bool doubles<double>::snk_h_next(double& out)
 // The next value into `out`, or false when the generator is finished.
 bool doubles<double>::next(double& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -193,13 +209,18 @@ bool labelled<snakehead::Int>::snk_h_step(snakehead::Int& out)
                                                               15};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_seq_1 = xs_1;
         x_it_1 = x_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_it_1 != x_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x = *x_it_1;
             ++x_it_1;
             if (!SNK_POLL()) {
@@ -207,7 +228,7 @@ bool labelled<snakehead::Int>::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L17: yield x * 2
-            out = x * 2;
+            snakehead::shadow::root<1>(snk_roots_, out = x * 2);
             state = 1;
             return true;
         case 1:;
@@ -217,6 +238,7 @@ bool labelled<snakehead::Int>::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
         // L18: return xs[0]
         returned = xs_1[0];
         state = -1;
@@ -242,6 +264,7 @@ SNK_ALWAYS_INLINE bool labelled<snakehead::Int>::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool labelled<snakehead::Int>::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -278,13 +301,18 @@ bool labelled<double>::snk_h_step(double& out)
                                                               15};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_1_seq_1 = xs_2;
         x_1_it_1 = x_1_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_1_it_1 != x_1_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x_1 = *x_1_it_1;
             ++x_1_it_1;
             if (!SNK_POLL()) {
@@ -292,7 +320,7 @@ bool labelled<double>::snk_h_step(double& out)
                 return snakehead::raised_out(this);
             }
             // L17: yield x * 2
-            out = x_1 * 2.0;
+            snakehead::shadow::root<1>(snk_roots_, out = x_1 * 2.0);
             state = 1;
             return true;
         case 1:;
@@ -302,6 +330,7 @@ bool labelled<double>::snk_h_step(double& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
         // L18: return xs[0]
         returned = xs_2[0];
         state = -1;
@@ -327,6 +356,7 @@ SNK_ALWAYS_INLINE bool labelled<double>::snk_h_next(double& out)
 // The next value into `out`, or false when the generator is finished.
 bool labelled<double>::next(double& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -361,32 +391,44 @@ bool chained<snakehead::Int>::snk_h_step(snakehead::Int& out)
                                                               21};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L22: yield from doubles(x)
         inner_1 = snakehead::make<::snk::generic_constrained_generator::doubles<snakehead::Int>>(x_1);
+        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
+            snakehead::shadow::root<1>(snk_roots_, out);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<1>(snk_roots_, out);
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 22);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L23: yield x - 1
-        out = x_1 - 1;
+        snakehead::shadow::root<1>(snk_roots_, out = x_1 - 1);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 23);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -408,6 +450,7 @@ SNK_ALWAYS_INLINE bool chained<snakehead::Int>::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool chained<snakehead::Int>::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -442,32 +485,44 @@ bool chained<double>::snk_h_step(double& out)
                                                               21};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L22: yield from doubles(x)
         inner_1 = snakehead::make<::snk::generic_constrained_generator::doubles<double>>(x_2);
+        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
+            snakehead::shadow::root<1>(snk_roots_, out);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<1>(snk_roots_, out);
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 22);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L23: yield x - 1
-        out = x_2 - 1.0;
+        snakehead::shadow::root<1>(snk_roots_, out = x_2 - 1.0);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 23);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -489,6 +544,7 @@ SNK_ALWAYS_INLINE bool chained<double>::snk_h_next(double& out)
 // The next value into `out`, or false when the generator is finished.
 bool chained<double>::next(double& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -526,30 +582,39 @@ bool sums<snakehead::Int, snakehead::Int>::snk_h_step(std::pair<snakehead::Int,
                                                               26};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L27: yield (a * 2, b + 1)
-        out = std::pair<snakehead::Int, snakehead::Int>{a_1 * 2, b_1 + 1};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<snakehead::Int,
+                                   snakehead::Int>{a_1 * 2, b_1 + 1});
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 27);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
-        out = std::pair<snakehead::Int, snakehead::Int>{a_1 - 1, b_1 * 3};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<snakehead::Int,
+                                   snakehead::Int>{a_1 - 1, b_1 * 3});
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 28);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -572,6 +637,7 @@ SNK_ALWAYS_INLINE bool sums<snakehead::Int, snakehead::Int>::snk_h_next(std::pai
 // The next value into `out`, or false when the generator is finished.
 bool sums<snakehead::Int, snakehead::Int>::next(std::pair<snakehead::Int, snakehead::Int>& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -610,30 +676,39 @@ bool sums<snakehead::Int, double>::snk_h_step(std::pair<snakehead::Int, double>&
                                                               26};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L27: yield (a * 2, b + 1)
-        out = std::pair<snakehead::Int, double>{a_2 * 2, b_2 + 1.0};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<snakehead::Int,
+                                   double>{a_2 * 2, b_2 + 1.0});
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 27);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
-        out = std::pair<snakehead::Int, double>{a_2 - 1, b_2 * 3.0};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<snakehead::Int,
+                                   double>{a_2 - 1, b_2 * 3.0});
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 28);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -656,6 +731,7 @@ SNK_ALWAYS_INLINE bool sums<snakehead::Int, double>::snk_h_next(std::pair<snakeh
 // The next value into `out`, or false when the generator is finished.
 bool sums<snakehead::Int, double>::next(std::pair<snakehead::Int, double>& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -692,30 +768,39 @@ bool sums<double, snakehead::Int>::snk_h_step(std::pair<double, snakehead::Int>&
                                                               26};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L27: yield (a * 2, b + 1)
-        out = std::pair<double, snakehead::Int>{a_3 * 2.0, b_3 + 1};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<double,
+                                   snakehead::Int>{a_3 * 2.0, b_3 + 1});
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 27);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
-        out = std::pair<double, snakehead::Int>{a_3 - 1.0, b_3 * 3};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<double,
+                                   snakehead::Int>{a_3 - 1.0, b_3 * 3});
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 28);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -738,6 +823,7 @@ SNK_ALWAYS_INLINE bool sums<double, snakehead::Int>::snk_h_next(std::pair<double
 // The next value into `out`, or false when the generator is finished.
 bool sums<double, snakehead::Int>::next(std::pair<double, snakehead::Int>& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -774,30 +860,39 @@ bool sums<double, double>::snk_h_step(std::pair<double, double>& out)
                                                               26};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L27: yield (a * 2, b + 1)
-        out = std::pair<double, double>{a_4 * 2.0, b_4 + 1.0};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<double,
+                                   double>{a_4 * 2.0, b_4 + 1.0});
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 27);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
-        out = std::pair<double, double>{a_4 - 1.0, b_4 * 3.0};
+        snakehead::shadow::root<1>(snk_roots_, out = std::pair<double,
+                                   double>{a_4 - 1.0, b_4 * 3.0});
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 28);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -819,6 +914,7 @@ SNK_ALWAYS_INLINE bool sums<double, double>::snk_h_next(std::pair<double, double
 // The next value into `out`, or false when the generator is finished.
 bool sums<double, double>::next(std::pair<double, double>& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -853,30 +949,37 @@ bool Seq_items<snakehead::Int>::snk_h_step(snakehead::Int& out)
                                                               32};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L33: yield x * 2
-        out = x_1 * 2;
+        snakehead::shadow::root<1>(snk_roots_, out = x_1 * 2);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 33);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L34: yield x * 3
-        out = x_1 * 3;
+        snakehead::shadow::root<1>(snk_roots_, out = x_1 * 3);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 34);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -898,6 +1001,7 @@ SNK_ALWAYS_INLINE bool Seq_items<snakehead::Int>::snk_h_next(snakehead::Int& out
 // The next value into `out`, or false when the generator is finished.
 bool Seq_items<snakehead::Int>::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -932,30 +1036,37 @@ bool Seq_items<double>::snk_h_step(double& out)
                                                               32};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L33: yield x * 2
-        out = x_2 * 2.0;
+        snakehead::shadow::root<1>(snk_roots_, out = x_2 * 2.0);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 33);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L34: yield x * 3
-        out = x_2 * 3.0;
+        snakehead::shadow::root<1>(snk_roots_, out = x_2 * 3.0);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 34);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -977,6 +1088,7 @@ SNK_ALWAYS_INLINE bool Seq_items<double>::snk_h_next(double& out)
 // The next value into `out`, or false when the generator is finished.
 bool Seq_items<double>::next(double& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -1007,102 +1119,186 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int a;
+    SNK_ROOTS(depth_.context(), snakehead::Int,
+              ::snk::generic_constrained_generator::doubles<snakehead::Int>*,
+              ::snk::generic_constrained_generator::doubles<double>*, snakehead::Int,
+              ::snk::generic_constrained_generator::labelled<snakehead::Int>*,
+              ::snk::generic_constrained_generator::labelled<double>*, snakehead::Int,
+              ::snk::generic_constrained_generator::chained<snakehead::Int>*,
+              ::snk::generic_constrained_generator::chained<double>*, Seq*, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
+              snakehead::Iterator<double>*, snakehead::Iterator<double>*, std::pair<snakehead::Int,
+              snakehead::Int>, ::snk::generic_constrained_generator::sums<snakehead::Int,
+              snakehead::Int>*, std::pair<double, double>,
+              ::snk::generic_constrained_generator::sums<double, double>*);
+    snakehead::shadow::root<0>(snk_roots_, a);
     ::snk::generic_constrained_generator::doubles<snakehead::Int>* doubles_1 = snakehead::make<::snk::generic_constrained_generator::doubles<snakehead::Int>>(2);
+    snakehead::shadow::root<1>(snk_roots_, doubles_1);
+    snakehead::shadow::safe_point();
     while (doubles_1->snk_h_next(a)) {
+        snakehead::shadow::root<0>(snk_roots_, a);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(38);
         snakehead::print(a);
+        snakehead::shadow::root<0>(snk_roots_, a);
     }
+    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     double b;
     ::snk::generic_constrained_generator::doubles<double>* doubles_2 = snakehead::make<::snk::generic_constrained_generator::doubles<double>>(1.5);
+    snakehead::shadow::root<2>(snk_roots_, doubles_2);
+    snakehead::shadow::safe_point();
     while (doubles_2->snk_h_next(b)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
         snakehead::print(b);
     }
     SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     snakehead::Int c;
+    snakehead::shadow::root<3>(snk_roots_, c);
     ::snk::generic_constrained_generator::labelled<snakehead::Int>* labelled_1 = snakehead::make<::snk::generic_constrained_generator::labelled<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                                                                                                  2});
+    snakehead::shadow::root<4>(snk_roots_, labelled_1);
+    snakehead::shadow::safe_point();
     while (labelled_1->snk_h_next(c)) {
+        snakehead::shadow::root<3>(snk_roots_, c);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(42);
         snakehead::print(c);
+        snakehead::shadow::root<3>(snk_roots_, c);
     }
+    snakehead::shadow::root<3>(snk_roots_, c);
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
     double d;
     ::snk::generic_constrained_generator::labelled<double>* labelled_2 = snakehead::make<::snk::generic_constrained_generator::labelled<double>>(snakehead::list<double>{0.5,
                                                                                                                                                                          1.5});
+    snakehead::shadow::root<5>(snk_roots_, labelled_2);
+    snakehead::shadow::safe_point();
     while (labelled_2->snk_h_next(d)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(44);
         snakehead::print(d);
     }
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     snakehead::Int e;
+    snakehead::shadow::root<6>(snk_roots_, e);
     ::snk::generic_constrained_generator::chained<snakehead::Int>* chained_1 = snakehead::make<::snk::generic_constrained_generator::chained<snakehead::Int>>(5);
+    snakehead::shadow::root<7>(snk_roots_, chained_1);
+    snakehead::shadow::safe_point();
     while (chained_1->snk_h_next(e)) {
+        snakehead::shadow::root<6>(snk_roots_, e);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(46);
         snakehead::print(e);
+        snakehead::shadow::root<6>(snk_roots_, e);
     }
+    snakehead::shadow::root<6>(snk_roots_, e);
     SNK_CHECK(46);
+    snakehead::shadow::safe_point();
     double f;
     ::snk::generic_constrained_generator::chained<double>* chained_2 = snakehead::make<::snk::generic_constrained_generator::chained<double>>(2.5);
+    snakehead::shadow::root<8>(snk_roots_, chained_2);
+    snakehead::shadow::safe_point();
     while (chained_2->snk_h_next(f)) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(48);
         snakehead::print(f);
     }
     SNK_CHECK(48);
+    snakehead::shadow::safe_point();
     Seq* s = snakehead::make<Seq>();
+    snakehead::shadow::root<9>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     snakehead::Int g;
+    snakehead::shadow::root<10>(snk_roots_, g);
     // L51: for g in s.items(3):
     //          print(g)
     snakehead::Iterator<snakehead::Int>* items_1 = s->items<snakehead::Int>(3);
+    snakehead::shadow::root<11>(snk_roots_, items_1);
     SNK_CHECK(51);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_1 = items_1;
+    snakehead::shadow::root<12>(snk_roots_, generator_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_1->next(g)) {
+                snakehead::shadow::root<10>(snk_roots_, g);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(51);
                 snakehead::print(g);
+                snakehead::shadow::root<10>(snk_roots_, g);
             }
+            snakehead::shadow::root<10>(snk_roots_, g);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
+            snakehead::shadow::root<12>(snk_roots_, generator_1);
+            snakehead::shadow::safe_point();
         }));
     SNK_CHECK(51);
     double h;
     // L53: for h in s.items(1.5):
     //          print(h)
     snakehead::Iterator<double>* items_2 = s->items<double>(1.5);
+    snakehead::shadow::root<13>(snk_roots_, items_2);
     SNK_CHECK(53);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<double>* generator_2 = items_2;
+    snakehead::shadow::root<14>(snk_roots_, generator_2);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_2->next(h)) {
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(53);
                 snakehead::print(h);
             }
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_2);
+            snakehead::shadow::root<14>(snk_roots_, generator_2);
+            snakehead::shadow::safe_point();
         }));
     SNK_CHECK(53);
     std::pair<snakehead::Int, snakehead::Int> i;
+    snakehead::shadow::root<15>(snk_roots_, i);
     ::snk::generic_constrained_generator::sums<snakehead::Int, snakehead::Int>* sums_1 = snakehead::make<::snk::generic_constrained_generator::sums<snakehead::Int, snakehead::Int>>(1,
                                                                                                                                                                                      2);
+    snakehead::shadow::root<16>(snk_roots_, sums_1);
+    snakehead::shadow::safe_point();
     while (sums_1->snk_h_next(i)) {
+        snakehead::shadow::root<15>(snk_roots_, i);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
         snakehead::print(i);
+        snakehead::shadow::root<15>(snk_roots_, i);
     }
+    snakehead::shadow::root<15>(snk_roots_, i);
     SNK_CHECK(55);
+    snakehead::shadow::safe_point();
     std::pair<double, double> j;
+    snakehead::shadow::root<17>(snk_roots_, j);
     ::snk::generic_constrained_generator::sums<double, double>* sums_2 = snakehead::make<::snk::generic_constrained_generator::sums<double, double>>(1.5,
                                                                                                                                                      0.5);
+    snakehead::shadow::root<18>(snk_roots_, sums_2);
+    snakehead::shadow::safe_point();
     while (sums_2->snk_h_next(j)) {
+        snakehead::shadow::root<17>(snk_roots_, j);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(57);
         snakehead::print(j);
+        snakehead::shadow::root<17>(snk_roots_, j);
     }
+    snakehead::shadow::root<17>(snk_roots_, j);
     SNK_CHECK(57);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::generic_constrained_generator

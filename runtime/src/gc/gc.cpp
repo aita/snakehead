@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: MIT
+#if !defined(SNAKEHEAD_GC_MINI)   /* (built instead: mini.cpp) */
 /*
  * The collector's out-of-line part (gc.hpp): a heap's records, the slow path
  * of allocation, marking, finalizers and the lazy sweep.
  *
  * The records use the standard containers: without exceptions, running out of
- * memory for them stops the program, as the engine core's own containers do.
+ * memory for them stops the program.
  * Running out of memory for the heap itself is a Status.
  */
 /* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes for every source it
@@ -24,6 +26,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -225,6 +228,11 @@ struct Records {
     Stack log;
     std::vector<Object *> rescans;
     std::vector<Object *> finalizables;
+    /* identity(): the numbers given to this heap's objects, by address (the
+     * heap's thread's alone, no lock), and the block of numbers it gives from */
+    std::unordered_map<std::uintptr_t, std::uint64_t> ids;
+    std::uint64_t id_next = 0;
+    std::uint64_t id_end = 0;
     /* Objects handed over (Type::keep) and not taken yet: roots. */
     std::vector<Object *> kept;
     /* At a mark's finish, the rescanned objects the mark had not reached when
@@ -254,6 +262,12 @@ struct Records {
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
     std::uint64_t allocated_at_step = 0;
+    /* The steps the mark under way has taken (collect_step()): its budget doubles every 16 of
+     * them, so that a mark ends while the program allocates faster than a step traces. */
+    std::uint32_t mark_steps = 0;
+    /* The same for the sweep under way: a program that makes garbage faster than a step sweeps
+     * would otherwise keep a sweep open, and take new memory, for many times its live size. */
+    std::uint32_t sweep_steps = 0;
     /* The lazy sweep: its number (a page it passed records it), and the pages still to sweep. */
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;
@@ -348,6 +362,8 @@ const char *status_text(Status s) noexcept
         return "the incremental mark missed an object a stop-the-world mark reaches";
     case Status::cross_heap:
         return "an object refers to an object of another heap";
+    case Status::not_owned:
+        return "an object of another heap or of the shared space";
     }
     return "unknown status";
 }
@@ -921,6 +937,117 @@ bool contains(Heap &h, const void *p) noexcept
 
 namespace {
 
+/* release() of a large object: its cell straight back to the blocks (a medium cell to its
+ * class's free list, which the next large object of that class takes; a run's pages to the
+ * range), not to the spares, which only a sweep trims: a program that never collects
+ * would keep every one past their cap. Not a promoted page's (the caller tested). */
+void release_large(Heap &h, const void *p) noexcept
+{
+    Records &r = records(h);
+    const auto a = reinterpret_cast<std::uintptr_t>(p);
+    auto it = r.larges.upper_bound(a);
+    if (it == r.larges.begin())
+        return;
+    --it;
+    const std::size_t size = it->second.size;
+    if (a >= it->first + size) [[unlikely]]
+        return;
+    void *cell = reinterpret_cast<void *>(it->first);
+    const Cell c = cell_of(cell);
+    if ((c.page->alloc[c.word()] & c.bit()) == 0) [[unlikely]]
+        return;
+    /* its identity number goes with it, as a small cell's (release) */
+    if (!r.ids.empty()) [[unlikely]] {
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell));
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell) + header_after_vtable);
+    }
+    c.page->alloc[c.word()] &= ~c.bit();
+    c.page->mark[c.word()] &= ~c.bit();
+    r.larges.erase(it);
+    fill_freed(cell, size);
+    give_block(r.blocks, cell, size, &r.empty_blocks);
+    r.sealed = false;
+    detail::State &s = h.state;
+    const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
+    s.allocated_bytes = s.allocated_bytes - floor > size ? s.allocated_bytes - size : floor;
+}
+
+}  // namespace
+
+void release(const void *p) noexcept
+{
+    Heap &h = *detail::current;
+    detail::State &s = h.state;
+    if (s.marking || s.sweeping || !contains(h, p))
+        return;
+    PageHeader *pg = detail::page_of(p);
+    if (bits_of(pg) != nullptr)
+        return;
+    if (pg->kind != detail::PageKind::small) {
+        release_large(h, p);
+        return;
+    }
+    const Cell c = cell_of(p);
+    if ((pg->alloc[c.word()] & c.bit()) == 0) [[unlikely]]
+        return;
+    Records &r = records(h);
+    char *cell = reinterpret_cast<char *>(pg) + page_header + c.index * pg->cell;
+    /* an identity number of the object goes with it (its header at the cell's start, or after
+     * a vtable pointer), so that the next object made in the cell is not given it */
+    if (!r.ids.empty()) [[unlikely]] {
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell));
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell + header_after_vtable));
+    }
+    pg->alloc[c.word()] &= ~c.bit();
+    pg->mark[c.word()] &= ~c.bit();
+    pg->shifted[c.word()] &= ~c.bit();
+    detail::SizeClass &k = s.classes[pg->cell / alignment - 1];
+    *reinterpret_cast<void **>(cell) = k.free;
+    k.free = cell;
+    fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));
+    r.sealed = false;
+    /* the pacing count goes back, never below what the last step or mark's end recorded */
+    const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
+    s.allocated_bytes = s.allocated_bytes - floor > pg->cell ? s.allocated_bytes - pg->cell : floor;
+}
+
+namespace {
+
+/* The numbers identity() gives: n-th is 2n + 1, handed to the heaps in blocks. */
+constexpr std::uint64_t id_block = 4096;
+std::atomic<std::uint64_t> g_id_blocks{0};
+
+}  // namespace
+
+Status identity(const Object *o, std::uint64_t *out) noexcept
+{
+    const std::uint16_t e = detail::entry_of(o);
+    if (e == detail::no_id) {
+        /* outside every heap: a frame's object (never moves; even, as aligned) */
+        *out = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(o));
+        return Status::ok;
+    }
+    Heap &h = *detail::current;
+    /* this heap's own page with no promoted object in it (the side table's entry
+     * is the heap's id alone: the store entry's fast path, shared.hpp) */
+    if (e != h.state.id) [[unlikely]]
+        return Status::not_owned;
+    Records &r = records(h);
+    const auto key = reinterpret_cast<std::uintptr_t>(o);
+    auto [it, made] = r.ids.try_emplace(key, 0);
+    if (made) {
+        if (r.id_next == r.id_end) [[unlikely]] {
+            r.id_next = g_id_blocks.fetch_add(1, std::memory_order_relaxed) * id_block;
+            r.id_end = r.id_next + id_block;
+        }
+        it->second = 2 * r.id_next++ + 1;
+    }
+    *out = it->second;
+    return Status::ok;
+}
+
+namespace {
+
 /* One page: its unreached cells into its class's free list, its marks cleared. */
 void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
 {
@@ -961,6 +1088,7 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
 void start_sweep(Heap &h, Records &r) noexcept
 {
     r.sweep_number += 1;
+    r.sweep_steps = 0;
     r.sweep_next = 0;
     r.sweep_end = r.pages.size();
     r.sweep_objects = 0;
@@ -1016,12 +1144,15 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
     if (r.larges_left) {
         auto it = r.larges.lower_bound(r.large_next);
         while (it != r.larges.end() && n != budget) {
-            n += 1;
             Large &l = it->second;
-            if (l.swept == r.sweep_number) {  /* made during this sweep */
+            /* made during this sweep: passed over without counting against the budget, each
+             * once a sweep, so that a program making large objects faster than the budget
+             * passes them (a list's buffers, a few per step) cannot keep the sweep from ending */
+            if (l.swept == r.sweep_number) {
                 ++it;
                 continue;
             }
+            n += 1;
             l.swept = r.sweep_number;
             const Cell c = cell_of(reinterpret_cast<void *>(it->first));
             Bits *bits = bits_of(c.page);
@@ -1213,6 +1344,7 @@ bool is_marked(Records &, const Object *o) noexcept
 
 void start_mark(Heap &h, Records &r) noexcept
 {
+    r.mark_steps = 0;
     r.grey.clear();
     r.log.clear();  /* (empty: the last mark's end left no entry) */
     r.log_closed = false;
@@ -1412,6 +1544,13 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     for (std::size_t i = before; i < fs.size(); ++i)
         fs[kept++] = fs[i];
     fs.resize(kept);
+    /* the identity numbers of the objects the sweep will free */
+    for (auto it = r.ids.begin(); it != r.ids.end();) {
+        if (is_marked(r, reinterpret_cast<const Object *>(it->first)))
+            ++it;
+        else
+            it = r.ids.erase(it);
+    }
     r.totals.collections += 1;
     r.cycle_allocated = s.allocated_bytes - r.allocated_at_cycle;
     r.allocated_at_cycle = s.allocated_bytes;
@@ -1648,7 +1787,39 @@ void remove_root_tracer(RootTracerFn fn, void *data) noexcept
         }
 }
 
+namespace {
+
+/* What collect_step() paces a safe point by: a step 64 KiB on while a mark, a
+ * sweep or the walk is under way, otherwise at the allocation that makes a mark
+ * due; every safe point in test mode. */
+constexpr std::uint64_t step_quantum = 64 * 1024;
+
+void plan_step(Heap &h, const Records &r) noexcept
+{
+    detail::State &s = h.state;
+    if (r.test_mode)
+        s.step_at = s.allocated_bytes;
+    else if (s.marking || s.sweeping || walk_pending(h, r) || owes_mark(h))
+        s.step_at = s.allocated_bytes + step_quantum;
+    else
+        s.step_at = r.allocated_at_cycle + live_floor(r);
+}
+
+Status step_once() noexcept;
+
+}  // namespace
+
 Status collect_step() noexcept
+{
+    const Status st = step_once();
+    if (st != Status::not_idle)
+        plan_step(*detail::current, records(*detail::current));
+    return st;
+}
+
+namespace {
+
+Status step_once() noexcept
 {
     Heap &h = *detail::current;
     detail::State &s = h.state;
@@ -1662,7 +1833,13 @@ Status collect_step() noexcept
         walk_some(h, r, r.test_mode ? 1 : 256, 1024);
     if (s.sweeping) {
         /* A few pages: about one per 4 KiB allocated since the last step, at least 16. */
-        sweep_some(h, r, r.test_mode ? 1 : static_cast<std::int64_t>(since_step / 4096 > 16 ? since_step / 4096 : 16));
+        /* doubled every 16 steps of one sweep, as a mark's budget is */
+        std::int64_t pages = since_step / 4096 > 16 ? static_cast<std::int64_t>(since_step / 4096) : 16;
+        if (!r.test_mode) {
+            pages <<= (r.sweep_steps / 16 < 24 ? r.sweep_steps / 16 : 24);
+            r.sweep_steps += 1;
+        }
+        sweep_some(h, r, r.test_mode ? 1 : pages);
         return Status::ok;
     }
     if (!s.marking) {
@@ -1677,6 +1854,14 @@ Status collect_step() noexcept
      * step kept the mark open a step per dropped generator), but runs at most one pass over the
      * roots and the rescans (the finish's long part). */
     std::uint64_t budget = r.test_mode ? 1 : (since_step / 16 > 256 ? since_step / 16 : 256);
+    /* What the program allocates meanwhile is grey too (new objects, and what the barrier logs
+     * for their fields), and may outrun that: the budget doubles every 16 steps of one mark, up
+     * to the whole heap's worth at once. */
+    if (!r.test_mode) {
+        const std::uint32_t doublings = r.mark_steps / 16 < 24 ? r.mark_steps / 16 : 24;
+        budget <<= doublings;
+        r.mark_steps += 1;
+    }
     std::uint64_t logged = 0;
     std::uint64_t traced = 0;
     for (;;) {
@@ -1700,6 +1885,8 @@ Status collect_step() noexcept
     log_lap(h, r, logged, traced);
     return Status::ok;
 }
+
+}  // namespace
 
 Object *take_kept() noexcept
 {
@@ -1984,6 +2171,7 @@ Status adopt_heap(Heap &from) noexcept
     r.rescans.insert(r.rescans.end(), f.rescans.begin(), f.rescans.end());
     r.finalizables.insert(r.finalizables.end(), f.finalizables.begin(), f.finalizables.end());
     r.kept.insert(r.kept.end(), f.kept.begin(), f.kept.end());
+    r.ids.merge(f.ids);  /* (different memory: no key is in both) */
     r.totals.live_objects += f.totals.live_objects;
     r.totals.live_bytes += f.totals.live_bytes;
     r.totals.pages = r.pages.size();
@@ -1997,6 +2185,7 @@ Status adopt_heap(Heap &from) noexcept
     f.rescans.clear();
     f.finalizables.clear();
     f.kept.clear();
+    f.ids.clear();
     f.reusable_bytes = f.stale_bytes = 0;
     f.empty_blocks = 0;
     f.totals = Stats{};
@@ -2234,3 +2423,4 @@ LogStats log_stats() noexcept
 }
 
 }  // namespace snakehead::gc
+#endif

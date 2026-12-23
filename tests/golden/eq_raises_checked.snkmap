@@ -21,28 +21,28 @@ f 49 75 18 __ne__
 96 25 return a == b
 f 91 99 24 check
 102 28 def main() -> None:
-115 29 a = Strict(1)
-117 30 try:
-121 31 print(a == Strict(-1))
-l 118 126
-128 33 print("caught", e)
-l 127 129
-130 30 try:
-131 34 try:
-135 35 r = a != Strict(0)
-140 36 print("no", r)
-l 132 141
-143 38 print("caught", e)
-l 142 144
-145 34 try:
-147 39 print(a == Strict(1), a != Strict(2))
-156 40 try:
-160 41 print(check(a, Strict(1)), check(a, Strict(-5)))
-l 157 169
-171 43 print("caught in call", e)
-l 170 172
-173 40 try:
-175 44 print(a == Strict(-2) or True)
-f 103 180 28 main
-183 47 main()
-f 184 190 1 <module>
+127 29 a = Strict(1)
+131 30 try:
+135 31 print(a == Strict(-1))
+l 132 145
+147 33 print("caught", e)
+l 146 149
+150 30 try:
+151 34 try:
+155 35 r = a != Strict(0)
+164 36 print("no", r)
+l 152 166
+168 38 print("caught", e)
+l 167 170
+171 34 try:
+173 39 print(a == Strict(1), a != Strict(2))
+191 40 try:
+195 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 192 215
+217 43 print("caught in call", e)
+l 216 219
+220 40 try:
+222 44 print(a == Strict(-2) or True)
+f 103 232 28 main
+235 47 main()
+f 236 243 1 <module>

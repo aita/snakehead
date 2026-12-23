@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file contextlib.cppm ../../stdlib/contextlib.py
-46 42 class _GeneratorContextManager[T]:
-70 45 def __init__(self, gen: Generator[T, None, None]) -> None:
-74 46 self.gen = gen
-78 48 def __enter__(self) -> T:
-82 49 try:
-86 50 return next(self.gen)
-l 83 89
-93 52 raise RuntimeError("generator didn't yield") from None
-l 90 95
-96 49 try:
-101 54 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-108 56 if value is None:
-110 57 return self._finish()
-114 58 try:
-117 59 self.gen.throw(value)
-l 115 119
-121 64 return exc is not value
-l 120 123
-126 67 if exc is value:
-127 68 exc.with_traceback(traceback)
-128 69 return False
-132 73 if isinstance(value, StopIteration) and exc.__cause__ is value:
-134 74 value.with_traceback(traceback)
-135 75 return False
-140 76 raise
-l 124 142
-145 82 if exc is not value:
-147 83 raise
-150 84 exc.with_traceback(traceback)
-151 85 return False
-l 143 153
-154 58 try:
-157 86 try:
-161 87 raise RuntimeError("generator didn't stop after throw()")
-l 158 163
-166 89 self.gen.close()
-l 164 168
-169 86 try:
-175 91 def _finish(self) -> bool:
-180 93 try:
-183 94 next(self.gen)
-l 181 185
-187 96 return False
-l 186 189
-190 93 try:
-193 97 try:
-197 98 raise RuntimeError("generator didn't stop")
-l 194 199
-202 100 self.gen.close()
-l 200 204
-205 97 try:
+46 43 class _GeneratorContextManager[T]:
+70 46 def __init__(self, gen: Generator[T, None, None]) -> None:
+74 47 self.gen = gen
+79 49 def __enter__(self) -> T:
+86 50 try:
+90 51 return next(self.gen)
+l 87 93
+97 53 raise RuntimeError("generator didn't yield") from None
+l 94 99
+100 50 try:
+105 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+115 57 if value is None:
+117 58 return self._finish()
+121 59 try:
+124 60 self.gen.throw(value)
+l 122 126
+128 65 return exc is not value
+l 127 130
+133 68 if exc is value:
+134 69 exc.with_traceback(traceback)
+135 70 return False
+139 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
+141 75 value.with_traceback(traceback)
+142 76 return False
+147 77 raise
+l 131 149
+152 83 if exc is not value:
+154 84 raise
+157 85 exc.with_traceback(traceback)
+158 86 return False
+l 150 160
+161 59 try:
+164 87 try:
+168 88 raise RuntimeError("generator didn't stop after throw()")
+l 165 170
+173 90 self.gen.close()
+l 171 175
+176 87 try:
+182 92 def _finish(self) -> bool:
+187 94 try:
+190 95 next(self.gen)
+l 188 192
+194 97 return False
+l 193 196
+197 94 try:
+200 98 try:
+204 99 raise RuntimeError("generator didn't stop")
+l 201 206
+209 101 self.gen.close()
+l 207 211
+212 98 try:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 file features_exceptions_generators.cppm features_exceptions_generators.py
 56 12 class AppError(Exception):
@@ -59,161 +59,161 @@ file features_exceptions_generators.cppm features_exceptions_generators.py
 100 37 @contextmanager
 141 89 def counter(n: int) -> Generator[int, int, str]:
 166 100 def cleanup(n: int) -> Generator[int, None, None]:
-204 108 def inner(n: int) -> Iterator[int]:
-228 113 def outer(n: int) -> Iterator[int]:
-252 119 def throwing() -> Generator[int, None, None]:
+207 108 def inner(n: int) -> Iterator[int]:
+234 113 def outer(n: int) -> Iterator[int]:
+258 119 def throwing() -> Generator[int, None, None]:
 file features_exceptions_generators.impl.cpp features_exceptions_generators.py
 40 17 def __init__(self, key: str) -> None:
-45 18 super().__init__("missing " + key)
-46 19 self.key = key
-f 41 47 17 __init__
-67 23 def __init__(self, name: str, swallow: bool = False) -> None:
-72 24 self.name = name
-73 25 self.swallow = swallow
-f 68 74 23 __init__
-77 27 def __enter__(self) -> "Session":
-82 28 print("enter", self.name)
-83 29 return self
-f 78 84 27 __enter__
-87 31 def __exit__(self, t: type[BaseException] | None, v: BaseException | None,
-93 33 print("exit", self.name, t is not None)
-94 34 return self.swallow
-f 89 95 31 __exit__
-125 41 yield name.upper()
-c 118 137 37 tag
-145 43 print("</" + name + ">")
-c 141 146 37 tag
-160 39 print("<" + name + ">")
-163 40 try:
-c 150 179 37 tag
-252 90 total = 0
-253 91 while True:
-259 92 got = yield total
-273 93 if got == -1:
-275 94 return "done " + str(total)
-279 95 total += got
-280 96 if total >= n:
-282 97 return "limit " + str(total)
-c 242 290 89 counter
-339 102 for i in range(n):
-345 103 yield i
-c 333 358 100 cleanup
-366 105 print("cleanup", n)
-c 362 367 100 cleanup
-383 101 try:
-c 371 399 100 cleanup
-465 109 for i in range(n):
-471 110 yield i * 10
-c 455 484 108 inner
-537 114 yield -1
-547 115 yield from inner(n)
-559 116 yield -2
-c 526 571 113 outer
-620 121 yield 1
-630 122 yield 2
-c 613 642 119 throwing
-658 120 try:
-666 124 print("caught", e)
-668 125 yield 3
-678 120 try:
-c 646 685 119 throwing
-734 38 def tag(name: str) -> Iterator[str]:
-f 735 741 38 tag
-744 46 def risky(n: int) -> int:
-749 47 if n < 0:
-751 48 raise ValueError("negative")
-754 49 if n == 0:
-756 50 raise NotFound("zero")
-760 51 return 100 // n
-f 745 761 46 risky
-764 54 def catch(n: int) -> str:
-772 55 try:
-775 56 r = risky(n)
-l 773 777
-779 58 return "notfound " + e.key + " " + str(e)
-l 778 781
-783 60 return "value " + str(e)
-l 782 785
-787 62 return "other"
-l 786 789
-791 64 return "ok " + str(r)
-l 790 793
-795 66 print("finally", n)
-l 794 796
-797 55 try:
-f 765 801 54 catch
-804 69 def chain() -> None:
-809 70 try:
-812 71 try:
-816 72 raise AppError("inner")
-l 813 818
-822 74 raise RuntimeError("outer") from e
-l 819 824
-825 71 try:
-l 810 826
-828 76 print(type(e).__name__, str(e), type(e.__cause__).__name__)
-l 827 831
-832 70 try:
-f 805 833 69 chain
-836 79 def chain_none() -> None:
-841 80 try:
-845 81 raise AppError("a")
-l 842 846
-848 83 try:
-852 84 raise RuntimeError("b") from None
-l 849 854
-857 86 print(str(e), e.__cause__, e.__suppress_context__)
-l 855 863
-864 83 try:
-l 847 865
-866 80 try:
-f 837 867 79 chain_none
-870 128 def main() -> None:
-876 129 print(catch(-1), catch(0), catch(1), catch(4))
-885 130 chain()
-887 131 chain_none()
-891 133 with Session("s1") as s, Session("s2"):
-900 134 print("body", s.name)
-l 899 901
-902 133 with Session("s1") as s, Session("s2"):
-l 893 903
-907 135 with Session("sup", True):
-912 136 raise AppError("swallowed")
-l 909 914
-915 135 with Session("sup", True):
-916 137 print("after suppress")
-919 139 with tag("t") as name:
-922 140 print("inside", name)
-l 921 923
-924 139 with tag("t") as name:
-925 142 g = counter(10)
-927 143 print(next(g))
-931 144 print(g.send(3))
-935 145 print(g.send(5))
-938 146 try:
-941 147 g.send(1)
-l 939 943
-945 149 print("stop")
-l 944 946
-947 146 try:
-948 151 c = cleanup(2)
-950 152 print(next(c), next(c))
-955 153 c.close()
-958 154 print(list(outer(3)))
-967 156 d = inner(2)
-969 157 print(next(d, -1), next(d, -1), next(d, -1))
-976 159 th = throwing()
-978 160 print(next(th))
-982 161 print(th.throw(ValueError("boom")))
-987 162 print(next(th, None))
-992 164 x: int | None = 4
-994 165 assert x is not None
-998 166 print(x + 1)
-999 167 assert len("abc") == 3, "length"
-1003 168 assert 1 < 2
-1007 169 assert False, "tail assert"
-f 871 1011 128 main
-1014 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
-1019 172 main()
-f 1015 1021 1 <module>
-1024 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+48 18 super().__init__("missing " + key)
+51 19 self.key = key
+f 41 55 17 __init__
+75 23 def __init__(self, name: str, swallow: bool = False) -> None:
+80 24 self.name = name
+81 25 self.swallow = swallow
+f 76 82 23 __init__
+85 27 def __enter__(self) -> "Session":
+90 28 print("enter", self.name)
+91 29 return self
+f 86 92 27 __enter__
+95 31 def __exit__(self, t: type[BaseException] | None, v: BaseException | None,
+101 33 print("exit", self.name, t is not None)
+102 34 return self.swallow
+f 97 103 31 __exit__
+133 41 yield name.upper()
+c 126 145 37 tag
+153 43 print("</" + name + ">")
+c 149 154 37 tag
+171 39 print("<" + name + ">")
+175 40 try:
+c 158 202 37 tag
+279 90 total = 0
+280 91 while True:
+287 92 got = yield total
+301 93 if got == -1:
+303 94 return "done " + str(total)
+307 95 total += got
+308 96 if total >= n:
+310 97 return "limit " + str(total)
+c 266 318 89 counter
+368 102 for i in range(n):
+377 103 yield i
+c 362 390 100 cleanup
+398 105 print("cleanup", n)
+c 394 399 100 cleanup
+415 101 try:
+c 403 431 100 cleanup
+504 109 for i in range(n):
+516 110 yield i * 10
+c 491 530 108 inner
+590 114 yield -1
+602 115 yield from inner(n)
+621 116 yield -2
+c 576 635 113 outer
+685 121 yield 1
+695 122 yield 2
+c 678 707 119 throwing
+726 120 try:
+741 124 print("caught", e)
+744 125 yield 3
+759 120 try:
+c 711 769 119 throwing
+819 38 def tag(name: str) -> Iterator[str]:
+f 820 828 38 tag
+831 46 def risky(n: int) -> int:
+836 47 if n < 0:
+838 48 raise ValueError("negative")
+841 49 if n == 0:
+843 50 raise NotFound("zero")
+848 51 return 100 // n
+f 832 851 46 risky
+854 54 def catch(n: int) -> str:
+866 55 try:
+870 56 r = risky(n)
+l 867 876
+878 58 return "notfound " + e.key + " " + str(e)
+l 877 882
+884 60 return "value " + str(e)
+l 883 887
+889 62 return "other"
+l 888 891
+893 64 return "ok " + str(r)
+l 892 897
+899 66 print("finally", n)
+l 898 902
+903 55 try:
+f 855 909 54 catch
+912 69 def chain() -> None:
+917 70 try:
+920 71 try:
+924 72 raise AppError("inner")
+l 921 926
+930 74 raise RuntimeError("outer") from e
+l 927 932
+933 71 try:
+l 918 934
+936 76 print(type(e).__name__, str(e), type(e.__cause__).__name__)
+l 935 940
+941 70 try:
+f 913 943 69 chain
+946 79 def chain_none() -> None:
+952 80 try:
+956 81 raise AppError("a")
+l 953 957
+959 83 try:
+963 84 raise RuntimeError("b") from None
+l 960 965
+968 86 print(str(e), e.__cause__, e.__suppress_context__)
+l 966 985
+986 83 try:
+l 958 988
+989 80 try:
+f 947 991 79 chain_none
+994 128 def main() -> None:
+1000 129 print(catch(-1), catch(0), catch(1), catch(4))
+1034 130 chain()
+1037 131 chain_none()
+1042 133 with Session("s1") as s, Session("s2"):
+1056 134 print("body", s.name)
+l 1055 1058
+1059 133 with Session("s1") as s, Session("s2"):
+l 1046 1060
+1064 135 with Session("sup", True):
+1071 136 raise AppError("swallowed")
+l 1068 1073
+1074 135 with Session("sup", True):
+1075 137 print("after suppress")
+1079 139 with tag("t") as name:
+1085 140 print("inside", name)
+l 1083 1087
+1088 139 with tag("t") as name:
+1089 142 g = counter(10)
+1093 143 print(next(g))
+1102 144 print(g.send(3))
+1111 145 print(g.send(5))
+1119 146 try:
+1122 147 g.send(1)
+l 1120 1126
+1128 149 print("stop")
+l 1127 1130
+1131 146 try:
+1132 151 c = cleanup(2)
+1136 152 print(next(c), next(c))
+1150 153 c.close()
+1155 154 print(list(outer(3)))
+1175 156 d = inner(2)
+1179 157 print(next(d, -1), next(d, -1), next(d, -1))
+1199 159 th = throwing()
+1203 160 print(next(th))
+1212 161 print(th.throw(ValueError("boom")))
+1222 162 print(next(th, None))
+1232 164 x: int | None = 4
+1235 165 assert x is not None
+1241 166 print(x + 1)
+1244 167 assert len("abc") == 3, "length"
+1250 168 assert 1 < 2
+1255 169 assert False, "tail assert"
+f 995 1260 128 main
+1263 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+1268 172 main()
+f 1264 1271 1 <module>
+1274 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with

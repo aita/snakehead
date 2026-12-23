@@ -1,4 +1,4 @@
-inc: noraise; noalloc
+inc: noraise; may allocate: line 8 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 shout: noraise; may allocate: line 12 allocates a str
 apply_int: noraise; may allocate: line 16 calls a function value, which may do anything
 apply_str: noraise; may allocate: line 20 calls a function value, which may do anything

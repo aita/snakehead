@@ -5,7 +5,8 @@
 // does not read like the Python.
 //
 // int() and abs() of fixed-width integers at the extremes, as compiled code has them:
-// a u64 above 2**63 - 1 does not fit an int, and a signed minimum's abs wraps.
+// a u64 above 2**63 - 1 is the int, and a signed minimum's abs is its magnitude (with big
+// integers off, --no-bigint, the first is an OverflowError and the second wraps).
 module;
 
 #include <cstdint>
@@ -26,25 +27,34 @@ void snk_h_top()
     snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int8_t>(-128))),
                      snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
                      snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(INT64_MIN)));
+    snakehead::shadow::safe_point();
     ::snk::fixed_abs_int::big = snakehead::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
                                                                     static_cast<std::uint64_t>(1));
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::widen_u64(::snk::fixed_abs_int::big));
+            snakehead::print(snakehead::Int::from_u64(::snk::fixed_abs_int::big));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("int", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::abs_int(snakehead::widen_u64(::snk::fixed_abs_int::big)));
+            snakehead::print(snakehead::abs_int(snakehead::Int::from_u64(::snk::fixed_abs_int::big)));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("abs", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -61,12 +71,12 @@ void snk_h_init()
     }
 }
 
-// L6: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
+// L7: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::fixed_abs_int::snk_h_init();
-    SNK_CHECK(6);
+    SNK_CHECK(7);
 }
 
 }  // namespace snk::fixed_abs_int

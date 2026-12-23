@@ -1,7 +1,8 @@
+// SPDX-License-Identifier: MIT
 /*
  * Ref<T>: a reference field of a heap object, through which the write barrier
  * goes (gc.hpp). Snakehead's `snakehead::member<T>` is this type. A host's
- * own typed reference (an engine core's) may be a type of its own, so that it
+ * own typed reference may be a type of its own, so that it
  * also runs on other hooks, but under the collector it compiles to what this
  * one does: script and host objects refer to each other in one heap with one
  * write barrier.
@@ -14,6 +15,9 @@
 #define SNAKEHEAD_GC_REF_HPP
 
 #include "gc.hpp"
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+#include "shared.hpp"
+#endif
 
 namespace snakehead::gc {
 
@@ -27,6 +31,9 @@ public:
 
     Ref &operator=(T *p) noexcept
     {
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+        publish_at(this, p);  /* T7's store entry (shared.hpp) */
+#endif
         p_ = p;
         shade(p);
         return *this;
@@ -42,7 +49,7 @@ public:
     void reset(T *p) noexcept { *this = p; }
 
     /* Mark what it refers to (from its holder's trace function). */
-    void trace(Tracer &t) const noexcept { t.mark(p_); }
+    void trace(Tracer &t) const noexcept { t.edge(p_); }
 
 private:
     T *p_ = nullptr;

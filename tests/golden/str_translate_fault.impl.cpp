@@ -23,12 +23,20 @@ snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
     SNK_FRAME(snakehead::dict<snakehead::Int, snakehead::Int>);
     SNK_ENTER();
     // L6: return {ord("a"): ord("b"), ord("z"): n}
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int tmp_1 = snakehead::ord("a");
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(6);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::ord("b");
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(6);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_3 = snakehead::ord("z");
+    snakehead::shadow::root<3>(snk_roots_, tmp_3);
     SNK_CHECK(6);
+    snakehead::shadow::safe_point();
     return snakehead::dict<snakehead::Int, snakehead::Int>{{tmp_1, tmp_2}, {tmp_3, n}};
 }
 
@@ -40,16 +48,32 @@ void main()
     SNK_ENTER();
     // L10: print("abc".translate(table(0x110000)))
     snakehead::dict<snakehead::Int, snakehead::Int> table_1 = ::snk::str_translate_fault::table(1114112);
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::str,
+              snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, table_1);
     SNK_CHECK(10);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_1 = snakehead::str_translate("abc", table_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, table_1);
     SNK_CHECK(10);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     // L11: print("xyz".translate(table(0x110000)))
     snakehead::dict<snakehead::Int, snakehead::Int> table_2 = ::snk::str_translate_fault::table(1114112);
+    snakehead::shadow::root<2>(snk_roots_, table_2);
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::str_translate("xyz", table_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, table_2);
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::str_translate_fault

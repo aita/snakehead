@@ -22,7 +22,11 @@ void show(snakehead::str a, snakehead::str b)
     static constexpr snakehead::Function fn_{"show", "long_line_string_brackets.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(a + b);
+    snakehead::shadow::safe_point();
 }
 
 // L9: def main() -> None:
@@ -32,14 +36,19 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns (here, say)");
+    snakehead::shadow::safe_point();
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns {here, say} ok");
+    snakehead::shadow::safe_point();
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns \"(here, say)\" ok");
+    snakehead::shadow::safe_point();
     ::snk::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred (here, say, so)",
                                            "(x, y)");
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     ::snk::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred columns ((here, say)",
                                            ")");
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::long_line_string_brackets

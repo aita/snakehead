@@ -97,13 +97,6 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Perm, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Perm operator|(Perm a,
                       Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -142,7 +135,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 // L18: class Bits(IntFlag):
@@ -200,13 +193,6 @@ inline std::int64_t enum_name_index_(Bits, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Bits, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Bits operator|(Bits a,
                       Bits b) { return static_cast<Bits>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -246,7 +232,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Bits c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Bits c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Bits a, Bits b) { return a == b; }
 
 }  // namespace snk::hunted

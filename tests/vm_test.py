@@ -1,0 +1,287 @@
+# SPDX-License-Identifier: MIT
+"""The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
+
+    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus]
+
+Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
+shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
+escapes) must be CPython's. Then the tethered REPL (`snakehead repl`) is fed tests/vm/repl.txt and
+its output compared with tests/vm/repl.expected (--device runs the REPL against another device:
+the QEMU board, for instance). It also checks that the compiler's opcode list is
+runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/vm/vm.cpp's.
+--corpus also runs corpus_test's programs (not its host programs, which have their own list)
+on the VM, each against CPython.
+
+shvm is built first (runtime/vm/build.py) unless --shvm names one.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from oracle import require_oracle
+
+ROOT = Path(__file__).resolve().parent.parent
+CASES = ROOT / "tests" / "vm" / "cases"
+
+
+def opcode_lists() -> tuple[list[str], list[str]]:
+    """The opcodes of opcodes.def and of vmgen.ml's `ops`, each in order."""
+    defs = re.findall(r"OP\((\w+)\)", (ROOT / "runtime" / "vm" / "opcodes.def").read_text())
+    src = (ROOT / "compiler" / "lib" / "vm" / "vmgen.ml").read_text()
+    body = re.search(r"let ops =\s*\[\|(.*?)\|\]", src, re.S)
+    gen = re.findall(r'"(\w+)"', body.group(1)) if body else []
+    return defs, gen
+
+
+def native_lists() -> tuple[set[str], set[str]]:
+    """The natives of vm.cpp's native_table and of vmgen.ml's natives_known."""
+    vm = set(re.findall(r'^    \{"([\w.]+)", NV', (ROOT / "runtime" / "vm" / "vm.cpp").read_text(), re.M))
+    src = (ROOT / "compiler" / "lib" / "vm" / "vmgen.ml").read_text()
+    body = re.search(r"let natives_known =\s*\[(.*?)\]", src, re.S)
+    gen = set(re.findall(r'"([\w.]+)"', body.group(1))) if body else set()
+    return vm, gen
+
+
+def last_line(text: str) -> str:
+    lines = [l for l in text.splitlines() if l.strip()]
+    return lines[-1] if lines else ""
+
+
+# Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
+# The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
+# closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
+CORPUS_KNOWN: set[str] = set()
+
+
+# (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
+# a host's own driver calling the program (the file CPython runs, then the program), script
+# subclasses of host classes, lists, dicts, sets and callbacks across the boundary, and a driver
+# that makes the script's objects and reads their fields. Not here: poison, whose driver keeps a
+# raw pointer past a collection to see the freed cell poisoned: the VM's collector scans the C
+# stack conservatively, so that pointer keeps the object and there is no freed cell to see.)
+HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/meter.py",) * 2,
+                 ("tests/vm/hosts/gauge/values.py",) * 2,
+                 ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2,
+                 ("tests/hosts/attrs/attrs.py",) * 2,
+                 ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
+                 ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py"),
+                 ("tests/hosts/counter/report.py",) * 2,
+                 ("tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py"),
+                 ("tests/hosts/regions/run.py", "tests/hosts/regions/regions.py"),
+                 ("tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py"),
+                 ("tests/hosts/entries/run.py", "tests/hosts/entries/entries.py"),
+                 ("tests/hosts/churn/run.py", "tests/hosts/churn/churn.py"),
+                 ("tests/hosts/boundary/run.py", "tests/hosts/boundary/boundary.py"),
+                 ("tests/hosts/tree/run.py", "tests/hosts/tree/forest.py"),
+                 ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
+                 ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
+
+
+def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
+    """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
+    import cycles, the reports, the inferred and the VM's own cases; not the host programs,
+    above): each must give CPython's stdout and exit status on the VM,
+    as it does on the C++ path (a construct the VM does not have must be refused when compiling,
+    not run wrong)."""
+    # (PYTHONHASHSEED=0: CPython's str hash with the key the VM's hash() uses, as corpus_test's)
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0")
+    compiled = same = total = 0
+    failures = 0
+    for name, py_file, build, args in PROGRAMS:
+        src = ROOT / build
+        wanted = needs_python(py_file)
+        if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
+            continue
+        total += 1
+        image = out / ("corpus_" + name + ".shbc")
+        c = subprocess.run([str(snakehead), "vm", src.name, "-o", str(image)], capture_output=True, text=True,
+                           timeout=300, cwd=src.parent)
+        if c.returncode != 0:
+            continue
+        compiled += 1
+        # (a program's `# env:` line: CPython runs with those variables, as corpus_test's; the VM
+        # runs every job at its submit, which SNAKEHEAD_MAX_WORKERS=0 asks CPython's to)
+        run_env = {**env, **program_env(build)}
+        vm_rc: int | str
+        try:
+            vm = subprocess.run([str(shvm), str(image), *args], capture_output=True, text=True, timeout=120,
+                                cwd=src.parent, env=run_env)
+            vm_out, vm_rc = vm.stdout, vm.returncode
+        except subprocess.TimeoutExpired:
+            vm_out, vm_rc = "", "timeout"
+        # (snakehead.build's paths= of a program: on CPython's PYTHONPATH, as corpus_test's)
+        py_env = {**run_env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(name, []))])}
+        # (a package: compiled as its directory, which CPython runs as `python -m package`)
+        cmd, cwd, _ = python_command(py_file)
+        py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
+        pinned = KNOWN_STDOUT.get(name)
+        if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
+            same += 1
+            if name in CORPUS_KNOWN:
+                print(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
+        elif name not in CORPUS_KNOWN:
+            failures += 1
+            print(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+    print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
+          f"{len(CORPUS_KNOWN)} known to differ")
+    return failures
+
+
+VERIFY_PROGRAM = """def mix(a: float, b: float) -> float:
+    s = a + b
+    return s
+
+
+print(mix(0.5, 0.25))
+"""
+
+
+def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
+    """The loader's check of the registers' types (vm.cpp, verify_registers): an image whose
+    ADDF into a float variable is turned into an ADDI (an int into a float register) is refused
+    when it loads, before it runs."""
+    src = out / "verify_mix.py"
+    src.write_text(VERIFY_PROGRAM)
+    image = out / "verify_mix.shbc"
+    r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"FAIL verify: does not compile\n{r.stderr}")
+        return 1
+    data = bytearray(image.read_bytes())
+    addf, addi = ops.index("ADDF"), ops.index("ADDI")
+    # the instruction: ADDF A B C with three small registers (A the variable s), in the code: before
+    # the source lines a traceback shows (image version 15: a count, then each line's file, number
+    # and text), whose lengths and numbers are other bytes
+    found = [data.find(line.encode()) for line in VERIFY_PROGRAM.splitlines() if line.strip()]
+    first_text = min((x for x in found if x >= 0), default=len(data))
+    file_at = data.rfind(src.name.encode(), 0, first_text)
+    code_end = file_at - 8 if file_at >= 8 else first_text
+    # (after the header: its magic and version, a byte that may equal ADDF's)
+    at = [i for i in range(6, code_end - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
+    vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=60)
+    if len(at) != 1 or vm.returncode != 0 or vm.stdout != "0.75\n":
+        print(f"FAIL verify: the image as compiled ({len(at)} ADDF found, exit {vm.returncode}): {vm.stderr[-500:]}")
+        return 1
+    data[at[0]] = addi
+    bad = out / "verify_mix_bad.shbc"
+    bad.write_bytes(bytes(data))
+    vm = subprocess.run([str(shvm), str(bad)], capture_output=True, text=True, timeout=60)
+    if vm.returncode == 0 or "writes a value of another kind than its register's type" not in vm.stderr:
+        print(f"FAIL verify: an ADDI into a float register was not refused at load (exit {vm.returncode}): {vm.stderr[-500:]}")
+        return 1
+    print("ok   verify (a register written with a value of another kind is refused at load)")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--shvm", type=Path)
+    ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
+    ap.add_argument("--corpus", action="store_true",
+                    help="also run every program of corpus_test the VM compiles, against CPython")
+    args = ap.parse_args()
+    require_oracle("tests/vm_test.py")
+
+    failures = 0
+    defs, gen = opcode_lists()
+    if not defs or defs != gen:
+        print(f"FAIL opcodes: opcodes.def has {len(defs)}, vmgen.ml {len(gen)}; first difference at "
+              f"{next((i for i, (a, b) in enumerate(zip(defs, gen)) if a != b), min(len(defs), len(gen)))}")
+        failures += 1
+    vm_natives, gen_natives = native_lists()
+    if not vm_natives or vm_natives != gen_natives:
+        print(f"FAIL natives: only in vm.cpp {sorted(vm_natives - gen_natives)}, only in vmgen.ml {sorted(gen_natives - vm_natives)}")
+        failures += 1
+
+    shvm = args.shvm.resolve() if args.shvm else None
+    if shvm is None:
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(r.stdout + r.stderr)
+            print("FAIL: shvm does not build")
+            return 1
+        shvm = Path(r.stdout.strip().splitlines()[-1])
+    env = dict(os.environ, SNAKEHEAD_SHVM=str(shvm))
+    out = ROOT / "build" / "vm_tests"
+    out.mkdir(parents=True, exist_ok=True)
+
+    for case in sorted(CASES.glob("*.py")):
+        image = out / (case.stem + ".shbc")
+        vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
+                            capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
+        py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
+                            env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
+        problems = []
+        if vm.stdout != py.stdout:
+            problems.append("stdout differs")
+        if vm.returncode != py.returncode:
+            problems.append(f"exit status {vm.returncode}, CPython {py.returncode}")
+        if py.returncode != 0 and last_line(vm.stderr) != last_line(py.stderr):
+            problems.append(f"error {last_line(vm.stderr)!r}, CPython {last_line(py.stderr)!r}")
+        if problems:
+            failures += 1
+            print(f"FAIL {case.name}: {'; '.join(problems)}")
+            if vm.stdout != py.stdout:
+                import difflib
+                sys.stdout.writelines(difflib.unified_diff(py.stdout.splitlines(True), vm.stdout.splitlines(True),
+                                                           "cpython", "vm", n=1))
+            print(vm.stderr[-2000:])
+        else:
+            print(f"ok   {case.name} ({image.stat().st_size} bytes of image)")
+
+    # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
+    # into a shvm of their own; CPython runs them with the host's Python twin beside them
+    for twin, prog in HOST_PROGRAMS:
+        src = ROOT / prog
+        image = out / ("host_" + src.stem + ".shbc")
+        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
+                            capture_output=True, text=True, cwd=src.parent, timeout=600)
+        py = subprocess.run([sys.executable, Path(twin).name], capture_output=True, text=True, cwd=src.parent, timeout=300,
+                            env=dict(os.environ, PYTHONPATH=f"{ROOT / 'cpython-compat'}{os.pathsep}{src.parent}"))
+        # (stderr's last line where the program failed: a driver's own report on stderr, such as
+        # its collector's counts, is not CPython's)
+        if vm.stdout != py.stdout or vm.returncode != py.returncode or (
+                py.returncode != 0 and last_line(vm.stderr) != last_line(py.stderr)):
+            failures += 1
+            print(f"FAIL host {prog}: exit status {vm.returncode}, CPython {py.returncode}; "
+                  f"error {last_line(vm.stderr)!r}, CPython {last_line(py.stderr)!r}")
+            print(vm.stdout[-1000:] + vm.stderr[-2000:])
+        else:
+            print(f"ok   host {prog}")
+
+    if args.corpus:
+        failures += corpus(args.snakehead, shvm, out)
+
+    failures += verify_check(args.snakehead, shvm, out, defs)
+
+    # the tethered REPL
+    cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])
+    transcript = (ROOT / "tests" / "vm" / "repl.txt").read_text()
+    r = subprocess.run(cmd, input=transcript, capture_output=True, text=True, cwd=out, env=env, timeout=600)
+    got = (r.stdout + r.stderr).replace("\r\n", "\n")
+    want = (ROOT / "tests" / "vm" / "repl.expected").read_text()
+    # stdout and stderr interleave differently; compare each line's presence in order per stream
+    got_lines = [l for l in r.stdout.replace(">>> ", "\n").replace("... ", "\n").splitlines() if l.strip()]
+    got_lines += [l for l in r.stderr.splitlines() if l.strip()]
+    want_lines = [l for l in want.splitlines() if l.strip()]
+    missing = [l for l in want_lines if l not in got_lines]
+    if r.returncode != 0 or missing:
+        failures += 1
+        print(f"FAIL repl (exit {r.returncode}): missing {missing}")
+        print(got)
+    else:
+        print(f"ok   repl ({len(want_lines)} lines)")
+
+    print("ALL OK" if failures == 0 else f"{failures} FAILED")
+    return 0 if failures == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

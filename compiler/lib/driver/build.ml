@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead cpp / build: the generated files, the runtime module (built once per
    toolchain and reused while the runtime is unchanged), the program. *)
 
@@ -50,6 +51,40 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
         m.host_imports) p.modules;
   List.iter (fun src -> if is_module_interface src then fail ("the host source " ^ src)) project.sources
 
+(* The module form imports the runtime as the module `snakehead`, whose entities are attached to
+   it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
+   like, for host classes deriving snakehead::Object) would declare them again in the global
+   module, which clang refuses ("different definitions in different modules"). Such a program
+   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. A
+   header that includes only snakehead/host.h (the C interface) builds in both forms. *)
+exception Runtime_header_host of string
+
+let runtime_include_of file =
+  match open_in_bin file with
+  | exception Sys_error _ -> None
+  | ic ->
+    let text = Fun.protect ~finally:(fun () -> close_in ic) (fun () -> really_input_string ic (in_channel_length ic)) in
+    let re = Str.regexp "^[ \t]*#[ \t]*include[ \t]*[\"<]\\(snakehead/[^\">]*\\)[\">]" in
+    let rec find pos =
+      match Str.search_forward re text pos with
+      | exception Not_found -> None
+      | _ ->
+        let h = Str.matched_group 1 text in
+        if h = "snakehead/host.h" then find (Str.match_end ()) else Some h in
+    find 0
+
+let check_header_hosts_in_modules (p : Hir.program) =
+  List.iter (fun (m : Hir.module_) ->
+      List.iter (function
+          | Hir.HostHeader h ->
+            (match runtime_include_of h with
+             | Some inc ->
+               raise (Runtime_header_host (Printf.sprintf "the host header %s that %s imports includes the runtime's %s"
+                                             (Filename.basename h) m.file inc))
+             | None -> ())
+          | Hir.HostModule _ -> ())
+        m.host_imports) p.modules
+
 (* The import cycles of [p]: the strongly connected components of the modules' imports
    that hold more than one module, each a list of its modules in the program's order (a module
    importing itself needs no unit of its own). *)
@@ -93,15 +128,21 @@ let closure_headers ~order ~imports name =
   let all = go [] name in
   List.filter_map (fun n -> if n <> name && List.mem n all then Some (n ^ ".hpp") else None) order
 
+(* The header form's header always includes <cstdint>: a body's machine integers
+   (std::int64_t, C9b) need it, and an include a body's edit adds would change the header, which
+   its importers read (tests/cache_test.py). The module form includes it where it is used (in
+   every module's global module fragment, clang 18 loses names of host modules). *)
+let with_cstdint (h : Cppgen.Cpp.file) = { h with includes = List.sort_uniq compare ("cstdint" :: h.includes) }
+
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
    link-time optimisation keeps them inside, so that they are inlined into other modules
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. *)
-let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_members = true) file : generated =
+let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = Semantic.Front.load_program ~project file in
   check_cycle_reads ();
-  if not modules then check_no_module_hosts project p;
+  if not modules then check_no_module_hosts project p else if not header_hosts then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
@@ -181,6 +222,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_memb
         | None ->
           let h, c = Cppgen.Split.split ~members:split_members out.cppm ~header_name:(m.mod_name ^ ".hpp")
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
+          let h = with_cstdint h in
           let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ], None)
         | Some u when modules ->
@@ -195,6 +237,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_memb
           let ms = members_of u in
           let h, c = Cppgen.Split.split ~members:true out.cppm ~header_name:(u ^ ".hpp")
               ~imports:(List.filter_map (fun i -> if List.mem i ms then None else Some (i ^ ".hpp")) imports) ~closure:(closure u) in
+          let h = with_cstdint h in
           let ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".cpp", ct, cr) ], Some h) in
       (m, text, files, imports, out, interface)) lowered in
@@ -351,7 +394,11 @@ let rec newest_mtime dir =
 (* The collector the runtime is built on: snakehead::gc (plain C++ on the standard library), part
    of the runtime's tree: its headers are in the runtime's include directory (snakehead/gc/gc.hpp,
    an include directory of every build already) and its source is src/gc/gc.cpp. *)
-let gc_source runtime = Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" "gc.cpp"))
+let gc_source runtime =
+  (* the mini collector (src/gc/mini.cpp, docs/design/microcontroller.md) when the build defines
+     SNAKEHEAD_GC_MINI: `--gc mini`, or SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI" *)
+  let file = if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then "mini.cpp" else "gc.cpp" in
+  Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" file))
 
 (* The newest file of the runtime (which holds the collector, and snakehead/class/class.hpp, the
    header on the standard library that host C++ may include on its own): a runtime object older
@@ -474,9 +521,11 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
           all_files in
       if not complete then None
       else begin
+        (* the build directory holds this entry's objects: each stamp the entry's own (its key
+           alone, the flags, is the same for an object built from an older runtime) *)
         let same = List.for_all (fun u ->
             let kf = obj_of u ^ ".key" in
-            Sys.file_exists kf && first_line (Syntax.Parse.read_file kf) = key) units in
+            Sys.file_exists kf && Syntax.Parse.read_file kf = Syntax.Parse.read_file (cached kf)) units in
         List.iter (fun f -> if (not same && Sys.file_exists (cached f)) || not (Sys.file_exists f)
                     then copy_file_atomic (cached f) f) all_files;
         if List.for_all Sys.file_exists all_files then
@@ -702,7 +751,7 @@ let previous_inputs path =
 
 (* THIRD-PARTY-NOTICES.txt beside the program: the runtime's (generated by tools/notices.py from
    licenses/notices.toml: the notices of the runtime and the standard modules, which every
-   program contains), then each of the project's notices(...) files, a host's (an engine's) own.
+   program contains), then each of the project's notices(...) files, a host's own.
    The same text as snakehead.third_party_notices() in the program when each host adds its file
    with add_third_party_notices. Written on every build, so that it is never missing. *)
 let notices_text ~runtime ~(project : Semantic.Project.t) =
@@ -747,13 +796,21 @@ let copy_ffi_libraries dir =
    sources, then main. Only what changed is compiled again: an object is keyed by its unit's
    text and the interface units (or headers) of the modules it imports, directly or not
    (deps_of); with [explain], each compile and the link are printed. [shipping]: the shipping
-   kind of a build under the engine (SPEC.md 4.6), whose program carries no interrupt checks:
+   kind of a build under a host (SPEC.md 4.6), whose program carries no interrupt checks:
    every unit compiled for the program (its modules, the host's sources and main) is compiled
    with SNAKEHEAD_NO_INTERRUPT_CHECKS (snakehead/check.hpp's macros then compile the safe points
    away), a define like the project's, so it keys their objects; it builds in its own directory
    (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
    every other kind. *)
-let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
+let rec build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
+  try build_form t ~project ?runtime ~explain ~modules ~shipping ?jobs ~build_dir file
+  with Runtime_header_host why when modules ->
+    (* the module form imports the runtime as the module snakehead, whose entities such a header
+       would declare again outside it: the program is built in the header form, as --cc gcc's is *)
+    prerr_endline ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
+    build t ~project ?runtime ~explain ~modules:false ~shipping ?jobs ~build_dir file
+
+and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
@@ -785,7 +842,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   (* the profile and the linker: a key of every object (their flags, and whether an object is
      LLVM bitcode for ThinLTO), and of the link *)
-  let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug;
+  let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
@@ -810,7 +867,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
-    let g = generate ~project ~modules ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    let g = generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
     let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in

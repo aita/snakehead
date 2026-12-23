@@ -1,4 +1,5 @@
-// The Snakehead runtime's C API for host code (the engine's own C++, or a mock of it),
+// SPDX-License-Identifier: MIT
+// The Snakehead runtime's C API for host code (a host application's own C++, or a mock of it),
 // usable without importing the module snakehead: a host function raises an exception in the
 // script code that called it, and a host learns of a fatal error and clears it. A host function
 // that raises returns normally right after (any value), and the caller raises the exception as

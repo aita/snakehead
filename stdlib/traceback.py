@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 # mypy: disable-error-code="empty-body"
 """traceback (E3, SPEC.md 4.2): the supported part of CPython's traceback module.
 
@@ -24,7 +25,7 @@ format_stack, print_stack, walk_stack, walk_tb), clear_frames, TracebackExceptio
 StackSummary.
 
 The formatting follows CPython 3.14's Lib/traceback.py (StackSummary.format,
-TracebackException's chain and format_exception_only). Copyright (c) 2001 Python Software
+TracebackException's chain and format_exception_only), as do the public docstrings. Copyright (c) 2001 Python Software
 Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's
 LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 frames read from the traceback's entries through the runtime instead of from frame objects; the
@@ -75,9 +76,31 @@ def _safe_str(exc: BaseException, /) -> str:
 
 
 class FrameSummary:
-    """One frame of a traceback: its file, line number, function name and source line."""
+    """Information about a single frame from a traceback.
+
+    - :attr:`filename` The filename for the frame.
+    - :attr:`lineno` The line within filename for the frame that was
+      active when the frame was captured.
+    - :attr:`name` The name of the function or method that was executing
+      when the frame was captured.
+    - :attr:`line` The text from the linecache module for the
+      of code that was running when the frame was captured.
+    - :attr:`locals` Either None if locals were not supplied, or a dict
+      mapping the name to the repr() of the variable.
+    """
 
     def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+        """Construct a FrameSummary.
+
+        :param lookup_line: If True, `linecache` is consulted for the source
+            code line. Otherwise, the line will be looked up when first needed.
+        :param locals: If supplied the frame locals, which will be captured as
+            object representations.
+        :param line: If provided, use this instead of looking up the line in
+            the linecache.
+
+        Snakehead: only line is taken (keyword-only); no lookup_line or locals.
+        """
         self.filename = filename
         self.lineno = lineno
         self.name = name
@@ -102,8 +125,21 @@ class FrameSummary:
 
 
 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-    """The frames of the traceback tb, outermost first: the first limit of them (a negative
-    limit: the last -limit)."""
+    """Return a StackSummary object representing a list of
+    pre-processed entries from traceback.
+
+    This is useful for alternate formatting of stack traces.  If
+    'limit' is omitted or None, all entries are extracted.  A
+    pre-processed stack trace entry is a FrameSummary object
+    containing attributes filename, lineno, name, and line
+    representing the information that is usually printed for a stack
+    trace.  The line is a string with leading and trailing
+    whitespace stripped; if the source is not available it is None.
+
+    Snakehead: the result is a list[FrameSummary] (no StackSummary yet).
+    """
+    # The frames of the traceback tb, outermost first: the first limit of them (a negative
+    # limit: the last -limit).
     frames: list[FrameSummary] = []
     while tb is not None:
         frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
@@ -149,18 +185,46 @@ def _format_frames(frames: list[FrameSummary]) -> list[str]:
 
 
 def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
-    """The frames of the traceback tb, a string each, as the report shows them."""
+    """A shorthand for 'format_list(extract_tb(tb, limit))'."""
     return _format_frames(extract_tb(tb, limit))
 
 
 def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
-    """The frames of an already extracted list, a string each, as the report shows them."""
+    """Format a list of tuples or FrameSummary objects for printing.
+
+    Given a list of tuples or FrameSummary objects as returned by
+    extract_tb() or extract_stack(), return a list of strings ready
+    for printing.
+
+    Each string in the resulting list corresponds to the item with the
+    same index in the argument list.  Each string ends in a newline;
+    the strings may contain internal newlines as well, for those items
+    whose source text line is not None.
+
+    Snakehead: a list of FrameSummary objects, as extract_tb gives.
+    """
     return _format_frames(extracted_list)
 
 
 def format_exception_only(exc: BaseException | None, /) -> list[str]:
-    """The last line of exc as the report writes it, then its notes, a line each ("NoneType:
-    None\\n" for None). Narrower than CPython's: an exception, not its class."""
+    """Format the exception part of a traceback.
+
+    The return value is a list of strings, each ending in a newline.
+
+    The list contains the exception's message, which is
+    normally a single string; however, for :exc:`SyntaxError` exceptions, it
+    contains several lines that (when printed) display detailed information
+    about where the syntax error occurred. Following the message, the list
+    contains the exception's ``__notes__``.
+
+    When *show_group* is ``True``, and the exception is an instance of
+    :exc:`BaseExceptionGroup`, the nested exceptions are included as
+    well, recursively, with indentation relative to their nesting depth.
+
+    Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
+    """
+    # The last line of exc as the report writes it, then its notes, a line each ("NoneType:
+    # None\n" for None). Narrower than CPython's: an exception, not its class.
     return _exception_only(exc)
 
 
@@ -192,9 +256,17 @@ def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
 
 
 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
-    """The report CPython writes for exc uncaught, as a list of strings (each ending in a newline;
-    a frame's with its source line): the chain from the first cause or context, each exception
-    with its traceback, its last line and its notes."""
+    """Format a stack trace and the exception information.
+
+    The arguments have the same meaning as the corresponding arguments
+    to print_exception().  The return value is a list of strings, each
+    ending in a newline and some containing internal newlines.  When
+    these lines are concatenated and printed, exactly the same text is
+    printed as does print_exception().
+    """
+    # The report CPython writes for exc uncaught, as a list of strings (each ending in a newline;
+    # a frame's with its source line): the chain from the first cause or context, each exception
+    # with its traceback, its last line and its notes.
     if exc is None:
         return ["NoneType: None\n"]
     # (the message before each exception, the exception), innermost first; an exception met
@@ -228,28 +300,54 @@ def format_exception(exc: BaseException | None, /, *, limit: int | None = None, 
 
 
 def format_exc(limit: int | None = None, chain: bool = True) -> str:
-    """format_exception of the exception being handled, joined ("NoneType: None\\n" for none)."""
+    """Like print_exc() but return a string."""
     return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
 
 
 def print_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> None:
-    """format_exception's text, written to sys.stderr."""
+    """Print exception up to 'limit' stack trace entries from 'tb' to 'file'.
+
+    This differs from print_tb() in the following ways: (1) if
+    traceback is not None, it prints a header "Traceback (most recent
+    call last):"; (2) it prints the exception type and value after the
+    stack trace; (3) if type is SyntaxError and value has the
+    appropriate format, it prints the line where the syntax error
+    occurred with a caret on the next line indicating the approximate
+    position of the error.
+
+    Snakehead: the exception alone, written to sys.stderr (no file).
+    """
     for part in format_exception(exc, limit=limit, chain=chain):
         print(part, end="", file=sys.stderr)
 
 
 def print_exc(limit: int | None = None, *, chain: bool = True) -> None:
-    """print_exception of the exception being handled."""
+    """Shorthand for 'print_exception(sys.exception(), limit=limit, file=file, chain=chain)'.
+
+    Snakehead: written to sys.stderr (no file).
+    """
     print_exception(sys.exception(), limit=limit, chain=chain)
 
 
 def print_tb(tb: TracebackType | None, limit: int | None = None) -> None:
-    """format_tb's text, written to sys.stderr."""
+    """Print up to 'limit' stack trace entries from the traceback 'tb'.
+
+    If 'limit' is omitted or None, all entries are printed.  If 'file'
+    is omitted or None, the output goes to sys.stderr; otherwise
+    'file' should be an open file or file-like object with a write()
+    method.
+
+    Snakehead: written to sys.stderr (no file).
+    """
     for part in format_tb(tb, limit):
         print(part, end="", file=sys.stderr)
 
 
 def print_list(extracted_list: list[FrameSummary], /) -> None:
-    """format_list's text, written to sys.stderr."""
+    """Print the list of tuples as returned by extract_tb() or
+    extract_stack() as a formatted stack trace to the given file.
+
+    Snakehead: written to sys.stderr (no file).
+    """
     for part in format_list(extracted_list):
         print(part, end="", file=sys.stderr)

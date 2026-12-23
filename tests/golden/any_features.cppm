@@ -9,6 +9,7 @@
 // with isinstance(x, bool) before int.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -74,7 +75,7 @@ template <class T> void Holder<T>::init_(T v)
     static constexpr snakehead::Function fn_{"__init__", "any_features.py", 62};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<T>(this, v);
 }
 
 // L65: def get(self) -> T:

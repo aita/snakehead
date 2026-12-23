@@ -1,8 +1,8 @@
+// SPDX-License-Identifier: MIT
 /*
- * Snakehead's garbage collector, snakehead::gc (Snakehead's library since
- * L4 of docs/design/snakehead-layout.md): one heap of collected objects,
- * which a host's C++ (an engine's) may share with the code Snakehead compiles.
- * Moved here from snakehead's runtime, which now uses it.
+ * Snakehead's garbage collector, snakehead::gc: one heap of collected objects,
+ * which a host's C++ may share with the code Snakehead compiles. Snakehead's
+ * runtime uses it.
  *
  * - **The heap.** Small objects (up to small_max bytes) come from 64 KiB pages
  *   of one cell size each, in steps of `alignment` bytes; larger ones (large
@@ -31,15 +31,15 @@
  *   linked in while it lives) or a root tracer (a function that traces many).
  * - **Time boxes (S2).** At an idle point the host may run the same work
  *   in a time box instead, collect_until(deadline) (below). How long a box is,
- *   what a frame is and how much of it the collector gets, is the host's (the
- *   engine's pacer).
+ *   what a frame is and how much of it the collector gets, is the host's (its
+ *   pacer).
  * - **Heaps (S1).** All of the above belongs to a Heap. Each thread works
  *   on its current heap, the process's default heap until a Heap::Scope
  *   switches it, so a program with one heap never names one. Several heaps
  *   (one per region, each used by one thread at a time) share nothing: an
  *   object of one heap must not refer to an unshared object of another, which
  *   test mode checks (Status::cross_heap).
- * - **One reserved range and its side table (XD-R1').** Every page of every
+ * - **One reserved range and its side table.** Every page of every
  *   heap, the large objects and the shared space come from one reserved range of
  *   address space, and a dense table holds two bytes per 64 KiB page of it: the
  *   id of the heap the page belongs to (0: no heap's; 1: the shared space), and
@@ -47,7 +47,7 @@
  *   object?" is one load from the table, with no search (detail::entry_of()).
  *   Large objects are cells too: up to medium_max bytes in pages of one cell
  *   size (medium classes), larger ones in runs of pages of their own.
- * - **The shared heap, the store entry and promotion (HG5, HG6, HG11).**
+ * - **The shared heap, the store entry and promotion.**
  *   In shared.hpp.
  *
  * Plain C++20 and the standard library, so that a host's C++ can build the
@@ -56,7 +56,7 @@
  * of the rest of the runtime); gc.cpp also reserves, commits and gives back
  * address space, with the system's calls where there are any (VirtualAlloc,
  * mmap), and otherwise (32-bit targets, wasm) takes its pages from the
- * standard allocator. As the engine core: no exceptions, no
+ * standard allocator. Built for C++ without exceptions: no exceptions, no
  * RTTI, every function noexcept, and a failure is a returned Status (the caller
  * turns it into its own error: Snakehead's runtime faults). A heap is used by one
  * thread at a time, and its collector runs on that thread.
@@ -78,12 +78,13 @@
  *     bare-metal collector may each have one, behind a common API where
  *     that helps (C1); the API and the code they share are open (C2, C3).
  * shared.hpp's shared space is region model (promotion between regions'
- * heaps), which jobs do not use; it is not the shared heap of threads.
+ * heaps), which jobs do not use; threads, not built yet, are to be its
+ * regions (SPEC.md 5.3 T1).
  *
  * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
  * field whose assignment is the write barrier; shared.hpp, the shared heap and
- * promotion of execution model v4, kept as they are until v5 replaces
- * them). The implementation is one translation unit, src/gc/gc.cpp with
+ * promotion, kept as they are until the shared heap is designed again,
+ * SPEC.md 5.3). The implementation is one translation unit, src/gc/gc.cpp with
  * space.inc and shared.inc. Its tests are in tests/gc/ (`python
  * runtime/tests/gc/build.py` from snakehead/; --sanitize for ASan and UBSan,
  * --tsan for ThreadSanitizer); benchmarks and the promotion model are built by
@@ -94,13 +95,21 @@
  * driver compiles src/gc/gc.cpp itself, with the program's flags, beside the
  * runtime.
  *
+ * **The mini collector.** With SNAKEHEAD_GC_MINI defined, the same API is
+ * implemented by src/gc/mini.cpp instead (gc.cpp is not built): a small
+ * stop-the-world collector for microcontrollers, over one arena, that scans the
+ * stacks and the rest of RAM conservatively, so that it may collect inside an
+ * allocation (contract rule 2 and 3 are relaxed: a raw pointer anywhere in RAM
+ * keeps its object). snakehead/gc/mini.hpp has what is its own (the arena, the
+ * ranges it scans, the port's hooks). docs/design/microcontroller.md.
+ *
  * **Macros.** The collector's debug checks are on with SNAKEHEAD_GC_DEBUG; it
  * changes nothing the headers declare, so a library built either way links
  * with code built either way. SNAKEHEAD_DEBUG implies it, in gc.cpp as in the
  * runtime's headers: Snakehead's builds with debug information (the default in
  * both profiles, off with `--no-debug`) have the checks and the poisoning. So a
  * `--release` build poisons too unless it is also given `--no-debug`, the same
- * as it has always had the checks; benchmarks such as xm1 pass both.
+ * as it has always had the checks; benchmarks pass both.
  *   - SNAKEHEAD_GC_DEBUG: the debug checks (a heap destroyed while current,
  *     allocating in a finalizer, ...), and the poisoning of freed cells below.
  *     Implied by SNAKEHEAD_DEBUG.
@@ -149,7 +158,7 @@
  *      - a freed large object, as it becomes a spare;
  *      - the shared cycle's sweep, its cells and its runs;
  *      - a heap's destruction, what was left in it, and the release of an
- *        ended region's pages (execution model v4), the region's own objects.
+ *        ended region's pages, the region's own objects.
  *    Allocation zeroes the bytes it hands out; the rest of the cell, past the
  *    object's size, keeps the pattern. A stale header read through a freed
  *    cell names the free list or the pattern, never the dead object's type.
@@ -220,6 +229,7 @@ enum class Status : std::uint8_t {
     bad_layout,     /* an object's header is neither at its cell's start nor at header_after_vtable */
     mark_missed,    /* test mode: the incremental mark missed an object a full mark reaches */
     cross_heap,     /* test mode: the mark reached an object of another heap */
+    not_owned,      /* identity(): an object of another heap, or of the shared space */
 };
 
 /* A short English text for s ("out of memory"). */
@@ -250,7 +260,7 @@ inline constexpr std::size_t trace_done = ~std::size_t{0};
 using KeepFn = bool (*)(const Object *) noexcept;
 
 /* What the collector knows of a type: one per type, never freed while an object
- * of it lives. Whoever defines the type (the engine core, or a binding for its
+ * of it lives. Whoever defines the type (a host's own C++, or a binding for its
  * own types) defines its Type, and nothing derives from it. A language binding
  * whose code may see objects of the type fills in `extension` with its own
  * information about it (snakehead: its snakehead::Descriptor, the type's names and
@@ -320,7 +330,7 @@ namespace detail {
  * the side table, an entry per 64 KiB page of it: the id of the page's heap in
  * the low bits (no_id: no heap's; shared_id: the shared space; tomb_id: the
  * tombstones of ended regions, never mapped), and mixed_bit while the page may
- * hold promoted objects (the page filter XD-R1'). */
+ * hold promoted objects (the page filter). */
 #if UINTPTR_MAX > 0xffffffffu
 inline constexpr std::size_t space_pages = std::size_t{1} << 22;  /* 256 GiB of address space */
 #else
@@ -418,6 +428,8 @@ struct SizeClass {
 struct State {
     SizeClass classes[size_classes] = {};
     std::uint64_t allocated_bytes = 0;
+    /* step_wanted() once allocated_bytes reaches it (collect_step() sets it). */
+    std::uint64_t step_at = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
     /* The heap's id in the side table (0 until its first use). */
@@ -481,7 +493,14 @@ extern DefaultHeap the_default_heap;
  * thread-local load, with no guard. (On a shared heap, SPEC.md 5.3, several
  * threads would have the same current heap, and what is per thread, the
  * allocation buffer and the unrooted frames, would move out of State.) */
+#if defined(SNAKEHEAD_GC_MINI)
+/* The mini collector (src/gc/mini.cpp) has one heap, which the program's threads
+ * share (they stop for its collections): a plain global. */
+inline constinit Heap *current = &the_default_heap.heap;
+Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept;
+#else
 inline constinit thread_local Heap *current = &the_default_heap.heap;
+#endif
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
 void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
@@ -590,8 +609,9 @@ public:
      * the references (test mode's check of a stored graph); shades the shared
      * objects referred to (before_move() during a shared cycle); hands each
      * object to a function (a visiting tracer, below); or is the write barrier
-     * (above). */
-    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier };
+     * (above); or rewrites each field given to edge() with where its object
+     * moves (the mini collector's compaction, docs/design/moving_gc.md). */
+    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier, update };
     /* What a visiting tracer hands each object to. */
     using VisitFn = void (*)(const Object *o, void *data) noexcept;
 
@@ -603,11 +623,58 @@ public:
      * object refers to, for a host that checks an object's references
      * (runtime/tests/gc/test_gc_heaps.cpp uses it). */
     Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
+    /* What this trace is for (a trace that checks what it follows checks while it marks). */
+    Mode mode() const noexcept { return mode_; }
     void mark(const Object *o) noexcept;
     /* mark(*slot), for a reference field other threads may store into (it is
      * read as an atomic), and one the shared cycle may overwrite with a
      * tombstone when it refers into an ended region (shared.hpp). */
     void slot(Object **slot) noexcept;
+    /* mark() of the object a reference field refers to, given the field itself:
+     * what a trace function calls for each field it holds a reference in. A
+     * collector that moves objects (the mini collector's compaction,
+     * docs/design/moving_gc.md) rewrites the field when the object moves; the
+     * others only mark. The field holds a pointer to the object or into it (a
+     * T* of a type with a vtable points before the header). A trace calls
+     * mark() for a reference held anywhere else (a value computed on the way),
+     * and the mini collector then leaves the object in place. */
+    template <class T>
+    void edge(T *const &field) noexcept
+    {
+        edge_at(const_cast<void *>(static_cast<const void *>(&field)), field);
+    }
+    /* not a field: mark() */
+    template <class T>
+    void edge(T *&&) = delete;
+#if defined(SNAKEHEAD_GC_MINI)
+    void edge_at(void *field, const Object *o) noexcept;
+#else
+    void edge_at(void *, const Object *o) noexcept { mark(o); }
+#endif
+    /* edge() of a 64-bit field that holds a reference with a tag in its low bits:
+     * when (field & mask) == tag, the field is an object's address plus tag
+     * (snakehead's int word: a big integer's Big at its address + 1,
+     * docs/design/integers.md), and the object is marked, and rewritten when it
+     * moves, as edge() does; otherwise the field holds no reference (a small
+     * integer) and nothing happens. The address fits the field's low bits on a
+     * 32-bit target too; the high bits stay as they are. */
+    void tagged_edge(std::uint64_t &field, std::uint64_t mask, std::uint64_t tag) noexcept
+    {
+        if ((field & mask) == tag)
+            tagged_edge_at(field, tag);
+    }
+    void tagged_edge(std::int64_t &field, std::uint64_t mask, std::uint64_t tag) noexcept
+    {
+        tagged_edge(reinterpret_cast<std::uint64_t &>(field), mask, tag);
+    }
+#if defined(SNAKEHEAD_GC_MINI)
+    void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept;
+#else
+    void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
+    {
+        mark(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
+    }
+#endif
     /* The calls of mark() and slot() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
 
@@ -625,6 +692,36 @@ private:
  * by h's thread, or between frames (S1: a heap is used by one thread at a time). */
 bool contains(Heap &h, const void *p) noexcept;
 
+/* An object's identity number (Snakehead's id()): the same for the object's whole
+ * life, and never that of another object alive at the same time; an object that
+ * dies may leave its number to one made later, as CPython's id() may. It is not
+ * the object's address, so that a collector that moves objects keeps it: the
+ * number is given at the first ask and kept in a table of the object's heap,
+ * keyed by address. The table is the heap's own, read and written by the
+ * thread using the heap with no lock (S1); the numbers come from a counter of
+ * the process in blocks, one atomic add per block of 4096 numbers; a mark's end
+ * drops the entries of the objects it did not reach, and adopt_heap() takes the
+ * adopted heap's. A collector that moves an object rewrites its entry's key.
+ *
+ * Of an object of the current heap: an odd number. Of memory outside every
+ * heap (an object in its function's frame, Snakehead SPEC.md 5.1, which never
+ * moves and dies with its frame): its address, which is even (an object is
+ * aligned), so the two never meet. Of an object of another heap or of the
+ * shared space: Status::not_owned (the region model's promotion, shared.hpp,
+ * is not covered: Snakehead's code makes no such object). */
+[[nodiscard]] Status identity(const Object *o, std::uint64_t *out) noexcept;
+
+/* Gives back at once the cell of an object that nothing holds any more (eager
+ * freeing, the integers note's section 7): `p` points into the object, which has
+ * no finalizer, is not rescanned and is not shared. A small cell of the current
+ * heap goes to its size class's free list, a large object's cell to its medium
+ * class (a run's pages to the range); anything else (a cell of another heap or
+ * none, a promoted page) is left to the collector, and so is everything while a
+ * mark or a sweep is under way. The caller's whole promise is
+ * that nothing reads the object again: freeing early is never needed for
+ * correctness, only for memory. One mutator thread per heap (S1). */
+void release(const void *p) noexcept;
+
 /* -- allocation ------------------------------------------------------------ */
 
 /* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
@@ -634,6 +731,9 @@ bool contains(Heap &h, const void *p) noexcept;
  * cell or bumps a pointer. The object built in it is then given to adopt(). */
 [[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
 {
+#if defined(SNAKEHEAD_GC_MINI)
+    return detail::mini_allocate(heap, bytes, out);
+#else
     detail::State &s = heap.state;
 #if defined(SNAKEHEAD_GC_DEBUG)
     if (s.in_finalizer) [[unlikely]]
@@ -665,6 +765,7 @@ bool contains(Heap &h, const void *p) noexcept;
     s.allocated_bytes += bytes;
     *out = p;
     return Status::ok;
+#endif
 }
 
 /* The type of the object being constructed: Object's constructor takes it. The
@@ -729,7 +830,7 @@ inline bool marking() noexcept { return detail::current->state.marking; }
  *
  * The store itself reads nothing of o: not its page's header, not its mark.
  * (Marking it at once cost a store two cache misses when what it stored was
- * cold:, the XM1 load `factory`.) The append is inline, through two words
+ * cold, gc_barrier.cpp's load.) The append is inline, through two words
  * of the heap's state (detail::log_store()); a binding with a barrier of its
  * own makes that barrier a call of shade(), or marks with a tracer it makes
  * itself (Tracer, above), which is a call out of line. What the log costs
@@ -775,6 +876,10 @@ inline void shade(const Object *o) noexcept
  * thread whose current heap it is). */
 inline void before_move(const Object *o) noexcept
 {
+#if defined(SNAKEHEAD_GC_MINI)
+    (void)o; /* the mini collector stops the world and traces whole objects */
+    return;
+#endif
     Heap &heap = *detail::current;
     if (heap.state.partial == o) [[unlikely]]
         detail::finish_partial(heap);
@@ -834,6 +939,17 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
 
+/* Whether collect_step() has work to do: a mark is due, or one or a sweep is
+ * under way and enough was allocated since the last step (64 KiB); always in
+ * test mode. Two loads and a compare, for a safe point in compiled code
+ * (Snakehead SPEC.md 10, 0.2), which calls collect_step() when it answers true
+ * and its frames are rooted. collect_step() sets what it compares against. */
+inline bool step_wanted() noexcept
+{
+    const detail::State &s = detail::current->state;
+    return s.allocated_bytes >= s.step_at;
+}
+
 /* -- objects kept for their user (Type::keep) ----------------------------------
  *
  * At a mark's finish, after what the roots reach is marked, the objects recorded
@@ -866,7 +982,7 @@ std::size_t kept_count() noexcept;
  * runs code between two calls (which may record more) sees those too. */
 Object *next_keeper(std::size_t &cursor) noexcept;
 
-/* -- adopting a heap (execution model v5, V5-6) --------------------------------
+/* -- adopting a heap (jobs, SPEC.md 5.3 J2) ------------------------------------
  *
  * A job runs on a heap of its own and delivers its result to the main heap,
  * which adopts the job's heap: every object of `from` becomes an object of the

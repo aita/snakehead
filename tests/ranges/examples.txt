@@ -1,0 +1,75 @@
+line 16, in Player.win: self.score += 1: none; `self.score` is a field of plain int
+line 25, in f: local s: [0, 10004]; 64 bits (rule 3)
+line 26, in f: local i: [0, 999]; 64 bits
+line 27, in f: min(k, 5): none (at most 5); `k` is a parameter of plain int
+line 29, in f: local j: [0, 9]; 64 bits
+line 30, in f: s += 1: [1, 10004]; 64 bits
+line 35, in g: local i: [0, 99]; 64 bits
+line 39, in g: i * 2: [0, 198]; 64 bits
+line 47, in h: n: none (at most 100); `n` is a parameter of plain int (by a fact)
+line 50, in h: n * 2: none; `n` is a parameter of plain int
+line 54, in total_of: local total: [0, 9900]; 64 bits (rule 3)
+line 55, in total_of: local i: [0, 99]; 64 bits
+line 56, in total_of: total += i: [0, 9900]; 64 bits
+line 61, in bounded: local count: [0, 2**60]; 64 bits (rule 3)
+line 62, in bounded: local x: none; `for x in xs` on line 62 has none: `x` is an element of plain int
+line 64, in bounded: count += 1: [1, 2**60]; 64 bits
+line 65, in bounded: local low: [0, 255]; 64 bits
+line 65, in bounded: n & 0xFF: [0, 255]; 64 bits
+line 66, in bounded: local k: [0, 9]; 64 bits
+line 66, in bounded: n % 10: [0, 9]; 64 bits
+line 67, in bounded: local c: [0, 100]; tagged
+line 67, in bounded: max(0, min(n, 100)): [0, 100]; tagged
+line 67, in bounded: min(n, 100): none (at most 100); `n` is a parameter of plain int
+line 68, in bounded: local w: [-2**31, 2**31 - 1]; 64 bits
+line 69, in bounded: local area: [-2**62 + 2**31, 2**62]; 64 bits
+line 69, in bounded: w * w: [-2**62 + 2**31, 2**62]; 64 bits
+line 70, in bounded: local cube: [-2**125 + 2**94, 2**125]; 128 bits
+line 70, in bounded: area * w * w * 2: [-2**125 + 2**94, 2**125]; 128 bits
+line 70, in bounded: area * w * w: [-2**124 + 2**93, 2**124]; 128 bits
+line 70, in bounded: area * w: [-2**93, 2**93 - 2**62]; 128 bits
+line 71, in bounded: local seventh: none; `seventh = cube * cube` on line 71 has none: leaves 128 bits
+line 71, in bounded: cube * cube: none; leaves 128 bits
+line 72, in bounded: count + low + k + c + seventh: none; leaves 128 bits
+line 72, in bounded: count + low + k + c: [0, 2**60 + 364]; 64 bits
+line 72, in bounded: count + low + k: [0, 2**60 + 264]; 64 bits
+line 72, in bounded: count + low: [0, 2**60 + 255]; 64 bits
+line 76, in narrowed: n: none (at least 0); `n` is a parameter of plain int (by a fact)
+line 78, in narrowed: local total: [0, 2997000]; 64 bits (rule 3)
+line 79, in narrowed: local i: [0, 999]; 64 bits
+line 79, in narrowed: n: [0, 1000]; tagged (by a fact)
+line 80, in narrowed: total += i * 3: [0, 2997000]; 64 bits
+line 80, in narrowed: i * 3: [0, 2997]; 64 bits
+line 85, in collatz: local x: none; `x = n` on line 85 has none: `n` is a parameter of plain int
+line 86, in collatz: local steps: none; `steps += 1` on line 89 is in a loop without a bound (a while, or a for over a generator)
+line 88, in collatz: x // 2 if x % 2 == 0 else 3 * x + 1: none; `x` has no range
+line 88, in collatz: x // 2: none; `x` has no range
+line 88, in collatz: x % 2: [0, 1]; 64 bits
+line 88, in collatz: 3 * x + 1: none; `x` has no range
+line 88, in collatz: 3 * x: none; `x` has no range
+line 89, in collatz: steps += 1: none; `steps` has no range
+line 94, in factorial: local f: none; `f *= i` on line 96 depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)
+line 95, in factorial: local i: [1, 19]; 64 bits
+line 96, in factorial: f *= i: none; `f` has no range
+line 101, in best_row: local best: [-2**91, 2**91 - 2**60]; 128 bits
+line 103, in best_row: local s: [-2**91, 2**91 - 2**60]; 128 bits (rule 3)
+line 105, in best_row: s += int(v): [-2**91, 2**91 - 2**60]; 128 bits
+line 107, in best_row: s: [-2**91 + 1, 2**91 - 2**60]; 128 bits (by a fact)
+line 108, in best_row: best: converted to a plain int, which may allocate: [-2**91, 2**91 - 2**60] is not inside the small range
+line 112, in lcg: local x: [0, 2**31 - 1]; 64 bits
+line 113, in lcg: local acc: none; `acc ^= x` on line 116 depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)
+line 114, in lcg: local _: none (at least 0); `for _ in range(n)` on line 114 has none: `n` is a parameter of plain int
+line 115, in lcg: (x * 1103515245 + 12345) & 0x7FFFFFFF: [0, 2**31 - 1]; 64 bits
+line 115, in lcg: x * 1103515245 + 12345: [12345, 2369780942852710860]; 64 bits
+line 115, in lcg: x * 1103515245: [0, 2369780942852698515]; 64 bits
+line 116, in lcg: acc ^= x: none; `acc` has no range
+line 123, in main: f(0): none; `f(0)` is a call's result of plain int
+line 123, in main: g(): none; `g()` is a call's result of plain int
+line 123, in main: h(5): none; `h(5)` is a call's result of plain int
+line 123, in main: total_of(): none; `total_of()` is a call's result of plain int
+line 123, in main: bounded([1, -2, 3], 1234, i32(7)): none; `bounded([1, -2, 3], 1234, i32(7))` is a call's result of plain int
+line 123, in main: narrowed(10): none; `narrowed(10)` is a call's result of plain int
+line 124, in main: collatz(27): none; `collatz(27)` is a call's result of plain int
+line 124, in main: factorial(): none; `factorial()` is a call's result of plain int
+line 124, in main: best_row([[i32(1), i32(2)], [i32(5)]]): none; `best_row([[i32(1), i32(2)], [i32(5)]])` is a call's result of plain int
+line 124, in main: lcg(3): none; `lcg(3)` is a call's result of plain int

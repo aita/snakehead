@@ -2,5 +2,5 @@ snakehead-interface 1
 module arcade.rules (arcade/rules.py)
 imports arcade arcade.board
 enum Move(Enum): RIGHT = 1, DOWN = 2
-def walk(b: Board, moves: list[Move]) -> int: may raise IndexError, RecursionError, KeyboardInterrupt; noalloc
-cpp-interface a0d45b4f2e37e413e89b4e93d5653873
+def walk(b: Board, moves: list[Move]) -> int: may raise IndexError, RecursionError, KeyboardInterrupt; may allocate
+cpp-interface 8546c883211ebae84283aaa76921b9a7

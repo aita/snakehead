@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: MIT
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--release [--require-lld]]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -14,6 +15,15 @@ addresses, the count of a repeated line), where Snakehead builds the files CPyth
 A clang build adds -Wreserved-identifier -Werror=reserved-identifier (RESERVED_FLAGS): the
 generated C++ and the runtime's headers use no identifier C++ reserves; with
 -Werror=return-type -Werror=tautological-compare they give no warning of those.
+With --gc-mini[=BYTES] every program is built with the mini collector of the microcontrollers
+(`--gc mini`: conservative roots, a collection inside an allocation) in a small arena (default
+256 KiB, the Pico's 128 KiB for 64-bit pointers), so that it collects many times in each
+program; its builds go to their own directories. The arena does not grow (SNAKEHEAD_GC_MINI_NO_GROW:
+the program must fit a board's RAM) unless --gc-mini-grow; --gc-mini-large=BYTES gives it a
+large-object arena of BYTES as well (SNAKEHEAD_GC_MINI_LARGE_ARENA). With SNAKEHEAD_GC_MINI_STRESS=N in the
+environment, the programs collect before every N-th allocation as well, and with
+SNAKEHEAD_GC_MINI_MOVE=1 every collection compacts, poisoning what the blocks leave
+(mini.cpp; docs/design/moving_gc.md).
 Programs of several modules are in tests/modules: a file, or a package directory, which
 CPython runs as `python -m package` from its parent.
 
@@ -26,7 +36,10 @@ print comes in the same order each run).
 
 By default every program is built in the header form (a header and a source per module); with
 --modules it is built with C++20 modules (`snakehead build --modules`). The programs against a host given as
-a C++ module (MODULE_HOSTS) must then fail to build with the error that says so. GCC
+a C++ module (MODULE_HOSTS) must then fail to build with the error that says so, and in the module
+form those against a header that includes the runtime's C++ headers (RUNTIME_HEADER_HOSTS) are
+built in the header form, with a note, before clang 19, and in the module form from clang 19
+(the runtime module attached to the global module), and run as the others. GCC
 (`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
 --no-modules.
 
@@ -35,6 +48,27 @@ in storage of ones, default-initialised, instead of zeroed and value-initialised
 (SNAKEHEAD_POISON_FRAMES): a member the program reads before it writes it must zero itself, as GCC
 (-flifetime-dse) drops the zeroing past a base class's constructor. Its
 builds go to their own directories.
+
+With --poison-freed (clang or GCC) the collector fills every cell it frees with a pattern
+(SNAKEHEAD_GC_POISON=1), the cells eager freeing gives back included (docs/design/integers.md
+section 7): a value read after it was given back prints as garbage or faults. Its builds go to
+their own directories.
+
+With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
+(SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
+program runs a whole shared cycle at its end, a fatal error if a store passed the entry by
+(docs/memory.md). Its builds go to their own directories too.
+
+With --stress (clang or GCC) the programs keep their references in the shadow stack and collect at
+every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live, unless the environment
+names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
+(SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Built without the cache,
+in their own directories.
+
+With --assert-ranges every operation the compiler computes as a machine integer because the range
+rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
+against that range where it runs (snakehead build --assert-ranges, snakehead::proven): a wrong
+proof is a fatal error naming its line. The soundness test of the range rules (C9b).
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
 built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
@@ -48,6 +82,7 @@ the executable, "lto true") says so, also when the build found nothing to do and
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import re
 import shutil
@@ -91,6 +126,15 @@ PROGRAMS = [
     ("reflect_gc", "tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py", []),
     # host fields, constructors as __init__, module variables and a runner owning main (tests/hosts/attrs)
     ("attrs", "tests/hosts/attrs/attrs.py", "tests/hosts/attrs/attrs.py", []),
+    # host classes the register VM uses too (tests/vm_test.py): of a module, and of a header with
+    # generated descriptors (tests/vm/hosts/gauge)
+    ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
+    ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
+    ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
+    # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
+    ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
+    # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
+    ("driven", "tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py", []),
     # a freed object read through a pointer kept against the collector's contract: a build with
     # debug information poisons freed cells (tests/hosts/poison:)
     ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
@@ -112,6 +156,10 @@ PROGRAMS += [(p.stem, f"tests/cases/{p.name}", f"tests/cases/{p.name}", [])
 PROGRAMS += [(p.stem, f"tests/reports/{p.name}", f"tests/reports/{p.name}", [])
              for p in sorted((ROOT / "tests" / "reports").glob("*.py"))]
 
+# the register VM's programs of dynamic code, which the C++ path runs too (docs/design/
+# microcontroller.md 9.8)
+CPP_DYNAMIC = [p.stem for p in sorted((ROOT / "tests" / "vm" / "cases").glob("dynamic_*.py"))]
+PROGRAMS += [(f"vm_{n}", f"tests/vm/cases/{n}.py", f"tests/vm/cases/{n}.py", []) for n in CPP_DYNAMIC]
 # the programs written without hints, whose hints inference fills (tests/infer_test.py)
 PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}", [])
              for p in sorted((ROOT / "tests" / "infer").glob("*.py"))]
@@ -144,6 +192,9 @@ PROGRAMS += [
     # statistics from stdlib/statistics.py: in a directory of its own, since CPython's statistics
     # imports fractions and numbers, and tests/cases/numbers.py would shadow numbers for a case
     ("std_statistics", "tests/modules/std_statistics/std_statistics.py", "tests/modules/std_statistics/std_statistics.py", []),
+    # division and gcd of large integers: in a directory of its own, since CPython's division past
+    # its threshold (_pylong) imports decimal, and tests/cases/numbers.py would shadow numbers
+    ("int_divide_big", "tests/modules/int_divide_big/int_divide_big.py", "tests/modules/int_divide_big/int_divide_big.py", []),
     # modules named like the C library's dup2, getpid and stdout (namespaces under snk::, not at global scope)
     ("libcnames", "tests/modules/libcnames/libcnames.py", "tests/modules/libcnames/libcnames.py", []),
     # modules named like C++ keywords (default, template, a package delete) and names
@@ -151,6 +202,8 @@ PROGRAMS += [
     ("reservednames", "tests/modules/reservednames/reservednames.py", "tests/modules/reservednames/reservednames.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
+    # reflect.find_type of another module's classes, their methods by name, get_type_hints across modules
+    ("finder", "tests/modules/finder/finder.py", "tests/modules/finder/finder.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)
@@ -206,8 +259,29 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "boundary"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
+# the programs against a host header that includes the runtime's C++ headers (its classes derive
+# snakehead::Object): the module form imports the runtime as a module, so the build falls back to
+# the header form, with a note, and runs them as any other
+RUNTIME_HEADER_HOSTS = {"meter", "host_values"}
+RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
+
+
+@functools.cache
+def clang_major(cc: str) -> int:
+    """The major version of a --cc clang[=PATH] toolchain, 0 for another: from clang 19 the
+    runtime module is attached to the global module, and RUNTIME_HEADER_HOSTS build in the
+    module form, with no note (docs/hosts.md)."""
+    if cc.split("=")[0] != "clang":
+        return 0
+    exe = cc.split("=", 1)[1] if "=" in cc else (shutil.which("clang++") or "clang++")
+    try:
+        first = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
+    except (OSError, IndexError):
+        return 0
+    m = re.search(r"version (\d+)", first)
+    return int(m.group(1)) if m else 0
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)
 SEARCH_PATHS = {"shelf": ["tests/modules/shared"]}
@@ -293,7 +367,9 @@ PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHS
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
+    # (bytes that are not UTF-8, which a program that reads freed memory may print, show as
+    # replacement characters in the comparison instead of stopping the test)
+    return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
 
 
 def linked_with_lto(exe: str) -> bool:
@@ -311,7 +387,7 @@ def linked_with_lto(exe: str) -> bool:
 # "Continuation lines in the source map"). The program's innermost frame then names the line
 # given here (its number, or its source text under CPython's number) instead of CPython's; any
 # other line, or a difference in another frame, is still a difference.
-WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7}
+WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_continuation_arg": 16}
 
 
 def innermost_source(report: str) -> str | None:
@@ -364,6 +440,12 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
 }
 
 
+# The programs whose recursion goes past that limit on purpose, deeper than 200 and not as deep
+# as 1000: on WebAssembly they end with RecursionError (its exception and report are the known
+# difference; their stdout and exit status are still compared).
+KNOWN_WASM_DEPTH = {"rep_deep_leg"}
+
+
 def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
     """Whether [out] differs from [cpython_out] only by KNOWN_WASM_STDOUT's text for [program]."""
     pinned = KNOWN_WASM_STDOUT.get(program)
@@ -395,6 +477,35 @@ def default_toolchains() -> list[str]:
 # capital at the start) in the generated code and the runtime's headers (system headers
 # are not warned about); and on the warnings of generated code that reached users: a
 # function end the C++ compiler thinks reachable, a tautological comparison
+# --gc-mini's default arena: the Pico's 128 KiB, doubled for 64-bit pointers
+MINI_ARENA = 256 << 10
+
+# Under --gc-mini: the host tests of the precise collector's own contract, not run
+MINI_NOT_RUN = {
+    # reads an object through a raw pointer with no root: the mini collector's scan finds the
+    # pointer on the stack and keeps the object
+    "poison": "reads a freed object through a pointer with no root",
+    # counts the collections of collect_step(), paced by the precise collector
+    "reflect_gc": "counts the precise collector's collections",
+}
+# Under --gc-mini: the programs whose live data does not fit the default arena, with the arena
+# they need ("gc-mini: N bytes asked for" on stderr is then a known end, and any other program's
+# is a failure)
+MINI_ARENA_NEEDS = {
+    "jobs_many": 512 << 10,         # 59 grids of strs held at once: 360 KiB live
+    # the dev build's fuzz() has a 53 KB frame whose stale slots pin blocks all over the arena,
+    # so even a compaction leaves no 4 KiB block (its release build runs in 256 KiB)
+    "vm_dynamic_sets": 384 << 10,
+    # churn(5000) holds 2500 distinct big ints (2**100 + i) and the list of 5000 at once; the
+    # dev build runs out of 256 KiB (its release build fits)
+    "int_big": 384 << 10,
+    # numbers of up to 60,000 bits, their products and quotients live at once, and the blocks
+    # they leave too small for the next: out of 1 MiB with 745 KiB live (the shadow stack on
+    # or off; a large-object arena out of the same 1 MiB does not help). --gc-mini-grow runs
+    # it, as it runs the others here
+    "int_divide_big": 2 << 20,
+}
+
 RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
 
 
@@ -413,18 +524,49 @@ def main() -> int:
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--poison-frames", action="store_true",
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
+    ap.add_argument("--poison-freed", action="store_true",
+                    help="fill every freed cell with a pattern (SNAKEHEAD_GC_POISON=1; clang and GCC)")
+    ap.add_argument("--store-entry", action="store_true",
+                    help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--stress", action="store_true",
+                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=live; clang and GCC)")
+    ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
+                    help="build with the mini collector (--gc mini) in an arena of BYTES (default "
+                         f"{MINI_ARENA}), so that it collects often; clang and GCC")
+    ap.add_argument("--gc-mini-large", type=int, metavar="BYTES",
+                    help="with --gc-mini: a large-object arena of BYTES as well (SNAKEHEAD_GC_MINI_LARGE_ARENA)")
+    ap.add_argument("--gc-mini-grow", action="store_true",
+                    help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
+    ap.add_argument("--assert-ranges", action="store_true",
+                    help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     args = ap.parse_args()
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
-    form = (["--modules"] if args.modules else []) + (["--release"] if args.release else [])
+    form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
-    if args.poison_frames:
+    defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
+               + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
+               + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else []))
+    if args.stress:
+        # the shadow stack's frames and safe points in the generated code, each safe point a
+        # whole collection, freed cells poisoned
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_NO_CACHE"] = "1"
+    if defines:
+        if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):
+            ap.error("--poison-frames, --poison-freed, --store-entry and --stress take clang, GCC and Emscripten toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+        build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
+    if args.gc_mini is not None:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
-            ap.error("--poison-frames takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
-        build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_POISON_FRAMES").strip()}
+            ap.error("--gc-mini takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+        base = build_env if build_env is not None else dict(os.environ)
+        build_env = {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "")
+                     + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"
+                     + (f" -DSNAKEHEAD_GC_MINI_LARGE_ARENA={args.gc_mini_large}u" if args.gc_mini_large else "")
+                     + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
@@ -435,6 +577,9 @@ def main() -> int:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
     for program, py_file, snakehead_file, pargs in PROGRAMS:
+        if args.gc_mini is not None and program in MINI_NOT_RUN:
+            rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
+            continue
         needs = needs_python(py_file)
         if needs is not None and sys.version_info < needs:
             # a program of a newer CPython's API (heapq's max-heap functions, 3.14): the oracle's
@@ -456,7 +601,12 @@ def main() -> int:
             if release and not args.release:
                 label += " release"
             headers = not args.modules or cc.split("=")[0] == "gcc"
-            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else ""))
+            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
+                         + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "")
+                         + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
+                         + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
+                         + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
+                         + ("-asserted" if args.assert_ranges else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)
@@ -467,6 +617,11 @@ def main() -> int:
                 rows.append(f"| {program} | {label} | {'module host, rejected' if rejected else 'NOT REJECTED'} | | | |")
                 if not rejected:
                     sys.stderr.write(b.stdout + b.stderr)
+                continue
+            if not headers and program in RUNTIME_HEADER_HOSTS and b.returncode == 0 \
+                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (clang_major(cc) < 19):
+                ok = False
+                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if clang_major(cc) < 19 else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
                 continue
             if b.returncode != 0:
                 ok = False
@@ -482,7 +637,8 @@ def main() -> int:
             if exe.endswith(".js"):   # WebAssembly: node runs it
                 r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
-                    # a fault: `snakehead run` turns its wasm offset into the Python line
+                    # a fault the runtime could not resolve itself (no llvm-symbolizer): `snakehead
+                    # run` turns its wasm offset into the Python line
                     r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env={**(cc_env or os.environ), **extra_env})
             else:
                 r = run([exe, *pargs], env=run_env)
@@ -507,28 +663,49 @@ def main() -> int:
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
             stdout_known = stdout_known or wasm_known
+            # with the mini collector, a program that needs a larger arena than the one given
+            if (args.gc_mini is not None and "gc-mini: " in r.stderr and " bytes asked for" in r.stderr
+                    and not args.gc_mini_grow
+                    and MINI_ARENA_NEEDS.get(program, 0) > args.gc_mini + (args.gc_mini_large or 0)):
+                rows.append(f"| {program} | {label} | arena too small: needs {MINI_ARENA_NEEDS[program] >> 10} KiB | | | |")
+                continue
+            # on WebAssembly, a recursion past its limit (KNOWN_WASM_DEPTH)
+            depth_known = (exe.endswith(".js") and program in KNOWN_WASM_DEPTH
+                           and exception_type(r.stderr) == "RecursionError")
             same = (r.stdout == py.stdout or stdout_known, r.returncode == py.returncode,
-                    exception_type(r.stderr) == exception_type(py.stderr), report == py_report or message_known)
+                    exception_type(r.stderr) == exception_type(py.stderr) or depth_known,
+                    report == py_report or message_known or depth_known)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
                            else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
             report_text = "" if not compared or not py_report else (
-                "known difference (CodeView)" if known and same[3]
+                "known difference (SPEC.md 8.1 item 3: RecursionError at 200)" if depth_known
+                else "known difference (CodeView)" if known and same[3]
                 else f"known difference ({KNOWN_MESSAGES[program]})" if message_known
                 else "same" if same[3] else f"DIFFERENT ({first_difference(report, py_report)})")
-            if compared and not same[3]:
+            if compared and not same[3] and not depth_known:
                 sys.stderr.write(f"--- {program} ({label}): the report\n{report}\n--- CPython's\n{py_report}\n")
             rows.append(f"| {program} | {label} | {stdout_text} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
-                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
+                        f"{'known difference' if depth_known else 'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
         rows.insert(0, "Built in the release profile (--release).\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
+    if args.store_entry:
+        rows.insert(0, "Built with T7's store entry on (--store-entry).\n")
+    if args.gc_mini is not None:
+        rows.insert(0, f"Built with the mini collector in an arena of {args.gc_mini} bytes (--gc-mini)"
+                    + (f", a large-object arena of {args.gc_mini_large}" if args.gc_mini_large else "")
+                    + (", growing" if args.gc_mini_grow else "") + ".\n")
+    if args.poison_freed:
+        rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
+    if args.assert_ranges:
+        rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
     print("\n".join(rows))
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1

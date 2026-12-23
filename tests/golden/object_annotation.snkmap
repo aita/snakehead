@@ -1,0 +1,30 @@
+snakehead-sourcemap 1
+file object_annotation.cppm object_annotation.py
+20 6 class N:
+file object_annotation.impl.cpp object_annotation.py
+20 7 def __enter__(self) -> int:
+25 8 return 1
+f 21 26 7 __enter__
+29 10 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) -> None:
+f 30 35 10 __exit__
+47 14 def f(x: object) -> str:
+54 15 if isinstance(x, int):
+57 16 return "int " + str(x + 1)
+67 17 if isinstance(x, str):
+70 18 return "str " + x
+80 19 return "other"
+f 48 81 14 f
+84 22 def g(xs: list[object]) -> int:
+89 23 return len(xs)
+f 85 90 22 g
+93 26 def h(a: Any) -> object:
+98 27 return a
+f 94 99 26 h
+102 30 y: object = 3
+114 31 with N() as n:
+122 32 print(n)
+l 118 124
+126 31 with N() as n:
+128 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 103 166 1 <module>
+169 30 y: object = 3

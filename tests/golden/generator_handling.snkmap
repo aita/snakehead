@@ -12,108 +12,108 @@ file generator_handling.impl.cpp generator_handling.py
 0 115 main()
 45 16 raise KeyError("k")
 c 39 52 14 handler
-67 15 try:
-75 18 yield 1
-84 19 print("after a yield:", repr(sys.exception()))
-87 20 yield 2
-97 21 raise
-101 15 try:
-c 56 108 14 handler
-164 26 raise ValueError("v")
-c 159 171 24 named
-185 25 try:
-194 28 yield 1
-204 29 print("named, after a yield:", repr(sys.exception()), e is sys.exception())
-208 30 raise Oops("from the clause")
-213 25 try:
-c 175 220 24 named
-280 35 raise KeyError("outer")
-c 274 287 33 nested
-297 38 raise ValueError("inner")
-c 291 304 33 nested
-319 34 try:
-328 37 try:
-337 40 yield 1
-346 41 print("inner clause:", repr(sys.exception()))
-349 37 try:
-354 42 yield 2
-363 43 print("outer clause again:", repr(sys.exception()))
-366 34 try:
-371 44 yield 3
-380 45 print("no clause:", repr(sys.exception()))
-c 308 384 33 nested
-450 49 yield 1
-459 50 print("the caller's:", repr(sys.exception()))
-461 51 yield 2
-c 440 473 48 shows_through
-522 56 try:
-531 60 yield 2
-540 61 print("finally:", repr(sys.exception()))
-542 62 raise
-545 56 try:
-c 515 553 54 in_finally
-563 57 yield 1
-573 58 raise IndexError("i")
-c 557 580 54 in_finally
-589 61 print("finally:", repr(sys.exception()))
-591 62 raise
-c 584 593 54 in_finally
-608 55 try:
-616 64 print("bare raise in a finally gave", repr(e))
-618 65 yield 3
-628 55 try:
-c 597 635 54 in_finally
-702 71 raise KeyError(i)
-c 696 709 68 breaks
-722 69 for i in range(3):
-725 70 try:
-734 73 yield i
-743 74 if i == 1:
-744 75 break
-748 70 try:
-753 76 print("after the loop:", repr(sys.exception()))
-756 77 yield 10
-c 713 768 68 breaks
-817 80 def main() -> None:
-823 81 try:
-826 82 for v in handler():
-829 83 print("got", v, repr(sys.exception()))
-832 82 for v in handler():
-l 824 833
-835 85 print("caught", repr(e))
-l 834 836
-837 81 try:
-838 87 try:
-841 88 for v in named():
-844 89 print("got", v)
-846 88 for v in named():
-l 839 847
-849 91 print("caught", repr(e), "context", repr(e.__context__))
-l 848 851
-852 87 try:
-853 93 for v in nested():
-856 94 print("got", v)
-858 93 for v in nested():
-859 96 g = shows_through()
-861 97 print(next(g))
-864 98 try:
-868 99 raise LookupError("caller's")
-l 865 870
-874 101 print(next(g))
-l 871 877
-878 98 try:
-879 102 try:
-882 103 next(g)
-l 880 884
-886 105 print("done")
-l 885 887
-888 102 try:
-889 107 for v in in_finally():
-895 108 print("got", v)
-l 891 898
-l 899 901
-902 107 for v in in_finally():
-903 110 for v in breaks():
-906 111 print("got", v)
-908 110 for v in breaks():
-f 818 909 80 main
+70 15 try:
+84 18 yield 1
+95 19 print("after a yield:", repr(sys.exception()))
+99 20 yield 2
+111 21 raise
+119 15 try:
+c 56 129 14 handler
+186 26 raise ValueError("v")
+c 181 193 24 named
+210 25 try:
+226 28 yield 1
+238 29 print("named, after a yield:", repr(sys.exception()), e is sys.exception())
+245 30 raise Oops("from the clause")
+255 25 try:
+c 197 265 24 named
+326 35 raise KeyError("outer")
+c 320 333 33 nested
+343 38 raise ValueError("inner")
+c 337 350 33 nested
+368 34 try:
+383 37 try:
+398 40 yield 1
+409 41 print("inner clause:", repr(sys.exception()))
+416 37 try:
+424 42 yield 2
+435 43 print("outer clause again:", repr(sys.exception()))
+442 34 try:
+450 44 yield 3
+461 45 print("no clause:", repr(sys.exception()))
+c 354 466 33 nested
+536 49 yield 1
+547 50 print("the caller's:", repr(sys.exception()))
+550 51 yield 2
+c 523 564 48 shows_through
+614 56 try:
+623 60 yield 2
+632 61 print("finally:", repr(sys.exception()))
+634 62 raise
+637 56 try:
+c 607 645 54 in_finally
+655 57 yield 1
+665 58 raise IndexError("i")
+c 649 672 54 in_finally
+681 61 print("finally:", repr(sys.exception()))
+683 62 raise
+c 676 685 54 in_finally
+703 55 try:
+718 64 print("bare raise in a finally gave", repr(e))
+721 65 yield 3
+736 55 try:
+c 689 746 54 in_finally
+814 71 raise KeyError(i)
+c 808 821 68 breaks
+837 69 for i in range(3):
+841 70 try:
+854 73 yield i
+863 74 if i == 1:
+864 75 break
+870 70 try:
+875 76 print("after the loop:", repr(sys.exception()))
+879 77 yield 10
+c 825 893 68 breaks
+943 80 def main() -> None:
+954 81 try:
+957 82 for v in handler():
+964 83 print("got", v, repr(sys.exception()))
+969 82 for v in handler():
+l 955 971
+973 85 print("caught", repr(e))
+l 972 975
+976 81 try:
+977 87 try:
+980 88 for v in named():
+987 89 print("got", v)
+991 88 for v in named():
+l 978 993
+995 91 print("caught", repr(e), "context", repr(e.__context__))
+l 994 998
+999 87 try:
+1000 93 for v in nested():
+1007 94 print("got", v)
+1011 93 for v in nested():
+1013 96 g = shows_through()
+1017 97 print(next(g))
+1025 98 try:
+1029 99 raise LookupError("caller's")
+l 1026 1031
+1035 101 print(next(g))
+l 1032 1043
+1044 98 try:
+1045 102 try:
+1048 103 next(g)
+l 1046 1052
+1054 105 print("done")
+l 1053 1056
+1057 102 try:
+1058 107 for v in in_finally():
+1068 108 print("got", v)
+l 1062 1074
+l 1075 1079
+1080 107 for v in in_finally():
+1081 110 for v in breaks():
+1088 111 print("got", v)
+1092 110 for v in breaks():
+f 944 1094 80 main

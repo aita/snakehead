@@ -1,0 +1,228 @@
+# Differences from CPython, warnings and what is missing
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## Differences from CPython (documented)
+
+- An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
+  `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
+  CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
+
+- A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
+  `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
+  when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
+  closes it as its last reference goes (SPEC.md 5.2 A8, 8.1 item 1). **A generator a named
+  variable still holds when its function returns** (`g = gen()`, then `break` out of `for x in
+  g`) is not closed at that return: its `finally` runs after the collection that finds it
+  or at the program's end, and CPython's `Exception ignored in: <generator ...>` report for an
+  exception it raises appears at that later point. It is never closed only when the program ends
+  first and its end closes nothing (under a host that returns before a collection finds it and
+  does not call `snakehead::close_suspended_generators()`; a stand-alone program's fatal error or
+  its end's close limit: SPEC.md 8.1 item 1). A `for` loop
+  whose only iterator is the generated object (`for x in gen()`) still calls `close()` at once,
+  as CPython does (5.2 A8; `tests/cases/generator_scope_exit.py` pins both sides).
+- A conversion to int past 64 bits (`int(1e300)`, until C9), which stays a fault no except clause
+  catches, runs a generator's `finally` to its end without suspending at a `yield` in it; every exception,
+  an operation's error included, suspends there as in CPython (C3).
+- The report of an exception ignored while a loop closes a generator (CPython's
+  "Exception ignored while closing generator") gives no address, and for a generator that
+  ignored GeneratorExit no line (`tests/expect/generators/ignored_generator_exit.py`).
+- A yield's value is the send type `S` (as mypy and ty): resumed with
+  None where `S` cannot hold it (`next()`, a for loop, `send(None)`), it raises TypeError where
+  the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
+  with None, ..."), where CPython goes on with the None and fails at the first operation that
+  does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- Reflection (section 6; Reflection): where the member table cannot prove CPython's
+  answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
+  method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
+  or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
+  once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
+  `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
+  and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
+  the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
+  is left out.)
+
+## Warnings
+
+**CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
+lexer (`compiler/lib/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
+literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
+at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
+literal", hexadecimal, octal, binary or imaginary; CPython warns before a keyword and rejects
+the rest). `compiler/lib/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
+(`Front`), before the checker, rejects what CPython's code generator warns of: `is` / `is not`
+with a constant other than None, True, False and `...`, or a tuple of constants; an assert of a
+non-empty tuple; a call of a literal; a literal subscripted that cannot be (None, `...`, a
+number, a set, a generator expression, a lambda); a str, bytes, tuple or list literal indexed by
+a literal that is not an int or a slice. `return`, `break` and `continue` leaving a `finally`
+(PEP 765) are the checker's errors, as before. `tests/rejects/syntaxwarning_*.py` and the
+finally rejects carry a line `# cpython: SyntaxWarning`, and `tests/rejects_test.py` checks, under
+CPython 3.14 or later, that CPython warns of each.
+
+Where the compiler compiles code whose behaviour differs from CPython (SPEC.md 8.1), it says so
+when the program is checked or built, on stderr (`Syntax.Diag.warn`), after the last run of
+the checker (inference runs it several times; each run starts the list again):
+
+```
+prog.py:4:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+```
+
+- Three tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
+  ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
+  raises"), for code that raises whenever it runs, as it does in CPython:
+  a read the order of initialisation of an import cycle shows always fails (D1,
+  modules.md).
+- `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
+  the line silences the warnings of those tags there.
+- `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,
+  `build` and `run`, and the same for `cpython-may-diff` and `always-raises`; `error` prints
+  them as errors and stops.
+- A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
+  site, with "(and N more sites)"; the others once per site.
+- A probe whose code is not compiled gives none (`Diag.quietly`).
+- `cpython-diff` (certain): an int converted where a float is expected (the argument,
+  variable, field, return value, element of a list, dict or tuple literal, or a `float | ...`
+  union), by the checker (`Types.int_as_float`); a constant int expression whose wrapped value
+  is not CPython's, at its outermost operation (`Types.warn_wrapped`, from `Builtins.int_binop`
+  and unary minus: SPEC.md 8.1 item 20).
+- `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
+  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace" and
+  "backslashreplace" are applied). By `Passes.cpython_diffs`
+  after the analyses: a function or method on a
+  cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
+  without those through a host function that re-enters script code, which the depth counting
+  of `Effects.is_recursive_*` does count: a cycle through the host is a real cycle left
+  unreported, an accepted false negative); a generator that yields inside
+  `try`/`finally` or `with`. A method warns once, as `Class.method`: a generator method's
+  function (`Class_method`) and an Enum method's take the method's name, and a function at the
+  place of one already warned is not warned again. The modules of `stdlib/` are not checked
+  (SPEC.md 4.3 lists their differences). Then `hash()` of a str (once per build); `math.sin`/`math.cos` (once
+  per module); `float ** float` whose base may be negative and exponent fractional; `hash()` of
+  a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
+  SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
+- `tests/warnings_test.py` checks what `tests/warnings/*.py` print (`*.expected`) and the
+  options. The inference's warning of a function never called is printed as before (not one of
+  these tags).
+
+## Not yet
+
+- Standard modules beyond the supported part (tier 1), each with what it waits on:
+  `collections` (`deque`, `defaultdict`, `Counter`, `OrderedDict` with `move_to_end`): the
+  loader takes `collections` as one of Snakehead's own modules (for `collections.abc`), so a
+  `stdlib/collections/` would not be read, and `front.ml` is being rewritten in parallel; the
+  classes also need dunder methods on user classes (`__len__`, `__iter__`, `__getitem__`,
+  `__setitem__`, `__contains__`, `__bool__`), which Snakehead does not call yet. `key=` of
+  `bisect`, `heapq.nsmallest`/`nlargest`/`merge` and `groupby`, `accumulate()` with a function
+  of two types and `reduce()` with an initial value of another type: their signatures need
+  generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
+  of other than two arguments and `zip_longest` of other than two iterables of one type (their
+  types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
+  `functools.partial` (ParamSpec), `cache`, `lru_cache`, `total_ordering` and `wraps`
+  (function and class decorators), `cmp_to_key` (sort keys that are objects).
+  `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
+  values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
+  in-place forms). `abc.ABCMeta`, `register()`, abstract properties and class methods.
+  The rest list, `math`, `random`, `time` and `sys` included, is in the table under
+  Standard modules. A fault in a standard module is reported at its own line, not the caller's
+  as CPython's C modules are. An iterator the modules make holds a generator it was given open
+  where CPython closes it when dropped.
+- Generators beyond the supported part: a suspension evaluated only sometimes (in a later
+  operand of `and`, `or` or a comparison chain, a branch of a conditional expression, an
+  assert's message), in an assignment target or a format spec, or in the condition of a while
+  with an else clause; `yield from` or `await` inside a try or a with inside a finally clause;
+  `yield from` a generator whose send type has None in one sent another type (what a `next()`
+  of the outer one sends the inner one would be the outer type's nothing, not the None
+  CPython sends); `StopIteration.value`
+  (typeshed types it `Any`: it waits on `Any` narrowed where written); a generator nested in
+  a method or a generic function, or sharing a variable assigned again or `nonlocal`.
+- Coroutines beyond the supported part (each waits on a decision): async generators and `async
+  for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
+  awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a
+  host's generic `Future[T]` is SPEC.md 9.5 S2).
+- dict and set beyond the supported part: dict views' `isdisjoint()` and `.mapping`, and the
+  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)` and
+  printing a set (CPython's set order is its hash order),
+  dataclasses hashed by their fields with float or fixed-width fields, or with subclasses, as
+  keys.
+- str: `str.format()` and `%` of a template that is not a literal.
+- Generator expressions other than as the one argument of `sum`, `min`, `max`, `any`, `all`,
+  `sorted`, `list`, `set` or `str.join` (for example `for x in (... for ...)` or one assigned to a
+  variable), and `min`/`max` of a generator expression with `key=`: these are nested generators
+  (with "generators nested in functions" under Generators).
+- Modules beyond the supported part:
+  - Waiting on later steps:
+    - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time (PR 4c), cycles compile as one C++ unit (4b), and `snakehead check` accepts them (4a);
+    - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
+    - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
+    - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
+  - Rejected:
+    - a module as a value (only `m.name`);
+    - another module's private names;
+    - an import inside a compound statement or a class body;
+    - `from m import *` inside a function (Python rejects it too).
+  - Checking only the modules an edit
+  concerns: the C++ build is incremental, but the front end checks the whole program on any
+  change (reachability and the effects over overrides are whole-program; it takes a fraction
+  of a second against seconds per C++ module).
+- Enums beyond the supported part: dunder methods other than `__str__` and `__repr__`, an
+  IntFlag's negative values, and an IntEnum, StrEnum or IntFlag member passed to builtins other
+  than those listed under Enums.
+- Range proofs beyond R1's (counters bounded by lengths and length aliases of local
+  lists, below): calls in the loop body (R3, after B2), `while` loops, lists of known length;
+  no hoisting of loop-invariant conversions.
+- Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
+  generated `__repr__` (CPython shows its address: rejected, as is printing a
+  `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only
+  `__str__`, even where a subclass adds `__repr__`), a format spec on an object whose class has
+  no `__format__` of its own or inherited (even where a subclass has one), a union or a
+  `T | None` printed alone whose `__str__` may raise or formatted where its class has a
+  `__format__`, `yield` with a range over a computed stop, `__post_init__` in a frozen
+  dataclass, `return NotImplemented` in `__eq__` where it can be reached (it reads as False;
+  CPython falls back to identity). A float field that is nan makes two dataclasses unequal
+  even when CPython finds the same float object in both (its identity check); the same object
+  is equal to itself.
+- Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
+  class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
+  default factory outside `__init__` other than a literal, an InitVar with a factory or in a
+  frozen dataclass, `asdict()` of fields of several types (a dict of mixed values) or of
+  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `replace()`,
+  `astuple()` and `asdict()` of an expression other than a variable or of a class with
+  subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
+  with an `__init__` or from a host class, order comparisons of a class with subclasses or of
+  a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
+  of a type other than a constant's or in a generic class, a ClassVar read through an
+  expression other than a variable, `__eq__` written in a class below a dataclass compared
+  through the dataclass's type, and a generated `__repr__` or `__eq__` replacing one written
+  in a base class.
+- Generics beyond the supported part: type parameter defaults (PEP 696), operators other than
+  `+ - * / // %`, unary `-` and comparisons on constrained type parameters, a generic function as
+  a value where the type expected has type parameters of the callee open once the call's
+  other arguments are checked,
+  and deriving from a generic class.
+- Closures beyond the supported part: `nonlocal` of a variable assigned only after the nested
+  function; a closure in a generator sharing a parameter the generator changes (its cell, made
+  when a function starts, is not one of the generator's fields yet); generic methods and host
+  classes' methods as values.
+- match statements beyond the supported part: `__match_args__` written in a class (only
+  dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of
+  anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
+  never matches a str).
+- Unions beyond the supported part: `isinstance` on a value that is not a union, operations
+  other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
+  them across members), `==` on unions with float, list, tuple or class members, narrowing an
+  expression other than a local or a field of a local or self (`m.name` of an Enum member),
+  fixed-width members.
+- `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by
+  `type(x) is T` or by a `match` value pattern; storing a list, dict or set of another element
+  type, a tuple, an Enum member, a function or an instance of a generic class as `Any`; `is`
+  between two `Any` values; printing or comparing a container of `Any` values; an augmented
+  assignment to a narrowed field.
+- Host APIs beyond the supported part: a `frozenset` across the boundary; a host method that
+  re-enters script code or a static one; a virtual host method's
+  allocations checked at run time (SPEC.md 5.2 B18); `@borrows` (B1); a `snakehead::fn` or a list as a traced host field (keep them in
+  a Handle or a root tracer); traced fields of classes of another API; downcasting a host
+  class to a script class (`isinstance` on a value that is not a union, see Unions); a host
+  function returning a nullable pointer (`T | None`); no pyproject for the package (tests put
+  `python/` on the path).

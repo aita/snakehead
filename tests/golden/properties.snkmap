@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file properties.cppm properties.py
+52 7 class Rect:
+77 20 class Square(Rect):
+91 29 class Counter:
+file properties.impl.cpp properties.py
+g 30
+g 36
+42 12 def area(self) -> float:
+47 13 return self.w * self.h
+f 43 48 12 area
+51 16 def label(self) -> str:
+56 17 return f"{self.w}x{self.h}"
+f 52 57 16 label
+73 21 def __init__(self, s: float) -> None:
+78 22 super().__init__(s, s)
+f 74 79 21 __init__
+82 25 def label(self) -> str:
+87 26 return "square " + str(self.w)
+f 83 88 25 label
+104 30 def __init__(self) -> None:
+111 31 self.items: list[int] = []
+f 105 115 30 __init__
+118 34 def total(self) -> int:
+123 35 return sum(self.items)
+f 119 124 34 total
+127 38 def first(self) -> int | None:
+132 39 return self.items[0] if self.items else None
+f 128 134 38 first
+137 42 def last(self) -> int:
+142 43 return self.items[-1]
+f 138 143 42 last
+158 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+178 47 for s in shapes:
+185 48 print(s.label, s.area)
+194 49 print(shapes[0], shapes[0].area * 2)
+208 50 c = Counter()
+217 51 print(c.total, c.first)
+229 52 c.items.append(5)
+231 53 c.items.append(7)
+234 54 print(c.total, c.first, c.last)
+252 55 c2 = Counter()
+260 56 try:
+264 57 print(c2.last)
+l 261 271
+273 59 print("IndexError", e)
+l 272 275
+276 56 try:
+f 159 277 1 <module>
+280 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]

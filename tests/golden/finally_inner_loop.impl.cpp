@@ -38,9 +38,15 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
+    SNK_ROOTS(depth_.context(), decltype(items), snakehead::Int,
+              snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, items);
+    snakehead::shadow::root<1>(snk_roots_, total);
     snakehead::try_(
         [&] {
-            total = snakehead::list_sum(items);
+            snakehead::shadow::root<1>(snk_roots_, total = snakehead::list_sum(items));
+            snakehead::shadow::root<0>(snk_roots_, items);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             SNK_FRAME(void);
@@ -52,17 +58,21 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
                 if (i > 10) {
                     break;
                 }
-                total += i;
+                snakehead::shadow::root<1>(snk_roots_, total += i);
             }
             while (true) {
                 SNK_SAFEPOINT(16);
                 break;
             }
             snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> first = first_closure_0{};
+            snakehead::shadow::root<2>(snk_roots_, first);
             // L24: total += first(items)
             snakehead::Int result_1 = first(items);
+            snakehead::shadow::root<3>(snk_roots_, result_1);
+            snakehead::shadow::root<0>(snk_roots_, items);
             SNK_CHECK(24);
-            total += result_1;
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, total += result_1);
         }));
     SNK_PASS
     return total;
@@ -75,9 +85,11 @@ void nested()
     SNK_FRAME(void);
     SNK_ENTER();
     for (std::int64_t round = 0; round < 2; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(29);
         const std::int64_t round_end_1 = snakehead::range_block_end(round, 2, 1);
         for (; round < round_end_1; round++) {
+            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -92,6 +104,7 @@ void nested()
                 }),
                 snakehead::finally([&] {
                     for (std::int64_t j = 0; j < 5; j++) {
+                        snakehead::shadow::safe_point();
                         if (j == 2) {
                             break;
                         }
@@ -115,14 +128,24 @@ void snk_h_top()
                                                                                                   3,
                                                                                                   20,
                                                                                                   4});
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, cleanup_1);
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
     snakehead::print(cleanup_1);
+    snakehead::shadow::root<0>(snk_roots_, cleanup_1);
+    snakehead::shadow::safe_point();
     // L43: print(cleanup([]))
     snakehead::Int cleanup_2 = ::snk::finally_inner_loop::cleanup(snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<1>(snk_roots_, cleanup_2);
     SNK_CHECK(43);
+    snakehead::shadow::safe_point();
     snakehead::print(cleanup_2);
+    snakehead::shadow::root<1>(snk_roots_, cleanup_2);
+    snakehead::shadow::safe_point();
     ::snk::finally_inner_loop::nested();
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (finally_inner_loop.py's top): it runs once, at the first import of the module (again after one that raised).

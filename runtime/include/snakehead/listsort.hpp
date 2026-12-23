@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // snakehead::detail::listsort: CPython's list sort (Timsort with the powersort merge policy), so
 // that list.sort(), sorted(), and both with key= and reverse=True, make the comparisons CPython
 // makes, in the same order and with the same operands. Where `<` is not a total order (a float

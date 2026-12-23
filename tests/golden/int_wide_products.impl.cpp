@@ -25,7 +25,10 @@ snakehead::Int mix(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"mix", "int_wide_products.py", 12};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return seed * snakehead::Int(std::int64_t{2654435761}) % std::int64_t{4294967296};
+    SNK_ROOTS(depth_.context(), decltype(seed));
+    snakehead::shadow::root<0>(snk_roots_, seed);
+    return snakehead::own::mod<1>(seed * snakehead::Int(std::int64_t{2654435761}),
+                                  snakehead::Int(std::int64_t{4294967296}));
 }
 
 // L16: def main() -> None:
@@ -34,20 +37,29 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_wide_products.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int x = 3;
-    snakehead::print(x * snakehead::Int(std::int64_t{2654435761}),
-                     snakehead::Int(std::int64_t{2654435761}) * x,
-                     x * snakehead::Int(-std::int64_t{2654435761}));
-    snakehead::print(x * snakehead::Int(GOLDEN), snakehead::Int(GOLDEN) * x);
+    std::int64_t x = 3;
+    snakehead::print(x * std::int64_t{2654435761}, std::int64_t{2654435761} * x,
+                     x * -std::int64_t{2654435761});
+    snakehead::shadow::safe_point();
+    snakehead::print(x * GOLDEN, GOLDEN * x);
+    snakehead::shadow::safe_point();
     // L20: print(mix(1), mix(12345))
     snakehead::Int mix_1 = ::snk::int_wide_products::mix(1);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, mix_1);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     snakehead::Int mix_2 = ::snk::int_wide_products::mix(12345);
+    snakehead::shadow::root<1>(snk_roots_, mix_2);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     snakehead::print(mix_1, mix_2);
+    snakehead::shadow::root<0>(snk_roots_, mix_1);
+    snakehead::shadow::root<1>(snk_roots_, mix_2);
+    snakehead::shadow::safe_point();
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
-        snakehead::print(snakehead::Int(i) * x, x * snakehead::Int(i),
-                         snakehead::Int(3) * snakehead::Int(i), snakehead::Int(i) * 3);
+        snakehead::shadow::safe_point();
+        snakehead::print(i * x, x * i, 3 * i, i * 3);
     }
 }
 

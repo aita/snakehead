@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 # mypy: disable-error-code="empty-body"
 """time: the clocks and sleep(), the runtime's (declared here with @cpp).
 
@@ -6,6 +7,11 @@ on Linux; time() reads the system clock. The *_ns functions give nanoseconds as 
 sleep() blocks the thread (only where the platform allows blocking: a desktop program);
 it raises CPython's ValueError for a negative or nan length. Not yet: the calendar functions
 (localtime, strftime, struct_time) and the other clocks (process_time, thread_time).
+
+The functions' docstrings are CPython 3.14's Modules/timemodule.c.
+Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
+Changes: none.
 """
 
 from snakehead import cpp
@@ -15,41 +21,64 @@ __all__ = ["monotonic", "monotonic_ns", "perf_counter", "perf_counter_ns", "slee
 
 @cpp("snakehead::time::perf_counter", raises=False)
 def perf_counter() -> float:
-    """The monotonic clock, in seconds: for measuring intervals."""
+    """perf_counter() -> float
+
+    Performance counter for benchmarking.
+    """
     ...
 
 
 @cpp("snakehead::time::perf_counter_ns", raises=False)
 def perf_counter_ns() -> int:
-    """perf_counter() in nanoseconds."""
+    """perf_counter_ns() -> int
+
+    Performance counter for benchmarking as nanoseconds.
+    """
     ...
 
 
 @cpp("snakehead::time::perf_counter", raises=False)
 def monotonic() -> float:
-    """The monotonic clock, in seconds (perf_counter's)."""
+    """monotonic() -> float
+
+    Monotonic clock, cannot go backward.
+    """
     ...
 
 
 @cpp("snakehead::time::perf_counter_ns", raises=False)
 def monotonic_ns() -> int:
-    """monotonic() in nanoseconds."""
+    """monotonic_ns() -> int
+
+    Monotonic clock, cannot go backward, as nanoseconds.
+    """
     ...
 
 
 @cpp("snakehead::time::time", raises=False)
 def time() -> float:
-    """The system clock: seconds since the epoch."""
+    """time() -> floating-point number
+
+    Return the current time in seconds since the Epoch.
+    Fractions of a second may be present if the system clock provides them.
+    """
     ...
 
 
 @cpp("snakehead::time::time_ns", raises=False)
 def time_ns() -> int:
-    """time() in nanoseconds."""
+    """time_ns() -> int
+
+    Return the current time in nanoseconds since the Epoch.
+    """
     ...
 
 
 @cpp("snakehead::time::sleep")
 def sleep(secs: int | float, /) -> None:
-    """Block for secs seconds."""
+    """sleep(seconds)
+
+    Delay execution for a given number of seconds.  The argument may be
+    a floating-point number for subsecond precision.
+    """
     ...

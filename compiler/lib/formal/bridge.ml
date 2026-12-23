@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
    errors): a constructor added to the HIR stops the build until this file decides about it.
    A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
@@ -540,6 +541,7 @@ let builtin_name (b : bkind) =
   | JobOp _
   | ExecutorNew
   | Reflect _ -> "another built-in"
+  | Dyn _ | DynTo _ -> "an operation of dynamic code"
 
 (* One function's locals: vid -> number; and in a method or an __init__, the local that holds
    the object (`self`), once it may be read. *)
@@ -785,7 +787,7 @@ and opaque env ls (x : expr) : F.expr option =
     | IsNone _
     | EnumMember _
     | Comp _
-    | Bytes _ -> None in
+    | Bytes _ | BigInt _ -> None in
   match call with
   (* inference: reading or making an exception object, or a test of one, is of its type *)
   | None when env.opq = 3 && of_exception x ->
@@ -809,6 +811,7 @@ and opaque env ls (x : expr) : F.expr option =
 and expr_in env ls (x : expr) : F.expr =
   match[@warning "-4"] x.e with
   | Int n -> F.Int (Big_int_Z.big_int_of_int64 n)
+  | BigInt n -> F.Int (Z.of_string (Syntax.Bigint.to_string n))
   | Bool b -> F.Bool b
   | None_ -> F.None_
   | Local v when v.vglobal <> None -> F.Global (global env v)
@@ -1044,7 +1047,7 @@ and chain env ls mk = function
 (* The slice evaluates `o.f = e` object first, CPython value first: only an object that is a
    local or `self` (so the order cannot show) is taken. *)
 let target env ls (o : expr) =
-  match o.e with Local _ | Self -> expr env ls o | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> outside "a field store on an object that is not a local"
+  match o.e with Local _ | Self -> expr env ls o | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _ | BigInt _) -> outside "a field store on an object that is not a local"
 
 let rec stmt env ls (s : stmt) : F.stmt =
   match[@warning "-4"] s.s with
@@ -1741,7 +1744,7 @@ let uncovered u =
           | Operator _
           | EnumMember _
           | Comp _
-          | Bytes _ -> false)) (Hir.stmt_exprs s))) (unit_body u)
+          | Bytes _ | BigInt _ -> false)) (Hir.stmt_exprs s))) (unit_body u)
 
 (* The opaque constructs of a translated body. *)
 let rec opaques_e (e : F.expr) =

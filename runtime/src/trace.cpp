@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, the host trace (trace.hpp): the file, the objects' numbers, and the events
 // the runtime itself writes (a host's line on stdout, a fatal error).
 

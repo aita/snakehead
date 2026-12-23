@@ -24,9 +24,14 @@ snakehead::Int add_pop(snakehead::Int v)
     static constexpr snakehead::Function fn_{"add_pop", "sort_modified_empty.py", 10};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
     ::snk::sort_modified_empty::xs.append(v);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::safe_point();
     ::snk::sort_modified_empty::xs.pop();
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     return v;
 }
 
@@ -36,8 +41,13 @@ snakehead::Int add_clear(snakehead::Int v)
     static constexpr snakehead::Function fn_{"add_clear", "sort_modified_empty.py", 16};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
     ::snk::sort_modified_empty::xs.insert(0, v);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::safe_point();
     ::snk::sort_modified_empty::xs.clear();
+    snakehead::shadow::safe_point();
     return v;
 }
 
@@ -47,8 +57,11 @@ snakehead::Int add_keep(snakehead::Int v)
     static constexpr snakehead::Function fn_{"add_keep", "sort_modified_empty.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
     if (v == 1) {
         ::snk::sort_modified_empty::xs.append(9);
+        snakehead::shadow::safe_point();
     }
     return -v;
 }
@@ -69,8 +82,10 @@ snakehead::Int reads(snakehead::Int v)
     static constexpr snakehead::Function fn_{"reads", "sort_modified_empty.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return v + snakehead::len(::snk::sort_modified_empty::xs) +
-           snakehead::list_sum(::snk::sort_modified_empty::xs);
+    SNK_ROOTS(depth_.context(), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
+    return snakehead::own::add<1>(v + snakehead::len(::snk::sort_modified_empty::xs),
+                                  snakehead::list_sum(::snk::sort_modified_empty::xs));
 }
 
 // L37: def sort_inside(v: int) -> int:
@@ -79,7 +94,10 @@ snakehead::Int sort_inside(snakehead::Int v)
     static constexpr snakehead::Function fn_{"sort_inside", "sort_modified_empty.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
     ::snk::sort_modified_empty::xs.sort(false);
+    snakehead::shadow::safe_point();
     return v;
 }
 
@@ -89,34 +107,45 @@ void main()
     static constexpr snakehead::Function fn_{"main", "sort_modified_empty.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
-    for (snakehead::fn<snakehead::Int(snakehead::Int)> key : snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{::snk::sort_modified_empty::add_pop,
-                                                                                                                            ::snk::sort_modified_empty::add_clear,
-                                                                                                                            ::snk::sort_modified_empty::add_keep,
-                                                                                                                            ::snk::sort_modified_empty::clear_only,
-                                                                                                                            ::snk::sort_modified_empty::reads,
-                                                                                                                            ::snk::sort_modified_empty::sort_inside}) {
-        SNK_SAFEPOINT(43);
-        ::snk::sort_modified_empty::xs.set_slice(nullptr, nullptr,
-                                                 snakehead::list<snakehead::Int>{3, 1, 2});
-        SNK_CHECK(44);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                ::snk::sort_modified_empty::xs.sort_by(key, false);
-                SNK_CHECK(46);
-                snakehead::print("sorted", ::snk::sort_modified_empty::xs);
-            },
-            snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                snakehead::print("ValueError:", snakehead::exception_str(e),
-                                 ::snk::sort_modified_empty::xs);
-            }));
-        SNK_PASS
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide,
+              snakehead::fn<snakehead::Int(snakehead::Int)>);
+    {
+        auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{::snk::sort_modified_empty::add_pop,
+                                                                                           ::snk::sort_modified_empty::add_clear,
+                                                                                           ::snk::sort_modified_empty::add_keep,
+                                                                                           ::snk::sort_modified_empty::clear_only,
+                                                                                           ::snk::sort_modified_empty::reads,
+                                                                                           ::snk::sort_modified_empty::sort_inside};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        for (snakehead::fn<snakehead::Int(snakehead::Int)> key : snk_held_1) {
+            snakehead::shadow::root<1>(snk_roots_, key);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(43);
+            ::snk::sort_modified_empty::xs.set_slice(nullptr, nullptr,
+                                                     snakehead::list<snakehead::Int>{3, 1, 2});
+            SNK_CHECK(44);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    ::snk::sort_modified_empty::xs.sort_by(key, false);
+                    snakehead::shadow::root<1>(snk_roots_, key);
+                    SNK_CHECK(46);
+                    snakehead::print("sorted", ::snk::sort_modified_empty::xs);
+                },
+                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    snakehead::print("ValueError:", snakehead::exception_str(e),
+                                     ::snk::sort_modified_empty::xs);
+                }));
+            SNK_PASS
+        }
     }
     ::snk::sort_modified_empty::xs.set_slice(nullptr, nullptr,
                                              snakehead::list<snakehead::Int>{3, 1, 2});
     SNK_CHECK(50);
+    snakehead::shadow::safe_point();
     ::snk::sort_modified_empty::xs.sort_by(::snk::sort_modified_empty::add_pop, true);
     SNK_CHECK(51);
+    snakehead::shadow::safe_point();
 }
 
 // sort_modified_empty.py's top, which the initialisation runs.
@@ -125,9 +154,13 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "sort_modified_empty.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::sort_modified_empty::xs = snakehead::shaded(snakehead::list<snakehead::Int>{3, 1, 2});
+    ::snk::sort_modified_empty::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{3,
+                                                                                                                               1,
+                                                                                                                               2});
+    snakehead::shadow::safe_point();
     ::snk::sort_modified_empty::main();
     SNK_CHECK(54);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (sort_modified_empty.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * Several heaps (S1): a heap per thread, each allocating and collecting
  * in test mode at once, with no missed mark and no pointer across heaps; a

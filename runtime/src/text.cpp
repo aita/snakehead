@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, text: to_text (float repr in Python's spelling), print.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
@@ -17,8 +18,10 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/trace.hpp"
+#include "snakehead/bigint.hpp"
 #endif
 
 namespace snakehead {
@@ -27,7 +30,12 @@ std::string to_text(const str& s) { return s.text(); }
 std::string to_text(const char* s) { return s; }
 std::string to_text(bool v) { return v ? "True" : "False"; }
 std::string to_text(int v) { return to_text(static_cast<std::int64_t>(v)); }
+#if SNAKEHEAD_BIGINT
+// a big one: its decimal digits, CPython's ValueError past 4300 (pending, the text empty)
+std::string to_text(Int v) { return v.is_small() ? to_text(v.value()) : bigint::to_decimal(v.word()); }
+#else
 std::string to_text(Int v) { return to_text(v.value()); }
+#endif
 std::string to_text(std::uint64_t v) { return std::to_string(v); }
 
 std::string to_text(std::int64_t v)
@@ -86,6 +94,8 @@ std::string to_text(double v)
 
 std::string fixed(double v, int digits)
 {
+    if (std::isnan(v))   // CPython never writes a sign for a nan, whatever its sign bit
+        return "nan";
     char buf[512];
     auto r = std::to_chars(buf, buf + sizeof buf, v, std::chars_format::fixed, digits);
     return std::string(buf, r.ptr);
@@ -114,7 +124,7 @@ namespace {
 // lock), so it may be called from two threads at once.
 LineSink line_sink = nullptr;
 void* line_sink_data = nullptr;
-std::mutex output_lock;
+snakehead::os::mutex output_lock;
 // With a sink: the start of a line print(end=...) wrote on this thread, until its newline
 // (stdout's, stderr's), or until the thread's job ends (flush_partial_lines).
 thread_local std::string sink_pending[2];
@@ -131,7 +141,7 @@ void to_sink(LineSink sink, void* data, std::FILE* stream, const std::vector<std
 
 void set_line_sink(LineSink sink, void* data)
 {
-    std::lock_guard<std::mutex> hold(output_lock);
+    std::lock_guard<snakehead::os::mutex> hold(output_lock);
     line_sink = sink;
     line_sink_data = data;
 }
@@ -198,11 +208,12 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
     char message[160];
     const int n = count == 1
         ? std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode character '\\u%04x' in position %zu: surrogates not allowed",
-              static_cast<unsigned>(surrogate_value(piece, at)), position)
+              "'utf-8' codec can't encode character '\\u%04x' in position %lu: surrogates not allowed",
+              static_cast<unsigned>(surrogate_value(piece, at)), static_cast<unsigned long>(position))
         : std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode characters in position %zu-%zu: surrogates not allowed",
-              position, position + count - 1);
+              "'utf-8' codec can't encode characters in position %lu-%lu: surrogates not allowed",
+              static_cast<unsigned long>(position), static_cast<unsigned long>(position + count - 1));
+    detail::stage_unicode_error("utf-8", piece, position, position + count, "surrogates not allowed");
     fault_message(FaultKind::UnicodeEncodeError, message, static_cast<std::size_t>(n));
 }
 
@@ -212,7 +223,7 @@ void write_line(std::FILE* stream, const std::string& line)
     LineSink sink = nullptr;
     void* data = nullptr;
     {
-        std::lock_guard<std::mutex> hold(output_lock);
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
         sink = line_sink;
         data = line_sink_data;
         if (sink == nullptr) {
@@ -241,7 +252,7 @@ void write_text(std::FILE* stream, const std::string& text)
     LineSink sink = nullptr;
     void* data = nullptr;
     {
-        std::lock_guard<std::mutex> hold(output_lock);
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
         sink = line_sink;
         data = line_sink_data;
         if (sink == nullptr) {
@@ -270,7 +281,7 @@ void flush_partial_lines()
     LineSink sink = nullptr;
     void* data = nullptr;
     {
-        std::lock_guard<std::mutex> hold(output_lock);
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
         sink = line_sink;
         data = line_sink_data;
     }

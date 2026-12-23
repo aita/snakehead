@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """heapq: heap queue functions on lists, CPython 3.14's algorithm.
 
 The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered
@@ -6,7 +7,8 @@ and nlargest() (a key of another type than the elements needs generic overloads)
 
 Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim
 Peters and Raymond Hettinger): the push, pop, replace and heapify functions, their max-heap
-forms, the sifts, merge() and some docstrings. Copyright (c) 2001 Python Software Foundation;
+forms, the sifts, merge() and the docstrings (those of the functions CPython writes in C from
+Modules/_heapqmodule.c). Copyright (c) 2001 Python Software Foundation;
 All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; merge()
 adapted: its heap entries are indices into three lists, with sifts of their own; nsmallest() and
@@ -45,7 +47,16 @@ def heappop[T: Ordered](heap: list[T], /) -> T:
 
 
 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
-    """Pop and return the current smallest value, and add the new item."""
+    """Pop and return the current smallest value, and add the new item.
+
+    This is more efficient than heappop() followed by heappush(), and can be
+    more appropriate when using a fixed-size heap.  Note that the value
+    returned may be larger than item!  That constrains reasonable uses of
+    this routine unless written as part of a conditional replacement:
+
+        if item > heap[0]:
+            item = heapreplace(heap, item)
+    """
     if len(heap) == 0:
         raise IndexError("index out of range")  # CPython's _heapq message
     returnitem = heap[0]
@@ -55,7 +66,11 @@ def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
 
 
 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
-    """Fast version of a heappush followed by a heappop."""
+    """Push item on the heap, then pop and return the smallest item from the heap.
+
+    The combined action runs more efficiently than heappush() followed by
+    a separate call to heappop().
+    """
     if heap and heap[0] < item:
         returnitem = heap[0]
         heap[0] = item
@@ -72,10 +87,16 @@ def heapify[T: Ordered](heap: list[T], /) -> None:
 
 
 def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-    """The n smallest elements, by CPython's nsmallest: min() for n == 1, sorted(iterable)[:n]
-    for n at least the length, else its max-heap of (element, order) entries, sorted at the end.
-    The entries compare by value, as CPython's tuples do: the elements unless they are equal (==),
-    then the orders; so a nan among them is placed as CPython places it."""
+    """Find the n smallest elements in a dataset.
+
+    Equivalent to:  sorted(iterable, key=key)[:n]
+
+    Snakehead: no key function yet (see the module docstring).
+    """
+    # The n smallest elements, by CPython's nsmallest: min() for n == 1, sorted(iterable)[:n]
+    # for n at least the length, else its max-heap of (element, order) entries, sorted at the end.
+    # The entries compare by value, as CPython's tuples do: the elements unless they are equal (==),
+    # then the orders; so a nan among them is placed as CPython places it.
     if n <= 0:
         return []
     items = [x for x in iterable]
@@ -101,10 +122,16 @@ def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
 
 
 def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-    """The n largest elements, by CPython's nlargest: max() for n == 1, sorted(iterable,
-    reverse=True)[:n] for n at least the length, else its min-heap of (element, order) entries
-    with the orders 0, -1, -2, ..., sorted with reverse=True at the end, compared as in
-    nsmallest."""
+    """Find the n largest elements in a dataset.
+
+    Equivalent to:  sorted(iterable, key=key, reverse=True)[:n]
+
+    Snakehead: no key function yet (see the module docstring).
+    """
+    # The n largest elements, by CPython's nlargest: max() for n == 1, sorted(iterable,
+    # reverse=True)[:n] for n at least the length, else its min-heap of (element, order) entries
+    # with the orders 0, -1, -2, ..., sorted with reverse=True at the end, compared as in
+    # nsmallest.
     if n <= 0:
         return []
     items = [x for x in iterable]
@@ -145,9 +172,26 @@ def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int]
 
 
 def merge[T: Ordered](*iterables: Iterable[T], reverse: bool = False) -> Iterator[T]:
-    """The sorted inputs merged into one sorted output (with reverse, inputs sorted from the
-    largest): CPython's heap of [value, order, iterator] entries, kept here as indices into
-    three lists, so equal values come in the order of their iterables."""
+    """Merge multiple sorted inputs into a single sorted output.
+
+    Similar to sorted(itertools.chain(*iterables)) but returns a generator,
+    does not pull the data into memory all at once, and assumes that each of
+    the input streams is already sorted (smallest to largest).
+
+    >>> list(merge([1,3,5,7], [0,2,4,8], [5,10,15,20], [], [25]))
+    [0, 1, 2, 3, 4, 5, 5, 7, 8, 10, 15, 20, 25]
+
+    If *key* is not None, applies a key function to each element to determine
+    its sort order.
+
+    >>> list(merge(['dog', 'horse'], ['cat', 'fish', 'kangaroo'], key=len))
+    ['dog', 'cat', 'fish', 'horse', 'kangaroo']
+
+    Snakehead: no key function yet (see the module docstring).
+    """
+    # The sorted inputs merged into one sorted output (with reverse, inputs sorted from the
+    # largest): CPython's heap of [value, order, iterator] entries, kept here as indices into
+    # three lists, so equal values come in the order of their iterables.
     direction = -1 if reverse else 1
     values: list[T] = []
     orders: list[int] = []
@@ -194,7 +238,7 @@ def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
 
 
 def heappop_max[T: Ordered](heap: list[T], /) -> T:
-    """Pop the largest item off the max heap, maintaining the heap invariant."""
+    """Maxheap variant of heappop."""
     if len(heap) == 0:
         raise IndexError("index out of range")  # CPython's _heapq message
     lastelt = heap.pop()
@@ -207,7 +251,7 @@ def heappop_max[T: Ordered](heap: list[T], /) -> T:
 
 
 def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
-    """Pop and return the current largest value, and add the new item."""
+    """Maxheap variant of heapreplace."""
     if len(heap) == 0:
         raise IndexError("index out of range")  # CPython's _heapq message
     returnitem = heap[0]
@@ -217,7 +261,11 @@ def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
 
 
 def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
-    """Fast version of a heappush_max followed by a heappop_max."""
+    """Maxheap variant of heappushpop.
+
+    The combined action runs more efficiently than heappush_max() followed by
+    a separate call to heappop_max().
+    """
     if heap and item < heap[0]:
         returnitem = heap[0]
         heap[0] = item
@@ -227,7 +275,7 @@ def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
 
 
 def heapify_max[T: Ordered](heap: list[T], /) -> None:
-    """Transform list into a max heap, in-place, in O(len(heap)) time."""
+    """Maxheap variant of heapify."""
     n = len(heap)
     for i in reversed(range(n // 2)):
         _siftup_max(heap, i)

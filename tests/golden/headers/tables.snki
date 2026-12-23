@@ -9,9 +9,9 @@ class Walker: heap
   field at: Vec
   def __init__() -> None: may raise RecursionError; noalloc
   def where() -> str: may raise IndexError, RecursionError; may allocate
-def area() -> int: may raise IndexError, RecursionError; noalloc
+def area() -> int: may raise IndexError, RecursionError; may allocate
 def counted() -> int: may raise RecursionError; may allocate
 def main() -> None: may raise IndexError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate
-cpp-interface 82f697587e6d1e103fdc424085326623
+cpp-interface 661b21f3d0b8044f332f4bcce3222d2c

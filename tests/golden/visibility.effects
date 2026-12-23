@@ -1,5 +1,5 @@
 _Helper.__init__: noraise; noalloc
-_Helper.apply: noraise; noalloc
-_shifted: noraise; noalloc
-compute: noraise; noalloc
-main: noraise; noalloc
+_Helper.apply: noraise; may allocate: line 14 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_shifted: noraise; may allocate: line 18 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+compute: noraise; may allocate: line 22 calls _shifted, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 18)
+main: noraise; may allocate: line 26 calls compute, which calls _shifted, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 18)

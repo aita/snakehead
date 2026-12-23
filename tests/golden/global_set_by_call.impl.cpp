@@ -69,6 +69,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;
@@ -82,7 +87,7 @@ void snk_h_start()
     ::snk::global_set_by_call::snk_h_init();
     SNK_CHECK(20);
     ::snk::global_set_by_call::main();
-    SNK_CHECK(20);
+    SNK_CHECK(25);
 }
 
 }  // namespace snk::global_set_by_call

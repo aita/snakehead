@@ -1,0 +1,1706 @@
+// SPDX-License-Identifier: MIT
+/*
+ * The mini collector: gc.hpp's API over its arenas, stop-the-world, scanning RAM
+ * conservatively (snakehead/gc/mini.hpp has the design; built instead of gc.cpp
+ * when SNAKEHEAD_GC_MINI is defined). docs/design/microcontroller.md.
+ *
+ * Single heap: every gc::Heap is the same arenas (seal_heap collects, adopt_heap has
+ * nothing to do), so a program's jobs, which need heaps of their own, are not
+ * supported with it.
+ *
+ * Arenas: the first (the static one, or set_arena's), a large-object arena when one is
+ * given (set_large_arena, SNAKEHEAD_GC_MINI_LARGE_ARENA), and those the port's `more` gives
+ * when an allocation still finds no block after a collection that compacts. Each has its
+ * own bitmaps and mark stack; the functions below work on the current one, A, which a scope
+ * (InArena) sets to the arena an address is in. A large arena's blocks never move.
+ */
+#if defined(SNAKEHEAD_GC_MINI)
+
+#include "snakehead/gc/gc.hpp"
+#include "snakehead/gc/mini.hpp"
+
+#include <csetjmp>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+
+#if defined(__linux__)
+#include <pthread.h>
+#include <time.h>
+#define SNAKEHEAD_GC_MINI_LINUX 1
+#endif
+
+#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_NO_HOST_MALLOC)
+#define SNAKEHEAD_GC_MINI_HOST_MALLOC 1
+#include "mini_host_malloc.inc"
+#endif
+
+#ifndef SNAKEHEAD_GC_MINI_ARENA
+#if UINTPTR_MAX > 0xffffffffu
+#define SNAKEHEAD_GC_MINI_ARENA (8u << 20)
+#else
+#define SNAKEHEAD_GC_MINI_ARENA (128u << 10)
+#endif
+#endif
+
+/* An allocation of this many bytes or more is a large object: it goes to a large arena when
+   there is one (SNAKEHEAD_GC_MINI_LARGE_ARENA, set_large_arena, or one the port's `more`
+   gives), where blocks never move, so that the small blocks a compaction slides do not
+   leave large ones no room. */
+#ifndef SNAKEHEAD_GC_MINI_LARGE
+#define SNAKEHEAD_GC_MINI_LARGE 4096u
+#endif
+
+/* On a Linux host, more arenas come from malloc when an allocation finds no block even after
+   a compaction (mini::Port::more), unless SNAKEHEAD_GC_MINI_NO_GROW: a test that the program
+   fits a board's RAM (tests/corpus_test.py --gc-mini) builds with it. */
+#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_NO_GROW)
+#define SNAKEHEAD_GC_MINI_HOST_GROW 1
+#endif
+
+namespace snakehead::gc {
+
+namespace detail {
+DefaultHeap the_default_heap;
+}  // namespace detail
+
+namespace {
+
+constexpr std::size_t gran = 8;
+constexpr std::uint32_t min_gran = 2;      /* a free block holds its link and its size */
+constexpr std::uint32_t mark_stack_cap = 512;
+
+struct FreeBlock {
+    FreeBlock *next;
+    std::uint32_t n; /* granules */
+};
+
+/* Pointers the collector keeps outside the arena, complemented so that a
+ * conservative scan of the C heap does not take them for references. */
+struct HiddenTable {
+    std::uintptr_t *v = nullptr;
+    std::size_t n = 0, cap = 0;
+    bool push(const Object *o) noexcept
+    {
+        if (n == cap) {
+            std::size_t c = cap ? cap * 2 : 64;
+            auto *nv = static_cast<std::uintptr_t *>(std::realloc(v, c * sizeof *v));
+            if (nv == nullptr)
+                return false;
+            v = nv;
+            cap = c;
+        }
+        v[n++] = ~reinterpret_cast<std::uintptr_t>(o);
+        return true;
+    }
+    Object *at(std::size_t i) const noexcept { return reinterpret_cast<Object *>(~v[i]); }
+    void remove_at(std::size_t i) noexcept
+    {
+        /* order kept (next_keeper and finalizers go in the order recorded) */
+        std::memmove(v + i, v + i + 1, (n - i - 1) * sizeof *v);
+        n -= 1;
+    }
+};
+
+/* identity(): the numbers given to objects, by address, complemented as in HiddenTable. Sorted by
+ * the complemented key, so a lookup is a binary search; a compaction keeps the blocks in address
+ * order, so forwarding every key keeps the order, and dropping the dead keeps it too: neither
+ * allocates while a collection runs. A new entry is an insertion into the array (a memmove): few
+ * objects are asked their identity on a microcontroller, and each only once. Numbers are odd
+ * (2n + 1); one heap, under the collector's lock. */
+struct IdEntry {
+    std::uintptr_t hidden;
+    std::uint64_t number;
+};
+struct IdTable {
+    IdEntry *v = nullptr;
+    std::size_t n = 0, cap = 0;
+    std::uint64_t next = 0;
+    /* the first entry whose key is not below `hidden` */
+    std::size_t lower(std::uintptr_t hidden) const noexcept
+    {
+        std::size_t lo = 0, hi = n;
+        while (lo < hi) {
+            const std::size_t mid = lo + (hi - lo) / 2;
+            if (v[mid].hidden < hidden)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        return lo;
+    }
+    /* the number of o, given now if it has none; false: no memory for the table */
+    bool number_of(const Object *o, std::uint64_t *out) noexcept
+    {
+        const std::uintptr_t hidden = ~reinterpret_cast<std::uintptr_t>(o);
+        const std::size_t i = lower(hidden);
+        if (i < n && v[i].hidden == hidden) {
+            *out = v[i].number;
+            return true;
+        }
+        if (n == cap) {
+            const std::size_t c = cap ? cap * 2 : 16;
+            auto *nv = static_cast<IdEntry *>(std::realloc(v, c * sizeof *v));
+            if (nv == nullptr)
+                return false;
+            v = nv;
+            cap = c;
+        }
+        std::memmove(v + i + 1, v + i, (n - i) * sizeof *v);
+        v[i] = IdEntry{hidden, 2 * next++ + 1};
+        n += 1;
+        *out = v[i].number;
+        return true;
+    }
+};
+
+struct RootTracerEntry {
+    RootTracerFn fn;
+    void *data;
+};
+
+struct Arena {
+    bool ready = false;
+    bool large = false;   /* for large objects: its blocks never move */
+    std::uint8_t *region_lo = nullptr, *region_hi = nullptr; /* all of it: never scanned as a root */
+    std::uint8_t *lo = nullptr, *hi = nullptr;               /* the blocks */
+    std::uint32_t ngran = 0, words = 0;
+    std::uint32_t *start = nullptr, *alloc = nullptr, *mark = nullptr, *shifted = nullptr;
+    FreeBlock *small_free[17] = {};
+    FreeBlock *large_free = nullptr;
+    Object **stack = nullptr;
+    std::uint32_t stack_n = 0;
+    bool overflow = false;
+    std::size_t free_bytes = 0;
+    /* a compaction's: whether blocks move, and the forwarding table (in the mark stack) */
+    bool moving = false;
+    std::uint32_t *cursor_at = nullptr;
+    std::uint32_t chunk_shift = 6;
+    /* (SNAKEHEAD_GC_MINI_MOVE) the end of the granules a block was allocated in since the
+       arena's free tail was last poisoned: above it the tail still is, and a compaction
+       poisons only up to it (else each one would write the whole tail) */
+    std::uint32_t dirty_end = UINT32_MAX;
+};
+
+constexpr std::uint32_t max_arenas = 16;
+/* The arenas and their span (a quick test of a word the conservative scan reads), in one
+   struct the scan leaves out: the span's low end is an arena's first block, which it would pin */
+struct ArenaSet {
+    Arena a[max_arenas];
+    std::uintptr_t lo = UINTPTR_MAX, hi = 0;
+};
+ArenaSet arena_set;
+Arena (&arenas)[max_arenas] = arena_set.a;
+std::uintptr_t &arenas_lo = arena_set.lo;
+std::uintptr_t &arenas_hi = arena_set.hi;
+std::uint32_t narenas = 0;
+/* the current arena (see the top) */
+Arena *A = &arenas[0];
+
+struct InArena {
+    Arena *saved;
+    explicit InArena(Arena *a) noexcept : saved(A) { A = a; }
+    ~InArena() { A = saved; }
+    InArena(const InArena &) = delete;
+    InArena &operator=(const InArena &) = delete;
+};
+
+/* the arena whose blocks hold address p, or null */
+Arena *arena_of(std::uintptr_t p) noexcept
+{
+    if (p < arenas_lo || p >= arenas_hi)
+        return nullptr;
+    for (std::uint32_t i = 0; i < narenas; i++)
+        if (p >= reinterpret_cast<std::uintptr_t>(arenas[i].lo) && p < reinterpret_cast<std::uintptr_t>(arenas[i].hi))
+            return &arenas[i];
+    return nullptr;
+}
+mini::Port port;
+mini::Figures fig;
+Stats last_stats;
+std::uint64_t since_mark = 0;
+HiddenTable finalizable, rescans, kept;
+IdTable ids;
+Root *roots = nullptr;
+RootTracerEntry *tracers = nullptr;
+std::size_t ntracers = 0, tracers_cap = 0;
+Settings the_settings;
+ClockFn clock_fn = nullptr;
+void *clock_data = nullptr;
+bool collecting = false;
+std::uint64_t live_objects = 0;
+
+alignas(16) std::uint8_t default_arena[SNAKEHEAD_GC_MINI_ARENA];
+#if defined(SNAKEHEAD_GC_MINI_LARGE_ARENA)
+alignas(16) std::uint8_t default_large_arena[SNAKEHEAD_GC_MINI_LARGE_ARENA];
+#endif
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+mini::Measure measured;
+#endif
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+/* SNAKEHEAD_GC_MINI_STRESS=N (tests): a collection before every N-th allocation, so that an
+   object reached only from where the scan does not look is freed while it is still used */
+std::uint64_t stress_every = 0, stress_count = 0;
+#endif
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+/* SNAKEHEAD_GC_MINI_MOVE=1 (tests): every collection compacts, and what a block leaves is
+   poisoned, so that a reference a compaction did not update reads garbage */
+bool move_stress = false;
+#else
+constexpr bool move_stress = false;
+#endif
+
+inline void bset(std::uint32_t *bm, std::uint32_t g) noexcept { bm[g >> 5] |= 1u << (g & 31); }
+inline void bclr(std::uint32_t *bm, std::uint32_t g) noexcept { bm[g >> 5] &= ~(1u << (g & 31)); }
+inline bool btest(const std::uint32_t *bm, std::uint32_t g) noexcept { return (bm[g >> 5] >> (g & 31)) & 1u; }
+inline std::uint32_t gidx(const void *p) noexcept { return static_cast<std::uint32_t>((static_cast<const std::uint8_t *>(p) - A->lo) / gran); }
+inline std::uint8_t *gptr(std::uint32_t g) noexcept { return A->lo + std::size_t{g} * gran; }
+
+void lock() noexcept
+{
+    if (port.lock)
+        port.lock();
+}
+void unlock() noexcept
+{
+    if (port.unlock)
+        port.unlock();
+}
+
+std::uint64_t micros() noexcept
+{
+    if (port.micros)
+        return port.micros();
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return static_cast<std::uint64_t>(ts.tv_sec) * 1000000u + static_cast<std::uint64_t>(ts.tv_nsec) / 1000u;
+#else
+    return 0;
+#endif
+}
+
+/* The first block start at or after g (ngran when none). */
+std::uint32_t next_start(std::uint32_t g) noexcept
+{
+    if (g >= A->ngran)
+        return A->ngran;
+    std::uint32_t w = g >> 5;
+    std::uint32_t bits = A->start[w] & (0xffffffffu << (g & 31));
+    while (bits == 0) {
+        if (++w >= A->words)
+            return A->ngran;
+        bits = A->start[w];
+    }
+    return w * 32 + static_cast<std::uint32_t>(__builtin_ctz(bits));
+}
+
+/* The last block start at or before g. */
+std::uint32_t prev_start(std::uint32_t g) noexcept
+{
+    std::int32_t w = static_cast<std::int32_t>(g >> 5);
+    std::uint32_t bits = A->start[w] & (0xffffffffu >> (31 - (g & 31)));
+    while (bits == 0) {
+        if (--w < 0)
+            return 0; /* granule 0 always starts a block */
+        bits = A->start[w];
+    }
+    return static_cast<std::uint32_t>(w) * 32 + (31 - static_cast<std::uint32_t>(__builtin_clz(bits)));
+}
+
+void free_push(std::uint32_t g, std::uint32_t n) noexcept
+{
+    auto *b = reinterpret_cast<FreeBlock *>(gptr(g));
+    b->n = n;
+    FreeBlock **list = n <= 16 ? &A->small_free[n] : &A->large_free;
+    b->next = *list;
+    *list = b;
+}
+
+void init_arena(void *mem, std::size_t bytes) noexcept
+{
+    auto *p = reinterpret_cast<std::uint8_t *>((reinterpret_cast<std::uintptr_t>(mem) + 7) & ~std::uintptr_t{7});
+    bytes -= static_cast<std::size_t>(p - static_cast<std::uint8_t *>(mem));
+    A->region_lo = p;
+    A->region_hi = p + bytes;
+    A->stack = reinterpret_cast<Object **>(p);
+    p += mark_stack_cap * sizeof(Object *);
+    bytes -= mark_stack_cap * sizeof(Object *);
+    /* n granules: 8n bytes of blocks and 4n bits of bitmaps */
+    std::uint32_t n = static_cast<std::uint32_t>((bytes * 2) / 17) & ~31u;
+    A->words = n / 32;
+    A->start = reinterpret_cast<std::uint32_t *>(p);
+    A->alloc = A->start + A->words;
+    A->mark = A->alloc + A->words;
+    A->shifted = A->mark + A->words;
+    p += std::size_t{A->words} * 16;
+    p = reinterpret_cast<std::uint8_t *>((reinterpret_cast<std::uintptr_t>(p) + 15) & ~std::uintptr_t{15});
+    while (p + std::size_t{n} * gran > A->region_hi)
+        n -= 32;
+    A->lo = p;
+    A->ngran = n;
+    A->hi = p + std::size_t{n} * gran;
+    std::memset(A->start, 0, std::size_t{A->words} * 16);
+    bset(A->start, 0);
+    free_push(0, n);
+    A->free_bytes = std::size_t{n} * gran;
+    fig.arena_bytes += A->free_bytes;
+    fig.free_bytes += A->free_bytes;
+    if (A->free_bytes > fig.largest_free)
+        fig.largest_free = A->free_bytes;
+    A->ready = true;
+}
+
+/* Another arena, over [mem, mem + bytes): false when there is no slot left or it is too small */
+bool add_arena(void *mem, std::size_t bytes, bool large) noexcept
+{
+    if (narenas == max_arenas || bytes < 4096)
+        return false;
+    {
+        InArena in(&arenas[narenas]);
+        init_arena(mem, bytes);
+        A->large = large;
+        if (reinterpret_cast<std::uintptr_t>(A->lo) < arenas_lo)
+            arenas_lo = reinterpret_cast<std::uintptr_t>(A->lo);
+        if (reinterpret_cast<std::uintptr_t>(A->hi) > arenas_hi)
+            arenas_hi = reinterpret_cast<std::uintptr_t>(A->hi);
+    }
+    narenas += 1;
+    return true;
+}
+
+/* the region an arena needs for a block of n granules: its mark stack, the bitmaps, alignment */
+std::size_t region_for(std::uint32_t n) noexcept
+{
+    return mark_stack_cap * sizeof(Object *) + (std::size_t{n} + 64) * gran * 17 / 16 + 64;
+}
+
+std::size_t total_free() noexcept
+{
+    std::size_t f = 0;
+    for (std::uint32_t i = 0; i < narenas; i++)
+        f += arenas[i].free_bytes;
+    return f;
+}
+
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+/* SNAKEHEAD_GC_MINI_REPORT set: the figures on stderr at exit (tests) */
+void report_at_exit() noexcept
+{
+    const mini::Figures f = mini::figures();
+    // (%lu, not %zu or %llu: newlib-nano's printf, a board's, has neither)
+    std::fprintf(stderr, "gc-mini: arena %lu, live %lu, free %lu, largest free %lu, scanned %lu, collections %lu (compacting %lu, longest %lu us), last pause %lu us, longest %lu us\n",
+                 static_cast<unsigned long>(f.arena_bytes), static_cast<unsigned long>(f.live_bytes),
+                 static_cast<unsigned long>(f.free_bytes), static_cast<unsigned long>(f.largest_free),
+                 static_cast<unsigned long>(f.scanned_bytes), static_cast<unsigned long>(f.collections),
+                 static_cast<unsigned long>(f.compactions), static_cast<unsigned long>(f.longest_compacting_pause_us),
+                 static_cast<unsigned long>(f.last_pause_us), static_cast<unsigned long>(f.longest_pause_us));
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+    std::fprintf(stderr, "gc-mini measure: peak live %lu\n", static_cast<unsigned long>(measured.peak_live));
+#endif
+}
+#endif
+
+void ensure_arena() noexcept
+{
+    if (narenas != 0)
+        return;
+    add_arena(default_arena, sizeof default_arena, false);
+#if defined(SNAKEHEAD_GC_MINI_LARGE_ARENA)
+    add_arena(default_large_arena, sizeof default_large_arena, true);
+#endif
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (std::getenv("SNAKEHEAD_GC_MINI_REPORT") != nullptr)
+        std::atexit([] { report_at_exit(); });
+    if (const char *n = std::getenv("SNAKEHEAD_GC_MINI_STRESS"); n != nullptr)
+        stress_every = std::strtoull(n, nullptr, 10);
+    if (const char *m = std::getenv("SNAKEHEAD_GC_MINI_MOVE"); m != nullptr && *m != '\0' && *m != '0')
+        move_stress = true;
+#endif
+}
+
+/* Take n granules from the free block at g of m granules: the rest goes back. */
+std::uint8_t *carve(FreeBlock *b, std::uint32_t m, std::uint32_t n) noexcept
+{
+    const std::uint32_t g = gidx(b);
+    if (m - n >= min_gran) {
+        bset(A->start, g + n);
+        free_push(g + n, m - n);
+    }
+    return reinterpret_cast<std::uint8_t *>(b);
+}
+
+/* A large block from the free block's end, the rest staying at its start: small blocks are
+   carved from the starts and large ones from the ends, so that a small one made after a large
+   one does not sit next to it and split the space the large one leaves when it dies (a 64 KiB
+   list freed in a 128 KiB arena gave back a 64 KiB hole, not the whole arena). */
+constexpr std::uint32_t large_gran = 1024 / gran;
+
+std::uint8_t *carve_high(FreeBlock *b, std::uint32_t m, std::uint32_t n) noexcept
+{
+    const std::uint32_t g = gidx(b);
+    if (m - n < min_gran)
+        return reinterpret_cast<std::uint8_t *>(b);
+    bset(A->start, g + (m - n));
+    free_push(g, m - n);
+    return gptr(g + (m - n));
+}
+
+std::uint8_t *take(std::uint32_t n) noexcept
+{
+    if (n <= 16) {
+        if (FreeBlock *b = A->small_free[n]) {
+            A->small_free[n] = b->next;
+            return reinterpret_cast<std::uint8_t *>(b);
+        }
+        for (std::uint32_t m = n + min_gran; m <= 16; m++) {
+            if (FreeBlock *b = A->small_free[m]) {
+                A->small_free[m] = b->next;
+                return carve(b, m, n);
+            }
+        }
+    }
+    for (FreeBlock **pp = &A->large_free; *pp != nullptr; pp = &(*pp)->next) {
+        FreeBlock *b = *pp;
+        const std::uint32_t m = b->n;
+        if (m == n || m >= n + min_gran) {
+            *pp = b->next;
+            return n >= large_gran ? carve_high(b, m, n) : carve(b, m, n);
+        }
+    }
+    /* last, a block one granule too big, taken whole (its spare granule cannot be a block) */
+    if (n + 1 <= 16) {
+        if (FreeBlock *b = A->small_free[n + 1]) {
+            A->small_free[n + 1] = b->next;
+            return reinterpret_cast<std::uint8_t *>(b);
+        }
+    }
+    for (FreeBlock **pp = &A->large_free; *pp != nullptr; pp = &(*pp)->next) {
+        if ((*pp)->n == n + 1) {
+            FreeBlock *b = *pp;
+            *pp = b->next;
+            return reinterpret_cast<std::uint8_t *>(b);
+        }
+    }
+    return nullptr;
+}
+
+/* n granules from the arenas of the kind asked for (large: a large arena's, where there is
+   one), then from the others; A is left on the arena they come from */
+std::uint8_t *take_any(std::uint32_t n, bool large) noexcept
+{
+    for (int pass = 0; pass < 2; pass++) {
+        for (std::uint32_t i = 0; i < narenas; i++) {
+            if (arenas[i].large != (pass == 0 ? large : !large))
+                continue;
+            A = &arenas[i];
+            if (std::uint8_t *p = take(n))
+                return p;
+        }
+    }
+    A = &arenas[0];
+    return nullptr;
+}
+
+/* the free bytes of the arenas a compaction slides */
+std::size_t movable_free() noexcept
+{
+    std::size_t f = 0;
+    for (std::uint32_t i = 0; i < narenas; i++)
+        if (!arenas[i].large)
+            f += arenas[i].free_bytes;
+    return f;
+}
+
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+/* A Linux host's mini::Port::more when the port gives none: malloc (a test program's C heap,
+   mini_host_malloc.inc, which the scan leaves an arena's region out of) */
+void *host_more(std::size_t at_least, bool, std::size_t *got) noexcept
+{
+    void *m = std::malloc(at_least);
+    *got = m != nullptr ? at_least : 0;
+    return m;
+}
+#endif
+
+/* Another arena for a block of n granules, from the port's `more`: false when it gives none.
+   As large as the arenas of its kind so far (so that their room doubles, and 16 arenas go far;
+   a first large one, a quarter of the first arena), or as the block needs. */
+bool grow(std::uint32_t n, bool large) noexcept
+{
+    auto more = port.more;
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+    if (more == nullptr)
+        more = host_more;
+#endif
+    if (more == nullptr || narenas == max_arenas)
+        return false;
+    std::size_t want = 0;
+    for (std::uint32_t i = 0; i < narenas; i++)
+        if (arenas[i].large == large)
+            want += static_cast<std::size_t>(arenas[i].region_hi - arenas[i].region_lo);
+    if (want == 0)
+        want = static_cast<std::size_t>(arenas[0].region_hi - arenas[0].region_lo) / 4;
+    if (want < region_for(n))
+        want = region_for(n);
+    std::size_t got = 0;
+    void *m = more(want, large, &got);
+    if (m == nullptr)
+        return false;
+    if (got < region_for(n) || !add_arena(m, got, large))
+        return false;   /* (kept: the port gave it for good) */
+    return true;
+}
+
+/* -- marking ----------------------------------------------------------------- */
+
+/* The allocated block that holds address p (at its start or inside), or ngran. */
+std::uint32_t find_block(std::uintptr_t p) noexcept
+{
+    if (p < reinterpret_cast<std::uintptr_t>(A->lo) || p >= reinterpret_cast<std::uintptr_t>(A->hi))
+        return A->ngran;
+    const std::uint32_t s = prev_start(static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(A->lo)) / gran));
+    return btest(A->alloc, s) ? s : A->ngran;
+}
+
+/* Pins (docs/design/moving_gc.md): which blocks a compaction leaves in place. A block is pinned
+   by a root when a word of the RAM scanned conservatively points into it, by a slot when an
+   untyped slot of a heap object does (mark_maybe, scan_block), and by a value when a trace marks
+   a reference it does not give the field of (Tracer::mark), which a move could not update; a
+   field (Tracer::edge) and the collector's own tables pin nothing.
+
+   A block is at least two granules, and the bitmaps' bits are read only at a block's start, so
+   the bits of its second granule are spare: mark's is the pin of this collection (cleared by the
+   sweep). An object asked its identity is not pinned: its number is kept in `ids`, whose key a
+   compaction forwards. */
+enum class Source : std::uint8_t { root, slot, value, precise };
+Source source = Source::root;
+struct SourceScope {
+    Source saved;
+    explicit SourceScope(Source s) noexcept : saved(source) { source = s; }
+    ~SourceScope() { source = saved; }
+};
+#define SNAKEHEAD_MINI_SOURCE(s) const SourceScope source_scope_(Source::s)
+
+inline bool pinned(std::uint32_t s) noexcept { return btest(A->mark, s + 1); }
+
+/* while a compaction updates the references: an untyped slot is not marked again */
+bool updating = false;
+
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+/* SNAKEHEAD_GC_MINI_MEASURE (a measurement): the pins by where they come from */
+std::uint32_t pin_root[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
+std::uint32_t pin_slot[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
+std::uint32_t pin_value[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
+#endif
+
+void mark_word(std::uintptr_t p) noexcept
+{
+    Arena *const a = arena_of(p);
+    if (a == nullptr)
+        return;
+    InArena in(a);
+    const std::uint32_t s = find_block(p);
+    if (s != A->ngran && source != Source::precise) {
+        bset(A->mark, s + 1);
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+        if (A == &arenas[0])   /* (measured in the first arena only) */
+            bset(source == Source::root ? pin_root : source == Source::slot ? pin_slot : pin_value, s);
+#endif
+    }
+    if (s == A->ngran || btest(A->mark, s))
+        return;
+    bset(A->mark, s);
+    if (A->stack_n < mark_stack_cap)
+        A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(s));
+    else
+        A->overflow = true;
+}
+
+Object *header_of(std::uint32_t s) noexcept
+{
+    std::uint8_t *cell = gptr(s);
+    return reinterpret_cast<Object *>(btest(A->shifted, s) ? cell + header_after_vtable : cell);
+}
+
+void trace_object(Object *o, Tracer &t) noexcept
+{
+    const Type *ty = o->type;
+    if (ty == nullptr)
+        return; /* a cell whose type is not written yet: zeroed, nothing in it */
+    if (ty->trace != nullptr) {
+        ty->trace(o, t);
+    } else if (ty->trace_range != nullptr) {
+        std::size_t from = 0;
+        while (from != trace_done)
+            from = ty->trace_range(o, t, from, ~std::uint64_t{0});
+    }
+}
+
+/* the current arena's mark stack emptied (a trace may push onto any arena's) */
+void pop_all(Tracer &t) noexcept
+{
+    while (A->stack_n > 0) {
+        Object *cell = A->stack[--A->stack_n];
+        A->stack[A->stack_n] = nullptr;
+        trace_object(header_of(gidx(cell)), t);
+    }
+}
+
+void drain(Tracer &t) noexcept
+{
+    for (bool more = true; more;) {
+        more = false;
+        for (std::uint32_t i = 0; i < narenas; i++) {
+            InArena in(&arenas[i]);
+            pop_all(t);
+            if (!A->overflow)
+                continue;
+            /* the mark stack overflowed: trace every marked block again */
+            A->overflow = false;
+            for (std::uint32_t g = 0; g < A->ngran; g = next_start(g + 1)) {
+                if (btest(A->alloc, g) && btest(A->mark, g)) {
+                    trace_object(header_of(g), t);
+                    pop_all(t);
+                }
+            }
+        }
+        for (std::uint32_t i = 0; i < narenas; i++)
+            if (arenas[i].stack_n > 0 || arenas[i].overflow)
+                more = true;
+    }
+}
+
+std::size_t scanned = 0;
+const void *excluded_lo = nullptr, *excluded_hi = nullptr;   /* exclude_range */
+
+void scan_range(const void *lo, const void *hi) noexcept
+{
+    auto a = (reinterpret_cast<std::uintptr_t>(lo) + sizeof(void *) - 1) & ~std::uintptr_t{sizeof(void *) - 1};
+    auto e = reinterpret_cast<std::uintptr_t>(hi);
+    /* an arena is never a root, nor the range a root tracer traces itself, nor the collector's
+       own state (an arena's lo would pin its first block for good) */
+    const void *left_out[max_arenas + 2][2] = {{excluded_lo, excluded_hi}, {&arena_set, &arena_set + 1}};
+    for (std::uint32_t i = 0; i < narenas; i++) {
+        left_out[i + 2][0] = arenas[i].region_lo;
+        left_out[i + 2][1] = arenas[i].region_hi;
+    }
+    for (std::uint32_t k = 0; k < narenas + 2; k++) {
+        const auto &x = left_out[k];
+        const auto rlo = reinterpret_cast<std::uintptr_t>(x[0]), rhi = reinterpret_cast<std::uintptr_t>(x[1]);
+        if (rlo < rhi && a < rhi && e > rlo) {
+            if (a < rlo)
+                scan_range(reinterpret_cast<const void *>(a), reinterpret_cast<const void *>(rlo));
+            if (e > rhi)
+                scan_range(reinterpret_cast<const void *>(rhi), reinterpret_cast<const void *>(e));
+            return;
+        }
+    }
+    if (e > a)
+        scanned += static_cast<std::size_t>(e - a);
+    for (; a + sizeof(void *) <= e; a += sizeof(void *)) {
+        std::uintptr_t w;
+        std::memcpy(&w, reinterpret_cast<const void *>(a), sizeof w);
+        mark_word(w);
+    }
+}
+
+void add_range(const void *lo, const void *hi) noexcept
+{
+    if (lo < hi)
+        scan_range(lo, hi);
+}
+
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreserved-identifier"   // (the linker's names)
+extern "C" char __data_start[];  // NOLINT (the linker's)
+extern "C" char _end[];          // NOLINT
+#pragma clang diagnostic pop
+#endif
+
+/* The host's own ranges: the program's data and bss, and the calling thread's
+ * stack from here up. (On a microcontroller the port's add_ranges gives them.) */
+__attribute__((noinline)) void scan_host_ranges(const void *sp) noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (port.add_ranges == nullptr) {
+#if defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
+        /* the C heap's region only as far as it is used */
+        const void *mlo, *mhi, *mend;
+        hostmalloc::used(&mlo, &mhi, &mend);
+        add_range(__data_start, mlo);
+        add_range(mlo, mhi);
+        add_range(mend, _end);
+#else
+        add_range(__data_start, _end);
+#endif
+    }
+    pthread_attr_t attr;
+    void *base = nullptr;
+    std::size_t size = 0;
+    if (pthread_getattr_np(pthread_self(), &attr) == 0) {
+        pthread_attr_getstack(&attr, &base, &size);
+        pthread_attr_destroy(&attr);
+        add_range(sp, static_cast<std::uint8_t *>(base) + size);
+    }
+#else
+    (void)sp;
+#endif
+}
+
+/* the current arena swept: its live, free and largest free bytes added to the sums */
+void sweep_arena(std::size_t &live, std::size_t &free_all, std::size_t &largest) noexcept
+{
+    for (auto &l : A->small_free)
+        l = nullptr;
+    A->large_free = nullptr;
+    std::size_t free_b = 0;
+    std::uint32_t g = 0;
+    while (g < A->ngran) {
+        std::uint32_t end = next_start(g + 1);
+        if (btest(A->alloc, g) && btest(A->mark, g)) {
+            bclr(A->mark, g);
+            bclr(A->mark, g + 1);   /* (this collection's pin) */
+            live += std::size_t{end - g} * gran;
+            live_objects += 1;
+            g = end;
+            continue;
+        }
+        /* a run of free and dead blocks becomes one free block */
+        const std::uint32_t first = g;
+        while (g < A->ngran && !(btest(A->alloc, g) && btest(A->mark, g))) {
+            end = next_start(g + 1);
+            bclr(A->alloc, g);
+            bclr(A->shifted, g);
+            if (g + 1 < A->ngran)
+                bclr(A->mark, g + 1);      /* (a dead block's pin) */
+            if (g != first)
+                bclr(A->start, g);
+            g = end;
+        }
+#if defined(SNAKEHEAD_GC_POISON) || defined(SNAKEHEAD_GC_DEBUG) || defined(SNAKEHEAD_DEBUG)
+        std::memset(gptr(first), 0xdb, std::size_t{g - first} * gran);
+#endif
+        free_push(first, g - first);
+        free_b += std::size_t{g - first} * gran;
+        if (std::size_t{g - first} * gran > largest)
+            largest = std::size_t{g - first} * gran;
+    }
+    A->free_bytes = free_b;
+    free_all += free_b;
+}
+
+void sweep() noexcept
+{
+    std::size_t live = 0, free_b = 0, largest = 0;
+    live_objects = 0;
+    for (std::uint32_t i = 0; i < narenas; i++) {
+        InArena in(&arenas[i]);
+        sweep_arena(live, free_b, largest);
+    }
+    fig.live_bytes = live;
+    fig.free_bytes = free_b;
+    fig.largest_free = largest;
+}
+
+/* -- compaction (docs/design/moving_gc.md) ----------------------------------- */
+
+/* Between the mark and the sweep, every live block that is not pinned slides down, in address
+   order, to the cursor; a pinned block stays and moves the cursor past itself. Each block only
+   moves down, and never over a pinned one, which lies at or after its end.
+
+   The forwarding addresses need no word in the objects. While the compaction runs, alloc has a
+   bit for every granule of a block that moves (its start's only, elsewhere, as always), and a
+   table in the mark stack (free then) has one entry a chunk of 2^chunk_shift granules: where a
+   moving block's granule at the chunk's start would go. A block's destination is that plus the
+   moving granules of its chunk before it, a popcount; in a chunk where a pinned block starts,
+   the count starts again at the last pinned block's end before it. */
+constexpr std::uint32_t chunk_has_pin = 0x80000000u;
+
+inline bool live_at(std::uint32_t g) noexcept { return btest(A->alloc, g) && btest(A->mark, g); }
+
+/* granules [a, b) of bm set or cleared, a word at a time */
+void set_range(std::uint32_t *bm, std::uint32_t a, std::uint32_t b, bool on) noexcept
+{
+    /* the whole words between at once (a free tail's are most of the arena's) */
+    const std::uint32_t first = (a + 31) >> 5, last = b >> 5;
+    if (last > first + 1) {
+        std::memset(bm + first, on ? 0xff : 0, std::size_t{last - first} * sizeof(std::uint32_t));
+        set_range(bm, a, first << 5, on);
+        a = last << 5;
+    }
+    while (a < b) {
+        const std::uint32_t w = a >> 5, lo = a & 31;
+        const std::uint32_t n = b - a < 32 - lo ? b - a : 32 - lo;
+        const std::uint32_t m = (n == 32 ? ~0u : ((1u << n) - 1u)) << lo;
+        bm[w] = on ? bm[w] | m : bm[w] & ~m;
+        a += n;
+    }
+}
+
+/* the set bits of bm in granules [a, b) */
+std::uint32_t count_bits(const std::uint32_t *bm, std::uint32_t a, std::uint32_t b) noexcept
+{
+    std::uint32_t n = 0;
+    while (a < b) {
+        const std::uint32_t w = a >> 5, lo = a & 31;
+        const std::uint32_t hi = (b - (a - lo)) >= 32 ? 32 : b - (a - lo);
+        std::uint32_t bits = bm[w] >> lo;
+        if (hi - lo < 32)
+            bits &= (1u << (hi - lo)) - 1u;
+        n += static_cast<std::uint32_t>(__builtin_popcount(bits));
+        a += hi - lo;
+    }
+    return n;
+}
+
+/* the granule the live block at s goes to */
+std::uint32_t destination(std::uint32_t s) noexcept
+{
+    if (pinned(s))
+        return s;
+    const std::uint32_t c = s >> A->chunk_shift, cs = c << A->chunk_shift;
+    std::uint32_t base = A->cursor_at[c], from = cs;
+    if (base & chunk_has_pin) {
+        base &= ~chunk_has_pin;
+        for (std::uint32_t g = next_start(cs); g < s;) {
+            const std::uint32_t end = next_start(g + 1);
+            if (live_at(g) && pinned(g)) {
+                base = end;
+                from = end;
+            }
+            g = end;
+        }
+    }
+    return base + count_bits(A->alloc, from, s);
+}
+
+/* where p (a pointer to a live block's object, or into it) is once its block has moved */
+std::uintptr_t forward(std::uintptr_t p) noexcept
+{
+    Arena *const a = arena_of(p);
+    if (a == nullptr || !a->moving)
+        return p;
+    InArena in(a);
+    const std::uint32_t s = find_block(p);
+    if (s == A->ngran || !btest(A->mark, s))
+        return p;
+    return p - std::uintptr_t{s - destination(s)} * gran;
+}
+
+/* Whether any block moves; if so, the table and the bits destination() reads (a dead block's
+   alloc bit cleared: the sweep would). */
+bool plan_moves() noexcept
+{
+    bool moves = false;
+    std::uint32_t cur = 0;
+    for (std::uint32_t g = 0; g < A->ngran && !moves;) {
+        const std::uint32_t end = next_start(g + 1);
+        if (live_at(g)) {
+            if (pinned(g)) {
+                cur = end;
+            } else {
+                moves = cur != g;
+                cur += end - g;
+            }
+        }
+        g = end;
+    }
+    if (!moves)
+        return false;
+    const std::size_t cap = mark_stack_cap * sizeof(Object *) / sizeof(std::uint32_t);
+    A->chunk_shift = 6;
+    while ((std::size_t{A->ngran} >> A->chunk_shift) + 1 > cap)
+        A->chunk_shift += 1;
+    A->cursor_at = reinterpret_cast<std::uint32_t *>(A->stack);
+    const std::uint32_t nchunks = ((A->ngran - 1) >> A->chunk_shift) + 1;
+    std::uint32_t next_chunk = 0, moving_end = 0;
+    cur = 0;
+    for (std::uint32_t g = 0; g < A->ngran;) {
+        const std::uint32_t end = next_start(g + 1);
+        for (; next_chunk < nchunks && (next_chunk << A->chunk_shift) <= g; next_chunk++) {
+            /* a moving block across the chunk's start counts its granules in the chunk */
+            const std::uint32_t cs = next_chunk << A->chunk_shift;
+            A->cursor_at[next_chunk] = cur - (moving_end > cs ? moving_end - cs : 0);
+        }
+        if (live_at(g)) {
+            if (pinned(g)) {
+                A->cursor_at[g >> A->chunk_shift] |= chunk_has_pin;
+                cur = end;
+            } else {
+                set_range(A->alloc, g + 1, end, true);
+                cur += end - g;
+                moving_end = end;
+            }
+        } else if (btest(A->alloc, g)) {
+            bclr(A->alloc, g);
+        }
+        g = end;
+    }
+    for (; next_chunk < nchunks; next_chunk++) {
+        const std::uint32_t cs = next_chunk << A->chunk_shift;
+        A->cursor_at[next_chunk] = cur - (moving_end > cs ? moving_end - cs : 0);
+    }
+    return true;
+}
+
+/* Every reference the collector knows the place of, rewritten with forward(): the fields of
+   the live objects (their traces' edge()), the roots' and the collector's own tables. The
+   objects are still where they were, so a trace reads its own elements before it changes the
+   pointer it reads them through (HeapVec::trace_buffer). */
+void update_references() noexcept
+{
+    updating = true;
+    Tracer t(*detail::current, Tracer::Mode::update, nullptr);
+    for (std::uint32_t i = 0; i < narenas; i++) {
+        InArena in(&arenas[i]);
+        for (std::uint32_t g = 0; g < A->ngran; g = next_start(g + 1))
+            if (live_at(g))
+                trace_object(header_of(g), t);
+    }
+    for (Root *r = roots; r != nullptr; r = r->next)
+        if (r->trace_root != nullptr)
+            r->trace_root(r, t);
+    for (std::size_t i = 0; i < ntracers; i++)
+        tracers[i].fn(t, tracers[i].data);
+    HiddenTable *const tables[] = {&kept, &finalizable, &rescans};
+    for (HiddenTable *h : tables)
+        for (std::size_t i = 0; i < h->n; i++)
+            h->v[i] = ~forward(~h->v[i]);
+    /* (forward keeps the address order, so the table stays sorted) */
+    for (std::size_t i = 0; i < ids.n; i++)
+        ids.v[i].hidden = ~forward(~ids.v[i].hidden);
+    updating = false;
+}
+
+/* granules [a, b) in all four bitmaps cleared */
+void clear_bits(std::uint32_t a, std::uint32_t b) noexcept
+{
+    set_range(A->start, a, b, false);
+    set_range(A->alloc, a, b, false);
+    set_range(A->mark, a, b, false);
+    set_range(A->shifted, a, b, false);
+}
+
+/* [a, b) left free by the slide: one free block for the sweep. A gap is the size of the dead
+   and free blocks slid over, each at least two granules, so it is never one granule. */
+void gap(std::uint32_t a, std::uint32_t b) noexcept
+{
+    if (a >= b)
+        return;
+    clear_bits(a, b);
+    if (b - a >= min_gran)
+        bset(A->start, a);
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (move_stress) {
+        const std::uint32_t poison_end = b == A->ngran && A->dirty_end < b ? (A->dirty_end > a ? A->dirty_end : a) : b;
+        std::memset(gptr(a), 0xdb, std::size_t{poison_end - a} * gran);
+        if (b == A->ngran)
+            A->dirty_end = a;
+    }
+#endif
+}
+
+void move_blocks() noexcept
+{
+    std::uint32_t cur = 0;
+    for (std::uint32_t g = 0; g < A->ngran;) {
+        const std::uint32_t end = next_start(g + 1);
+        if (live_at(g)) {
+            if (pinned(g)) {
+                gap(cur, g);
+                cur = end;
+            } else {
+                const std::uint32_t n = end - g;
+                set_range(A->alloc, g + 1, end, false);   /* (destination()'s bits) */
+                if (cur != g) {
+                    const bool shifted = btest(A->shifted, g);
+                    std::memmove(gptr(cur), gptr(g), std::size_t{n} * gran);
+                    clear_bits(cur, end);
+                    bset(A->start, cur);
+                    bset(A->alloc, cur);
+                    bset(A->mark, cur);
+                    if (shifted)
+                        bset(A->shifted, cur);
+                }
+                cur += n;
+            }
+        }
+        g = end;
+    }
+    gap(cur, A->ngran);
+}
+
+std::uint64_t compactions = 0, longest_compacting_us = 0;
+
+/* Whether a block may move: not on a Linux host whose C heap is glibc's (built with
+   SNAKEHEAD_GC_MINI_NO_HOST_MALLOC, and no port naming the ranges). Its heap is not scanned (part
+   of it is mmap()ed, nowhere a range could name), so a reference only it holds would not be
+   updated; the collection then only sweeps. An object that only that heap holds is not kept
+   alive either: the build is for programs whose references into the arena lie in data, bss,
+   the stacks and the arena itself. */
+bool may_move() noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
+    return port.add_ranges != nullptr;
+#else
+    return true;
+#endif
+}
+
+/* Every arena but a large one slid, each on its own; the references updated once for all */
+void compact() noexcept
+{
+    if (!may_move())
+        return;
+    bool any = false;
+    for (std::uint32_t i = 0; i < narenas; i++) {
+        InArena in(&arenas[i]);
+        A->moving = !A->large && plan_moves();
+        any = any || A->moving;
+    }
+    if (!any)
+        return;
+    update_references();
+    for (std::uint32_t i = 0; i < narenas; i++) {
+        InArena in(&arenas[i]);
+        if (!A->moving)
+            continue;
+        move_blocks();
+        std::memset(A->stack, 0, mark_stack_cap * sizeof(Object *));
+        A->moving = false;
+    }
+    compactions += 1;
+}
+
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+/* What a sliding compaction (every movable live block slid down in address order, over the
+   pinned ones) would leave as the largest free block, with the given pins */
+std::size_t largest_after_slide(bool slots_pin, std::size_t *pinned_bytes, std::size_t *by_values = nullptr) noexcept
+{
+    std::size_t largest = 0, pinned = 0;
+    std::uint32_t cursor = 0;
+    for (std::uint32_t g = 0; g < A->ngran;) {
+        const std::uint32_t end = next_start(g + 1);
+        if (btest(A->alloc, g) && btest(A->mark, g)) {
+            if (by_values != nullptr && btest(pin_value, g) && !btest(pin_root, g) && !btest(pin_slot, g))
+                *by_values += std::size_t{end - g} * gran;
+            if (btest(pin_root, g) || (slots_pin && (btest(pin_slot, g) || btest(pin_value, g)))) {
+                pinned += std::size_t{end - g} * gran;
+                if (std::size_t{g - cursor} * gran > largest)
+                    largest = std::size_t{g - cursor} * gran;
+                cursor = end;
+            } else {
+                cursor += end - g;
+            }
+        }
+        g = end;
+    }
+    if (std::size_t{A->ngran - cursor} * gran > largest)
+        largest = std::size_t{A->ngran - cursor} * gran;
+    *pinned_bytes = pinned;
+    return largest;
+}
+
+void measure_moves() noexcept
+{
+    mini::Measure &m = measured;
+    m.pinned_by_values = 0;
+    m.largest_after_slide = largest_after_slide(true, &m.pinned_bytes, &m.pinned_by_values);
+    m.largest_after_slide_roots = largest_after_slide(false, &m.pinned_by_roots);
+    std::memset(pin_root, 0, sizeof pin_root);
+    std::memset(pin_slot, 0, sizeof pin_slot);
+    std::memset(pin_value, 0, sizeof pin_value);
+}
+#endif
+
+/* whether p is in a block this collection marked */
+bool marked(std::uintptr_t p) noexcept
+{
+    Arena *const a = arena_of(p);
+    if (a == nullptr)
+        return false;
+    InArena in(a);
+    const std::uint32_t s = find_block(p);
+    return s != A->ngran && btest(A->mark, s);
+}
+
+/* whether p is in an allocated block of some arena */
+bool in_block(std::uintptr_t p) noexcept
+{
+    Arena *const a = arena_of(p);
+    if (a == nullptr)
+        return false;
+    InArena in(a);
+    return find_block(p) != A->ngran;
+}
+
+void mark_and_sweep(const void *sp, bool compacting) noexcept
+{
+    Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
+    scanned = 0;
+    /* roots: objects handed over and not taken yet, Roots, root tracers, then RAM */
+    for (std::size_t i = 0; i < kept.n; i++) {
+        SNAKEHEAD_MINI_SOURCE(precise);   /* the collector's own table */
+        mark_word(reinterpret_cast<std::uintptr_t>(kept.at(i)));
+    }
+    for (Root *r = roots; r != nullptr; r = r->next)
+        if (r->trace_root != nullptr)
+            r->trace_root(r, t);
+    for (std::size_t i = 0; i < ntracers; i++)
+        tracers[i].fn(t, tracers[i].data);
+    drain(t);
+    if (port.add_ranges != nullptr)
+        port.add_ranges(&add_range);
+    scan_host_ranges(sp);
+    drain(t);
+    /* objects whose type keeps them, unreached: handed over (Type::keep) */
+    for (std::size_t i = 0; i < rescans.n; i++) {
+        Object *o = rescans.at(i);
+        if (!in_block(reinterpret_cast<std::uintptr_t>(o)) || marked(reinterpret_cast<std::uintptr_t>(o)) || o->type == nullptr || o->type->keep == nullptr || !o->type->keep(o))
+            continue;
+        mark_word(reinterpret_cast<std::uintptr_t>(o));
+        drain(t);
+        kept.push(o);
+    }
+    /* the finalizers of the unreached, then the tables cleared of them */
+    detail::current->state.in_finalizer = true;
+    for (std::size_t i = 0; i < finalizable.n;) {
+        Object *o = finalizable.at(i);
+        if (marked(reinterpret_cast<std::uintptr_t>(o))) {
+            i++;
+            continue;
+        }
+        if (o->type != nullptr && o->type->finalize != nullptr)
+            o->type->finalize(o);
+        finalizable.remove_at(i);
+    }
+    detail::current->state.in_finalizer = false;
+    for (std::size_t i = 0; i < rescans.n;) {
+        if (marked(reinterpret_cast<std::uintptr_t>(rescans.at(i))))
+            i++;
+        else
+            rescans.remove_at(i);
+    }
+    /* the identity numbers of the unreached (the order kept) */
+    std::size_t live_ids = 0;
+    for (std::size_t i = 0; i < ids.n; i++) {
+        if (marked(~ids.v[i].hidden))
+            ids.v[live_ids++] = ids.v[i];
+    }
+    ids.n = live_ids;
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+    {
+        InArena in(&arenas[0]);
+        measure_moves();
+    }
+#endif
+    if (compacting || move_stress)
+        compact();
+    sweep();
+    fig.scanned_bytes = scanned;
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+    if (fig.live_bytes > measured.peak_live)
+        measured.peak_live = fig.live_bytes;
+#endif
+}
+
+/* Registers spilled into this frame, which stays under way while the stack is
+ * scanned from below it. */
+__attribute__((noinline)) void collect_spilled(bool compacting) noexcept
+{
+    std::jmp_buf regs;
+#if defined(__GNUC__)
+    __builtin_unwind_init();
+#endif
+    setjmp(regs);
+    volatile std::uintptr_t keep = reinterpret_cast<std::uintptr_t>(&regs);
+    mark_and_sweep(const_cast<std::uintptr_t *>(&keep), compacting);
+}
+
+void collect_locked(bool compacting = false) noexcept
+{
+    if (collecting || detail::current->state.in_finalizer)
+        return;
+    ensure_arena();
+    collecting = true;
+    const std::uint64_t t0 = micros();
+    const std::uint64_t compactions_before = compactions;
+    if (port.stop_world)
+        port.stop_world();
+    collect_spilled(compacting);
+    if (port.start_world)
+        port.start_world();
+    const std::uint64_t us = micros() - t0;
+    fig.collections += 1;
+    if (compactions != compactions_before && us > longest_compacting_us)
+        longest_compacting_us = us;
+    fig.last_pause_us = us;
+    if (us > fig.longest_pause_us)
+        fig.longest_pause_us = us;
+    last_stats.collections = fig.collections;
+    last_stats.live_bytes = fig.live_bytes;
+    last_stats.live_objects = live_objects;
+    since_mark = 0;
+    collecting = false;
+}
+
+}  // namespace
+
+/* -- the API ----------------------------------------------------------------- */
+
+namespace mini {
+
+void set_port(const Port &p) noexcept { port = p; }
+
+bool set_arena(void *mem, std::size_t bytes) noexcept
+{
+    lock();
+    const bool ok = narenas == 0 && add_arena(mem, bytes, false);
+    unlock();
+    return ok;
+}
+
+bool set_large_arena(void *mem, std::size_t bytes) noexcept
+{
+    lock();
+    ensure_arena();
+    const bool ok = add_arena(mem, bytes, true);
+    unlock();
+    return ok;
+}
+
+void mark_maybe(std::uintptr_t word) noexcept
+{
+    if (updating)
+        return;   /* (a compaction's update: the slot's block is pinned) */
+    SNAKEHEAD_MINI_SOURCE(slot);
+    mark_word(word);
+}
+
+void scan_block(const void *p) noexcept
+{
+    if (updating)
+        return;
+    SNAKEHEAD_MINI_SOURCE(slot);
+    Arena *const a = arena_of(reinterpret_cast<std::uintptr_t>(p));
+    if (a == nullptr)
+        return;
+    InArena in(a);
+    const std::uint32_t s = find_block(reinterpret_cast<std::uintptr_t>(p));
+    if (s == A->ngran)
+        return;
+    const std::uint32_t e = next_start(s + 1);
+    for (std::uint8_t *w = gptr(s); w + sizeof(void *) <= gptr(e); w += sizeof(void *)) {
+        std::uintptr_t x;
+        std::memcpy(&x, w, sizeof x);
+        mark_word(x);
+    }
+}
+
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+Measure measure() noexcept { return measured; }
+#endif
+
+Figures figures() noexcept
+{
+    ensure_arena();
+    Figures f = fig;
+    f.free_bytes = total_free();
+    f.arenas = narenas;
+    f.compactions = compactions;
+    f.longest_compacting_pause_us = longest_compacting_us;
+    return f;
+}
+
+}  // namespace mini
+
+const char *status_text(Status s) noexcept
+{
+    switch (s) {
+    case Status::ok: return "ok";
+    case Status::out_of_memory: return "out of memory";
+    case Status::in_finalizer: return "not allowed in a finalizer";
+    case Status::not_idle: return "not at an idle point";
+    case Status::bad_layout: return "an object's header is neither at its cell's start nor after its vtable pointer";
+    case Status::mark_missed: return "the incremental mark missed an object";
+    case Status::cross_heap: return "an object refers to another heap's";
+    case Status::not_owned: return "an object of another heap or of the shared space";
+    }
+    return "?";
+}
+
+namespace detail {
+
+Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
+{
+    if (h.state.in_finalizer) [[unlikely]]
+        return Status::in_finalizer;
+    if (bytes > (std::size_t{1} << 31)) [[unlikely]]
+        return Status::out_of_memory;
+    std::uint32_t n = static_cast<std::uint32_t>((bytes + gran - 1) / gran);
+    if (n < min_gran)
+        n = min_gran;
+    const bool large = bytes >= SNAKEHEAD_GC_MINI_LARGE;
+    lock();
+    ensure_arena();
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (stress_every != 0 && ++stress_count % stress_every == 0 && !collecting)
+        collect_locked();
+#endif
+    std::uint8_t *p = take_any(n, large);
+    if (p == nullptr) {
+        collect_locked();
+        p = take_any(n, large);
+    }
+    if (p == nullptr && movable_free() >= std::size_t{n} * gran) {
+        /* enough free, but in pieces: a collection that compacts */
+        collect_locked(true);
+        p = take_any(n, large);
+    }
+    if (p == nullptr && grow(n, large))
+        p = take_any(n, large);
+    if (p == nullptr) {
+        // what a small board's user needs to tell a full arena from a fragmented one
+        // (%lu: newlib-nano's printf has no %zu)
+        std::fprintf(stderr, "gc-mini: %lu bytes asked for: live %lu, free %lu, largest free block %lu (arena %lu)\n",
+                     static_cast<unsigned long>(bytes), static_cast<unsigned long>(fig.live_bytes),
+                     static_cast<unsigned long>(fig.free_bytes), static_cast<unsigned long>(fig.largest_free),
+                     static_cast<unsigned long>(fig.arena_bytes));
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+        std::fprintf(stderr, "gc-mini measure: pinned %lu (by roots %lu, by values only %lu); largest free block after a sliding compaction %lu, %lu with only the roots' pins\n",
+                     static_cast<unsigned long>(measured.pinned_bytes), static_cast<unsigned long>(measured.pinned_by_roots),
+                     static_cast<unsigned long>(measured.pinned_by_values),
+                     static_cast<unsigned long>(measured.largest_after_slide),
+                     static_cast<unsigned long>(measured.largest_after_slide_roots));
+#endif
+        unlock();
+        return Status::out_of_memory;
+    }
+    /* (take_any left A on the arena it took p from) */
+    const std::uint32_t g = gidx(p);
+    const std::uint32_t size = next_start(g + 1) - g;
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (g + size > A->dirty_end)
+        A->dirty_end = g + size;
+#endif
+    bset(A->alloc, g);
+    std::memset(p, 0, std::size_t{size} * gran);
+    A->free_bytes -= std::size_t{size} * gran;
+    h.state.allocated_bytes += std::size_t{size} * gran;
+    since_mark += std::size_t{size} * gran;
+    A = &arenas[0];
+    unlock();
+    *out = p;
+    return Status::ok;
+}
+
+Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept { return mini_allocate(h, bytes, out); }
+void taken_while_sweeping(Heap &, PageHeader *, std::size_t) noexcept {}
+
+Status note_shifted(Heap &, void *cell, std::size_t offset) noexcept
+{
+    if (offset != header_after_vtable)
+        return Status::bad_layout;
+    Arena *const a = arena_of(reinterpret_cast<std::uintptr_t>(cell));
+    if (a == nullptr)
+        return Status::not_owned;
+    bset(a->shifted, static_cast<std::uint32_t>((static_cast<std::uint8_t *>(cell) - a->lo) / gran));
+    return Status::ok;
+}
+
+Status note_rescan(Heap &, Object *o) noexcept
+{
+    lock();
+    const bool ok = rescans.push(o);
+    unlock();
+    return ok ? Status::ok : Status::out_of_memory;
+}
+
+Status note_finalizable(Heap &, Object *o) noexcept
+{
+    lock();
+    const bool ok = finalizable.push(o);
+    unlock();
+    return ok ? Status::ok : Status::out_of_memory;
+}
+
+void finish_partial(Heap &) noexcept {}
+void settle(const Object *) noexcept {}
+void log_slow(Heap &, const Object *) noexcept {}
+void fail_chunks(std::uint32_t) noexcept {}
+
+}  // namespace detail
+
+Heap::~Heap() noexcept {}
+
+void Tracer::mark(const Object *o) noexcept
+{
+    marks_ += 1;
+    if (o == nullptr)
+        return;
+    if (mode_ == Mode::mark) {
+        SNAKEHEAD_MINI_SOURCE(value);
+        mark_word(reinterpret_cast<std::uintptr_t>(o));
+    }
+    else if (mode_ == Mode::visit)
+        visit_(o, context_);
+}
+
+void Tracer::edge_at(void *field, const Object *o) noexcept
+{
+    marks_ += 1;
+    if (o == nullptr)
+        return;
+    if (mode_ == Mode::mark) {
+        SNAKEHEAD_MINI_SOURCE(precise);   /* a field: a move would update it */
+        mark_word(reinterpret_cast<std::uintptr_t>(o));
+    } else if (mode_ == Mode::update) {
+        /* the field holds o, or a pointer into o's block (a T* of a type with a vtable): it
+           moves by as much as the block does */
+        const auto from = reinterpret_cast<std::uintptr_t>(o);
+        const std::uintptr_t to = forward(from);
+        if (to != from) {
+            std::uintptr_t v;
+            std::memcpy(&v, field, sizeof v);
+            v -= from - to;
+            std::memcpy(field, &v, sizeof v);
+        }
+    } else if (mode_ == Mode::visit) {
+        visit_(o, context_);
+    }
+}
+
+void Tracer::tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
+{
+    marks_ += 1;
+    const auto from = static_cast<std::uintptr_t>(field - tag);
+    if (mode_ == Mode::mark) {
+        SNAKEHEAD_MINI_SOURCE(precise);   /* a field: a move would update it */
+        mark_word(from);
+    } else if (mode_ == Mode::update) {
+        /* the whole word, not the pointer's bytes of it: the same on a 32-bit target, whatever
+           its byte order */
+        const std::uintptr_t to = forward(from);
+        if (to != from)
+            field -= static_cast<std::uint64_t>(from - to);
+    } else if (mode_ == Mode::visit) {
+        visit_(reinterpret_cast<const Object *>(from), context_);
+    }
+}
+
+void Tracer::slot(Object **slot) noexcept { edge_at(slot, *slot); }
+void Tracer::other(const Object *) noexcept {}
+
+namespace mini {
+
+void exclude_range(const void *lo, const void *hi) noexcept
+{
+    lock();
+    excluded_lo = lo;
+    excluded_hi = hi;
+    unlock();
+}
+
+bool is_reference(const void *p) noexcept
+{
+    const auto w = reinterpret_cast<std::uintptr_t>(p);
+    Arena *const a = p != nullptr ? arena_of(w) : nullptr;
+    if (a == nullptr)
+        return true;
+    InArena in(a);
+    const std::uint32_t s = find_block(w);
+    return s != A->ngran && header_of(s) == p;
+}
+
+}  // namespace mini
+
+Status identity(const Object *o, std::uint64_t *out) noexcept
+{
+    lock();
+    const auto w = reinterpret_cast<std::uintptr_t>(o);
+    Status st = Status::ok;
+    if (!in_block(w)) {
+        /* outside the arena: an object in its function's frame (never moves; even, as aligned) */
+        *out = static_cast<std::uint64_t>(w);
+    } else if (!ids.number_of(o, out)) {
+        st = Status::out_of_memory;
+    }
+    unlock();
+    return st;
+}
+
+bool contains(Heap &, const void *p) noexcept
+{
+    return in_block(reinterpret_cast<std::uintptr_t>(p));
+}
+
+/* Eager freeing (gc.hpp) is a hint the mini collector does not take: the cell stays allocated
+   until a collection finds nothing holds it. Freeing early is never needed for correctness,
+   and a block given back here could still be named by a stale word the conservative scan
+   reads. */
+void release(const void *) noexcept {}
+
+Status link_root(Root *r) noexcept
+{
+    if (detail::current->state.in_finalizer)
+        return Status::in_finalizer;
+    lock();
+    r->prev = nullptr;
+    r->next = roots;
+    if (roots != nullptr)
+        roots->prev = r;
+    roots = r;
+    unlock();
+    return Status::ok;
+}
+
+void unlink_root(Root *r) noexcept
+{
+    lock();
+    if (r->prev != nullptr)
+        r->prev->next = r->next;
+    else if (roots == r)
+        roots = r->next;
+    if (r->next != nullptr)
+        r->next->prev = r->prev;
+    r->prev = r->next = nullptr;
+    unlock();
+}
+
+Status add_root_tracer(RootTracerFn fn, void *data) noexcept
+{
+    if (detail::current->state.in_finalizer)
+        return Status::in_finalizer;
+    lock();
+    if (ntracers == tracers_cap) {
+        const std::size_t c = tracers_cap ? tracers_cap * 2 : 16;
+        auto *nt = static_cast<RootTracerEntry *>(std::realloc(tracers, c * sizeof *tracers));
+        if (nt == nullptr) {
+            unlock();
+            return Status::out_of_memory;
+        }
+        tracers = nt;
+        tracers_cap = c;
+    }
+    tracers[ntracers++] = RootTracerEntry{fn, data};
+    unlock();
+    return Status::ok;
+}
+
+void remove_root_tracer(RootTracerFn fn, void *data) noexcept
+{
+    lock();
+    for (std::size_t i = 0; i < ntracers; i++) {
+        if (tracers[i].fn == fn && tracers[i].data == data) {
+            std::memmove(tracers + i, tracers + i + 1, (ntracers - i - 1) * sizeof *tracers);
+            ntracers -= 1;
+            break;
+        }
+    }
+    unlock();
+}
+
+Status collect() noexcept
+{
+    lock();
+    collect_locked();
+    unlock();
+    return Status::ok;
+}
+
+/* Test mode (set_test_mode): the incremental collector's marks one object a step and checks each
+ * mark; this one has no incremental mark, so a step collects whole every test_period steps, as
+ * a mark finishing by steps would, so that a host's test of its steps sees collections. */
+static bool test_mode = false;
+static std::uint64_t test_steps = 0;
+constexpr std::uint64_t test_period = 64;
+
+Status collect_step() noexcept
+{
+    ensure_arena();
+    if (test_mode && ++test_steps % test_period == 0)
+        return collect();
+    /* a collection once a quarter of the arenas (or as much as is live) was allocated since the last */
+    std::uint64_t due = fig.arena_bytes / 4;
+    if (fig.live_bytes > due)
+        due = fig.live_bytes;
+    if (since_mark >= due)
+        return collect();
+    return Status::ok;
+}
+
+Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
+{
+    const std::int64_t t0 = now_ns();
+    const std::uint64_t before = fig.collections;
+    const Status st = collect_step();
+    if (report != nullptr) {
+        *report = BoxReport{};
+        report->box_ns = deadline_ns - t0;
+        report->used_ns = now_ns() - t0;
+        report->started_mark = report->finished_mark = fig.collections != before;
+        report->idle = true;
+        report->overrun = report->used_ns > report->box_ns + the_settings.overrun_margin_ns;
+    }
+    return st;
+}
+
+Object *take_kept() noexcept
+{
+    if (kept.n == 0)
+        return nullptr;
+    Object *o = kept.at(kept.n - 1);
+    kept.n -= 1;
+    return o;
+}
+
+std::size_t kept_count() noexcept { return kept.n; }
+
+Object *next_keeper(std::size_t &cursor) noexcept
+{
+    while (cursor < rescans.n) {
+        Object *o = rescans.at(cursor++);
+        if (o->type != nullptr && o->type->keep != nullptr && o->type->keep(o))
+            return o;
+    }
+    return nullptr;
+}
+
+Status seal_heap() noexcept { return collect(); }
+Status adopt_heap(Heap &) noexcept { return Status::ok; }
+void set_test_mode(bool on) noexcept { test_mode = on; }
+
+Stats stats() noexcept { return last_stats; }
+std::uint64_t allocated_since_mark() noexcept { return since_mark; }
+
+Settings settings() noexcept { return the_settings; }
+void set_settings(const Settings &s) noexcept { the_settings = s; }
+
+void set_clock(ClockFn clock, void *data) noexcept
+{
+    clock_fn = clock;
+    clock_data = data;
+}
+
+std::int64_t now_ns() noexcept
+{
+    if (clock_fn != nullptr)
+        return clock_fn(clock_data);
+    return static_cast<std::int64_t>(micros() * 1000u);
+}
+
+bool over_heap_limit() noexcept { return heap_pressure() > 1.0; }
+
+double heap_pressure() noexcept
+{
+    ensure_arena();
+    return static_cast<double>(fig.arena_bytes - total_free()) / static_cast<double>(fig.arena_bytes);
+}
+
+LogStats log_stats() noexcept { return LogStats{}; }
+
+}  // namespace snakehead::gc
+
+#endif

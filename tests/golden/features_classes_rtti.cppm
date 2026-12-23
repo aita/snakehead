@@ -75,13 +75,6 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Color, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
 
 inline std::string repr_text(Color c)
@@ -142,13 +135,6 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Level, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
@@ -207,13 +193,6 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
         if (name == enum_name_(c))
             return static_cast<int>(c);
     return -1;
-}
-
-[[gnu::noinline]] inline const char* enum_missing_name_(Suit, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
 }
 
 inline std::string to_text(Suit c) { return snakehead::to_text(enum_value_(c)); }  // str() of an StrEnum member: its value
@@ -302,13 +281,6 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Perm, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Perm operator|(Perm a,
                       Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -347,7 +319,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 }  // namespace snk::features_classes_rtti
@@ -388,7 +360,7 @@ struct Shape : snakehead::Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr snakehead::FieldType Shape_types_[] = {{snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+                                                        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Member Shape_members_[] = {{0, snakehead::MemberKind::Field, 1038, &Shape_types_[0], static_cast<std::uint32_t>(offsetof(Shape, name) - snakehead::object_offset_of<Shape>), 0, 0, 0, 0, nullptr},
                                                        {5, snakehead::MemberKind::ClassVar, 0, &Shape_types_[1], 0, 0, 0, 0, 0, &Shape::parts},
                                                        {11, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
@@ -551,7 +523,7 @@ struct Bag : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Bag_types_[] = {{snakehead::Kind::List, 0, false, 4, nullptr, nullptr},
+inline constexpr snakehead::FieldType Bag_types_[] = {{snakehead::Kind::List, 0, false, 4, snakehead::reflect::container_descriptor<snakehead::list<snakehead::Int>>(), nullptr},
                                                       {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
                                                       {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Member Bag_members_[] = {{33, snakehead::MemberKind::Field, 1039, &Bag_types_[0], static_cast<std::uint32_t>(offsetof(Bag, items) - snakehead::object_offset_of<Bag>), 0, 0, 0, 0, nullptr},

@@ -1,0 +1,559 @@
+# Hosts and C libraries
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## The host API and the project file
+
+Script code meets the host (an application's C++, or a mock of it) only through the host's API. The rules
+are the specification's (SPEC.md 5.2, the host boundary); this section is how they are
+implemented and tested.
+
+- **C++ to Python: stub files.** The host's API is described to Snakehead, and to mypy, by an
+  ordinary Python stub (`host.pyi`): functions and classes with Python types, `@cpp("host::emit")`
+  for the C++ name and `@reenters` for a host call that can re-enter script code; the module
+  says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
+  Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
+  `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+- **Which build form a host allows.** A `__cpp_module__` host needs the module form
+  (`--modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
+  forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
+  deriving `snakehead::Object`, as `tests/vm/hosts/gauge/gauge.hpp`) needs the header form: the
+  module form imports the runtime as the module `snakehead`, and the header would declare its
+  entities again outside it. From clang 19 the runtime module's entities are attached to the
+  global module (`runtime/modules/snakehead.cppm`: a linkage specification in its purview), so
+  the header's declarations are the same entities, which the compiler merges, and such a program
+  builds in the module form. With clang 18 (which fails to merge a class with inline virtual
+  members) and MSVC (not measured), `snakehead build --modules` builds it in the header form,
+  with a note, as it does for `--cc gcc`; `snakehead cpp --modules` reports it
+  (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS).
+- **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
+  call stands, after every argument is evaluated and before the host function is entered
+  (`snakehead::host_int`): an int past 64 bits is `OverflowError: int too big to convert`
+  (the CPython binding's `PyLong_AsLongLong` text), raised as the host's own error at the call,
+  and the function is not called (`host_call`; docs/design/integers.md section 6;
+  `tests/hosts/counter/tally.py`). A result is a machine integer, made an int after the call.
+- **Strings at the boundary** are UTF-8 with an explicit length: `str_view {data, size}` across a
+  C boundary, `std::string_view` in C++ host code built with the program; never a bare
+  `const char*`. Generated code passes `s.view()` (a literal as itself, or as
+  `std::string_view(text, size)` when it holds a NUL), and builds the result of a host function
+  returning `std::string_view` with `snakehead::str(view)`, which copies it: no `std::string` in
+  between. A string passed to the host is valid for the call only and is not kept (no
+  collection runs inside it, and Python strings are immutable); the byte after its view is the
+  str's NUL, for C APIs (SPEC.md 5.2 B8; `tree::c_length` in tests/hosts/tree).
+- **`X | None` of a value type at the boundary**: a parameter or result `int | None`,
+  `float | None`, `bool | None`, `str | None` (and a fixed-width type's, once unions take them)
+  is `std::optional<X>` in the host's C++ signature, X in its host form (`std::int64_t`,
+  `double`, `bool`, `std::string_view`), and stubgen writes `std::optional<X>` as `X | None`, a
+  `std::nullopt` default as `= None`. Generated code keeps its own union form
+  (`std::variant<X, std::monostate>`, "Unions" in types.md) and converts at the call:
+  `snakehead::host_optional(v)` for an argument (a str's view valid for the call),
+  `snakehead::host_unoptional<V>(r)` for a result (a str copied). An object's `T | None` stays a
+  pointer that may be null on both sides; a `std::optional` of anything else is refused by
+  stubgen. A virtual method's arguments pass as they are, so its signature takes no
+  `std::optional` yet. `scaled`, `half` and `greet` in tests/hosts/attrs.
+- **Lists and function values cross as themselves** (SPEC.md 9.5 S5): a parameter or result
+  `snakehead::list<T>` is `list[T]` in the stub and `snakehead::fn<R(A...)>` is `Callable[[A...], R]`,
+  where T, R and the A are spelled as generated code spells them (`snakehead::Int`, `double`,
+  `snakehead::str`, `std::int32_t`, a host class pointer...), since nothing converts inside a
+  container. A function passed to the host becomes a `snakehead::fn` before the host call (making
+  it allocates). The host keeps a list or a function only through a `snakehead::Handle`, a root
+  tracer or a traced field (below), and calls a function it kept later inside a host entry
+  (`tree::on_link` and `tree::dispatch` in tests/hosts/tree). A host function that makes a list,
+  or grows one, is `@allocates` (B7). After any host call a container may have changed
+  (B9): the compiler assumes it already, since a loop's `len()` stays inline only when its body
+  calls nothing that could append, and `for x in xs` rereads the length each step
+  (`forest.shrinking` faults as CPython raises when the host shortens the list).
+- **Dicts and sets cross as themselves** (SPEC.md 5.2 B13–B16): `snakehead::dict<K, V>` is
+  `dict[K, V]` in the stub and `snakehead::set<T>` is `set[T]`, K, V and T spelled as inside a list,
+  plus `std::pair<A, B>` (and `std::tuple` of other lengths) as `tuple[A, B]`. Stubgen checks
+  that a key or element is hashable in the language (an int, a float, a str, a bool, a
+  fixed-width number, a tuple of them): a host class pointer as a key, a list as an element, a
+  `snakehead::frozenset`, and the standard library's containers leave the function out, with the
+  type to take instead in the stub's closing comment. It reads type aliases of the API's own
+  namespaces through (`using Counts = snakehead::dict<snakehead::str, snakehead::Int>;`), since clang prints
+  a type as it was written. The handle is the script's own table, a heap object of the
+  collector, so the host sees what script code changed and the other way round; a host that
+  makes a table or adds a key is `@allocates`. Host code uses the operations that cannot fault
+  (`dict::find`, a pointer or null, was added for it; `get` and `pop` with a default, `set`,
+  `add`, `discard`, iteration) and reports a fault of its own with `snakehead_host_fault`; it checks
+  a float key for nan itself. `tests/hosts/tables` (its script `ledger.py`) runs both ways under
+  the collector's test mode: dicts and sets made by the host and changed by the script, made by
+  the script and changed by the host (`bump`, `Shelf.take`), a dict the host keeps in a Handle
+  while the script changes it across collections, tuple, float and `i32` keys, a dict of lists,
+  a loop over a dict the host grows (`RuntimeError`, as CPython raises), and a host's KeyError
+  and nan ValueError.
+- **Host classes' methods** (SPEC.md 5.2 B17–B19) are called as host functions are. A
+  non-virtual one goes through `snakehead::host_call` with a function that calls the method on its
+  first argument, `[](const auto& o, auto... a) { return o->put(a...); }`, then the receiver and
+  the arguments (so they are evaluated before the call is counted, and a member field or a
+  script subclass's pointer works as the receiver); `@allocates` (stubgen:
+  `functions={"ns::Class::method": function(allocates=True)}`) chooses
+  `host_call_allocating`; a str argument passes as `s.view()` and a str result is copied with
+  `snakehead::str(...)`, as for functions. (Not a pointer to the member: clang 18 crashes on a
+  pointer to a member of a class of another module when it generates code from the importing
+  module's precompiled interface.) A virtual one goes through `snakehead::host_method_virtual`,
+  which neither counts nor checks allocations (a script override may run, and may fault or
+  allocate) but raises a fault the host's implementation reported; its arguments pass as they
+  are, so stubgen leaves out a virtual method whose types are not generated code's spelling,
+  but for `std::int64_t`, which it spells `i64` there (a script override declares `i64` too,
+  and converts with `int()`; `grow` in tests/hosts/tables). A host class with virtual methods
+  in a C++ module (`__cpp_module__`) has no key function with clang 18: every virtual method
+  defined in the class or marked `inline` (`Shelf::audit`). Clang 18 emits such a class's
+  vtable neither in the module's object nor in an importer's, and the link fails (seen with
+  clang 18.1: `undefined symbol: vtable for tables::Shelf`). Clang 19.1 emits it in the
+  module's own object: `tests/hosts/tables` with `Shelf::audit` defined out of the class (a key
+  function) links and runs with it (measured December 2026); the rule stays for clang 18.
+  Stubgen also leaves out a static method, one that is not `noexcept` (non-virtual) and one
+  marked `@reenters`; the stub reader rejects `@reenters` on a method of a hand-written stub.
+  (A host method never re-enters script code, B19: what a host call causes a script to be
+  told, such as a callback after an object is removed, the host queues and delivers from its
+  own loop, at script depth 0.)
+  `@noalloc` reports a call of an `@allocates` method, or of a non-virtual one returning `str`.
+  `tests/hosts/tables` has a method reporting a ValueError, the host's own virtual `audit`
+  reporting one, a script override of it called through the host type, str both ways, and a
+  method changing a script dict in place; `tests/expect/allocating_method` a method that
+  allocates without `@allocates`.
+- **Host classes' fields, constructors and variables** (G2, for a host API whose names
+  are the Python package's; tested by `tests/hosts/attrs` against its CPython twin, with its
+  stub checked by `stubgen --check`, by `tests/rejects/host/host_field_reference.py`, and in a
+  whole game by tests/test_ship.py). A stub class may
+  declare fields, `x: float`: a script reads and writes the C++ public member of that name
+  (`self->x`) with no call, so a field holds a value the collector need not see (an int, a float,
+  a bool, a fixed-width number, a tuple of them, spelled as generated code spells it:
+  `snakehead::Int`, `double`, `std::pair<snakehead::Int, snakehead::Int>`); the stub reader rejects any
+  other. A stub class's `__init__` is its C++ constructor: `Sprite(img, 1.0, 2.0)` is
+  `snakehead::make<Sprite>(img, 1.0, 2.0)`; a script subclass with an `__init__` of its own is made
+  with the host class's default constructor (two-phase construction) and its
+  `super().__init__(args)` calls the host's method `init(args)` on self (as a host method call,
+  B17), also from a grandchild through a script class without an `__init__` (the host class's
+  constructor parameters must then all have defaults, which the checker says when they do not);
+  a script subclass without one takes the host class's constructors over (`using
+  Sprite::Sprite;`), and passes them on to its own subclasses. A module variable of the stub, `keyboard: Annotated[Keyboard,
+  cpp("ns::keyboard")]`, is the C++ variable itself wherever a script names it. Stubgen writes
+  all three with `attributes=True` in the `.snkstub`: the public fields of those types, the
+  constructor with the most parameters (noexcept, with a method `init` of the same parameters)
+  as `__init__`, the API namespace's variables holding a pointer to one of its classes, and
+  parameters' default values (numbers, bools, `nullptr` as None, which makes the type `T |
+  None`, and a plain string literal for a `std::string_view`, as a str), of methods as of
+  functions. Without it the stub is as before.
+- **Host classes' properties and nullable results** (G4, for the Python API's
+  `node.children`, `node.parent`, `node.find(name)`, and with setters `node.x`, `node.scale`,
+  `node.z_index`). A method named in the `.snkstub` with
+  `function(property=True)` is written `@property` in the stub: a script reads it as an
+  attribute, `n.parent`, which calls the method on the object (a host method call, B17;
+  `allocates=True` as for any method). It takes no arguments, returns a value and is not
+  virtual (stubgen leaves out one that does not, the stub reader rejects one in a hand-written
+  stub); calling it (`n.parent()`) and assigning it are compile-time errors
+  (`tests/rejects/host/host_property_*.py`), as are writes through one without a setter.
+  **A setter** is `function(property=True, setter="set_x")`: `set_x` is a method of the same
+  class that takes one value of the property's type and returns nothing (`noexcept`, not
+  virtual, not static; stubgen stops with an error otherwise). The stub has it under the
+  property, `@x.setter` with `@cpp("ns::Class::set_x")` (and `@allocates` when
+  `function(allocates=True)` names the setter), which mypy reads as a property's setter; it is
+  not a method of the stub (`p.set_x(v)` is rejected). `obj.x = v` is a call of the setter on
+  the object, a host method call (B17): counted, checked for allocations, and a value the host
+  refuses is the exception it reports, at the line of the assignment (a property
+  out of range: `ValueError`, `tests/expect/setters/setter_value.py`). `obj.x op= v` is
+  `obj.x = obj.x op v` (int, float, bool and str properties). The object and the value are each
+  evaluated once, in CPython's order: for `obj.x = v`, v then obj (a v that runs code goes into
+  a hidden local first when obj is not a name: `Check.assign_field`); for `obj.x op= v`, obj
+  (into a hidden local when it is not a name), the getter, v, then the setter. A value's type is
+  checked as an argument's is (an int where a float is expected is converted, with its warning). In a script subclass's
+  `__init__`, `self.x = v` sets the host's property, as CPython does, and declares no field
+  (`self.x: float = v` is rejected: it would hide the property); a property of `self` is read
+  and written there as an inherited field is, once `super().__init__()` ran (`Decl.init_shape`),
+  and neither lets `self` be seen (`Unset.sees_self`): the host's accessors run no script
+  code. `del obj.x` is rejected. Tested by `tests/hosts/attrs` (`Point.zoom`, `level`, `title`:
+  on a name, on `self`, through a field and through a call's result, with the order printed),
+  `tests/rejects/host/host_setter_*.py`, and in whole games by
+  tests/test_hooks_props.py. `function(optional=True)` writes the
+  result, a pointer to a class of the API, as `T | None`: the host returns null for None. A
+  property read is not narrowed (each read calls the method again, so `if n.parent is not None:
+  n.parent.x` is rejected): read it into a local first. A script subclass's field may not hide
+  a host property or method (`self.parent = ...` in `__init__`; CPython would set the host's
+  attribute or raise AttributeError). `function(no_override="why")` writes
+  `@not_overridable("why")`: a script class overriding that (non-virtual) method is rejected
+  with the reason (for a hook the host does not call yet).
+  stubgen stops with an error when one of these options does not fit the method. All are
+  tested by `tests/rejects/host/host_property_*.py`, `host_method_shadowed.py`,
+  `host_no_override.py`. Both
+  are tested by `tests/hosts/attrs` (`Point.area`, `Labeled.label`) and in whole games by
+  tests/test_api.py.
+- **Host entries.** The host runs script code under `snakehead::guarded_call` or
+  `snakehead::guarded_loop`, which report "faulted" for a fault and also for a user exception
+  the script code left uncaught; `snakehead::fault_name()` then gives the fault's kind or the
+  exception's type. Nothing stays pending for later script code: recovery from a fault
+  clears a pending exception, as SPEC.md says (4.3), and an uncaught one is
+  taken at the entry (tests/hosts/entries).
+- **The host API names only the host's own types** (handles, host classes deriving from
+  `snakehead::Object`), never the script's: the script module imports the host, so the host cannot
+  import the script (C++ modules have no cycles, and a header cannot declare an entity of a
+  named module). Script classes may derive from host classes, whose virtual functions they
+  override; the host calls them through the base class. **Such an override may raise** (SPEC.md
+  5.2 B5, H1): its exception is pending when it returns into the host's C++, which
+  returns at once and hands it on (a call from script code through `host_method_virtual` tests
+  after it, as after any call; a host entry gives the host the object), unless the stub claims
+  the method `@noraise` (stubgen: `function(noraise=True)` under `ns::Class::method`, or
+  `[[clang::annotate("snakehead::noraise")]]`, and carried to a C++ override in a derived host
+  class): then the host's implementation raises nothing, a call of it needs no test for the
+  host's own exception (it goes through `snakehead::host_noraise`, which makes one the fatal error
+  "a host broke its contract", `tests/expect/noraise_host`), and every script override, through
+  any script or host classes between, is checked as an override of a claimed script method is
+  (`Effects.claims_and_rules`; `tests/rejects/host/override_host_raises.py`,
+  `override_host_noraise_call.py`; a host function claimed `@noraise` in a stub is rejected,
+  `host_noraise_function.py`). The effects count what a host function or method may raise
+  as `Exception` and the host's own classes under `BaseException` (its stubs').
+- **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
+  exception class** through the C API in `snakehead/host.h` (which needs no module import):
+  `snakehead_host_fault("PermissionError", text, size)` names a built-in class (any of
+  CPython's hierarchy the runtime has; another name is a RuntimeError) with its message, and
+  `snakehead_host_raise(e)` (`snakehead::host_raise(e)` from C++) gives an object of any class,
+  the host's own (declared in its stub), a built-in one made with
+  `snakehead::exception_of<snakehead::KeyError>(text, size)`, or the one a host entry's
+  `Outcome` holds. It returns normally; when it returns, the exception becomes pending in the
+  caller (`snakehead::raise_from_host`), whose test after the call adds its line to the
+  traceback (`counter::share` in tests/hosts/counter, `gate::check` in tests/hosts/boundary). An
+  object the host gives goes on as it is: what script code left uncaught under a host entry,
+  handed on by a host function that ran it, keeps its traceback and chain, and the calling
+  frames add theirs (`gate::run_hook`; a `@reenters` function that returns true after handing
+  the exception on lets it go on from the calling frame, `snakehead::reentry_failed`, and one
+  that hands nothing on lets the fault it reported go on as before). A host entry keeps an
+  exception a host function raised and the caller has not taken yet aside while it runs
+  (`detail::save_host`), and what host code raised inside it that no script code took (the
+  host's own implementation of a virtual, called by the host) is the entry's outcome
+  (`detail::host_left`). An object raised before keeps its own `__context__` when it is handed
+  on. Host functions callable
+  from script code are `noexcept`: generated code has no exceptions, and stubgen leaves out a
+  function that is not. A host function that allocates on the script heap is marked
+  `@allocates` (stubgen: `function(allocates=True)`, or
+  `[[clang::annotate("snakehead::allocates")]]`); one that does so without it stops the program
+  when it returns ("fatal: a host function allocated on the script heap",
+  `tests/expect/allocating`), unless it raised: the exception object it made is on the path
+  that raises (SPEC.md 4.5).
+- **Script-heap fields in host classes** (SPEC.md 5.2 B3, decision D2, as Unreal declares
+  `UPROPERTY` fields). A host class refers into the script heap only through fields of two
+  reference types: `snakehead::member<T>` (one reference) and `snakehead::member_vec<T>` (a vector of
+  them, its elements in a block on the script heap), where T is a class of the same API. Every
+  store through them shades what it stores (the write barrier; `member`'s copy assignment
+  too), and growing a `member_vec` allocates, so a host function that adds to one is
+  `@allocates`. The class declares `void trace_fields(snakehead::Tracer& t) const;` (like
+  Unreal's `GENERATED_BODY()`) and builds its collector type with `snakehead::heap_type<T>()`,
+  which takes the trace function when the class has one, and its descriptor with
+  `snakehead::describe<T, Ancestors...>("Name", "module")` (its runtime type information:
+  "Runtime type information");
+  **stubgen defines `trace_fields`** from the fields it reads in clang's AST: the base host
+  class's part first (`snakehead::trace_base<Base>`), then each traced field. It writes the
+  definitions into the file the `.snkstub` names with `trace_output=`, checked in beside the
+  stub and compared by `stubgen --check` like it; the build compiles it after the host's
+  module interfaces, as a module implementation unit (`module tree;`) or, for a header, as a
+  source that includes it. A script class deriving from a host class traces the host part
+  through `snakehead::trace_base` (a no-op when the host class has no `trace_fields`). Stubgen
+  leaves out a class with any other script-heap field (a `snakehead::list`, `dict`, `set`, `str`,
+  `fn` or `Handle`, a raw pointer to a heap class, a `member` of a class of another API), one
+  that defines `trace_fields` itself, and one with traced fields that does not declare it;
+  the reason is in the stub's closing comment (`tree::Cache`, `tree::Loose`, `tasks::Holder`).
+  With `descriptors=True` in the `.snkstub`, **stubgen also defines each class's `gc_type` and
+  `descriptor`** in that file (step 1a): `snakehead::heap_type<T>()` (`heap_type<T,
+  &T::finalize>()` when the class has a `finalize`) and `snakehead::describe<T, Ancestors...>("Name",
+  "module")`, with the stub's Python name and module and the class's ancestors among the API's
+  classes, root first; `describe` gives the kind (`Class`), the `host` flag and the `Object`
+  part's offset. The class declares both statics and the host defines neither; one that does
+  not declare them is left out. A class the stub leaves out is not script-visible: it may keep a
+  hand-written descriptor, or a plain `snakehead::gc::Type` with no extension pointer. The member table
+  waits for the C7 API description (steps 1b and 1c), which is not written yet.
+  tests/hosts/tree uses it for `TreeNode`.
+  tests/hosts/tree holds script objects through a host tree's links alone while the script
+  re-links them under the collector's test mode; with the barrier in `member_vec::push_back`
+  removed, the test mode's check stops the program.
+- **Host calls are counted.** Generated code calls a host function (or a host class's
+  non-virtual method, above) through
+  `snakehead::host_call(host::f, args)`, which counts the host functions under way; each recovery
+  record keeps the count it was pushed at. If a fault would unwind past a host function (one
+  that calls script code without being marked `@reenters`, or host code that faulted), the
+  runtime stops the program with "fatal: a fault crossed a host function" and the fault's
+  report, in release builds too (SPEC.md 5.2 I3; `tests/expect/crossing`). Host entries
+  also count the script depth (`snakehead::script_depth()`, 0 at an idle point).
+- **No `__del__`** (SPEC.md 5.2 A6): a class defining it is rejected.
+- **`snakehead stubgen`** generates the stub from a header or a module interface unit, read by
+  `clang++ -Xclang -ast-dump=json`, as a `.snkstub` file directs (one Python module per file;
+  several may share a directory):
+
+  ```python
+  # host.snkstub
+  stubgen(
+      module_interface="host.cppm",     # or header="host.hpp" with namespace="host"
+      output="host.pyi",
+      trace_output="host_trace.cpp",    # the generated trace functions (when a class has traced fields)
+      descriptors=True,                 # and the classes' gc_type and descriptor, into trace_output
+      module="host",
+      exclude=["host::detail::*"],
+      functions={"host::emit": function(reenters=True),
+                 "host::Node::parent": function(property=True, optional=True),
+                 "host::Node::x": function(property=True, setter="set_x")},
+  )
+  ```
+
+  `function(...)` takes `reenters`, `allocates`, `name` (the Python name of a function),
+  `property`, `setter`, `optional` and `no_override` (above).
+- **Python to C++: names.** A module's public names are exported from its C++ module; names
+  starting with `_` are not (dunder names such as `__init__` are protocol, not private).
+  `__all__`, where present, decides instead. Members starting with `_` stay ordinary C++
+  members (other classes of the module may use them) but are not offered to the host.
+- **The project file `snakehead.build`**, found upward from the source, says how a program is
+  built; it and the `.snkstub` files are Python syntax with literals and a few known calls only,
+  never executed:
+
+  ```python
+  build(main="reentry_run.cpp")          # or build(entry="game::main")
+  sources("host.cppm")
+  stubgen_files("host.snkstub")
+  notices("THIRD-PARTY-NOTICES.txt")   # the host's notices, appended to the program's
+  cffi_modules("tiny_build.py")        # snakehead.ffi's cffi build files (below)
+  ffi_library("tiny", windows="tiny.dll", linux="libtiny.so")   # the library their libraries=["tiny"] names
+  ```
+
+  `build(...)` also takes the C++ options of a host that is more than a few sources (all lists
+  of strings; paths are relative to the project file):
+
+  ```python
+  build(main="core_run.cpp",
+        include_dirs=["../../.."],           # -I (/I): where the host's headers are included from
+        defines=["HOST_USES_GC", "LEVEL=2"],     # -D (/D): NAME or NAME=VALUE
+        libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
+  ```
+
+  `build(runner="ns::run_program")` makes a host own main (SPEC.md 9.3 rule 2): the generated
+  main returns `ns::run_program(entry, argc, argv, program)` instead of `snakehead::run_main(entry,
+  argc, argv)`; the function comes from a host module the first module imports. `program` is
+  `nullptr`, or with `source_path=True` (a development build) the first module's source file
+  (absolute, forward slashes), where the host finds the program's files as CPython finds them next
+  to the script: a build without it keeps no path of the build machine in the executable. The
+  host runs the entry (with `snakehead::run_main`), then its own loop at script depth 0, where the
+  collector may run (tests/hosts/attrs is a small runner; runner= with main=, and
+  source_path= without runner=, are rejected).
+
+  They apply to the program's own translation units (its modules, the host's sources and the
+  hand-written main), not to the runtime, which is built once per toolchain and reused. A change
+  of `include_dirs` or `defines` compiles those again, of `libraries` (or of a library's file)
+  links again; the headers a unit read, found by the compiler's dependency output (`-MMD`,
+  MSVC's `/sourceDependencies`), are tracked one by one, so an edit of a header in a
+  subdirectory of an include directory compiles the units that include it.
+
+  A `libraries` entry with a directory part (`/` or `\`) is a file, relative to the project
+  file (a bare file name is not: write `./libfoo.a`); any other entry (`ws2_32.lib`, `-lm`) is a
+  name for the linker and is passed as written (with clang on Windows, write a system library as
+  `-luser32`: clang's driver takes `user32.lib` for a file). A library file is for one toolchain, and Snakehead
+  does not build it: a project that builds with several is generated for each.
+
+  **`snakehead stubgen` with explicit `.snkstub` files reads no project**: `snakehead stubgen
+  host.snkstub` takes the files' own `stubgen(...)` calls and none of a `snakehead.build`'s
+  `include_dirs`, so a header the C++ includes by a path relative to a directory such as the
+  checkout's root is not found. Such a host is generated with `snakehead stubgen --project FILE`,
+  or with no file named, from the `snakehead.build` found upward (its `stubgen_files(...)` and
+  `build(include_dirs=...)`).
+
+  Linking a host's C++ library is the use this was made for: build it as a static library (with
+  MSVC or clang on Windows with the static C runtime, `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`
+  in CMake, which Snakehead's toolchains link), and write `include_dirs=` its headers' root,
+  its `defines=` and `libraries=` that file. `snakehead_gc` is not listed: the collector is
+  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's debug builds define it with
+  `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
+  headers declare.
+
+## snakehead.ffi
+
+C functions of a library, called from compiled code and from CPython with one file: tier 1,
+step 1 (decisions D1 to D6; the issue keeps the design and the
+measurements). Since D6, `snakehead.ffi` is a static subset of **cffi's API mode**
+under its own name (D4): a build file, which CPython runs with the real cffi and the compiler
+only reads, declares the C functions (`cdef`) and the C code that reaches them (`set_source`,
+the real header included); the program imports the module it generates. Under CPython that
+module is cffi's extension module; compiled, a C function is a pointer and a direct call.
+`snakehead.ffi` is the feature's name: there is no module of that name (D6, open point 9).
+
+```python
+# tiny_build.py: CPython runs it with the real cffi, the compiler reads it
+from cffi import FFI
+
+ffibuilder = FFI()
+ffibuilder.cdef("""
+    int tiny_add(int a, int b);
+""")
+ffibuilder.set_source("_tiny", '#include "tiny.h"', libraries=["tiny"], include_dirs=["."])
+
+if __name__ == "__main__":
+    ffibuilder.compile(verbose=True)
+```
+
+```python
+# the program: the same file under CPython and compiled
+from _tiny import ffi, lib
+
+print(lib.tiny_add(1, 2))
+```
+
+- **The project file names the build files**, as setuptools' `cffi_modules=` does
+  (`"x_build.py:ffibuilder"` is read too), and the libraries their `libraries=` give by key:
+
+  ```python
+  cffi_modules("tiny_build.py")
+  ffi_library("tiny", windows="../../build/ffi/tiny.dll", linux="../../build/ffi/libtiny.so",
+              web="../../build/ffi/wasm/libtiny.a")
+  ffi_library("m", linux="libm.so.6")   # a name the system's loader finds
+  ```
+
+  A key is the name `set_source(libraries=[...])` gives, which is also the name CPython's
+  linker reads (`tiny.lib`, `libtiny.so`), so one build file serves both. `ffi_library` takes a
+  positional entry for every desktop system and `windows=`, `linux=`, `macos=` for one; `web=`
+  is the static library a WebAssembly build links (only `web=` is read there). A key the
+  project does not have for the target is a compile error at `libraries=` in the build file.
+- **The build file is read, never run** (`Ffi.read_build_file`): `from cffi import FFI`,
+  `ffibuilder = FFI()`, `ffibuilder.cdef("""...""")` (one or more, each a literal string),
+  `ffibuilder.set_source("module", "C source", libraries=[...], include_dirs=[...],
+  library_dirs=[...])` with literals, and the main guard (CPython's: it builds the extension;
+  not read). Anything else is a compile error. `include_dirs` are read against the build
+  file's directory; under CPython cffi reads them against the directory it is run from, so a
+  build file is run from its own directory (`python tiny_build.py`, as cffi's documentation
+  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. A
+  `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
+  `set_source` are errors that say they come later.
+- **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
+  preprocessor. Step 1 reads function declarations of scalar types and typedefs of scalar
+  types (comments are dropped). Everything else is an error that says what brings it: pointers,
+  structs, unions, enums, arrays, globals, `#define` and the `...` forms (step 2, as cdata and
+  from the header), function pointers and `extern "Python"` (callbacks, step 2), variadic
+  functions (open point 7), `char` (a bytes of length 1 in cffi; `bytes` is in the language,
+  `char` and `char *` come with step 2), `wchar_t`, `long double`, `ssize_t` (not standard C: Windows has
+  none; use `ptrdiff_t`), storage classes, and `f()` (write `f(void)`). Errors are reported at
+  their line in the build file.
+- **The types** and the Python values they take and give, as cffi converts:
+
+  | C types | parameter | result |
+  |---|---|---|
+  | `signed char`, `unsigned char`, `short`, `int`, `long`, `long long` (each also `unsigned`), `int8_t` ... `uint64_t`, `intptr_t`, `uintptr_t`, `size_t`, `ptrdiff_t`, `intmax_t`, `uintmax_t`, and typedefs of them | `int`; one that does not fit the C type is cffi's OverflowError with cffi's message (`integer 300 does not fit '8-bit unsigned int'`, `can't convert negative number to unsigned`) | `int` |
+  | `float`, `double` | `float` (an int is a compile error, as everywhere in the subset: write `16.0`) | `float` (`float`'s rounded to float32 first) |
+  | `_Bool`, `bool` | `bool` | `bool` |
+  | `void` (result) | | the call is a statement |
+
+- **Typing** (SPEC.md 3.1): the compiler types each call from the cdef, so a
+  wrong argument or a result used as the wrong type is a compile error. mypy sees cffi's
+  module as untyped; the binding generator (step 4) will write typed stubs (`.pyi`) for
+  the modules cffi generates. The tests' stubs are written by hand (`tests/ffi/typing/`).
+- **The checker** (`Front.load` calls `Ffi.scan`; `Check.import_cffi`): a generated module is
+  imported at a module's top level as `from _mod import ffi, lib` (aliases are fine). `lib` is a
+  module whose attributes are the cdef's functions, each a host function of the importing
+  module (its signature written as a stub would write it, `Ffi.signature_text`), so a call is
+  checked and counted as a host call is (`snakehead::host_call`; the C function allocates
+  nothing and raises nothing of its own). A call takes its arguments by position, as cffi's
+  (cffi rejects keywords too). `ffi` is imported for the program's sake (step 2's cdata); any
+  use of it is an error in step 1.
+- **The C translation unit** (`Ffi.c_unit`, compiled by `snakehead build` as C11 with
+  `set_source`'s and the project's include directories, keyed by its text and the headers it
+  read): `set_source`'s C code, which includes the real header, then a `_Static_assert` per
+  typedef of the cdef that the header gives it the same type (`_Generic((tiny_flags)0,
+  uint32_t: 1, default: 0)`) and per function that the header declares it as the cdef does
+  (`_Generic` on its address, which is not evaluated: no reference to the symbol), so a cdef
+  that drifts from the library does not build, and the error names the line of the build file
+  (`tiny_build.py:7: the cdef declares typedef uint64_t tiny_flags, which the header declares
+  otherwise`); and a pointer per function, the slot, `int (*const
+  snakehead_ffi__tiny_tiny_add)(int, int) = &tiny_add;` (looked up: the fallback below). It is the only unit that sees the
+  library's header, so the generated C++ never sees `<windows.h>` (open point 10).
+- **How a function is reached**:
+  - *looked up* (desktop, `set_source` with `libraries=`): each library is opened and each
+    function looked up once, when the program starts. A library given as a file is copied next
+    to the executable by `snakehead build` (when it changed; two files of one name are an
+    error) and opened there by its absolute path, made from the executable's own
+    (`GetModuleFileNameW`, `/proc/self/exe`); no path of the build machine is in the program
+     (the library is a build input on desktop too). Any other entry is a name
+    the system's loader finds; on Windows only in the safe directories
+    (`LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`: the executable's, System32 and those added with
+    `AddDllDirectory`), never the current directory or `PATH`. A function is looked up in the
+    libraries in order. On Linux a library's own dependencies next to the executable are not
+    found (no `$ORIGIN`): a follow-up.
+  - *linked* (a WebAssembly build, which links the `web=` static libraries, or `set_source`
+    without `libraries=`: the C runtime and the C code of `set_source`): the C translation
+    unit's pointer.
+- **Every function of the cdef that cffi can call is callable, on every system** (central
+  session, from D6: a program behaves as under cffi). A looked-up function no
+  library has is called through the C translation unit's slot, the address of what that unit
+  and the linked program define under its name: a function of `set_source`'s code (a `static`
+  one too), an inline function of the header, a static archive of the project's
+  (`build(libraries=)`), the C runtime (`abs`: `GetProcAddress` searches
+  only the named DLL, where Linux's `dlsym` also searches the library's dependencies; the slot
+  makes the two agree). The slot never makes the program link the library: on ELF and Mach-O it
+  is a weak reference (`__attribute__((weakref("f")))`, null when nothing defines `f`); on
+  Windows the linker's `/alternatename:f=...` (and `__imp_f`, for a header that declares the
+  function `__declspec(dllimport)`) gives it a stand-in when nothing defines `f`, which raises
+  the AttributeError below. A weak reference alone never pulls a member of a static archive
+  (GNU ld, lld), so on ELF the link names with `-Wl,-u,f` each looked-up function that a static
+  archive among the project's libraries defines (`Toolchain.link ~undefined`, read from the
+  archive's symbol table: `-u` of a symbol nothing defines is a link error with lld), which
+  pulls the member (a library given by name, `-lq` or `q`, is not read: a follow-up);
+  `/alternatename` pulls it from a `.lib` already. One stand-in per function name in
+  a program (the linker takes one `/alternatename` per symbol), defined by the first looked-up
+  module that declares it, whose name its message carries. x64 only (x86 decorates C names).
+  `set_source`'s code calling a library function is not supported in a looked-up module: the
+  library is not linked. On Linux that does not link; on Windows (a follow-up) the call reaches
+  the stand-in, which reports the AttributeError but returns 0, so the C code goes on with 0
+  until the wrapper returns and the fault is raised. A failed check of the C translation unit is
+  reported as the C compiler's failure (`clang++ failed`), after its errors, which name the
+  build file's line (a follow-up: say so in the build's own words).
+- **The C++** (`compiler/lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
+  functions, per generated module it imports: for looked-up functions a `void* const
+  ffi_lib_<mod>_<i>_` per library (`snakehead::ffi::open(name, key, beside)`) and a `void* const
+  ffi_sym_<mod>_<f>_` per function (`snakehead::ffi::symbol`, `either` over several libraries);
+  an `extern "C"` declaration of each slot of the C unit; and a wrapper
+  `ffi_fn_<mod>_<f>_`, a plain `noexcept` function that host_call calls, which checks each int
+  argument (`snakehead::ffi::fits<T>`), calls through the pointer (looked up: the library's,
+  else the slot) and converts the result
+  (`snakehead::ffi::result`: a `std::int64_t` for an int, as a host function returns one, or
+  with big integers a `std::uint64_t` for an unsigned 64-bit one). The
+  variables and declarations are what the implementation unit (the header form: the source)
+  holds (`Cppgen.Split.is_ffi_definition`; an inline variable of a module interface is not
+  emitted by MSVC unless the interface uses it), initialized in order, before `main`. The
+  wrappers are declared in the interface (header) and defined beside them. The loader is the
+  runtime's `runtime/src/ffi.cpp` (`LoadLibraryExW` and `GetProcAddress`, or `dlopen` and
+  `dlsym`), declared in `runtime/include/snakehead/ffi.hpp`.
+- **A function nothing defines is a weak symbol** (looked up: no library has it and the C
+  translation unit's slot has nothing either): calling it raises `AttributeError` ("cffi library '_mod' has no function 'f': its
+  libraries do not define it") at the line of the call, reported as a host function reports a
+  fault (`snakehead_host_fault`). With cffi, CPython's extension does not link (or import), and
+  a linked build does not link either: a documented difference, which run-time guards (step 2
+  and later) will rely on. A program that never calls the function runs.
+- **A library that does not load** stops the program before `main` with
+  `fatal: snakehead.ffi: the library 'key' (path) could not be loaded: ...` and exit status 1
+  (under CPython the extension module does not import); no fault can be raised before the
+  program's first frame.
+- **Other differences from CPython**: an int argument's OverflowError is a fault, which
+  compiled code cannot catch (CPython can). An unsigned 64-bit result above 2**63 - 1 is that
+  int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
+  `--no-bigint` it is an OverflowError at the call.
+- **Rejected, each with what is missing**: in a program (`tests/rejects/ffi/`), `import
+  ctypes` and `from ctypes import ...` (`Stdmods`: they point here; `ctypes` itself waits for
+  the register VM), `from cffi import ...` and `import cffi` (a build file's; ABI mode,
+  `ffi.dlopen`, is not supported), `from snakehead.ffi import ...` and `from snakehead import
+  ffi`, `import _mod`, names other than `ffi` and `lib`, an import inside a function, a C
+  function called with keywords or `*args` or the wrong number of arguments, used as a value,
+  or not in the cdef, `lib` as a value, any use of `ffi`, and a key `snakehead.build` lacks; in
+  a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
+- **Planned** (order): step 2, structs, unions, enums and pointers as cdata, `ffi.new`,
+  `cast`, `string`, `buffer` and `from_buffer`, the `...` forms filled from the header, how a
+  library opened by path or a function looked up after a context exists is spelled (open point
+  1), `extern "Python"` callbacks; `bytes` (for `char` and `char *`); a cdef file; `sources=` and
+  the other `set_source` options; the binding generator and its typed stubs (step 4); the
+  sandboxed VM rejecting `snakehead.ffi` (open point 4).
+- **Tests**: `tests/ffi_test.py` builds `tests/ffi/tiny.c` as a shared library (and, for
+  `--cc wasm`, a static one), builds CPython's modules with the real cffi when it is installed
+  (otherwise it compares with `tests/ffi/expected.json`, which `--update-expected` writes from
+  CPython's cffi), and checks with each toolchain, in both forms: `crt.py` (the C runtime's
+  `abs`, `labs`, `llabs`, `sqrt`, `pow`, `floor`, `sqrtf`, linked) and `tiny.py` (every type
+  above, looked up) print the same as CPython; `tiny.py` still runs after it is moved with its
+  library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
+  CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
+  C runtime's `abs`) prints the same as CPython; `missing.py` (a weak symbol; on the web, a link
+  error) and `overflow.py`; `drift.py` (a typedef and a function's result that the header
+  declares otherwise) does not build, and the errors name both lines; `archive/archive.py` (a
+  looked-up function only a static archive of the project defines) is linked from it.
+  `tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
+  programs' errors, `tests/mypy_test.py` the programs under mypy --strict against
+  `tests/ffi/typing/`.

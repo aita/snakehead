@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file dynamic_type_values.cppm dynamic_type_values.py
+17 2 class P:
+30 7 class Q(P):
+file dynamic_type_values.impl.cpp dynamic_type_values.py
+17 3 def __init__(self, x):
+22 4 self.x = x
+f 18 23 3 __init__
+51 11 def make(t, v):
+60 12 return t(v)
+f 52 65 11 make
+68 0 
+81 15 t = Q
+84 16 print(t.__name__, t)
+93 17 print(type(Q(1)) is t, t == Q, t is P)
+110 18 print(make(P, 3).x)
+123 19 print([P, Q])
+132 20 d = {P: 1, Q: 2}
+142 21 print(d[Q])
+151 22 print(hasattr(t, "nothing"))
+f 69 159 1 <module>
+162 0 

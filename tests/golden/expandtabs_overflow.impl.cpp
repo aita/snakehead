@@ -22,31 +22,45 @@ void main()
     static constexpr snakehead::Function fn_{"main", "expandtabs_overflow.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L6: print("a\tb".expandtabs(2**63 - 1))
             snakehead::str tmp_1 = snakehead::str("a\tb").expandtabs(std::int64_t{9223372036854775807});
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
             SNK_CHECK(6);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("OverflowError", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L10: print("ab".expandtabs(-2**31 - 1))
             snakehead::str tmp_2 = snakehead::str("ab").expandtabs(std::int64_t{-2147483649});
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
             SNK_CHECK(10);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("OverflowError", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::repr(snakehead::str("a\tb").expandtabs(-std::int64_t{2147483648})));
+    snakehead::shadow::safe_point();
 }
 
 // expandtabs_overflow.py's top, which the initialisation runs.
@@ -57,6 +71,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::expandtabs_overflow::main();
     SNK_CHECK(16);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (expandtabs_overflow.py's top): it runs once, at the first import of the module (again after one that raised).

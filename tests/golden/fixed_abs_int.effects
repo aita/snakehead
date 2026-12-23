@@ -1,2 +1,2 @@
-$init: noraise; may allocate: line 12 allocates a str
-$start: noraise; may allocate: line 6 calls $init, which allocates a str (line 12)
+$init: noraise; may allocate: line 8 may make an int outside the small range ([-2**63 + 1, -2**63 + 1]), a big int, which allocates
+$start: noraise; may allocate: line 7 calls $init, which may make an int outside the small range ([-2**63 + 1, -2**63 + 1]), a big int, which allocates (line 8)

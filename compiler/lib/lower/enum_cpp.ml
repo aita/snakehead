@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Enums and Flags in C++ (specification 3.4): the enum class and the helpers generated code
    and the runtime call, written out as C++ text. *)
 
@@ -80,13 +81,6 @@ let rec lower_enum src (en : enum_) : C.decl list =
           Printf.sprintf "        return %d;" k ]) en.ealiases
     @ [
     "    return -1;";
-    "}";
-    "";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_name_(%s, const snakehead::str& name, int)" n;
-    "{";
-    "    static std::string message;";
-    "    message = snakehead::repr(name).text();";
-    "    return message.c_str();";
     "}";
     "" ]
     @ dunder_protos en
@@ -213,13 +207,6 @@ and lower_flag src (en : enum_) : C.decl list =
     "    return -1;";
     "}";
     "";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_name_(%s, const snakehead::str& name, int)" n;
-    "{";
-    "    static std::string message;";
-    "    message = snakehead::repr(name).text();";
-    "    return message.c_str();";
-    "}";
-    "";
     "// combinations" ]
     @ List.map (fun op ->
         Printf.sprintf "inline %s operator%s(%s a, %s b) { return static_cast<%s>(%s %s %s); }" n op n n n (v64 "a") op (v64 "b"))
@@ -268,7 +255,8 @@ and lower_flag src (en : enum_) : C.decl list =
             "}" ])
     @ [
     "";
-    Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(snakehead::Int(%s)); }" n (v64 "c");
+    (* as the int it reads as, without making one (a value past the small range would allocate) *)
+    Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(%s); }" n (v64 "c");
     Printf.sprintf "inline bool key_equal(%s a, %s b) { return a == b; }" n n;
   ] in
   C.DComment (header_comment src ~decorators:[] en.eloc @ doc_comment en.edoc)

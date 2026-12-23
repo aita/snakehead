@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * snakehead::Class's tests (snakehead/runtime/tests/class): constant classes, a class made at run
  * time, the subtype test with and without a secondary list, ids and well_formed(). One

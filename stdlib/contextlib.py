@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """contextlib (C7, SPEC.md 4.2): contextmanager, closing, nullcontext and suppress.
 
 @contextmanager is a decorator the compiler knows (Syntax.Ctxmgr): it turns the decorated
@@ -17,9 +18,9 @@ the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 suppress of an ExceptionGroup's members.
 
-_GeneratorContextManager, closing, nullcontext and suppress are adapted from CPython 3.14's
-Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used
-under the PSF License Agreement, with the rest of CPython's LICENSE
+_GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
+adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
+All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the generator
 made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 function and its arguments, so no _recreate_cm; __exit__ always given the exception object
@@ -165,9 +166,35 @@ class _GeneratorContextManagerNone:
 
 
 def contextmanager[T](func: Callable[..., Iterator[T]], /) -> Callable[..., _GeneratorContextManager[T]]:
-    """@contextmanager decorator: the compiler rewrites the function it decorates (above), so
-    this is never compiled. (typeshed keeps the parameters with a ParamSpec, which Snakehead's
-    parser does not take; the rewritten function keeps them.)"""
+    """@contextmanager decorator.
+
+    Typical usage:
+
+        @contextmanager
+        def some_generator(<arguments>):
+            <setup>
+            try:
+                yield <value>
+            finally:
+                <cleanup>
+
+    This makes this:
+
+        with some_generator(<arguments>) as <variable>:
+            <body>
+
+    equivalent to this:
+
+        <setup>
+        try:
+            <variable> = <value>
+            <body>
+        finally:
+            <cleanup>
+    """
+    # @contextmanager decorator: the compiler rewrites the function it decorates (above), so
+    # this is never compiled. (typeshed keeps the parameters with a ParamSpec, which Snakehead's
+    # parser does not take; the rewritten function keeps them.)
     raise NotImplementedError("@contextmanager is rewritten by the compiler")
 
 
@@ -178,12 +205,27 @@ class _SupportsClose(Protocol):
 
 
 class closing[T: _SupportsClose]:
-    """Context to automatically close something at the end of a block:
+    """Context to automatically close something at the end of a block.
+
+    Code like this:
 
         with closing(<module>.open(<arguments>)) as f:
             <block>
 
-    It keeps its argument's type: `as f` gives what was passed."""
+    is equivalent to this:
+
+        f = <module>.open(<arguments>)
+        try:
+            <block>
+        finally:
+            f.close()
+    """
+    # Context to automatically close something at the end of a block:
+    #
+    #     with closing(<module>.open(<arguments>)) as f:
+    #         <block>
+    #
+    # It keeps its argument's type: `as f` gives what was passed.
 
     def __init__(self, thing: T) -> None:
         self.thing = thing
@@ -197,8 +239,17 @@ class closing[T: _SupportsClose]:
 
 
 class nullcontext[T]:
-    """Context manager that does no additional processing: a stand-in for an optional
-    context manager (`cm = optional_cm if condition else nullcontext()`)."""
+    """Context manager that does no additional processing.
+
+    Used as a stand-in for a normal context manager, when a particular
+    block of code is only sometimes used with a normal context manager:
+
+    cm = optional_cm if condition else nullcontext()
+    with cm:
+        # Perform operation, using optional_cm if condition is True
+    """
+    # Context manager that does no additional processing: a stand-in for an optional
+    # context manager (`cm = optional_cm if condition else nullcontext()`).
 
     def __init__(self, enter_result: T) -> None:
         self.enter_result = enter_result
@@ -223,12 +274,20 @@ class _NullContext:
 
 
 class suppress:
-    """Context manager to suppress the specified exceptions: after one is suppressed,
-    execution proceeds with the next statement after the with statement.
+    """Context manager to suppress specified exceptions
 
-        with suppress(FileNotFoundError):
-            os.remove(somefile)
+    After the exception is suppressed, execution proceeds with the next
+    statement following the with statement.
+
+         with suppress(FileNotFoundError):
+             os.remove(somefile)
+         # Execution still resumes here if the file was already removed
     """
+    # Context manager to suppress the specified exceptions: after one is suppressed,
+    # execution proceeds with the next statement after the with statement.
+    #
+    #     with suppress(FileNotFoundError):
+    #         os.remove(somefile)
 
     def __init__(self, *exceptions: type[BaseException]) -> None:
         self._exceptions = exceptions

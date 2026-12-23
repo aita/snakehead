@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead annotate FILE... [--check] [--diff]: type inference
    over the program, and the hints it filled written into the source. Only the lines that get
    a hint change (a def's header, an assignment), printed as snakehead fmt prints them, plus the

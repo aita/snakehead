@@ -9,26 +9,26 @@ file init_names_later.impl.cpp init_names_later.py
 0 41 main()
 34 16 def __init__(self) -> None:
 40 17 self.bag = Bag(2)
-43 18 self.count = 0
-f 35 44 16 __init__
-60 27 def __init__(self, name: str) -> None:
-65 28 self.name = name
-f 61 66 27 __init__
-92 22 for i in range(n):
-98 23 yield i * step
-c 84 111 21 numbers
-151 7 def __init__(self, n: int, step: int = 10) -> None:
-156 8 self.items = numbers(n, step)
-158 9 self.tag = Tag("bag")
-f 152 161 7 __init__
-164 11 def take(self) -> int:
-170 12 return next(self.items)
-f 165 173 11 take
-176 31 def main() -> None:
-182 32 b = Bag(3)
-185 33 print(b.take(), b.take(), b.tag.name)
-190 34 c = Bag(2, step=7)
-193 35 print(c.take(), c.take())
-198 36 s = Shelf()
-201 37 print(s.bag.take(), s.count)
-f 177 204 31 main
+46 18 self.count = 0
+f 35 47 16 __init__
+63 27 def __init__(self, name: str) -> None:
+68 28 self.name = name
+f 64 69 27 __init__
+98 22 for i in range(n):
+110 23 yield i * step
+c 87 124 21 numbers
+168 7 def __init__(self, n: int, step: int = 10) -> None:
+177 8 self.items = numbers(n, step)
+184 9 self.tag = Tag("bag")
+f 169 189 7 __init__
+192 11 def take(self) -> int:
+198 12 return next(self.items)
+f 193 204 11 take
+207 31 def main() -> None:
+216 32 b = Bag(3)
+221 33 print(b.take(), b.take(), b.tag.name)
+233 34 c = Bag(2, step=7)
+238 35 print(c.take(), c.take())
+250 36 s = Shelf()
+255 37 print(s.bag.take(), s.count)
+f 208 262 31 main

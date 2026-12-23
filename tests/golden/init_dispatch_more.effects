@@ -1,18 +1,21 @@
-Lam.__init__: noraise; may allocate: line 13 makes a function value, which allocates
+Lam.__init__: noraise; may allocate: line 14 makes a function value, which allocates
 Lam.step: noraise; noalloc
 BigLam.step: noraise; noalloc
-Shown.__init__: noraise; may allocate: line 30 allocates a str
+Shown.__init__: noraise; may allocate: line 31 allocates a str
 Shown.__repr__: noraise; noalloc
 Shown2.__repr__: noraise; noalloc
 Box.__init__: noraise; noalloc
 Box.show: noraise; noalloc
-Labelled.__init__: noraise; may allocate: line 56 calls GBox.show, which allocates a str (line 68)
+Labelled.__init__: noraise; may allocate: line 57 calls GBox.show, which allocates a str (line 69)
 Labelled.show: noraise; noalloc
-GBox.__init__: noraise; may allocate: line 64 allocates a list
-GBox.show: noraise; may allocate: line 68 allocates a str
+GBox.__init__: noraise; may allocate: line 65 allocates a list
+GBox.show: noraise; may allocate: line 69 allocates a str
 Root.__init__: noraise; noalloc
 Root.kind: noraise; noalloc
 Mid.kind: noraise; noalloc
 Tip.__init__: noraise; noalloc
-main: noraise; may allocate: line 92 allocates a BigLam object (its __init__ keeps self)
-lambda (line 13): noraise; noalloc
+EqA.__init__: noraise; noalloc
+EqA.__eq__: noraise; noalloc
+EqB.__eq__: noraise; noalloc
+main: noraise; may allocate: line 107 allocates a BigLam object (its __init__ keeps self)
+lambda (line 14): noraise; may allocate: line 14 makes an int that has no range (`self.step()` is a call's result of plain int), which may be a big int, which allocates

@@ -23,9 +23,9 @@
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //
-// _GeneratorContextManager, closing, nullcontext and suppress are adapted from CPython 3.14's
-// Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used
-// under the PSF License Agreement, with the rest of CPython's LICENSE
+// _GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
+// adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
+// All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the generator
 // made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 // function and its arguments, so no _recreate_cm; __exit__ always given the exception object
@@ -41,11 +41,11 @@ import snakehead;
 
 export namespace snk::contextlib {
 
-// L174: class _SupportsClose(Protocol):
+// L201: class _SupportsClose(Protocol):
 // What closing() takes: an object with a close() method.
 struct SupportsClose_ : snakehead::Object {
 
-    // L177: def close(self) -> None:
+    // L204: def close(self) -> None:
     virtual void close() = 0;
 };
 
@@ -91,49 +91,57 @@ template <class T> const snakehead::Descriptor SupportsClose_of_<T>::descriptor{
 template <class T>
 concept SupportsClose_Zuprotocol = requires(T x) { x->close(); };
 
-// L180: class closing[T: _SupportsClose]:
-// Context to automatically close something at the end of a block:
+// L207: class closing[T: _SupportsClose]:
+// Context to automatically close something at the end of a block.
+//
+// Code like this:
 //
 // with closing(<module>.open(<arguments>)) as f:
 // <block>
 //
-// It keeps its argument's type: `as f` gives what was passed.
+// is equivalent to this:
+//
+// f = <module>.open(<arguments>)
+// try:
+// <block>
+// finally:
+// f.close()
 template <class T>
 struct closing : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     T thing{};
 
-    // L188: def __init__(self, thing: T) -> None:
+    // L230: def __init__(self, thing: T) -> None:
     void init_(T thing);
 
-    // L191: def __enter__(self) -> T:
+    // L233: def __enter__(self) -> T:
     T enter_();
 
-    // L194: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+    // L236: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L188: def __init__(self, thing: T) -> None:
+// L230: def __init__(self, thing: T) -> None:
 template <class T> void closing<T>::init_(T thing)
 {
-    this->thing = snakehead::shaded(thing);
+    this->thing = snakehead::stored<T>(this, thing);
 }
 
-// L191: def __enter__(self) -> T:
+// L233: def __enter__(self) -> T:
 template <class T> T closing<T>::enter_()
 {
     return thing;
 }
 
-// L194: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+// L236: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
 template <class T> bool closing<T>::exit_(snakehead::BaseException*)
 {
     SNK_LIB_FRAME(bool);
     thing->close();
-    SNK_CHECK(196);
+    SNK_CHECK(238);
     return false;
 }
 
@@ -153,40 +161,46 @@ template <class T> const snakehead::Descriptor closing<T>::descriptor{"contextli
                                                                       snakehead::Kind::Class, 0,
                                                                       snakehead::object_offset_of<closing<T>>};
 
-// L199: class nullcontext[T]:
-// Context manager that does no additional processing: a stand-in for an optional
-// context manager (`cm = optional_cm if condition else nullcontext()`).
+// L241: class nullcontext[T]:
+// Context manager that does no additional processing.
+//
+// Used as a stand-in for a normal context manager, when a particular
+// block of code is only sometimes used with a normal context manager:
+//
+// cm = optional_cm if condition else nullcontext()
+// with cm:
+// # Perform operation, using optional_cm if condition is True
 template <class T>
 struct nullcontext : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     T enter_result{};
 
-    // L203: def __init__(self, enter_result: T) -> None:
+    // L254: def __init__(self, enter_result: T) -> None:
     void init_(T enter_result);
 
-    // L206: def __enter__(self) -> T:
+    // L257: def __enter__(self) -> T:
     T enter_();
 
-    // L209: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+    // L260: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L203: def __init__(self, enter_result: T) -> None:
+// L254: def __init__(self, enter_result: T) -> None:
 template <class T> void nullcontext<T>::init_(T enter_result)
 {
-    this->enter_result = snakehead::shaded(enter_result);
+    this->enter_result = snakehead::stored<T>(this, enter_result);
 }
 
-// L206: def __enter__(self) -> T:
+// L257: def __enter__(self) -> T:
 template <class T> T nullcontext<T>::enter_()
 {
     return enter_result;
 }
 
-// L209: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+// L260: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
 template <class T> bool nullcontext<T>::exit_(snakehead::BaseException*)
 {
     return false;
@@ -209,39 +223,42 @@ template <class T> const snakehead::Descriptor nullcontext<T>::descriptor{"conte
                                                                           snakehead::Kind::Class, 0,
                                                                           snakehead::object_offset_of<nullcontext<T>>};
 
-// L214: class _NullContext:
+// L265: class _NullContext:
 // nullcontext() with no argument (Syntax.Ctxmgr): its __enter__ gives None.
 struct NullContext_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L217: def __enter__(self) -> None:
+    // L268: def __enter__(self) -> None:
     void enter_();
 
-    // L220: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+    // L271: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L225: class suppress:
-// Context manager to suppress the specified exceptions: after one is suppressed,
-// execution proceeds with the next statement after the with statement.
+// L276: class suppress:
+// Context manager to suppress specified exceptions
+//
+// After the exception is suppressed, execution proceeds with the next
+// statement following the with statement.
 //
 // with suppress(FileNotFoundError):
 // os.remove(somefile)
+// # Execution still resumes here if the file was already removed
 struct suppress : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::tuple_of<const snakehead::Descriptor*> _exceptions{};
 
-    // L233: def __init__(self, *exceptions: type[BaseException]) -> None:
+    // L292: def __init__(self, *exceptions: type[BaseException]) -> None:
     void init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions);
 
-    // L236: def __enter__(self) -> None:
+    // L295: def __enter__(self) -> None:
     void enter_();
 
-    // L239: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
+    // L298: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
     bool exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,
                snakehead::Traceback*);
 

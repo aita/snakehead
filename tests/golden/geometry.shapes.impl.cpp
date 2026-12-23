@@ -23,7 +23,7 @@ void Shape::init_(snakehead::str name, const ::snk::geometry::vec::Vec& at)
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->at = at;
 }
 
@@ -44,10 +44,14 @@ snakehead::str Shape::describe()
     SNK_ENTER();
     // L14: return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
     snakehead::str tmp_1 = name;
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     double tmp_2 = at.x;
     double tmp_3 = at.y;
     double area_1 = area();
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     return snakehead::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ",
                              snakehead::fixed(area_1, 2));
 }

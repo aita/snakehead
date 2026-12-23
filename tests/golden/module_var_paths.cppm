@@ -49,7 +49,10 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, MODE);
     snakehead::trace(snk_h_tracer, OTHER);
+    snakehead::trace(snk_h_tracer, ITEM);
+    snakehead::trace(snk_h_tracer, VALUE);
     snakehead::trace(snk_h_tracer, WHOLE);
+    snakehead::trace(snk_h_tracer, CFG);
 }
 
 // module_var_paths.py's top, which the initialisation runs.

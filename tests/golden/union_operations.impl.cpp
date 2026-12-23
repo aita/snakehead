@@ -25,8 +25,10 @@ namespace snk::union_operations {
 void Tagged::init_(std::variant<snakehead::Int, snakehead::str, std::monostate> tag,
                    snakehead::list<std::variant<snakehead::Int, snakehead::str>> items)
 {
-    this->tag = snakehead::shaded(tag);
-    this->items = snakehead::shaded(items);
+    this->tag = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
+                                                                                                tag);
+    this->items = snakehead::stored<snakehead::list<std::variant<snakehead::Int, snakehead::str>>>(this,
+                                                                                                   items);
 }
 
 // (the __eq__ @dataclass generates)
@@ -55,7 +57,7 @@ void Node::init_(snakehead::str name, Node* next)
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->next = next;
 }
 
@@ -78,9 +80,12 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
-    label = snakehead::shaded(std::variant<snakehead::Int,
-                              snakehead::str>{std::in_place_index<0>, 0});
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<1>});
+    label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            snakehead::str>{std::in_place_index<0>, 0});
     head = nullptr;
 }
 
@@ -90,13 +95,34 @@ void Counter::bump()
     static constexpr snakehead::Function fn_{"bump", "union_operations.py", 31};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (count.index() == 1) {
-        count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0};
+        count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                                std::variant<snakehead::Int,
+                                                                                std::monostate>{std::in_place_index<0>, 0});
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
     }
-    count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         snakehead::narrowed_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType") + 1};
-    count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         snakehead::narrowed_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType") * 2};
+    snakehead::shadow::safe_point();
+    // L34: self.count += 1
+    SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
+                34);
+    snakehead::shadow::safe_point();
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) + 1});
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
+    // L35: self.count *= 2
+    SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
+                35);
+    snakehead::shadow::safe_point();
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) * 2});
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L37: def relabel(self) -> None:
@@ -105,13 +131,30 @@ void Counter::relabel()
     static constexpr snakehead::Function fn_{"relabel", "union_operations.py", 37};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (label.index() == 1) {
-        label = snakehead::shaded(std::variant<snakehead::Int,
-                                  snakehead::str>{std::in_place_index<1>, snakehead::narrowed_member<1>(label, "field 'label' of 'Counter'", "str", "int|str") + "!"});
+        // L39: self.label += "!"
+        SNK_REQUIRE(snakehead::holds_member<1>(label, "field 'label' of 'Counter'", "str", "int|str"),
+                    39);
+        snakehead::shadow::safe_point();
+        label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
+                                                                                std::variant<snakehead::Int,
+                                                                                snakehead::str>{std::in_place_index<1>, *std::get_if<1>(&label) + "!"});
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
     } else {
-        label = snakehead::shaded(std::variant<snakehead::Int,
-                                  snakehead::str>{std::in_place_index<0>, snakehead::narrowed_member<0>(label, "field 'label' of 'Counter'", "int", "int|str") + 10});
+        // L41: self.label += 10
+        SNK_REQUIRE(snakehead::holds_member<0>(label, "field 'label' of 'Counter'", "int", "int|str"),
+                    41);
+        snakehead::shadow::safe_point();
+        label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
+                                                                                std::variant<snakehead::Int,
+                                                                                snakehead::str>{std::in_place_index<0>, *std::get_if<0>(&label) + 10});
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
     }
+    snakehead::shadow::safe_point();
 }
 
 // L43: def drop_first(self) -> str:
@@ -121,8 +164,12 @@ snakehead::str Counter::drop_first()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (head != nullptr) {
-        snakehead::str name = snakehead::not_none_attr(head, "name")->name;
-        head = snakehead::not_none_attr(head, "next")->next;
+        // L45: name = self.head.name
+        SNK_REQUIRE(snakehead::not_none_attr_ok(head, "name"), 45);
+        snakehead::str name = snakehead::not_none(head)->name;
+        // L46: self.head = self.head.next
+        SNK_REQUIRE(snakehead::not_none_attr_ok(head, "next"), 46);
+        head = snakehead::not_none(head)->next;
         return name;
     }
     return "-";
@@ -185,27 +232,33 @@ void main()
                                                 std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<0>, 1});
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     bool same_2 = ::snk::union_operations::same(std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<0>, 1},
                                                 std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<1>, "1"});
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     bool same_3 = ::snk::union_operations::same(std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<1>, "a"},
                                                 std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<1>, "a"});
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     bool same_4 = ::snk::union_operations::same(std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<1>, "a"},
                                                 std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<1>, "b"});
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     bool same_5 = ::snk::union_operations::same(std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<0>, 2},
                                                 std::variant<snakehead::Int,
                                                 snakehead::str>{std::in_place_index<0>, 3});
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     snakehead::print(same_1, same_2, same_3, same_4, same_5);
+    snakehead::shadow::safe_point();
     snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> keys{std::variant<snakehead::Int,
                                                                                        snakehead::str,
                                                                                        std::monostate>{std::in_place_index<2>},
@@ -224,68 +277,118 @@ void main()
                                                                                        std::variant<snakehead::Int,
                                                                                        snakehead::str,
                                                                                        std::monostate>{std::in_place_index<0>, 5}};
+    SNK_ROOTS(depth_.context(), snakehead::list<std::variant<snakehead::Int, snakehead::str,
+              std::monostate>>, snakehead::list<snakehead::str>, std::variant<snakehead::Int,
+              snakehead::str, std::monostate>, std::variant<Color, snakehead::Int>,
+              std::variant<bool, snakehead::str>, Counter*, Node*, Node*, snakehead::str,
+              snakehead::str, snakehead::str, Tagged*);
+    snakehead::shadow::root<0>(snk_roots_, keys);
     // L68: print([describe(k) for k in keys])
     snakehead::list<snakehead::str> snk_h_comp_68_10;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_68_10);
     for (std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_v_k_68_10 : keys) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_68_10);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(68);
         // L68: [describe(k) for k in keys])
         snakehead::str describe_1 = ::snk::union_operations::describe(snk_h_v_k_68_10);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_k_68_10);
         SNK_CHECK(68);
         snk_h_comp_68_10.append(describe_1);
     }
     snakehead::print(snk_h_comp_68_10);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_68_10);
+    snakehead::shadow::safe_point();
     std::variant<Color, snakehead::Int> shade = std::variant<Color, snakehead::Int>{std::in_place_index<0>,
                                                                                     Color::RED};
+    snakehead::shadow::root<3>(snk_roots_, shade);
     snakehead::print(shade == std::variant<Color,
                      snakehead::Int>{std::in_place_index<0>, Color::RED},
                      shade == std::variant<Color,
                      snakehead::Int>{std::in_place_index<0>, Color::BLUE},
                      shade == std::variant<Color, snakehead::Int>{std::in_place_index<1>, 1});
+    snakehead::shadow::safe_point();
     std::variant<bool, snakehead::str> flag = std::variant<bool, snakehead::str>{std::in_place_index<0>,
                                                                                  true};
+    snakehead::shadow::root<4>(snk_roots_, flag);
     snakehead::print(flag == std::variant<bool, snakehead::str>{std::in_place_index<0>, true},
                      flag == std::variant<bool, snakehead::str>{std::in_place_index<1>, "True"},
                      flag != std::variant<bool, snakehead::str>{std::in_place_index<1>, "x"});
+    snakehead::shadow::safe_point();
     Counter* c = snakehead::init(snakehead::make<Counter>());
+    snakehead::shadow::root<5>(snk_roots_, c);
     SNK_CHECK(73);
+    snakehead::shadow::safe_point();
     c->bump();
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     c->bump();
     SNK_CHECK(75);
+    snakehead::shadow::safe_point();
     snakehead::print(union_text_(c->count));
+    snakehead::shadow::safe_point();
     c->relabel();
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::print(union_text_(c->label));
-    c->label = snakehead::shaded(std::variant<snakehead::Int,
-                                 snakehead::str>{std::in_place_index<1>, "x"});
+    snakehead::shadow::safe_point();
+    c->label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(c,
+                                                                               std::variant<snakehead::Int,
+                                                                               snakehead::str>{std::in_place_index<1>, "x"});
+    snakehead::shadow::root<5>(snk_roots_, c);
+    snakehead::shadow::safe_point();
     c->relabel();
     SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     c->relabel();
     SNK_CHECK(81);
-    snakehead::print(snakehead::narrowed_member<1>(c->label, "field 'label' of 'Counter'", "str",
-                                                   "int|str"));
+    snakehead::shadow::safe_point();
+    // L82: print(c.label)
+    SNK_REQUIRE(snakehead::holds_member<1>(c->label, "field 'label' of 'Counter'", "str", "int|str"),
+                82);
+    snakehead::shadow::safe_point();
+    snakehead::print(*std::get_if<1>(&c->label));
+    snakehead::shadow::safe_point();
     // L83: c.head = Node("a", Node("b", None))
     Node* node_1 = snakehead::init(snakehead::make<Node>(), "b", nullptr);
+    snakehead::shadow::root<6>(snk_roots_, node_1);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     Node* node_2 = snakehead::init(snakehead::make<Node>(), "a", node_1);
+    snakehead::shadow::root<7>(snk_roots_, node_2);
+    snakehead::shadow::root<6>(snk_roots_, node_1);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     c->head = node_2;
     // L84: print(c.drop_first(), c.drop_first(), c.drop_first())
     snakehead::str drop_first_1 = c->drop_first();
+    snakehead::shadow::root<8>(snk_roots_, drop_first_1);
     SNK_CHECK(84);
+    snakehead::shadow::safe_point();
     snakehead::str drop_first_2 = c->drop_first();
+    snakehead::shadow::root<9>(snk_roots_, drop_first_2);
     SNK_CHECK(84);
+    snakehead::shadow::safe_point();
     snakehead::str drop_first_3 = c->drop_first();
+    snakehead::shadow::root<10>(snk_roots_, drop_first_3);
     SNK_CHECK(84);
+    snakehead::shadow::safe_point();
     snakehead::print(drop_first_1, drop_first_2, drop_first_3);
-    Tagged* a = snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int,
-                                snakehead::str, std::monostate>{std::in_place_index<0>, 1},
-                                snakehead::list<std::variant<snakehead::Int,
-                                snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}});
-    snakehead::print(a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
-                     a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "1"}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
-                     a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
-                     !a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>())));
+    snakehead::shadow::root<8>(snk_roots_, drop_first_1);
+    snakehead::shadow::root<9>(snk_roots_, drop_first_2);
+    snakehead::shadow::root<10>(snk_roots_, drop_first_3);
+    snakehead::shadow::safe_point();
+    Tagged* a = snakehead::init_rooted(snakehead::make<Tagged>(), std::variant<snakehead::Int,
+                                       snakehead::str, std::monostate>{std::in_place_index<0>, 1},
+                                       snakehead::list<std::variant<snakehead::Int,
+                                       snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}});
+    snakehead::shadow::root<11>(snk_roots_, a);
+    snakehead::shadow::safe_point();
+    snakehead::print(a->eq_(snakehead::init_rooted(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
+                     a->eq_(snakehead::init_rooted(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "1"}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
+                     a->eq_(snakehead::init_rooted(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 1}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}})),
+                     !a->eq_(snakehead::init_rooted(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>())));
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::union_operations

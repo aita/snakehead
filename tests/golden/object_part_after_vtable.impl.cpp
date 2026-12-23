@@ -38,7 +38,8 @@ Point::Point()
 void Point::init_(snakehead::Int x, double y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
 }
 
@@ -68,10 +69,11 @@ Labelled::Labelled()
 void Labelled::init_(snakehead::Int x, double y, snakehead::str label)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
-                         0) = snakehead::shaded(label);
+                         0) = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)
@@ -104,11 +106,12 @@ const snakehead::Descriptor Labelled::descriptor{"Labelled", &Point::descriptor,
 void Tagged::init_(snakehead::Int x, double y, snakehead::str label, snakehead::Int tag)
 {
     this->fields_order_.mark_each({0, 1, 2, 3});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
-                         0) = snakehead::shaded(label);
-    this->tag = tag;
+                         0) = snakehead::stored<snakehead::str>(this, label);
+    this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
 // (the __repr__ @dataclass generates)
@@ -170,7 +173,7 @@ void Shape::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "object_part_after_vtable.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     w = 1.25;
 }
 
@@ -228,13 +231,24 @@ snakehead::list<snakehead::str> names(Point* p)
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> out_;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::dict<snakehead::str,
+              snakehead::Any>, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, out_);
     // L53: for k, v in vars(p).items():
     //          out.append(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(53);
-    for (auto [k, v] : tmp_1.items()) {
-        SNK_SAFEPOINT(53);
-        out_.append(k);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_1 = tmp_1.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (auto [k, v] : snk_held_1) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(53);
+            out_.append(k);
+        }
     }
     return out_;
 }
@@ -246,26 +260,37 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<Labelled*> kept;
+    SNK_ROOTS(depth_.context(), snakehead::list<Labelled*>, Shape*, snakehead::list<Shape*>,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::list<snakehead::str>, Labelled*, snakehead::Any, snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::str,
+              snakehead::list<double>, Shape*, snakehead::Int, Labelled*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, kept);
     // L60: shapes: list[Shape] = [Shape(0)]
     Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), 0);
+    snakehead::shadow::root<1>(snk_roots_, shape_1);
     SNK_CHECK(60);
+    snakehead::shadow::safe_point();
     snakehead::list<Shape*> shapes{shape_1};
+    snakehead::shadow::root<2>(snk_roots_, shapes);
     for (std::int64_t i = 0; i < 200; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(61);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {
-            kept.append(snakehead::init(snakehead::make<Labelled>(), i,
-                                        static_cast<double>(i) * 0.25,
-                                        "l" + snakehead::to_str(snakehead::Int(i))));
-            if (snakehead::Int(i) % 3 != 2) {
+            snakehead::shadow::safe_point();
+            kept.append(snakehead::init_rooted(snakehead::make<Labelled>(), i,
+                                               static_cast<double>(i) * 0.25,
+                                               "l" + snakehead::to_str(snakehead::Int(i))));
+            if (snakehead::mod64(i, 3) != 2) {
                 // L64: kept.append(Skipping())
                 Skipping* skipping_1 = snakehead::init(snakehead::make<Skipping>());
                 SNK_CHECK(64);
                 kept.append(skipping_1);
             } else {
-                kept.append(snakehead::init(snakehead::make<Tagged>(), i, 0.5, "p", 7));
+                kept.append(snakehead::init_rooted(snakehead::make<Tagged>(), i, 0.5, "p", 7));
             }
-            if (snakehead::Int(i) % 2 == 0) {
+            if (snakehead::mod64(i, 2) == 0) {
                 // L68: shapes.append(Square(i))
                 Square* square_1 = snakehead::init(snakehead::make<Square>(), i);
                 SNK_CHECK(68);
@@ -280,35 +305,72 @@ void main()
     }
     // L71: print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
     snakehead::str snk_u = snakehead::str(repr_text(kept[2]));
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_1 = ::snk::object_part_after_vtable::names(kept[2]);
+    snakehead::shadow::root<4>(snk_roots_, names_1);
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     snakehead::str snk_u_1 = snakehead::str(repr_text(kept[5]));
-    snakehead::list<snakehead::str> names_2 = ::snk::object_part_after_vtable::names(snakehead::init(snakehead::make<Point>(),
-                                                                                                     4,
-                                                                                                     0.5));
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> names_2 = ::snk::object_part_after_vtable::names(snakehead::init_rooted(snakehead::make<Point>(),
+                                                                                                            4,
+                                                                                                            0.5));
+    snakehead::shadow::root<6>(snk_roots_, names_2);
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, names_1, snk_u_1, names_2);
+    snakehead::shadow::root<4>(snk_roots_, names_1);
+    snakehead::shadow::root<6>(snk_roots_, names_2);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     Labelled* s = kept[3];
+    snakehead::shadow::root<7>(snk_roots_, s);
     snakehead::Any label = snakehead::reflect::getattr_or(s,
                                                           snakehead::list<snakehead::str>{"label"}[0],
                                                           snakehead::box(snakehead::str("?")));
+    snakehead::shadow::root<8>(snk_roots_, label);
+    snakehead::shadow::root<7>(snk_roots_, s);
     SNK_CHECK(73);
+    snakehead::shadow::safe_point();
     // L74: print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
     snakehead::str snk_u_2 = snakehead::str(repr_text(s));
+    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<7>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_3 = ::snk::object_part_after_vtable::names(s);
+    snakehead::shadow::root<10>(snk_roots_, names_3);
+    snakehead::shadow::root<7>(snk_roots_, s);
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     snakehead::str value_1;
+    snakehead::shadow::root<11>(snk_roots_, value_1);
     if (snakehead::any_is_str(label)) {
+        snakehead::shadow::root<8>(snk_roots_, label);
         snakehead::str tmp_1 = snakehead::unbox_str(label, nullptr);
+        snakehead::shadow::root<12>(snk_roots_, tmp_1);
+        snakehead::shadow::root<8>(snk_roots_, label);
         SNK_CHECK(74);
-        value_1 = tmp_1;
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<11>(snk_roots_, value_1 = tmp_1);
     } else {
-        value_1 = "";
+        snakehead::shadow::root<8>(snk_roots_, label);
+        snakehead::shadow::root<11>(snk_roots_, value_1 = "");
     }
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_2, names_3, value_1, true);
+    snakehead::shadow::root<10>(snk_roots_, names_3);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<11>(snk_roots_, value_1);
+    snakehead::shadow::safe_point();
     // L75: print(sum((sh.area() for sh in shapes), 0.0))
     snakehead::list<double> snk_h_comp_75_14;
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_75_14);
     for (Shape* snk_h_v_sh_75_14 : shapes) {
+        snakehead::shadow::root<14>(snk_roots_, snk_h_v_sh_75_14);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(75);
         // L75: (sh.area() for sh in shapes), 0.0))
         double area_1 = snk_h_v_sh_75_14->area();
@@ -316,15 +378,33 @@ void main()
         snk_h_comp_75_14.append(area_1);
     }
     snakehead::print(snakehead::list_fsum(snk_h_comp_75_14, 0.0));
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_75_14);
+    snakehead::shadow::safe_point();
     snakehead::Int total = 0;
+    snakehead::shadow::root<15>(snk_roots_, total);
     for (Labelled* p : kept) {
+        snakehead::shadow::root<16>(snk_roots_, p);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(77);
-        total += true && !snakehead::is<Skipping>(p) ? snakehead::get_field_d(p, &Point::x,
-                                                                              &Point::fields_set_,
-                                                                              0, 1,
-                                                                              "x") : snakehead::Int(0);
+        // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+        snakehead::Int value_2;
+        snakehead::shadow::root<17>(snk_roots_, value_2);
+        if (true && !snakehead::is<Skipping>(p)) {
+            snakehead::shadow::root<16>(snk_roots_, p);
+            SNK_REQUIRE(snakehead::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
+            snakehead::shadow::root<16>(snk_roots_, p);
+            snakehead::shadow::root<17>(snk_roots_,
+                                        value_2 = snakehead::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x"));
+            snakehead::shadow::root<16>(snk_roots_, p);
+        } else {
+            snakehead::shadow::root<16>(snk_roots_, p);
+            snakehead::shadow::root<17>(snk_roots_, value_2 = snakehead::Int(0));
+        }
+        snakehead::shadow::root<15>(snk_roots_, total += value_2);
     }
     snakehead::print(total);
+    snakehead::shadow::root<15>(snk_roots_, total);
+    snakehead::shadow::safe_point();
 }
 
 // object_part_after_vtable.py's top, which the initialisation runs.
@@ -335,6 +415,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::object_part_after_vtable::main();
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (object_part_after_vtable.py's top): it runs once, at the first import of the module (again after one that raised).

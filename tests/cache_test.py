@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The build cache (specification 7.2, 7.6): a copy of tests/cache/farm is built, edited and
 built again, and each build must compile exactly the files the edit concerns (`snakehead build
 --explain` prints them) and give CPython's output; so is a copy of tests/cache/cycle, whose

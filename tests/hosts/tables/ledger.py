@@ -8,7 +8,7 @@ other's too, during the call and after it. The host keeps one past the call in a
 test mode, between these functions. A host method reports a fault as a host function does, and
 a str crosses it as a std::string_view both ways.
 """
-from snakehead import i32
+from snakehead import i32, i64
 from tables import (Shelf, bump, drop, longest, lookup, mean, multiples, place, row_count, set_sum, tag, tally,
                     total, untag, watch, watched, watched_total, weigh)
 
@@ -24,7 +24,13 @@ class Crate(Shelf):
         return self.room() + self.extra
 
     def score(self) -> float:
-        return float(self.extra) / 2
+        # super() of a host's virtual method: the host's own, not this override again
+        return super().score() + float(self.extra) / 2
+
+    def grow(self, by: i64) -> None:
+        # the host's std::int64_t is i64 (its stub's), in the override's signature too
+        super().grow(by)
+        self.extra += int(by) * 2
 
 
 def dicts() -> None:
@@ -110,6 +116,8 @@ def shelves() -> None:
     all_shelves: list[Shelf] = [s, c]
     for x in all_shelves:
         print("audit", x.audit(), x.score())
+        x.grow(i64(3))
+        print("grown", x.room(), x.audit())
 
 
 def growing() -> int:

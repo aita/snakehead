@@ -32,7 +32,7 @@ template <class T> void Box<T>::init_(T v)
     static constexpr snakehead::Function fn_{"__init__", "generic_optional_param.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<T>(this, v);
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
@@ -72,7 +72,7 @@ template <class T> void Node<T>::init_(T v, Node<T>* nxt)
     static constexpr snakehead::Function fn_{"__init__", "generic_optional_param.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<T>(this, v);
     this->nxt = nxt;
 }
 
@@ -83,11 +83,16 @@ template <class T> snakehead::Int Node<T>::total()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int, Node<T>*);
+    snakehead::shadow::root<0>(snk_roots_, n);
     Node<T>* cur = this;
+    snakehead::shadow::root<1>(snk_roots_, cur);
     while (cur != nullptr) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(18);
-        n += 1;
-        cur = cur->nxt;
+        snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, snakehead::Int(1)));
+        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::root<1>(snk_roots_, cur = cur->nxt);
     }
     return n;
 }

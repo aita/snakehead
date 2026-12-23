@@ -33,13 +33,20 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::registry::snk_h_init();
     SNK_CHECK(2);
-    ::snk::rules::RULES = snakehead::shaded(snakehead::dict<snakehead::str,
-                                            snakehead::Int>{{"levels", snakehead::len(::snk::registry::LEVELS)}, {"players", snakehead::len(::snk::registry::REGISTRY)}});
+    snakehead::shadow::safe_point();
+    ::snk::rules::RULES = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
+                                                                                                    snakehead::Int>{{"levels", snakehead::len(::snk::registry::LEVELS)}, {"players", snakehead::len(::snk::registry::REGISTRY)}});
+    snakehead::shadow::safe_point();
     // L5: DONE = registry.log("rules")
     snakehead::Int log_1 = ::snk::registry::log("rules");
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, log_1);
     SNK_CHECK(5);
-    ::snk::rules::DONE = log_1;
+    snakehead::shadow::safe_point();
+    ::snk::rules::DONE = snakehead::stored_global<snakehead::Int>(log_1);
+    snakehead::shadow::root<0>(snk_roots_, log_1);
     SNK_CHECK(5);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (rules.py's top): it runs once, at the first import of the module (again after one that raised).

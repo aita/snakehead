@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 /* The grammar of the subset (and a little more, so that the parser can be
    compared with CPython's over ordinary Python files): statements, expressions,
    comprehensions, decorators, f-strings (already split by the lexer). Anything
@@ -84,6 +85,9 @@ let build_arguments l (ps : param list) =
       | P_vararg a -> if !seen_star then bad () else (seen_star := true; vararg := Some a)
       | P_kwarg a -> if !kwarg <> None then bad () else kwarg := Some a)
     ps;
+  (* a bare `*` needs a keyword-only parameter after it *)
+  if !seen_star && !vararg = None && !kwonly = [] then
+    raise (Diag.Error (l, "named arguments must follow bare *"));
   { posonlyargs = List.rev !posonly; args = List.rev !args; vararg = !vararg;
     kwonlyargs = List.rev !kwonly; kw_defaults = List.rev !kw_defaults; kwarg = !kwarg;
     defaults = List.rev !defaults }
@@ -94,13 +98,87 @@ let no_arguments =
 
 type call_arg = A_pos of expr | A_kw of keyword
 
+(* CPython's order of arguments: positional ones (`*it` among them) before keyword ones, and
+   no positional one and no `*it` after a `**mapping`; a plain positional one is also refused
+   after `name=value`. *)
+let check_arg_order (xs : call_arg list) =
+  ignore
+    (List.fold_left
+       (fun (seen_kw, seen_dstar) a ->
+         match a with
+         | A_pos ({ desc = Starred _; _ } as e) ->
+           if seen_dstar then raise (Diag.Error (e.loc, "iterable argument unpacking follows keyword argument unpacking"));
+           (seen_kw, seen_dstar)
+         | A_pos e ->
+           if seen_dstar then raise (Diag.Error (e.loc, "positional argument follows keyword argument unpacking"));
+           if seen_kw then raise (Diag.Error (e.loc, "positional argument follows keyword argument"));
+           (seen_kw, seen_dstar)
+         | A_kw { arg = None; _ } -> (seen_kw, true)
+         | A_kw _ -> (true, seen_dstar))
+       (false, false) xs)
+
 let split_args l (xs : call_arg list) =
+  check_arg_order xs;
   let pos = List.filter_map (function A_pos e -> Some e | A_kw _ -> None) xs in
   let kws = List.filter_map (function A_kw k -> Some k | A_pos _ -> None) xs in
   ignore l;
   (pos, kws)
 
 let simple_target (e : expr) = match e.desc with Name _ -> true | _ -> false
+
+(* What CPython's messages call an expression that cannot be a target. *)
+let expr_name (e : expr) =
+  match e.desc with
+  | Call _ -> "function call"
+  | Constant (Bool true) -> "True"
+  | Constant (Bool false) -> "False"
+  | Constant None_ -> "None"
+  | Constant Ellipsis -> "ellipsis"
+  | Constant _ -> "literal"
+  | JoinedStr _ | FormattedValue _ -> "f-string expression"
+  | Compare _ -> "comparison"
+  | Lambda _ -> "lambda"
+  | IfExp _ -> "conditional expression"
+  | NamedExpr _ -> "named expression"
+  | BoolOp _ | BinOp _ | UnaryOp _ -> "expression"
+  | Dict _ -> "dict literal"
+  | Set _ -> "set display"
+  | ListComp _ -> "list comprehension"
+  | SetComp _ -> "set comprehension"
+  | DictComp _ -> "dict comprehension"
+  | GeneratorExp _ -> "generator expression"
+  | Yield _ | YieldFrom _ -> "yield expression"
+  | Await _ -> "await expression"
+  | Starred _ -> "starred"
+  | Slice _ -> "slice"
+  | Attribute _ -> "attribute"
+  | Subscript _ -> "subscript"
+  | Name _ -> "name"
+  | List _ -> "list"
+  | Tuple _ -> "tuple"
+
+(* The targets CPython's grammar takes: an assignment's, a for's, a with's `as`, a
+   comprehension's (names, attributes, subscripts, and lists and tuples of them, a starred one
+   among them), and a del's (the same without starred ones). *)
+let rec check_target ~verb (e : expr) =
+  match e.desc with
+  | Name _ | Attribute _ | Subscript _ -> ()
+  | Tuple xs | List xs -> List.iter (check_target ~verb) xs
+  | Starred x when verb = "assign to" -> check_target ~verb x
+  | _ -> raise (Diag.Error (e.loc, Printf.sprintf "cannot %s %s" verb (expr_name e)))
+
+let check_assign = check_target ~verb:"assign to"
+let check_delete = check_target ~verb:"delete"
+
+(* An augmented assignment's target, and an annotated one's: a single name, attribute or
+   subscript. *)
+let check_single what (e : expr) =
+  match e.desc with
+  | Name _ | Attribute _ | Subscript _ -> ()
+  | Tuple _ when what = `Ann -> raise (Diag.Error (e.loc, "only single target (not tuple) can be annotated"))
+  | List _ when what = `Ann -> raise (Diag.Error (e.loc, "only single target (not list) can be annotated"))
+  | _ when what = `Ann -> raise (Diag.Error (e.loc, "illegal target for annotation"))
+  | _ -> raise (Diag.Error (e.loc, Printf.sprintf "'%s' is an illegal expression for augmented assignment" (expr_name e)))
 
 let pat p s e = { p; ploc = loc s e }
 %}
@@ -162,10 +240,11 @@ small_stmt:
   | e = testlist_star_expr { st (Expr e) $startpos $endpos }
   | e = yield_expr { st (Expr e) $startpos $endpos }
   | t = testlist_star_expr COLON a = test v = preceded(EQUAL, rhs)?
-    { st (AnnAssign (t, a, v, simple_target t && t.loc.col = $startpos.Lexing.pos_cnum && t.loc.line = $startpos.Lexing.pos_lnum)) $startpos $endpos }
-  | t = testlist_star_expr op = AUGASSIGN v = rhs { st (AugAssign (t, op, v)) $startpos $endpos }
+    { check_single `Ann t;
+      st (AnnAssign (t, a, v, simple_target t && t.loc.col = $startpos.Lexing.pos_cnum && t.loc.line = $startpos.Lexing.pos_lnum)) $startpos $endpos }
+  | t = testlist_star_expr op = AUGASSIGN v = rhs { check_single `Aug t; st (AugAssign (t, op, v)) $startpos $endpos }
   | t = testlist_star_expr EQUAL r = assign_rhs
-    { let (ts, v) = r in st (Assign (t :: ts, v)) $startpos $endpos }
+    { let (ts, v) = r in List.iter check_assign (t :: ts); st (Assign (t :: ts, v)) $startpos $endpos }
   | PASS { st Pass $startpos $endpos }
   | BREAK { st Break $startpos $endpos }
   | CONTINUE { st Continue $startpos $endpos }
@@ -174,7 +253,7 @@ small_stmt:
   | RAISE e = test c = preceded(FROM, test)? { st (Raise (Some e, c)) $startpos $endpos }
   | GLOBAL ns = separated_nonempty_list(COMMA, NAME) { st (Global ns) $startpos $endpos }
   | NONLOCAL ns = separated_nonempty_list(COMMA, NAME) { st (Nonlocal ns) $startpos $endpos }
-  | DEL ts = exprlist { st (Delete (match ts.desc with Tuple xs when ts.loc.col = (List.hd xs).loc.col -> xs | _ -> [ ts ])) $startpos $endpos }
+  | DEL ts = exprlist_rest { List.iter check_delete ts; st (Delete ts) $startpos $endpos }
   | ASSERT t = test m = preceded(COMMA, test)? { st (Assert (t, m)) $startpos $endpos }
   | IMPORT names = separated_nonempty_list(COMMA, dotted_as_name) { st (Import names) $startpos $endpos }
   | FROM m = import_from_module IMPORT names = import_names
@@ -211,7 +290,7 @@ import_from_module:
 
 import_names:
   | STAR { [ { aname = "*"; asname = None; alias_loc = loc $startpos $endpos } ] }
-  | ns = import_as_names { ns }
+  | ns = separated_nonempty_list(COMMA, import_as_name) { ns }  /* a trailing comma only inside parentheses */
   | LPAR ns = import_as_names RPAR { ns }
 
 import_as_names:
@@ -228,7 +307,7 @@ compound_stmt:
   | WHILE t = namedexpr_test COLON b = block e = preceded(pair(ELSE, COLON), block)?
     { let e = Option.value e ~default:[] in compound (While (t, b, e)) $startpos $endpos }
   | FOR t = exprlist IN it = testlist_star_expr COLON b = block e = preceded(pair(ELSE, COLON), block)?
-    { let e = Option.value e ~default:[] in compound (For (t, it, b, e)) $startpos $endpos }
+    { check_assign t; let e = Option.value e ~default:[] in compound (For (t, it, b, e)) $startpos $endpos }
   | TRY COLON b = block hs = nonempty_list(handler) e = preceded(pair(ELSE, COLON), block)?
     f = preceded(pair(FINALLY, COLON), block)?
     { let e = Option.value e ~default:[] and f = Option.value f ~default:[] in
@@ -396,6 +475,7 @@ with_item:
        | Tuple _ when v = None && e.loc.col = $startpos.Lexing.pos_cnum ->
          raise (Diag.Error (e.loc, "a parenthesized with statement is not supported"))
        | _ -> ());
+      Option.iter check_assign v;
       { context_expr = e; optional_vars = v } }
 
 star_target:
@@ -560,7 +640,7 @@ argument:
     { A_pos (mk (NamedExpr (mk (Name n) (loc $startpos(n) $endpos(n)), v)) (loc $startpos $endpos)) }
 
 subscriptlist:
-  | s = subscript { s }
+  | s = subscript { match s.desc with Starred _ -> tuple [ s ] $startpos $endpos | _ -> s }  /* a[*b] is a[(*b,)] */
   | s = subscript COMMA { tuple [ s ] $startpos $endpos }
   | s = subscript COMMA rest = subscript_rest { tuple (s :: rest) $startpos $endpos }
 
@@ -596,7 +676,6 @@ atom:
   | LPAR e = namedexpr_test RPAR { e }
   | LPAR e = elem COMMA RPAR { tuple [ e ] $startpos $endpos }
   | LPAR e = elem COMMA rest = elems RPAR { tuple (e :: rest) $startpos $endpos }
-  | LPAR e = star_expr RPAR { e }
   | LPAR g = namedexpr_test c = comp_for RPAR { mk (GeneratorExp (g, c)) (loc $startpos $endpos) }
   | LSQB RSQB { mk (List []) (loc $startpos $endpos) }
   | LSQB es = list_elems RSQB { mk (List es) (loc $startpos $endpos) }
@@ -632,4 +711,4 @@ string:
 
 comp_for:
   | FOR t = exprlist IN it = or_test ifs = list(preceded(IF, test_nocond)) rest = loption(comp_for)
-    { { target = t; iter = it; ifs } :: rest }
+    { check_assign t; { target = t; iter = it; ifs } :: rest }

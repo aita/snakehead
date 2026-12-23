@@ -26,15 +26,26 @@ void main()
     SNK_ENTER();
     // L9: print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
     snakehead::str tmp_1 = snakehead::chr(55296);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(9);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::chr(57343);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(9);
+    snakehead::shadow::safe_point();
     snakehead::print_stderr("x", tmp_1, "y" + tmp_2);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     snakehead::print_with("-", "!\n", "a", "b");
+    snakehead::shadow::safe_point();
     // L11: print("ab", "c" + chr(0xD800))
     snakehead::str tmp_3 = snakehead::chr(55296);
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     snakehead::print("ab", "c" + tmp_3);
+    snakehead::shadow::safe_point();
 }
 
 // print_surrogate_pieces.py's top, which the initialisation runs.
@@ -45,6 +56,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::print_surrogate_pieces::main();
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (print_surrogate_pieces.py's top): it runs once, at the first import of the module (again after one that raised).

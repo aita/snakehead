@@ -100,6 +100,7 @@ SNK_ALWAYS_INLINE bool indexing::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool indexing::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -163,7 +164,13 @@ void dividing::finally_1()
     [[maybe_unused]] static constexpr snakehead::Function fn_{"dividing",
                                                               "generator_dropped_fault.py", 18};
     snakehead::print("dividing finally");
-    snakehead::print(snakehead::floordiv(snakehead::Int(10), d));
+    // L23: print(10 // d)
+    snakehead::Int floordiv_1{};
+    if (!snakehead::floordiv(snakehead::Int(10), d, floordiv_1)) {
+        snakehead::tb_here(&fn_, 23);
+        return;
+    }
+    snakehead::print(floordiv_1);
     snakehead::print("never");
 }
 
@@ -214,6 +221,7 @@ SNK_ALWAYS_INLINE bool dividing::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool dividing::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -326,6 +334,7 @@ SNK_ALWAYS_INLINE bool calm::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool calm::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -366,27 +375,60 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* a = snakehead::make<::snk::generator_dropped_fault::calm>("first");
+    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::safe_point();
     // L36: print(next(a))
     snakehead::Int tmp_1 = snakehead::next_or_stop(a);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, a);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* d = snakehead::make<::snk::generator_dropped_fault::dividing>(0);
+    snakehead::shadow::root<2>(snk_roots_, d);
+    snakehead::shadow::safe_point();
     // L38: print(next(d))
     snakehead::Int tmp_2 = snakehead::next_or_stop(d);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, d);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_fault::calm>("between");
+    snakehead::shadow::root<4>(snk_roots_, c);
+    snakehead::shadow::safe_point();
     // L40: print(next(c))
     snakehead::Int tmp_3 = snakehead::next_or_stop(c);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::root<4>(snk_roots_, c);
     SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_3);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* i = snakehead::make<::snk::generator_dropped_fault::indexing>(snakehead::list<snakehead::Int>{1,
                                                                                                                                        2});
+    snakehead::shadow::root<6>(snk_roots_, i);
+    snakehead::shadow::safe_point();
     // L42: print(next(i))
     snakehead::Int tmp_4 = snakehead::next_or_stop(i);
+    snakehead::shadow::root<7>(snk_roots_, tmp_4);
+    snakehead::shadow::root<6>(snk_roots_, i);
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_4);
+    snakehead::shadow::root<7>(snk_roots_, tmp_4);
+    snakehead::shadow::safe_point();
     snakehead::print("main ends");
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::generator_dropped_fault

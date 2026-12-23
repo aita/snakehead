@@ -26,63 +26,121 @@ void main()
     SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> a = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                         {"b", 2}};
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::dict<snakehead::str,
+              snakehead::Int>, snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::dict<snakehead::str,
+              snakehead::Int>, snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::dict<snakehead::str,
+              snakehead::Int>, snakehead::dict<snakehead::Int, snakehead::str>,
+              snakehead::dict<snakehead::Int, snakehead::str>, snakehead::dict<snakehead::str,
+              snakehead::Int>, snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::dict<snakehead::str, snakehead::Int> b = snakehead::dict<snakehead::str, snakehead::Int>{{"b", 20},
                                                                                                         {"c", 30}};
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(snakehead::dict_merged(snakehead::dict<snakehead::str, snakehead::Int>(),
                                             a.copy()));
+    snakehead::shadow::safe_point();
     // L11: print({**a, **b})
     snakehead::dict<snakehead::str, snakehead::Int> snk_u = snakehead::dict_merged(snakehead::dict<snakehead::str,
                                                                                    snakehead::Int>(),
                                                                                    a.copy());
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::dict_merged(snk_u, b.copy()));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     // L12: print({**a, "b": 9, **b})
     snakehead::dict<snakehead::str, snakehead::Int> snk_u_1 = snakehead::dict_merged(snakehead::dict<snakehead::str,
                                                                                      snakehead::Int>(),
                                                                                      a.copy());
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> snk_u_2 = snakehead::dict_merged(snk_u_1,
                                                                                      snakehead::dict<snakehead::str,
                                                                                      snakehead::Int>{{"b", 9}});
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::dict_merged(snk_u_2, b.copy()));
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
     // L13: print({"x": 1, **a, "a": 100})
     snakehead::dict<snakehead::str, snakehead::Int> snk_u_3 = snakehead::dict_merged(snakehead::dict<snakehead::str,
                                                                                      snakehead::Int>(),
                                                                                      snakehead::dict<snakehead::str,
                                                                                      snakehead::Int>{{"x", 1}});
+    snakehead::shadow::root<5>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> snk_u_4 = snakehead::dict_merged(snk_u_3,
                                                                                      a.copy());
+    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::dict_merged(snk_u_4, snakehead::dict<snakehead::str,
                                             snakehead::Int>{{"a", 100}}));
+    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
+    snakehead::shadow::safe_point();
     // L14: inferred = {**a, "z": 5}
     snakehead::dict<snakehead::str, snakehead::Int> snk_u_5 = snakehead::dict_merged(snakehead::dict<snakehead::str,
                                                                                      snakehead::Int>(),
                                                                                      a.copy());
+    snakehead::shadow::root<7>(snk_roots_, snk_u_5);
+    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> inferred = snakehead::dict_merged(snk_u_5,
                                                                                       snakehead::dict<snakehead::str,
                                                                                       snakehead::Int>{{"z", 5}});
+    snakehead::shadow::root<8>(snk_roots_, inferred);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_5);
+    snakehead::shadow::safe_point();
     snakehead::print(inferred);
+    snakehead::shadow::root<8>(snk_roots_, inferred);
+    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::str> numbers = snakehead::dict<snakehead::Int, snakehead::str>{{1, "one"},
                                                                                                               {2, "two"}};
+    snakehead::shadow::root<9>(snk_roots_, numbers);
     // L17: print({**numbers, 3: "three"})
     snakehead::dict<snakehead::Int, snakehead::str> snk_u_6 = snakehead::dict_merged(snakehead::dict<snakehead::Int,
                                                                                      snakehead::str>(),
                                                                                      numbers.copy());
+    snakehead::shadow::root<10>(snk_roots_, snk_u_6);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::dict_merged(snk_u_6, snakehead::dict<snakehead::Int,
                                             snakehead::str>{{3, "three"}}));
+    snakehead::shadow::root<10>(snk_roots_, snk_u_6);
+    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> empty;
+    snakehead::shadow::root<11>(snk_roots_, empty);
     // L19: print({**empty, **a})
     snakehead::dict<snakehead::str, snakehead::Int> snk_u_7 = snakehead::dict_merged(snakehead::dict<snakehead::str,
                                                                                      snakehead::Int>(),
                                                                                      empty.copy());
+    snakehead::shadow::root<12>(snk_roots_, snk_u_7);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::dict_merged(snk_u_7, a.copy()));
+    snakehead::shadow::root<12>(snk_roots_, snk_u_7);
+    snakehead::shadow::safe_point();
     // L20: print({**a, "a": 7}["a"], {**b}["b"])
     snakehead::dict<snakehead::str, snakehead::Int> snk_u_8 = snakehead::dict_merged(snakehead::dict<snakehead::str,
                                                                                      snakehead::Int>(),
                                                                                      a.copy());
+    snakehead::shadow::root<13>(snk_roots_, snk_u_8);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_9 = snakehead::dict_merged(snk_u_8, snakehead::dict<snakehead::str,
                                                     snakehead::Int>{{"a", 7}})["a"];
+    snakehead::shadow::root<14>(snk_roots_, snk_u_9);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_8);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_10 = snakehead::dict_merged(snakehead::dict<snakehead::str,
                                                      snakehead::Int>(), b.copy())["b"];
+    snakehead::shadow::root<15>(snk_roots_, snk_u_10);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_9, snk_u_10);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_10);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_9);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::dict_unpack

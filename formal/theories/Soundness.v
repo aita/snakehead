@@ -521,6 +521,15 @@ Proof. intros Ha Hb x Hx. apply in_app_or in Hx as [Hx | Hx]; [apply Ha | apply 
 Lemma narrow_ok_incl a b st : incl a b -> narrow_ok b st -> narrow_ok a st.
 Proof. intros Hi Hb x Hx. apply Hb, Hi, Hx. Qed.
 
+Lemma meet_l m n : incl (meet m n) m.
+Proof. intros f Hf. apply filter_In in Hf as [Hf _]. exact Hf. Qed.
+
+Lemma meet_r m n : incl (meet m n) n.
+Proof.
+  intros f Hf. apply filter_In in Hf as [_ Hf]. apply existsb_exists in Hf as (g & Hg & E).
+  apply fact_eqb_eq in E. subst. exact Hg.
+Qed.
+
 Lemma narrow_ok_assign tg n st x v t :
   narrow_ok n st -> has_type tg v t -> narrow_ok (assign_narrow x t n) (update st x v).
 Proof.
@@ -557,14 +566,16 @@ Proof.
     inversion E. subst. simpl. rewrite negb_involutive. eapply IH; eauto.
   - (* And *)
     apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | | |]; try discriminate.
-    + simpl. destruct b; [| apply narrow_ok_nil].
-      apply narrow_ok_app; eapply IH; eauto.
-    + inversion E. subst. apply narrow_ok_nil.
+    + simpl. destruct b.
+      * apply narrow_ok_app; eapply IH; eauto.
+      * eapply narrow_ok_incl; [apply meet_r | eapply IH; eauto].
+    + inversion E. subst. eapply narrow_ok_incl; [apply meet_l | eapply IH; eauto].
   - (* Or *)
     apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | | |]; try discriminate.
-    + inversion E. subst. apply narrow_ok_nil.
-    + simpl. destruct b; [apply narrow_ok_nil |].
-      apply narrow_ok_app; eapply IH; eauto.
+    + inversion E. subst. eapply narrow_ok_incl; [apply meet_l | eapply IH; eauto].
+    + simpl. destruct b.
+      * eapply narrow_ok_incl; [apply meet_r | eapply IH; eauto].
+      * apply narrow_ok_app; eapply IH; eauto.
   - (* IsNone *)
     destruct c; try (apply narrow_ok_nil; fail).
     apply bind_ok in E as ([va h1] & Ea & E).

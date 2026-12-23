@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The AST printer of snakehead fmt: a module's tree back to source, formatted as ruff format
    formats (black's style: line length 88, double quotes, magic trailing commas, the blank
    lines between definitions). It works on the tree, so a later pass can add to the tree (the

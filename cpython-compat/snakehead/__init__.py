@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The Snakehead support package: what user programs and host API stubs import.
 
 Under CPython these are ordinary Python; Snakehead gives them their compiled meaning.
@@ -39,6 +40,7 @@ import Name`), not from this package.
 """
 from __future__ import annotations
 
+import os
 import struct
 from pathlib import Path
 from typing import Callable, Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
@@ -132,6 +134,11 @@ class Ordered(Protocol):
 
 
 # -- fixed-width types ------------------------------------------------------------------
+
+# Whether compiled code's int is Python's of any size (the default) or 64 bits that wrap
+# (snakehead build --no-bigint): SNAKEHEAD_BIGINT=0 in the environment says the latter.
+_BIGINT = os.environ.get("SNAKEHEAD_BIGINT", "1") != "0"
+
 
 def _wrap(x: int, bits: int, signed: bool) -> int:
     v = x & ((1 << bits) - 1)
@@ -251,15 +258,19 @@ class _FixedInt(int):
         return type(self)(~int.__index__(self))
 
     def __int__(self) -> int:
-        """int(x) as compiled code gives it: a u64 above 2**63 - 1 does not fit an int (3.3)."""
+        """int(x) as compiled code gives it: the value; with big integers off (--no-bigint,
+        SNAKEHEAD_BIGINT=0 here), a u64 above 2**63 - 1 does not fit an int (3.3)."""
         v = int.__index__(self)
-        if not self.signed and v >= 1 << 63:
+        if not _BIGINT and not self.signed and v >= 1 << 63:
             raise OverflowError("a u64 value above 2**63 - 1 does not fit in an int")
         return v
 
     def __abs__(self) -> int:
-        """abs(x) as a plain int, as compiled code gives it (int's arithmetic wraps)."""
+        """abs(x) as a plain int, as compiled code gives it (with big integers off, int's
+        arithmetic wraps)."""
         v = int.__index__(self)
+        if _BIGINT:
+            return abs(v)
         if not self.signed and v >= 1 << 63:
             raise OverflowError("a u64 value above 2**63 - 1 does not fit in an int")
         return _wrap(abs(v), 64, True)

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // The implementation unit of the C++ module `snakehead`: the runtime's sources
 // (runtime/src), compiled as part of the module so that their definitions
 // belong to it. The headers they include for the plain build are skipped
@@ -21,6 +22,8 @@ module;
 #include <cstdlib>
 #include <bit>
 #include <cstring>
+#include <functional>
+#include <initializer_list>
 #include <limits>
 #include <map>
 #include <memory>
@@ -33,11 +36,19 @@ module;
 #include <unordered_set>
 #include <variant>
 #include <vector>
+// int.hpp's mode macro (big integers on by default; -DSNAKEHEAD_BIGINT=0 for --no-bigint), which
+// the sources below test and which the module does not carry across
+#ifndef SNAKEHEAD_BIGINT
+#define SNAKEHEAD_BIGINT 1
+#endif
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)
 #endif
 #if !defined(__EMSCRIPTEN__)
 #include <thread>
+#if !defined(_WIN32)
+#include <pthread.h>   // jobs.cpp's worker threads (WorkerThread)
+#endif
 #endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -68,13 +79,20 @@ module;
 #include "snakehead/gc/gc.hpp"
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
+#include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
 
 module snakehead;
 
 #define SNAKEHEAD_IN_MODULE
+// attached as snakehead.cppm attaches the declarations: from clang 19, the global module
+#if defined(__clang__) && __clang_major__ >= 19
+extern "C++" {
+#endif
+#include "../src/bigint.cpp"
 #include "../src/builtins.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
+#include "../src/dynamic.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"
 #include "../src/math.cpp"
@@ -88,3 +106,6 @@ module snakehead;
 #include "../src/text.cpp"
 #include "../src/trace.cpp"
 #include "../src/unicode_data.cpp"
+#if defined(__clang__) && __clang_major__ >= 19
+}
+#endif

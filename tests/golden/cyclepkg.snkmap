@@ -6,42 +6,43 @@ file cyclepkg.units.impl.cpp cyclepkg/units.py
 26 8 self.name = name
 f 22 27 7 __init__
 30 10 def place(self, w: world.World) -> None:
-35 11 w.add(self)
-f 31 37 10 place
-53 3 from . import world
-f 54 60 1 <module>
+37 11 w.add(self)
+f 31 40 10 place
+56 3 from . import world
+f 57 63 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py
 20 7 def __init__(self) -> None:
-25 8 self.units: list[Unit] = []
-f 21 26 7 __init__
-29 10 def add(self, u: Unit) -> None:
-34 11 self.units.append(u)
-f 30 35 10 add
-38 13 def spawn(self, name: str) -> Unit:
-43 14 u = units.Unit(name)
-46 15 u.place(self)
-48 16 return u
-f 39 49 13 spawn
-52 18 def names(self) -> str:
-58 19 return ", ".join(u.name for u in self.units)
-f 53 64 18 names
-80 2 from . import units
-f 81 87 1 <module>
+27 8 self.units: list[Unit] = []
+f 21 31 7 __init__
+34 10 def add(self, u: Unit) -> None:
+39 11 self.units.append(u)
+f 35 41 10 add
+44 13 def spawn(self, name: str) -> Unit:
+52 14 u = units.Unit(name)
+58 15 u.place(self)
+62 16 return u
+f 45 63 13 spawn
+66 18 def names(self) -> str:
+72 19 return ", ".join(u.name for u in self.units)
+f 67 82 18 names
+98 2 from . import units
+f 99 105 1 <module>
 file cyclepkg.snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
 file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py
 0 13 main()
 21 5 def main() -> None:
-27 6 w = World()
-29 7 w.spawn("ant")
-31 8 w.spawn("bee")
-34 9 print(w.names())
-f 22 37 5 main
-40 1 """Makes a world of units: world imports units, which imports world back."""
-45 2 from cyclepkg.world import World
-f 41 47 1 <module>
-50 1 """Makes a world of units: world imports units, which imports world back."""
-64 5 def main() -> None:
+30 6 w = World()
+34 7 w.spawn("ant")
+37 8 w.spawn("bee")
+41 9 print(w.names())
+f 22 48 5 main
+51 1 """Makes a world of units: world imports units, which imports world back."""
+56 2 from cyclepkg.world import World
+f 52 58 1 <module>
+61 1 """Makes a world of units: world imports units, which imports world back."""
+75 5 def main() -> None:
+80 13 main()
 file cyclepkg.units.cycle_.cppm cyclepkg/units.py
 30 6 class Unit:
 file cyclepkg.units.cycle_.cppm cyclepkg/world.py
