@@ -356,6 +356,7 @@ and expr r j : expr =
       let meth () = get o "method" (meth r) and type_args () = get o "type_args" (list (ty r)) in
       let binop () = get o "op" (named "operator" Format.binop Format.binops) in
       let cmpop = named "operator" Format.cmpop Format.cmpops in
+      let overflows () = ignore (get o "overflows" bool) in   (* (for other readers: the analyses find it again) *)
       let e = match k with
         | "int" -> Int (get o "value" int64)
         | "big_int" ->
@@ -371,7 +372,7 @@ and expr r j : expr =
         | "self" -> Self
         | "field" -> Field (one "object", cls (), field ())
         | "call" -> Call (get o "callee" (callee r), many "args", order ())
-        | "arith" -> Arith (binop (), one "left", one "right")
+        | "arith" -> overflows (); Arith (binop (), one "left", one "right")
         | "neg" -> Neg (value ())
         | "not" -> Not (value ())
         | "compare" -> Compare (get o "op" cmpop, one "left", one "right")
@@ -384,7 +385,7 @@ and expr r j : expr =
         | "tuple" -> TupleLit (many "items")
         | "pack" -> Pack (get o "items" (list (fun j -> obj j (fun o -> (get o "value" (expr r), get o "spread" bool)))))
         | "format" -> Format (get o "parts" (list (fpart r)))
-        | "to_float" -> ToFloat (value ())
+        | "to_float" -> overflows (); ToFloat (value ())
         | "widen" -> Widen (value ())
         | "to_union" -> ToUnion (member (), value ())
         | "widen_union" -> WidenUnion (value ())

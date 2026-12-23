@@ -289,6 +289,9 @@ and param w { pname; pty; pdefault; pvar; pkind } : json =
 and extern { cpp; reenters; allocates } =
   [ ("cpp", str cpp); ("reenters", bool reenters); ("allocates", bool allocates) ]
 
+(* a body, where float_overflows is what the raise sets were found with: the ranges of its ints *)
+and ranged w params body : json = fun b -> Semantic.Effects.with_ranges params body (fun () -> block w body b)
+
 and unsafe { at; path; root_at; root } : json =
   obj [ ("at", loc at); ("path", list str path); ("root_at", loc root_at); ("root", str root) ]
 
@@ -306,7 +309,7 @@ and meth_row w
               ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
               ("instances", list (fun (ts, m) -> obj [ ("type_args", list (ty w) ts); ("method", meth w m) ]) mmono);
               ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) mraises);
-              ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", block w mbody) ])
+              ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", ranged w msig.params mbody) ])
 
 and func w f : json = entry w w.functions func_row f
 
@@ -320,7 +323,7 @@ and func_row w
               ("captures_self", opt (cls w) captures_self);
               ("instances", list (fun (ts, f) -> obj [ ("type_args", list (ty w) ts); ("function", func w f) ]) mono);
               ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) raises); ("fails", bool fails);
-              ("allocation", opt unsafe why); ("body", block w body) ])
+              ("allocation", opt unsafe why); ("body", ranged w fsig.params body) ])
 
 and var w v : json = entry w w.variables var_row v
 
@@ -357,7 +360,9 @@ and expr w ({ e; ty = t; loc = l } : expr) : json =
   | Self -> node "self" []
   | Field (x, c, f) -> node "field" [ ("object", expr x); ("class", cls w c); ("field", field w f) ]
   | Call (c, xs, order) -> node "call" [ ("callee", callee w c); ("args", exprs xs); ("order", list int order) ]
-  | Arith (op, a, b) -> node "arith" [ ("op", name Format.binop op); ("left", expr a); ("right", expr b) ]
+  | Arith (op, a, b) ->
+    node "arith" [ ("op", name Format.binop op); ("left", expr a); ("right", expr b);
+                   ("overflows", bool (op = A.Div && Semantic.Effects.float_overflows a)) ]
   | Neg x -> node "neg" [ ("value", expr x) ]
   | Not x -> node "not" [ ("value", expr x) ]
   | Compare (op, a, b) -> node "compare" [ ("op", name Format.cmpop op); ("left", expr a); ("right", expr b) ]
@@ -370,7 +375,7 @@ and expr w ({ e; ty = t; loc = l } : expr) : json =
   | TupleLit xs -> node "tuple" [ ("items", exprs xs) ]
   | Pack xs -> node "pack" [ ("items", list (fun (x, spread) -> obj [ ("value", expr x); ("spread", bool spread) ]) xs) ]
   | Format ps -> node "format" [ ("parts", list (fpart w) ps) ]
-  | ToFloat x -> node "to_float" [ ("value", expr x) ]
+  | ToFloat x -> node "to_float" [ ("value", expr x); ("overflows", bool (Semantic.Effects.float_overflows x)) ]
   | Widen x -> node "widen" [ ("value", expr x) ]
   | ToUnion (k, x) -> node "to_union" [ ("member", int k); ("value", expr x) ]
   | WidenUnion x -> node "widen_union" [ ("value", expr x) ]

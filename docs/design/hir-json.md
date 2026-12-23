@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 5**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -52,6 +52,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 2: the document has `type_arguments`.
 - Version 3: a method has `traceback_name`, as a function.
 - Version 4: `called_by_c`.
+- Version 5: `arith` and `to_float` have `overflows`.
 
 ## The document
 
@@ -61,7 +62,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `2` |
+| `version` | `5` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -317,7 +318,7 @@ place needs.
 | `call` | `callee`; `args`; `order` | the arguments by parameter, defaults filled in, a method's receiver first |
 | `call_value` | `function`: expression; `args`; `order` | a function value, evaluated first |
 | `operator` | `name`: str (`__add__`); `class`; `method`; `left`; `right` | an operator of a value struct |
-| `arith` | `op`, `left`, `right` | two ints, two floats, or two of one fixed-width type |
+| `arith` | `op`, `left`, `right`, `overflows` | two ints, two floats, or two of one fixed-width type; `overflows`: `/` of two ints whose left one may be past a float's range, by the ranges of the function's ints (OverflowError) |
 | `neg`, `not`, `truth` | `value` | `truth`: the truth of a value that is no bool |
 | `compare` | `op`, `left`, `right` | |
 | `chain` | `operands`; `ops` | `a < b < c` |
@@ -326,7 +327,8 @@ place needs.
 | `list`, `tuple` | `items` | |
 | `pack` | `items`: `{value, spread}` | the value of a `*args` parameter; `spread`: a `*xs` |
 | `format` | `parts`: `text` (`value`: str), `value` (`value`: expression), `fixed` (`value`; `digits`: `:.2f`) | an f-string |
-| `to_float`, `widen` | `value` | an int as a float; a fixed-width or Literal value as its plain type |
+| `to_float` | `value`, `overflows` | an int as a float; `overflows`: as `arith`'s, of the int |
+| `widen` | `value` | a fixed-width or Literal value as its plain type |
 | `to_union` | `member`: position; `value` | a value as a union's member |
 | `widen_union`, `union_cast` | `value` | a union as a wider one; as a narrower one |
 | `union_get`, `is_instance` | `value`, `member` | the member a union is known to hold; whether it holds it |

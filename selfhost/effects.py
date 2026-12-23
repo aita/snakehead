@@ -305,7 +305,7 @@ def nonzero(x: Expr) -> bool:
             return n != 0 and INT_MIN <= n <= INT_MAX
         case ConstRef(k):
             return nonzero(k.value)
-        case Neg(y) | ToFloat(y) | Widen(y):
+        case Neg(y) | ToFloat(y, _) | Widen(y):
             return nonzero(y)
         case _:
             return False
@@ -926,8 +926,9 @@ class Effects:
     def checked_field(self, o: Expr, f: FieldRec) -> bool:
         return self.checked(Expr(Field(o, f), f.ty)) != ""
 
-    def arith_raises(self, op: str, t: Ty, b: Expr | None) -> list[Cls]:
-        """What the arithmetic op on operands of type t raises of itself; b: the right operand."""
+    def arith_raises(self, op: str, t: Ty, b: Expr | None, overflows: bool = True) -> list[Cls]:
+        """What the arithmetic op on operands of type t raises of itself; b: the right operand;
+        overflows: whether the quotient of two ints may be past a float's range."""
         match op, t:
             case "mult", (TStr() | TBytes()):
                 return self.err("MemoryError", "OverflowError")
@@ -943,6 +944,8 @@ class Effects:
                 return self.err("ZeroDivisionError", "ValueError")
             case "pow", TFloat():
                 return self.err("OverflowError", "ZeroDivisionError")
+            case "div", (TInt() | TVar()) if overflows:
+                return self.err("OverflowError") if b is not None and nonzero(b) else self.err("OverflowError", "ZeroDivisionError")
             case ("div" | "floordiv" | "mod"), _:
                 return [] if b is not None and nonzero(b) else self.err("ZeroDivisionError")
             case _:
@@ -951,7 +954,7 @@ class Effects:
     def op_raises(self, x: Expr) -> list[Cls]:
         """What an expression's own operation raises (not its operands')."""
         match x.e:
-            case Arith(op, a, b):
+            case Arith(op, a, b, over):
                 if int_folded(x):
                     return []
                 shift = masked_shift(x, op, a, b)
@@ -959,7 +962,9 @@ class Effects:
                     return [] if not_negative(shift.right) else self.err("ValueError")
                 if op == "mult" and repeated_ty(x.ty):
                     return [] if small_repeat(a, b) else self.arith_raises(op, x.ty, b)
-                return self.arith_raises(op, a.ty, b)
+                return self.arith_raises(op, a.ty, b, over)
+            case ToFloat(_, True):
+                return self.err("OverflowError")
             case Index(a, _):
                 match a.ty:
                     case TDict(k, _):
@@ -1050,8 +1055,10 @@ class Effects:
                 return False
             case Arith("mult", a, b) if repeated_ty(x.ty):
                 return not small_repeat(a, b) or self.expr_fails(a) or self.expr_fails(b)
-            case Arith(op, a, b):
-                return self.arith_fails(x, op, a, b)
+            case Arith(op, a, b, over):
+                return over or self.arith_fails(x, op, a, b)
+            case ToFloat(_, True):
+                return True
             case Call(c, xs):
                 return (self.callee_fails(c) and not cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
