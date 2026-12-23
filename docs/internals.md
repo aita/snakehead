@@ -136,6 +136,8 @@ python tests/corpus_test.py                         # corpus, tests/cases and te
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
 python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
                                                     # (snakehead build --assert-ranges): the range rules' soundness test
+python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
+                                                    # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
                                                     # freeing's test: a value read after it was given back shows)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
@@ -166,3 +168,32 @@ python tests/mypy_test.py                           # mypy --strict: support pac
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```
+
+## The CI
+
+`.github/workflows/ci.yml` (GitHub Actions) builds the compiler once per system with OCaml 5.3, runs
+`dune test`, and gives the executable to the jobs that run the tests above: on Linux with clang 18
+(the header form and the module form) and GCC (the header form), on Windows with MSVC (both forms),
+and as WebAssembly under node. What each job runs is `JOBS` in `.github/ci/ci.py`, the one list: a
+new suite, toolchain or option is one more entry there. The same script runs a job on this machine:
+
+```
+python .github/ci/ci.py list                        # every job, its set, its commands
+python .github/ci/ci.py run corpus-gcc --shard 1/3  # what the CI's job "corpus-gcc 1/3" runs
+python .github/ci/ci.py run runtime-clang --repeat 20
+```
+
+- **Two sets.** Every push runs the fast set (the front end, the runtime's tests, the corpus and
+  the expected stops with clang in the header form, the build cache, `snakehead.ffi`). A push to
+  `main` or `0.2`, and the nightly schedule, run the full set. GitHub schedules only the default
+  branch's workflow, and offers a run by hand only for a workflow the default branch has.
+- **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
+  (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
+  does a line of the pushed commit's message, on any branch:
+  `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
+  summary says how many did.
+- **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
+  machines, and each machine among its processors.
+- **What is cached**: the opam switch, pip's downloads and Emscripten's SDK, each keyed on its
+  version. Snakehead's own build cache is not kept from one job to another: a stale entry would
+  hide a fault.

@@ -65,6 +65,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Restrictions | [docs/internals.md](docs/internals.md) |
 | Global state | [docs/internals.md](docs/internals.md) |
 | Tests | [docs/internals.md](docs/internals.md) |
+| The CI | [docs/internals.md](docs/internals.md) |
 
 ## Design notes
 
