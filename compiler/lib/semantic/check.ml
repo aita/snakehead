@@ -2560,6 +2560,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if op = A.IsNot then mk (Not same) TBool loc else same
   | [ (A.Is | A.IsNot) ], [ x; y ] when (match (x.ty, y.ty) with (TClass c | TOptional (TClass c)), _ | _, (TClass c | TOptional (TClass c)) -> c.value | _ -> false) ->
     error loc "`is` on a frozen dataclass of values is not supported: it is a value here, with no identity of its own (compare with ==)"
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when optional_eq x.ty y.ty -> compare_optional fs loc op x y
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when compared_as_union x.ty y.ty <> None ->
     let u = union_operands loc ~ne:(op = A.NotEq) x.ty y.ty in
     let x = as_union fs loc u x in
@@ -4266,6 +4267,55 @@ and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
   | "isdisjoint" -> let y = other () in call_rt (runtime (CFunc "snakehead::frozenset_isdisjoint")) TBool loc [ b; y ]
   | "copy" when args = [] -> b
   | _ -> error loc "frozenset.%s() is not supported" attr
+
+(* Whether [a] and [b] are objects of one class with an __eq__ of its own (or of one below the
+   other), one of them maybe None (or None) *)
+and optional_eq (a : ty) (b : ty) =
+  let part = function
+    | TClass c -> Some (Some c, false)
+    | TOptional (TClass c) | TUnion ([ TClass c; TNone ] | [ TNone; TClass c ]) -> Some (Some c, true)
+    | TNone -> Some (None, true)
+    | _ -> None in
+  let own (c : cls) = not (c.cbuiltin || c.chost <> None || is_protocol c || is_typeddict c) && Dunders.rop_methods c "__eq__" <> [] in
+  (not (dynamic_now ()))
+  && match (part a, part b) with
+  | Some (Some c, o), Some (Some d, o') -> (o || o') && (own c || own d) && (let c = generic_of c and d = generic_of d in subclass c d || subclass d c)
+  | Some (Some c, _), Some (None, _) | Some (None, _), Some (Some c, _) -> own c
+  | _ -> false
+
+(* `a == b` of those: the objects' == where neither is None, else whether both are (the class's __eq__
+   must begin by answering NotImplemented or False for None, which CPython asks it) *)
+and compare_optional fs loc op (x : expr) (y : expr) =
+  let hold k (e : expr) =
+    let v = new_var (Hidden.part (Printf.sprintf "compared_%d" k) loc) e.ty in
+    Hashtbl.replace fs.vars v.vname v;
+    Hashtbl.replace fs.local_names v.vname ();
+    (v, if e.e = None_ then [] else [ mk_stmt (Assign (v, e)) loc ]) in
+  let may_be_none (t : ty) = match t with TOptional _ | TUnion _ -> true | _ -> false in
+  List.iter (fun (t : ty) ->
+      match t with
+      | TClass c | TOptional (TClass c) | TUnion ([ TClass c; TNone ] | [ TNone; TClass c ]) ->
+        Closed_world.check (Printf.sprintf "eq:%s:None:%s" c.cname c.cmod) (fun () ->
+            Option.iter (fun (k : cls) ->
+                error loc "%s with a value that may be None asks %s.__eq__, which is not known to answer NotImplemented or False for None: not supported yet (begin it with `if not isinstance(other, %s): return NotImplemented`)"
+                  (if op = A.Eq then "==" else "!=") k.cname k.cname) (Dunders.eq_other_type (TClass c) TNone))
+      | _ -> ()) [ x.ty; y.ty ];
+  let a, first = hold 0 x in
+  let b, second = hold 1 y in
+  let name (v : var) = a_name v.vname loc in
+  let none = A.mk (A.Constant A.None_) loc in
+  let is_none v = a_cmp (name v) A.Is none loc in
+  let test (v : var) (e : expr) = if e.ty = TNone then A.mk (A.Constant (A.Bool true)) loc else if may_be_none e.ty then is_none v else A.mk (A.Constant (A.Bool false)) loc in
+  let nones = a_cmp (test a x) op (test b y) loc in
+  let answer =
+    if x.ty = TNone || y.ty = TNone then nones
+    else
+      let either = List.filter_map (fun (v, (e : expr)) -> if may_be_none e.ty then Some (is_none v) else None) [ (a, x); (b, y) ] in
+      A.mk (A.IfExp (a_or either loc, nones, a_cmp (name a) op (name b) loc)) loc in
+  let saved = fs.narrowed in
+  let r, last = hold 2 (check_expr fs answer) in
+  fs.narrowed <- saved;
+  mk (Comp (first @ second @ last, r)) TBool loc
 
 (* Whether [a] and [b], one an object of a class with an __eq__, are types no value has both of *)
 and eq_apart (a : ty) (b : ty) =

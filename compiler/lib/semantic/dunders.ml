@@ -162,7 +162,10 @@ let declines_type ?(or_false = false) (t : ty) (m : meth) =
       | `No, _ | _, `No -> `No
       | `Yes, `Yes -> `Yes
       | a, b -> block ((if a = `On then yes else []) @ (if b = `On then no else [])) rest)
-    | { A.s = A.Assign _ | A.AnnAssign _ | A.Expr _ | A.Pass | A.FunctionDef _; _ } :: rest -> block left rest
+    (* (what runs before the answer would run in CPython: nothing that calls) *)
+    | ({ A.s = A.Assign _ | A.AnnAssign _ | A.Expr _ | A.Pass | A.FunctionDef _; _ } as s) :: rest
+      when not (List.exists (Syntax.Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.Await _ -> true | _ -> false)) (Syntax.Ast_walk.stmt_exprs s)) ->
+      block left rest
     | _ -> `No in
   block (members t) m.mast.body = `Yes
 

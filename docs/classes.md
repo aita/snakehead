@@ -297,6 +297,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class): False, and `o != v` True, both evaluated, where each side's `__eq__` begins by answering
     NotImplemented or False for another type (`Dunders.eq_other_type` reads its isinstance() tests);
     another `__eq__` there is a compile-time error (`tests/cases/eq_other_types.py`).
+    So is `a == b` of `T | None`s: the objects' `==` where neither is None, else whether both are
+    (`Check.compare_optional`, `tests/cases/eq_optional.py`).
   - `sorted()`, `list.sort()`, `min()` and `max()` of objects (a list of them, or the arguments of
     `min(a, b)`) without `key=`: `<` (`>` in `max()`) of two of them, `__lt__` or the order of
     `@dataclass(order=True)`, made as `lambda a, b: a < b` where the call is (`Check.order_fn`) and
