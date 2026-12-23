@@ -89,6 +89,7 @@ note and the sections above disagree about what is built, the sections above are
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | The module `re`: its sources, its engine, its types (being built) | [docs/design/re.md](docs/design/re.md) |
+| `utf8_view`: a str read as its UTF-8 bytes; measured with `json` and `re` (nothing built; recommended: not now) | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
 | `memoryview`, and a str's UTF-8 as one: a proposal with a trial (nothing built) | [docs/design/memoryview.md](docs/design/memoryview.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
