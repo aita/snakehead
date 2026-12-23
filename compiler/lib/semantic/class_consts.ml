@@ -135,10 +135,15 @@ let class_ ~const_shape ~md ~taken (c : A.classdef) (s : A.stmt) : A.stmt list =
       Hashtbl.replace taken h ();
       Hashtbl.replace Diag.shown_names h (c.cname ^ "." ^ n);
       Hashtbl.replace constant_of h (c.cname, n);
-      let ann' = match ann with
-        | Some a -> a
-        | None -> A.mk (A.Name "Final") nloc in
-      after := { st with s = A.AnnAssign (A.mk (A.Name h) nloc, ann', Some value, true) } :: !after;
+      let var = A.mk (A.Name h) nloc in
+      let reads_class = value != v && W.exists_expr (fun (x : A.expr) -> match x.desc with
+          | A.Attribute ({ desc = A.Name k; _ }, m) -> k = c.cname && List.mem m !bound | _ -> false) value in
+      let assign = match ann with
+        | Some a -> A.AnnAssign (var, a, Some value, true)
+        (* (not a module constant where it reads the class, whose constants are declared after those) *)
+        | None when reads_class -> A.Assign ([ var ], value)
+        | None -> A.AnnAssign (var, A.mk (A.Name "Final") nloc, Some value, true) in
+      after := { st with s = assign } :: !after;
       { st with s = A.AnnAssign (target, mark, Some (A.mk (A.Name h) nloc), true) }
     end in
   let name (a : A.expr) = match a.desc with

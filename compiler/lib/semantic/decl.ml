@@ -969,6 +969,7 @@ let declare_setter menv ~const cls (s : A.stmt) (f : A.funcdef) =
    | Some { desc = A.Constant A.None_; _ } -> ()
    | None when !Implicit.active -> ()
    | _ -> error s.sloc "a property's setter must be annotated -> None");
+  Hashtbl.replace Syntax.Diag.shown_names (setter_prefix ^ f.fname) f.fname;
   ignore (declare_method menv ~const cls s { f with fname = setter_prefix ^ f.fname; decorators = [] });
   let last l = List.nth l (List.length l - 1) in
   let m = last cls.methods in
@@ -1166,6 +1167,10 @@ let dc_fields_of (cls : cls) (own : field list) =
   cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f)) own;
   List.iter (fun (k : const) ->
       if List.exists (fun (f : field) -> f.fname = k.kname) dfields then error k.kvalue.loc "%s is both a ClassVar and a field" k.kname) cls.classvars;
+  List.iter (fun (f : field) ->
+      match Option.bind cls.base (fun b -> const_owner b f.fname) with
+      | Some o -> error f.floc "the field %s of %s has the name of a constant of the class %s: not supported yet" f.fname cls.cname o.cname
+      | None -> ()) dfields;
   List.iter (fun (n, _) -> if List.exists (fun (f : field) -> f.fname = n) dfields then error cls.cloc "%s is both a constant of the class %s and a field" n cls.cname) cls.moved;
   (* CPython's rule for the positional parameters of the generated __init__ *)
   let seen = ref None in
@@ -1750,6 +1755,7 @@ let add_makers classes =
                       | Error _ -> ()   (* the call's error is reported where it is *)
                       | Ok ps ->
                         Hashtbl.replace makers name (npos, kws);
+                        Hashtbl.replace Syntax.Diag.shown_names name "cls(...)";
                         cls.methods <- cls.methods @ [ maker cls m.mloc name npos kws (List.map (fun p -> p.pty) ps) (TClass cls) ])
                   (Option.value (Hashtbl.find_opt class_method_calls (meth_key m)) ~default:[])) cls.methods
       end) classes

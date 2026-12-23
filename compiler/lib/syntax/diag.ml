@@ -88,7 +88,7 @@ let reset_warnings () = warnings := []
 let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
       if mode_of tag <> Off then begin
-        let w = { wfile = !file; wloc = loc; wtag = tag; what; hint; once } in
+        let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
         if not (List.mem w !warnings) then warnings := w :: !warnings
       end) fmt
 
