@@ -86,8 +86,8 @@ def main() -> None:
     ns = Box([1, 2])
     ns[0] += 10
     print(ns, sum(ns), list(ns))
-    fs: Box[Callable[[int], int]] = Box([lambda n: n + 1])
-    print(len(fs), fs[0](1))
+    fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+    print(fs["a"](1), len(fs.d))
     counts: Table[str, int] = Table(int)
     counts["a"] += 2
     lists: Table[str, list[int]] = Table(list)

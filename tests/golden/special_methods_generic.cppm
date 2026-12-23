@@ -478,29 +478,36 @@ struct lambda_closure_0 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L91: int
+// L89: lambda:
 struct lambda_closure_1 {
+    snakehead::fn<snakehead::Int(snakehead::Int)> operator()();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L91: int
+struct lambda_closure_2 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L93: list
-struct lambda_closure_2 {
+struct lambda_closure_3 {
     snakehead::list<snakehead::Int> operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L98: str convert:
-struct lambda_closure_3 {
+struct lambda_closure_4 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L99: str print(repr(make()), convert(5)) main()
-struct lambda_closure_4 {
+struct lambda_closure_5 {
     snakehead::str operator()(snakehead::Int snk_h_shorter_arg0);
 
     void trace_fields(snakehead::Tracer&) const;

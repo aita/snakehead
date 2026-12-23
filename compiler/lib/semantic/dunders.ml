@@ -23,7 +23,12 @@ let find (t : ty) name =
 (* The method that decides the truth of a [t]; None where every object is true. *)
 let truth (t : ty) = List.find_opt (fun n -> find t n <> None) [ "__bool__"; "__len__" ]
 
-(* Below 1 is rejected: the class declares fewer or more parameters than the operation gives. *)
+(* The class below [c] that has such a method where [c] has none: an object of it may be false. *)
+let rec truth_below (c : cls) =
+  List.find_map (fun (k : cls) ->
+      match truth (TClass k) with Some m -> Some (k, m) | None -> truth_below k) (generic_of c).subclasses
+
+(* The method must take the [n] arguments the operation gives it. *)
 let check_shape loc (c : cls) (m : meth) n =
   let ps = m.msig.params in
   if m.mast.type_params <> [] then error loc "%s.%s as a generic method is not supported yet" c.cname m.mname;

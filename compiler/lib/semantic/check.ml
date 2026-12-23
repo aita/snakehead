@@ -872,6 +872,9 @@ and check_cond fs (e : A.expr) : expr =
       if not (Dunders.is_path e) then
         error e.loc "a %s as a condition is supported on a name or a field yet: its %s decides, so it is read twice" (ty_name x.ty) (Option.get (Dunders.truth t));
       check_cond fs (A.mk (A.BoolOp (A.And, [ a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc; e ])) e.loc)
+    | TOptional (TClass c) when Dunders.truth_below c <> None ->
+      let k, m = Option.get (Dunders.truth_below c) in
+      error e.loc "a %s as a condition is not supported yet: %s, a class below %s, defines %s, which would decide: test `is not None`" (ty_name x.ty) k.cname c.cname m
     | TBool -> x
     | TEnum en when is_flag en ->
       (* a Flag value is false when no bit is set *)
@@ -4057,7 +4060,7 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) when c.tparams <> [] -> (
     ensure_fields fs.menv c ~reader:fs;
     match expected with
-    | Some (TClass i) when generic_of i == c -> construct fs loc i args kws   (* b: Box[float] = Box(1.5) *)
+    | Some (TClass i | TOptional (TClass i)) when generic_of i == c -> construct fs loc i args kws   (* b: Box[float] = Box(1.5) *)
     | _ ->
       (* the type arguments from the constructor's arguments, as a generic function's *)
       let std = Dunders.trusted c in

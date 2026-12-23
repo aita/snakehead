@@ -1,0 +1,16 @@
+snakehead-interface 1
+module special_methods_truth (special_methods_truth.py)
+imports collections
+class A: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __len__() -> int: virtual; may raise RecursionError; noalloc; overridden in special_methods_truth.B
+class B(A): heap
+  def __len__() -> int: may raise RecursionError; may allocate
+def pick(a: A | None) -> int: may raise ValueError, RecursionError; may allocate
+def loud(a: A) -> A: may raise RecursionError; noalloc; escapes a
+def opt(d: deque[int] | None) -> str: may raise RecursionError; noalloc
+def main() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError, AssertionError, RuntimeError; may allocate
+def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError, AssertionError, RuntimeError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError, AssertionError, RuntimeError; may allocate
+cpp-interface bd8bd2c1ebe46f52f9b419542ddf1c3c

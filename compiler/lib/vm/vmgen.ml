@@ -1910,6 +1910,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     abc fc "CALL" base 1 0;
     word fc (funcref link);
     if base <> d then abc fc "MOV" d base 0
+  | Runtime when (match b.info.bcall with CFunc "snakehead::reversed_view" -> true | _ -> false) ->
+    (* a view of a dict the VM keeps as an Any (its keys tuples, say): a list there *)
+    let elt = match base_ty ty with TIter t -> t | t -> t in
+    into fc (Semantic.Builtin_facts.call (IterOp "reversed") ty loc [ { (arg 0) with ty = TList elt } ]) d
   | Len when live_view (arg 0).ty -> let r = expr fc (view_dict (arg 0)) in abc fc "DLEN" d r 0
   | DictView view when is_adict (arg 0).ty ->
     let view = match view with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items" in
