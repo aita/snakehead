@@ -1662,6 +1662,10 @@ str format_float(double v, std::string_view spec_text)
             break;
         case '%':
             a *= 100.0;
+            if (std::isinf(a)) {   // (a finite one too: past a float's range)
+                body = "inf%";
+                break;
+            }
             body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
             if (p.alt && body.find('.') == std::string::npos)
                 body += ".";
