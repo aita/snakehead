@@ -1,0 +1,301 @@
+[../../stdlib/snakehead_files.py]
+PathLike.__fspath__: noraise; noalloc
+fspath: noraise; noalloc
+check_signals: may raise Exception; noalloc
+taken: may raise Exception; may allocate: line 55 calls the host function sys_data, which allocates (@allocates)
+_text: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 59 makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates
+os_error: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 65 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
+path_error: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 71 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
+encode_path: may raise ValueError, Exception, UnicodeEncodeError, LookupError; may allocate: line 86 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+decode_name: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 93 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/io.py]
+_request_collection: noraise; noalloc
+IOBase.__init__: noraise; noalloc
+IOBase.closed: noraise; noalloc
+IOBase._check_closed: may raise ValueError; noalloc
+IOBase.close: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 96 calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+IOBase.flush: may raise ValueError; noalloc
+IOBase.fileno: may raise UnsupportedOperation; noalloc
+IOBase.isatty: may raise ValueError; noalloc
+IOBase.readable: noraise; noalloc
+IOBase.writable: noraise; noalloc
+IOBase.seekable: noraise; noalloc
+IOBase.seek: may raise UnsupportedOperation; noalloc
+IOBase.tell: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError; may allocate: line 165 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 471)
+IOBase.truncate: may raise UnsupportedOperation; noalloc
+IOBase.__exit__: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 176 calls IOBase.close, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+_BinaryBase.read: may raise UnsupportedOperation; noalloc
+_BinaryBase.write: may raise UnsupportedOperation; noalloc
+_BinaryBase.readline: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 205 allocates a bytearray
+_BinaryBase.readlines: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 224 allocates a list
+_BinaryBase.writelines: may raise ValueError, IndexError, KeyError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, UnsupportedOperation, OSError; may allocate: line 242 resumes a generator, which may do anything
+_BinaryBase.__iter__: noraise; may allocate: line 245 creates a generator, which allocates its frame
+_BinaryBase.__next__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, StopIteration; may allocate: line 254 calls _BinaryBase.readline, which allocates a bytearray (line 205)
+_BinaryBase._snk_iterate: noraise; may allocate: line 253 creates a generator, which allocates its frame
+RawIOBase.readall: may raise UnsupportedOperation; noalloc
+BufferedIOBase.read1: may raise UnsupportedOperation; noalloc
+BufferedIOBase.readinto: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 285 calls FileIO.read, which calls FileIO._take, which makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 503)
+BufferedIOBase.readinto1: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 290 calls BufferedReader.read1, which calls BufferedFile._read1, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+_open_path: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 301 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+_checked_descriptor: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 318 makes an int that has no range (`lib.sys_check(fd)` is a call's result of plain int), which may be a big int, which allocates
+_name_of: noraise; noalloc
+FileIO.__init__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 351 allocates a list
+FileIO.shown_name: noraise; may allocate: line 391 allocates a str
+FileIO.name: may raise TypeError; noalloc
+FileIO.remove_with: may raise ValueError, Exception, UnicodeEncodeError, LookupError; may allocate: line 405 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+FileIO._check_closed: may raise ValueError; noalloc
+FileIO.__enter__: may raise ValueError; noalloc
+FileIO.mode: noraise; noalloc
+FileIO.__repr__: noraise; may allocate: line 430 calls FileIO.shown_name, which allocates a str (line 391)
+FileIO.fileno: may raise ValueError; noalloc
+FileIO.isatty: may raise ValueError, Exception; may allocate: line 440 makes an int that has no range (`lib.sys_isatty(self._fd)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.readable: may raise ValueError; noalloc
+FileIO.writable: may raise ValueError; noalloc
+FileIO.seekable: may raise ValueError, Exception; may allocate: line 456 makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.seek: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 471 makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.tell: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 481 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 471)
+FileIO.truncate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 492 calls FileIO.tell, which calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 471)
+FileIO._take: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 503 makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.read: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 527 calls FileIO.readall, which makes an int that has no range (`lib.sys_size_left(self._fd)` is a call's result of plain int), which may be a big int, which allocates (line 540)
+FileIO.readall: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 540 makes an int that has no range (`lib.sys_size_left(self._fd)` is a call's result of plain int), which may be a big int, which allocates
+FileIO.readinto: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 555 calls FileIO.read, which calls FileIO._take, which makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 503)
+FileIO.write: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 568 makes a cdata, which allocates
+FileIO.close: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 584 makes an int that has no range (`lib.file_close(self._file)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._start_buffer: may raise Exception, MemoryError; may allocate: line 591 makes an int that has no range (`lib.file_buffer(self._file, size)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._pending: may raise Exception; may allocate: line 596 makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates
+FileIO._put: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 602 makes a cdata, which allocates
+FileIO._flush_pending: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 611 makes an int that has no range (`lib.file_flush(self._file)` is a call's result of plain int), which may be a big int, which allocates
+BufferedFile.__init__: may raise ValueError; noalloc
+BufferedFile.closed: noraise; noalloc
+BufferedFile.name: may raise TypeError; noalloc
+BufferedFile.mode: noraise; noalloc
+BufferedFile._shown: noraise; may allocate: line 648 calls FileIO.shown_name, which allocates a str (line 391)
+BufferedFile.fileno: may raise ValueError; noalloc
+BufferedFile.isatty: may raise ValueError, Exception; may allocate: line 654 calls FileIO.isatty, which makes an int that has no range (`lib.sys_isatty(self._fd)` is a call's result of plain int), which may be a big int, which allocates (line 440)
+BufferedFile.readable: may raise ValueError; noalloc
+BufferedFile.writable: may raise ValueError; noalloc
+BufferedFile.seekable: may raise ValueError, Exception; may allocate: line 663 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 456)
+BufferedFile.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 668 calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedFile._settle: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 673 calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedFile.close: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 681 calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedFile.__iter__: noraise; may allocate: line 685 creates a generator, which allocates its frame
+BufferedFile._fill: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 703 calls FileIO._take, which makes an int that has no range (`lib.sys_read(self._fd, n, self._waits)` is a call's result of plain int), which may be a big int, which allocates (line 503)
+BufferedFile._read: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnsupportedOperation; may allocate: line 713 calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedFile._read1: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 748 calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedFile._peek: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 763 calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedFile._readline: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 771 calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedFile._write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 794 calls BufferedFile._forget, which makes an int that has no range (`self._pos` is a field of plain int), which may be a big int, which allocates (line 800)
+BufferedFile._forget: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 800 makes an int that has no range (`self._pos` is a field of plain int), which may be a big int, which allocates
+BufferedFile.seek: may raise ValueError, Exception, UnsupportedOperation, UnicodeDecodeError, LookupError, OSError; may allocate: line 813 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 456)
+BufferedFile.tell: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 831 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 471)
+BufferedFile._truncate: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnsupportedOperation; may allocate: line 837 calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedReader.__init__: may raise ValueError, UnsupportedOperation; noalloc
+BufferedReader.__enter__: may raise ValueError; noalloc
+BufferedReader.__repr__: noraise; may allocate: line 855 calls BufferedFile._shown, which calls FileIO.shown_name, which allocates a str (line 391)
+BufferedReader.read: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnsupportedOperation; may allocate: line 872 calls BufferedFile._read, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedReader.read1: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 876 calls BufferedFile._read1, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedReader.peek: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 880 calls BufferedFile._peek, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedReader.readline: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 883 calls BufferedFile._readline, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedReader.truncate: may raise ValueError, UnsupportedOperation; noalloc
+BufferedReader.writable: noraise; noalloc
+BufferedWriter.__init__: may raise ValueError, UnsupportedOperation, Exception, MemoryError; may allocate: line 905 calls FileIO._start_buffer, which makes an int that has no range (`lib.file_buffer(self._file, size)` is a call's result of plain int), which may be a big int, which allocates (line 591)
+BufferedWriter.__enter__: may raise ValueError; noalloc
+BufferedWriter.__repr__: noraise; may allocate: line 912 calls BufferedFile._shown, which calls FileIO.shown_name, which allocates a str (line 391)
+BufferedWriter.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 920 calls BufferedFile._write, which calls FileIO._put, which makes a cdata, which allocates (line 602)
+BufferedWriter.readable: noraise; noalloc
+BufferedWriter.truncate: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnsupportedOperation; may allocate: line 926 calls BufferedFile._truncate, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedRandom.__init__: may raise ValueError, Exception, UnsupportedOperation, MemoryError; may allocate: line 939 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 456)
+BufferedRandom.__enter__: may raise ValueError; noalloc
+BufferedRandom.__repr__: noraise; may allocate: line 952 calls BufferedFile._shown, which calls FileIO.shown_name, which allocates a str (line 391)
+BufferedRandom.read: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnsupportedOperation; may allocate: line 956 calls BufferedFile._read, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedRandom.read1: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 960 calls BufferedFile._read1, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedRandom.peek: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 964 calls BufferedFile._peek, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedRandom.readline: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 967 calls BufferedFile._readline, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+BufferedRandom.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 971 calls BufferedFile._write, which calls FileIO._put, which makes a cdata, which allocates (line 602)
+BufferedRandom.truncate: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnsupportedOperation; may allocate: line 974 calls BufferedFile._truncate, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+_codec_kind: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 1131 allocates a str
+TextIOBase.encoding: may raise UnsupportedOperation; noalloc
+TextIOBase.errors: noraise; noalloc
+TextIOBase.read: may raise UnsupportedOperation; noalloc
+TextIOBase.write: may raise UnsupportedOperation; noalloc
+TextIOBase.readline: may raise UnsupportedOperation; noalloc
+TextIOBase.readlines: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1188 allocates a list
+TextIOBase.writelines: may raise ValueError, IndexError, KeyError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, UnsupportedOperation, OSError; may allocate: line 1206 resumes a generator, which may do anything
+TextIOBase.__iter__: noraise; may allocate: line 1209 creates a generator, which allocates its frame
+TextIOBase.__next__: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, StopIteration; may allocate: line 1218 calls TextIOWrapper.readline, which calls TextIOWrapper._line_end, which makes an int that has no range (`self._text.find("\n", start)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 1480)
+TextIOBase._snk_iterate: noraise; may allocate: line 1217 creates a generator, which allocates its frame
+_line_ends: noraise; may allocate: line 1237 makes an int that has no range (`seen` has no range), which may be a big int, which allocates
+_shown_line_ends: may raise TypeError, IndexError; may allocate: line 1244 allocates a list
+_check_newline: may raise ValueError; noalloc
+TextIOWrapper.__init__: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, UnicodeDecodeError, OSError, IndexError; may allocate: line 1301 calls _codec_kind, which allocates a str (line 1131)
+TextIOWrapper.__enter__: may raise ValueError; noalloc
+TextIOWrapper.__repr__: noraise; may allocate: line 1331 calls FileIO.shown_name, which allocates a str (line 391)
+TextIOWrapper.encoding: noraise; noalloc
+TextIOWrapper.errors: noraise; noalloc
+TextIOWrapper.newlines: may raise TypeError, IndexError; may allocate: line 1351 calls _shown_line_ends, which allocates a list (line 1244)
+TextIOWrapper.closed: noraise; noalloc
+TextIOWrapper.name: may raise TypeError, AttributeError; noalloc
+TextIOWrapper.reconfigure: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1373 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+TextIOWrapper.fileno: may raise UnsupportedOperation, ValueError; noalloc
+TextIOWrapper.isatty: may raise ValueError, Exception; may allocate: line 1383 calls FileIO.isatty, which makes an int that has no range (`lib.sys_isatty(self._fd)` is a call's result of plain int), which may be a big int, which allocates (line 440)
+TextIOWrapper.readable: may raise ValueError; noalloc
+TextIOWrapper.writable: may raise ValueError; noalloc
+TextIOWrapper.seekable: may raise ValueError, Exception; may allocate: line 1392 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 456)
+TextIOWrapper.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1397 calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+TextIOWrapper.close: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1403 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+TextIOWrapper._decode: may raise Exception, IndexError, UnicodeDecodeError, LookupError, ValueError; may allocate: line 1420 allocates a bytes
+TextIOWrapper._more: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1444 calls BufferedReader.read1, which calls BufferedFile._read1, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+TextIOWrapper._start_reading: may raise ValueError, UnsupportedOperation; noalloc
+TextIOWrapper.read: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1460 allocates a str
+TextIOWrapper._line_end: noraise; may allocate: line 1480 makes an int that has no range (`self._text.find("\n", start)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+TextIOWrapper.readline: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1490 calls TextIOWrapper._line_end, which makes an int that has no range (`self._text.find("\n", start)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 1480)
+TextIOWrapper.__iter__: noraise; may allocate: line 1520 creates a generator, which allocates its frame
+TextIOWrapper.__next__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, StopIteration; may allocate: line 1539 calls TextIOWrapper.readline, which calls TextIOWrapper._line_end, which makes an int that has no range (`self._text.find("\n", start)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 1480)
+TextIOWrapper._forget: noraise; noalloc
+TextIOWrapper.write: may raise ValueError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError; may allocate: line 1560 allocates a str
+TextIOWrapper._bytes_read: may raise UnicodeEncodeError, Exception, UnicodeDecodeError, LookupError, ValueError, IndexError; may allocate: line 1585 allocates a str
+TextIOWrapper._characters: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 1600 makes a cdata, which allocates
+TextIOWrapper.tell: may raise ValueError, Exception, UnsupportedOperation, OSError, UnicodeEncodeError, IndexError, UnicodeDecodeError, LookupError; may allocate: line 1611 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 456)
+TextIOWrapper.seek: may raise ValueError, Exception, UnsupportedOperation, OSError, UnicodeEncodeError, IndexError, UnicodeDecodeError, LookupError; may allocate: line 1642 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 456)
+TextIOWrapper.truncate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1668 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 596)
+TextIOWrapper._snk_iterate: noraise; may allocate: line 1537 creates a generator, which allocates its frame
+_write_output: noraise; noalloc
+_flush_output: noraise; noalloc
+_Standard.__init__: noraise; noalloc
+_Standard.name: noraise; noalloc
+_Standard.fileno: noraise; noalloc
+_Standard.isatty: may raise Exception; may allocate: line 1876 makes an int that has no range (`lib.sys_isatty(self._which)` is a call's result of plain int), which may be a big int, which allocates
+_Standard.writable: noraise; noalloc
+_Standard.write: may raise ValueError; noalloc
+_Standard.flush: may raise ValueError; noalloc
+_buffered: may raise ValueError, Exception, UnsupportedOperation, MemoryError; may allocate: line 1960 allocates a BufferedRandom object (it escapes: returned at line 1960)
+open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, BaseException; may allocate: line 2026 allocates a str
+_BinaryBase___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 245 is a generator, whose call allocates its frame
+_BinaryBase__snk_iterate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 253 is a generator, whose call allocates its frame
+BufferedFile___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 685 is a generator, whose call allocates its frame
+TextIOBase___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1209 is a generator, whose call allocates its frame
+TextIOBase__snk_iterate: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1217 is a generator, whose call allocates its frame
+TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1520 is a generator, whose call allocates its frame
+TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate: line 1537 is a generator, whose call allocates its frame
+$init: noraise; noalloc
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; noalloc
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 55 allocates a float_info object (it escapes: stored in a module variable at line 55)
+[../../stdlib/snakehead_osbase.py]
+stat_result.__init__: may raise Exception; may allocate: line 34 makes an int that has no range (`lib.sys_stat_field(0)` is a call's result of plain int), which may be a big int, which allocates
+stat_result.__repr__: noraise; may allocate: line 52 makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates
+_seconds: noraise; may allocate: line 57 makes an int that has no range (`ns` is a parameter of plain int), which may be a big int, which allocates
+_stat: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 61 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 83 makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates
+lstat: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 96 calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Environ.__init__: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 112 allocates a dict
+Environ._key: noraise; may allocate: line 126 allocates a str
+Environ.__getitem__: may raise KeyError; may allocate: line 129 calls Environ._key, which allocates a str (line 126)
+Environ.__setitem__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 135 calls Environ._key, which allocates a str (line 126)
+Environ.__delitem__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError, IndexError; may allocate: line 140 calls Environ._key, which allocates a str (line 126)
+Environ.__contains__: noraise; may allocate: line 147 calls Environ._key, which allocates a str (line 126)
+Environ.__len__: noraise; noalloc
+Environ.__iter__: noraise; may allocate: line 152 creates a generator, which allocates its frame
+Environ.__repr__: noraise; may allocate: line 157 allocates a list
+Environ.get: noraise; may allocate: line 162 calls Environ._key, which allocates a str (line 126)
+Environ.keys: noraise; may allocate: line 166 allocates a list
+Environ.values: noraise; may allocate: line 169 allocates a list
+Environ.items: noraise; may allocate: line 172 allocates a list
+Environ.copy: noraise; may allocate: line 175 allocates a dict
+Environ.setdefault: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError; may allocate: line 178 calls Environ.__contains__, which calls Environ._key, which allocates a str (line 126)
+Environ.pop: may raise KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate: line 183 calls Environ._key, which allocates a str (line 126)
+Environ.update: may raise RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 193 calls Environ.__setitem__, which calls Environ._key, which allocates a str (line 126)
+put: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 199 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+remove: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 206 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Environ___iter__: noraise; may allocate: line 152 is a generator, whose call allocates its frame
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 19 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/ntpath.py]
+normcase: noraise; may allocate: line 25 allocates a str
+join: may raise IndexError; may allocate: line 37 calls splitroot, which allocates a str (line 78)
+splitdrive: noraise; may allocate: line 69 calls splitroot, which allocates a str (line 78)
+splitroot: noraise; may allocate: line 78 allocates a str
+split: may raise IndexError; may allocate: line 108 calls splitroot, which allocates a str (line 78)
+dirname: may raise IndexError; may allocate: line 141 calls split, which calls splitroot, which allocates a str (line 78)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 19)
+[../../stdlib/errno.py]
+$init: may raise Exception; may allocate: line 21 makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/posixpath.py]
+normcase: noraise; noalloc
+join: noraise; may allocate: line 42 allocates a str
+split: may raise MemoryError, OverflowError; may allocate: line 52 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+splitdrive: noraise; noalloc
+dirname: may raise MemoryError, OverflowError; may allocate: line 103 calls split, which makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 52)
+exists: may raise Exception, LookupError; may allocate: line 294 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+lexists: may raise Exception, LookupError; may allocate: line 303 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+isfile: may raise Exception, LookupError; may allocate: line 312 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+isdir: may raise Exception, LookupError; may allocate: line 321 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+islink: may raise Exception, LookupError; may allocate: line 330 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 11 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
+[../../stdlib/os/path.py]
+normcase: noraise; may allocate: line 43 calls normcase, which allocates a str (line 25)
+join: may raise IndexError; may allocate: line 56 calls join, which allocates a str (line 48)
+split: may raise IndexError, MemoryError, OverflowError; may allocate: line 62 calls split, which calls splitroot, which allocates a str (line 78)
+splitdrive: noraise; may allocate: line 76 calls splitdrive, which allocates a str (line 70)
+dirname: may raise IndexError, MemoryError, OverflowError; may allocate: line 93 calls dirname, which calls split, which calls splitroot, which allocates a str (line 78)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+[../../stdlib/os/__init__.py]
+mkdir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+makedirs: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 78)
+rmdir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 132 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+_entries: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate: line 161 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+DirEntry.__init__: may raise IndexError; may allocate: line 185 allocates the tuple of *args
+DirEntry.__repr__: noraise; may allocate: line 189 allocates a str
+DirEntry.__fspath__: noraise; noalloc
+DirEntry.is_dir: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 198 calls isdir, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+DirEntry.is_file: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 204 calls isfile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+DirEntry.is_symlink: may raise Exception, LookupError; may allocate: line 209 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+DirEntry.stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 213 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 83)
+DirEntry.inode: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 217 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+_kind_of: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate: line 222 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+ScandirIterator.__init__: noraise; noalloc
+ScandirIterator.__iter__: noraise; noalloc
+ScandirIterator.__next__: may raise StopIteration, IndexError; may allocate: line 240 makes an int that has no range (`self._next` is a field of plain int), which may be a big int, which allocates
+ScandirIterator.close: noraise; may allocate: line 244 allocates a list
+ScandirIterator.__enter__: noraise; noalloc
+ScandirIterator.__exit__: noraise; may allocate: line 250 calls ScandirIterator.close, which allocates a list (line 244)
+ScandirIterator._snk_iterate: noraise; may allocate: line 237 creates a generator, which allocates its frame
+scandir: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate: line 263 allocates a list
+_Place.__init__: noraise; noalloc
+walk: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, UnsupportedOperation, OSError, MemoryError, OverflowError; may allocate: line 274 is a generator, whose call allocates its frame
+unlink: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 365 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+remove: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 372 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+ScandirIterator__snk_iterate: may raise IndexError; may allocate: line 237 is a generator, whose call allocates its frame
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+[../../stdlib/snakehead_glob.py]
+Piece.__init__: noraise; noalloc
+Piece.takes: noraise; noalloc
+_set: may raise IndexError, KeyError, ValueError; may allocate: line 52 allocates a str
+Pattern.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 96 allocates a list
+Pattern.matches: may raise IndexError; may allocate: line 129 allocates a str
+has_magic: noraise; noalloc
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+[../../stdlib/fnmatch.py]
+fnmatch: may raise IndexError, KeyError, ValueError; may allocate: line 36 calls normcase, which calls normcase, which allocates a str (line 25)
+filter: may raise IndexError, KeyError, ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, MemoryError, OverflowError; may allocate: line 41 calls normcase, which calls normcase, which allocates a str (line 25)
+filterfalse: may raise IndexError, KeyError, ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, MemoryError, OverflowError; may allocate: line 47 calls normcase, which calls normcase, which allocates a str (line 25)
+fnmatchcase: may raise IndexError, KeyError, ValueError; may allocate: line 57 calls Pattern.__init__, which allocates a list (line 96)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 13 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+[../../stdlib/glob.py]
+glob: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError; may allocate: line 44 allocates a list
+iglob: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError; may allocate: line 47 is a generator, whose call allocates its frame
+_iglob: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError; may allocate: line 81 is a generator, whose call allocates its frame
+_glob_in: may raise IndexError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError, MemoryError, OverflowError; may allocate: line 112 calls _join, which allocates the tuple of *args (line 149)
+_names: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, IndexError, KeyError, MemoryError, OverflowError; may allocate: line 129 allocates a list
+_below: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, IndexError, KeyError, MemoryError, OverflowError; may allocate: line 136 calls _names, which allocates a list (line 129)
+_join: may raise IndexError; may allocate: line 149 allocates the tuple of *args
+escape: noraise; may allocate: line 157 calls splitdrive, which calls splitdrive, which allocates a str (line 70)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 10 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+[std_glob.py]
+write: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 16 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 78)
+show: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, KeyError; may allocate: line 22 allocates a list
+clean: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, UnsupportedOperation, OSError, MemoryError, OverflowError; may allocate: line 27 creates a generator, which allocates its frame
+main: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, OSError, BaseException, UnsupportedOperation, TypeError, StopIteration; may allocate: line 38 allocates a str
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, KeyError, UnicodeEncodeError, MemoryError, OverflowError, OSError, BaseException, UnsupportedOperation, TypeError, StopIteration; may allocate: line 3 calls $init, which calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+$start: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, KeyError, UnicodeEncodeError, MemoryError, OverflowError, OSError, BaseException, UnsupportedOperation, TypeError, StopIteration; may allocate: line 1 calls $init, which calls $init, which calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)

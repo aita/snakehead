@@ -323,8 +323,22 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       classes read by their fields, not tuples. No `dir_fd=`, `follow_symlinks=`, processes or users.
     - `os.path` is `posixpath` or `ntpath` (CPython's code, both of them importable), chosen as the
       program runs, since one compiled module serves both. `expanduser` knows `~`, not `~user`.
+    - `os.open` takes the `O_*` flags every system has and POSIX's (0 on Windows); `os.fdopen` is
+      `open`.
     - `errno` has the common names; `stat` the modes and `filemode`.
     - Tests: `tests/cases/os_*.py`.
+  - `fnmatch` and `glob`: CPython's but `translate()` (which gives a regular expression) and
+    `dir_fd=`. `snakehead_glob` matches a pattern itself, in time linear in the name for a `*`.
+  - `shutil`: `copyfileobj` (two files of bytes or two of text), `copyfile`, `copymode`, `copystat`
+    (the mode and the times), `copy`, `copy2`, `copytree`, `ignore_patterns`, `move`, `rmtree`,
+    `disk_usage`, `get_terminal_size`, `which`.
+    - A function that gives its destination back gives the str. `copy_function=` takes a function of
+      two strs: `lambda a, b: shutil.copy(a, b)`, as `shutil.copy` itself has another parameter.
+    - `rmtree()` removes the tree in C, by descriptors as CPython does, and calls `onexc` for each
+      failure after it. An `Error` of `copytree()` holds the text of its list of reasons.
+  - `tempfile`: `mkstemp`, `mkdtemp`, `mktemp`, `NamedTemporaryFile`, `TemporaryFile`,
+    `TemporaryDirectory`, `gettempdir`, `tempdir`. What nothing closes is removed at a collection or
+    when the program ends (`tests/io/left_behind.py`).
   - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
     `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
     a build without files too. `sys.version_info` is 3.14: it is compared with a tuple of literal
@@ -339,10 +353,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
 - **Files** ([design/files.md](design/files.md)): `open()` is `io.open`, which a module that uses the
   name imports by itself (`Syntax.Implicit_import`). A program with a generated main has files;
   one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
-  `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`, `posixpath` or
-  `ntpath`, or at the call of `open()`.
+  `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`, `posixpath`,
+  `ntpath`, `fnmatch`, `glob`, `shutil` or `tempfile`, or at the call of `open()`.
 - **Unsupported modules** : importing `pathlib`, `subprocess`, `socket`,
-  `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
+  `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function) is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
   (Jobs), `async def` and `await` of a host API's
@@ -418,7 +432,7 @@ module was the root.
 | `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `stdin`, `stdout`, `stderr`, `exit` (a value too), `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding`, `getfilesystemencoding` | `maxsize` is `2**63 - 1` (an int is 64 bits); `version_info` compared with a literal tuple, or its `major` and `minor`; `float_info` is no tuple | `modules`, `settrace` and the rest that needs an interpreter | |
-| `os`, `os.path`, `errno`, `stat`, `io` | (Standard modules, above) | paths are str or `PathLike[str]` | | processes, `dir_fd=` |
+| `os`, `os.path`, `errno`, `stat`, `io`, `fnmatch`, `glob`, `shutil`, `tempfile` | (Standard modules, above) | paths are str or `PathLike[str]` | | processes, `dir_fd=` |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |

@@ -56,6 +56,11 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/snakehead_files.py: Lib/os.py (PathLike's and fspath()'s docstrings). Changes: a Protocol of strs alone.
 - snakehead/stdlib/snakehead_osbase.py: Lib/os.py and Modules/posixmodule.c (the docstrings; the environment's behaviour). Changes: type annotations; strs alone; a stat_result is an object and not a tuple.
 - snakehead/stdlib/snakehead_sys.py: Python/sysmodule.c (the docstrings). Changes: type annotations; float_info is an object and not a tuple.
+- snakehead/stdlib/snakehead_glob.py: Lib/fnmatch.py and Lib/glob.py (_translate's and _GlobberBase's behaviour). Changes: a pattern is a list of pieces, not a regular expression; the selectors are one generator.
+- snakehead/stdlib/fnmatch.py: Lib/fnmatch.py. Changes: names and patterns are strs; matched without a regular expression; no translate().
+- snakehead/stdlib/glob.py: Lib/glob.py. Changes: paths are strs; no dir_fd; matched without a regular expression; no translate().
+- snakehead/stdlib/shutil.py: Lib/shutil.py. Changes: type annotations; paths are strs or PathLike, a str given back; no archives, chown() or extended attributes; rmtree() in C.
+- snakehead/stdlib/tempfile.py: Lib/tempfile.py. Changes: type annotations; names are strs; NamedTemporaryFile() gives a file that removes itself, not a wrapper; no SpooledTemporaryFile.
 - snakehead/stdlib/stat.py: Lib/stat.py. Changes: type annotations; filemode()'s table written out; the flags of chflags() and of Windows' file attributes left out.
 - snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; std::fma and std::nextafter.
 - snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.

@@ -12,4 +12,4 @@ def total(f: BufferedIOBase) -> int: may raise ValueError, io.UnsupportedOperati
 def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
 def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
-cpp-interface b0de1ea957fb827fcfd95f8860bcd8ce
+cpp-interface fc55830c916cd0a63d8ec1f602911406

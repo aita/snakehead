@@ -203,8 +203,8 @@ raw layer. Each is a compile error that names it.
 | 1 | `snakehead_system`, `OSError`'s fields, `FileIO`, the buffered classes, `BytesIO`, `open()` in binary | in |
 | 2 | `TextIOWrapper`, `StringIO`, `input()`, `sys.stdin`, `stdout` and `stderr`, `print(file=)` | in; case 2 of section 4 waits for the owner |
 | 3 | `os`, `os.path`, `errno`, the rest of `sys` | in |
-| 4 | `pathlib` | |
-| 5 | `glob`, `shutil`, `tempfile` | |
+| 4 | `pathlib` | waits for class methods and `Self` |
+| 5 | `fnmatch`, `glob`, `shutil`, `tempfile` | in |
 
 Each step: cases against CPython on the C++ path and in the VM, CPython's own tests of the module
 (`tests/cpython_lib_test.py`, when it is merged), and a benchmark against CPython.

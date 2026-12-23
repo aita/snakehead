@@ -403,10 +403,11 @@ let rec ann_ty menv (e : A.expr) : ty =
       | _ -> cycle_not_ready e.loc n; error e.loc "unknown type %s" n))
   | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
     literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
-  (* os.PathLike[str]: the Protocol of stdlib/os, which is of strs alone *)
+  (* os.PathLike[str]: the Protocol of stdlib/os, which is of strs alone; as are its DirEntry and
+     tempfile's TemporaryDirectory, generic in typeshed *)
   | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Name "str"; _ })
     when (match Hashtbl.find_opt menv.globals n with
-        | Some (GClass c) -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ->
+        | Some (GClass c) -> List.mem c.cname [ "PathLike"; "DirEntry"; "TemporaryDirectory" ] && Stdmods.is_std_module c.cmod | _ -> false) ->
     ann_ty menv { e with desc = A.Name n }
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
@@ -1022,8 +1023,17 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     let rec find i = function
       | [] -> None
       | m :: rest -> if assignable ~target:m e.ty then Some (i, m) else find (i + 1) rest in
+    (* (1, 2) where a tuple[float, float] | None is expected: its items converted, as above *)
+    let converts = function
+      | TTuple us -> (match e.e with
+          | TupleLit xs -> List.length us = List.length xs && List.for_all2 (fun u (x : expr) -> equal_ty u x.ty || (u = TFloat && x.ty = TInt)) us xs
+          | _ -> false)
+      | _ -> false in
     match find 0 ts with
     | Some (k, m) -> mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
+    | None when List.exists converts ts ->
+      let k = Option.get (List.find_index converts ts) in
+      mk (ToUnion (k, expect_ty loc ~target:(List.nth ts k) e)) target e.loc
     | None when e.ty = TInt && List.mem TFloat ts ->
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in

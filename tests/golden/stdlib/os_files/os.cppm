@@ -67,6 +67,14 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(c
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const snakehead::ffi::CData* a0,
                                                                          snakehead::Int a1) noexcept;
 
+// snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(snakehead::Int a0) noexcept;
+
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(snakehead::Int a0) noexcept;
 
@@ -196,6 +204,17 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
+                                                                         snakehead::Int a1) noexcept;
+
+// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const snakehead::ffi::CData* a0,
+                                                                         snakehead::Int a1) noexcept;
+
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
@@ -234,6 +253,11 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const
 // snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
+                                                                          const snakehead::ffi::CData* a1,
+                                                                          snakehead::Int a2) noexcept;
+
 }  // namespace snk::os
 
 export namespace snk::os {
@@ -258,7 +282,7 @@ constexpr std::int64_t R_OK_ = 4;
 constexpr std::int64_t SEEK_SET_ = 0;
 constexpr std::int64_t SEEK_CUR_ = 1;
 
-// L155: class DirEntry:
+// L180: class DirEntry:
 // What scandir() gives for each name in a directory.
 struct DirEntry : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -270,40 +294,40 @@ struct DirEntry : snakehead::Object {
     // (object.__str__: its __repr__)
     snakehead::str str_();
 
-    // L158: def __init__(self, directory: str, name: str, kind: str) -> None:
+    // L183: def __init__(self, directory: str, name: str, kind: str) -> None:
     void init_(snakehead::str directory, snakehead::str name, snakehead::str kind);
 
-    // L163: def __repr__(self) -> str:
+    // L188: def __repr__(self) -> str:
     snakehead::str repr_();
 
-    // L166: def __fspath__(self) -> str:
+    // L191: def __fspath__(self) -> str:
     // Returns the path for the entry.
     snakehead::str snk_u_ZuZufspath_Zu();
 
-    // L170: def is_dir(self, *, follow_symlinks: bool = True) -> bool:
+    // L195: def is_dir(self, *, follow_symlinks: bool = True) -> bool:
     // Return True if the entry is a directory; cached per entry.
     bool is_dir(bool follow_symlinks = true);
 
-    // L176: def is_file(self, *, follow_symlinks: bool = True) -> bool:
+    // L201: def is_file(self, *, follow_symlinks: bool = True) -> bool:
     // Return True if the entry is a file; cached per entry.
     bool is_file(bool follow_symlinks = true);
 
-    // L182: def is_symlink(self) -> bool:
+    // L207: def is_symlink(self) -> bool:
     // Return True if the entry is a symbolic link; cached per entry.
     bool is_symlink();
 
-    // L186: def stat(self, *, follow_symlinks: bool = True) -> stat_result:
+    // L211: def stat(self, *, follow_symlinks: bool = True) -> stat_result:
     // Return stat_result object for the entry; cached per entry.
     ::snk::snakehead_osbase::stat_result* stat(bool follow_symlinks = true);
 
-    // L190: def inode(self) -> int:
+    // L215: def inode(self) -> int:
     // Return inode of the entry; cached per entry.
     snakehead::Int inode();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L202: class ScandirIterator:
+// L227: class ScandirIterator:
 // The entries of a directory: iterated, and closed by `with`.
 struct ScandirIterator : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -332,7 +356,7 @@ struct ScandirIterator : snakehead::Object {
 
 namespace snk::os {
 
-// L241: class _Place:
+// L266: class _Place:
 // A directory walk() has still to list, or one listed whose names wait (topdown false).
 struct Place_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -340,7 +364,7 @@ struct Place_ : snakehead::Object {
     snakehead::str path{};
     std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>, std::monostate> listed{};
 
-    // L244: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
+    // L269: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
     void init_(snakehead::str path, std::variant<std::tuple<snakehead::str,
                snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
                std::monostate> listed);
@@ -354,8 +378,20 @@ export namespace snk::os {
 
 inline snakehead::str name{};
 inline snakehead::str linesep{};
+inline snakehead::Int O_RDONLY_{};
+inline snakehead::Int O_WRONLY_{};
+inline snakehead::Int O_RDWR_{};
+inline snakehead::Int O_APPEND_{};
+inline snakehead::Int O_CREAT_{};
+inline snakehead::Int O_EXCL_{};
+inline snakehead::Int O_TRUNC_{};
+inline snakehead::Int O_NONBLOCK_{};
+inline snakehead::Int O_CLOEXEC_{};
+inline snakehead::Int O_NOFOLLOW_{};
+inline snakehead::Int O_DIRECTORY_{};
+inline snakehead::Int O_BINARY{};
 
-// L249: def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None, followlinks: bool = False) -> Iterator[tuple[str, list[str], list[str]]]:
+// L274: def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None, followlinks: bool = False) -> Iterator[tuple[str, list[str], list[str]]]:
 // Directory tree generator.
 //
 // For each directory in the directory tree rooted at top (including top
@@ -410,20 +446,21 @@ struct walk final : snakehead::Generator<std::tuple<snakehead::str, snakehead::l
     snakehead::list<snakehead::str> dirs;
     snakehead::list<snakehead::str> files;
     snakehead::list<snakehead::str> below;
-    snakehead::list<DirEntry*> entries;
+    snakehead::list<std::pair<snakehead::str, snakehead::str>> entries;
     bool failed;
-    std::pair<snakehead::str, snakehead::str> snk_h_item304_55_304_22;
-    snakehead::str snk_h_v_entry_304_22;
-    snakehead::str snk_h_v_kind_304_22;
-    snakehead::list<DirEntry*> snk_h_comp_304_22;
     snakehead::OSError* e = nullptr;
+    std::pair<snakehead::str, snakehead::str> snk_h_item336_12;
+    snakehead::str entry;
+    snakehead::str kind;
     DirEntry* found = nullptr;
     snakehead::str child;
     snakehead::str p;
     snakehead::str fspath_1;
     Place_* tmp_1 = nullptr;
-    snakehead::list<DirEntry*> found_seq_1;
-    snakehead::iterator_of<snakehead::list<DirEntry*>> found_it_1;
+    snakehead::list<std::pair<snakehead::str, snakehead::str>> snk_h_item336_12_seq_1;
+    snakehead::iterator_of<snakehead::list<std::pair<snakehead::str, snakehead::str>>> snk_h_item336_12_it_1;
+    std::pair<snakehead::str, snakehead::str> values_1;
+    DirEntry* direntry_1 = nullptr;
     bool is_dir_1;
     bool and_1;
     bool or_1;
@@ -452,7 +489,7 @@ struct walk final : snakehead::Generator<std::tuple<snakehead::str, snakehead::l
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L212: def __next__(self) -> DirEntry:
+// L237: def __next__(self) -> DirEntry:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct ScandirIterator_Zusnk_iterate final : snakehead::Generator<DirEntry*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -477,16 +514,16 @@ struct ScandirIterator_Zusnk_iterate final : snakehead::Generator<DirEntry*, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L58: def chdir(path: StrPath) -> None:
+// L83: def chdir(path: StrPath) -> None:
 // Change the current working directory to the specified path.
 void chdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L66: def mkdir(path: StrPath, mode: int = 0o777) -> None:
+// L91: def mkdir(path: StrPath, mode: int = 0o777) -> None:
 // Create a directory.
 void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode = 511);
 
-// L74: def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
+// L99: def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
 // makedirs(name [, mode=0o777][, exist_ok=False])
 //
 // Super-mkdir; create a leaf directory and all intermediate ones.  Works like
@@ -497,7 +534,7 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
 void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> name,
               snakehead::Int mode = 511, bool exist_ok = false);
 
-// L104: def rmdir(path: StrPath) -> None:
+// L129: def rmdir(path: StrPath) -> None:
 // Remove a directory.
 void rmdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
@@ -505,7 +542,7 @@ void rmdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 
 namespace snk::os {
 
-// L134: def _entries(p: str) -> list[tuple[str, str]]:
+// L159: def _entries(p: str) -> list[tuple[str, str]]:
 // The names in a directory, each with a letter for what the system says it is.
 snakehead::list<std::pair<snakehead::str, snakehead::str>> _entries(snakehead::str p);
 
@@ -513,7 +550,7 @@ snakehead::list<std::pair<snakehead::str, snakehead::str>> _entries(snakehead::s
 
 export namespace snk::os {
 
-// L146: def listdir(path: StrPath | None = None) -> list[str]:
+// L171: def listdir(path: StrPath | None = None) -> list[str]:
 // Return a list containing the names of the files in the directory.
 //
 // The list is in arbitrary order.  It does not include the special
@@ -527,14 +564,14 @@ snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_files::Pat
 
 namespace snk::os {
 
-// L195: def _kind_of(p: str) -> int:
+// L220: def _kind_of(p: str) -> int:
 snakehead::Int _kind_of(snakehead::str p);
 
 }  // namespace snk::os
 
 export namespace snk::os {
 
-// L228: def scandir(path: StrPath | None = None) -> ScandirIterator:
+// L253: def scandir(path: StrPath | None = None) -> ScandirIterator:
 // Return an iterator of DirEntry objects for given path.
 //
 // path can be specified as either str, bytes, or a path-like object.  If path
@@ -546,40 +583,40 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
                          std::monostate> path = std::variant<::snk::snakehead_files::PathLike*,
                          snakehead::str, std::monostate>{std::in_place_index<2>});
 
-// L333: def unlink(path: StrPath) -> None:
+// L362: def unlink(path: StrPath) -> None:
 // Remove a file (same as remove()).
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L341: def remove(path: StrPath) -> None:
+// L370: def remove(path: StrPath) -> None:
 // Remove a file (same as unlink()).
 void remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L346: def rename(src: StrPath, dst: StrPath) -> None:
+// L375: def rename(src: StrPath, dst: StrPath) -> None:
 // Rename a file or directory.
 void rename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst);
 
-// L355: def replace(src: StrPath, dst: StrPath) -> None:
+// L384: def replace(src: StrPath, dst: StrPath) -> None:
 // Rename a file or directory, overwriting the destination.
 void replace(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
              std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst);
 
-// L386: def link(src: StrPath, dst: StrPath) -> None:
+// L415: def link(src: StrPath, dst: StrPath) -> None:
 // Create a hard link to a file.
 void link(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
           std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst);
 
-// L411: def chmod(path: StrPath, mode: int) -> None:
+// L440: def chmod(path: StrPath, mode: int) -> None:
 // Change the access permissions of a file.
 void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode);
 
-// L419: def access(path: StrPath, mode: int) -> bool:
+// L448: def access(path: StrPath, mode: int) -> bool:
 // Use the real uid/gid to test for access to a path.
 bool access(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
             snakehead::Int mode);
 
-// L424: def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+// L453: def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
 // Set the access and modified time of path.
 //
 // If times is not None, it must be a tuple (atime, mtime);
@@ -600,63 +637,63 @@ void utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
 
 namespace snk::os {
 
-// L448: def _nanoseconds(seconds: float) -> int:
+// L477: def _nanoseconds(seconds: float) -> int:
 snakehead::Int _nanoseconds(double seconds);
 
 }  // namespace snk::os
 
 export namespace snk::os {
 
-// L456: def fstat(fd: int) -> stat_result:
+// L485: def fstat(fd: int) -> stat_result:
 // Perform a stat system call on the given file descriptor.
 //
 // Like stat(), but for an open file descriptor.
 // Equivalent to os.stat(fd).
 ::snk::snakehead_osbase::stat_result* fstat(snakehead::Int fd);
 
-// L465: def close(fd: int) -> None:
+// L507: def close(fd: int) -> None:
 // Close a file descriptor.
 void close(snakehead::Int fd);
 
-// L472: def read(fd: int, length: int, /) -> bytes:
+// L514: def read(fd: int, length: int, /) -> bytes:
 // Read from a file descriptor.  Returns a bytes object.
 snakehead::bytes read(snakehead::Int fd, snakehead::Int length);
 
-// L484: def write(fd: int, data: bytes, /) -> int:
+// L526: def write(fd: int, data: bytes, /) -> int:
 // Write a bytes object to a file descriptor.
 snakehead::Int write(snakehead::Int fd, snakehead::bytes data);
 
-// L495: def lseek(fd: int, position: int, whence: int, /) -> int:
+// L537: def lseek(fd: int, position: int, whence: int, /) -> int:
 // Set the position of a file descriptor.  Return the new position.
 //
 // The return value is the number of bytes relative to the beginning of the
 // file.
 snakehead::Int lseek(snakehead::Int fd, snakehead::Int position, snakehead::Int whence);
 
-// L506: def fsync(fd: int) -> None:
+// L548: def fsync(fd: int) -> None:
 // Force write of fd to disk.
 void fsync(snakehead::Int fd);
 
-// L513: def ftruncate(fd: int, length: int, /) -> None:
+// L555: def ftruncate(fd: int, length: int, /) -> None:
 // Truncate a file, specified by file descriptor, to a specific length.
 void ftruncate(snakehead::Int fd, snakehead::Int length);
 
-// L520: def isatty(fd: int, /) -> bool:
+// L562: def isatty(fd: int, /) -> bool:
 // Return True if the fd is connected to a terminal.
 bool isatty(snakehead::Int fd);
 
-// L525: def dup(fd: int, /) -> int:
+// L567: def dup(fd: int, /) -> int:
 // Return a duplicate of a file descriptor.
 snakehead::Int dup(snakehead::Int fd);
 
-// L533: def pipe() -> tuple[int, int]:
+// L575: def pipe() -> tuple[int, int]:
 // Create a pipe.
 //
 // Returns a tuple of two file descriptors:
 // (read_fd, write_fd)
 std::pair<snakehead::Int, snakehead::Int> pipe();
 
-// L548: def getenv(key: str, default: str | None = None) -> str | None:
+// L590: def getenv(key: str, default: str | None = None) -> str | None:
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
@@ -664,25 +701,25 @@ std::variant<snakehead::str, std::monostate> getenv(snakehead::str key, std::var
                                                     std::monostate> default_ = std::variant<snakehead::str,
                                                     std::monostate>{std::in_place_index<1>});
 
-// L565: def getpid() -> int:
+// L607: def getpid() -> int:
 // Return the current process id.
 snakehead::Int getpid();
 
-// L570: def getppid() -> int:
+// L612: def getppid() -> int:
 // Return the parent's process id.
 snakehead::Int getppid();
 
-// L580: def urandom(size: int, /) -> bytes:
+// L622: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 snakehead::bytes urandom(snakehead::Int size);
 
-// L590: def cpu_count() -> int | None:
+// L632: def cpu_count() -> int | None:
 // Return the number of logical CPUs in the system.
 //
 // Return None if indeterminable.
 std::variant<snakehead::Int, std::monostate> cpu_count();
 
-// L598: def strerror(code: int, /) -> str:
+// L640: def strerror(code: int, /) -> str:
 // Translate an error code to a message string.
 snakehead::str strerror(snakehead::Int code);
 
@@ -691,6 +728,18 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, name);
     snakehead::trace(snk_h_tracer, linesep);
+    snakehead::trace(snk_h_tracer, O_RDONLY_);
+    snakehead::trace(snk_h_tracer, O_WRONLY_);
+    snakehead::trace(snk_h_tracer, O_RDWR_);
+    snakehead::trace(snk_h_tracer, O_APPEND_);
+    snakehead::trace(snk_h_tracer, O_CREAT_);
+    snakehead::trace(snk_h_tracer, O_EXCL_);
+    snakehead::trace(snk_h_tracer, O_TRUNC_);
+    snakehead::trace(snk_h_tracer, O_NONBLOCK_);
+    snakehead::trace(snk_h_tracer, O_CLOEXEC_);
+    snakehead::trace(snk_h_tracer, O_NOFOLLOW_);
+    snakehead::trace(snk_h_tracer, O_DIRECTORY_);
+    snakehead::trace(snk_h_tracer, O_BINARY);
 }
 
 // ../../stdlib/os/__init__.py's top, which the initialisation runs.

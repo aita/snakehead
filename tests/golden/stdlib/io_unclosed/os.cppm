@@ -64,6 +64,14 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(c
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const snakehead::ffi::CData* a0,
                                                                          snakehead::Int a1) noexcept;
 
+// snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(snakehead::Int a0) noexcept;
+
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(snakehead::Int a0) noexcept;
 
@@ -193,6 +201,17 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
+                                                                         snakehead::Int a1) noexcept;
+
+// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const snakehead::ffi::CData* a0,
+                                                                         snakehead::Int a1) noexcept;
+
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
@@ -231,19 +250,36 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const
 // snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
+                                                                          const snakehead::ffi::CData* a1,
+                                                                          snakehead::Int a2) noexcept;
+
 }  // namespace snk::os
 
 export namespace snk::os {
 
 inline snakehead::str name{};
 inline snakehead::str linesep{};
+inline snakehead::Int O_RDONLY_{};
+inline snakehead::Int O_WRONLY_{};
+inline snakehead::Int O_RDWR_{};
+inline snakehead::Int O_APPEND_{};
+inline snakehead::Int O_CREAT_{};
+inline snakehead::Int O_EXCL_{};
+inline snakehead::Int O_TRUNC_{};
+inline snakehead::Int O_NONBLOCK_{};
+inline snakehead::Int O_CLOEXEC_{};
+inline snakehead::Int O_NOFOLLOW_{};
+inline snakehead::Int O_DIRECTORY_{};
+inline snakehead::Int O_BINARY{};
 
-// L66: def mkdir(path: StrPath, mode: int = 0o777) -> None:
+// L91: def mkdir(path: StrPath, mode: int = 0o777) -> None:
 // Create a directory.
 void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode = 511);
 
-// L74: def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
+// L99: def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
 // makedirs(name [, mode=0o777][, exist_ok=False])
 //
 // Super-mkdir; create a leaf directory and all intermediate ones.  Works like
@@ -259,6 +295,18 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, name);
     snakehead::trace(snk_h_tracer, linesep);
+    snakehead::trace(snk_h_tracer, O_RDONLY_);
+    snakehead::trace(snk_h_tracer, O_WRONLY_);
+    snakehead::trace(snk_h_tracer, O_RDWR_);
+    snakehead::trace(snk_h_tracer, O_APPEND_);
+    snakehead::trace(snk_h_tracer, O_CREAT_);
+    snakehead::trace(snk_h_tracer, O_EXCL_);
+    snakehead::trace(snk_h_tracer, O_TRUNC_);
+    snakehead::trace(snk_h_tracer, O_NONBLOCK_);
+    snakehead::trace(snk_h_tracer, O_CLOEXEC_);
+    snakehead::trace(snk_h_tracer, O_NOFOLLOW_);
+    snakehead::trace(snk_h_tracer, O_DIRECTORY_);
+    snakehead::trace(snk_h_tracer, O_BINARY);
 }
 
 // ../../stdlib/os/__init__.py's top, which the initialisation runs.

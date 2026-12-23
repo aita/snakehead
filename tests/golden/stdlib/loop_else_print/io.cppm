@@ -73,6 +73,14 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(c
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const snakehead::ffi::CData* a0,
                                                                          snakehead::Int a1) noexcept;
 
+// snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(snakehead::Int a0) noexcept;
+
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(snakehead::Int a0) noexcept;
 
@@ -202,6 +210,17 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
+                                                                         snakehead::Int a1) noexcept;
+
+// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const snakehead::ffi::CData* a0,
+                                                                         snakehead::Int a1) noexcept;
+
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept;
 
@@ -240,23 +259,18 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const
 // snakehead_system.lib.file_close (linked): file_close(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
+                                                                          const snakehead::ffi::CData* a1,
+                                                                          snakehead::Int a2) noexcept;
+
 }  // namespace snk::io
 
 export namespace snk::io {
 
 struct TextIOWrapper;
+struct BufferedFile;
 struct TextIOBase;
-
-}  // namespace snk::io
-
-namespace snk::io {
-
-struct Buffered_;
-
-}  // namespace snk::io
-
-export namespace snk::io {
-
 struct BinaryBase_;
 
 }  // namespace snk::io
@@ -479,7 +493,7 @@ struct BufferedIOBase : BinaryBase_ {
 struct FileIO : RawIOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, snakehead::str> name{};
+    std::variant<snakehead::Int, snakehead::str> _name{};
     bool closefd{};
     snakehead::Int _flags{};
     snakehead::Int _seekable{};
@@ -491,40 +505,52 @@ struct FileIO : RawIOBase {
     void init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file,
                snakehead::str mode = "r", bool closefd = true);
 
-    // L389: def _check_closed(self) -> None:
+    // L389: def shown_name(self) -> str:
+    snakehead::str shown_name();
+
+    // L394: def name(self) -> str:
+    // The path it was opened by.
+    snakehead::str name();
+
+    // L402: def remove_with(self, path: str, kind: int) -> None:
+    // tempfile's: the file at path is removed when the collector or the program's end closes this
+    // one (kind 1), or no longer (0).
+    void remove_with(snakehead::str path, snakehead::Int kind);
+
+    // L407: def _check_closed(self) -> None:
     void _check_closed() override;
 
-    // L393: def __enter__(self) -> "FileIO":
+    // L411: def __enter__(self) -> "FileIO":
     FileIO* enter_();
 
-    // L398: def mode(self) -> str:
+    // L416: def mode(self) -> str:
     // String giving the file mode
     snakehead::str mode();
 
-    // L409: def __repr__(self) -> str:
+    // L427: def __repr__(self) -> str:
     snakehead::str repr_();
 
-    // L416: def fileno(self) -> int:
+    // L432: def fileno(self) -> int:
     // Return the underlying file descriptor (an integer).
     snakehead::Int fileno() override;
 
-    // L421: def isatty(self) -> bool:
+    // L437: def isatty(self) -> bool:
     // True if the file is connected to a TTY device.
     bool isatty() override;
 
-    // L426: def readable(self) -> bool:
+    // L442: def readable(self) -> bool:
     // True if file was opened in a read mode.
     bool readable() override;
 
-    // L431: def writable(self) -> bool:
+    // L447: def writable(self) -> bool:
     // True if file was opened in a write mode.
     bool writable() override;
 
-    // L436: def seekable(self) -> bool:
+    // L452: def seekable(self) -> bool:
     // True if file supports random-access.
     bool seekable() override;
 
-    // L443: def seek(self, offset: int, whence: int = 0, /) -> int:
+    // L459: def seek(self, offset: int, whence: int = 0, /) -> int:
     // Move to new file position and return the file position.
     //
     // Argument offset is a byte count.  Optional argument whence defaults to
@@ -536,13 +562,13 @@ struct FileIO : RawIOBase {
     // Note that not all file objects are seekable.
     snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0) override;
 
-    // L460: def tell(self) -> int:
+    // L476: def tell(self) -> int:
     // Current file position.
     //
     // Can raise OSError for non seekable files.
     snakehead::Int tell() override;
 
-    // L467: def truncate(self, size: int | None = None, /) -> int:
+    // L483: def truncate(self, size: int | None = None, /) -> int:
     // Truncate the file to at most size bytes and return the truncated size.
     //
     // Size defaults to the current file position, as returned by tell().
@@ -551,11 +577,11 @@ struct FileIO : RawIOBase {
                             std::monostate> size = std::variant<snakehead::Int,
                             std::monostate>{std::in_place_index<1>}) override;
 
-    // L485: def _take(self, n: int) -> bytes:
+    // L501: def _take(self, n: int) -> bytes:
     // One read of the system's, of up to n bytes.
     snakehead::bytes _take(snakehead::Int n);
 
-    // L497: def read(self, size: int | None = -1, /) -> bytes:
+    // L513: def read(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as bytes.
     //
     // If size is less than 0, read all bytes in the file making
@@ -568,7 +594,7 @@ struct FileIO : RawIOBase {
                           std::monostate> size = std::variant<snakehead::Int,
                           std::monostate>{std::in_place_index<0>, -1}) override;
 
-    // L514: def readall(self) -> bytes:
+    // L530: def readall(self) -> bytes:
     // Read all data from the file, returned as bytes.
     //
     // Reads until either there is an error or read() returns size 0
@@ -576,46 +602,42 @@ struct FileIO : RawIOBase {
     // empty bytes object.
     snakehead::bytes readall() override;
 
-    // L538: def readinto(self, buffer: bytearray, /) -> int:
+    // L554: def readinto(self, buffer: bytearray, /) -> int:
     snakehead::Int readinto(snakehead::bytearray buffer);
 
-    // L543: def write(self, data: bytes, /) -> int:
+    // L559: def write(self, data: bytes, /) -> int:
     // Write buffer b to file, return number of bytes written.
     //
     // Only makes one system call, so not all of the data may be written.
     // The number of bytes actually written is returned.
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L560: def close(self) -> None:
+    // L576: def close(self) -> None:
     // Close the file.
     //
     // A closed file cannot be used for further I/O operations.  close() may be
     // called more than once without error.
     void close() override;
 
-    // L574: def _start_buffer(self, size: int) -> None:
+    // L590: def _start_buffer(self, size: int) -> None:
     void _start_buffer(snakehead::Int size);
 
-    // L579: def _pending(self) -> int:
+    // L595: def _pending(self) -> int:
     snakehead::Int _pending();
 
-    // L582: def _put(self, data: bytes) -> None:
+    // L598: def _put(self, data: bytes) -> None:
     void _put(snakehead::bytes data);
 
-    // L594: def _flush_pending(self) -> None:
+    // L610: def _flush_pending(self) -> None:
     void _flush_pending();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace snk::io
-
-namespace snk::io {
-
-// L606: class _Buffered(BufferedIOBase):
+// L622: class BufferedFile(BufferedIOBase):
 // BufferedReader, BufferedWriter and BufferedRandom: _data[_pos:] is what was read ahead of the
 // file's position; the bytes written wait in the raw file's record. Never both at once.
-struct Buffered_ : BufferedIOBase {
+struct BufferedFile : BufferedIOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<FileIO> raw{};
@@ -627,7 +649,7 @@ struct Buffered_ : BufferedIOBase {
 
     bool closed() override;
 
-    std::variant<snakehead::Int, snakehead::str> name();
+    snakehead::str name();
 
     snakehead::str mode();
 
@@ -674,11 +696,7 @@ struct Buffered_ : BufferedIOBase {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace snk::io
-
-export namespace snk::io {
-
-// L1123: class TextIOBase(IOBase):
+// L1137: class TextIOBase(IOBase):
 // Base class for text I/O.
 //
 // This class provides a character and line based interface to stream
@@ -715,7 +733,7 @@ struct TextIOBase : IOBase {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1244: class TextIOWrapper(TextIOBase):
+// L1258: class TextIOWrapper(TextIOBase):
 // Character and line based layer over a BufferedIOBase object, buffer.
 //
 // encoding gives the name of the encoding that the stream will be
@@ -792,7 +810,7 @@ struct TextIOWrapper : TextIOBase {
 
     bool closed() override;
 
-    std::variant<snakehead::Int, snakehead::str> name();
+    snakehead::str name();
 
     void reconfigure(std::variant<bool, std::monostate> line_buffering = std::variant<bool,
                      std::monostate>{std::in_place_index<1>}, std::variant<bool,
@@ -856,32 +874,32 @@ struct TextIOWrapper : TextIOBase {
 
 namespace snk::io {
 
-// L1848: class _Standard(BufferedIOBase):
+// L1861: class _Standard(BufferedIOBase):
 // What sys.stdout and sys.stderr write to: the runtime's output, as print() does.
 struct Standard_ : BufferedIOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int _which{};
 
-    // L1851: def __init__(self, which: int) -> None:
+    // L1864: def __init__(self, which: int) -> None:
     void init_(snakehead::Int which);
 
-    // L1856: def name(self) -> str:
+    // L1869: def name(self) -> str:
     snakehead::str name();
 
-    // L1859: def fileno(self) -> int:
+    // L1872: def fileno(self) -> int:
     snakehead::Int fileno() override;
 
-    // L1862: def isatty(self) -> bool:
+    // L1875: def isatty(self) -> bool:
     bool isatty() override;
 
-    // L1865: def writable(self) -> bool:
+    // L1878: def writable(self) -> bool:
     bool writable() override;
 
-    // L1868: def write(self, data: bytes, /) -> int:
+    // L1881: def write(self, data: bytes, /) -> int:
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L1873: def flush(self) -> None:
+    // L1886: def flush(self) -> None:
     void flush() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -945,19 +963,19 @@ struct BinaryBase_ZuZusnk_iterate final : snakehead::Generator<snakehead::bytes,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L671: def __iter__(self) -> Iterator[bytes]:
+// L685: def __iter__(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Buffered_ZuZuZuiter_Zu final : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
+struct BufferedFile_ZuZuiter_Zu final : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Buffered_* self = nullptr;
+    BufferedFile* self = nullptr;
     snakehead::Int end;
     snakehead::bytes line;
     snakehead::bytes readline_1;
 
-    explicit Buffered_ZuZuZuiter_Zu(Buffered_* self);
+    explicit BufferedFile_ZuZuiter_Zu(BufferedFile* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::bytes& out);
@@ -971,7 +989,7 @@ struct Buffered_ZuZuZuiter_Zu final : snakehead::Generator<snakehead::bytes, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1195: def __iter__(self) -> Iterator[str]:
+// L1209: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -996,7 +1014,7 @@ struct TextIOBase_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snake
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1203: def __next__(self) -> str:
+// L1217: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_Zusnk_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1021,7 +1039,7 @@ struct TextIOBase_Zusnk_iterate final : snakehead::Generator<snakehead::str, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1507: def __iter__(self) -> Iterator[str]:
+// L1520: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1048,7 +1066,7 @@ struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, sn
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L1524: def __next__(self) -> str:
+// L1537: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_Zusnk_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1091,25 +1109,25 @@ snakehead::Int _checked_descriptor(snakehead::Int fd);
 std::variant<snakehead::Int, snakehead::str> _name_of(std::variant<::snk::snakehead_files::PathLike*,
                                                       snakehead::Int, snakehead::str> file);
 
-// L1114: def _codec_kind(encoding: str) -> int:
+// L1128: def _codec_kind(encoding: str) -> int:
 // How a file's text is cut into characters: 0 utf-8, 1 utf-8 with a mark at its start
 // (utf-8-sig), 2 a byte a character. A LookupError for an encoding there is none of.
 snakehead::Int _codec_kind(snakehead::str encoding);
 
-// L1216: def _line_ends(text: str) -> int:
+// L1230: def _line_ends(text: str) -> int:
 snakehead::Int _line_ends(snakehead::str text);
 
-// L1229: def _shown_line_ends(seen: int) -> str | None:
+// L1243: def _shown_line_ends(seen: int) -> str | None:
 std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int seen);
 
-// L1239: def _check_newline(newline: str | None) -> None:
+// L1253: def _check_newline(newline: str | None) -> None:
 void _check_newline(std::variant<snakehead::str, std::monostate> newline);
 
-// L1839: def _write_output(which: int, data: bytes, /) -> None:
+// L1852: def _write_output(which: int, data: bytes, /) -> None:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 void _write_output(snakehead::Int which, snakehead::bytes data);
 
-// L1845: def _flush_output(which: int, /) -> None:
+// L1858: def _flush_output(which: int, /) -> None:
 void _flush_output(snakehead::Int which);
 
 }  // namespace snk::io

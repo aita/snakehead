@@ -11,4 +11,4 @@ def _text(code: int) -> str: may raise Exception, UnicodeDecodeError, LookupErro
 def os_error(code: int) -> OSError: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes code
 def path_error(code: int, path: str) -> OSError: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes code, path
 def encode_path(path: str) -> bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError; may allocate; escapes path
-cpp-interface 318739b7dc0c246cb3b3bf02423f48fd
+cpp-interface 03cfa349233030a8e3e81db47331461c

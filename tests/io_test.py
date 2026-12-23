@@ -7,6 +7,7 @@ standard input, a signal, or few descriptors, compiled and on the register VM, a
 - standard_input.py: input(), sys.stdin's lines and the end of the input, from a pipe and a file;
 - interrupted.py: a Ctrl+C ends a read that waits, at once, with KeyboardInterrupt (POSIX: a console
   is needed to send one on Windows; compiled alone: a Ctrl+C ends the register VM);
+- left_behind.py: temporary files nothing closed are gone when the program has ended;
 - many_files.py: a program that lets go of its files does not run out of descriptors (POSIX).
 """
 from __future__ import annotations
@@ -60,6 +61,17 @@ def interrupted(cmd: list[str]) -> tuple[bytes, int]:
     return out + rest, p.returncode
 
 
+def leftovers(cmd: list[str]) -> tuple[bytes, int]:
+    """The same, and what is left in the directory of temporary files."""
+    place = BUILD / "temporary"
+    shutil.rmtree(place, ignore_errors=True)
+    place.mkdir()
+    env = {**ENV, "TMPDIR": str(place), "TEMP": str(place), "TMP": str(place)}
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, cwd=BUILD, env=env, timeout=60)
+    left = [(p.name[:4], p.read_bytes()) for p in sorted(place.iterdir()) if p.is_file()]
+    return r.stdout.replace(b"\r\n", b"\n") + repr((left, len(list(place.iterdir())))).encode(), r.returncode
+
+
 def few_descriptors(cmd: list[str]) -> tuple[bytes, int]:
     r = subprocess.run(["sh", "-c", 'ulimit -n 100; exec "$@"', "sh", *cmd], stdout=subprocess.PIPE, cwd=BUILD, env=ENV, timeout=120)
     return r.stdout, r.returncode
@@ -86,7 +98,8 @@ def main() -> int:
     if not args.no_vm and os.name != "nt" and shutil.which("clang++"):
         ways.append(("vm", ["vm"]))
     checks = [("standard_input, a pipe", "standard_input.py", lambda cmd: with_input(cmd, True)),
-              ("standard_input, a file", "standard_input.py", lambda cmd: with_input(cmd, False))]
+              ("standard_input, a file", "standard_input.py", lambda cmd: with_input(cmd, False)),
+              ("left_behind", "left_behind.py", leftovers)]
     if os.name != "nt":
         checks += [("interrupted", "interrupted.py", interrupted), ("many_files", "many_files.py", few_descriptors)]
     failed = 0

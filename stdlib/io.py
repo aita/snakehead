@@ -29,7 +29,7 @@ from snakehead_system import ffi, lib
 from snakehead import cpp
 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 
-__all__ = ["DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",
+__all__ = ["BufferedFile", "DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",
            "BufferedReader", "BufferedWriter", "BytesIO", "FileIO", "IOBase", "RawIOBase", "StringIO",
            "TextIOBase", "TextIOWrapper", "UnsupportedOperation", "open",
            # what the compiler reads for typing.BinaryIO, input() and sys's files (a C++ module exports
@@ -343,7 +343,7 @@ class FileIO(RawIOBase):
         super().__init__()
         self._closed = True
         name = _name_of(file)
-        self.name = name
+        self._name = name
         self.closefd = closefd
         kinds = 0
         plus = 0
@@ -386,6 +386,19 @@ class FileIO(RawIOBase):
             # first write()).
             lib.sys_seek(fd, 0, 2)
 
+    def shown_name(self) -> str:
+        name = self._name
+        return repr(name) if isinstance(name, str) else repr(name)
+
+    @property
+    def name(self) -> str:
+        """The path it was opened by."""
+        name = self._name
+        if isinstance(name, str):
+            return name
+        # typeshed's type is the path's; CPython gives the descriptor
+        raise TypeError("the name of a file opened by its descriptor is an int, not a str: read fileno()")
+
     def _check_closed(self) -> None:
         if self._closed:
             raise ValueError("I/O operation on closed file")
@@ -409,9 +422,7 @@ class FileIO(RawIOBase):
     def __repr__(self) -> str:
         if self._closed:
             return "<_io.FileIO [closed]>"
-        name = self.name
-        shown = repr(name) if isinstance(name, str) else repr(name)
-        return f"<_io.FileIO name={shown} mode={self.mode!r} closefd={self.closefd}>"
+        return f"<_io.FileIO name={self.shown_name()} mode={self.mode!r} closefd={self.closefd}>"
 
     def fileno(self) -> int:
         """Return the underlying file descriptor (an integer)."""
@@ -603,7 +614,7 @@ class FileIO(RawIOBase):
 # -- the buffered files ---------------------------------------------------------------------
 
 
-class _Buffered(BufferedIOBase):
+class BufferedFile(BufferedIOBase):
     """BufferedReader, BufferedWriter and BufferedRandom: _data[_pos:] is what was read ahead of the
     file's position; the bytes written wait in the raw file's record. Never both at once."""
 
@@ -621,7 +632,7 @@ class _Buffered(BufferedIOBase):
         return self.raw._closed
 
     @property
-    def name(self) -> str | int:
+    def name(self) -> str:
         return self.raw.name
 
     @property
@@ -629,9 +640,7 @@ class _Buffered(BufferedIOBase):
         return self.raw.mode
 
     def _shown(self, kind: str) -> str:
-        name = self.raw.name
-        shown = repr(name) if isinstance(name, str) else repr(name)
-        return f"<_io.{kind} name={shown}>"
+        return f"<_io.{kind} name={self.raw.shown_name()}>"
 
     def fileno(self) -> int:
         return self.raw.fileno()
@@ -825,7 +834,7 @@ class _Buffered(BufferedIOBase):
         return self.raw.truncate(size)
 
 
-class BufferedReader(_Buffered):
+class BufferedReader(BufferedFile):
     """Create a new buffered reader using the given readable raw IO object."""
 
     def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
@@ -876,7 +885,7 @@ class BufferedReader(_Buffered):
         return False
 
 
-class BufferedWriter(_Buffered):
+class BufferedWriter(BufferedFile):
     """A buffer for a writeable sequential RawIO object.
 
     The constructor creates a BufferedWriter for the given writeable raw
@@ -912,7 +921,7 @@ class BufferedWriter(_Buffered):
         return self._truncate(size)
 
 
-class BufferedRandom(_Buffered):
+class BufferedRandom(BufferedFile):
     """A buffered interface to random access streams.
 
     The constructor creates a reader and writer for a seekable stream,
@@ -1313,9 +1322,8 @@ class TextIOWrapper(TextIOBase):
     def __repr__(self) -> str:
         buffer = self.buffer
         shown = ""
-        if isinstance(buffer, _Buffered):
-            name = buffer.name
-            shown = " name=" + (repr(name) if isinstance(name, str) else repr(name))
+        if isinstance(buffer, BufferedFile):
+            shown = " name=" + buffer.raw.shown_name()
         elif isinstance(buffer, _Standard):
             shown = f" name={buffer.name!r}"
         if self.mode:
@@ -1342,9 +1350,9 @@ class TextIOWrapper(TextIOBase):
         return self.buffer.closed
 
     @property
-    def name(self) -> str | int:
+    def name(self) -> str:
         buffer = self.buffer
-        if isinstance(buffer, _Buffered):
+        if isinstance(buffer, BufferedFile):
             return buffer.name
         if isinstance(buffer, _Standard):
             return buffer.name
@@ -1887,7 +1895,7 @@ def _sys_stdin() -> TextIOWrapper:
     if made is not None:
         return made
     raw = FileIO(0, "r", closefd=False)
-    raw.name = "<stdin>"
+    raw._name = "<stdin>"
     f = TextIOWrapper(BufferedReader(raw))
     f.mode = "r"
     _stdin = f

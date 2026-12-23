@@ -1,0 +1,11 @@
+snakehead-interface 1
+module ntpath (../../stdlib/ntpath.py)
+imports snakehead_files snakehead_osbase
+def normcase(s: PathLike | str) -> str: may allocate; escapes s
+def join(path: PathLike | str, paths: tuple[PathLike | str, ...]) -> str: may raise IndexError; may allocate; escapes path
+def splitdrive(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
+def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface f0f4fc596075df50ef2fe1efaea7818b

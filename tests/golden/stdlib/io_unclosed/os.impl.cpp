@@ -26,6 +26,7 @@ module;
 module os;
 
 import snakehead;
+import io;
 import os.path;
 import posixpath;
 import snakehead_files;
@@ -40,6 +41,10 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_utf8_whole)(c
                                                                                std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open)(const char *,
                                                                          std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(const char *,
+                                                                            std::int64_t,
+                                                                            std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
@@ -95,6 +100,11 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_setenv)(const
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_cpus)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_terminal)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_final_path)(const char *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_copy)(std::int64_t,
+                                                                         std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const char *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_disk)(const char *,
+                                                                         std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_exit_now)(std::int64_t);
 extern "C" void *(*const snakehead_ffi_snakehead_system_file_new)(std::int64_t, std::int64_t);
 extern "C" void (*const snakehead_ffi_snakehead_system_file_free)(void *);
@@ -109,6 +119,8 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_write)(void 
                                                                            std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_flush)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_close)(void *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_doom)(void *, const char *,
+                                                                          std::int64_t);
 
 // snakehead_system.lib.sys_data (linked): sys_data() -> const char *
 snakehead::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept
@@ -151,6 +163,31 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const s
     }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open(reinterpret_cast<const char *>(a0->data),
                                                                           static_cast<std::int64_t>(a1.low_bits())));
+}
+
+// snakehead_system.lib.sys_open_as (linked): sys_open_as(const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open_as(reinterpret_cast<const char *>(a0->data),
+                                                                             static_cast<std::int64_t>(a1.low_bits()),
+                                                                             static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.sys_open_flag (linked): sys_open_flag(int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(snakehead::Int a0) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_open_flag(static_cast<std::int64_t>(a0.low_bits())));
 }
 
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
@@ -513,6 +550,37 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(c
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(reinterpret_cast<const char *>(a0->data)));
 }
 
+// snakehead_system.lib.sys_copy (linked): sys_copy(int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
+                                                                         snakehead::Int a1) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_copy(static_cast<std::int64_t>(a0.low_bits()),
+                                                                          static_cast<std::int64_t>(a1.low_bits())));
+}
+
+// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0) noexcept
+{
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmtree(reinterpret_cast<const char *>(a0->data)));
+}
+
+// snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const snakehead::ffi::CData* a0,
+                                                                         snakehead::Int a1) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_disk(reinterpret_cast<const char *>(a0->data),
+                                                                          static_cast<std::int64_t>(a1.low_bits())));
+}
+
 // snakehead_system.lib.sys_exit_now (linked): sys_exit_now(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_exit_now_(snakehead::Int a0) noexcept
 {
@@ -613,11 +681,24 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_close(reinterpret_cast<void *>(a0->data)));
 }
 
+// snakehead_system.lib.file_doom (linked): file_doom(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const snakehead::ffi::CData* a0,
+                                                                          const snakehead::ffi::CData* a1,
+                                                                          snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_doom(reinterpret_cast<void *>(a0->data),
+                                                                           reinterpret_cast<const char *>(a1->data),
+                                                                           static_cast<std::int64_t>(a2.low_bits())));
+}
+
 }  // namespace snk::os
 
 namespace snk::os {
 
-// L66: def mkdir(path: StrPath, mode: int = 0o777) -> None:
+// L91: def mkdir(path: StrPath, mode: int = 0o777) -> None:
 // Create a directory.
 void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode)
@@ -627,10 +708,10 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
     snakehead::shadow::root<1>(snk_roots_, p);
-    // L69: r = lib.sys_mkdir(encode_path(p), mode)
+    // L94: r = lib.sys_mkdir(encode_path(p), mode)
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
     snakehead::shadow::root<2>(snk_roots_, encode_path_1);
-    SNK_CHECK(69);
+    SNK_CHECK(94);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_mkdir_,
                                                                        snakehead::ffi::of_bytes(encode_path_1),
                                                                        mode));
@@ -639,16 +720,16 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(69);
+    SNK_CHECK(94);
     if (r < 0) {
-        // L71: raise path_error(r, p)
+        // L96: raise path_error(r, p)
         snakehead::OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);
-        SNK_CHECK(71);
-        SNK_RAISE(path_error_1, 71);
+        SNK_CHECK(96);
+        SNK_RAISE(path_error_1, 96);
     }
 }
 
-// L74: def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
+// L99: def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
 // makedirs(name [, mode=0o777][, exist_ok=False])
 //
 // Super-mkdir; create a leaf directory and all intermediate ones.  Works like
@@ -670,26 +751,26 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                              snakehead::str>{std::in_place_index<1>, p});
     snakehead::shadow::root<2>(snk_roots_, snk_held_1);
     auto& [head, tail] = snk_held_1;
-    SNK_CHECK(84);
+    SNK_CHECK(109);
     if (snakehead::len(tail) == 0) {
-        // L86: head, tail = path.split(head)
+        // L111: head, tail = path.split(head)
         std::pair<snakehead::str, snakehead::str> values_1 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                                                                     snakehead::str>{std::in_place_index<1>, head});
-        SNK_CHECK(86);
+        SNK_CHECK(111);
         head = values_1.first;
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         tail = values_1.second;
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
     }
     snakehead::shadow::safe_point();
-    // L87: if head and tail and not path.exists(head):
-    //          try:
-    //              makedirs(head, exist_ok=exist_ok)
-    //          except FileExistsError:
-    //              # Defeats race condition when another thread created the path
-    //              pass
-    //          if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
-    //              return
+    // L112: if head and tail and not path.exists(head):
+    //           try:
+    //               makedirs(head, exist_ok=exist_ok)
+    //           except FileExistsError:
+    //               # Defeats race condition when another thread created the path
+    //               pass
+    //           if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
+    //               return
     bool and_1 = snakehead::len(head) != 0;
     snakehead::shadow::safe_point();
     if (and_1) {
@@ -700,7 +781,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
         bool exists_1 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::Int,
                                                  snakehead::str>{std::in_place_index<2>, head});
-        SNK_CHECK(87);
+        SNK_CHECK(112);
         and_1 = !exists_1;
     }
     if (and_1) {
@@ -709,7 +790,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                 SNK_LIB_FRAME(void);
                 ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
                                     snakehead::str>{std::in_place_index<1>, head}, 511, exist_ok);
-                SNK_CHECK(89);
+                SNK_CHECK(114);
             },
             snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
             })));
@@ -723,23 +804,23 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
             SNK_LIB_FRAME(void);
             ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*,
                              snakehead::str>{std::in_place_index<1>, p}, mode);
-            SNK_CHECK(96);
+            SNK_CHECK(121);
         },
         snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             SNK_LIB_FRAME(void);
-            // L100: if not exist_ok or not path.isdir(p):
+            // L125: if not exist_ok or not path.isdir(p):
             //           raise
             bool or_1 = !exist_ok;
             if (!or_1) {
                 bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                        snakehead::Int,
                                                        snakehead::str>{std::in_place_index<2>, p});
-                SNK_CHECK(100);
+                SNK_CHECK(125);
                 or_1 = !isdir_1;
             }
             if (or_1) {
-                // L101: raise
-                SNK_REQUIRE(snakehead::reraise(), 101);
+                // L126: raise
+                SNK_REQUIRE(snakehead::reraise(), 126);
                 SNK_PASS
                 snakehead::shadow::safe_point();
             }
@@ -751,12 +832,85 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
+    ::snk::io::snk_h_init();
     ::snk::os::path::snk_h_init();
-    SNK_CHECK(20);
+    SNK_CHECK(21);
     ::snk::snakehead_osbase::snk_h_init();
-    SNK_CHECK(31);
+    SNK_CHECK(32);
     ::snk::os::name = snakehead::stored_global<snakehead::str>(::snk::snakehead_osbase::on_windows ? snakehead::str("nt") : snakehead::str("posix"));
     ::snk::os::linesep = snakehead::stored_global<snakehead::str>(::snk::snakehead_osbase::on_windows ? snakehead::str("\r\n") : snakehead::str("\n"));
+    // L66: O_RDONLY = lib.sys_open_flag(0)
+    snakehead::Int sys_open_flag_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(0)));
+    SNK_CHECK(66);
+    ::snk::os::O_RDONLY_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_1);
+    SNK_CHECK(66);
+    // L67: O_WRONLY = lib.sys_open_flag(1)
+    snakehead::Int sys_open_flag_2 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(1)));
+    SNK_CHECK(67);
+    ::snk::os::O_WRONLY_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_2);
+    SNK_CHECK(67);
+    // L68: O_RDWR = lib.sys_open_flag(2)
+    snakehead::Int sys_open_flag_3 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(2)));
+    SNK_CHECK(68);
+    ::snk::os::O_RDWR_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_3);
+    SNK_CHECK(68);
+    // L69: O_APPEND = lib.sys_open_flag(3)
+    snakehead::Int sys_open_flag_4 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(3)));
+    SNK_CHECK(69);
+    ::snk::os::O_APPEND_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_4);
+    SNK_CHECK(69);
+    // L70: O_CREAT = lib.sys_open_flag(4)
+    snakehead::Int sys_open_flag_5 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(4)));
+    SNK_CHECK(70);
+    ::snk::os::O_CREAT_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_5);
+    SNK_CHECK(70);
+    // L71: O_EXCL = lib.sys_open_flag(5)
+    snakehead::Int sys_open_flag_6 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(5)));
+    SNK_CHECK(71);
+    ::snk::os::O_EXCL_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_6);
+    SNK_CHECK(71);
+    // L72: O_TRUNC = lib.sys_open_flag(6)
+    snakehead::Int sys_open_flag_7 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(6)));
+    SNK_CHECK(72);
+    ::snk::os::O_TRUNC_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_7);
+    SNK_CHECK(72);
+    // L73: O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+    snakehead::Int sys_open_flag_8 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(7)));
+    SNK_CHECK(73);
+    ::snk::os::O_NONBLOCK_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_8);
+    SNK_CHECK(73);
+    // L74: O_CLOEXEC = lib.sys_open_flag(8)
+    snakehead::Int sys_open_flag_9 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                     snakehead::Int(8)));
+    SNK_CHECK(74);
+    ::snk::os::O_CLOEXEC_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_9);
+    SNK_CHECK(74);
+    // L75: O_NOFOLLOW = lib.sys_open_flag(9)
+    snakehead::Int sys_open_flag_10 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                      snakehead::Int(9)));
+    SNK_CHECK(75);
+    ::snk::os::O_NOFOLLOW_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_10);
+    SNK_CHECK(75);
+    // L76: O_DIRECTORY = lib.sys_open_flag(10)
+    snakehead::Int sys_open_flag_11 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                      snakehead::Int(10)));
+    SNK_CHECK(76);
+    ::snk::os::O_DIRECTORY_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_11);
+    SNK_CHECK(76);
+    // L77: O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+    snakehead::Int sys_open_flag_12 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_flag_,
+                                                                                      snakehead::Int(11)));
+    SNK_CHECK(77);
+    ::snk::os::O_BINARY = snakehead::stored_global<snakehead::Int>(sys_open_flag_12);
+    SNK_CHECK(77);
 }
 
 // The module's initialisation (../../stdlib/os/__init__.py's top): it runs once, at the first import of the module (again after one that raised).

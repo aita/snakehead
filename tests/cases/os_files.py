@@ -82,7 +82,7 @@ def directories() -> None:
         print(e.errno == errno.ENOTEMPTY)
     with os.scandir(ROOT) as entries:
         for entry in sorted(entries, key=lambda e: e.name):
-            print(entry, entry.is_dir(), entry.is_file(), entry.is_symlink(), entry.stat().st_size > 0, os.path.basename(entry.path))
+            print(entry, name_of(entry), entry.is_dir(), entry.is_file(), entry.is_symlink(), entry.stat().st_size > 0, os.path.basename(entry.path))
 
 
 def walking() -> None:
@@ -158,6 +158,10 @@ def environment() -> None:
     except KeyError as e:
         print("KeyError", e)
     print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
+
+
+def name_of(entry: os.DirEntry[str]) -> str:
+    return entry.name
 
 
 def main() -> None:

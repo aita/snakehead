@@ -1,6 +1,6 @@
 snakehead-interface 1
 module os (../../stdlib/os/__init__.py)
-imports os.path snakehead_files snakehead_osbase
+imports io os.path snakehead_files snakehead_osbase
 const F_OK: int = 0
 const R_OK: int = 4
 const SEEK_SET: int = 0
@@ -67,4 +67,4 @@ def cpu_count() -> int | None: may raise Exception; may allocate
 def strerror(code: int) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 695372cb54e5024a492dacc724f6f825
+cpp-interface 893af3baf25dd1b442a676d0cfccb8df

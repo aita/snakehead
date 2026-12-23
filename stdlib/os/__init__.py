@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterator
 from types import TracebackType
 from typing import Final
 
+from io import open as fdopen
 from os import path as path
 from os.path import altsep as altsep
 from os.path import curdir as curdir
@@ -39,6 +40,16 @@ from snakehead_osbase import stat as stat
 from snakehead_osbase import stat_result as stat_result
 from snakehead_system import lib
 
+__all__ = ["DirEntry", "F_OK", "O_APPEND", "O_BINARY", "O_CLOEXEC", "O_CREAT", "O_DIRECTORY", "O_EXCL", "O_NOFOLLOW",
+           "O_NONBLOCK", "O_RDONLY", "O_RDWR", "O_TRUNC", "O_WRONLY", "PathLike", "R_OK", "SEEK_CUR", "SEEK_END",
+           "SEEK_SET", "ScandirIterator", "W_OK", "X_OK", "_exit", "access", "altsep", "chdir", "chmod", "close",
+           "cpu_count", "curdir", "defpath", "devnull", "dup", "environ", "extsep", "fdopen", "fsdecode", "fsencode",
+           "fspath", "fstat", "fsync", "ftruncate", "get_terminal_size", "getcwd", "getenv", "getpid", "getppid",
+           "isatty", "linesep", "link", "listdir", "lseek", "lstat", "makedirs", "mkdir", "name", "open", "pardir",
+           "path", "pathsep", "pipe", "putenv", "read", "readlink", "remove", "removedirs", "rename", "renames",
+           "replace", "rmdir", "scandir", "sep", "stat", "stat_result", "strerror", "symlink", "terminal_size",
+           "umask", "unlink", "unsetenv", "urandom", "utime", "walk", "write"]
+
 name = "nt" if on_windows else "posix"
 linesep = "\r\n" if on_windows else "\n"
 
@@ -50,6 +61,20 @@ R_OK: Final = 4
 SEEK_SET: Final = 0
 SEEK_CUR: Final = 1
 SEEK_END: Final = 2
+
+
+O_RDONLY = lib.sys_open_flag(0)
+O_WRONLY = lib.sys_open_flag(1)
+O_RDWR = lib.sys_open_flag(2)
+O_APPEND = lib.sys_open_flag(3)
+O_CREAT = lib.sys_open_flag(4)
+O_EXCL = lib.sys_open_flag(5)
+O_TRUNC = lib.sys_open_flag(6)
+O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+O_CLOEXEC = lib.sys_open_flag(8)
+O_NOFOLLOW = lib.sys_open_flag(9)
+O_DIRECTORY = lib.sys_open_flag(10)
+O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 
 
 # -- directories -----------------------------------------------------------------------------
@@ -298,17 +323,21 @@ def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] 
         dirs: list[str] = []
         files: list[str] = []
         below: list[str] = []
-        entries: list[DirEntry] = []
+        entries: list[tuple[str, str]] = []
         failed = False
         try:
-            entries = [DirEntry(here, entry, kind) for entry, kind in _entries(here)]
+            entries = _entries(here)
         except OSError as e:
             failed = True
             if onerror is not None:
                 onerror(e)
         if failed:
             continue
-        for found in entries:
+        for entry, kind in entries:
+            if kind == "f":   # (most are: no DirEntry for them)
+                files.append(entry)
+                continue
+            found = DirEntry(here, entry, kind)
             if found.is_dir():
                 dirs.append(found.name)
                 if not topdown and (followlinks or not found.is_symlink()):
@@ -460,6 +489,19 @@ def fstat(fd: int) -> stat_result:
     Equivalent to os.stat(fd).
     """
     return stat(fd)
+
+
+def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+    """Open a file for low level IO.  Returns a file descriptor (integer)."""
+    p = fspath(path)
+    encoded = encode_path(p)
+    r = lib.sys_open_as(encoded, flags, mode)
+    while r == EINTR:
+        check_signals()
+        r = lib.sys_open_as(encoded, flags, mode)
+    if r < 0:
+        raise path_error(r, p)
+    return r
 
 
 def close(fd: int) -> None:

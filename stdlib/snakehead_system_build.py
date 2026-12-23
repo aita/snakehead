@@ -30,6 +30,8 @@ ffibuilder.cdef("""
     int64_t sys_utf8_whole(const char *data, int64_t n);
 
     int64_t sys_open(const char *path, int64_t flags);
+    int64_t sys_open_as(const char *path, int64_t flags, int64_t mode);
+    int64_t sys_open_flag(int64_t which);
     int64_t sys_check(int64_t fd);
     int64_t sys_close(int64_t fd);
     int64_t sys_size_left(int64_t fd);
@@ -67,6 +69,9 @@ ffibuilder.cdef("""
     int64_t sys_cpus(void);
     int64_t sys_terminal(int64_t fd);
     int64_t sys_final_path(const char *path);
+    int64_t sys_copy(int64_t from, int64_t to);
+    int64_t sys_rmtree(const char *path);
+    int64_t sys_disk(const char *path, int64_t which);
     int64_t sys_exit_now(int64_t status);
 
     sys_file *file_new(int64_t fd, int64_t closefd);
@@ -78,6 +83,7 @@ ffibuilder.cdef("""
     int64_t file_write(sys_file *f, const char *data, int64_t start, int64_t n);
     int64_t file_flush(sys_file *f);
     int64_t file_close(sys_file *f);
+    int64_t file_doom(sys_file *f, const char *path, int64_t kind);
 """)
 ffibuilder.set_source("snakehead_system", r"""
 #define _CRT_RAND_S
@@ -103,6 +109,7 @@ ffibuilder.set_source("snakehead_system", r"""
 #include <poll.h>
 #include <pthread.h>
 #include <sys/ioctl.h>
+#include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
 #if defined(__APPLE__) || defined(__EMSCRIPTEN__)
@@ -282,6 +289,35 @@ static int64_t sys_open(const char *path, int64_t flags)
     fd = open(path, f | O_CLOEXEC, 0666);
 #endif
     return fd < 0 ? sys_error() : fd;
+}
+
+/* os.open(): the system's own flags and a mode */
+static int64_t sys_open_as(const char *path, int64_t flags, int64_t mode)
+{
+#if defined(_WIN32)
+    int fd;
+    wchar_t *w = sys_wide(path);
+    if (w == NULL)
+        return sys_error();
+    errno = 0;
+    fd = _wopen(w, (int)flags | _O_NOINHERIT, (int)mode & (_S_IREAD | _S_IWRITE));
+    free(w);
+#else
+    int fd = open(path, (int)flags | O_CLOEXEC, (mode_t)mode);
+#endif
+    return fd < 0 ? sys_error() : fd;
+}
+
+/* The os.O_* there are on every system, then those of POSIX and O_BINARY: 0 where there is none */
+static int64_t sys_open_flag(int64_t which)
+{
+#if defined(_WIN32)
+    static const int flags[] = { O_RDONLY, O_WRONLY, O_RDWR, O_APPEND, O_CREAT, O_EXCL, O_TRUNC, 0, 0, 0, 0, _O_BINARY };
+#else
+    static const int flags[] = { O_RDONLY, O_WRONLY, O_RDWR, O_APPEND, O_CREAT, O_EXCL, O_TRUNC, O_NONBLOCK, O_CLOEXEC,
+                                 O_NOFOLLOW, O_DIRECTORY, 0 };
+#endif
+    return flags[which];
 }
 
 /* Whether fd is a descriptor a file may have: EBADF, or EISDIR of a directory; 0 for a file on a
@@ -935,15 +971,12 @@ static int64_t sys_fstat(int64_t fd)
 
 /* The names in a directory: for each a letter (d a directory, f a file, l a link, o another kind,
    u not known), the name, a NUL */
-static int64_t sys_listdir(const char *path)
+static int64_t sys_names(DIR *d, char **names, size_t *n_names)
 {
     char *all = NULL;
     size_t used = 0, room = 0;
     int64_t r = 0;
     struct dirent *e;
-    DIR *d = opendir(path);
-    if (d == NULL)
-        return sys_error();
     for (;;) {
         size_t n;
         errno = 0;
@@ -968,6 +1001,24 @@ static int64_t sys_listdir(const char *path)
         memcpy(all + used, e->d_name, n + 1);
         used += n + 1;
     }
+    if (r < 0) {
+        free(all);
+        all = NULL;
+        used = 0;
+    }
+    *names = all;
+    *n_names = used;
+    return r;
+}
+static int64_t sys_listdir(const char *path)
+{
+    char *all;
+    size_t used;
+    int64_t r;
+    DIR *d = opendir(path);
+    if (d == NULL)
+        return sys_error();
+    r = sys_names(d, &all, &used);
     closedir(d);
     if (r == 0)
         r = used > 0 ? sys_give(all, used) : 0;
@@ -1029,8 +1080,275 @@ static int64_t sys_terminal(int64_t fd)
 /* n bytes of data to a descriptor, past any file: how many it took */
 static int64_t sys_write_fd(int64_t fd, const char *data, int64_t n) { return sys_write(fd, data, n); }
 
+/* Some bytes of one descriptor to another, a megabyte or by the system all at once: how many, 0 at
+   the end */
+static int64_t sys_copy(int64_t from, int64_t to)
+{
+    int64_t n, at = 0;
+#if defined(__linux__)
+    /* (refused between some file systems, and 0 for a file whose size is not known, as of /proc) */
+    ssize_t k = copy_file_range((int)from, NULL, (int)to, NULL, (size_t)1 << 30, 0);
+    if (k > 0)
+        return (int64_t)k;
+#endif
+    n = sys_read(from, 1 << 20, 0);
+    if (n <= 0)
+        return n;
+    while (at < n) {
+        int64_t r = sys_write(to, sys_bytes + at, n - at);
+        if (r == -EINTR)
+            continue;
+        if (r < 0)
+            return r;
+        at += r;
+    }
+    return n;
+}
+
 /* os._exit(): nothing of the program's runs */
 static int64_t sys_exit_now(int64_t status) { _exit((int)status); return 0; }
+
+/* -- a tree removed --------------------------------------------------------------------- */
+
+/* path[0 .. n) is what is being removed; what fails is noted and the rest goes on */
+typedef struct {
+    char *path;
+    size_t path_room;
+    char *notes;
+    size_t used, room;
+    int no_memory;
+} sys_removal;
+
+/* A failure: a letter for what failed (l lstat, i a link, o open, s scandir, u unlink, r rmdir), the
+   negative result, a space, the path, a NUL */
+static void sys_note(sys_removal *m, char what, int64_t code)
+{
+    size_t n = strlen(m->path);
+    if (m->used + n + 32 > m->room) {
+        size_t room = 2 * m->room + n + 256;
+        char *more = (char *)realloc(m->notes, room);
+        if (more == NULL) {
+            m->no_memory = 1;
+            return;
+        }
+        m->notes = more;
+        m->room = room;
+    }
+    m->used += (size_t)sprintf(m->notes + m->used, "%c%lld ", what, (long long)code);
+    memcpy(m->notes + m->used, m->path, n + 1);
+    m->used += n + 1;
+}
+
+/* name put after the first n characters of the path: its new length, 0 if there is no memory */
+static size_t sys_below(sys_removal *m, size_t n, const char *name)
+{
+    size_t k = strlen(name);
+    if (n + k + 2 > m->path_room) {
+        size_t room = 2 * (n + k + 2);
+        char *more = (char *)realloc(m->path, room);
+        if (more == NULL) {
+            m->no_memory = 1;
+            return 0;
+        }
+        m->path = more;
+        m->path_room = room;
+    }
+#if defined(_WIN32)
+    if (n > 0 && m->path[n - 1] != '/' && m->path[n - 1] != '\\' && m->path[n - 1] != ':')
+        m->path[n++] = '\\';
+#else
+    if (n > 0 && m->path[n - 1] != '/')
+        m->path[n++] = '/';
+#endif
+    memcpy(m->path + n, name, k + 1);
+    return n + k;
+}
+
+#if defined(_WIN32)
+/* Whether the path is a directory's own, not a link's or a junction's to one */
+static int sys_own_directory(const char *path)
+{
+    DWORD a;
+    wchar_t *w = sys_wide(path);
+    if (w == NULL)
+        return 0;
+    a = GetFileAttributesW(w);
+    free(w);
+    return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY) && !(a & FILE_ATTRIBUTE_REPARSE_POINT);
+}
+
+static int64_t sys_clear(sys_removal *m, size_t n)
+{
+    char *names;
+    size_t used, i;
+    int64_t r = sys_listdir(m->path);
+    if (r < 0) {
+        sys_note(m, 's', r);
+        return 0;
+    }
+    used = (size_t)r;
+    names = (char *)malloc(used + 1);
+    if (names == NULL) {
+        m->no_memory = 1;
+        return 0;
+    }
+    memcpy(names, sys_bytes, used);
+    for (i = 0; i < used && !m->no_memory; i += strlen(names + i) + 1) {
+        size_t k = sys_below(m, n, names + i + 1);
+        if (k == 0)
+            break;
+        if (names[i] == 'd' && sys_own_directory(m->path)) {
+            sys_clear(m, k);
+            r = sys_rmdir(m->path);
+            if (r < 0 && r != -65536 - ERROR_FILE_NOT_FOUND && r != -65536 - ERROR_PATH_NOT_FOUND)
+                sys_note(m, 'r', r);
+        }
+        else {
+            r = sys_unlink(m->path);
+            if (r < 0 && r != -65536 - ERROR_FILE_NOT_FOUND && r != -65536 - ERROR_PATH_NOT_FOUND)
+                sys_note(m, 'u', r);
+        }
+    }
+    m->path[n] = 0;
+    free(names);
+    return 0;
+}
+
+static void sys_remove_tree(sys_removal *m, size_t n)
+{
+    int64_t r = sys_stat(m->path, 0);
+    if (r < 0) {
+        sys_note(m, 'l', r);
+        return;
+    }
+    if (!sys_own_directory(m->path) && ((int)sys_stats[0] & _S_IFMT) != _S_IFREG) {
+        sys_note(m, 'i', 0);
+        return;
+    }
+    sys_clear(m, n);
+    r = sys_rmdir(m->path);
+    if (r < 0)
+        sys_note(m, 'r', r);
+}
+#else
+/* What is in the open directory fd, whose path is n long; fd is closed. By descriptors, so that a
+   directory another program replaces by a link is not followed (as shutil.rmtree does) */
+static void sys_clear(sys_removal *m, int fd, size_t n)
+{
+    char *names = NULL;
+    size_t used = 0, i;
+    int64_t r;
+    DIR *d = fdopendir(fd);
+    if (d == NULL) {
+        sys_note(m, 's', sys_error());
+        close(fd);
+        return;
+    }
+    r = sys_names(d, &names, &used);
+    if (r < 0)
+        sys_note(m, 's', r);
+    for (i = 0; i < used && !m->no_memory; i += strlen(names + i) + 1) {
+        const char *name = names + i + 1;
+        struct stat before, after;
+        size_t k = sys_below(m, n, name);
+        if (k == 0)
+            break;
+        if (names[i] == 'd' || names[i] == 'u') {
+            if (fstatat(fd, name, &before, AT_SYMLINK_NOFOLLOW) < 0) {
+                if (errno != ENOENT)
+                    sys_note(m, 'l', sys_error());
+                continue;
+            }
+            if (S_ISDIR(before.st_mode)) {
+                int below = openat(fd, name, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
+                if (below < 0) {
+                    if (errno != ENOENT)
+                        sys_note(m, 'o', sys_error());
+                    continue;
+                }
+                if (fstat(below, &after) < 0 || before.st_dev != after.st_dev || before.st_ino != after.st_ino) {
+                    close(below);
+                    sys_note(m, 'i', 0);
+                    continue;
+                }
+                sys_clear(m, below, k);
+                if (unlinkat(fd, name, AT_REMOVEDIR) < 0 && errno != ENOENT)
+                    sys_note(m, 'r', sys_error());
+                continue;
+            }
+        }
+        if (unlinkat(fd, name, 0) < 0 && errno != ENOENT)
+            sys_note(m, 'u', sys_error());
+    }
+    m->path[n] = 0;
+    free(names);
+    closedir(d);
+}
+
+static void sys_remove_tree(sys_removal *m, size_t n)
+{
+    struct stat before, after;
+    int fd;
+    if (lstat(m->path, &before) < 0) {
+        sys_note(m, 'l', sys_error());
+        return;
+    }
+    fd = open(m->path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) {
+        sys_note(m, 'o', sys_error());
+        return;
+    }
+    if (fstat(fd, &after) < 0 || before.st_dev != after.st_dev || before.st_ino != after.st_ino) {
+        close(fd);
+        sys_note(m, 'i', 0);
+        return;
+    }
+    sys_clear(m, fd, n);
+    if (rmdir(m->path) < 0)
+        sys_note(m, 'r', sys_error());
+}
+#endif
+
+/* The tree at path removed: how many bytes of notes on what failed are in the thread's buffer */
+static int64_t sys_rmtree(const char *path)
+{
+    sys_removal m;
+    int64_t r;
+    size_t n = strlen(path);
+    memset(&m, 0, sizeof m);
+    m.path = (char *)malloc(n + 256);
+    if (m.path == NULL)
+        return -ENOMEM;
+    m.path_room = n + 256;
+    memcpy(m.path, path, n + 1);
+    sys_remove_tree(&m, n);
+    r = m.no_memory ? -ENOMEM : m.used > 0 ? sys_give(m.notes, m.used) : 0;
+    free(m.path);
+    free(m.notes);
+    return r;
+}
+
+/* The space of the disk that holds path: all of it (0), used (1), free (2) */
+static int64_t sys_disk(const char *path, int64_t which)
+{
+#if defined(_WIN32)
+    ULARGE_INTEGER here, all, left;
+    BOOL ok;
+    wchar_t *w = sys_wide(path);
+    if (w == NULL)
+        return -ENOMEM;
+    ok = GetDiskFreeSpaceExW(w, &here, &all, &left);
+    free(w);
+    if (!ok)
+        return sys_win_error();
+    return (int64_t)(which == 0 ? all.QuadPart : which == 1 ? all.QuadPart - left.QuadPart : left.QuadPart);
+#else
+    struct statvfs v;
+    if (statvfs(path, &v) < 0)
+        return sys_error();
+    return (int64_t)v.f_frsize * (int64_t)(which == 0 ? v.f_blocks : which == 1 ? v.f_blocks - v.f_bfree : v.f_bavail);
+#endif
+}
 
 /* -- open files ----------------------------------------------------------------------- */
 
@@ -1040,6 +1358,8 @@ struct sys_file {
     int closefd;
     char *out;           /* the bytes not written yet: out[from .. used) */
     int64_t from, used, size;
+    char *doomed;        /* a path to remove when the record is freed or the program ends */
+    int tree;            /* it is a directory's, with all that is in it */
     sys_file *prev, *next;
 };
 
@@ -1098,13 +1418,74 @@ static void file_flush_all(sys_file *f)
         while (file_flush(f) == -EINTR) {}
 }
 
+/* The temporary file or directory whose record this is removed: 1 if that failed */
+static int file_remove(sys_file *f)
+{
+    int left;
+    char *bytes = sys_bytes;   /* a finalizer's own buffer: the thread's may hold an answer not read yet */
+    size_t capacity = sys_capacity;
+    if (f->doomed == NULL)
+        return 0;
+    sys_bytes = NULL;
+    sys_capacity = 0;
+    left = f->tree ? sys_rmtree(f->doomed) != 0 : sys_unlink(f->doomed) != 0;
+    free(sys_bytes);
+    sys_bytes = bytes;
+    sys_capacity = capacity;
+    if (left)
+        return 1;
+    free(f->doomed);
+    f->doomed = NULL;
+    return 0;
+}
+
+/* What to remove with the record: a file (kind 1), a tree (2), nothing any more (0) */
+static int64_t file_doom(sys_file *f, const char *path, int64_t kind)
+{
+    char *p = NULL;
+    if (kind != 0) {
+        size_t n = strlen(path) + 1;
+        p = (char *)malloc(n);
+        if (p == NULL)
+            return -ENOMEM;
+        memcpy(p, path, n);
+    }
+    sys_enter();
+    free(f->doomed);
+    f->doomed = p;
+    f->tree = kind == 2;
+    sys_leave();
+    return 0;
+}
+
 static void sys_at_exit(void)
 {
     sys_file *f;
+    int doomed = 0;
     sys_enter();
     for (f = sys_files; f != NULL; f = f->next)
         file_flush_all(f);
+    for (f = sys_files; f != NULL; f = f->next)
+        doomed |= f->doomed != NULL;
+    if (doomed) {
+        for (f = sys_files; f != NULL; f = f->next)
+            if (f->fd > 2 && f->closefd) {   /* (Windows removes no open file) */
+                sys_close(f->fd);
+                f->fd = -1;
+            }
+        for (f = sys_files; f != NULL; f = f->next)
+            (void)file_remove(f);
+    }
     sys_leave();
+}
+
+static void file_link(sys_file *f)   /* (under the lock) */
+{
+    f->prev = NULL;
+    f->next = sys_files;
+    if (sys_files != NULL)
+        sys_files->prev = f;
+    sys_files = f;
 }
 
 static sys_file *file_new(int64_t fd, int64_t closefd)
@@ -1120,11 +1501,9 @@ static sys_file *file_new(int64_t fd, int64_t closefd)
         registered = 1;
         atexit(sys_at_exit);
     }
-    f->next = sys_files;
-    if (sys_files != NULL)
-        sys_files->prev = f;
-    sys_files = f;
-    sys_open_count++;
+    file_link(f);
+    if (fd >= 0)   /* (a temporary directory's has none) */
+        sys_open_count++;
     sys_leave();
     return f;
 }
@@ -1157,6 +1536,14 @@ static void file_free(sys_file *f)
     file_flush_all(f);
     file_close(f);
     free(f->out);
+    f->out = NULL;
+    if (file_remove(f)) {
+        /* a file whose own record was not freed yet, which Windows does not remove: at the end */
+        sys_enter();
+        file_link(f);
+        sys_leave();
+        return;
+    }
     free(f);
 }
 

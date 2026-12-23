@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
+"""Filename matching with shell patterns.
+
+fnmatch(FILENAME, PATTERN) matches according to the local convention.
+fnmatchcase(FILENAME, PATTERN) always takes case in account.
+
+This is CPython 3.14's Lib/fnmatch.py. Copyright (c) 2001 Python Software Foundation; All
+Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
+(stdlib/LICENSE-CPYTHON in this repository).
+Changes: names and patterns are strs; matched without a regular expression, so translate() is not here.
+"""
+
+import os
+from collections.abc import Iterable
+
+from snakehead_glob import Pattern
+
+__all__ = ["filter", "filterfalse", "fnmatch", "fnmatchcase"]
+
+
+def fnmatch(name: str, pat: str) -> bool:
+    """Test whether FILENAME matches PATTERN.
+
+    Patterns are Unix shell style:
+
+    *       matches everything
+    ?       matches any single character
+    [seq]   matches any character in seq
+    [!seq]  matches any char not in seq
+
+    An initial period in FILENAME is not special.
+    Both FILENAME and PATTERN are first case-normalized
+    if the operating system requires it.
+    If you don't want this, use fnmatchcase(FILENAME, PATTERN).
+    """
+    return Pattern(os.path.normcase(pat), False).matches(os.path.normcase(name))
+
+
+def filter(names: Iterable[str], pat: str) -> list[str]:
+    """Construct a list from those elements of the iterable NAMES that match PAT."""
+    pattern = Pattern(os.path.normcase(pat), False)
+    return [name for name in names if pattern.matches(os.path.normcase(name))]
+
+
+def filterfalse(names: Iterable[str], pat: str) -> list[str]:
+    """Construct a list from those elements of the iterable NAMES that do not match PAT."""
+    pattern = Pattern(os.path.normcase(pat), False)
+    return [name for name in names if not pattern.matches(os.path.normcase(name))]
+
+
+def fnmatchcase(name: str, pat: str) -> bool:
+    """Test whether FILENAME matches PATTERN, including case.
+
+    This is a version of fnmatch() which doesn't case-normalize
+    its arguments.
+    """
+    return Pattern(pat, False).matches(name)

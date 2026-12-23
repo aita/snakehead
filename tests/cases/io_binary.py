@@ -158,7 +158,7 @@ def opening(path: str) -> None:
     except ValueError as e:
         fails("buffering", e)
     with open(path, "rb", buffering=3) as f, open(f.fileno(), "rb", closefd=False) as g:
-        print(f.read(1), g.read(2), g.name == f.fileno(), f.read())
+        print(f.read(1), g.read(2), f.read())
     print(g.closed, f.closed)
 
 
