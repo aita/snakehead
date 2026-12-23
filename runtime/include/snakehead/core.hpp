@@ -10,6 +10,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <array>
 #include <bit>
 #include <cmath>
 #include <compare>
@@ -444,6 +445,10 @@ void trace(Tracer&, R (&)(A...))
 }
 inline void trace(Tracer&, std::nullptr_t) {}
 inline void trace(Tracer&, const char*) {}   // a C string (a literal on its way into a str)
+// an Enum's members (enum_members_), which a generator looping over them holds: no references
+template <class E, std::size_t N>
+    requires std::is_enum_v<E>
+inline void trace(Tracer&, const std::array<E, N>&) {}
 template <std::size_t N>
 void trace(Tracer&, const char (&)[N])
 {

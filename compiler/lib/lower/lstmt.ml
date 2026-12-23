@@ -449,6 +449,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
           let dt = cty d.ty in
           Printf.sprintf (if has_type_var l.ty then "typename %s::template view<typename %s::%s>" else "%s::view<%s::%s>") dt dt
             (match view with "keys" -> "Key" | "values" -> "Value" | _ -> "Item")
+        | Call (Builtin { bk = EnumAll en; _ }, _, _) -> Printf.sprintf "decltype(enum_members_(%s{}))" (enum_cpp en)
         | _ -> cty l.ty in
       split pre
         [ C.s (C.Decl (t, seq, C.Eq cl));
