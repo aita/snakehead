@@ -108,6 +108,29 @@ int main()
     expect(str(std::string_view("\0", 1)).size().value() == 1, "NUL");
     expect(str("\xc3\xa9").size().value() == 1, "one that is not ASCII");
 
+    // a literal's object is made once; an array that changes, or is not filled, is read each time
+    {
+        const auto word = [] { return str("a literal, \xe6\x97\xa5"); };
+        const str first = word();
+        expect(first == str(std::string_view("a literal, \xe6\x97\xa5")) && first.size().value() == 12, "a literal");
+#if !defined(SNAKEHEAD_GC_MINI)
+        expect(first.object() == word().object(), "a literal: one object");
+#endif
+        char room[8] = "one";
+        const char(&seen)[8] = room;
+        expect(str(seen) == "one", "an array not filled");
+        std::snprintf(room, sizeof room, "%s", "sevench");
+        expect(str(seen) == "sevench", "an array filled");
+        std::snprintf(room, sizeof room, "%s", "another");
+        expect(str(seen) == "another", "an array changed");
+        str s = word();
+        std::size_t more = 0;
+        s = own::append(s, more, " and more");
+        expect(word().size().value() == 12 && first == word(), "a literal is not grown in place");
+        collect();
+        expect(word() == first, "a literal after a collection");
+    }
+
     // join, against pieces added up
     {
         list<str> parts;

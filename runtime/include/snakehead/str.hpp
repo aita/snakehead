@@ -57,11 +57,20 @@ public:
     str& operator=(str&&) & = default;
     str& operator=(const str&) && = delete;
     str& operator=(str&&) && = delete;
-    str(const char* text);
+    // A C string; one written as a literal (an array of const char) makes its object once.
+    template <class P>
+        requires(std::is_same_v<P, const char*> || std::is_same_v<P, char*>)
+    str(P text) : str(std::string_view(text)) {}
+    template <std::size_t N>
+    str(const char (&text)[N]) : str(of_literal(text, N - 1)) {}
     // Explicit, so that std::string arithmetic inside the runtime never turns into
     // str arithmetic; a C string literal converts implicitly, as generated code needs.
     explicit str(std::string text);
     explicit str(std::string_view text);   // the host boundary: UTF-8 with a length
+    // The str of a C string in an array of n + 1 chars. Where it fills the array (a literal does)
+    // and is short, the object is made once for the array's address, outside the heap, and found
+    // again by that address; its bytes are compared, so an array that changes is only slower.
+    static str of_literal(const char* text, std::size_t n);
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 

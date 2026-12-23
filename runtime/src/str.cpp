@@ -308,7 +308,41 @@ str strip_chars(std::string_view t, std::string_view chars, bool left, bool righ
 
 }  // namespace
 
-str::str(const char* text) : str(std::string_view(text)) {}
+#if defined(SNAKEHEAD_GC_MINI)
+str str::of_literal(const char* text, std::size_t) { return str(std::string_view(text)); }
+#else
+namespace {
+constexpr std::size_t literal_slots = 2048, literal_most = 64;
+constinit std::atomic<StrObject*> literals[literal_slots] = {};
+}  // namespace
+
+str str::of_literal(const char* text, std::size_t n)
+{
+    if (n < 2 || n > literal_most)
+        return str(std::string_view(text));   // (one ASCII character, or none, is static already)
+    const auto address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(text));
+    std::atomic<StrObject*>& slot = literals[(address * 0x9E3779B97F4A7C15u) >> 53];
+    StrObject* o = slot.load(std::memory_order_acquire);
+    if (o == nullptr) {
+        const std::string_view t(text);
+        if (t.size() != n)
+            return str(t);
+        // never freed: as many as the program has literals, at most one a slot
+        void* const cell = std::malloc(sizeof(StrObject) + n + 1);
+        if (cell == nullptr)
+            return str(t);
+        StrObject* const made = ::new (cell) StrObject(&StrObject::gc_type, n);
+        made->length = code_points(t);
+        std::memcpy(made->data(), text, n + 1);
+        if (slot.compare_exchange_strong(o, made, std::memory_order_acq_rel, std::memory_order_acquire))
+            return of_object(made);
+        std::free(cell);   // another thread's is there now
+    }
+    if (o->size == n && std::memcmp(o->data(), text, n + 1) == 0)
+        return of_object(o);
+    return str(std::string_view(text));
+}
+#endif
 
 namespace {
 
@@ -384,6 +418,92 @@ str part_of(const str& whole, std::string_view text)
     const StrObject* const o = whole.object();
     const bool ascii_only = o == nullptr || o->length == static_cast<std::int64_t>(o->size);
     return str::of_object(new_str(text, ascii_only ? static_cast<std::int64_t>(text.size()) : code_points(text)));
+}
+
+// Copies n bytes; a short text (most pieces of a join or a split) without a call.
+SNAKEHEAD_INLINE void copy_text(char* to, const char* from, std::size_t n)
+{
+    if (n > 16) {
+        std::memcpy(to, from, n);
+    } else if (n >= 8) {   // (the two halves overlap)
+        std::uint64_t a, b;
+        std::memcpy(&a, from, 8);
+        std::memcpy(&b, from + n - 8, 8);
+        std::memcpy(to, &a, 8);
+        std::memcpy(to + n - 8, &b, 8);
+    } else if (n >= 4) {
+        std::uint32_t a, b;
+        std::memcpy(&a, from, 4);
+        std::memcpy(&b, from + n - 4, 4);
+        std::memcpy(to, &a, 4);
+        std::memcpy(to + n - 4, &b, 4);
+    } else if (n > 0) {
+        to[0] = from[0];
+        to[n / 2] = from[n / 2];
+        to[n - 1] = from[n - 1];
+    }
+}
+
+// The next place of s in t from `from`: of one byte (a separator, mostly) by a look at the first
+// few bytes before memchr is called.
+SNAKEHEAD_INLINE std::size_t find_next(std::string_view t, std::string_view s, std::size_t from)
+{
+    if (s.size() != 1)
+        return t.find(s, from);
+    const char c = s[0];
+    for (const std::size_t near = std::min(t.size(), from + 12); from < near; ++from)
+        if (t[from] == c)
+            return from;
+    return t.find(c, from);
+}
+
+// `whole` with `replacement` in the place of `old` (not empty), at most `count` times. Always an
+// object of its own, not `whole`: compiled code may grow `whole` in place later (own::append).
+str replaced(const str& whole, const str& old, const str& replacement, std::int64_t count)
+{
+    const std::string_view t = whole.view(), o = old.view(), r = replacement.view();
+    std::size_t at = count > 0 ? find_next(t, o, 0) : std::string_view::npos;
+    if (at == std::string_view::npos)
+        return str::of_object(new_str(t, whole.size().value()));
+    std::size_t near[32];
+    std::vector<std::size_t> more;   // the places after the first 32
+    std::int64_t n = 0;
+    do {
+        if (n < 32)
+            near[n] = at;
+        else
+            more.push_back(at);
+        ++n;
+        at = n < count ? find_next(t, o, at + o.size()) : std::string_view::npos;
+    } while (at != std::string_view::npos);
+    // (n times old's size is at most t's; only the replacement's can pass what a size holds)
+    const auto times = static_cast<std::size_t>(n);
+    const std::size_t rest = t.size() - times * o.size();
+    if (r.size() != 0 && times > (static_cast<std::size_t>(PTRDIFF_MAX) - rest) / r.size()) {
+        detail::request_refused(UINT64_MAX);
+    }
+    const std::size_t size = rest + times * r.size();
+    const std::int64_t length = whole.size().value() + n * (replacement.size().value() - old.size().value());
+    if (size <= 1) {   // (an object of static storage)
+        std::size_t kept = 0;   // the byte of t that is in no match, where r is empty
+        for (std::int64_t k = 0; k < n && kept == (k < 32 ? near[k] : more[static_cast<std::size_t>(k - 32)]); ++k)
+            kept += o.size();
+        return str::of_object(new_str(size == 0 ? std::string_view() : rest == 0 ? r : t.substr(kept, 1)));
+    }
+    StrObject* const made = blank(cell_bytes(size, length), size, length);
+    made->indexed = wants_index(size, length) ? 1 : 0;
+    char* to = made->data();
+    std::size_t from = 0;
+    for (std::int64_t k = 0; k < n; ++k) {
+        const std::size_t place = k < 32 ? near[k] : more[static_cast<std::size_t>(k - 32)];
+        copy_text(to, t.data() + from, place - from);
+        to += place - from;
+        copy_text(to, r.data(), r.size());
+        to += r.size();
+        from = place + o.size();
+    }
+    copy_text(to, t.data() + from, t.size() - from);
+    return str::of_object(made);
 }
 
 }  // namespace
@@ -539,14 +659,7 @@ str str::replace(const str& old, const str& replacement) const
         }
         return str(std::move(out));
     }
-    std::size_t from = 0;
-    for (std::size_t at = t.find(o); at != std::string_view::npos; at = t.find(o, from)) {
-        out += t.substr(from, at - from);
-        out += r;
-        from = at + o.size();
-    }
-    out += t.substr(from);
-    return str(std::move(out));
+    return replaced(*this, old, replacement, INT64_MAX);
 }
 
 str str::strip() const { return str(strip_view(view(), true, true, is_space)); }
@@ -589,7 +702,7 @@ list<str> str::split_on(const str& separator) const
     const std::string_view t = view(), s = separator.view();
     list<str> out;
     std::size_t from = 0;
-    for (std::size_t at = t.find(s); at != std::string_view::npos; at = t.find(s, from)) {
+    for (std::size_t at = find_next(t, s, 0); at != std::string_view::npos; at = find_next(t, s, from)) {
         out.append(part_of(*this, t.substr(from, at - from)));
         from = at + s.size();
     }
@@ -616,11 +729,10 @@ str str::join(const list<str>& parts) const
     char* at = o->data();
     for (const str& part : parts) {
         const std::string_view t = part.view();
-        if (!t.empty())
-            std::memcpy(at, t.data(), t.size());
+        copy_text(at, t.data(), t.size());
         at += t.size();
-        if (--n > 0 && !between.empty()) {
-            std::memcpy(at, between.data(), between.size());
+        if (--n > 0) {
+            copy_text(at, between.data(), between.size());
             at += between.size();
         }
     }
@@ -1202,14 +1314,7 @@ str str::replace(const str& old, const str& replacement, Int count) const
         out += t.substr(at);
         return str(std::move(out));
     }
-    std::size_t from = 0;
-    for (std::size_t at = t.find(o); at != std::string_view::npos && left > 0; at = t.find(o, from), --left) {
-        out += t.substr(from, at - from);
-        out += r;
-        from = at + o.size();
-    }
-    out += t.substr(from);
-    return str(std::move(out));
+    return replaced(*this, old, replacement, left);
 }
 
 std::tuple<str, str, str> str::partition_on(const str& separator, bool from_right) const
@@ -1256,60 +1361,26 @@ list<str> str::split_whitespace(Int maxsplit, bool from_right) const
 {
     const std::string_view t = view();
     std::int64_t left = maxsplit.value() < 0 ? INT64_MAX : maxsplit.value();
-    // the code points with their byte offsets
-    std::vector<std::size_t> at;
-    std::vector<bool> space;
-    for (std::size_t b = 0; b < t.size();) {
-        at.push_back(b);
-        space.push_back(is_space(decode(t, b)));
-    }
-    at.push_back(t.size());
-    const auto n = static_cast<std::int64_t>(space.size());
-    std::vector<std::string_view> parts;
-    auto piece = [&](std::int64_t i, std::int64_t j) {
-        return t.substr(at[static_cast<std::size_t>(i)], at[static_cast<std::size_t>(j)] - at[static_cast<std::size_t>(i)]);
-    };
+    const auto space = [](char32_t c) { return is_space(c); };
+    const auto word = [](char32_t c) { return !is_space(c); };
+    list<str> out;
     if (!from_right) {
-        std::int64_t i = 0;
-        while (true) {
-            while (i < n && space[static_cast<std::size_t>(i)])
-                ++i;
-            if (i == n)
-                break;
-            if (left == 0) {   // the rest, its trailing whitespace kept
-                parts.push_back(piece(i, n));
-                break;
-            }
-            std::int64_t j = i;
-            while (j < n && !space[static_cast<std::size_t>(j)])
-                ++j;
-            parts.push_back(piece(i, j));
+        for (std::string_view rest = strip_view(t, true, false, space); !rest.empty();) {
+            // (past maxsplit: the rest, its trailing whitespace kept)
+            const std::string_view after = left == 0 ? std::string_view() : strip_view(rest, true, false, word);
+            out.append(part_of(*this, rest.substr(0, rest.size() - after.size())));
+            rest = strip_view(after, true, false, space);
             --left;
-            i = j;
         }
     } else {
-        std::int64_t j = n;
-        while (true) {
-            while (j > 0 && space[static_cast<std::size_t>(j - 1)])
-                --j;
-            if (j == 0)
-                break;
-            if (left == 0) {
-                parts.push_back(piece(0, j));
-                break;
-            }
-            std::int64_t i = j;
-            while (i > 0 && !space[static_cast<std::size_t>(i - 1)])
-                --i;
-            parts.push_back(piece(i, j));
+        for (std::string_view rest = strip_view(t, false, true, space); !rest.empty();) {
+            const std::string_view before = left == 0 ? std::string_view() : strip_view(rest, false, true, word);
+            out.append(part_of(*this, rest.substr(before.size())));
+            rest = strip_view(before, false, true, space);
             --left;
-            j = i;
         }
-        std::reverse(parts.begin(), parts.end());
+        out.reverse();
     }
-    list<str> out;
-    for (const auto& p : parts)
-        out.append(part_of(*this, p));
     return out;
 }
 
