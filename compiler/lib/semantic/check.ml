@@ -211,6 +211,10 @@ let def_time_var_read loc n =
    module variables in CPython (clause_name_read). *)
 let top_scope : fscope option ref = ref None
 
+(* The generator expressions of dynamic code that are used up where they stand (Check.dyn_genexp), by
+   module and place. Lifetime: the process. *)
+let used_up : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 (* The names of the comprehensions' `for t in enumerate(xs)` being checked, whose loop is written to
    assign t (a count and an element): each the comprehension's own variable (assign_var) *)
 let comp_pairs : string list ref = ref []
@@ -2980,6 +2984,7 @@ and ordered_pop (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
   | _ -> None
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
+  if dynamic_now () then mark_used_up f args;
   match f.desc with
   | A.Name n when class_name fs n -> cls_call fs loc args kws
   (* a built-in the checker calls itself, whatever the program's names are *)
@@ -9921,8 +9926,17 @@ and comp_of fs ?expected loc kind elts gens =
   mk (Comp (pre, res)) res.vty loc
 
 (* A generator expression of dynamic code as a value: a hidden nested generator, made and called
-   where the expression is. Its first iterable is taken there, as CPython takes it; the locals it
-   reads are passed to it, with the values they have there (CPython reads them as it runs) *)
+   where the expression is. Its first iterable is taken there, as CPython takes it. A local it reads
+   is read as it runs, as CPython does: where the function may assign it again it is passed a lambda
+   that reads it (the variable's cell), and otherwise its value. A comprehension's variable has no
+   cell: its value is passed where the generator is used up at once ([used_up]) *)
+and mark_used_up (f : A.expr) args =
+  if (match f.desc with
+      | A.Name ("tuple" | "list" | "set" | "frozenset" | "dict" | "sum" | "min" | "max" | "any" | "all" | "sorted" | "bytes")
+      | A.Attribute (_, ("join" | "extend" | "update")) -> true
+      | _ -> false) then
+    List.iter (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> Hashtbl.replace used_up (!cur_mod, a.loc) () | _ -> ()) args
+
 and dyn_genexp fs loc (x : A.expr) (gens : A.comprehension list) =
   let name n = A.mk (A.Name n) loc in
   let any = Dynamic.any_ann loc in
@@ -9933,22 +9947,49 @@ and dyn_genexp fs loc (x : A.expr) (gens : A.comprehension list) =
   let bound = List.concat_map (fun (g : A.comprehension) -> Dynamic.target_names g.target) gens in
   let captured = Hashtbl.fold (fun n () acc -> n :: acc) used [] |> List.sort_uniq compare
                  |> List.filter (fun n -> not (List.mem n bound) && n <> "_gen_iter"
-                                          && (lookup_local fs n <> None || (n = "self" && fs.self_cls <> None))) in
-  let rename = Syntax.Mangle.expr held in
+                                          && (match lookup_local fs n with
+                                              | Some v -> v.vglobal = None   (* (a module variable is read where it is) *)
+                                              | None -> n = "self" && fs.self_cls <> None)) in
+  let read n = "_gen_read_" ^ n in
+  let shared = List.filter (fun n ->
+      match lookup_local fs n with
+      | None -> false
+      | Some v ->
+        let rec owner s =
+          if (match Hashtbl.find_opt s.vars n with Some w -> w == v | None -> false)
+          || List.exists (function Some w -> w == v | None -> false) s.handler then Some s
+          else match s.outer with Some o -> owner o | None -> None in
+        match owner fs with
+        | None ->
+          if not (Hashtbl.mem used_up (!cur_mod, loc)) then
+            error loc "a generator expression that reads %s, a comprehension's variable, is supported in dynamic code only where it is used up at once (tuple(...), sum(...), a for clause): CPython reads %s as the generator runs" n n;
+          false
+        | Some s ->
+          v.boxed || Hashtbl.mem s.cells n
+          || W.assignments s.body_ast n + (if List.mem n s.param_names then 1 else 0) > 1) captured in
+  let rename e =
+    Syntax.Mangle.expr held e
+    |> W.replace_names (fun n l -> if List.mem n shared then Some (A.mk (A.Call (A.mk (A.Name (read n)) l, [], [])) l) else None) in
   let rec nest = function
     | [] -> [ { A.s = A.Expr (A.mk (A.Yield (Some (rename x))) loc); sloc = loc } ]
     | (g : A.comprehension) :: more ->
       let inner = List.fold_right (fun c body -> [ { A.s = A.If (rename c, body, []); sloc = loc } ]) g.ifs (nest more) in
       [ { A.s = A.For (g.target, rename g.iter, inner, []); sloc = loc } ] in
   let arg n = { A.name = n; annotation = Some any; aloc = loc } in
+  let reader = A.mk (A.Subscript (name "Callable", A.mk (A.Tuple [ A.mk (A.List []) loc; any ]) loc)) loc in
+  let param n = if List.mem n shared then { (arg (read n)) with annotation = Some reader } else arg (held n) in
+  let given n =
+    if List.mem n shared then
+      A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name n)) loc
+    else name n in
   let fname = Printf.sprintf "_genexpr_%d_%d" loc.line loc.col in
   let f = { A.fname;
-            fargs = { A.posonlyargs = []; args = List.map arg ("_gen_iter" :: List.map held captured); vararg = None; kwonlyargs = [];
+            fargs = { A.posonlyargs = []; args = arg "_gen_iter" :: List.map param captured; vararg = None; kwonlyargs = [];
                       kw_defaults = []; kwarg = None; defaults = [] };
             body = nest rest; decorators = []; returns = Some (A.mk (A.Subscript (name "Iterator", any)) loc); type_params = []; is_async = false } in
   let made = check_stmt fs { A.s = A.FunctionDef f; sloc = loc } in
   let first = A.mk (A.Call (name "iter", [ (List.hd gens).iter ], [])) loc in
-  let call = to_any loc (check_expr fs (A.mk (A.Call (name fname, first :: List.map name captured, [])) loc)) in
+  let call = to_any loc (check_expr fs (A.mk (A.Call (name fname, first :: List.map given captured, [])) loc)) in
   let res = new_var Hidden.genexpr TAny in
   res.cname_ <- Names.cpp (Printf.sprintf "genexpr_%d_%d" loc.line loc.col);
   let last = mk_stmt (Assign (res, call)) loc in
@@ -10074,6 +10115,9 @@ and any_all fs loc which (args : A.expr list) kws =
    statements and the list's name. *)
 and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.comprehension list) =
   let name = Hidden.comp loc in
+  if dynamic_now () then
+    List.iter (fun (g : A.comprehension) ->
+        match g.iter.desc with A.GeneratorExp _ -> Hashtbl.replace used_up (!cur_mod, g.iter.loc) () | _ -> ()) gens;
   let result = ref None in
   (* the markers of comp_state: statements of their own, found by identity *)
   let append = { A.s = A.Pass; sloc = loc } in
