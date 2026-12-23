@@ -159,6 +159,7 @@ int compare_double(word a, double x);
 std::int64_t hash(word a);
 // float(a): the nearest float, ties to even; OverflowError "int too large to convert to float"
 double to_double(word a);
+bool fits_double(word a, double& out);   // the same, false past a float's range
 // a / b, correctly rounded: ZeroDivisionError "division by zero", OverflowError "integer
 // division result too large for a float"
 double truediv(word a, word b);

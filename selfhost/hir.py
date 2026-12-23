@@ -380,6 +380,7 @@ class Arith:
     op: str
     left: "Expr"
     right: "Expr"
+    overflows: bool
 
 
 @dataclass(eq=False)
@@ -445,6 +446,7 @@ class Format:
 @dataclass(eq=False)
 class ToFloat:
     value: "Expr"
+    overflows: bool
 
 
 @dataclass(eq=False)
@@ -709,11 +711,11 @@ def children(x: Expr) -> list[Expr]:
     match x.e:
         case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(xs):
             return xs
-        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y, _) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
             return [y]
         case NotNone(y, _) | BoundMethod(y, _):
             return [y]
-        case Arith(_, a, b) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
+        case Arith(_, a, b, _) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
             return [a, b]
         case IfExp(a, b, c):
             return [a, b, c]

@@ -233,16 +233,17 @@ let spec_error t (s : string) =
   ignore (take (fun c -> c = '0'));   (* zero padding: allowed for every type (a str's stays left-aligned) *)
   ignore (digits ());
   let group = take (fun c -> c = ',' || c = '_') in
-  let had_dot = take (fun c -> c = '.') <> None in
+  let had_dot = take (fun c -> c = '.') <> None in   (* (not a '.' that is the fill) *)
   let precision = had_dot && digits () in
-  let frac_group = if had_dot then take (fun c -> c = ',' || c = '_') else None in   (* a fraction's separator (3.14) *)
+  (* a separator of the fraction's digits (CPython 3.14): with or without a precision *)
+  let fraction = if had_dot then take (fun c -> c = ',' || c = '_') else None in
   let ty = take (fun _ -> true) in
   let int_types = "bcdoxXn" and float_types = "eEfFgGn%" in
   let in_ c set = String.contains set c in
   if !too_many then Some "Too many decimal digits in format string"
   else if !i < n then Some "invalid format specifier"
-  else if ty = Some 'n' && frac_group <> None then Some "cannot specify ',' or '_' with 'n'"
-  else if had_dot && not precision && frac_group = None then Some "format specifier missing precision"
+  else if ty = Some 'n' && fraction <> None then Some "cannot specify ',' or '_' with 'n'"
+  else if had_dot && not precision && fraction = None then Some "format specifier missing precision"
   else match t with
     | TStr ->
       if sign <> None then Some "sign not allowed in string format specifier"
@@ -254,7 +255,7 @@ let spec_error t (s : string) =
     | TFloat -> (
       match ty with
       | Some c when not (in_ c float_types) -> Some (Printf.sprintf "unknown format code '%c' for a float" c)
-      | Some 'n' when group <> None -> Some "cannot specify ',' or '_' with 'n'"
+      | Some 'n' when group <> None || fraction <> None -> Some "cannot specify ',' or '_' with 'n'"
       | _ -> None)
     | _ -> (
       match ty with
@@ -263,6 +264,7 @@ let spec_error t (s : string) =
       | _ when z -> Some "negative zero coercion (z) not allowed in integer format specifier"
       | _ when precision -> Some "precision not allowed in integer format specifier"
       | Some 'c' when sign <> None || alt -> Some "sign or alternate form not allowed with integer format specifier 'c'"
+      | Some 'n' when fraction <> None -> Some "cannot specify ',' or '_' with 'n'"
       | Some ('c' | 'n') when group <> None -> Some "cannot specify ',' or '_' with 'c' or 'n'"
       | Some ('b' | 'o' | 'x' | 'X') when group = Some ',' -> Some "cannot specify ',' with 'b', 'o' or 'x'"
       | _ -> None)

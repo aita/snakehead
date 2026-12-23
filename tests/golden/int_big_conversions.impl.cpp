@@ -105,7 +105,9 @@ SNK_SMALL snakehead::str divided()
     // L32: y = huge() / 3
     snakehead::Int huge_1 = ::snk::int_big_conversions::huge();
     SNK_CHECK(32);
-    double y = snakehead::truediv(huge_1, 3);
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(huge_1, 3, truediv_1), 32);
+    double y = truediv_1;
     snakehead::print("after");
     snakehead::shadow::safe_point();
     return snakehead::to_str(y);

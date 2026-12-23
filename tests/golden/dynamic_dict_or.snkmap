@@ -56,9 +56,9 @@ l 480 486
 557 64 show("s == s", s == s)
 569 65 show("s != s", s != s)
 581 66 print({P(i, i) for i in range(9)})
-f 171 678 36 main
-681 0 
-690 28 LOG = []
-698 69 main()
-f 682 700 1 <module>
-703 0 
+f 171 673 36 main
+676 0 
+683 28 LOG = []
+685 69 main()
+f 677 687 1 <module>
+690 0 

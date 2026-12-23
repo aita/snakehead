@@ -306,8 +306,9 @@ SNK_SMALL snakehead::str Euros::format_(snakehead::str spec)
         return _str_1;
     }
     // L89: return f"EUR {self.cents / 100:{spec}}"
-    snakehead::str tmp_1 = snakehead::format_float(snakehead::truediv(cents, 100),
-                                                   snakehead::format(spec));
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(cents, 100, truediv_1), 89);
+    snakehead::str tmp_1 = snakehead::format_float(truediv_1, snakehead::format(spec));
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, spec);
     snakehead::shadow::unroot<0>(snk_roots_);

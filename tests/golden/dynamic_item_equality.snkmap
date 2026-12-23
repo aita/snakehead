@@ -30,19 +30,19 @@ f 187 191 36 f
 194 40 def g():
 f 195 199 40 g
 202 44 def main():
-223 45 for v in [1, 2.5, True, None, "a", (1, 2)]:
-257 46 k = K(v)
-262 47 s = {v}
-266 48 print(k in s, v in {k}, len({v, k}), len({k, v}), {v: 1}.get(k), {k: 1}.get(v), [v] == [k], [k] == [v], v == k, k == v, k != v, (v,) == (k,))
-346 49 s.add(k)
-348 50 s.discard(k)
-351 51 print(s, {v: 1} == {k: 1}, {v: k} == {v: v}, [v, 3].index(k), [v, v].count(k), k in [v], v in [k], k in {1: v}.values())
-444 52 n = Never()
-447 53 print({1: n} == {1: n}, [n] == [n], (n, 1) == (n, 1), n == n, n in [n], n in {1: n}.values(), {n} == {n}, n in {n})
-528 54 print([1, n] < [1, n, 3], (1, n) < (1, n, 3), [n, 2] < [n, 3], [n].index(n), [n].count(n))
-586 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-695 56 x = {1: 2, 3: 4}
-700 57 print(x == x, (1, 2) in x.items(), 2 in x.values())
-f 203 774 44 main
-777 60 main()
-f 778 785 1 <module>
+218 45 for v in [1, 2.5, True, None, "a", (1, 2)]:
+252 46 k = K(v)
+257 47 s = {v}
+261 48 print(k in s, v in {k}, len({v, k}), len({k, v}), {v: 1}.get(k), {k: 1}.get(v), [v] == [k], [k] == [v], v == k, k == v, k != v, (v,) == (k,))
+319 49 s.add(k)
+321 50 s.discard(k)
+324 51 print(s, {v: 1} == {k: 1}, {v: k} == {v: v}, [v, 3].index(k), [v, v].count(k), k in [v], v in [k], k in {1: v}.values())
+391 52 n = Never()
+394 53 print({1: n} == {1: n}, [n] == [n], (n, 1) == (n, 1), n == n, n in [n], n in {1: n}.values(), {n} == {n}, n in {n})
+457 54 print([1, n] < [1, n, 3], (1, n) < (1, n, 3), [n, 2] < [n, 3], [n].index(n), [n].count(n))
+481 55 print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
+576 56 x = {1: 2, 3: 4}
+581 57 print(x == x, (1, 2) in x.items(), 2 in x.values())
+f 203 640 44 main
+643 60 main()
+f 644 651 1 <module>

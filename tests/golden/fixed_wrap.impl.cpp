@@ -165,7 +165,7 @@ snakehead::Int lsb(std::uint64_t bb)
     while (snakehead::cmp_gt(low, 1)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
-        low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).clamped());
+        low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).value());
         snakehead::shadow::root<0>(snk_roots_, i = snakehead::own::add<1>(i, snakehead::Int(1)));
     }
     snakehead::shadow::safe_point();

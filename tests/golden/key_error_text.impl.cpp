@@ -172,8 +172,9 @@ SNK_SMALL snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d)
     static constexpr snakehead::Function fn_{"spots", "key_error_text.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::stack<Spot> spot_obj;
-    return d[snakehead::init_rooted(spot_obj.make(), 2, "é")];
+    SNK_ROOTS(depth_.context(), decltype(d));
+    snakehead::shadow::root<0>(snk_roots_, d);
+    return d[snakehead::init_rooted(snakehead::make<Spot>(), 2, "é")];
 }
 
 // L52: def deeper(n: int) -> int:

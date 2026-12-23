@@ -88,17 +88,19 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, filterfalse_1);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L13: print(fnmatch.fnmatch("main.py", "MAIN.*"))
-    bool fnmatch_1 = ::snk::fnmatch::fnmatch("main.py", "MAIN.*");
+    // L13: print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
+    bool fnmatch_1 = ::snk::fnmatch::fnmatch("main.py", "main.*");
     SNK_CHECK(13);
-    snakehead::print(fnmatch_1);
+    bool fnmatchcase_2 = ::snk::fnmatch::fnmatchcase("main.py", "MAIN.*");
+    SNK_CHECK(13);
+    snakehead::print(fnmatch_1, fnmatchcase_2);
     snakehead::shadow::safe_point();
     // L14: print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
-    bool fnmatchcase_2 = ::snk::fnmatch::fnmatchcase(snakehead::str("a") * 40 + "b",
+    bool fnmatchcase_3 = ::snk::fnmatch::fnmatchcase(snakehead::str("a") * 40 + "b",
                                                      snakehead::str("*a") * 20 + "c");
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
-    snakehead::print(fnmatchcase_2);
+    snakehead::print(fnmatchcase_3);
     snakehead::shadow::safe_point();
 }
 

@@ -65,7 +65,8 @@ bool Base::eq_(snakehead::Any other)
         snakehead::Int tmp_1 = v;
         Base* tmp_2 = snakehead::unbox_object<Base>(other, nullptr);
         SNK_CHECK(23);
-        and_1 = tmp_1 == tmp_2->v;
+        snakehead::Int tmp_3 = tmp_2->v;
+        and_1 = tmp_1 == tmp_3;
     }
     return and_1;
 }

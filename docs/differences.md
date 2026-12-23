@@ -36,11 +36,19 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
-- An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
-  `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
-  (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).
+- A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
+  RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
+  `dict.__repr__` goes on over the changed table.
+- `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
+  `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
+  or leads back to the dataclass, or where the object is in a list or a dict: these show the
+  object's class and address.
+- A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
-  `FileNotFoundError` of it, with `errno` and `strerror`, shown as `[Errno 2] nope`.
+  `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
+  code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
+- `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
+  decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
@@ -78,8 +86,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   during the merge is not the "dict mutated during update" it is in CPython.
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
-- On the VM, an iterator of `map()` whose function raised StopIteration is over: `next()` after that does not call
-  the function again.
+- On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later
+  `next()` gives StopIteration, where CPython's goes on with the source's next element.
 - A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
   loop here (item 33), and a `range()` counter past 64 bits raises `OverflowError` where the loop's
   variable is a machine integer (item 34).
@@ -94,6 +102,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- A list that crosses between typed and dynamic code (`# snakehead: dynamic`) is copied, so a change of
+  the copy does not reach the list it was made of, nor the other way round: a `list[int]` variable
+  passed to a dynamic function that appends to it, a typed function's or property's `list[int]` that is
+  a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
+  typed list read from an object's field, whose change through the copy is a `TypeError`. A
+  `list[Any]` is not copied.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).

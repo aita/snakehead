@@ -91,12 +91,13 @@ struct Table {
     std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
     // The position of key's entry, or -1.
-    std::int64_t find(const K& key) const
+    std::int64_t find(const K& key) const { return index.empty() ? -1 : find(key, hash_key(key)); }
+    std::int64_t find(const K& key, std::uint64_t hash) const
     {
         if (index.empty())
             return -1;
         const std::size_t mask = index.size() - 1;
-        for (auto slot = static_cast<std::size_t>(hash_key(key)) & mask;; slot = (slot + 1) & mask) {
+        for (auto slot = static_cast<std::size_t>(hash) & mask;; slot = (slot + 1) & mask) {
             const std::int64_t at = index[slot];
             if (at < 0)
                 return -1;
@@ -111,18 +112,25 @@ struct Table {
     // Insert or replace (a replaced key keeps its position); the entry's position.
     std::int64_t insert(const K& key, V value)
     {
-        (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its dict's member)
-        (void)stored(this, value);
-        const std::int64_t at = find(key);
+        const std::uint64_t hash = hash_key(key);
+        const std::int64_t at = find(key, hash);
         if (at >= 0) {
+            (void)stored(this, value);   // the write barrier (and T7's store entry: the table is its dict's member)
             entries[static_cast<std::size_t>(at)].value = std::move(value);
             return at;
         }
+        return append(key, std::move(value), hash);
+    }
+    // Insert a key that find() did not find.
+    std::int64_t append(const K& key, V value, std::uint64_t hash)
+    {
+        (void)stored(this, key);
+        (void)stored(this, value);
         if (static_cast<std::size_t>(filled + 1) * 3 > index.size() * 2)
             rebuild(used + 1);
         entries.push_back(Entry{key, std::move(value), true});
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
-        place(position);
+        place(position, hash);
         used += 1;
         return position;
     }
@@ -165,10 +173,10 @@ struct Table {
     }
 
 private:
-    void place(std::int64_t position)
+    void place(std::int64_t position, std::uint64_t hash)
     {
         const std::size_t mask = index.size() - 1;
-        auto slot = static_cast<std::size_t>(hash_key(entries[static_cast<std::size_t>(position)].key)) & mask;
+        auto slot = static_cast<std::size_t>(hash) & mask;
         while (index[slot] >= 0)
             slot = (slot + 1) & mask;
         index[slot] = position;
@@ -187,7 +195,7 @@ private:
         index.assign(size, -1);
         filled = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
-            place(static_cast<std::int64_t>(i));
+            place(static_cast<std::int64_t>(i), hash_key(entries[i].key));
     }
 };
 
@@ -1144,11 +1152,14 @@ public:
             const std::int64_t made = o_->table.find_or_insert(key, otherwise);
             return made >= 0 ? o_->table.entries[static_cast<std::size_t>(made)].value : otherwise;
         }
-        const std::int64_t at = o_->table.find(key);
-        if (at >= 0)
-            return o_->table.entries[static_cast<std::size_t>(at)].value;
-        o_->table.insert(key, otherwise);
-        return otherwise;
+        else {
+            const std::uint64_t h = hash_key(key);
+            const std::int64_t at = o_->table.find(key, h);
+            if (at >= 0)
+                return o_->table.entries[static_cast<std::size_t>(at)].value;
+            o_->table.append(key, otherwise, h);
+            return otherwise;
+        }
     }
 
     // Iteration in insertion order, checked as CPython's dictiter checks: a size other than at
@@ -1692,7 +1703,7 @@ set<T> set_constant(std::initializer_list<T> items)
 namespace detail {
 inline bool append_translated(std::string& out, const Int& code)
 {
-    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+    if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
         return false;
     append_code_point(out, static_cast<char32_t>(code.value()));
     return true;
@@ -1864,10 +1875,11 @@ bool py_eq(const list<T>& a, const list<T>& b)
 {
     if (a.size() != b.size())
         return false;
-    for (std::int64_t i = 0; i < a.size().value(); i++)
+    // (an element's __eq__ may shorten or lengthen either: the lengths read again, as CPython)
+    for (std::int64_t i = 0; i < a.size().value() && i < b.size().value(); i++)
         if (!py_eq(a.unchecked(i), b.unchecked(i)))
             return false;
-    return true;
+    return a.size() == b.size();
 }
 
 // a tuple[T, ...] as the list it is (the generic overload would take it as itself, exactly)

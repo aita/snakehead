@@ -589,6 +589,8 @@ bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out) = nullptr;
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none
 bool (*own_text_hook)(BaseException* e, bool as_str, str& out) = nullptr;
+// The same of an object of another class
+bool (*object_text_hook)(Object* o, bool as_str, str& out) = nullptr;
 
 namespace {
 
@@ -609,6 +611,19 @@ bool held_text_into(std::string& out, BaseException* e, bool as_str)
         return exception_repr_into(out, e);
     out += exception_str(e).view();
     return !raised();
+}
+
+// str(o) or repr(o) of an object of another class: 1, 0 where its class registered none, -1 where
+// it raised
+int object_text_into(std::string& out, const Any& a, bool as_str)
+{
+    str own;
+    if (object_text_hook == nullptr || a.object() == nullptr || !object_text_hook(a.object(), as_str, own))
+        return 0;
+    if (raised())
+        return -1;
+    out += own.view();
+    return 1;
 }
 
 // repr(a) of a value in args, as CPython writes it (see exception_str in any.hpp for the limits)
@@ -671,6 +686,8 @@ bool any_repr_into(std::string& out, const Any& a, int depth)
         return held_text_into(out, static_cast<BaseException*>(a.object()), false);
     } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
         // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
+    } else if (const int own = object_text_into(out, a, false); own != 0) {
+        return own > 0;
     } else {
         // object.__repr__: <module.Name object at 0x...>
         const Descriptor* d = a.type();
@@ -765,6 +782,8 @@ str exception_str(const BaseException* e)
             return unbox_str(a);
         if (!key && a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor))
             (void)held_text_into(out, static_cast<BaseException*>(a.object()), true);   // str(arg)
+        else if (!key && object_text_into(out, a, true) != 0)
+            ;
         else
             arg_repr_into(out, e);
     } else if (n > 1) {

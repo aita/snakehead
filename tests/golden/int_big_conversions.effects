@@ -2,10 +2,10 @@ big: noraise; may allocate: line 7 may make an int outside the small range ([2**
 huge: noraise; may allocate: line 11 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
 digits: noraise; may allocate: line 15 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
 show: noraise; may allocate: line 20 calls a function value, which may do anything
-as_float: noraise; may allocate: line 26 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
-divided: noraise; may allocate: line 32 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
-mixed: noraise; may allocate: line 39 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
-in_list: noraise; may allocate: line 45 allocates a list
+as_float: may raise OverflowError; may allocate: line 26 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
+divided: may raise OverflowError; may allocate: line 32 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
+mixed: may raise OverflowError; may allocate: line 39 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
+in_list: may raise OverflowError; may allocate: line 45 allocates a list
 as_text: noraise; may allocate: line 51 calls digits, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 15)
 in_finally: noraise; may allocate: line 59 calls huge, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 11)
 slices: may raise ValueError; may allocate: line 69 allocates a list

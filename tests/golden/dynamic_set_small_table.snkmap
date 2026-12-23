@@ -42,8 +42,8 @@ f 157 169 34 cut
 370 47 show(set(d), frozenset(d))
 f 179 414 30 main
 417 0 
-428 21 ACT = []
-436 22 LOG = []
-445 50 main()
-f 418 447 1 <module>
-450 0 
+426 21 ACT = []
+428 22 LOG = []
+430 50 main()
+f 418 432 1 <module>
+435 0 

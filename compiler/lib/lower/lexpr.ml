@@ -605,7 +605,7 @@ let box_value (x : expr) ((c : C.expr), k) =
     let tag = match x.e with
       | FuncRef { generator = Some _; _ } -> (match x.e with FuncRef f -> Some (func_cpp f) | _ -> None)
       | FuncRef { extern = None; captures = []; _ } | GenericRef ({ generator = None; _ }, _) ->
-        let c = Cppgen.Emit.expr c in Some (Printf.sprintf "std::integral_constant<decltype(&%s), &%s>" c c)
+        Some (Printf.sprintf "snakehead::dyn::FunctionTag<&%s>" (Cppgen.Emit.expr c))
       | _ -> None in
     C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
@@ -1085,7 +1085,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* wraps modulo the width (Check.fixed_binop) *)
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, _), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    (* (an int is only a shift's count: one past 64 bits shifts everything out, or is negative) *)
+    (* a shift count of any size: past 64 bits it is past every width *)
     let cb = if kb = KInt then C.Call (C.Dot (cb, "clamped"), []) else cb in
     let k = match e.ty with TFixed k -> k | _ -> assert false in
     (pre, fixed_arith k op ca cb, KNone)
@@ -1219,7 +1219,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
-  | Neg _ when e.ty = TInt && not (Semantic.Types.const_exact e) && Semantic.Check.const_value e <> None ->
+  (* (one that is not a constant may still hold one past 64 bits: -(2**70 + n)) *)
+  | Neg _ when e.ty = TInt && Semantic.Check.const_value e <> None && not (Semantic.Types.const_exact e) ->
     let v = Option.get (Semantic.Check.const_value e) in   (* -(-2**63): wraps to itself *)
     ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
   | Neg a ->
@@ -1741,11 +1742,16 @@ and seq_by lower fx (items : (expr * string * bool) list) : C.stmt list * (C.exp
       || (fails i && others i (fun j -> level j <> An.Pure))
       || (level i = An.Heap && others i (fun j -> not (stable j)))
       || ((not (is_temp i)) && checked i && checked_after i)) in
-  let later = ref false in
+  (* [later]: an operand after this one is evaluated in statements before the expression;
+     [effects]: among those, one with effects, which an error of this one comes before *)
+  let later = ref false and effects = ref false in
   for i = n - 1 downto 0 do
-    let _, _, (pre, _, _) = arr.(i) in
-    if !later && not (stable i) then hoist.(i) <- true;
-    if pre <> [] || hoist.(i) then later := true
+    let x, _, (pre, _, _) = arr.(i) in
+    if (!later && not (stable i)) || (!effects && fails i) then hoist.(i) <- true;
+    if pre <> [] || hoist.(i) then begin
+      later := true;
+      if An.expr_level x <> An.Pure then effects := true
+    end
   done;
   let pre = ref [] and out = ref [] in
   Array.iteri (fun i (x, hint, (p, c, k)) ->

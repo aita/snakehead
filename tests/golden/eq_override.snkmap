@@ -26,26 +26,26 @@ f 62 69 15 __init__
 f 73 82 19 __eq__
 85 24 def __ne__(self, other: object) -> bool:
 91 25 return not isinstance(other, B) or self.m != other.m or self.n != other.n
-f 86 105 24 __ne__
-121 29 def __eq__(self, other: object) -> bool:
-127 30 return True
-f 122 128 29 __eq__
-143 44 def __eq__(self, other: object) -> bool:
-149 45 return True
-f 144 150 44 __eq__
-162 49 def __eq__(self, other: object) -> bool:
-168 50 return False
-f 163 169 49 __eq__
-185 33 def run() -> None:
-203 34 a = A(1)
-206 35 b = B(1, 2)
-210 36 print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
-262 37 c = C(0, 0)
-266 38 print(c == a, a == c, b == c, c != b)
-288 39 xs: list[A] = [a, b, c]
-291 40 print([x == A(1) for x in xs])
-f 186 321 33 run
-324 53 run()
-343 54 print(A2() == B2(), B2() == B2())
-f 325 352 1 <module>
-355 53 run()
+f 86 107 24 __ne__
+123 29 def __eq__(self, other: object) -> bool:
+129 30 return True
+f 124 130 29 __eq__
+145 44 def __eq__(self, other: object) -> bool:
+151 45 return True
+f 146 152 44 __eq__
+164 49 def __eq__(self, other: object) -> bool:
+170 50 return False
+f 165 171 49 __eq__
+187 33 def run() -> None:
+205 34 a = A(1)
+208 35 b = B(1, 2)
+212 36 print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
+264 37 c = C(0, 0)
+268 38 print(c == a, a == c, b == c, c != b)
+290 39 xs: list[A] = [a, b, c]
+293 40 print([x == A(1) for x in xs])
+f 188 323 33 run
+326 53 run()
+345 54 print(A2() == B2(), B2() == B2())
+f 327 354 1 <module>
+357 53 run()

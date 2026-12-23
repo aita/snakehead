@@ -14,15 +14,15 @@ root_text: noraise; may allocate: line 68 allocates a str
 show_root: noraise; may allocate: line 73 allocates a list
 Money.__init__: noraise; noalloc
 Money.__repr__: noraise; may allocate: line 82 allocates a str
-Euros.__format__: may raise ValueError; may allocate: line 88 calls Euros.__str__, which allocates a str (line 92)
+Euros.__format__: may raise OverflowError, ValueError; may allocate: line 88 calls Euros.__str__, which allocates a str (line 92)
 Euros.__str__: noraise; may allocate: line 92 allocates a str
-money_text: may raise ValueError; may allocate: line 96 calls Euros.__format__, which allocates a str (line 89)
-euros_text: may raise ValueError; may allocate: line 100 calls Euros.__format__, which allocates a str (line 89)
+money_text: may raise OverflowError, ValueError; may allocate: line 96 calls Euros.__format__, which allocates a str (line 89)
+euros_text: may raise OverflowError, ValueError; may allocate: line 100 calls Euros.__format__, which allocates a str (line 89)
 Pixel.__str__: noraise; may allocate: line 112 allocates a str
 point_text: noraise; may allocate: line 116 calls Pixel.__str__, which allocates a str (line 112)
 maybe: noraise; may allocate: line 137 allocates a str
 maybe_named: noraise; may allocate: line 142 allocates a str
 either: noraise; may allocate: line 147 allocates a str
-main: may raise ValueError; may allocate: line 155 allocates a str
+main: may raise OverflowError, ValueError; may allocate: line 155 allocates a str
 Color_repr_: noraise; may allocate: line 125 allocates a str
 Shade_str_: noraise; noalloc

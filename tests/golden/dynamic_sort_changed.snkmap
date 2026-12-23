@@ -31,22 +31,22 @@ f 127 140 38 <lambda>
 145 24 def main():
 153 25 for make in [grow, clear]:
 186 26 xs = [3, 1, 2]
-189 27 try:
-193 28 xs.sort(key=make(xs))
-200 29 print("sorted", xs)
-l 190 202
-204 31 print(e, xs)
-l 203 206
-207 27 try:
-210 32 xs = [3, 1, 2]
-214 33 try:
-217 34 xs.sort(key=bad)
-l 215 221
-223 36 print(repr(e), xs)
-l 222 226
-227 33 try:
-228 37 xs.sort(reverse=True)
-232 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 146 272 24 main
-275 41 main()
-f 276 283 1 <module>
+188 27 try:
+192 28 xs.sort(key=make(xs))
+199 29 print("sorted", xs)
+l 189 201
+203 31 print(e, xs)
+l 202 205
+206 27 try:
+209 32 xs = [3, 1, 2]
+212 33 try:
+215 34 xs.sort(key=bad)
+l 213 219
+221 36 print(repr(e), xs)
+l 220 224
+225 33 try:
+226 37 xs.sort(reverse=True)
+230 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 146 270 24 main
+273 41 main()
+f 274 281 1 <module>

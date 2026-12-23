@@ -61,7 +61,7 @@ bool K::eq_(snakehead::Any o)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o), snakehead::Any, K*, snakehead::Any,
-              snakehead::Any, K*);
+              snakehead::Any, K*, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, o);
     if (snakehead::any_is_object<K>(o)) {
@@ -93,9 +93,12 @@ bool K::eq_(snakehead::Any o)
         snakehead::shadow::root<1>(snk_roots_, o);
         SNK_CHECK(14);
         snakehead::shadow::safe_point();
+        snakehead::Any snk_u_1 = tmp_4->x;
+        snakehead::shadow::root<7>(snk_roots_, snk_u_1);
         bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {snk_u, tmp_4->x}));
+                                                                  {snk_u, snk_u_1}));
         snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::unroot<4>(snk_roots_);
@@ -124,7 +127,7 @@ void main()
               snakehead::Any, snakehead::Any, snakehead::Any, K*, snakehead::Any, snakehead::Any,
               snakehead::Any, K*, snakehead::Any, snakehead::Any, K*, snakehead::Any,
               snakehead::Any, snakehead::Any, K*, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any);
     snakehead::Any d = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<0>(snk_roots_, d);
     SNK_CHECK(22);
@@ -345,14 +348,9 @@ void main()
             snakehead::shadow::unroot<43>(snk_roots_);
         }
     }
-    snakehead::Any tmp_14 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                 {snakehead::box(snk_h_comp_31_9)});
-    snakehead::shadow::root<44>(snk_roots_, tmp_14);
-    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_31_9);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
-                               d2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict", {tmp_14}));
+                               d2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict", {snakehead::box(snk_h_comp_31_9)}));
+    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_31_9);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -387,7 +385,6 @@ void main()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<38>(snk_roots_);
     snakehead::shadow::unroot<40>(snk_roots_);
-    snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
@@ -408,18 +405,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_dict_probes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any);
     ::snk::dynamic_dict_probes::LOG = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    // L18: LOG = []
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>())});
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(18);
+    ::snk::dynamic_dict_probes::LOG = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_dict_probes::LOG = snakehead::stored_global<snakehead::Any>(tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(18);
     ::snk::dynamic_dict_probes::main();
     SNK_CHECK(35);
 }

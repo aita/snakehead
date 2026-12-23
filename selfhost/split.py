@@ -105,6 +105,8 @@ def goes_to_source(t: str) -> bool:
             and (
                 "_str_registered_ = snakehead::register_exception_str" in t
                 or "_repr_registered_ = snakehead::register_exception_repr" in t
+                or "_str_registered_ = snakehead::register_object_str" in t
+                or "_repr_registered_ = snakehead::register_object_repr" in t
             )
         )
     )

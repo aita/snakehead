@@ -128,6 +128,11 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
         else if List.mem None args || not (plain_method me) then None
         else if me.msig.ret = TNone then Some (call ^ "; return snakehead::Any();")
         else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in
+      (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
+      let body = match (me.mname, ps) with
+        | "__eq__", [ { pty = TClass k; _ } ] ->
+          Option.map (Printf.sprintf "if (!snakehead::any_is_object<%s>(a[0])) return snakehead::Any::of_type(&snakehead::dyn::not_implemented); %s" (cls_cpp k)) body
+        | _ -> body in
       let fn = match body with
         | Some b -> Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b
         | None -> "nullptr" in

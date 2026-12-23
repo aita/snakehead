@@ -1,3 +1,3 @@
-scale: noraise; may allocate: line 6 allocates a list
-shift: noraise; may allocate: line 10 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
-main: noraise; may allocate: line 14 allocates a list
+scale: may raise OverflowError; may allocate: line 6 allocates a list
+shift: may raise OverflowError; may allocate: line 10 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+main: may raise OverflowError; may allocate: line 14 allocates a list

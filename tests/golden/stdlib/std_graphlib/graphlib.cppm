@@ -17,6 +17,7 @@
 // __slots__.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module graphlib;

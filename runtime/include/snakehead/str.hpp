@@ -346,13 +346,14 @@ SNAKEHEAD_COLD bool repeat_overflows(const str& s, std::int64_t times);
 SNAKEHEAD_INLINE str operator*(const str& s, Int times)
 {
     // (at most 4 bytes of CPython's for each UTF-8 byte: within the runtime's limit, no size raises)
-    if (times.count() > 0 &&
-        request_bytes(s.view().size(), static_cast<std::uint64_t>(times.count())) > detail::max_own_bytes) [[unlikely]] {
-        if (detail::repeat_overflows(s, times.count()))
+    const std::int64_t n = times.repeat_count();
+    if (n > 0 &&
+        request_bytes(s.view().size(), static_cast<std::uint64_t>(n)) > detail::max_own_bytes) [[unlikely]] {
+        if (detail::repeat_overflows(s, n))
             fault(FaultKind::OverflowError, "repeated string is too long");
         fault(FaultKind::MemoryError, "");
     }
-    return repeat(s, times.count());
+    return repeat(s, n);
 }
 SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }
 
@@ -518,14 +519,14 @@ SNAKEHEAD_INLINE str format_bool(bool v, const str& spec)
 // chr(i)
 SNAKEHEAD_INLINE str chr(Int code)
 {
-    if (code.clamped() < 0 || code.clamped() > 0x10FFFF) [[unlikely]]
+    if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
         fault(FaultKind::ValueError, "chr() arg not in range(0x110000)");
     return chr_unchecked(code.value());
 }
 // "%c" % code: chr(code), with CPython's OverflowError past the range (chr's is a ValueError)
 SNAKEHEAD_INLINE str percent_chr(Int code)
 {
-    if (code.clamped() < 0 || code.clamped() > 0x10FFFF) [[unlikely]]
+    if (!code.is_small() || code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
         fault(FaultKind::OverflowError, "%c arg not in range(0x110000)");
     return chr_unchecked(code.value());
 }
@@ -599,6 +600,28 @@ std::uint64_t hash_key(const str& s);
 inline bool key_equal(Int a, Int b) { return a == b; }
 inline bool key_equal(bool a, bool b) { return a == b; }
 inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
+
+namespace detail {
+// Whether hash_key and key_equal of a K run code of the program (an object's __hash__ and
+// __eq__), which may be seen to run, may answer otherwise the next time and may change the very
+// table that is searched. Then an entry keeps its hash, as CPython's do: a key is hashed once by
+// each operation, __eq__ is called only for an equal hash, and an object is equal to itself.
+template <class K>
+inline constexpr bool key_runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K>);
+template <>
+inline constexpr bool key_runs_code<Int> = false;
+template <>
+inline constexpr bool key_runs_code<str> = false;
+template <class... Ts>
+inline constexpr bool key_runs_code<std::variant<Ts...>> = (key_runs_code<Ts> || ...);
+template <>
+inline constexpr bool key_runs_code<std::monostate> = false;
+template <class A, class B>
+inline constexpr bool key_runs_code<std::pair<A, B>> = key_runs_code<A> || key_runs_code<B>;
+template <class... Ts>
+inline constexpr bool key_runs_code<std::tuple<Ts...>> = (key_runs_code<Ts> || ...);
+}  // namespace detail
+
 // a union key: its member's (None's for std::monostate); members of different types differ
 inline std::uint64_t hash_key(std::monostate) { return 0x5bd1e995ULL; }
 inline bool key_equal(std::monostate, std::monostate) { return true; }

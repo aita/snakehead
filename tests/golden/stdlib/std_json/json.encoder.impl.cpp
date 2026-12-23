@@ -61,8 +61,7 @@ SNK_SMALL void Writer_::init_(snakehead::Any encoder)
     SNK_LIB_FRAME(void);
     this->encoder = snakehead::stored<snakehead::Any>(this, encoder);
     // L192: self.markers = {} if encoder.check_circular else None
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(encoder), snakehead::Any, snakehead::Any,
-              snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(encoder), snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, encoder);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(34), "check_circular",
@@ -83,14 +82,13 @@ SNK_SMALL void Writer_::init_(snakehead::Any encoder)
     markers = snakehead::stored<snakehead::Any>(this, value_1);
     // L193: self.indent = encoder._indent_text()
     snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(36), "_indent_text", {encoder});
-    snakehead::shadow::root<4>(snk_roots_, tmp_4);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(193);
     indent = snakehead::stored<snakehead::Any>(this, tmp_4);
-    // L194: self.out = []
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>())});
-    SNK_CHECK(194);
-    out_ = snakehead::stored<snakehead::Any>(this, tmp_5);
+    out_ = snakehead::stored<snakehead::Any>(this,
+                                             snakehead::box(snakehead::list<snakehead::Any>()));
 }
 
 // L196: def string(self, s):

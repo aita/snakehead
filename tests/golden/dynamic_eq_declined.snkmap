@@ -23,19 +23,19 @@ f 86 104 16 __eq__
 118 22 return NotImplemented
 f 108 124 20 __ne__
 163 33 def f(a, b):
-173 34 print(a == b, end=" | ")
-179 35 print(b == a, end=" | ")
-185 36 print(a != b, end=" | ")
-191 37 print(b != a, end=" | ")
-197 38 print([a] == [b])
-f 164 220 33 f
-223 41 def main():
-232 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
-269 43 for a in xs:
-286 44 for b in xs:
-297 45 f(a, b)
-303 44 for b in xs:
-306 43 for a in xs:
-f 224 307 41 main
-310 48 main()
-f 311 318 1 <module>
+172 34 print(a == b, end=" | ")
+178 35 print(b == a, end=" | ")
+184 36 print(a != b, end=" | ")
+190 37 print(b != a, end=" | ")
+195 38 print([a] == [b])
+f 164 200 33 f
+203 41 def main():
+212 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
+248 43 for a in xs:
+265 44 for b in xs:
+276 45 f(a, b)
+282 44 for b in xs:
+285 43 for a in xs:
+f 204 286 41 main
+289 48 main()
+f 290 297 1 <module>

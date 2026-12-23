@@ -419,29 +419,14 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_set_small_table.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
     ::snk::dynamic_set_small_table::ACT = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::dynamic_set_small_table::LOG = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    // L21: ACT = []
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>())});
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(21);
+    ::snk::dynamic_set_small_table::ACT = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_set_small_table::ACT = snakehead::stored_global<snakehead::Any>(tmp_1);
-    SNK_CHECK(21);
-    // L22: LOG = []
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>())});
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(22);
+    ::snk::dynamic_set_small_table::LOG = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_set_small_table::LOG = snakehead::stored_global<snakehead::Any>(tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(22);
     ::snk::dynamic_set_small_table::main();
     SNK_CHECK(50);
 }

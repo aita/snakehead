@@ -419,7 +419,9 @@ void texts()
     // L82: "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     std::int64_t snk_h_walrus82_49 = 2;
     w = snk_h_walrus82_49;
-    double snk_h_arg2_82_34 = snakehead::truediv(snk_h_walrus82_49, 3);
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(snk_h_walrus82_49, 3, truediv_1), 82);
+    double snk_h_arg2_82_34 = truediv_1;
     // L82: "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     snakehead::str tmp_3 = snakehead::format_float(snk_h_arg2_82_34,
                                                    snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, snk_h_arg1_82_34)));

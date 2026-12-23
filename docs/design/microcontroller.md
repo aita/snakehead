@@ -978,6 +978,10 @@ a typed module instead). Other modules keep today's checks.
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
   `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
+  A typed field, a result or what a generator yields is boxed by its type when dynamic code reads
+  it, a list's tuples too; a typed dict that holds ints, floats or bools as plain words (a
+  `dict[int, int]`, a `dict[str, float]`) is a `TypeError` there, as storing one as an `Any` is
+  an error when compiling: make it a `dict[str, Any]`.
 - **The C++ path** (all five stages) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
   {operands})` in the shared runtime, its operands boxed (a typed list copied into a
   `list[Any]`, as the VM copies it) and a typed result read back (`as_bool`, `as_int`, ...; an

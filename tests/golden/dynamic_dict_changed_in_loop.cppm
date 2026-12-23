@@ -29,7 +29,7 @@ struct K : snakehead::Object {
     SNK_SMALL snakehead::Int hash_();
 
     // L10: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(K* other);
+    SNK_SMALL bool eq_(snakehead::Any other);
 
     // L13: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
@@ -68,7 +68,7 @@ inline const snakehead::dyn::Field snk_dyn_K_fields_[] = {
 inline const snakehead::dyn::Param snk_dyn_K_params1_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_K_methods_[] = {
     {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_K_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->eq_(snakehead::dyn::to_object<K>(a[0], false))); }},
+    {"__eq__", snk_dyn_K_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->eq_(a[0])); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<K*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};

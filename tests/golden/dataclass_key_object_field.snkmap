@@ -1,0 +1,42 @@
+snakehead-sourcemap 1
+file dataclass_key_object_field.cppm dataclass_key_object_field.py
+19 9 class K:
+37 23 class F:
+57 28 class G:
+file dataclass_key_object_field.impl.cpp dataclass_key_object_field.py
+g 37
+g 62
+81 10 def __init__(self, n: int) -> None:
+86 11 self.n = n
+f 82 87 10 __init__
+90 13 def __eq__(self, other: object) -> bool:
+99 14 LOG.append(f"eq{self.n}")
+101 15 return isinstance(other, K) and self.n == other.n
+f 91 102 13 __eq__
+105 17 def __hash__(self) -> int:
+112 18 LOG.append(f"hash{self.n}")
+114 19 return 1
+f 106 115 17 __hash__
+118 33 def main() -> None:
+135 34 a = K(1)
+138 35 b = K(2)
+141 36 s = {F(a), F(b)}
+145 37 print(len(s), LOG)
+147 38 LOG.clear()
+149 39 d = {F(a): 1, F(b): 2}
+153 40 print(len(d), LOG)
+156 41 LOG.clear()
+158 42 print(s == {F(b)}, LOG)
+162 43 LOG.clear()
+164 44 print(len({F(a), F(b)}), LOG)
+167 45 LOG.clear()
+170 46 print({F(a), F(b)} == {F(b)}, LOG)
+183 47 LOG.clear()
+186 48 print(F(a) in s, F(b) in {F(a)}, LOG)
+204 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
+222 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
+f 119 235 33 main
+238 6 LOG: list[str] = []
+245 53 main()
+f 239 247 1 <module>
+250 6 LOG: list[str] = []

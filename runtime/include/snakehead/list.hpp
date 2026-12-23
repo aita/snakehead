@@ -328,7 +328,7 @@ public:
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, const list& values) const
     {
         check_step(step);
-        if (step.clamped() != 1) {
+        if (step != Int(1)) {
             const std::int64_t count = slice_range(start, stop, step, size().value()).count;
             if (values.size().value() != count) [[unlikely]]
                 fault_slice_size(values.size().value(), count);
@@ -468,14 +468,14 @@ public:
     // at the program's line, before anything is allocated
     static SNAKEHEAD_INLINE std::uint64_t checked_repeat(std::size_t size, Int n)
     {
-        const std::uint64_t count = request_bytes(size, n.count() > 0 ? static_cast<std::uint64_t>(n.count()) : 0);
+        const std::uint64_t count = request_bytes(size, n.repeat_count() > 0 ? static_cast<std::uint64_t>(n.repeat_count()) : 0);
         check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
         return count;
     }
     friend SNAKEHEAD_INLINE list operator*(const list& a, Int n)
     {
         const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
-        return repeated(a, n.count(), count);
+        return repeated(a, n.repeat_count(), count);
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -504,7 +504,7 @@ public:
     friend SNAKEHEAD_INLINE const list& operator*=(const list& a, Int n)
     {
         const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
-        return repeat_in_place(a, n.count(), count);
+        return repeat_in_place(a, n.repeat_count(), count);
     }
     static const list& repeat_in_place(const list& a, std::int64_t n, std::uint64_t count)
     {
