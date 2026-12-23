@@ -144,9 +144,10 @@ let without_body_cstdint (i : Cppgen.Cpp.file) text =
    ~members), and both forms those of the generic classes (~templates); a release build without
    link-time optimisation keeps them inside, so that they are inlined into other modules
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
-   another member's class a method uses may be defined after its own. *)
-let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
-  let p = Semantic.Front.load_program ~project file in
+   another member's class a method uses may be defined after its own. [program]: [file]'s program,
+   checked and analysed already (read back from its JSON, Hirjson.Read). *)
+let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
+  let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
   check_cycle_reads ();
   if not modules then check_no_module_hosts project p else if not header_hosts then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
