@@ -1216,7 +1216,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             g.maybe_unset) (chain_inst c) in
       if body = [] then []
       else [ C.MBlank; C.MFunc { C.comment = [ "(the class defaults an object of this class reads where it has not set the field)" ];
-                                 ret = ""; name = Semantic.Names.cpp c.cname; params = []; qual = ""; inits = []; body; fsrc = None; prefix = "" } ]
+                                 ret = ""; name = Semantic.Names.type_cpp c.cname; params = []; qual = ""; inits = []; body; fsrc = None; prefix = "" } ]
     end in
   (* the order root of its chain: the record of the order its objects' fields were first set in,
      which vars() lists them in (Semantic.Unset.order_root) *)

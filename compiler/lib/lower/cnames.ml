@@ -103,11 +103,45 @@ let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::"
 let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q -> q
 
 (* A class's name as an identifier: its definition's, without type arguments *)
-let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
+let cls_name (c : cls) = qualify c.cmod (Semantic.Names.type_cpp c.cname)
+
+(* Fills Names.hidden_types for the program [p]. Not a class the code of a [host] names. *)
+let note_hidden_types ~host (p : program) =
+  let module N = Semantic.Names in
+  Hashtbl.reset N.hidden_types;
+  let types = Hashtbl.create 64 in
+  let items f = List.iter (fun (m : module_) -> List.iter f m.items) p.modules in
+  items (function
+      | IClass c when c.chost = None && not (host && c.host_export) -> Hashtbl.replace types (N.cpp c.cname) ()
+      | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
+      | _ -> ());
+  let taken n = if Hashtbl.mem types n then Hashtbl.replace N.hidden_types n () in
+  let body params (b : stmt list) =
+    List.iter (fun (q : param) -> taken q.pvar.cname_) params;
+    List.iter (iter_stmt (fun s ->
+        List.iter (fun (v : var) -> if v.vglobal = None then taken v.cname_)
+          (Semantic.Cpp_shape.own_handler_vars (Semantic.Cpp_shape.own_vars s) s))) b in
+  let func (f : func) =
+    List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) f.fast.type_params;
+    body f.fsig.params f.body in
+  items (function
+      | IFunc f -> func f
+      | IClass c ->
+        List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) c.tparams;
+        List.iter (fun (f : field) -> taken (N.cpp f.fname)) c.fields;
+        List.iter (fun (k : const) -> taken (N.cpp k.kname)) c.classvars;
+        List.iter (fun (me : meth) ->
+            taken (N.cpp me.mname);
+            List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) me.mast.type_params;
+            body me.msig.params me.mbody) c.methods
+      | _ -> ());
+  List.iter (fun (m : module_) ->
+      List.iter (fun (f, _) -> func f) m.closures;
+      List.iter (fun (f, _) -> func f) m.method_closures) p.modules
 (* an Enum of the runtime's (reflect.Kind) is in namespace snakehead::reflect *)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
-  else qualify en.emod (Semantic.Names.cpp en.ename)
+  else qualify en.emod (Semantic.Names.type_cpp en.ename)
 (* The name a function is declared and defined under: its own, unqualified (a declarator is not
    qualified inside its namespace). *)
 let func_decl_cpp (f : func) = Semantic.Context.func_cname f

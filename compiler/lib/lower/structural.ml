@@ -60,7 +60,7 @@ let td_fields (c : cls) : C.member list = [ C.MField (keys_ty c, "keys_", C.NoIn
 (* Its constructor: the keys given in the order given, then every field (a missing key's is
    empty, {}). *)
 let td_ctor (c : cls) : C.func =
-  { C.comment = [ "(made from a dict literal or keyword arguments: the keys given, in the order given)" ]; ret = ""; name = Semantic.Names.cpp c.cname;
+  { C.comment = [ "(made from a dict literal or keyword arguments: the keys given, in the order given)" ]; ret = ""; name = Semantic.Names.type_cpp c.cname;
     params = (keys_ty c ^ " " ^ hidden_cpp "keys") :: List.map (fun f -> param_ty f.fty ^ " " ^ fname f) c.fields; qual = "";
     inits = List.map (fun f -> (fname f, C.Id (fname f))) c.fields @ [ ("keys_", C.Id (hidden_cpp "keys")) ];
     body = []; fsrc = None; prefix = "" }

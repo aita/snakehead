@@ -145,3 +145,14 @@ let cpp name =
   else if b = 0 then (if is_cpp_keyword name then name ^ "_" else name)
   else if is_upper stem.[0] || keyword_name stem || List.mem stem member_stems then escape name
   else name
+
+(* The C++ names of the program's classes and enums that something inside a struct or a function
+   of the program's is named too (a field, a method, a parameter, a local, a type parameter): C++
+   would take the name for that one where the type is meant (Cnames.note_hidden_types fills it
+   before the lowering). *)
+let hidden_types : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* The C++ name of a class or an enum: a name of the compiler's own where its usual one is hidden *)
+let type_cpp name =
+  let n = cpp name in
+  if Hashtbl.mem hidden_types n then hidden_prefix ^ "type_" ^ spell name else n
