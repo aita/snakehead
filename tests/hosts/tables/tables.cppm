@@ -145,12 +145,13 @@ const snakehead::Descriptor tables::Shelf::descriptor = snakehead::describe<tabl
 
 namespace tables {
 
-namespace {
-
+// (not in the unnamed namespace: members the importers compile call it, which MSVC then does not link)
 void host_fault(const char* kind, std::string_view text)
 {
     snakehead_host_fault(kind, text.data(), text.size());
 }
+
+namespace {
 
 // The dict watch() keeps: a Handle in the host's own memory is a root.
 std::optional<snakehead::Handle<Counts>> kept;

@@ -501,8 +501,8 @@ Step 4: fewer safe points, jobs collecting and the sweep's pacing (above); the s
 WebAssembly (`tests/corpus_test.py --cc wasm --stress`, Emscripten 7.0.5): no program differs
 from the same run without the stress mode or with the shadow stack off. Where those runs differ
 from CPython, they do so with the shadow stack on or off: the module hosts are refused there, as
-before, and four tracebacks name other lines (`std_traceback`, `rep_tb_reread`, `rep_tb_shared`,
-`rep_traceback_module`), not looked into yet. On by
+before, and four tracebacks named other lines (`std_traceback`, `rep_tb_reread`, `rep_tb_shared`,
+`rep_traceback_module`), until the runtime gave LLVM 23's symboliser the offsets it takes. On by
 default, with the benchmarks against Snakehead 0.1:
 
 (`bench/shadow_stack/versus.py`: each program built by the 0.1 tag's compiler and by this one,

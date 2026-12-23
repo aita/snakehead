@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file raising_values.cppm raising_values.py
 0 98 main()
-23 8 class Stop(Exception):
-35 14 class Retry(Exception):
-43 54 class Gate:
-71 47 def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
-79 48 for x in xs:
-85 49 if test(x):
-89 50 return x
-93 51 raise Stop("none matched")
-f 72 98 47 first_of
-101 72 def capped(x: int) -> int:
-109 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-116 80 def flaky() -> None:
-124 93 print(first_of([1, 5, 9], lambda x: x > 4))
-131 94 print(first_of(["a", "b"], lambda s: s == "z"))
+22 8 class Stop(Exception):
+34 14 class Retry(Exception):
+42 54 class Gate:
+70 47 def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
+78 48 for x in xs:
+84 49 if test(x):
+88 50 return x
+92 51 raise Stop("none matched")
+f 71 97 47 first_of
+100 72 def capped(x: int) -> int:
+108 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
+115 80 def flaky() -> None:
+123 93 print(first_of([1, 5, 9], lambda x: x > 4))
+130 94 print(first_of(["a", "b"], lambda s: s == "z"))
 file raising_values.impl.cpp raising_values.py
 0 98 main()
 23 9 def __init__(self, why: str) -> None:

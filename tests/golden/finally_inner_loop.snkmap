@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file finally_inner_loop.cppm finally_inner_loop.py
-21 19 def first(xs: list[int]) -> int:
+20 19 def first(xs: list[int]) -> int:
 file finally_inner_loop.impl.cpp finally_inner_loop.py
 20 19 def first(xs: list[int]) -> int:
 25 20 for x in xs:

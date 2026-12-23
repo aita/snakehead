@@ -10,7 +10,6 @@
 // and a close() passed on as before), and of one sent a base class of what this one is sent.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>

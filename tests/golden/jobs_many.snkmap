@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file jobs_many.cppm jobs_many.py
 0 73 main()
-24 8 class Odd(Exception):
+23 8 class Odd(Exception):
 file jobs_many.impl.cpp jobs_many.py
 0 73 main()
 24 9 def __init__(self, n: int) -> None:

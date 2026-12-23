@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file string.cppm ../../stdlib/string.py
-47 70 class Template:
+46 70 class Template:
 file string.impl.cpp ../../stdlib/string.py
 38 77 def __init__(self, template: str) -> None:
 40 78 self.template = template

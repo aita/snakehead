@@ -9,7 +9,6 @@
 // length (review).
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

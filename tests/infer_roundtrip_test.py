@@ -31,7 +31,7 @@ or field). A new gap fails the test; a listed gap that no longer occurs is repor
 list can shrink. --print-gaps prints every gap met as a KNOWN_GAPS entry (the problem as its
 reason), to start an edit of the list from.
 
-    python tests/infer_roundtrip_test.py [--snakehead PATH] [--cc clang] [-j N] [-v] [--print-gaps] [FILE ...]
+    python tests/infer_roundtrip_test.py [--snakehead PATH] [--cc clang] [-j N] [-v] [--print-gaps] [--shard K/N] [FILE ...]
 """
 from __future__ import annotations
 
@@ -50,6 +50,7 @@ from pathlib import Path
 from corpus_test import PROGRAMS as CORPUS_PROGRAMS
 from corpus_test import PY_ENV
 from infer_test import code_lines
+import shard
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1112,9 +1113,10 @@ def main() -> int:
     ap.add_argument("-v", "--verbose", action="store_true", help="print the known gaps met and the notes")
     ap.add_argument("--print-gaps", action="store_true", help="print every gap met as a KNOWN_GAPS entry")
     ap.add_argument("files", nargs="*", type=Path)
+    shard.add_option(ap)
     args = ap.parse_args()
     require_oracle("tests/infer_roundtrip_test.py")
-    files = [f.resolve() for f in args.files] or programs()
+    files = [f.resolve() for f in args.files] or args.shard.of(programs())
     snakehead = str(args.snakehead.resolve())
     with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda p: Program(p, snakehead, args.cc, Path(d)).check(), files))

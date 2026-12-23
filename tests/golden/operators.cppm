@@ -10,7 +10,6 @@
 // nested, as an assignment's or a return's value). The last assert fails (AssertionError).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module operators;

@@ -10,7 +10,6 @@
 // and results that are containers and exceptions that leave a job still come back whole.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

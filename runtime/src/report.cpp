@@ -178,8 +178,8 @@ EM_JS(int, snakehead_wasm_walk, (std::uint32_t* out, int cap, int holder), {
 
 // llvm-symbolizer's answer for the wasm offsets [list] (" 0x1 0x2 ..."), each address's line and
 // then its frames' "file:line:column" lines, innermost first (--addresses); none where it cannot be
-// run. The DWARF's addresses start at the code section, as emsymbolizer reads them: --adjust-vma
-// is the code section's offset in the .wasm. The symboliser is emsdk's (EMSDK, which emsdk_env
+// run. The DWARF's addresses start at the code section: --adjust-vma is the code section's offset
+// in the .wasm, for a symboliser that does not know. The symboliser is emsdk's (EMSDK, which emsdk_env
 // sets), else the first on the PATH.
 EM_JS(int, snakehead_wasm_symbolize, (const char* list), {
     try {
@@ -213,12 +213,17 @@ EM_JS(int, snakehead_wasm_symbolize, (const char* list), {
         if (process.env.EMSDK)
             tools.push(require("path").join(process.env.EMSDK, "upstream", "bin", exe));
         tools.push(exe);
-        var args = ["--obj=" + wasm, "--adjust-vma=" + code, "--functions=none", "--addresses"];
         var addresses = UTF8ToString(list).trim();
-        if (addresses.length > 0)
-            args = args.concat(addresses.split(" "));
         for (var i = 0; i < tools.length; i++) {
             try {
+                // From LLVM 23 the symboliser takes an offset in the file, V8's, and subtracts the
+                // code section's start itself; before, it takes one from the section's start.
+                var version = /LLVM version ([0-9]+)/.exec(require("child_process").execFileSync(tools[i], ["--version"], {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]}));
+                var args = ["--obj=" + wasm, "--functions=none", "--addresses"];
+                if (!version || Number(version[1]) < 23)
+                    args.push("--adjust-vma=" + code);
+                if (addresses.length > 0)
+                    args = args.concat(addresses.split(" "));
                 globalThis.snakeheadAnswer = require("child_process").execFileSync(tools[i], args, {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]});
                 return lengthBytesUTF8(globalThis.snakeheadAnswer);
             } catch (e) {

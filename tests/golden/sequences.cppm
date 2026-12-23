@@ -10,7 +10,6 @@
 // to an extended slice of another length (ValueError).
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

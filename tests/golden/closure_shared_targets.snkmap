@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file closure_shared_targets.cppm closure_shared_targets.py
 0 129 main()
-22 59 class Box:
-40 80 class Oops(Exception):
-52 11 out.append(lambda: i * 10)
-63 18 out.append(lambda: w.upper())
-74 23 last: Callable[[], str] = lambda: "none"
-81 25 last = lambda: f"{name}={n}"
-94 32 def peek() -> int:
-105 39 def bump() -> int:
-116 47 get: Callable[[], int] = lambda: n * 2
-127 54 get: Callable[[], int] = lambda: a + b
-139 73 get: Callable[[], str] = lambda: "none"
-146 76 get = lambda: b.label
-160 96 read: Callable[[], int] = lambda: e.code
-172 103 def add(k: int) -> None:
+21 59 class Box:
+39 80 class Oops(Exception):
+51 11 out.append(lambda: i * 10)
+62 18 out.append(lambda: w.upper())
+73 23 last: Callable[[], str] = lambda: "none"
+80 25 last = lambda: f"{name}={n}"
+93 32 def peek() -> int:
+104 39 def bump() -> int:
+115 47 get: Callable[[], int] = lambda: n * 2
+126 54 get: Callable[[], int] = lambda: a + b
+138 73 get: Callable[[], str] = lambda: "none"
+145 76 get = lambda: b.label
+159 96 read: Callable[[], int] = lambda: e.code
+171 103 def add(k: int) -> None:
 file closure_shared_targets.impl.cpp closure_shared_targets.py
 0 129 main()
 22 60 def __init__(self, label: str) -> None:

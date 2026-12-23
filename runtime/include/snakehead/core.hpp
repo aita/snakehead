@@ -542,7 +542,8 @@ constexpr GcType heap_type(bool rescan = false)
     if constexpr (requires(const T& x, Tracer& t) { x.trace_fields(t); })
         trace = &trace_object<T>;
     snakehead::gc::FinalizeFn finalize = nullptr;
-    if constexpr (F != nullptr)
+    // (not F != nullptr: GCC finds that no constant with -fsanitize=undefined)
+    if constexpr (!std::is_same_v<std::integral_constant<FinalizeFn, F>, std::integral_constant<FinalizeFn, nullptr>>)
         finalize = &finalize_with<F>;
     snakehead::gc::TraceRangeFn range = nullptr;
     if constexpr (requires(const T& x, Tracer& t, std::size_t i, std::uint64_t m) { x.trace_from(t, i, m); })

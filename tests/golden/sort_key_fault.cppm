@@ -9,7 +9,6 @@
 // raise does, and leak nothing; the last one is uncaught.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module sort_key_fault;

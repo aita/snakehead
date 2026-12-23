@@ -9,7 +9,6 @@
 // @noalloc function that makes one, and a fault while some are alive.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module frames;
