@@ -171,66 +171,66 @@ f 83 111 23 __init__
 401 55 s.marks |= {Key(mine)}
 f 133 413 32 adds
 416 58 def reads(s: Shared, rounds: int, lost: list[int]) -> None:
-437 59 for _ in range(rounds):
-463 60 both = s.ints | s.updated
-465 61 some = s.ints & both
-467 62 if len(some - both) != 0:
-468 63 lost.append(-1)
-472 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
-473 65 lost.append(-2)
-475 66 k = s.keys | s.marks
-477 67 if len(k) > 200 or len(str(s.ints)) < 2:
-479 68 lost.append(-3)
-489 59 for _ in range(rounds):
-493 60 both = s.ints | s.updated
-495 61 some = s.ints & both
-497 62 if len(some - both) != 0:
-498 63 lost.append(-1)
-502 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
-503 65 lost.append(-2)
-505 66 k = s.keys | s.marks
-507 67 if len(k) > 200 or len(str(s.ints)) < 2:
-509 68 lost.append(-3)
-f 417 517 58 reads
-519 98 def changes() -> None:
-527 99 for i in range(0, 101, 3):
-529 100 box.ints.discard(i)
-532 101 box.ints |= {200 + i for i in range(20)}
-547 102 box.ints -= {5, 7, 11, 210}
-557 103 box.ints ^= {1, 2, 3, 500}
-567 104 box.ints &= {i for i in range(600) if i % 5 != 0}
-f 520 583 98 changes
-591 71 def main() -> None:
-603 72 s = Shared()
-607 73 lost: list[int] = []
-612 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
-633 75 Thread(target=reads, args=(s, 60, lost))
-643 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
-645 75 Thread(target=reads, args=(s, 60, lost))
-650 77 for t in ts:
-655 78 t.start()
-658 79 for t in ts:
-663 80 t.join()
-667 82 left = [k * 10000 + i for k in range(3) for i in range(50) if (250 + i) % 3 != 0]
-687 83 print(
-688 85 sorted(s.ints) == left,
-689 86 len(s.keys) == len(left),
-690 87 len(s.pairs) == len(left),
-700 89 print(
-701 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
-719 89 print(
-726 91 len(s.marks),
-729 94 order = {i * 37 % 101 for i in range(40)}
-738 95 box = Shared()
-742 96 box.ints = order
-747 98 def changes() -> None:
-749 106 t = Thread(target=changes)
-754 107 t.start()
-756 108 t.join()
-759 109 print(box.ints)
-761 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
-f 592 766 71 main
-769 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
-f 770 776 1 <module>
-790 71 def main() -> None:
-795 114 main()
+421 59 for _ in range(rounds):
+464 60 both = s.ints | s.updated
+466 61 some = s.ints & both
+468 62 if len(some - both) != 0:
+469 63 lost.append(-1)
+473 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
+474 65 lost.append(-2)
+476 66 k = s.keys | s.marks
+478 67 if len(k) > 200 or len(str(s.ints)) < 2:
+480 68 lost.append(-3)
+490 59 for _ in range(rounds):
+494 60 both = s.ints | s.updated
+496 61 some = s.ints & both
+498 62 if len(some - both) != 0:
+499 63 lost.append(-1)
+503 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
+504 65 lost.append(-2)
+506 66 k = s.keys | s.marks
+508 67 if len(k) > 200 or len(str(s.ints)) < 2:
+510 68 lost.append(-3)
+f 417 518 58 reads
+520 98 def changes() -> None:
+528 99 for i in range(0, 101, 3):
+530 100 box.ints.discard(i)
+533 101 box.ints |= {200 + i for i in range(20)}
+548 102 box.ints -= {5, 7, 11, 210}
+558 103 box.ints ^= {1, 2, 3, 500}
+568 104 box.ints &= {i for i in range(600) if i % 5 != 0}
+f 521 584 98 changes
+592 71 def main() -> None:
+604 72 s = Shared()
+608 73 lost: list[int] = []
+613 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
+634 75 Thread(target=reads, args=(s, 60, lost))
+644 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
+646 75 Thread(target=reads, args=(s, 60, lost))
+651 77 for t in ts:
+656 78 t.start()
+659 79 for t in ts:
+664 80 t.join()
+668 82 left = [k * 10000 + i for k in range(3) for i in range(50) if (250 + i) % 3 != 0]
+690 83 print(
+691 85 sorted(s.ints) == left,
+692 86 len(s.keys) == len(left),
+693 87 len(s.pairs) == len(left),
+703 89 print(
+704 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
+724 89 print(
+731 91 len(s.marks),
+734 94 order = {i * 37 % 101 for i in range(40)}
+743 95 box = Shared()
+747 96 box.ints = order
+752 98 def changes() -> None:
+754 106 t = Thread(target=changes)
+759 107 t.start()
+761 108 t.join()
+764 109 print(box.ints)
+766 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
+f 593 771 71 main
+774 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
+f 775 781 1 <module>
+795 71 def main() -> None:
+800 114 main()

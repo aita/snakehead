@@ -418,6 +418,7 @@ void reads(Shared* s, snakehead::Int rounds, snakehead::list<snakehead::Int> los
     static constexpr snakehead::Function fn_{"reads", "threads_sets.py", 58};
     SNK_FRAME(void);
     SNK_ENTER();
+    const bool lost_own_1 = lost.unshared();
     // L59: for _ in range(rounds):
     //          both = s.ints | s.updated
     //          some = s.ints & both
@@ -465,18 +466,18 @@ void reads(Shared* s, snakehead::Int rounds, snakehead::list<snakehead::Int> los
             snakehead::set<snakehead::Int> some = snakehead::load(s->ints) & both;
             snakehead::shadow::root<8>(snk_roots_, some);
             if (snakehead::len(some - both) != 0) {
-                lost.append(-1);
+                lost.append(-1, snakehead::Asked{lost_own_1});
             }
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
             if (snakehead::len(snakehead::load(s->words).sorted()) > 200 || snakehead::len(snakehead::load(s->ints) ^ snakehead::load(s->ints)) != 0) {
-                lost.append(-2);
+                lost.append(-2, snakehead::Asked{lost_own_1});
             }
             snakehead::set<Key*> k = snakehead::load(s->keys) | snakehead::load(s->marks);
             snakehead::shadow::root<9>(snk_roots_, k);
             if (snakehead::len(k) > 200 || snakehead::len(snakehead::str(repr_text(snakehead::load(s->ints)))) < 2) {
                 snakehead::shadow::root<9>(snk_roots_, k);
-                lost.append(-3);
+                lost.append(-3, snakehead::Asked{lost_own_1});
             } else {
                 snakehead::shadow::root<9>(snk_roots_, k);
             }
@@ -495,18 +496,18 @@ void reads(Shared* s, snakehead::Int rounds, snakehead::list<snakehead::Int> los
                 snakehead::set<snakehead::Int> some = snakehead::load(s->ints) & both;
                 snakehead::shadow::root<8>(snk_roots_, some);
                 if (snakehead::len(some - both) != 0) {
-                    lost.append(-1);
+                    lost.append(-1, snakehead::Asked{lost_own_1});
                 }
                 snakehead::shadow::unroot<7>(snk_roots_);
                 snakehead::shadow::unroot<8>(snk_roots_);
                 if (snakehead::len(snakehead::load(s->words).sorted()) > 200 || snakehead::len(snakehead::load(s->ints) ^ snakehead::load(s->ints)) != 0) {
-                    lost.append(-2);
+                    lost.append(-2, snakehead::Asked{lost_own_1});
                 }
                 snakehead::set<Key*> k = snakehead::load(s->keys) | snakehead::load(s->marks);
                 snakehead::shadow::root<9>(snk_roots_, k);
                 if (snakehead::len(k) > 200 || snakehead::len(snakehead::str(repr_text(snakehead::load(s->ints)))) < 2) {
                     snakehead::shadow::root<9>(snk_roots_, k);
-                    lost.append(-3);
+                    lost.append(-3, snakehead::Asked{lost_own_1});
                 } else {
                     snakehead::shadow::root<9>(snk_roots_, k);
                 }
@@ -666,6 +667,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::list<snakehead::Int> snk_h_comp_82_11;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_82_11);
+    const bool snk_h_comp_82_11_own_1 = snk_h_comp_82_11.unshared();
     for (std::int64_t snk_h_v_k_82_11 = 0; snk_h_v_k_82_11 < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(82);
@@ -676,7 +678,8 @@ void main()
             for (std::int64_t snk_h_v_i_82_11 = 0; snk_h_v_i_82_11 < 50; snk_h_v_i_82_11++) {
                 snakehead::shadow::safe_point();
                 if (snakehead::mod64(250 + snk_h_v_i_82_11, 3) != 0) {
-                    snk_h_comp_82_11.append(snk_h_v_k_82_11 * 10000 + snk_h_v_i_82_11);
+                    snk_h_comp_82_11.append(snk_h_v_k_82_11 * 10000 + snk_h_v_i_82_11,
+                                            snakehead::Asked{snk_h_comp_82_11_own_1});
                 }
             }
         }
@@ -703,6 +706,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_90_29;
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_90_29);
+    const bool snk_h_comp_90_29_own_1 = snk_h_comp_90_29.unshared();
     for (std::int64_t snk_h_v_k_90_29 = 0; snk_h_v_k_90_29 < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(90);
@@ -712,7 +716,8 @@ void main()
             snakehead::shadow::safe_point();
             for (std::int64_t snk_h_v_i_90_29 = 0; snk_h_v_i_90_29 < 50; snk_h_v_i_90_29++) {
                 snakehead::shadow::safe_point();
-                snk_h_comp_90_29.append(snk_h_v_k_90_29 * 10000 + snk_h_v_i_90_29);
+                snk_h_comp_90_29.append(snk_h_v_k_90_29 * 10000 + snk_h_v_i_90_29,
+                                        snakehead::Asked{snk_h_comp_90_29_own_1});
             }
         }
     }

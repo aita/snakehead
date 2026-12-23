@@ -277,9 +277,9 @@ public:
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
     void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
-    void append(T value) const
+    void append(T value, Asked asked = {}) const
     {
-        const Locked hold(o_);
+        const Locked hold(o_, asked);
         o_->items.push_back(shaded(value));
     }
 
@@ -287,10 +287,10 @@ public:
     bool contains(const T& value) const { return find(value) >= 0; }
 
     // xs.pop() and xs.pop(i): IndexError on an empty list or an index past either end
-    SNAKEHEAD_INLINE T pop() const
+    SNAKEHEAD_INLINE T pop(Asked asked = {}) const
     {
         {
-            const Locked hold(o_);
+            const Locked hold(o_, asked);
             if (!o_->items.empty()) [[likely]] {
                 T v = Slot::get(o_->items.back());
                 detail::dropping(v);
@@ -300,10 +300,10 @@ public:
         }
         fault(FaultKind::IndexError, "pop from empty list");
     }
-    SNAKEHEAD_INLINE T pop(Int index) const
+    SNAKEHEAD_INLINE T pop(Int index, Asked asked = {}) const
     {
         {
-            const Locked hold(o_);
+            const Locked hold(o_, asked);
             const std::int64_t i = position(index);
             if (i >= 0) [[likely]] {
                 moving();

@@ -138,10 +138,10 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
     // position of key's entry or -1, and the key's hash (0 for a key whose hash is not kept). f
     // reads or changes the table and raises nothing. (A program with threads.)
     template <class Lock, class F>
-    SNAKEHEAD_INLINE void locked(const K& key, F&& f)
+    SNAKEHEAD_INLINE void locked(const K& key, F&& f, [[maybe_unused]] Asked asked = {})
     {
         if constexpr (!keeps_hash) {
-            const Lock hold(this);
+            const Lock hold(this, asked);
             f(find(key), std::uint64_t{0});
         } else {
             locked_by_user_keys<Lock>(key, f);
@@ -900,11 +900,14 @@ public:
 
     // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
-    SNAKEHEAD_INLINE V operator[](const K& key) const
+    SNAKEHEAD_INLINE V operator[](const K& key) const { return at_asked({}, key); }
+    // (asked: whether no other thread reaches the dict is known, here and in the operations below)
+    bool unshared() const { return !detail::shared_now(o_); }
+    SNAKEHEAD_INLINE V at_asked([[maybe_unused]] Asked asked, const K& key) const
     {
         check_key(key);
         if constexpr (atomic_operations) {
-            const std::optional<V> v = read(key);
+            const std::optional<V> v = read(key, asked);
             if (!v) [[unlikely]]
                 detail::fault_key(key);
             return *v;
@@ -916,11 +919,11 @@ public:
     }
 
     // d[key] = value
-    SNAKEHEAD_INLINE void set(const K& key, V value) const
+    SNAKEHEAD_INLINE void set(const K& key, V value, [[maybe_unused]] Asked asked = {}) const
     {
         check_key(key);
         if constexpr (atomic_operations)
-            write(key, std::move(value));
+            write(key, std::move(value), asked);
         else
             o_->table.insert(key, std::move(value));
     }
@@ -930,7 +933,7 @@ public:
     // What runs here is what may run under the dict's lock (SPEC.md 5.3 T7); any other
     // augmented assignment reads d[key] and stores back with set(), as CPython does.
     template <class Op, class X>
-    SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x) const
+    SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x, [[maybe_unused]] Asked asked = {}) const
     {
         check_key(key);
         if constexpr (atomic_operations) {
@@ -940,9 +943,9 @@ public:
                     return;
                 V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
                 detail::dropping(slot);
-                slot = stored(o_, op(static_cast<const V&>(slot), x));
+                slot = asked.unshared ? shaded(op(static_cast<const V&>(slot), x)) : stored(o_, op(static_cast<const V&>(slot), x));
                 found = true;
-            });
+            }, asked);
             if (!found) [[unlikely]]
                 detail::fault_key(key);
             return;
@@ -953,11 +956,11 @@ public:
         V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
         slot = stored(o_, op(static_cast<const V&>(slot), x));
     }
-    SNAKEHEAD_INLINE bool contains(const K& key) const
+    SNAKEHEAD_INLINE bool contains(const K& key, [[maybe_unused]] Asked asked = {}) const
     {
         check_key(key);
         if constexpr (atomic_operations)
-            return has(key);
+            return has(key, asked);
         return o_->table.find(key) >= 0;
     }
 
@@ -970,23 +973,23 @@ public:
         return at < 0 ? nullptr : &o_->table.entries[static_cast<std::size_t>(at)].value;
     }
 
-    SNAKEHEAD_INLINE V get(const K& key, V otherwise) const
+    SNAKEHEAD_INLINE V get(const K& key, V otherwise, [[maybe_unused]] Asked asked = {}) const
     {
         check_key(key);
         if constexpr (atomic_operations)
-            return read(key).value_or(std::move(otherwise));
+            return read(key, asked).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
     }
 
     // d.get(key): None when the key is absent. An object's None is the null pointer (V
     // itself); a value's is a std::variant with std::monostate (as a `T | None` union is).
-    SNAKEHEAD_INLINE auto get_or_none(const K& key) const
+    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const
         -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
     {
         check_key(key);
         if constexpr (atomic_operations) {
-            const std::optional<V> v = read(key);
+            const std::optional<V> v = read(key, asked);
             if constexpr (std::is_pointer_v<V>)
                 return v ? *v : V{};
             else {
@@ -1274,25 +1277,30 @@ public:
 private:
     dict(DictObject<K, V>* o, detail::Adopt) : o_(o) {}
     // The operations of a program with threads, each under the dict's lock (detail::Table::locked).
-    std::optional<V> read(const K& key) const
+    SNAKEHEAD_INLINE std::optional<V> read(const K& key, Asked asked) const
     {
         std::optional<V> v;
         o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
             if (at >= 0)
                 v = o_->table.entries[static_cast<std::size_t>(at)].value;
-        });
+        }, asked);
         return v;
     }
-    bool has(const K& key) const
+    SNAKEHEAD_INLINE bool has(const K& key, Asked asked) const
     {
         bool found = false;
-        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) { found = at >= 0; });
+        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) { found = at >= 0; }, asked);
         return found;
     }
-    void write(const K& key, V value) const
+    void write(const K& key, V value, Asked asked = {}) const
     {
-        (void)stored(o_, key);
-        (void)stored(o_, value);
+        if (asked.unshared) {
+            (void)shaded(key);
+            (void)shaded(value);
+        } else {
+            (void)stored(o_, key);
+            (void)stored(o_, value);
+        }
         o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t h) {
             // (published again: comparing keys may have run code that shared the dict)
             if constexpr (!detail::plain_key<K>) {
@@ -1300,7 +1308,7 @@ private:
                 (void)stored(o_, value);
             }
             o_->table.put(at, h, key, std::move(value));
-        });
+        }, asked);
     }
     std::optional<V> take_out(const K& key) const
     {

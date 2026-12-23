@@ -49,6 +49,7 @@ snakehead::list<snakehead::str> job(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> snk_h_comp_14_11;
+    const bool snk_h_comp_14_11_own_1 = snk_h_comp_14_11.unshared();
     // L14: [f"r{i}" for i in range(n)]
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::str>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
@@ -83,7 +84,8 @@ snakehead::list<snakehead::str> job(snakehead::Int n)
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_14_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(14);
-            snk_h_comp_14_11.append(snakehead::format("r", snk_h_v_i_14_11_big_1));
+            snk_h_comp_14_11.append(snakehead::format("r", snk_h_v_i_14_11_big_1),
+                                    snakehead::Asked{snk_h_comp_14_11_own_1});
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_14_11_big_1);
         }
         snakehead::shadow::safe_point();
@@ -96,7 +98,8 @@ snakehead::list<snakehead::str> job(snakehead::Int n)
                                                                                   1);
             for (; snk_h_v_i_14_11 < snk_h_v_i_14_11_end_1; snk_h_v_i_14_11++) {
                 snakehead::shadow::safe_point();
-                snk_h_comp_14_11.append(snakehead::format("r", snk_h_v_i_14_11));
+                snk_h_comp_14_11.append(snakehead::format("r", snk_h_v_i_14_11),
+                                        snakehead::Asked{snk_h_comp_14_11_own_1});
             }
         }
     }
@@ -622,9 +625,11 @@ void main()
             // L100: print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
             snakehead::list<snakehead::Int> snk_h_comp_100_30;
             snakehead::shadow::root<26>(snk_roots_, snk_h_comp_100_30);
+            const bool snk_h_comp_100_30_own_1 = snk_h_comp_100_30.unshared();
             for (std::int64_t snk_h_v_i_100_30 = 0; snk_h_v_i_100_30 < 41; snk_h_v_i_100_30++) {
                 snakehead::shadow::safe_point();
-                snk_h_comp_100_30.append(snakehead::mod64(snk_h_v_i_100_30 * 37, 41));
+                snk_h_comp_100_30.append(snakehead::mod64(snk_h_v_i_100_30 * 37, 41),
+                                         snakehead::Asked{snk_h_comp_100_30_own_1});
             }
             snakehead::list<snakehead::Int> by_result_1 = ::snk::threads_futures::by_result(pool,
                                                                                             snk_h_comp_100_30);
@@ -633,9 +638,11 @@ void main()
             SNK_CHECK(100);
             snakehead::list<snakehead::Int> snk_h_comp_100_69;
             snakehead::shadow::root<28>(snk_roots_, snk_h_comp_100_69);
+            const bool snk_h_comp_100_69_own_1 = snk_h_comp_100_69.unshared();
             for (std::int64_t snk_h_v_i_100_69 = 0; snk_h_v_i_100_69 < 41; snk_h_v_i_100_69++) {
                 snakehead::shadow::safe_point();
-                snk_h_comp_100_69.append(snk_h_v_i_100_69);
+                snk_h_comp_100_69.append(snk_h_v_i_100_69,
+                                         snakehead::Asked{snk_h_comp_100_69_own_1});
             }
             snakehead::print(snakehead::py_eq(by_result_1, snk_h_comp_100_69));
             snakehead::shadow::root<27>(snk_roots_, by_result_1);

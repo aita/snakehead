@@ -17,6 +17,12 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
+// Whether no other thread reaches a container, where a loop that shares nothing asked before it
+// (unshared(); Analysis.find_asks): the last argument of an operation in it, which then asks no more.
+struct Asked {
+    bool unshared = false;
+};
+
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
 inline constexpr bool atomic_operations = true;
 
@@ -45,7 +51,7 @@ std::atomic<std::uint8_t>& global_lock(const void* p) noexcept;
 // The lock of the object p points into (its start, or a member's address), while it lives.
 class Locked {
 public:
-    SNAKEHEAD_INLINE explicit Locked(const void* p) noexcept : b_(snakehead::gc::lock_byte(p))
+    SNAKEHEAD_INLINE explicit Locked(const void* p, Asked asked = {}) noexcept : b_(asked.unshared ? nullptr : snakehead::gc::lock_byte(p))
     {
         if (b_ != nullptr) [[unlikely]]
             detail::lock_take(*b_);
@@ -138,7 +144,7 @@ inline constexpr bool shared_now(const void*) noexcept { return false; }
 }  // namespace detail
 class Locked {
 public:
-    SNAKEHEAD_INLINE explicit Locked(const void*) noexcept {}
+    SNAKEHEAD_INLINE explicit Locked(const void*, Asked = {}) noexcept {}
 };
 class LockedPair {
 public:

@@ -56,11 +56,12 @@ snakehead::str dedent(snakehead::str text)
     snakehead::list<snakehead::str> snk_h_comp_42_22;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_42_22);
     const bool lines_own_1 = lines.unshared();
+    const bool snk_h_comp_42_22_own_1 = snk_h_comp_42_22.unshared();
     for (snakehead::str snk_h_v_ln_42_22 : lines.each_asked(lines_own_1)) {
         snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
         if (snakehead::len(snk_h_v_ln_42_22) != 0 && !snk_h_v_ln_42_22.isspace_()) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
-            snk_h_comp_42_22.append(snk_h_v_ln_42_22);
+            snk_h_comp_42_22.append(snk_h_v_ln_42_22, snakehead::Asked{snk_h_comp_42_22_own_1});
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
         } else {
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_ln_42_22);
@@ -116,10 +117,11 @@ snakehead::str dedent(snakehead::str text)
     snakehead::list<snakehead::str> snk_h_comp_50_21;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_50_21);
     const bool lines_own_2 = lines.unshared();
+    const bool snk_h_comp_50_21_own_1 = snk_h_comp_50_21.unshared();
     for (snakehead::str snk_h_v_ln_50_21 : lines.each_asked(lines_own_2)) {
         snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
-        snk_h_comp_50_21.append(!snk_h_v_ln_50_21.isspace_() ? snk_h_v_ln_50_21.slice(margin,
-                                                                                      snakehead::len(snk_h_v_ln_50_21)) : "");
+        snk_h_comp_50_21.append(!snk_h_v_ln_50_21.isspace_() ? snk_h_v_ln_50_21.slice(margin, snakehead::len(snk_h_v_ln_50_21)) : "",
+                                snakehead::Asked{snk_h_comp_50_21_own_1});
         snakehead::shadow::root<9>(snk_roots_, margin);
         snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
     }

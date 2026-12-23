@@ -293,20 +293,20 @@ f 198 278 27 make
 326 48 t.start()
 328 49 made.wait()
 330 50 mine = [box.pop() for _ in range(4)]
-342 51 local = box.pop()
-346 52 churn(100000)
-348 53 for g in mine:
-352 54 back.append(g)
-355 55 h2.held = local
-360 56 mine.clear()
-363 57 box.clear()
-366 58 churn(100000)
-368 59 taken.set()
-370 60 churn(100000)
-372 61 t.join()
-375 62 print(out, len(back), h2.held is not None)
-f 282 382 40 main
-385 1 """Generators that other threads hold, pass on and store: each stays whole while something refers to
-f 386 392 1 <module>
-406 40 def main() -> None:
-411 66 main()
+344 51 local = box.pop()
+348 52 churn(100000)
+350 53 for g in mine:
+354 54 back.append(g)
+357 55 h2.held = local
+362 56 mine.clear()
+365 57 box.clear()
+368 58 churn(100000)
+370 59 taken.set()
+372 60 churn(100000)
+374 61 t.join()
+377 62 print(out, len(back), h2.held is not None)
+f 282 384 40 main
+387 1 """Generators that other threads hold, pass on and store: each stays whole while something refers to
+f 388 394 1 <module>
+408 40 def main() -> None:
+413 66 main()

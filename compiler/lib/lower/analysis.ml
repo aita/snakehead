@@ -125,6 +125,11 @@ let rec first_change ~publish (body : stmt list) : string option =
       List.iter e xs
     | Call ((Ctor (c, _) as k), xs, _) when c.value && callee_level k = Pure -> List.iter e xs
     | Call (Method m, xs, _) when m.mcls.value && callee_level (Method m) = Pure -> List.iter e xs
+    (* what only reads or takes out gives nobody anything new *)
+    | Call (Builtin { bk = Contains _; _ }, ([ { ty = TDict (k, _); _ }; _ ] as xs), _)
+    | Call (Builtin { info = { bcall = CMethod ("get" | "get_or_none" | "pop"); _ }; _ }, ({ ty = TDict (k, _); _ } :: _ as xs), _)
+      when publish && plain k -> List.iter e xs
+    | Call (Builtin { info = { bcall = CMethod "pop"; _ }; _ }, ({ ty = TList _; _ } :: _ as xs), _) when publish -> List.iter e xs
     | Call (Builtin _, xs, _) when publish && List.for_all (fun (y : expr) -> flat y.ty) xs -> List.iter e xs
     | Call (Builtin { bk = Append; _ }, { e = Local r; _ } :: _, _) -> found x.loc.line "appends to `%s`" r.vname
     | Call (Ctor (c, _), xs, _) when publish && c.cbuiltin && List.for_all (fun (y : expr) -> leaf y.ty) xs -> List.iter e xs
@@ -543,7 +548,7 @@ let prove_indices (place : placement) (body : stmt list) : (expr * expr * (unit,
 (* -- lists no other thread reaches: one test a loop (SPEC.md 5.3 T7) ---------------------------
 
    In a program with threads each operation of a list asks whether another thread may reach it. A
-   loop that publishes nothing ([first_publish]) asks once, before it, for each local list it reads
+   loop that publishes nothing ([first_publish]) asks once, before it, for each local list or dict it reads
    or stores by index and does not assign: a list that is not shared then is not shared in the loop,
    as only its own thread shares it. The operations are given the answer, and where it is yes an
    index proven in range needs no check either: what the proof read before the loop (a length) was
@@ -555,6 +560,13 @@ let asked : (int, var list) Hashtbl.t = Hashtbl.create 64
 let asks : int Phys.t = Phys.create 64
 let asks_for (l : expr) = Phys.find_opt asks l
 
+(* a built-in operation that takes the answer as its last argument (runtime: Asked) *)
+let asked_method (b : builtin) (t : ty) =
+  match (t, b.bk, b.info.bcall) with
+  | TList _, Append, _ | TList _, _, CMethod "pop" -> true
+  | TDict _, (DictSet | Contains _), _ | TDict _, _, CMethod ("get" | "get_or_none") -> true
+  | _ -> false
+
 let find_asks (body : stmt list) =
   let rec outside b = List.iter stmt b
   and stmt (s : stmt) =
@@ -565,7 +577,7 @@ let find_asks (body : stmt list) =
     let vars = ref [] in
     let list_of (l : expr) =
       match (l.e, l.ty) with
-      | Local v, TList _ when v.vglobal = None && not v.boxed ->
+      | Local v, (TList _ | TDict _) when v.vglobal = None && not v.boxed ->
         let known = List.exists (fun (w : var) -> w.vid = v.vid) !vars in
         if known || not (assigns_var [ s ] v) then begin
           if not known then vars := v :: !vars;
@@ -573,10 +585,11 @@ let find_asks (body : stmt list) =
         end
       | _ -> () in
     let expr (x : expr) = match x.e with
-      | Index (l, _) | Call (Builtin { bk = Len; _ }, [ l ], _) -> list_of l
+      | Index (l, _) | Call (Builtin { bk = Len; _ }, [ { ty = TList _; _ } as l ], _) -> list_of l
+      | Call (Builtin b, l :: _, _) when asked_method b l.ty -> list_of l
       | _ -> () in
     iter_stmt (fun (s : stmt) ->
-        (match s.s with SetIndex (l, _, _) | AugIndex (l, _, _, _) | ForList (_, l, _) -> list_of l | _ -> ());
+        (match s.s with SetIndex (l, _, _) | AugIndex (l, _, _, _) | ForList (_, ({ ty = TList _; _ } as l), _) -> list_of l | _ -> ());
         List.iter (iter_expr expr) (Hir.stmt_exprs s)) s;
     if !vars <> [] then Hashtbl.replace asked s.id (List.rev !vars)
   in

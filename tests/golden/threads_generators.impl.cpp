@@ -329,12 +329,14 @@ void main()
     SNK_CHECK(49);
     snakehead::list<snakehead::Iterator<snakehead::Int>*> snk_h_comp_50_11;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_50_11);
+    const bool snk_h_comp_50_11_own_1 = snk_h_comp_50_11.unshared();
+    const bool box_own_1 = box.unshared();
     for (std::int64_t snk_h_v_ZuZu50_11 = 0; snk_h_v_ZuZu50_11 < 4; snk_h_v_ZuZu50_11++) {
         snakehead::shadow::safe_point();
         // L50: [box.pop() for _ in range(4)]
-        snakehead::Iterator<snakehead::Int>* tmp_1 = box.pop();
+        snakehead::Iterator<snakehead::Int>* tmp_1 = box.pop(snakehead::Asked{box_own_1});
         SNK_CHECK(50);
-        snk_h_comp_50_11.append(tmp_1);
+        snk_h_comp_50_11.append(tmp_1, snakehead::Asked{snk_h_comp_50_11_own_1});
     }
     snakehead::list<snakehead::Iterator<snakehead::Int>*> mine = snk_h_comp_50_11;
     snakehead::shadow::root<9>(snk_roots_, mine);

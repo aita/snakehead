@@ -237,7 +237,7 @@ snakehead::Int churn(snakehead::Int k)
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(47);
-            kept.append(snakehead::format(i_big_1));
+            kept.append(snakehead::format(i_big_1), snakehead::Asked{kept_own_1});
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             if (kept.size_asked(kept_own_1) > 20) {
                 kept.clear();
@@ -251,7 +251,7 @@ snakehead::Int churn(snakehead::Int k)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                kept.append(snakehead::format(i));
+                kept.append(snakehead::format(i), snakehead::Asked{kept_own_1});
                 if (kept.size_asked(kept_own_1) > 20) {
                     kept.clear();
                 }

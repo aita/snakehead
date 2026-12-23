@@ -286,8 +286,10 @@ let asked fx (l : expr) =
 
 (* xs[i] of such a list: list<T>::at_asked, or unchecked_asked for an index proven in range of a
    list that no other thread changes. *)
+let asked_arg own = C.Braced (Some "snakehead::Asked", [ C.Id own ])
 let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
-  if An.unchecked_unshared l then C.Call (C.Dot (cl, "unchecked_asked"), [ C.Id own; unchecked_arg ci k ])
+  if (match l.ty with TDict _ -> true | _ -> false) then C.Call (C.Dot (cl, "at_asked"), [ asked_arg own; ci ])
+  else if An.unchecked_unshared l then C.Call (C.Dot (cl, "unchecked_asked"), [ C.Id own; unchecked_arg ci k ])
   else C.Call (C.Dot (cl, "at_asked"), [ C.Id own; ci ])
 
 (* xs[i] = v as a call: containers take values, never give references into their storage
@@ -1728,7 +1730,15 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
     | Ctor (c, site) -> ctor_call ~boxed fx c site cargs
-    | Builtin b -> builtin_call e b args cargs kargs
+    | Builtin b -> (
+      let c = builtin_call e b args cargs kargs in
+      match args with
+      | l :: _ when An.asked_method b l.ty -> (
+        match (asked fx l, c) with
+        | Some own, C.Call (C.Dot _ as f, xs) -> C.Call (f, xs @ [ asked_arg own ])
+        | Some own, C.Un ("!", C.Call (C.Dot _ as f, xs)) -> C.Un ("!", C.Call (f, xs @ [ asked_arg own ]))
+        | _ -> c)
+      | _ -> c)
   in
   checked_call fx sx ~top e callee pre ce
 

@@ -372,13 +372,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     | Some f ->
       let pre_v, cx = lexpr fx sx x in
       split (pre @ pre' @ pre_v)
-        [ C.s (C.ExprS (C.Call (C.Dot (cl, "update"), [ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ]))) ]
+        [ C.s (C.ExprS (C.Call (C.Dot (cl, "update"), ([ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ] @ match asked fx l with Some own -> [ asked_arg own ] | None -> [])))) ]
     | None ->
     if by_value then begin
       let write v =
         if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
         else if unchecked then set_unchecked_at cl ci ki v
-        else match asked fx l with Some own -> set_asked_at own cl ci v | None -> set_at cl ci v in
+        else match (asked fx l, l.ty) with
+          | Some own, TDict _ -> C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; v; asked_arg own ]))
+          | Some own, _ -> set_asked_at own cl ci v
+          | None, _ -> set_at cl ci v in
       aug fx sx s ~read ~write read target_h op x (pre @ pre') split
     end else aug fx sx s read target_h op x (pre @ pre') split
     end

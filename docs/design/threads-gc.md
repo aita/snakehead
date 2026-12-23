@@ -261,16 +261,17 @@ The fact to use is T7's own: **an object that is not promoted is its thread's al
 thread promotes it**, at a store into a shared holder or by starting a thread. So the answer "not
 shared" holds until this thread next runs code that may publish the object.
 
-1. **One test a loop. Built, for lists** (`Analysis.find_asks`). Where a loop publishes nothing
+1. **One test a loop. Built, for lists and dicts** (`Analysis.find_asks`). Where a loop publishes nothing
    (`first_publish`: no store of anything a list can be reached from into a field, a container, a
    module variable or a closure's cell, and no call that may, the program's functions looked into),
-   each local list it does not assign is asked of once, before the outermost such loop
+   each local list or dict it does not assign is asked of once, before the outermost such loop
    (`xs.unshared()`), and `xs[i]`, `xs[i] = v`, `len(xs)` and `for x in xs` take the answer
-   (`at_asked`, `set_asked`, `size_asked`, `each_asked`). The proposal wrote the loop twice; one local
+   (`at_asked`, `set_asked`, `size_asked`, `each_asked`); so do `append` and `pop`, and a dict's `d[k]`,
+   `d[k] = v`, `d[k] op= v`, `get` and `in` (a last argument, `Asked`). The proposal wrote the loop twice; one local
    is as good, as the test of it costs next to nothing, and no code is doubled. An index proven in
    range needs no bounds check behind a yes: the length the proof read was the same unshared list's.
-   Instructions of nbody (20,000 steps): 52.2 M to 30.9 M; racy 23.8 M. Of the containers' loop: 62.8 M to
-   57.3 M; racy 45.7 M, the rest being its dicts, `append` and `pop`, which still ask each time.
+   Instructions, before, after, and with racy: nbody (20,000 steps) 52.2 M, 30.9 M, 23.8 M; the containers' loop
+   62.8 M, 47.0 M, 45.7 M. Time of nbody with the lists alone: 0.353 s, 0.168 s, 0.140 s.
    `tests/cases/threads_asked.py` has the loops that share the list on the way.
 2. **Objects that never escape.** What the escape analysis keeps in a frame, and a container a function
    makes and hands to nobody, is unshared for its whole life: no test, no second copy. Little code, on
@@ -281,4 +282,5 @@ shared" holds until this thread next runs code that may publish the object.
 4. **Not proposed: plain loads everywhere.** Without the atomics a race is undefined behaviour in C++; and
    it won nothing when measured.
 
-2 comes next, and 1 for dicts, `append` and `pop`. Both leave the guarantee of T7 as it is.
+2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
+a range-for over a dict still ask each time.

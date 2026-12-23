@@ -1,18 +1,21 @@
 snakehead-interface 1
 module threads_asked (threads_asked.py)
 imports threading
-class Box: heap
-  field xs: list[int]
-  field stop: bool
-  field count: int
-  def __init__() -> None: may raise RecursionError; may allocate
 class Cell: heap
   field v: int
   def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
+class Box: heap
+  field xs: list[int]
+  field table: dict[int, int]
+  field cells: dict[int, Cell]
+  field stop: bool
+  field count: int
+  field began: Event
+  def __init__() -> None: may raise RecursionError; may allocate
 def total(xs: list[int]) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
 def nested(cells: list[Cell]) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
 def tolerant(xs: list[int], rounds: int) -> tuple[int, int]: may raise KeyboardInterrupt, RecursionError; may allocate
-def shorten(box: Box) -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def shorten(box: Box) -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, OverflowError, AssertionError, RuntimeError, RecursionError; may allocate
 def give(xs: list[int]) -> None: may raise RecursionError; noalloc; escapes xs
 def give_deeper(xs: list[int], really: bool) -> None: may raise RecursionError; noalloc; escapes xs
 def shares_by_field(own: list[int], go: Event) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate; escapes own
@@ -20,9 +23,15 @@ def shares_by_call(own: list[int], go: Event) -> int: may raise RecursionError, 
 def shares_by_start(own: list[int]) -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate; escapes own
 def clear_slowly(xs: list[int]) -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; noalloc
 def shares_by_closure(own: list[int]) -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate; escapes own
+def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out: list[int], n: int) -> int: may raise KeyError, IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes d, names
+def fill(box: Box, n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def shares_a_dict(own: dict[int, int], go: Event) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate; escapes own
+def take_out(go: Event) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
+def shares_and_grows(own: list[int], go: Event) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate; escapes own
+def grow(go: Event) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
 def drain_when(go: Event) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
 def with_drain(which: int) -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, ValueError, OverflowError, AssertionError, TypeError; may allocate
-def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, KeyError, ValueError, OverflowError, AssertionError, TypeError, Exception; may allocate
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, OverflowError, AssertionError, TypeError, Exception; may allocate
-cpp-interface 6eeded63553ec015f749d4e40cac6c29
+def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate
+cpp-interface 669ac5d4859b848e3177de4f856ab2b3

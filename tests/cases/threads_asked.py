@@ -7,16 +7,19 @@ import threading
 from threading import Event, Thread
 
 
-class Box:
-    def __init__(self) -> None:
-        self.xs: list[int] = []
-        self.stop = False
-        self.count = 0
-
-
 class Cell:
     def __init__(self, v: int) -> None:
         self.v = v
+
+
+class Box:
+    def __init__(self) -> None:
+        self.xs: list[int] = []
+        self.table: dict[int, int] = {}
+        self.cells: dict[int, Cell] = {}
+        self.stop = False
+        self.count = 0
+        self.began = Event()
 
 
 SHARED = Box()
@@ -84,6 +87,7 @@ def shorten(box: Box) -> None:
         for _ in range(60):
             xs.append(7)
         box.count += 1
+        box.began.set()
 
 
 def give(xs: list[int]) -> None:
@@ -166,6 +170,72 @@ def shares_by_closure(own: list[int]) -> int:
     return good
 
 
+def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out: list[int], n: int) -> int:
+    """Each operation that takes the answer, on dicts of the thread's own or shared ones."""
+    t = 0
+    for i in range(n):
+        d[i % 50] = d.get(i % 50, 0) + i
+        d[i % 50] += 1
+        names[str(i % 7)] = names.get(str(i % 7), 0) + 1
+        if i % 60 in d:
+            t += d[i % 60] % 5
+        if i % 60 not in d:
+            t += 1
+        c = cells.get(i % 9)
+        if c is not None:
+            t += c.v
+        out.append(i)
+        out.append(d[i % 50] % 3)
+        t += out.pop()
+        if len(out) > 20:
+            t += out.pop(0)
+    return t
+
+
+def fill(box: Box, n: int) -> None:
+    for i in range(n):
+        box.table[i % 50] = i
+
+
+def shares_a_dict(own: dict[int, int], go: Event) -> int:
+    """The dict is shared by the loop's first step, and another thread takes its keys out."""
+    good = 0
+    for i in range(1500):
+        if i == 0:
+            SHARED.table = own
+            go.set()
+        own[i] = 7
+        if own.get(i, 7) == 7:
+            good += 1
+        if i in own or good > 0:
+            good += 1
+    return good
+
+
+def take_out(go: Event) -> None:
+    go.wait()
+    d = SHARED.table
+    for _ in range(3):
+        for i in range(1500):
+            d.pop(i, 0)
+
+
+def shares_and_grows(own: list[int], go: Event) -> int:
+    for i in range(1500):
+        if i == 0:
+            SHARED.xs = own
+            go.set()
+        own.append(7)
+    return len(own)
+
+
+def grow(go: Event) -> None:
+    go.wait()
+    xs = SHARED.xs
+    for _ in range(1500):
+        xs.append(7)
+
+
 def drain_when(go: Event) -> None:
     go.wait()
     xs = SHARED.xs
@@ -190,12 +260,36 @@ def main() -> None:
     shared = SHARED.xs
     t = Thread(target=shorten, args=(SHARED,))
     t.start()
+    SHARED.began.wait()
     print(tolerant(shared, 60))
     SHARED.stop = True
     t.join()
     print(SHARED.count > 0, set(shared))
     print(total(shared) > 0, nested(CELLS))
+    d: dict[int, int] = {}
+    names: dict[str, int] = {}
+    cells = {1: Cell(1), 4: Cell(4)}
+    print(tables(d, names, cells, [], 700), len(d), names)
+    SHARED.table = {}
+    SHARED.cells = cells
+    SHARED.xs = []
+    t = Thread(target=fill, args=(SHARED, 3000))
+    t.start()
+    print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
+    t.join()
+    print(len(SHARED.table), len(SHARED.xs))
     for _ in range(3):
+        go = Event()
+        t = Thread(target=take_out, args=(go,))
+        t.start()
+        print(shares_a_dict({}, go))
+        t.join()
+        go = Event()
+        t = Thread(target=grow, args=(go,))
+        t.start()
+        shares_and_grows([], go)
+        t.join()
+        print(len(SHARED.xs))
         print(with_drain(0), with_drain(1), shares_by_start([7] * 1500), shares_by_closure([7] * 1500))
 
 

@@ -531,13 +531,14 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_120_40;
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_120_40);
+    const bool snk_h_comp_120_40_own_1 = snk_h_comp_120_40.unshared();
     {
         auto snk_held_7 = snakehead::load(a->history);
         snakehead::shadow::root<13>(snk_roots_, snk_held_7);
         for (auto [snk_h_v_n_120_40, snk_h_v_ZuZu120_40] : snk_held_7) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(120);
-            snk_h_comp_120_40.append(snk_h_v_n_120_40);
+            snk_h_comp_120_40.append(snk_h_v_n_120_40, snakehead::Asked{snk_h_comp_120_40_own_1});
         }
     }
     snakehead::Int snk_u_2 = snakehead::list_sum(snk_h_comp_120_40);
@@ -548,11 +549,13 @@ void main()
     snakehead::list<snakehead::Int> snk_h_comp_120_67;
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_120_67);
     const bool ws_own_1 = ws.unshared();
+    const bool snk_h_comp_120_67_own_1 = snk_h_comp_120_67.unshared();
     for (Worker* snk_h_v_w_120_67 : ws.each_asked(ws_own_1)) {
         snakehead::shadow::root<16>(snk_roots_, snk_h_v_w_120_67);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(120);
-        snk_h_comp_120_67.append(snakehead::len(snakehead::load(snk_h_v_w_120_67->seen)));
+        snk_h_comp_120_67.append(snakehead::len(snakehead::load(snk_h_v_w_120_67->seen)),
+                                 snakehead::Asked{snk_h_comp_120_67_own_1});
     }
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_h_comp_120_67);
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_120_67);
