@@ -14,132 +14,132 @@ f 39 49 99 __init__
 66 75 def local(items: list[int]) -> None:
 71 76 s: set[int] = {0}
 72 77 alias = s
-73 78 for i in items:
-75 79 s |= {i, i + 1}
-77 80 s -= {2}
-78 81 s ^= {0, 1}
-79 82 s &= {0, 3, 4}
-85 83 print(sorted(s), sorted(alias))
-89 84 fs: frozenset[str] = frozenset({"a"})
-93 85 keep = fs
-96 86 fs |= frozenset({"b"})
-102 87 print(sorted(fs), sorted(keep))
-106 88 t: set[str] = {"p", "q"}
-107 89 u = t
-109 90 t -= {"p"}
-110 91 print(sorted(u))
-f 67 113 75 local
-116 108 def rebind_set(box: Box) -> set[int]:
-121 109 box.s = {100}
-123 110 return {2}
-f 117 124 108 rebind_set
-127 113 def rebind_list(box: Box) -> list[int]:
-132 114 box.items = [100]
-134 115 return [2]
-f 128 135 113 rebind_list
-138 118 def rebind_dict(box: Box) -> dict[str, int]:
-143 119 box.d = {"z": 100}
-146 120 return {"b": 2}
-f 139 147 118 rebind_dict
-150 1 s: set[int] = {1, 2, 3}
-158 2 a = s
-159 3 s |= {3, 4}
-161 4 s &= {1, 3, 4}
-163 5 s ^= {9}
-165 6 s -= {1}
-172 7 print(sorted(s), sorted(a))
-174 9 t: set[str] = {"a", "b"}
-176 10 u = t
-177 11 t |= {"c"}
-179 12 t &= {"a", "c", "z"}
-181 13 t ^= {"c", "q"}
-183 14 t -= {"a"}
-185 15 print(sorted(t), sorted(u))
-187 18 v: set[int] = {1, 2}
-189 19 w = v
-190 20 v |= v
-192 21 print(sorted(v))
-194 22 v &= v
-196 23 print(sorted(v))
-198 24 v ^= v
-200 25 print(sorted(v), sorted(w))
-202 26 x: set[int] = {5, 6}
-204 27 x -= x
-206 28 print(sorted(x))
-209 34 c = C()
-216 35 al = c.s
-217 36 c.s |= {2}
-218 37 print(sorted(al))
-220 38 ls: list[set[int]] = [{1}, {2}]
-223 39 ls[0] |= {7}
-226 40 print(sorted(ls[0]))
-229 43 f: frozenset[int] = frozenset({1, 2})
-237 44 g = f
-239 45 f |= frozenset({3})
-246 46 print(sorted(f), sorted(g))
-249 47 f &= frozenset({1, 3})
-258 48 f ^= frozenset({3, 8})
-267 49 f -= frozenset({1})
-274 50 print(sorted(f), sorted(g))
-276 53 l: list[int] = [1]
-277 54 m = l
-278 55 l += [2, 3]
-280 56 l *= 2
-282 57 print(l, m)
-284 58 l += l
-286 59 print(l)
-288 60 sl: list[str] = ["x"]
-289 61 sl += ["y"]
-291 62 sl *= 2
-293 63 print(sl)
-295 66 b = True
-296 67 b &= False
-298 68 n = 12
-299 69 n |= 3
-301 70 n &= 14
-303 71 n ^= 5
-305 72 print(b, n)
-307 94 local([1, 2, 3])
-310 105 box = Box()
-317 123 old_s = box.s
-319 124 box.s |= rebind_set(box)
-326 125 print(sorted(box.s), sorted(old_s))
-329 126 old_items = box.items
-331 127 box.items += rebind_list(box)
-338 128 print(box.items, old_items)
-340 129 old_items = box.items
-342 130 box.items *= len(rebind_list(box))
-349 131 print(box.items, old_items)
-351 132 old_d = box.d
-353 133 box.d |= rebind_dict(box)
-360 134 print(sorted(box.d.items()), sorted(old_d.items()))
-363 137 rows: list[list[int]] = [[1], [2]]
-365 138 row0 = rows[0]
-367 139 rows[0] += [9]
-371 140 rows[1] *= 2
-374 141 print(rows, row0)
-376 142 dd: dict[str, set[int]] = {"k": {1}}
-378 143 ks = dd["k"]
-380 144 dd["k"] |= {2}
-384 145 dd["k"] -= {1}
-387 146 print(sorted(ks), sorted(dd["k"]))
-390 149 base: dict[str, int] = {"a": 1, "b": 2}
-392 150 alias = base
-393 151 merged = base | {"b": 20, "c": 3}
-395 152 print(list(merged.items()), list(base.items()))
-398 153 base |= {"b": 21, "d": 4}
-401 154 print(list(alias.items()))
-403 155 base |= base
-405 156 print(list(alias.items()))
-407 157 nested: dict[int, list[int]] = {1: [1]}
-409 158 other = nested | {2: [2]}
-411 159 other[1].append(5)
-412 160 print(nested, other)
-414 163 big: set[int] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
-424 164 view = big
-425 165 big &= {0, 3, 6, 9, 12}
-427 166 print(sorted(view))
-429 167 big ^= big
-431 168 print(sorted(view), len(big))
-f 151 434 1 <module>
-437 1 s: set[int] = {1, 2, 3}
+80 78 for i in items:
+84 79 s |= {i, i + 1}
+87 80 s -= {2}
+89 81 s ^= {0, 1}
+91 82 s &= {0, 3, 4}
+93 83 print(sorted(s), sorted(alias))
+97 84 fs: frozenset[str] = frozenset({"a"})
+101 85 keep = fs
+104 86 fs |= frozenset({"b"})
+111 87 print(sorted(fs), sorted(keep))
+115 88 t: set[str] = {"p", "q"}
+117 89 u = t
+119 90 t -= {"p"}
+122 91 print(sorted(u))
+f 67 125 75 local
+128 108 def rebind_set(box: Box) -> set[int]:
+133 109 box.s = {100}
+135 110 return {2}
+f 129 136 108 rebind_set
+139 113 def rebind_list(box: Box) -> list[int]:
+144 114 box.items = [100]
+146 115 return [2]
+f 140 147 113 rebind_list
+150 118 def rebind_dict(box: Box) -> dict[str, int]:
+155 119 box.d = {"z": 100}
+158 120 return {"b": 2}
+f 151 159 118 rebind_dict
+162 1 s: set[int] = {1, 2, 3}
+170 2 a = s
+180 3 s |= {3, 4}
+183 4 s &= {1, 3, 4}
+186 5 s ^= {9}
+189 6 s -= {1}
+192 7 print(sorted(s), sorted(a))
+194 9 t: set[str] = {"a", "b"}
+196 10 u = t
+197 11 t |= {"c"}
+200 12 t &= {"a", "c", "z"}
+203 13 t ^= {"c", "q"}
+206 14 t -= {"a"}
+209 15 print(sorted(t), sorted(u))
+211 18 v: set[int] = {1, 2}
+213 19 w = v
+214 20 v |= v
+217 21 print(sorted(v))
+219 22 v &= v
+222 23 print(sorted(v))
+224 24 v ^= v
+227 25 print(sorted(v), sorted(w))
+229 26 x: set[int] = {5, 6}
+231 27 x -= x
+234 28 print(sorted(x))
+237 34 c = C()
+244 35 al = c.s
+245 36 c.s |= {2}
+247 37 print(sorted(al))
+249 38 ls: list[set[int]] = [{1}, {2}]
+252 39 ls[0] |= {7}
+258 40 print(sorted(ls[0]))
+261 43 f: frozenset[int] = frozenset({1, 2})
+269 44 g = f
+271 45 f |= frozenset({3})
+279 46 print(sorted(f), sorted(g))
+282 47 f &= frozenset({1, 3})
+292 48 f ^= frozenset({3, 8})
+302 49 f -= frozenset({1})
+310 50 print(sorted(f), sorted(g))
+312 53 l: list[int] = [1]
+313 54 m = l
+314 55 l += [2, 3]
+317 56 l *= 2
+320 57 print(l, m)
+322 58 l += l
+325 59 print(l)
+327 60 sl: list[str] = ["x"]
+328 61 sl += ["y"]
+331 62 sl *= 2
+334 63 print(sl)
+336 66 b = True
+337 67 b &= False
+339 68 n = 12
+340 69 n |= 3
+342 70 n &= 14
+344 71 n ^= 5
+346 72 print(b, n)
+348 94 local([1, 2, 3])
+351 105 box = Box()
+358 123 old_s = box.s
+360 124 box.s |= rebind_set(box)
+370 125 print(sorted(box.s), sorted(old_s))
+373 126 old_items = box.items
+375 127 box.items += rebind_list(box)
+385 128 print(box.items, old_items)
+387 129 old_items = box.items
+389 130 box.items *= len(rebind_list(box))
+397 131 print(box.items, old_items)
+399 132 old_d = box.d
+401 133 box.d |= rebind_dict(box)
+411 134 print(sorted(box.d.items()), sorted(old_d.items()))
+414 137 rows: list[list[int]] = [[1], [2]]
+416 138 row0 = rows[0]
+418 139 rows[0] += [9]
+425 140 rows[1] *= 2
+431 141 print(rows, row0)
+433 142 dd: dict[str, set[int]] = {"k": {1}}
+435 143 ks = dd["k"]
+437 144 dd["k"] |= {2}
+444 145 dd["k"] -= {1}
+450 146 print(sorted(ks), sorted(dd["k"]))
+453 149 base: dict[str, int] = {"a": 1, "b": 2}
+455 150 alias = base
+456 151 merged = base | {"b": 20, "c": 3}
+459 152 print(list(merged.items()), list(base.items()))
+462 153 base |= {"b": 21, "d": 4}
+466 154 print(list(alias.items()))
+468 155 base |= base
+471 156 print(list(alias.items()))
+473 157 nested: dict[int, list[int]] = {1: [1]}
+475 158 other = nested | {2: [2]}
+478 159 other[1].append(5)
+479 160 print(nested, other)
+481 163 big: set[int] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+491 164 view = big
+492 165 big &= {0, 3, 6, 9, 12}
+495 166 print(sorted(view))
+497 167 big ^= big
+500 168 print(sorted(view), len(big))
+f 163 503 1 <module>
+506 1 s: set[int] = {1, 2, 3}

@@ -42,19 +42,19 @@ f 196 201 39 __init__
 f 218 223 44 __init__
 240 48 def show(b: Base) -> str:
 246 49 return b.label + " / " + str(b.n)
-f 241 254 48 show
-257 52 def main() -> None:
-277 53 m = Maybe(3, True)
-282 54 print(show(m), m.ready)
-288 55 print(Maybe(4, False).ready)
-295 56 r = Retry(3)
-300 57 print(show(r), r.tries)
-306 58 print(show(Base(5)))
-315 59 b = Bare()
-320 60 print(b.n)
-323 61 b.label = "set later"
-326 62 print(show(b))
-331 63 nv = Never()
-335 64 print(nv.extra)
-338 65 print(nv.n)
-f 258 342 52 main
+f 241 255 48 show
+258 52 def main() -> None:
+278 53 m = Maybe(3, True)
+283 54 print(show(m), m.ready)
+289 55 print(Maybe(4, False).ready)
+296 56 r = Retry(3)
+301 57 print(show(r), r.tries)
+307 58 print(show(Base(5)))
+316 59 b = Bare()
+321 60 print(b.n)
+324 61 b.label = "set later"
+327 62 print(show(b))
+332 63 nv = Never()
+336 64 print(nv.extra)
+339 65 print(nv.n)
+f 259 343 52 main

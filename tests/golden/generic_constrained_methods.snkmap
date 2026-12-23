@@ -28,25 +28,25 @@ f 99 104 11 scale
 111 12 return x * k * 1.0
 f 107 112 11 scale
 114 14 def label[S: (str, int)](self, x: S) -> str:
-119 15 return str(x) + "!"
-f 115 120 14 label
-122 14 def label[S: (str, int)](self, x: S) -> str:
-127 15 return str(x) + "!"
-f 123 128 14 label
-130 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
-136 24 return self.total(xs) * 1
-f 131 139 23 last_of
-141 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
-147 24 return self.total(xs) * 1
-f 142 150 23 last_of
-152 31 def add[T: (int, float)](self, x: T) -> T:
-157 32 self.n = self.n + 1
-158 33 return x * 2
-f 153 159 31 add
-161 31 def add[T: (int, float)](self, x: T) -> T:
-166 32 self.n = self.n + 1
-167 33 return x * 2
-f 162 168 31 add
+121 15 return str(x) + "!"
+f 115 122 14 label
+124 14 def label[S: (str, int)](self, x: S) -> str:
+129 15 return str(x) + "!"
+f 125 130 14 label
+132 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
+138 24 return self.total(xs) * 1
+f 133 141 23 last_of
+143 23 def last_of[T: (int, float)](self, xs: list[T]) -> T:
+149 24 return self.total(xs) * 1
+f 144 152 23 last_of
+154 31 def add[T: (int, float)](self, x: T) -> T:
+159 32 self.n = self.n + 1
+160 33 return x * 2
+f 155 161 31 add
+163 31 def add[T: (int, float)](self, x: T) -> T:
+168 32 self.n = self.n + 1
+169 33 return x * 2
+f 164 170 31 add
 file generic_constrained_methods.impl.cpp generic_constrained_methods.py
 0 48 main()
 31 28 def __init__(self, n: int) -> None:

@@ -1149,6 +1149,7 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::Int>>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, rows);
     snakehead::shadow::root<1>(snk_roots_, _from_1);
@@ -1186,9 +1187,11 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
             }
             snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::list<snakehead::Int> tmp_2 = tmp_1 + snk_h_comp_268_26;
+            snakehead::shadow::root<8>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<6>(snk_roots_);
             rows.append(tmp_2 + snakehead::list<snakehead::Int>{1});
+            snakehead::shadow::unroot<8>(snk_roots_);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -1202,7 +1205,7 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
                 snakehead::shadow::root<5>(snk_roots_, prev);
                 // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
                 snakehead::list<snakehead::Int> tmp_3 = snakehead::list<snakehead::Int>{1};
-                snakehead::shadow::root<8>(snk_roots_, tmp_3);
+                snakehead::shadow::root<9>(snk_roots_, tmp_3);
                 snakehead::list<snakehead::Int> snk_h_comp_268_26;
                 snakehead::shadow::root<7>(snk_roots_, snk_h_comp_268_26);
                 for (std::int64_t snk_h_v_i_268_26 = 0; snk_h_v_i_268_26 < snakehead::len(prev).value() - 1; ) {
@@ -1218,9 +1221,11 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
                 }
                 snakehead::shadow::unroot<5>(snk_roots_);
                 snakehead::list<snakehead::Int> tmp_4 = tmp_3 + snk_h_comp_268_26;
+                snakehead::shadow::root<10>(snk_roots_, tmp_4);
                 snakehead::shadow::unroot<7>(snk_roots_);
-                snakehead::shadow::unroot<8>(snk_roots_);
+                snakehead::shadow::unroot<9>(snk_roots_);
                 rows.append(tmp_4 + snakehead::list<snakehead::Int>{1});
+                snakehead::shadow::unroot<10>(snk_roots_);
             }
         }
     }

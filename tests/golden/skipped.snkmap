@@ -12,7 +12,7 @@ f 22 39 6 __init__
 f 43 53 11 describe
 69 15 def show(p: Part) -> str:
 75 16 return p.label + " / " + str(p.n)
-f 70 83 15 show
+f 70 84 15 show
 file skipped.cppm skipped.py
 0 37 main()
 24 9 class Maybe(Part):

@@ -378,7 +378,8 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
         return snakehead::list<snakehead::str>{"NoneType: None\n"};
     }
     SNK_ROOTS(snakehead::ctx(), decltype(exc), snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::str);
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, exc);
     snakehead::str text = snakehead::exception_report_str(exc);
     snakehead::shadow::root<1>(snk_roots_, text);
@@ -411,10 +412,13 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
         // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
         snakehead::list<snakehead::str> tmp_2 = note.split("\n");
+        snakehead::shadow::root<5>(snk_roots_, tmp_2);
         SNK_CHECK(242);
         for (snakehead::str part : tmp_2) {
+            snakehead::shadow::root<6>(snk_roots_, part);
             lines.append(part + "\n");
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
     return lines;
 }

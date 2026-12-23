@@ -280,6 +280,7 @@ void main()
     snakehead::shadow::safe_point();
     ba.set(0, 65);
     ba.set(1, ba[1] + 1);
+    snakehead::shadow::safe_point();
     snakehead::print(ba);
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();

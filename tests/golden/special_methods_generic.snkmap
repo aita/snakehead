@@ -112,10 +112,10 @@ l 399 403
 448 94 lists["a"].append(1)
 451 95 alias = lists["a"]
 454 96 lists["a"] += [2, 3]
-460 97 print(counts, lists, alias)
-470 98 make: Callable[[], str] = str
-472 99 convert: Callable[[int], str] = str
-475 100 print(repr(make()), convert(5))
-f 148 496 80 main
-499 103 main()
-f 500 507 1 <module>
+464 97 print(counts, lists, alias)
+474 98 make: Callable[[], str] = str
+476 99 convert: Callable[[int], str] = str
+479 100 print(repr(make()), convert(5))
+f 148 500 80 main
+503 103 main()
+f 504 511 1 <module>

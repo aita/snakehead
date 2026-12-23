@@ -44,10 +44,13 @@ SNK_SMALL snakehead::str Node::describe()
     static constexpr snakehead::Function fn_{"describe", "union_features.py", 21};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     if (next != nullptr) {
         // L23: return self.name + "->" + self.next.name
         snakehead::str tmp_1 = name + "->";
+        snakehead::shadow::root<0>(snk_roots_, tmp_1);
         SNK_REQUIRE(snakehead::not_none_attr_ok(next, "name"), 23);
+        snakehead::shadow::safe_point();
         return tmp_1 + snakehead::not_none(next)->name;
     }
     return name + "->end";

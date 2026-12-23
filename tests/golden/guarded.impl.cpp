@@ -114,6 +114,7 @@ void snk_h_top()
         }));
     SNK_PASS
     ::snk::guarded::LAST = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag + "!");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).

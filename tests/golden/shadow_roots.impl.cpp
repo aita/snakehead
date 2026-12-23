@@ -768,7 +768,7 @@ snakehead::Int calls()
     SNK_ENTER();
     snakehead::Int total = 0;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::str);
+              snakehead::list<snakehead::Int>, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, total);
     for (std::int64_t i = 0; i < 300; ) {
         snakehead::shadow::safe_point();
@@ -800,9 +800,11 @@ snakehead::Int calls()
             snakehead::str indent_1 = ::snk::textwrap::indent("a\nb",
                                                               "> " + snakehead::to_str(snakehead::Int(i)),
                                                               nullptr);
+            snakehead::shadow::root<4>(snk_roots_, indent_1);
             snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::root<0>(snk_roots_,
                                        total = snakehead::own::add<1>(total, snakehead::len(tmp_1 + indent_1)));
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
@@ -1038,6 +1040,7 @@ snakehead::str text_first(Quiet* q, Mgr* m, bool flag)
         SNK_CHECK(217);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_, result = out_ + r->name);
+        snakehead::shadow::safe_point();
     });
     SNK_PASS
     return result;
@@ -1191,6 +1194,7 @@ snakehead::str closure()
             snakehead::shadow::root<3>(snk_roots_, out_);
         }
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     return out_ + q->value[0];
 }
 

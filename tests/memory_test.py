@@ -31,6 +31,10 @@ WAYS = {
     "in_a_branch": ("", "if i % 2 == 0:\n    xs = [i] * 262144\n    t += len(xs)"),
     "str_operator": ("", "s = TEXT + tail\nt += len(s)"),
     "str_of": ("", "s = TEXT + str(i)\nt += len(s)"),
+    "operator_no_call": ("", "xs = [i] * 131072\nt += xs[0] % 2"),
+    "list_in_place": ("", "xs = [i]\nxs *= 131072\nt += xs[0] % 2"),
+    "value_operator": ("@dataclass(frozen=True)\nclass Vec:\n    xs: list[int]\n\n    def __add__(self, o: Vec) -> Vec:\n"
+                       "        return Vec([self.xs[0] + o.xs[0]] * 131072)\n", "v = v + w\nt = v.xs[0]"),
     "big_int": ("", "x = huge + i\nt += tiny(x & 7)"),
     "big_int_function": ("def plus(a: int, b: int) -> int:\n    return a + b\n", "t += plus(huge, i) & 7"),
     # (what it makes on the way down is garbage at once)
@@ -40,9 +44,9 @@ WAYS = {
 
 
 def program() -> str:
-    out = ["import sys", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
+    out = ["from __future__ import annotations", "", "import sys", "from dataclasses import dataclass", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
     for name, (defs, step) in WAYS.items():
-        out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", "    for i in range(n):"]
+        out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", *(["    v = Vec([1])", "    w = Vec([1])"] if name == "value_operator" else []), "    for i in range(n):"]
         out += ["        " + line for line in step.splitlines()] + ["    return t", "", ""]
     out += ["def main() -> None:", '    tail = "y" * 1000000', "    huge = 1 << 8000000", "    way = sys.argv[1]"]
     for name in WAYS:

@@ -37,11 +37,11 @@ file lists.impl.cpp lists.py
 167 38 grow = [1, 2]
 169 39 alias = grow
 171 40 grow += [3]
-172 41 grow += grow
-173 42 alias *= 2
-174 43 print(grow, alias, len(alias))
-180 44 zs: list[int] = []
-182 45 zs.clear()
-184 46 if len(sys.argv) > 0:
-186 47 print(zs.pop())
-f 23 194 7 main
+173 41 grow += grow
+175 42 alias *= 2
+177 43 print(grow, alias, len(alias))
+183 44 zs: list[int] = []
+185 45 zs.clear()
+187 46 if len(sys.argv) > 0:
+189 47 print(zs.pop())
+f 23 197 7 main

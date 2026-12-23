@@ -546,7 +546,7 @@ SNK_SMALL snakehead::str money_text(Money* x)
     SNK_ENTER();
     // L96: return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::str _format_1 = x->format_("");
     snakehead::shadow::root<1>(snk_roots_, _format_1);
@@ -570,6 +570,8 @@ SNK_SMALL snakehead::str money_text(Money* x)
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str _str_1 = x->str_();
+    snakehead::shadow::root<5>(snk_roots_, _str_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(96);
     return tmp_3 + _str_1;
 }

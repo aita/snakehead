@@ -116,6 +116,8 @@ template <> inline snakehead::str Calc::label<snakehead::str>(snakehead::str x)
     static constexpr snakehead::Function fn_{"label", "generic_constrained_methods.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     return x + "!";
 }
 // L14: def label[S: (str, int)](self, x: S) -> str:

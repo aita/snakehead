@@ -39,8 +39,9 @@
 
 // On a small function (compiler/lib/lower/small.ml), which an optimised build inlines although its
 // slow paths count against it. Not in a build with no optimisation, whose stack frames a debugger
-// shows as written; clang only, as SNK_ALWAYS_INLINE.
-#if defined(__clang__) && defined(__OPTIMIZE__)
+// shows as written, nor on WebAssembly, where a fault's traceback is read from the engine's stack of
+// functions: in a release build it lost the callers inlined. clang only, as SNK_ALWAYS_INLINE.
+#if defined(__clang__) && defined(__OPTIMIZE__) && !defined(__wasm__)
 #define SNK_SMALL [[gnu::always_inline]]
 #else
 #define SNK_SMALL

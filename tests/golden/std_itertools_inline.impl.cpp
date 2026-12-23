@@ -34,6 +34,9 @@ SNK_SMALL snakehead::str label(snakehead::Int n, snakehead::str s)
     static constexpr snakehead::Function fn_{"label", "std_itertools_inline.py", 12};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, s);
     return s * n;
 }
 

@@ -64,12 +64,16 @@ SNK_SMALL void Part::init_(snakehead::str name, snakehead::Int size, snakehead::
                                                                snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
     seen.append(this);
+    snakehead::shadow::unroot<3>(snk_roots_);
     parts.append(size);
     // L22: self.size = self.check(size)
     snakehead::Int check_1 = check(size);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(22);
     this->size = snakehead::stored<snakehead::Int>(this, check_1);
     this->name = snakehead::stored<snakehead::str>(this, name + "!");
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L25: def check(self, size: int) -> int:

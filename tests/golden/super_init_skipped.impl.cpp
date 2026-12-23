@@ -244,12 +244,13 @@ SNK_SMALL snakehead::str show(Base* b)
     SNK_ENTER();
     // L49: return b.label + " / " + str(b.n)
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 49);
-    snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
-                                                "label") + " / ";
-    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
     SNK_ROOTS(depth_.context(), decltype(b), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
+    snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
+                                                "label") + " / ";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
+    snakehead::shadow::safe_point();
     return tmp_1 + snakehead::to_str(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
 }
 

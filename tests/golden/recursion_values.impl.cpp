@@ -118,6 +118,8 @@ SNK_SMALL snakehead::str shout(snakehead::str s)
     static constexpr snakehead::Function fn_{"shout", "recursion_values.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
 }
 

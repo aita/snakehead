@@ -66,57 +66,57 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 374 231 def _exception_only(exc: BaseException | None) -> list[str]:
 377 233 if exc is None:
 378 234 return ["NoneType: None\n"]
-383 235 text = _safe_str(exc)
-386 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-395 237 try:
-399 238 notes = exc.__notes__
-l 396 403
-405 240 notes = []
-l 404 406
-408 237 try:
-409 241 for note in notes:
-413 242 for part in note.split("\n"):
-416 243 lines.append(part + "\n")
-419 244 return lines
-423 251 def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
-425 252 for s in seen:
-426 253 if s is exc:
-427 254 return True
-430 255 return False
-445 258 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
-450 270 if exc is None:
-451 271 return ["NoneType: None\n"]
-453 274 seen: list[BaseException] = [exc]
-454 275 links: list[tuple[str, BaseException]] = [("", exc)]
-456 276 e = exc
-467 277 while chain:
-468 278 cause = e.__cause__
-471 279 context = e.__context__
-474 280 if cause is not None and not _seen_in(cause, seen):
-475 281 links.append((_CAUSE, cause))
-477 282 e = cause
-478 283 elif cause is None and context is not None and not e.__suppress_context__ and not _seen_in(context, seen):
-481 284 links.append((_CONTEXT, context))
-483 285 e = context
-486 287 break
-490 288 seen.append(e)
-492 289 out: list[str] = []
-494 290 for k in range(len(links) - 1, -1, -1):
-495 291 exc_k = links[k][1]
-498 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
-505 293 if frames:
-506 294 out.append("Traceback (most recent call last):\n")
-507 295 out.extend(frames)
-513 296 out.extend(_exception_only(exc_k))
-517 297 if k > 0:
-518 298 out.append(links[k][0])   # the sentence between it and the exception it led to
-521 299 return out
-526 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
-532 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-542 45 _RECURSIVE_CUTOFF = 3
-545 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-546 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-550 45 _RECURSIVE_CUTOFF = 3
+384 235 text = _safe_str(exc)
+387 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+396 237 try:
+400 238 notes = exc.__notes__
+l 397 404
+406 240 notes = []
+l 405 407
+409 237 try:
+410 241 for note in notes:
+414 242 for part in note.split("\n"):
+419 243 lines.append(part + "\n")
+423 244 return lines
+427 251 def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
+429 252 for s in seen:
+430 253 if s is exc:
+431 254 return True
+434 255 return False
+449 258 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
+454 270 if exc is None:
+455 271 return ["NoneType: None\n"]
+457 274 seen: list[BaseException] = [exc]
+458 275 links: list[tuple[str, BaseException]] = [("", exc)]
+460 276 e = exc
+471 277 while chain:
+472 278 cause = e.__cause__
+475 279 context = e.__context__
+478 280 if cause is not None and not _seen_in(cause, seen):
+479 281 links.append((_CAUSE, cause))
+481 282 e = cause
+482 283 elif cause is None and context is not None and not e.__suppress_context__ and not _seen_in(context, seen):
+485 284 links.append((_CONTEXT, context))
+487 285 e = context
+490 287 break
+494 288 seen.append(e)
+496 289 out: list[str] = []
+498 290 for k in range(len(links) - 1, -1, -1):
+499 291 exc_k = links[k][1]
+502 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
+509 293 if frames:
+510 294 out.append("Traceback (most recent call last):\n")
+511 295 out.extend(frames)
+517 296 out.extend(_exception_only(exc_k))
+521 297 if k > 0:
+522 298 out.append(links[k][0])   # the sentence between it and the exception it led to
+525 299 return out
+530 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
+536 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+546 45 _RECURSIVE_CUTOFF = 3
+549 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+550 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+554 45 _RECURSIVE_CUTOFF = 3
 file std_traceback.cppm std_traceback.py
 0 125 main()
 60 10 class Tagged(Exception):

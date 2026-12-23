@@ -169,7 +169,9 @@ void lists()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, xs += snakehead::list<snakehead::Int>{6});
+    snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, xs *= 2);
+    snakehead::shadow::safe_point();
     snakehead::print(xs);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();

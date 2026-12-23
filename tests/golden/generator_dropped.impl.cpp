@@ -641,6 +641,7 @@ bool holder::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         held = snakehead::make<::snk::generator_dropped::counted>(name + ".held");
+        snakehead::shadow::safe_point();
         // L61: print("held", next(held, -1))
         tmp_1 = snakehead::next_or(held, -1);
         snakehead::shadow::safe_point();

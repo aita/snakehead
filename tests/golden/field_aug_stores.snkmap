@@ -13,32 +13,32 @@ file field_aug_stores.impl.cpp field_aug_stores.py
 f 24 47 7 __init__
 66 39 def grow() -> None:
 71 41 text += "!"
-72 42 data += b"e"
-f 67 74 39 grow
-83 20 def main() -> None:
-98 21 box = Box()
-102 22 ba, l = box.ba, box.l
-106 23 box.s += "b" * 2
-108 24 box.b += b"y"
-111 25 box.t += (2, 3)
-114 26 box.fs |= frozenset({2})
-120 27 box.ba += b"r"
-122 28 box.l += [2]
-123 29 print(box.s, box.b, box.t, sorted(box.fs))
-126 30 print(ba, l)
-128 32 name += "n"
-130 33 parts.append(name)
-131 34 print(name, parts)
-133 35 text = "c"
-134 36 data = bytearray(b"d")
-137 37 alias = data
-139 39 def grow() -> None:
-141 44 grow()
-144 45 grow()
-148 46 print(text, data, alias)
-f 84 154 20 main
-157 16 name = "m"
-163 17 parts: list[str] = []
-165 49 main()
-f 158 167 1 <module>
-170 16 name = "m"
+73 42 data += b"e"
+f 67 75 39 grow
+84 20 def main() -> None:
+99 21 box = Box()
+103 22 ba, l = box.ba, box.l
+107 23 box.s += "b" * 2
+109 24 box.b += b"y"
+112 25 box.t += (2, 3)
+116 26 box.fs |= frozenset({2})
+123 27 box.ba += b"r"
+125 28 box.l += [2]
+127 29 print(box.s, box.b, box.t, sorted(box.fs))
+130 30 print(ba, l)
+132 32 name += "n"
+134 33 parts.append(name)
+135 34 print(name, parts)
+137 35 text = "c"
+138 36 data = bytearray(b"d")
+141 37 alias = data
+143 39 def grow() -> None:
+145 44 grow()
+148 45 grow()
+152 46 print(text, data, alias)
+f 85 158 20 main
+161 16 name = "m"
+167 17 parts: list[str] = []
+169 49 main()
+f 162 171 1 <module>
+174 16 name = "m"

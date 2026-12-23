@@ -632,6 +632,7 @@ void surrogates()
         auto&& snk_held_4 = snakehead::list<snakehead::str>{s, "xy" + tmp_1, tmp_2 * 3 + "z",
                                                             "\355\277\277\355\257\277"};
         snakehead::shadow::root<3>(snk_roots_, snk_held_4);
+        snakehead::shadow::safe_point();
         for (snakehead::str t : snk_held_4) {
             snakehead::shadow::root<4>(snk_roots_, t);
             snakehead::shadow::safe_point();

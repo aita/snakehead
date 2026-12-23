@@ -264,8 +264,13 @@ Bag* Bag::operator+(Bag* other)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L36: return Bag(self.xs + other.xs)
+    SNK_ROOTS(depth_.context(), decltype(other), Bag*);
+    snakehead::shadow::root<0>(snk_roots_, other);
     Bag* bag_1 = snakehead::init(snakehead::make<Bag>(), xs + other->xs);
+    snakehead::shadow::root<1>(snk_roots_, bag_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     return bag_1;
 }
 

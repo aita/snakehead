@@ -224,8 +224,11 @@ snakehead::str add_closure_2::operator()(snakehead::str s)
     static constexpr snakehead::Function fn_{"add", "closure_cells.py", 26};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::len(text->value) != 0) {
         text->value = snakehead::stored<snakehead::str>(text, text->value + "," + s);
+        snakehead::shadow::safe_point();
     } else {
         text->value = snakehead::stored<snakehead::str>(text, s);
     }
@@ -399,6 +402,10 @@ snakehead::str greet_closure_6::operator()(snakehead::str name, snakehead::str g
     static constexpr snakehead::Function fn_{"greet", "closure_cells.py", 67};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(greeting), decltype(times));
+    snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::shadow::root<1>(snk_roots_, greeting);
+    snakehead::shadow::root<2>(snk_roots_, times);
     return (greeting + " " + name + "! ") * times;
 }
 

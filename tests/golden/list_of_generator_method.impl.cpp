@@ -317,6 +317,8 @@ snakehead::list<snakehead::Int> C::both()
         snakehead::shadow::root<5>(snk_roots_, snk_h_elt_19_39);
     }
     snakehead::shadow::root<5>(snk_roots_, snk_h_elt_19_39);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(19);
     return snk_h_comp_19_20 + snakehead::list<snakehead::Int>{snakehead::len(snk_h_comp_19_39)};
 }

@@ -1274,7 +1274,8 @@ the figures now are at the end of the section.
 - **Small functions are inlined** (`compiler/lib/semantic/small.ml`, `SNK_SMALL`): the C++ compiler's inliner counts the
   slow paths, which nearly never run, and refused `below` (285 against a limit of 225) and a tile's `at` (510) for
   them. A function of at most 48 expressions and statements, those of the small functions it calls counted in it,
-  with no loop, guard or recursion, is marked always inline in an optimised build with clang. The programs
+  with no loop, guard or recursion, is marked always inline in an optimised build with clang (not on
+  WebAssembly, whose tracebacks read the engine's stack of functions). The programs
   came out smaller than before all the same.
 - **Tried and left out: clang's `preserve_most`** on the slow paths, which would keep the hot code's
   registers. It was worth 2% of the instructions at most, and clang 18.1.3 miscompiles it (x86-64, from `-O1`): 9 of 10 random

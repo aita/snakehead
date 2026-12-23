@@ -156,6 +156,8 @@ snakehead::str lambda_closure_3::operator()(snakehead::str s)
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 125};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
 }
 

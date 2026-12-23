@@ -565,6 +565,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<double> fs = snakehead::list<double>{0.1} * 10;
     snakehead::shadow::root<44>(snk_roots_, fs);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::list_fsum(fs, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{1e100, 1.0, -1e100}, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{0.1, 0.2, 0.3}, 0.0),

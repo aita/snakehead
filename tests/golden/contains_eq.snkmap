@@ -11,23 +11,23 @@ f 21 27 7 __init__
 30 11 def __eq__(self, other: object) -> bool:
 37 12 if not isinstance(other, Tag):
 38 13 return NotImplemented
-40 14 self.log.append(self.name + "==" + other.name)
-43 15 return self.name.lower() == other.name.lower()
-f 31 44 11 __eq__
-60 18 def main() -> None:
-65 19 log: list[str] = []
-66 20 a = Tag("a", log)
-68 21 b = Tag("b", log)
-70 22 c = Tag("c", log)
-72 23 tags = [a, b, c]
-74 24 print(Tag("B", log) in tags, log)
-88 25 log.clear()
-90 26 print(c in tags, log)
-96 27 log.clear()
-99 28 print(Tag("x", log) not in tags, log)
-108 29 log.clear()
-111 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-128 31 log.clear()
-131 32 tags.remove(Tag("B", log))
-138 33 print([t.name for t in tags], log)
-f 61 153 18 main
+42 14 self.log.append(self.name + "==" + other.name)
+44 15 return self.name.lower() == other.name.lower()
+f 31 45 11 __eq__
+61 18 def main() -> None:
+66 19 log: list[str] = []
+67 20 a = Tag("a", log)
+69 21 b = Tag("b", log)
+71 22 c = Tag("c", log)
+73 23 tags = [a, b, c]
+75 24 print(Tag("B", log) in tags, log)
+89 25 log.clear()
+91 26 print(c in tags, log)
+97 27 log.clear()
+100 28 print(Tag("x", log) not in tags, log)
+109 29 log.clear()
+112 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
+129 31 log.clear()
+132 32 tags.remove(Tag("B", log))
+139 33 print([t.name for t in tags], log)
+f 62 154 18 main

@@ -252,15 +252,20 @@ SNK_SMALL snakehead::str what(Pair* p)
     if (and_1) {
         and_1 = snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1);
     }
+    SNK_ROOTS(depth_.context(), decltype(p), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<1>(snk_roots_, yy);
     if (and_1) {
         // L35: yy):
         SNK_REQUIRE(snakehead::field_readable_ok(p, &Pair::fields_set_, 1, 1, "y"), 35);
-        yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
+        snakehead::shadow::root<1>(snk_roots_,
+                                   yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y"));
         return "one, y=" + yy;
     } else if (snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1)) {
         // L37: yy):
         SNK_REQUIRE(snakehead::field_readable_ok(p, &Pair::fields_set_, 1, 1, "y"), 37);
-        yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
+        snakehead::shadow::root<1>(snk_roots_,
+                                   yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y"));
         return "y=" + yy;
     } else {
         return "none";

@@ -74,7 +74,7 @@ void main()
     // L27: print(p, bump())
     P* snk_h_print_arg0_27_4 = ::snk::print_reassigned_order::p;
     SNK_ROOTS(depth_.context(), P*, P*, snakehead::str, P*, P*, snakehead::str, snakehead::Int, P*,
-              snakehead::Int, P*, P*, snakehead::str);
+              snakehead::Int, P*, P*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_27_4);
     P* snk_h_print_arg1_27_4 = ::snk::print_reassigned_order::bump();
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_27_4);
@@ -130,17 +130,20 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, bump_2);
     SNK_CHECK(30);
     snakehead::str _str_2 = bump_2->str_();
+    snakehead::shadow::root<11>(snk_roots_, _str_2);
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(30);
     snakehead::str snk_h_print_end_30_4 = _str_2 + "\n";
-    snakehead::shadow::root<11>(snk_roots_, snk_h_print_end_30_4);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_print_end_30_4);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text1_30_4 = snk_h_print_arg1_30_4->str_();
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(30);
     snakehead::print_with(" ", snk_h_print_end_30_4, snk_h_print_arg0_30_4, snk_h_print_text1_30_4);
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg0_30_4);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_print_end_30_4);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_print_end_30_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

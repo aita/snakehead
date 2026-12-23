@@ -279,19 +279,6 @@ void main()
     static constexpr snakehead::Function fn_{"main", "range_limits.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{0} *
-                                         (2 + snakehead::len(snakehead::sys::argv).value());
-    snakehead::list<snakehead::Int> big;
-    std::int64_t i;
-    // L55: for i in range(1, len(xs), HI):
-    //          big.append(i)
-    snakehead::Int i_from_1 = snakehead::Int(1);
-    snakehead::Int i_to_1 = snakehead::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, std::int64_t{9223372036854775807}, i_a_1, i_b_1,
-                            nullptr, &i_cut_1);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
@@ -302,8 +289,24 @@ void main()
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{0} *
+                                         (2 + snakehead::len(snakehead::sys::argv).value());
     snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> big;
     snakehead::shadow::root<1>(snk_roots_, big);
+    std::int64_t i;
+    // L55: for i in range(1, len(xs), HI):
+    //          big.append(i)
+    snakehead::Int i_from_1 = snakehead::Int(1);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, std::int64_t{9223372036854775807}, i_a_1, i_b_1,
+                            nullptr, &i_cut_1);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {

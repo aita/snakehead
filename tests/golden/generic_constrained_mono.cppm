@@ -59,6 +59,8 @@ template <> inline snakehead::str shout<snakehead::str>(snakehead::str x)
     static constexpr snakehead::Function fn_{"shout", "generic_constrained_mono.py", 15};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     return x + "!";
 }
 

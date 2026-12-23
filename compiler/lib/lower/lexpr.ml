@@ -449,6 +449,10 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
     else call
   end
 
+(* The first operand of an operator that may allocate any amount, marked so for the shadow stack's
+   pass (Cpp.mark_bulk) *)
+let bulk_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, c) else c
+
 (* The mark on the target of a call of a function or method of the program's, for the shadow
    stack's pass: what its body, or for a method any override's, may do (Cpp.mark_pure ...). *)
 let call_mark (callee : callee) (target : C.expr) =
@@ -456,9 +460,9 @@ let call_mark (callee : callee) (target : C.expr) =
   let mark steps allocates = C.Lined ((if steps then C.mark_steps else if allocates then C.mark_quiet else C.mark_pure), target) in
   if not (Shadow.enabled ()) then target
   else match callee with
-    | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) -> mark (E.func_steps f) (f.unsafe <> None)
+    | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) -> mark (E.func_steps f) (E.func_allocates f)
     | Method ({ mhost = None; _ } as m) | GenericMethod ({ mhost = None; _ } as m, _) | Super ({ mhost = None; _ } as m) ->
-      mark (E.virtual_steps m) (E.meth_unsafe Syntax.Ast.no_loc m <> None)
+      mark (E.virtual_steps m) (E.virtual_allocates m)
     | _ -> target
 
 (* Making an object: a value struct braced; one in the frame built in its storage,
@@ -1134,17 +1138,17 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       (* "ab" * n: a literal as a snakehead::str (C++ has no `const char* * std::int64_t`, and a
          range counter is one) *)
       let side (x : expr) c = if x.ty = TStr then as_str_object x c else c in
-      (pre, C.Bin ("*", side a ca, side b cb), KNone)
+      (pre, C.Bin ("*", bulk_operand (side a ca), side b cb), KNone)
     end
     else if a.ty = TStr || b.ty = TStr then begin
       (* "a" + "b": at least one side a snakehead::str *)
       let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
-      (pre, C.Bin (binop_text op, (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
+      (pre, C.Bin (binop_text op, bulk_operand (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
     end
     else if e.ty = TBool then
       (* bool & bool: C++ promotes to int, which would print as one *)
       (pre, C.Call (C.Id "bool", [ C.Bin (binop_text op, ca, cb) ]), KNone)
-    else (pre, C.Bin (binop_text op, ca, cb), KNone))
+    else (pre, C.Bin (binop_text op, (if holds_references e.ty then bulk_operand ca else ca), cb), KNone))
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
@@ -1432,7 +1436,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)
   | Operator (sym, _, _, a, b) ->
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
-    (pre, C.Bin (sym, List.nth xs 0, List.nth xs 1), int_k e)
+    (pre, C.Bin (sym, bulk_operand (List.nth xs 0), List.nth xs 1), int_k e)
 
 (* A call of a function value: the callee, then the arguments. *)
 and lcall_value fx sx (e : expr) =

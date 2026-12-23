@@ -48,7 +48,12 @@ and printable_now (loc : A.loc) (t : ty) =
       (* a fixed-width field is read as an int or a float in its repr *)
       List.for_all (fun (k : cls) ->
           (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
-          || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t)
+          || List.for_all (fun f -> match member_ty c f.fty with
+              | TFixed _ -> true
+              (* a type parameter of the class itself: printed as each instance's type (repr_text) *)
+              | TVar n when bound_of n = None -> ignore (Type_args.show ()); true
+              | t when mentions_any t -> true   (* Passes says which field, at the class *)
+              | t -> ok t)
                (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
     | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TTuple ts -> List.for_all ok ts
@@ -78,10 +83,12 @@ and printable_now (loc : A.loc) (t : ty) =
     | TOptional (TClass c) when find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
+  (* asked once: a class it has seen counts as printable the second time *)
+  let printable = t = TAny || ok_top t in
   if t = TAny then any_use loc "printing it"
-  else if not (ok_top t) && mentions_any t then
+  else if not printable && mentions_any t then
     error loc "printing a %s is not supported: its Any values must be narrowed before they are printed" (ty_name t)
-  else if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
+  else if not printable then error loc "printing a %s is not supported yet" (ty_name t)
 
 (* Each built-in's facts (info_of), and the calls of built-ins that carry them *)
 include Builtin_facts

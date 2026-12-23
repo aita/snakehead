@@ -299,6 +299,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, cursor_obj);
     P p = P{1.0, -2.0} + P{0.5, 0.5};
     snakehead::shadow::root<4>(snk_roots_, p);
+    snakehead::shadow::safe_point();
     // L72: print(p.x, p.y, p.norm1())
     double norm1_1 = p.norm1();
     SNK_CHECK(72);

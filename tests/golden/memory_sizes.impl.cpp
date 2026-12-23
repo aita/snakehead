@@ -28,9 +28,10 @@ SNK_SMALL snakehead::Int small_repeats()
     static constexpr snakehead::Function fn_{"small_repeats", "memory_sizes.py", 10};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::list<double> row = snakehead::list<double>{0.5} * 4;
     SNK_ROOTS(depth_.context(), snakehead::list<double>);
+    snakehead::list<double> row = snakehead::list<double>{0.5} * 4;
     snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::safe_point();
     return snakehead::small(snakehead::len(row).value() + snakehead::len(snakehead::str("-") * 3).value() + snakehead::len(2 * snakehead::bytes(std::string_view("ab",
                                                                                                                                                                  2))).value());
 }
@@ -103,6 +104,7 @@ void lists(snakehead::Int n)
     snakehead::try_(
         [&] {
             snakehead::shadow::root<1>(snk_roots_, xs *= n);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
@@ -131,6 +133,7 @@ void lists(snakehead::Int n)
     SNK_PASS
     snakehead::list<snakehead::Int> empty = snakehead::list<snakehead::Int>{5} * 0;
     snakehead::shadow::root<3>(snk_roots_, empty);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(empty * n),
                      snakehead::len(snakehead::list<snakehead::Int>{7} * -n));
     snakehead::shadow::unroot<3>(snk_roots_);

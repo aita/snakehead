@@ -161,18 +161,18 @@ f 531 602 151 percent_c
 610 165 s = "a\ud800b\udc807"  # lone surrogates in a literal (octal escapes in the C++)
 614 166 print(len(s), repr(s), repr("\udfff\udbff"))
 623 167 for t in [s, "xy" + chr(0xD800), chr(0xDC00) * 3 + "z", "\udfff\udbff"]:
-639 168 try:
-641 169 print(t)
-l 640 643
-645 171 print("UnicodeEncodeError", e)
-l 644 646
-647 168 try:
-f 606 650 164 surrogates
-653 174 float_pow()
-661 175 dict_iteration()
-663 176 bytearray_slices()
-665 177 dataclass_repr()
-667 178 percent_c()
-669 179 surrogates()
-f 654 671 1 <module>
-674 174 float_pow()
+640 168 try:
+642 169 print(t)
+l 641 644
+646 171 print("UnicodeEncodeError", e)
+l 645 647
+648 168 try:
+f 606 651 164 surrogates
+654 174 float_pow()
+662 175 dict_iteration()
+664 176 bytearray_slices()
+666 177 dataclass_repr()
+668 178 percent_c()
+670 179 surrogates()
+f 655 672 1 <module>
+675 174 float_pow()

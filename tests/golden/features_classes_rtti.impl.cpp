@@ -50,11 +50,12 @@ snakehead::str Shape::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L21: return self.name + " " + str(self.area())
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::str tmp_1 = name + " ";
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     double area_1 = area();
     SNK_CHECK(21);
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::str tmp_2 = snakehead::to_str(area_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();

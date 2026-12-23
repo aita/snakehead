@@ -57,8 +57,14 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
     }
     this->w = snakehead::stored<snakehead::Int>(this, w);
     this->h = snakehead::stored<snakehead::Int>(this, h);
+    SNK_ROOTS(depth_.context(), decltype(w), decltype(h));
+    snakehead::shadow::root<0>(snk_roots_, w);
+    snakehead::shadow::root<1>(snk_roots_, h);
     cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{0} * (w * h));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L22: def area(self) -> int:

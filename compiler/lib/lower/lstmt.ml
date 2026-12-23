@@ -662,10 +662,10 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
       C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
     | BitAnd | BitOr | BitXor when target_h.ty = TBool -> C.Call (C.Id "bool", [ C.Bin (binop_text op, a, b) ])   (* b &= c of bools *)
     | BitAnd | BitOr | BitXor when target_h.ty = TInt -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
-    | _ -> C.Bin (binop_text op, a, b)
+    | _ -> C.Bin (binop_text op, (if holds_references target_h.ty then bulk_operand a else a), b)
   in
   if in_place then begin
-    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, cx))) in
+    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, bulk_operand cx))) in
     (* a container's element is stored back after it changes in place, as CPython's
        __setitem__ follows __iadd__ *)
     if reorder || write <> None then begin

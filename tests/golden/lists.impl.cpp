@@ -169,8 +169,11 @@ void main()
     snakehead::list<snakehead::Int> alias = grow;
     snakehead::shadow::root<12>(snk_roots_, alias);
     snakehead::shadow::root<11>(snk_roots_, grow += snakehead::list<snakehead::Int>{3});
+    snakehead::shadow::safe_point();
     snakehead::shadow::root<11>(snk_roots_, grow += grow);
+    snakehead::shadow::safe_point();
     snakehead::shadow::root<12>(snk_roots_, alias *= 2);
+    snakehead::shadow::safe_point();
     snakehead::print(grow, alias, snakehead::len(alias));
     snakehead::shadow::root<12>(snk_roots_, alias);
     snakehead::shadow::root<11>(snk_roots_, grow);

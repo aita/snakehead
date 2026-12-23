@@ -1288,6 +1288,7 @@ snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n)
         SNK_SAFEPOINT(279);
         snk_h_comp_279_11.append(snk_h_v_x_279_11 % 1000003);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snk_h_comp_279_11 + snakehead::list<snakehead::Int>{a % 1000003, b % 1000003};
 }
 

@@ -31,8 +31,8 @@ let rec body_size key recursive body : int option =
       add 1;
       (match x.e with
        | Comp _ | Closure _ -> raise Large
-       | Call ((Func f | Generic (f, _)), _, _) -> callee (func_size f)
-       | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | Operator (_, _, m, _, _) -> callee (meth_size m)
+       | Call ((Func f | Generic (f, _)), _, _) -> callee (func_size_ f)
+       | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | Operator (_, _, m, _, _) -> callee (meth_size_ m)
        | Call _ | CallValue _ -> add call_size
        | _ -> ());
       List.iter e (children x) in
@@ -47,10 +47,18 @@ let rec body_size key recursive body : int option =
     Hashtbl.replace sizes key r;
     r
 
-and func_size (f : func) =
+and func_size_ (f : func) =
   if f.extern <> None || Names.is_hidden f.name (* a module's top: run once *) || f.generator <> None || f.fast.type_params <> [] then None
   else body_size (func_key f) (Effects.is_recursive_func f) f.body
 
-and meth_size (m : meth) =
+and meth_size_ (m : meth) =
   if m.mhost <> None || m.mvirtual || m.mast.type_params <> [] || m.mcls.tparams <> [] then None
   else body_size (meth_key m) (Effects.is_recursive_meth m) m.mbody
+
+(* What the lowering reads: a whole-program fact, as it counts the callees *)
+let func_size (f : func) =
+  let r = func_size_ f in
+  Facts.note "small" (Effects.fact_func_key f) (fun () -> Effects.fact_bool (r <> None)); r
+let meth_size (m : meth) =
+  let r = meth_size_ m in
+  Facts.note "small" (meth_key m) (fun () -> Effects.fact_bool (r <> None)); r

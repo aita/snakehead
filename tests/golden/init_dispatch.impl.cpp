@@ -190,7 +190,11 @@ SNK_SMALL void Named::init_()
     // L58: self.text = "<" + str(self) + ">"
     snakehead::str _str_1 = str_();
     SNK_CHECK(58);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, _str_1);
     text = snakehead::stored<snakehead::str>(this, "<" + _str_1 + ">");
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L60: def __str__(self) -> str:
@@ -576,6 +580,8 @@ SNK_SMALL snakehead::str label_of(Widget* w)
     // L25: return "widget of " + w.kind()
     snakehead::str kind_1 = w->kind();
     SNK_CHECK(25);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, kind_1);
     return "widget of " + kind_1;
 }
 

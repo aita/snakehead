@@ -196,7 +196,7 @@ void calls()
     std::uint64_t s_room = 0;
     s_room = 0;
     snakehead::str s = "x";
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     for (std::int64_t i = 0; i < 3; ) {
         snakehead::shadow::safe_point();
@@ -212,8 +212,10 @@ void calls()
             s_room = 0;
             // L71: s = keep(s) + s
             snakehead::str keep_2 = ::snk::str_grow::keep(snakehead::own::share(s, s_room));
+            snakehead::shadow::root<1>(snk_roots_, keep_2);
             SNK_CHECK(71);
             snakehead::shadow::root<0>(snk_roots_, s = keep_2 + s);
+            snakehead::shadow::unroot<1>(snk_roots_);
         }
     }
     snakehead::print(snakehead::own::share(s, s_room), ::snk::str_grow::kept);
@@ -553,16 +555,18 @@ void closures()
     snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::Cell<snakehead::str>* fixed = snakehead::make<snakehead::Cell<snakehead::str>>();
     s->value = snakehead::stored<snakehead::str>(s, "c");
-    s->value = snakehead::stored<snakehead::str>(s, s->value + "d");
-    snakehead::fn<snakehead::str()> early = lambda_closure_0{s};
-    s->value = snakehead::stored<snakehead::str>(s, s->value + "e");
-    // L136: print(early(), s)
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::str>*, snakehead::Cell<snakehead::str>*,
               snakehead::fn<snakehead::str()>, snakehead::str, snakehead::fn<snakehead::str()>,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, fixed);
+    s->value = snakehead::stored<snakehead::str>(s, s->value + "d");
+    snakehead::shadow::safe_point();
+    snakehead::fn<snakehead::str()> early = lambda_closure_0{s};
     snakehead::shadow::root<2>(snk_roots_, early);
+    s->value = snakehead::stored<snakehead::str>(s, s->value + "e");
+    snakehead::shadow::safe_point();
+    // L136: print(early(), s)
     snakehead::str result_1 = early();
     snakehead::shadow::root<3>(snk_roots_, result_1);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -575,6 +579,7 @@ void closures()
     snakehead::shadow::safe_point();
     fixed->value = snakehead::stored<snakehead::str>(fixed, "g");
     fixed->value = snakehead::stored<snakehead::str>(fixed, fixed->value + "h");
+    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::str()> later = lambda_closure_1{fixed};
     snakehead::shadow::root<4>(snk_roots_, later);
     // L140: print(later() + "i", fixed)
@@ -750,6 +755,7 @@ void wide()
     snakehead::shadow::safe_point();
     snakehead::str u = t + t;
     snakehead::shadow::root<9>(snk_roots_, u);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(u), u[n], u[n - 1], u[n + 65], (t * 3)[2 * n + 1]);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();

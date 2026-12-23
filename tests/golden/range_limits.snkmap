@@ -37,24 +37,24 @@ f 109 146 30 backward
 273 48 return out
 f 151 274 34 backward_by
 277 51 def main() -> None:
-282 52 xs = [0] * (2 + len(sys.argv))
-284 54 big: list[int] = []
-288 55 for i in range(1, len(xs), HI):
-323 56 big.append(i)
-329 55 for i in range(1, len(xs), HI):
-335 56 big.append(i)
-339 57 print(big)
-344 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
-354 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
-374 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
-394 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
-406 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
-416 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
-431 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
-445 65 total = 0
-449 66 for i in reversed(range(LO, LO + 5)):
-467 67 total += 1
-473 68 for i in reversed(range(len(xs))):
-492 69 total += i
-496 70 print(total)
-f 278 499 51 main
+292 52 xs = [0] * (2 + len(sys.argv))
+296 54 big: list[int] = []
+301 55 for i in range(1, len(xs), HI):
+326 56 big.append(i)
+332 55 for i in range(1, len(xs), HI):
+338 56 big.append(i)
+342 57 print(big)
+347 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
+357 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
+377 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
+397 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
+409 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
+419 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
+434 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
+448 65 total = 0
+452 66 for i in reversed(range(LO, LO + 5)):
+470 67 total += 1
+476 68 for i in reversed(range(len(xs))):
+495 69 total += i
+499 70 print(total)
+f 278 502 51 main

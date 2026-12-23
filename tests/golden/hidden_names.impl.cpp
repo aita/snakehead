@@ -655,6 +655,10 @@ SNK_SMALL snakehead::str _key_value()
     snakehead::str _key = "k";
     snakehead::str _value = "v";
     snakehead::str _subject0_0_0 = "s0";
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, _key);
+    snakehead::shadow::root<1>(snk_roots_, _value);
+    snakehead::shadow::root<2>(snk_roots_, _subject0_0_0);
     return _key + _value + _subject0_0_0;
 }
 

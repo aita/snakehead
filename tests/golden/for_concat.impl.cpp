@@ -71,6 +71,7 @@ void main()
     {
         auto&& snk_held_1 = a + b;
         snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
         for (Box* x : snk_held_1) {
             snakehead::shadow::root<4>(snk_roots_, x);
             snakehead::shadow::safe_point();

@@ -139,6 +139,7 @@ void main()
     s->put(get_2 + "!");
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(73);
+    snakehead::shadow::safe_point();
     // L74: print(s.get(), s.history, s.pair_with(2.5), b.pair_with("z"))
     snakehead::str get_3 = s->get();
     SNK_CHECK(74);

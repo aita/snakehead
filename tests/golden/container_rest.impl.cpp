@@ -492,6 +492,7 @@ void chains()
     bool chain_9 = false;
     snakehead::str tmp_12 = words[0] + "b";
     snakehead::shadow::root<9>(snk_roots_, tmp_12);
+    snakehead::shadow::safe_point();
     chain_9 = "a" < tmp_12;
     if (chain_9) {
         chain_9 = tmp_12 <= "ab";

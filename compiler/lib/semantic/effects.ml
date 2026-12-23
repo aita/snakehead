@@ -809,8 +809,12 @@ let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides 
    is worked out, that only a callee that is one of them counts, and an int operation does not. *)
 let step_keys : (string, unit) Hashtbl.t = Hashtbl.create 64
 let for_steps = ref false
-let func_steps (f : func) = Hashtbl.mem step_keys (func_key f)
-let meth_steps (m : meth) = Hashtbl.mem step_keys (meth_key m)
+let func_steps (f : func) =
+  let r = Hashtbl.mem step_keys (func_key f) in
+  Facts.note "steps" (fact_func_key f) (fun () -> fact_bool r); r
+let meth_steps (m : meth) =
+  let r = Hashtbl.mem step_keys (meth_key m) in
+  Facts.note "steps" (meth_key m) (fun () -> fact_bool r); r
 let func_site (f : func) = if !for_steps && f.extern = None && not (func_steps f) then None else f.unsafe
 let meth_site (m : meth) = if !for_steps && m.mhost = None && not (meth_steps m) then None else m.munsafe
 
@@ -1550,7 +1554,9 @@ and callee_steps (c : callee) =
   | Ctor (c, _) -> dc_ctor_unsafe Syntax.Ast.no_loc c <> None || Option.fold ~none:false ~some:virtual_steps (ctor_meth c)
   | Builtin { bk = GenOp _ | JobOp _ | JobSubmit | Dyn _; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
-and virtual_steps m = meth_steps m || List.exists meth_steps (all_overrides m)
+and virtual_steps m =
+  let r = Hashtbl.mem step_keys (meth_key m) || List.exists (fun o -> Hashtbl.mem step_keys (meth_key o)) (all_overrides m) in
+  Facts.note "virtual-steps" (meth_key m) (fun () -> fact_bool r); r
 and stmt_calls_step (s : stmt) =
   (* the statement's own call, which is in no expression of it; no `_`, as above *)
   (match s.s with
@@ -1559,6 +1565,14 @@ and stmt_calls_step (s : stmt) =
    | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | While _
    | ForRange _ | ForList _ | Return _ | Break | Continue | Pass | Raise _ | Try _ | SuperInit -> false)
   || List.exists calls_step (stmt_exprs s) || List.exists (List.exists stmt_calls_step) (stmt_blocks s)
+
+(* Whether a call may allocate, an int too: what the lowering reads of a callee beside the steps *)
+let func_allocates (f : func) =
+  let r = f.unsafe <> None in
+  Facts.note "allocates" (fact_func_key f) (fun () -> fact_bool r); r
+let virtual_allocates (m : meth) =
+  let r = meth_unsafe Syntax.Ast.no_loc m <> None in
+  Facts.note "allocates" (meth_key m) (fun () -> fact_bool r); r
 
 let rec stmt_reaches_step (s : stmt) =
   stmt_calls_step s

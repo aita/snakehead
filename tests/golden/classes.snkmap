@@ -49,15 +49,15 @@ f 254 259 62 __init__
 f 263 269 65 move
 284 70 def main() -> None:
 300 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-303 72 print(p.x, p.y, p.norm1())
-308 73 b = Box(3)
-312 74 b.items.append(Item(2))
-314 75 b.items.append(Item(5, 0.25))
-317 76 print(b.size, len(b.items), b.items[1], b.opened)
-326 77 s = Shelf(3)
-330 78 print(s.total, s.boxes[2].size)
-334 79 print(Derived(4).twice())
-343 80 c = Cursor()
-347 81 c.move(3)
-350 82 print(c.move(4))
-f 285 355 70 main
+304 72 print(p.x, p.y, p.norm1())
+309 73 b = Box(3)
+313 74 b.items.append(Item(2))
+315 75 b.items.append(Item(5, 0.25))
+318 76 print(b.size, len(b.items), b.items[1], b.opened)
+327 77 s = Shelf(3)
+331 78 print(s.total, s.boxes[2].size)
+335 79 print(Derived(4).twice())
+344 80 c = Cursor()
+348 81 c.move(3)
+351 82 print(c.move(4))
+f 285 356 70 main

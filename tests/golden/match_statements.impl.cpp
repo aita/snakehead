@@ -402,46 +402,50 @@ snakehead::str command(snakehead::list<snakehead::str> words)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_135_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, words);
     if (snakehead::len(words) == 0) {
         return "nothing";
     } else if (snakehead::len(words) == 2 && words[0] == "go") {
         snakehead::str direction = words[1];
+        snakehead::shadow::root<1>(snk_roots_, direction);
         return "going " + direction;
     } else if (snakehead::len(words) == 3 && words[0] == "take" && words[1] == "the" ||
     snakehead::len(words) == 2 &&
     words[0] == "take") {
         snakehead::str item = snakehead::len(words) == 3 && words[0] == "take" &&
                               words[1] == "the" ? words[2] : words[1];
+        snakehead::shadow::root<2>(snk_roots_, item);
         return "taking " + item;
     } else if (snakehead::len(words) >= 1 && words[0] == "drop") {
         snakehead::list<snakehead::str> items = words.slice(1, std::int64_t{9223372036854775807});
-        snakehead::shadow::root<1>(snk_roots_, items);
+        snakehead::shadow::root<3>(snk_roots_, items);
         snakehead::shadow::safe_point();
         return "dropping " + snakehead::str(", ").join(items);
     } else {
         if (snakehead::len(words) >= 2) {
             snakehead::str first = words[0];
-            snakehead::shadow::root<2>(snk_roots_, first);
+            snakehead::shadow::root<4>(snk_roots_, first);
             snakehead::list<snakehead::str> middle = words.slice(1, -1);
-            snakehead::shadow::root<3>(snk_roots_, middle);
+            snakehead::shadow::root<5>(snk_roots_, middle);
             snakehead::shadow::safe_point();
             snakehead::str last = words[-1];
-            snakehead::shadow::root<4>(snk_roots_, last);
+            snakehead::shadow::root<6>(snk_roots_, last);
             if (snakehead::len(middle) > 1) {
                 snk_h_matched_135_4 = true;
                 return snakehead::format(first, " ... ", last, " (", snakehead::len(middle),
                                          " between)");
             }
-            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
         }
         if (!snk_h_matched_135_4) {
             if (snakehead::len(words) == 1) {
                 snakehead::str only = words[0];
+                snakehead::shadow::root<7>(snk_roots_, only);
                 return "just " + only;
             } else {
                 return snakehead::format(snakehead::len(words), " words");

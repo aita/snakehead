@@ -33,9 +33,12 @@ SNK_SMALL snakehead::str Greeter::greet(snakehead::str name, bool loud)
     static constexpr snakehead::Function fn_{"greet", "features_params_calls.py", 89};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(name), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::str text = prefix + " " + name;
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::root<1>(snk_roots_, text);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return loud ? text.upper() : text;
 }
 

@@ -35,8 +35,8 @@ l 104 110
 l 111 114
 115 26 try:
 116 30 LAST = OPENED.tag + "!"
-f 84 117 1 <module>
-120 23 with Box("b") as OPENED:
+f 84 118 1 <module>
+121 23 with Box("b") as OPENED:
 file stage.cppm stage/__init__.py
 file stage.impl.cpp stage/__init__.py
 19 2 print("stage")

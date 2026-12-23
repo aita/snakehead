@@ -111,8 +111,8 @@ snakehead::str describe(snakehead::Any v)
               snakehead::list<snakehead::Any>, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::str, snakehead::dict<snakehead::str, snakehead::Any>, Shape*,
-              snakehead::str, Shape*);
+              snakehead::str, snakehead::dict<snakehead::str, snakehead::Any>, snakehead::str,
+              Shape*, snakehead::str, Shape*);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.is_none()) {
         return "none";
@@ -230,9 +230,11 @@ snakehead::str describe(snakehead::Any v)
             snakehead::shadow::root<0>(snk_roots_, v);
             SNK_CHECK(42);
             snakehead::str describe_2 = ::snk::any_values::describe(tmp_10[snk_h_v_k_42_35]);
+            snakehead::shadow::root<13>(snk_roots_, describe_2);
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(42);
             snk_h_comp_42_35.append(snk_h_v_k_42_35 + "=" + describe_2);
+            snakehead::shadow::unroot<13>(snk_roots_);
         }
         snakehead::shadow::unroot<10>(snk_roots_);
         return "dict " + snakehead::str(", ").join(snk_h_comp_42_35);
@@ -244,20 +246,20 @@ snakehead::str describe(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         // L44: return f"{v.name} {v.area()}"
         Shape* tmp_11 = snakehead::unbox_object<Shape>(v, nullptr);
-        snakehead::shadow::root<13>(snk_roots_, tmp_11);
+        snakehead::shadow::root<14>(snk_roots_, tmp_11);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(44);
         snakehead::shadow::safe_point();
         snakehead::str tmp_12 = tmp_11->name;
-        snakehead::shadow::root<14>(snk_roots_, tmp_12);
-        snakehead::shadow::unroot<13>(snk_roots_);
+        snakehead::shadow::root<15>(snk_roots_, tmp_12);
+        snakehead::shadow::unroot<14>(snk_roots_);
         Shape* tmp_13 = snakehead::unbox_object<Shape>(v, nullptr);
-        snakehead::shadow::root<15>(snk_roots_, tmp_13);
+        snakehead::shadow::root<16>(snk_roots_, tmp_13);
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(44);
         snakehead::shadow::safe_point();
         double area_1 = tmp_13->area();
-        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::unroot<16>(snk_roots_);
         SNK_CHECK(44);
         return snakehead::format(tmp_12, " ", area_1);
     } else {

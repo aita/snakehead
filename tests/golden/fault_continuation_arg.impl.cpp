@@ -19,6 +19,9 @@ SNK_SMALL snakehead::str join(snakehead::str a, snakehead::str b)
     static constexpr snakehead::Function fn_{"join", "fault_continuation_arg.py", 7};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 

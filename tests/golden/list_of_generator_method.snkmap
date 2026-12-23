@@ -22,12 +22,12 @@ f 263 268 10 gen
 f 272 277 14 it
 280 18 def both(self) -> list[int]:
 286 19 return list(self.gen()) + [len(set(self.it()))]
-f 281 322 18 both
-325 26 def local() -> list[str]:
-330 27 c = C()
-333 28 return list(c.it())
-f 326 353 26 local
-356 31 obj = C()
-367 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
-f 357 439 1 <module>
-442 31 obj = C()
+f 281 324 18 both
+327 26 def local() -> list[str]:
+332 27 c = C()
+335 28 return list(c.it())
+f 328 355 26 local
+358 31 obj = C()
+369 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
+f 359 441 1 <module>
+444 31 obj = C()
