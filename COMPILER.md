@@ -79,6 +79,7 @@ note and the sections above disagree about what is built, the sections above are
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
+| The runtime's core in mini-C++: its first parts (big integers, Unicode, str and bytes), conventions and measurements | [docs/design/c-core.md](docs/design/c-core.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 
 ## Titles inside a section

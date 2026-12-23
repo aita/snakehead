@@ -53,12 +53,12 @@ What is used, from where, and what was changed:
 - snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
 - snakehead/runtime/include/snakehead/int.hpp: Objects/floatobject.c (float_rem, _float_div_mod). Changes: two C++ functions; a zero divisor a fault.
 - snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
-- snakehead/runtime/include/snakehead/core/bigint.h: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C declarations over the tagged word.
-- snakehead/runtime/src/core/bigint.c: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: C over spans of 30-bit digits, scratch digits on the stack or in one block, the result a tagged word or a cell of the collector's heap; the recursive division over whole digits, in place; errors returned as a status; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
+- snakehead/runtime/include/snakehead/core/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: declarations of plain functions over the tagged word.
+- snakehead/runtime/src/core_bigint.cpp: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: free functions over spans of 30-bit digits, scratch digits on the stack or in one block, the result a tagged word or a cell of the collector's heap; the recursive division over whole digits, in place; errors returned as a status; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
 - snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: C++; one group size and separator; digits from std::to_chars.
-- snakehead/runtime/include/snakehead/core/text.h: Objects/unicodeobject.c (ADJUST_INDICES); Copyright (c) Corporation for National Research Initiatives. Changes: a C function over 64-bit positions, each given or not.
-- snakehead/runtime/src/core/text.c: Objects/unicodeobject.c (handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing); Copyright (c) Corporation for National Research Initiatives. Changes: C over UTF-8 with our own tables.
+- snakehead/runtime/include/snakehead/core/text.hpp: Objects/unicodeobject.c (ADJUST_INDICES); Copyright (c) Corporation for National Research Initiatives. Changes: a function over 64-bit positions, each given or not.
+- snakehead/runtime/src/core_text.cpp: Objects/unicodeobject.c (handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing); Copyright (c) Corporation for National Research Initiatives. Changes: over UTF-8 with our own tables.
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
 
 A. HISTORY OF THE SOFTWARE
@@ -444,7 +444,7 @@ helpers adapted from that file keep it:
 
 What is used, from where, and what was changed:
 - snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (see CPython above). Changes: see CPython above.
-- snakehead/runtime/src/core/text.c: Objects/unicodeobject.c (see CPython above). Changes: see CPython above.
+- snakehead/runtime/src/core_text.cpp: Objects/unicodeobject.c (see CPython above). Changes: see CPython above.
 
 --------------------------------------------------------------------
 The original string type implementation is:
@@ -483,7 +483,7 @@ The str methods' tables (case mappings and character properties, Unicode 16.0.0)
 from the Unicode Character Database, through CPython's str methods.
 
 What is used, from where, and what was changed:
-- snakehead/runtime/src/core/unicode.c: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
+- snakehead/runtime/src/core_unicode.cpp: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
 
 UNICODE LICENSE V3
 

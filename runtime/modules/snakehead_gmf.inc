@@ -36,4 +36,4 @@
 #endif
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
-#include "snakehead/core/bigint.h"   // the runtime's C core, which int.hpp calls
+#include "snakehead/core/bigint.hpp"   // the runtime's core, which int.hpp calls

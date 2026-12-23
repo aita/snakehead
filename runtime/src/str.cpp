@@ -7,7 +7,7 @@
 //   into a std::string from the right and reversed, with no separate counting pass;
 // - g_form()'s choice of exponent notation (decpt <= -4 or decpt > precision, one less with
 //   no type) from Python/pystrtod.c's format_float_short: digits from std::to_chars.
-// (what is adapted for the case mappings is in the C core, core/text.c.)
+// (what is adapted for the case mappings is in the core, core_text.cpp.)
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Copyright (c) Corporation
 // for National Research Initiatives (unicodeobject.c says so). Used under the
 // PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
@@ -60,9 +60,9 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
-#include "snakehead/core/bytes.h"
-#include "snakehead/core/text.h"
-#include "snakehead/core/unicode.h"
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/text.hpp"
+#include "snakehead/core/unicode.hpp"
 #endif
 
 namespace snakehead {
@@ -109,7 +109,7 @@ str type_repr(const Descriptor* d)
 
 namespace {
 
-// The C core's operations on text (snakehead/core/text.h, bytes.h) over views and strings
+// The core's operations on text (snakehead/core/text.hpp, bytes.hpp) over views and strings
 bool continuation(char b) { return snk_utf8_is_continuation(b); }
 std::int64_t code_points(std::string_view t) { return snk_utf8_length(t.data(), t.size()); }
 // The byte offset of code point i, 0 <= i <= length.
@@ -118,11 +118,16 @@ std::size_t offset_of(std::string_view t, std::int64_t length, std::int64_t i)
     return snk_utf8_offset(t.data(), t.size(), length, i);
 }
 // The code point starting at byte `at`, which moves past it.
-char32_t decode(std::string_view t, std::size_t& at) { return snk_utf8_decode(t.data(), t.size(), &at); }
+char32_t decode(std::string_view t, std::size_t& at)
+{
+    const snk_utf8_point p = snk_utf8_decode(t.data(), t.size(), at);
+    at = p.next;
+    return p.code;
+}
 void encode(char32_t c, std::string& out)
 {
-    char bytes[SNK_UTF8_MAX];
-    const std::size_t n = snk_utf8_encode(c, bytes);
+    char bytes[snk_utf8_max];
+    const std::size_t n = snk_utf8_encode(c, bytes, 0);
     if (n == 1)
         out += bytes[0];
     else
@@ -131,7 +136,7 @@ void encode(char32_t c, std::string& out)
 bool is_space(char32_t c) { return snk_is_space(c); }
 
 // The first match of p in t at `from` or after, and the last one: npos without one
-static_assert(std::string_view::npos == SNK_NOT_FOUND);
+static_assert(std::string_view::npos == snk_not_found);
 std::size_t find_in(std::string_view t, std::string_view p, std::size_t from = 0)
 {
     return snk_bytes_find(t.data(), t.size(), p.data(), p.size(), from);
@@ -141,9 +146,8 @@ std::int64_t count_in(std::string_view t, std::string_view p) { return snk_bytes
 
 std::string_view strip_view(std::string_view t, bool left, bool right)
 {
-    std::size_t begin = 0, end = t.size();
-    snk_text_strip(t.data(), &begin, &end, left, right);
-    return t.substr(begin, end - begin);
+    const snk_range r = snk_text_strip(t.data(), t.size(), left, right);
+    return t.substr(r.begin, r.end - r.begin);
 }
 
 std::vector<char32_t> decode_all(std::string_view t)
@@ -433,8 +437,11 @@ str repr(const str& s)
     const char quote = double_quotes ? '"' : '\'';
     std::string out(1, quote);
     char piece[256];
-    for (snk_text_cursor at{}; at.at < t.size();)
-        out.append(piece, snk_text_repr(piece, sizeof piece, t.data(), t.size(), quote, &at));
+    for (std::size_t at = 0; at < t.size();) {
+        const snk_piece p = snk_text_repr(piece, sizeof piece, t.data(), t.size(), quote, at);
+        out.append(piece, p.size);
+        at = p.at;
+    }
     out += quote;
     return str(std::move(out));
 }
@@ -490,8 +497,13 @@ str mapped(std::string_view t, snk_case how)
 {
     std::string out;
     char piece[256];
-    for (snk_text_cursor at{}; at.at < t.size();)
-        out.append(piece, snk_text_map_case(piece, sizeof piece, t.data(), t.size(), how, &at));
+    bool cased = false;
+    for (std::size_t at = 0; at < t.size();) {
+        const snk_case_piece p = snk_text_map_case(piece, sizeof piece, t.data(), t.size(), how, at, cased);
+        out.append(piece, p.size);
+        at = p.at;
+        cased = p.cased;
+    }
     return str(std::move(out));
 }
 
@@ -629,7 +641,9 @@ namespace {
 // The bounds of s[start:end] in code points (start may be past the end)
 void adjust(Bound start, Bound end, std::int64_t n, std::int64_t& a, std::int64_t& b)
 {
-    snk_adjust_range(start.given, start.value, end.given, end.value, n, &a, &b);
+    const snk_bounds r = snk_adjust_range(start.given, start.value, end.given, end.value, n);
+    a = r.begin;
+    b = r.end;
 }
 }  // namespace
 
@@ -1405,10 +1419,10 @@ std::string ascii_digits(std::string_view text)
 bool all_ascii(std::string_view text) { return snk_bytes_is_ascii(text.data(), text.size()); }
 
 // (str.hpp) what the core's parser says, as parse_int and parse_int_base return it
-int parse_status(snk_status status)
+int parse_status(const snk_parsed& p, std::int64_t& out)
 {
-    switch (status) {
-    case SNK_OK: return 0;
+    switch (p.status) {
+    case SNK_OK: out = p.value; return 0;
     case SNK_ERR_RANGE: return 2;
     case SNK_ERR_BASE: return 3;
     default: return 1;
@@ -1418,9 +1432,9 @@ int parse_status(snk_status status)
 int parse_int(std::string_view text, std::int64_t& out)
 {
     if (all_ascii(text))
-        return parse_status(snk_text_parse_int(text.data(), text.size(), &out));
+        return parse_status(snk_text_parse_int(text.data(), text.size()), out);
     const std::string ascii = ascii_digits(text);
-    return parse_status(snk_text_parse_int(ascii.data(), ascii.size(), &out));
+    return parse_status(snk_text_parse_int(ascii.data(), ascii.size()), out);
 }
 
 #if SNAKEHEAD_BIGINT
@@ -1454,9 +1468,9 @@ Int parse_big(std::string_view text, int base)
 int parse_int_base(std::string_view text, int base, std::int64_t& out)
 {
     if (all_ascii(text))
-        return parse_status(snk_text_parse_int_base(text.data(), text.size(), base, &out));
+        return parse_status(snk_text_parse_int_base(text.data(), text.size(), base), out);
     const std::string ascii = ascii_digits(text);
-    return parse_status(snk_text_parse_int_base(ascii.data(), ascii.size(), base, &out));
+    return parse_status(snk_text_parse_int_base(ascii.data(), ascii.size(), base), out);
 }
 
 bool parse_float(std::string_view text, double& out)

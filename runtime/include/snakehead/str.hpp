@@ -108,7 +108,7 @@ public:
 
     // Case and class methods with CPython's results on any text: full case mappings (special
     // casings: 'ß'.upper() == 'SS') and the final sigma rule wherever CPython lowers a
-    // character, from Unicode tables generated from CPython 3.14 (runtime/src/unicode_data.cpp,
+    // character, from Unicode tables generated from CPython 3.14 (runtime/src/core_unicode.cpp,
     // tools/unicode_tables.py). The names of the predicates end in _: the C library may define
     // isascii and the like as macros.
     str upper() const;

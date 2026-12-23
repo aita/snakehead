@@ -1,11 +1,12 @@
-// The C core's text and bytes (snakehead/core/text.h, bytes.h; docs/design/c-core.md) through their
-// C interface: results that come in pieces are the same whatever the room, searches and positions
+// The core's text and bytes (snakehead/core/text.hpp, bytes.hpp; docs/design/c-core.md) through their
+// own interface: results that come in pieces are the same whatever the room, searches and positions
 // at their edges, the UTF-8 scan, and the statuses with what is written beside them. str's and
 // bytes' methods against CPython are the corpus's. Built and run by tests/runtime_test.py; exits 0
 // when every check holds.
-#include "snakehead/core/bytes.h"
-#include "snakehead/core/text.h"
-#include "snakehead/core/unicode.h"
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/text.hpp"
+#include "snakehead/core/unicode.hpp"
+#include "snakehead/low.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -47,13 +48,14 @@ void in_pieces()
     std::string t;
     for (int i = 0; i < 40; ++i)
         t += "aZ \xCE\xA3\xCE\xAF\xCF\x83\xCF\x85\xCF\x86\xCE\xBF\xCE\xA3 \xCE\x90\xEF\xAC\x83\xC5\x89\xC7\x85\xF0\x90\x90\x80'\"\\\t\n\x01\x7F\xC2\x85\xED\xA0\x80\xF3\xA0\x80\x81\xE6\xBC\xA2";
-    for (snk_case how = SNK_CASE_UPPER; how <= SNK_CASE_SWAP; ++how) {
+    for (const snk_case how : {SNK_CASE_UPPER, SNK_CASE_LOWER, SNK_CASE_FOLD, SNK_CASE_TITLE, SNK_CASE_CAPITALIZE, SNK_CASE_SWAP}) {
         const auto map = [&](std::size_t room) {
-            snk_text_cursor c{};
+            bool cased = false;
             return pieces(room, t.size(), [&](char* out, std::size_t& at) {
-                const std::size_t n = snk_text_map_case(out, room, t.data(), t.size(), how, &c);
-                at = c.at;
-                return n;
+                const snk_case_piece p = snk_text_map_case(out, room, t.data(), t.size(), how, at, cased);
+                at = p.at;
+                cased = p.cased;
+                return p.size;
             });
         };
         const std::string whole = map(t.size() * 12 + SNK_PIECE_MIN);
@@ -62,15 +64,18 @@ void in_pieces()
         expect(whole != t && snk_utf8_length(whole.data(), whole.size()) >= snk_utf8_length(t.data(), t.size()), "a mapping maps");
     }
     const auto text_repr = [&](std::size_t room) {
-        snk_text_cursor c{};
         return pieces(room, t.size(), [&](char* out, std::size_t& at) {
-            const std::size_t n = snk_text_repr(out, room, t.data(), t.size(), '\'', &c);
-            at = c.at;
-            return n;
+            const snk_piece p = snk_text_repr(out, room, t.data(), t.size(), '\'', at);
+            at = p.at;
+            return p.size;
         });
     };
     const auto bytes_repr = [&](std::size_t room) {
-        return pieces(room, t.size(), [&](char* out, std::size_t& at) { return snk_bytes_repr(out, room, t.data(), t.size(), '"', &at); });
+        return pieces(room, t.size(), [&](char* out, std::size_t& at) {
+            const snk_piece p = snk_bytes_repr(out, room, t.data(), t.size(), '"', at);
+            at = p.at;
+            return p.size;
+        });
     };
     const std::string whole = text_repr(t.size() * 10 + SNK_PIECE_MIN), raw = bytes_repr(t.size() * 4 + 4);
     expect(whole.find("\\'\"\\\\\\t\\n\\x01\\x7f\\x85\\ud800\\U000e0001\xE6\xBC\xA2") != std::string::npos, "repr's escapes");
@@ -116,39 +121,72 @@ void scans()
                           Case{"\xE6\xBCz", SNK_UTF8_INVALID_CONTINUATION, 0, 2}, Case{"\xED\xA0\x80", SNK_UTF8_INVALID_CONTINUATION, 0, 1},
                           Case{"\xE0\x9F\x80", SNK_UTF8_INVALID_CONTINUATION, 0, 1}, Case{"\xF4\x90\x80\x80", SNK_UTF8_INVALID_CONTINUATION, 0, 1},
                           Case{"\xF0\x90\x80", SNK_UTF8_UNEXPECTED_END, 0, 3}}) {
-        std::size_t start = 0, end = 0;
-        expect(snk_utf8_scan(c.bytes.data(), c.bytes.size(), &start, &end) == c.fault && start == c.start && end == c.end,
+        const snk_utf8_check r = snk_utf8_scan(c.bytes.data(), c.bytes.size(), 0);
+        expect(r.fault == c.fault && r.start == c.start && r.end == c.end,
                "the ill-formed sequence CPython's decoder reports");
     }
     expect(snk_utf8_has_surrogate("a\xED\xA0\x80", 4) && !snk_utf8_has_surrogate("\xED\x9F\xBF\xED", 4), "a surrogate");
     for (std::uint32_t c : {0u, 0x7Fu, 0x80u, 0x7FFu, 0x800u, 0xD800u, 0xFFFFu, 0x10000u, 0x10FFFFu}) {
-        char out[SNK_UTF8_MAX];
-        const std::size_t n = snk_utf8_encode(c, out);
-        std::size_t at = 0;
-        expect(snk_utf8_decode(out, n, &at) == c && at == n && snk_utf8_back(out, n) == 0, "a code point there and back");
+        char out[snk_utf8_max];
+        const std::size_t n = snk_utf8_encode(c, out, 0);
+        const snk_utf8_point p = snk_utf8_decode(out, n, 0);
+        expect(p.code == c && p.next == n && snk_utf8_back(out, n) == 0, "a code point there and back");
     }
-    expect(snk_unicode_lookup(0xFFFFFFFFu)->flags == 0 && (snk_unicode_lookup('A')->flags & SNK_UNICODE_UPPER) != 0, "records of any value");
+    expect(snk_unicode_flags(0xFFFFFFFFu) == 0 && (snk_unicode_flags('A') & SNK_UNICODE_UPPER) != 0, "records of any value");
 }
 
 void statuses()
 {
     const auto parse = [](std::string_view t, int base, std::int64_t& v) {
-        return base == 10 ? snk_text_parse_int(t.data(), t.size(), &v) : snk_text_parse_int_base(t.data(), t.size(), base, &v);
+        const snk_parsed p = base == 10 ? snk_text_parse_int(t.data(), t.size()) : snk_text_parse_int_base(t.data(), t.size(), base);
+        v = p.value;
+        return p.status;
     };
     std::int64_t v = 7;
     expect(parse(" -9223372036854775808\n", 10, v) == SNK_OK && v == INT64_MIN, "the least int64");
     v = 7;
-    expect(parse("9223372036854775808", 10, v) == SNK_ERR_RANGE && v == 7, "past 64 bits, nothing written");
+    expect(parse("9223372036854775808", 10, v) == SNK_ERR_RANGE && v == 0, "past 64 bits, the value 0");
     expect(parse("99999999999999999999x", 10, v) == SNK_ERR_SYNTAX && parse("", 10, v) == SNK_ERR_SYNTAX && parse("1__0", 10, v) == SNK_ERR_SYNTAX,
            "syntax comes before the range");
     expect(parse("1", 1, v) == SNK_ERR_BASE && parse("1", 37, v) == SNK_ERR_BASE, "a base that is none");
     expect(parse("0x_fF", 0, v) == SNK_OK && v == 255 && parse("0b1", 16, v) == SNK_OK && v == 177 && parse("012", 0, v) == SNK_ERR_SYNTAX, "prefixes");
     char out[16];
-    std::size_t size = 0;
-    expect(snk_bytes_from_hex(out, &size, " 0a Ff", 6) == SNK_OK && size == 2 && out[0] == 10 && out[1] == '\xFF', "hexadecimal");
-    expect(snk_bytes_from_hex(out, &size, "0a 1", 4) == SNK_ERR_ODD_LENGTH, "half a pair");
-    expect(snk_bytes_from_hex(out, &size, "0a g1", 5) == SNK_ERR_SYNTAX && size == 3, "where the bad digit is");
-    expect(snk_bytes_from_hex(out, &size, "zz\xC3\xA9", 4) == SNK_ERR_SYNTAX && size == 2, "a character that is not ASCII first");
+    const auto unhex = [&](std::string_view t) { return snk_bytes_from_hex(out, t.data(), t.size()); };
+    expect(unhex(" 0a Ff").status == SNK_OK && unhex(" 0a Ff").size == 2 && out[0] == 10 && out[1] == '\xFF', "hexadecimal");
+    expect(unhex("0a 1").status == SNK_ERR_ODD_LENGTH, "half a pair");
+    expect(unhex("0a g1").status == SNK_ERR_SYNTAX && unhex("0a g1").size == 3, "where the bad digit is");
+    expect(unhex("zz\xC3\xA9").status == SNK_ERR_SYNTAX && unhex("zz\xC3\xA9").size == 2, "a character that is not ASCII first");
+}
+
+// snakehead/low.hpp's operations that no part of the core uses yet
+void operations()
+{
+    namespace low = snakehead::low;
+    expect(low::add_overflow<std::int64_t>(INT64_MAX, 1).overflow && low::add_overflow<std::int64_t>(INT64_MAX, 1).value == INT64_MIN, "a sum that wraps");
+    expect(!low::sub_overflow<std::int64_t>(-1, INT64_MAX).overflow && low::sub_overflow<std::uint64_t>(0, 1).overflow, "differences");
+    expect(low::mul_overflow<std::int64_t>(INT64_MIN, -1).overflow && low::mul_overflow<std::uint64_t>(3, 5).value == 15, "products");
+    const low::Wide w = low::mul_wide(UINT64_MAX, UINT64_MAX);
+    expect(w.lo == 1 && w.hi == UINT64_MAX - 1, "the 128-bit product");
+    expect(low::count_zeros(std::uint32_t{0}) == 32 && low::count_zeros(std::uint32_t{1}) == 31 && low::count_zeros(std::uint64_t{0}) == 64
+               && low::count_zeros(std::uint64_t{1} << 40) == 23 && low::count_ones(UINT64_MAX) == 64 && low::count_ones(0x8001) == 2, "bits counted");
+    expect(low::byte_swap(std::uint32_t{0x01020304}) == 0x04030201u && low::byte_swap(std::uint64_t{0x0102030405060708}) == 0x0807060504030201u, "bytes swapped");
+    expect(low::double_of(low::bits_of(-1.5)) == -1.5 && low::bits_of(1.0) == 0x3FF0000000000000u, "a double's bits");
+    unsigned char raw[16] = {};
+    low::store_at<std::uint32_t>(raw, 3, 0xAABBCCDDu);
+    expect(low::load_at<std::uint32_t>(raw, 3) == 0xAABBCCDDu && raw[2] == 0 && raw[7] == 0, "a load and a store of no alignment");
+    low::copy(nullptr, nullptr, 0);
+    low::fill(nullptr, 1, 0);
+    expect(low::equal(nullptr, nullptr, 0) && low::find_byte(nullptr, 1, 0) == 0, "no bytes, no pointer");
+    expect(low::pointer(low::address(raw)) == raw && low::at(raw, 16) == raw + 16, "addresses");
+    std::uint32_t a = 5;
+    expect(low::fetch_add<std::uint32_t>(&a, 2, low::Order::relaxed) == 5 && low::fetch_or<std::uint32_t>(&a, 8, low::Order::acq_rel) == 7
+               && low::fetch_and<std::uint32_t>(&a, 12, low::Order::release) == 15 && low::exchange<std::uint32_t>(&a, 1, low::Order::seq_cst) == 12, "atomics");
+    const low::Exchanged<std::uint32_t> no = low::compare_exchange<std::uint32_t>(&a, 9, 2, low::Order::seq_cst, low::Order::relaxed);
+    const low::Exchanged<std::uint32_t> yes = low::compare_exchange<std::uint32_t>(&a, 1, 2, low::Order::seq_cst, low::Order::relaxed);
+    expect(!no.done && no.found == 1 && yes.done && low::atomic_load(&a, low::Order::acquire) == 2, "compare and exchange");
+    low::fence(low::Order::seq_cst);
+    low::atomic_store<std::uint32_t>(&a, 3, low::Order::release);
+    expect(a == 3, "an atomic store");
 }
 
 }  // namespace
@@ -159,6 +197,7 @@ int main()
     searches();
     scans();
     statuses();
-    std::printf("core_text: %d failures\n", failures);
+    operations();
+    std::printf("system_text: %d failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

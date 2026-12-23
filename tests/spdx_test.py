@@ -41,8 +41,8 @@ COMMENT = {
 }
 
 OTHER = {
-    "runtime/include/snakehead/core/unicode.h": "MIT AND Unicode-3.0",
-    "runtime/src/core/unicode.c": "MIT AND Unicode-3.0",
+    "runtime/include/snakehead/core/unicode.hpp": "MIT AND Unicode-3.0",
+    "runtime/src/core_unicode.cpp": "MIT AND Unicode-3.0",
     "bench/bintrees_gc/bintrees.py": "MIT AND BSD-3-Clause",
 }
 

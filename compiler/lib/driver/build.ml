@@ -400,13 +400,6 @@ let gc_source runtime =
   let file = if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then "mini.cpp" else "gc.cpp" in
   Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" file))
 
-(* The units of the runtime's C core (runtime/src/core/*.c, docs/design/c-core.md): C in both
-   forms, their objects snakehead_core_*. *)
-let core_sources runtime =
-  let dir = Filename.concat runtime (Filename.concat "src" "core") in
-  List.map (Filename.concat dir)
-    (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".c") (Array.to_list (Sys.readdir dir))))
-
 (* The newest file of the runtime (which holds the collector, and snakehead/class/class.hpp, the
    header on the standard library that host C++ may include on its own): a runtime object older
    than it is rebuilt. *)
@@ -481,9 +474,8 @@ let copy_file_atomic src dst =
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
-   once, in them; and the collector's source (runtime/src/gc/gc.cpp) and the C core's
-   (runtime/src/core), ordinary translation units
-   in both forms (the module's global module fragment includes their headers). Returns each
+   once, in them; and the collector's source (runtime/src/gc/gc.cpp), an ordinary translation unit
+   in both forms (the module's global module fragment includes its headers). Returns each
    object with its stamp (what its <object>.key will hold: the key, and when it was built, a
    line that changes at each compile, so that the program's objects, keyed by it, are compiled
    again against a new BMI) and the jobs that compile those not up to date. *)
@@ -498,8 +490,7 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
       List.map (fun n -> (Filename.concat "src" n, false, [], "snakehead_rt_"))
         (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".cpp") (Array.to_list (Sys.readdir (Filename.concat runtime "src"))))) in
   let units = List.map (fun (src, interface, waits, prefix) -> (Filename.concat runtime src, interface, waits, prefix)) units
-              @ [ (gc_source runtime, false, [], "snakehead_") ]
-              @ List.map (fun src -> (src, false, [], "snakehead_core_")) (core_sources runtime) in
+              @ [ (gc_source runtime, false, [], "snakehead_") ] in
   (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
      with other flags (<object>.key: the profile, link-time optimisation, the debug information,
      SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
@@ -556,9 +547,8 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
           (* the key goes first: a build stopped before the object is written leaves none *)
           if Sys.file_exists kf then Sys.remove kf;
           let stamp = Printf.sprintf "%s\nbuilt %.6f %d" key (Unix.gettimeofday ()) (Unix.getpid ()) in
-          let steps =
-            if Filename.check_suffix src ".c" then Toolchain.core_compile_steps t ~include_dir src obj
-            else Toolchain.compile_steps t ~include_dir ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules src obj in
+          let steps = Toolchain.compile_steps t ~include_dir
+              ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules src obj in
           (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
              ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
     (* after the compiles: what was built goes into the cache, atomically per file (two builds

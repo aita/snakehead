@@ -13,8 +13,8 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
-#include "snakehead/core/bytes.h"
-#include "snakehead/core/text.h"
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/text.hpp"
 #endif
 
 namespace snakehead {
@@ -63,10 +63,12 @@ bool bytes_fit(std::uint64_t count, std::uint64_t limit, const char* overflow)
     return true;
 }
 
-// The C core's operations (snakehead/core/bytes.h, text.h) over views
+// The core's operations (snakehead/core/bytes.hpp, text.hpp) over views
 void byte_adjust(Bound start, Bound end, std::int64_t n, std::int64_t& s, std::int64_t& e)
 {
-    snk_adjust_range(start.given, start.value, end.given, end.value, n, &s, &e);
+    const snk_bounds r = snk_adjust_range(start.given, start.value, end.given, end.value, n);
+    s = r.begin;
+    e = r.end;
 }
 
 std::size_t byte_find_in(std::string_view s, std::string_view part, std::size_t from)
@@ -105,8 +107,11 @@ std::vector<char32_t> points_of(std::string_view t)
 {
     std::vector<char32_t> out;
     out.reserve(t.size());
-    for (std::size_t at = 0; at < t.size();)
-        out.push_back(snk_utf8_decode(t.data(), t.size(), &at));
+    for (std::size_t at = 0; at < t.size();) {
+        const snk_utf8_point p = snk_utf8_decode(t.data(), t.size(), at);
+        out.push_back(p.code);
+        at = p.next;
+    }
     return out;
 }
 
@@ -167,7 +172,7 @@ void fault_handler(std::string_view h)
 // backslashreplace's escape of a code point an encoder could not take: \xNN, \uNNNN or \UNNNNNNNN
 void append_escape(std::string& out, char32_t c)
 {
-    char hex[SNK_ESCAPE_MAX];
+    char hex[snk_escape_max];
     out.append(hex, snk_escape_hex(hex, c));
 }
 
@@ -181,8 +186,8 @@ void append_byte_escape(std::string& out, unsigned char b)
 // points that the codec can take)
 void append_utf8(std::string& out, char32_t c)
 {
-    char encoded[SNK_UTF8_MAX];
-    const std::size_t n = snk_utf8_encode(c, encoded);
+    char encoded[snk_utf8_max];
+    const std::size_t n = snk_utf8_encode(c, encoded, 0);
     if (n == 1)
         out += encoded[0];
     else
@@ -462,16 +467,14 @@ std::string bytes_replace(std::string_view s, std::string_view old, std::string_
 
 std::string_view bytes_strip(std::string_view s, bool left, bool right)
 {
-    std::size_t a = 0, b = s.size();
-    snk_bytes_strip(s.data(), &a, &b, left, right);
-    return s.substr(a, b - a);
+    const snk_range r = snk_bytes_strip(s.data(), s.size(), left, right);
+    return s.substr(r.begin, r.end - r.begin);
 }
 
 std::string_view bytes_strip(std::string_view s, std::string_view chars, bool left, bool right)
 {
-    std::size_t a = 0, b = s.size();
-    snk_bytes_strip_set(s.data(), &a, &b, chars.data(), chars.size(), left, right);
-    return s.substr(a, b - a);
+    const snk_range r = snk_bytes_strip_set(s.data(), s.size(), chars.data(), chars.size(), left, right);
+    return s.substr(r.begin, r.end - r.begin);
 }
 
 std::string bytes_upper(std::string_view s)
@@ -499,9 +502,9 @@ std::string bytes_hex(std::string_view s)
 std::string bytes_fromhex(std::string_view text)
 {
     std::string out(text.size() / 2, '\0');
-    std::size_t size = 0;   // the bytes made, or with an error where it is
-    switch (snk_bytes_from_hex(out.data(), &size, text.data(), text.size())) {
-    case SNK_OK: out.resize(size); return out;
+    const snk_unhexed r = snk_bytes_from_hex(out.data(), text.data(), text.size());
+    switch (r.status) {
+    case SNK_OK: out.resize(r.size); return out;
     case SNK_ERR_ODD_LENGTH: {
         const std::string_view m = "fromhex() arg must contain an even number of hexadecimal digits";
         defer_fault(FaultKind::ValueError, m.data(), m.size());
@@ -509,7 +512,7 @@ std::string bytes_fromhex(std::string_view text)
     }
     default:
         defer_built(FaultKind::ValueError, [&] {
-            return "non-hexadecimal number found in fromhex() arg at position " + std::to_string(size);
+            return "non-hexadecimal number found in fromhex() arg at position " + std::to_string(r.size);
         });
     }
     return std::string();
@@ -564,8 +567,11 @@ std::string bytes_repr(std::string_view s)
     std::string out = "b";
     out += quote;
     char piece[256];
-    for (std::size_t at = 0; at < s.size();)
-        out.append(piece, snk_bytes_repr(piece, sizeof piece, s.data(), s.size(), quote, &at));
+    for (std::size_t at = 0; at < s.size();) {
+        const snk_piece p = snk_bytes_repr(piece, sizeof piece, s.data(), s.size(), quote, at);
+        out.append(piece, p.size);
+        at = p.at;
+    }
     out += quote;
     return out;
 }
@@ -577,8 +583,11 @@ std::string bytes_repr(std::string_view s)
 str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname)
 {
     std::string out;
-    std::size_t from = 0, start = 0, end = 0;   // from: what is decoded already
-    while (const snk_utf8_fault fault = snk_utf8_scan(s.data(), s.size(), &start, &end)) {
+    std::size_t from = 0;   // what is decoded already
+    for (;;) {
+        const auto [start, end, fault] = snk_utf8_scan(s.data(), s.size(), from);
+        if (fault == SNK_UTF8_OK)
+            break;
         if (from == 0)
             out.reserve(s.size());
         out += s.substr(from, start - from);
@@ -596,7 +605,7 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
                 append_byte_escape(out, static_cast<unsigned char>(s[k]));
             break;
         }
-        from = start = end;
+        from = end;
     }
     if (from == 0)   // (no fault: one that starts at 0 ends past it)
         return str(s);

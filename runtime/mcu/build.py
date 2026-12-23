@@ -168,8 +168,6 @@ def main() -> int:
     jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
     for src in b["c_sources"]:  # type: ignore[attr-defined]
         jobs.append(([b["cc"]] + cflags, src, objdir / (src.stem + ".c.o")))  # type: ignore[list-item, operator]
-    for src in sorted((RUNTIME / "src" / "core").glob("*.c")):   # the runtime's C core
-        jobs.append(([b["cc"], "-std=c11", "-ffp-contract=off"] + cflags, src, objdir / (src.stem + ".core.o")))  # type: ignore[list-item, operator]
     cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"]  # type: ignore[operator, list-item]
     rt = sorted((RUNTIME / "src").glob("*.cpp")) + [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "freertos" / "snakehead_freertos.cpp"]
     for src in rt:

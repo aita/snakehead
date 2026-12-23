@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Snakehead runtime, bigint: the C++ side of Python's int of any size (bigint.hpp). The
-// arithmetic is the C core's (snakehead/core/bigint.h, runtime/src/core/bigint.c); here are the
+// arithmetic is the core's (snakehead/core/bigint.hpp, runtime/src/core_bigint.cpp); here are the
 // cells it asks the collector for, the exceptions its statuses become, and the texts it writes as
 // std::strings.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -12,7 +12,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/snakehead.hpp"
-#include "snakehead/core/bigint.h"
+#include "snakehead/core/bigint.hpp"
 #endif
 
 namespace snakehead::bigint {
@@ -23,8 +23,8 @@ const Descriptor Big::descriptor = detail::runtime_descriptor<Big>("int", Kind::
 namespace {
 
 // The core's view of a Big is the Big
-static_assert(shift == SNK_DIGIT_BITS && std::is_same_v<digit, snk_digit> && std::is_same_v<word, snk_word>);
-static_assert(sizeof(Big) == SNK_BIG_HEADER && offsetof(Constant<1>, digits) == SNK_BIG_HEADER);
+static_assert(shift == snk_digit_bits && std::is_same_v<digit, snk_digit> && std::is_same_v<word, snk_word>);
+static_assert(sizeof(Big) == snk_big_header && offsetof(Constant<1>, digits) == snk_big_header);
 static_assert(offsetof(Constant<1>, capacity) == offsetof(snk_big, capacity) && offsetof(Constant<1>, size) == offsetof(snk_big, size));
 
 Big* big(snk_big* b) { return reinterpret_cast<Big*>(b); }
@@ -45,18 +45,18 @@ SNAKEHEAD_COLD void raise_status(snk_status status)
     }
 }
 
-// A result written with its status, the exception raised for an error (the result is then 0)
-template <class T>
-SNAKEHEAD_INLINE T checked(snk_status status, const T& result)
+// A result with its status, the exception raised for an error (the result is then 0)
+template <class R>
+SNAKEHEAD_INLINE auto checked(const R& r)
 {
-    if (status != SNK_OK) [[unlikely]]
-        raise_status(status);
-    return result;
+    if (r.status != SNK_OK) [[unlikely]]
+        raise_status(r.status);
+    return r.value;
 }
 
 std::string exceeds_to_str()
 {
-    return "Exceeds the limit (" + std::to_string(SNK_INT_MAX_STR_DIGITS)
+    return "Exceeds the limit (" + std::to_string(snk_int_max_str_digits)
          + " digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit";
 }
 
@@ -66,21 +66,17 @@ std::string exceeds_to_str()
 
 word from_digits(std::string_view text, int base, bool negative)
 {
-    word w = 0;
-    if (snk_int_from_digits(text.data(), text.size(), base, negative, &w) != SNK_OK) [[unlikely]] {
-        const std::string message = "Exceeds the limit (" + std::to_string(SNK_INT_MAX_STR_DIGITS)
+    const snk_int_result r = snk_int_from_digits(text.data(), text.size(), base, negative);
+    if (r.status != SNK_OK) [[unlikely]] {
+        const std::string message = "Exceeds the limit (" + std::to_string(snk_int_max_str_digits)
             + " digits) for integer string conversion: value has " + std::to_string(text.size())
             + " digits; use sys.set_int_max_str_digits() to increase the limit";
         raise_kind(FaultKind::ValueError, message.c_str());
     }
-    return w;
+    return r.value;
 }
 
-word from_double(double x)
-{
-    word w = 0;
-    return checked(snk_int_from_double(x, &w), w);
-}
+word from_double(double x) { return checked(snk_int_from_double(x)); }
 
 std::int64_t as_index(word w)
 {
@@ -102,55 +98,37 @@ std::int64_t as_count(word w)
 
 word divmod(word a, word b, word* rem)
 {
-    word q = 0;
-    return checked(snk_int_divmod(a, b, &q, rem), q);
+    const snk_int_division d = snk_int_divmod(a, b);
+    if (d.status != SNK_OK) [[unlikely]]
+        raise_status(d.status);
+    *rem = d.rem;
+    return d.quo;
 }
 
-word floordiv(word a, word b) { return divmod(a, b, nullptr); }
-
-word mod(word a, word b)
-{
-    word r = 0;
-    return checked(snk_int_divmod(a, b, nullptr, &r), r);
-}
-
-word lshift(word a, word n)
-{
-    word r = 0;
-    return checked(snk_int_lshift(a, n, &r), r);
-}
-
-word rshift(word a, word n)
-{
-    word r = 0;
-    return checked(snk_int_rshift(a, n, &r), r);
-}
-
-word pow_mod(word a, word n, word m)
-{
-    word r = 0;
-    return checked(snk_int_pow_mod(a, n, m, &r), r);
-}
+word floordiv(word a, word b) { return checked(snk_int_floordiv(a, b)); }
+word mod(word a, word b) { return checked(snk_int_mod(a, b)); }
+word lshift(word a, word n) { return checked(snk_int_lshift(a, n)); }
+word rshift(word a, word n) { return checked(snk_int_rshift(a, n)); }
+word pow_mod(word a, word n, word m) { return checked(snk_int_pow_mod(a, n, m)); }
 
 // -- float -------------------------------------------------------------------------------
 
 double to_double(word a)
 {
-    double x = 0.0;
-    if (snk_int_to_double(a, &x) != SNK_OK) [[unlikely]]
+    const snk_int_float r = snk_int_to_double(a);
+    if (r.status != SNK_OK) [[unlikely]]
         raise_kind(FaultKind::OverflowError, "int too large to convert to float");
-    return x;
+    return r.value;
 }
 
 double truediv(word a, word b)
 {
-    double x = 0.0;
-    const snk_status status = snk_int_truediv(a, b, &x);
-    if (status == SNK_ERR_FLOAT_OVERFLOW) [[unlikely]] {
+    const snk_int_float r = snk_int_truediv(a, b);
+    if (r.status == SNK_ERR_FLOAT_OVERFLOW) [[unlikely]] {
         raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
-        return x;
+        return r.value;
     }
-    return checked(status, x);
+    return checked(r);
 }
 
 // -- text --------------------------------------------------------------------------------
@@ -178,13 +156,13 @@ std::string to_base(word w, int base, bool prefix)
 
 }  // namespace snakehead::bigint
 
-// -- what the C core asks of the runtime (snakehead/core/base.h, bigint.h) ------------------
+// -- what the core asks of the runtime (snakehead/core/base.hpp, bigint.hpp) ----------------
 
 extern "C" {
 
-void snk_rt_out_of_memory(void) { snakehead::gc_failed(snakehead::gc::Status::out_of_memory); }
+void snk_rt_out_of_memory() { snakehead::gc_failed(snakehead::gc::Status::out_of_memory); }
 
-snk_big* snk_rt_big_new(size_t digits)
+snk_big* snk_rt_big_new(std::size_t digits)
 {
     using namespace snakehead;
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();

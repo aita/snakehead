@@ -71,7 +71,6 @@ def main() -> int:
     else:
         flags.append("-DSNAKEHEAD_NO_MODULES")
     flags += profiles.defines(vm_options, board=False)
-    c_flags = [f for f in flags if f not in ("-std=c++20", "-fno-exceptions", "-fno-rtti", "-Wno-reserved-module-identifier")]
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue, the runtime's objects are shared with every such build, in build/vm, and
@@ -90,12 +89,9 @@ def main() -> int:
         return f"{src}:\n{r.stderr}" if r.returncode != 0 else ""
 
     def compile_one(src: pathlib.Path, extra: list[str] = [], newest: float = 0.0, where: pathlib.Path = objdir) -> tuple[pathlib.Path, str]:
-        in_core = src.suffix == ".c" and src.parent == RUNTIME / "src" / "core"
-        obj = where / (("core_" if in_core else "") + src.stem + ".o")
+        obj = where / (src.stem + ".o")
         if obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, headers, newest):
             return obj, ""
-        if in_core:   # the runtime's C core (docs/design/c-core.md)
-            return obj, run([a.cxx, "-x", "c", "-std=c11", *c_flags, "-c", str(src), "-o", str(obj)], src)
         return obj, run([a.cxx, *flags, *extra, "-c", str(src), "-o", str(obj)], src)
 
     # a module interface: its BMI (named as the module, where -fprebuilt-module-path finds it), then
@@ -130,7 +126,6 @@ def main() -> int:
         sources = [RUNTIME / "modules" / "snakehead_impl.cpp"]
     else:
         sources = sorted((RUNTIME / "src").glob("*.cpp"))
-    sources += sorted((RUNTIME / "src" / "core").glob("*.c"))
     sources += [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "vm.cpp"]
     hosts = [pathlib.Path(s) for s in a.host_source if not s.endswith((".cppm", ".ixx"))]
     if a.host_glue:

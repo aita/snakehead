@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""The runtime's own C++ tests (tests/runtime/*.cpp): each built with the runtime's sources, its C
-core (runtime/src/core) and the collector (runtime/src/gc) in the header form, then run; a test
-exits 0 when it passes.
+"""The runtime's own C++ tests (tests/runtime/*.cpp): each built with the runtime's sources and
+the collector (runtime/src/gc) in the header form, then run; a test exits 0 when it passes.
 
     python tests/runtime_test.py [--cc clang|gcc] [--sanitize | --tsan] [--store-entry] [--gc-mini[=BYTES]]
 
@@ -108,11 +107,7 @@ def main() -> int:
         link.append("-pthread")
     exe_suffix = ".exe" if sys.platform == "win32" else ""
     obj_suffix = ".obj" if sys.platform == "win32" else ".o"
-    shared = sorted((RUNTIME / "src").glob("*.cpp")) + [MINI_SOURCE if args.gc_mini is not None else GC_SOURCE]
-    # the C core (runtime/src/core): C11, with the same flags but C++'s own
-    core = sorted((RUNTIME / "src" / "core").glob("*.c"))
-    c_flags = ["-x", "c", "-std=c11", "-ffp-contract=off", "-Wall", "-Wextra", "-Werror",
-               *(f for f in flags if f not in ("-std=c++20", "-fno-exceptions", "-fno-rtti"))]
+    shared = sorted((ROOT / "runtime" / "src").glob("*.cpp")) + [MINI_SOURCE if args.gc_mini is not None else GC_SOURCE]
     tests = sorted((ROOT / "tests" / "runtime").glob("*.cpp"))
     if args.gc_mini is not None:
         tests = [t for t in tests if GC_MINI_SKIP_MARK not in t.read_text(encoding="utf-8")]
@@ -123,10 +118,9 @@ def main() -> int:
     for wrap in ([False, True] if no_bigint else [False]):
         mode = ["-DSNAKEHEAD_BIGINT=0"] if wrap else []
         objects = []
-        for src in shared + core:
-            in_c = src.suffix == ".c"
-            obj = out / (("core-" if in_c else "") + src.stem + ("-wrap" if wrap else "") + obj_suffix)
-            r = subprocess.run([cxx, *(c_flags if in_c else flags), *mode, "-c", str(src), "-o", str(obj)], check=False)
+        for src in shared:
+            obj = out / (src.stem + ("-wrap" if wrap else "") + obj_suffix)
+            r = subprocess.run([cxx, *flags, *mode, "-c", str(src), "-o", str(obj)], check=False)
             if r.returncode != 0:
                 print(f"FAIL compiling {src}" + (" (SNAKEHEAD_BIGINT 0)" if wrap else ""))
                 return 1

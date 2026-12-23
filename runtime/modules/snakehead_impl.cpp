@@ -78,11 +78,13 @@ module;
 #include "snakehead/gc/gc.hpp"
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
-// the runtime's C core: its units (runtime/src/core/*.c) are not the module's, but C's
-#include "snakehead/core/bigint.h"
-#include "snakehead/core/bytes.h"
-#include "snakehead/core/text.h"
-#include "snakehead/core/unicode.h"
+// the runtime's core and what it is written with: C linkage, so not attached to the module
+#include <float.h>
+#include "snakehead/low.hpp"
+#include "snakehead/core/bigint.hpp"
+#include "snakehead/core/bytes.hpp"
+#include "snakehead/core/text.hpp"
+#include "snakehead/core/unicode.hpp"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
 
 module snakehead;
@@ -96,6 +98,10 @@ extern "C++" {
 #include "../src/builtins.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
+#include "../src/core_bigint.cpp"
+#include "../src/core_bytes.cpp"
+#include "../src/core_text.cpp"
+#include "../src/core_unicode.cpp"
 #include "../src/dynamic.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"

@@ -119,14 +119,26 @@ inline constexpr word from_small(std::int64_t v) { return static_cast<word>(stat
 inline constexpr std::int64_t small_value(word w) { return w >> 1; }
 inline constexpr word from_bool(bool b) { return b ? true_word : false_word; }
 // The library's functions the Int's slow paths call (bigint.hpp says what each does). The library
-// is the C core's (snakehead/core/bigint.h); an operation that cannot raise is its call, and one
+// is the core's (snakehead/core/bigint.hpp); an operation that cannot raise is its call, and one
 // that can turns the status into the exception (bigint.cpp).
 inline word from_i64(std::int64_t v) { return snk_int_from_i64(v); }
 inline word from_u64(std::uint64_t v) { return snk_int_from_u64(v); }
 inline word from_i128(std::int64_t hi, std::uint64_t lo) { return snk_int_from_i128(hi, lo); }   // the two's complement halves
 SNAKEHEAD_RAISES word from_double(double x);
-inline bool to_i64(word w, std::int64_t& out) { return snk_int_to_i64(w, &out); }
-inline bool to_u64(word w, std::uint64_t& out) { return snk_int_to_u64(w, &out); }
+inline bool to_i64(word w, std::int64_t& out)
+{
+    const snk_int_i64 r = snk_int_to_i64(w);
+    if (r.fits)
+        out = r.value;
+    return r.fits;
+}
+inline bool to_u64(word w, std::uint64_t& out)
+{
+    const snk_int_u64 r = snk_int_to_u64(w);
+    if (r.fits)
+        out = r.value;
+    return r.fits;
+}
 inline std::uint64_t low_bits(word w) { return snk_int_low_bits(w); }
 inline int sign(word w) { return snk_int_sign(w); }
 inline std::int64_t bit_length(word w) { return snk_int_bit_length(w); }
