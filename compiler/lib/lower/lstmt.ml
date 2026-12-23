@@ -631,7 +631,10 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
       (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq cx)); check_stmt fx sx ], C.Id t)
     | _ -> lexpr fx sx x
   in
-  let reorder = aug_reorder target_h x in
+  (* (a value evaluated in statements of its own, which may raise: an index out of range or a key
+     that is missing raises before it) *)
+  let reorder = aug_reorder target_h x
+                || (pre_v <> [] && (match target_h.e with Index _ -> Semantic.Effects.expr_fails target_h | _ -> false)) in
   let float = target_h.ty = TFloat in
   let fixed = match target_h.ty with TFixed k when fixed_int_ty target_h.ty -> Some k | _ -> None in
   (* a shift's count is an int: the value of a snakehead::Int (past 64 bits it shifts everything out) *)

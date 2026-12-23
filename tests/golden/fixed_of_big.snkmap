@@ -15,15 +15,15 @@ f 35 44 10 low
 207 19 z *= big(5)
 213 20 xs = [i32(5), i32(6)]
 217 21 xs[0] <<= big(0)
-228 22 xs[1] += big(1)
-234 23 y = u8(5)
-237 24 y >>= big(0)
-246 25 print(z, xs, y)
-249 26 try:
-253 27 print(i32(5) << low(0))
-l 250 264
-266 29 print(e)
-l 265 268
-269 26 try:
-f 48 270 1 <module>
-273 14 print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5)))
+229 22 xs[1] += big(1)
+236 23 y = u8(5)
+239 24 y >>= big(0)
+248 25 print(z, xs, y)
+251 26 try:
+255 27 print(i32(5) << low(0))
+l 252 266
+268 29 print(e)
+l 267 270
+271 26 try:
+f 48 272 1 <module>
+275 14 print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5)))

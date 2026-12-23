@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file aug_target_first.cppm aug_target_first.py
+file aug_target_first.impl.cpp aug_target_first.py
+18 2 def none(xs: list[int]) -> int:
+24 3 return xs.index(99)
+f 19 27 2 none
+30 6 def main() -> None:
+35 7 xs = [1, 2]
+36 8 ds = {"a": 1.5}
+38 9 ys = [[1], [2]]
+47 10 for n in range(12):
+53 11 i = 5 if n % 2 == 0 else 1
+55 12 k = "zz" if n % 2 == 0 else "a"
+58 13 try:
+61 14 if n < 2:
+63 15 xs[i] *= xs.index(99)
+69 16 elif n < 4:
+71 17 xs[i] += none(xs)
+77 18 elif n < 6:
+79 19 ds[k] += float("no")
+84 20 elif n < 8:
+86 21 ys[i] += ys[7]
+89 22 elif n < 10:
+91 23 xs[i] //= int("x") % 7
+104 25 xs[i] -= {1: 2}[i + 10]
+l 59 107
+109 27 print(n, type(e).__name__, e)
+l 108 111
+113 13 try:
+116 28 print(xs, ds, ys)
+f 31 124 6 main
+127 31 main()
+f 128 135 1 <module>

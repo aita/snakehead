@@ -214,22 +214,24 @@ void snk_h_top()
                                                                                                                     static_cast<std::int32_t>(6)});
     snakehead::shadow::safe_point();
     // L21: xs[0] <<= big(0)
+    std::int32_t old_1 = ::snk::fixed_of_big::xs[0];
     snakehead::Int big_18 = ::snk::fixed_of_big::big(0);
     snakehead::shadow::root<21>(snk_roots_, big_18);
     SNK_CHECK(21);
     std::int32_t r_1{};
-    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(::snk::fixed_of_big::xs[0], snakehead::Int(big_18).clamped(), r_1),
+    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(old_1, snakehead::Int(big_18).clamped(), r_1),
                 21);
     snakehead::shadow::root<21>(snk_roots_, big_18);
     snakehead::shadow::safe_point();
     ::snk::fixed_of_big::xs.set(0, r_1);
     snakehead::shadow::safe_point();
     // L22: xs[1] += big(1)
+    std::int32_t old_2 = ::snk::fixed_of_big::xs[1];
     snakehead::Int big_19 = ::snk::fixed_of_big::big(1);
     snakehead::shadow::root<22>(snk_roots_, big_19);
     SNK_CHECK(22);
     ::snk::fixed_of_big::xs.set(1,
-                                snakehead::fixed_add<std::int32_t>(::snk::fixed_of_big::xs[1], static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(big_19.low_bits())))));
+                                snakehead::fixed_add<std::int32_t>(old_2, static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(big_19.low_bits())))));
     snakehead::shadow::safe_point();
     ::snk::fixed_of_big::y = static_cast<std::uint8_t>(5);
     snakehead::shadow::safe_point();
