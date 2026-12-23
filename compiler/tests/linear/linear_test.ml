@@ -111,6 +111,20 @@ let () =
   let chain k = List.init k (fun i -> lt (L.atom i) (L.atom (i + 1))) in
   expect "a chain of 40" (L.prove (chain 40) (L.plus (L.sub (L.atom 40) (L.atom 0)) (-40)) <> None);
   expect "a chain of 40, one less" (L.prove (chain 40) (L.plus (L.sub (L.atom 40) (L.atom 0)) (-41)) = None);
+  (* a factor times one: the exact product, or none, also where OCaml's 63 bits wrap *)
+  let module B = Syntax.Bigint in
+  let big_of n = B.of_int64 (Int64.of_int n) in
+  let sizes = [ 1; 2; 3; 7; 8; 1 lsl 15; (1 lsl 30) - 1; 1 lsl 30; 1 lsl 31; (1 lsl 60) - 1; 1 lsl 60; (1 lsl 60) + 1; max_int - 1; max_int ] in
+  let signed = 0 :: min_int :: List.concat_map (fun n -> [ n; -n ]) sizes in
+  List.iter (fun m -> List.iter (fun c -> if c <> 0 && c <> min_int && abs c < L.max_factor then begin
+      let right k limit = B.compare (B.abs (B.mul (big_of m) (big_of k))) (big_of limit) <= 0 in
+      let same (t : L.term) k = B.compare (B.mul (big_of m) (big_of k)) (big_of t.k) = 0 in
+      expect (Printf.sprintf "%d * (%d * a)" m c) (match L.scale m (term 0 [ (0, c) ]) with
+          | { cs = [ (0, f) ]; k = 0 } -> right c (L.max_factor - 1) && same (L.const f) c
+          | { cs = []; k = 0 } -> m = 0
+          | _ -> false
+          | exception L.Big -> not (right c (L.max_factor - 1)));
+      expect (Printf.sprintf "%d * %d" m c) (match L.scale m (L.const c) with t -> t.cs = [] && right c L.max_const && same t c | exception L.Big -> not (right c L.max_const)) end) signed) signed;
   (* the limits: an answer, not a number that wraps *)
   let big = L.max_const in
   expect "a constant past the limit" (match L.plus (L.const big) 1 with exception L.Big -> true | _ -> false);

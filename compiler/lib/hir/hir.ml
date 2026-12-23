@@ -1223,6 +1223,18 @@ let rec exists_stmt p (s : stmt) = p s || List.exists (List.exists (exists_stmt 
 let rec iter_stmt f (s : stmt) = f s; List.iter (List.iter (iter_stmt f)) (sub_blocks s)
 let rec fold_stmt f acc (s : stmt) = List.fold_left (List.fold_left (fold_stmt f)) (f acc s) (sub_blocks s)
 
+(* The variables a statement assigns or deletes itself, its nested blocks' left out: every
+   constructor is named, so that a new one that binds has to say so here. (A handler's name in
+   [Raise] is read.) *)
+let binds (s : stmt) : var list =
+  match s.s with
+  | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> [ v ]
+  | Unpack (vs, _) -> vs
+  | With (_, v, _, _, _) | Yield (_, v) | YieldFrom (_, v) | Await (_, v) -> Option.to_list v
+  | Try (_, hs, _, _) -> List.concat_map (fun h -> Option.to_list h.hvar @ Option.to_list h.hunbind) hs
+  | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | If _ | While _ | Return _ | Break | Continue | Pass | Raise _
+  | SuperInit | BaseInit _ -> []
+
 (* Every expression a block holds, its nested blocks' included. *)
 let rec block_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map block_exprs (sub_blocks s)) b

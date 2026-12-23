@@ -45,12 +45,16 @@ let add x y =
   in
   { k = add_const x.k y.k; cs = go x.cs y.cs }
 
-(* a product of a factor and a constant: 91 bits at most, so tested by a division *)
-let mul_const m k = if k <> 0 && abs m > max_const / abs k then raise Big else m * k
+(* m * k where neither passes [limit], k being inside it: tested by a division, before OCaml's
+   63 bits can wrap (m is any int: a program's constant) *)
+let times ~limit m k =
+  if k <> 0 && (m = min_int || abs m > limit / abs k) then raise Big else m * k
+
+let mul_const = times ~limit:max_const
 
 let scale m x =
   if m = 0 then const 0
-  else { k = mul_const m x.k; cs = List.map (fun (a, c) -> (a, factor_ok (m * c))) x.cs }
+  else { k = mul_const m x.k; cs = List.map (fun (a, c) -> (a, times ~limit:(max_factor - 1) m c)) x.cs }
 
 let neg x = scale (-1) x
 

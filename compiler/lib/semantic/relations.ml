@@ -46,8 +46,14 @@ let max_candidates = 32
 let max_rounds = 6
 let max_walked = 4000
 let max_spent = 400_000
+let max_module = 2_000_000
 let max_hyps = 24
 let few_hyps = 8
+
+(* the additions the module's functions may still make, and the one being walked. Lifetime: a
+   module, a function (walk) *)
+let left = ref max_module
+let budget = ref max_spent
 
 (* -- values and states ------------------------------------------------------------------ *)
 
@@ -134,6 +140,27 @@ let rec nonzero (x : expr) =
   Phys.find_opt nonzeros x = Some true || match x.e with ToFloat y | Widen y -> nonzero y | _ -> false
 let nonnegative (x : expr) = Phys.find_opt counts x = Some true
 let nonempty (x : expr) = Phys.find_opt filled x = Some true
+
+(* Every answer about a body as one digest: what its lowering reads of this module, directly or
+   through Effects and Ranges *)
+let answers (body : stmt list) =
+  let b = Buffer.create 256 in
+  let bounds (lo, hi) =
+    let one = function Some n -> string_of_int n | None -> "" in
+    Buffer.add_string b (one lo ^ ":" ^ one hi ^ ",") in
+  let yes t c x = match Phys.find_opt t x with Some true -> Buffer.add_char b c | Some false -> Buffer.add_char b '-' | None -> () in
+  let expr (x : expr) =
+    Buffer.add_char b '.';
+    (match Phys.find_opt indexes x with
+     | Some Inside -> Buffer.add_char b 'i' | Some Safe -> Buffer.add_char b 's' | Some (Kept _) -> Buffer.add_char b 'k' | None -> ());
+    yes nonzeros 'z' x;
+    yes counts 'c' x;
+    yes filled 'f' x;
+    Option.iter bounds (Phys.find_opt expr_bounds x) in
+  List.iter (iter_stmt (fun (s : stmt) ->
+      Option.iter (fun (p, q) -> bounds p; bounds q) (Hashtbl.find_opt aug_bounds s.id);
+      List.iter (iter_expr expr) (stmt_exprs s))) body;
+  Digest.to_hex (Digest.string (Buffer.contents b))
 
 (* -- a function being walked ----------------------------------------------------------------- *)
 
@@ -291,7 +318,7 @@ let hypotheses ?(most = max_hyps) fn (st : state) ~wide (from : L.term list) : L
 
 let prove ?(wide = false) fn st (goal : L.term) : L.cert option =
   if L.is_const goal then L.prove [] goal
-  else if !L.spent > max_spent then None
+  else if !L.spent > !budget then None
   else
     match least fn goal with
     | Some b when b >= 0 ->
@@ -365,7 +392,7 @@ let rec bounds_at fn st (t : L.term) : int option * int option =
   match (least fn t, greatest fn t) with
   | (Some _, Some _) as r -> log_bounds fn st t r (None, None); r
   | lo, hi ->
-    if !L.spent > max_spent then begin log_bounds fn st t (lo, hi) (None, None); (lo, hi) end
+    if !L.spent > !budget then begin log_bounds fn st t (lo, hi) (None, None); (lo, hi) end
     else
       (* each way round on its own: the facts that bound a value above are not those below *)
       let up = if hi = None then L.bound ~low:false (hypotheses fn st ~wide:true [ t ]) t else None in
@@ -531,11 +558,11 @@ let touch ?(every = false) fn (t : Touches.t) ~since =
 
 let operand (t : L.term) name = match t.cs with [ (_, 1) ] when t.k = 0 -> name | [] -> name | _ -> "(" ^ name ^ ")"
 
-let pure_atom ?lo fn op a b name =
+let pure_atom ?lo ?hi fn op a b name =
   match Hashtbl.find_opt fn.pure (op, a, b) with
   | Some x -> x
   | None ->
-    let x = new_atom ?lo fn name in
+    let x = new_atom ?lo ?hi fn name in
     Hashtbl.replace fn.pure (op, a, b) x;
     x
 
@@ -631,7 +658,12 @@ let result ?(name = "a result") ?(smaller = false) fn (t : ty) (m : unit -> L.te
         | exception L.Impossible -> true in
       let half = (1 lsl 61) - 1 in
       if smaller || (if far then within ~wide:true (max lo (-half)) half || inside () else within lo hi) then Num m
-      else any_value fn t name)
+      else begin
+        (* what it wraps to is a value that depends on [m] and the type alone: the same operation of
+           the same operands is the same one *)
+        let lo, hi = type_bounds t in
+        Num (L.atom (pure_atom ?lo ?hi fn ("in " ^ ty_name t) m (L.const 0) name))
+      end)
 
 (* -- joins (section 5) -------------------------------------------------------------------------------- *)
 
@@ -1234,12 +1266,18 @@ and call fn (x : expr) c (xs : expr list) order any : value =
     | Runtime, "snakehead::abs_int" when num 0 <> None ->
       let a = Option.get (num 0) in
       if holds fn fn.cur (fun () -> a) then Num a
-      else if holds fn fn.cur (fun () -> L.neg a) then Num (L.neg a)
       else begin
-        let m = L.atom (new_atom ~lo:0 fn text) in
-        know fn (fun () -> L.sub m a);
-        know fn (fun () -> L.add m a);
-        Num m
+        (* (-(-2**63) is -2**63 where an int wraps) *)
+        match result fn x.ty ~name:text (fun () -> Some (L.neg a)) with
+        | Num n when L.equal n (L.neg a) ->
+          if holds fn fn.cur (fun () -> n) then Num n
+          else begin
+            let m = L.atom (new_atom ~lo:0 fn text) in
+            know fn (fun () -> L.sub m a);
+            know fn (fun () -> L.add m a);
+            Num m
+          end
+        | v -> v
       end
     | Ord, _ -> Num (L.atom (new_atom ~lo:0 ~hi:0x10FFFF fn text))
     | (DictLit | SetLit | DictView _), _ -> made fn x.ty text None
@@ -1594,14 +1632,7 @@ and ended_by fn st (b : stmt list) : state =
   st
 
 (* the variables a statement or one inside it may assign *)
-and defined (s : stmt) : var list =
-  fold_stmt (fun acc (s : stmt) ->
-      match s.s with
-      | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> v :: acc
-      | Unpack (vs, _) -> vs @ acc
-      | With (_, Some v, _, _, _) | Yield (_, Some v) | YieldFrom (_, Some v) | Await (_, Some v) -> v :: acc
-      | Try (_, hs, _, _) -> List.concat_map (fun h -> Option.to_list h.hvar @ Option.to_list h.hunbind) hs @ acc
-      | _ -> acc) [] s
+and defined (s : stmt) : var list = fold_stmt (fun acc s -> binds s @ acc) [] s
 
 (* -- loops (section 5) --------------------------------------------------------------------------------------------- *)
 
@@ -1710,7 +1741,7 @@ and loop fn (s : stmt) ~(target : var option) ~(pass : L.term option) ~first ~st
     fn.frames <- outer;
     (exit, f.breaks, ends) in
   let finish (exit, breaks, _) = go fn (join_all fn (List.map (prune fn s) (Option.to_list exit @ List.rev breaks))) in
-  let given_up () = fn.walked > max_walked || !L.spent > max_spent in
+  let given_up () = fn.walked > max_walked || !L.spent > !budget in
   let before = fn.cur in
   let once () = fn.record <- record; finish (run (ended_by fn before [ s ])) in
   if given_up () then once ()
@@ -1885,7 +1916,7 @@ and loop fn (s : stmt) ~(target : var option) ~(pass : L.term option) ~first ~st
             (* an end the candidates themselves rule out is not reached while they hold: it asks nothing
                of them (a question from facts that cannot all hold is not answered) *)
             let values = List.concat_map (fun (p, _, _, _) -> [ L.atom p; L.neg (L.atom p) ]) !nums in
-            let reached = List.filter (fun e -> !L.spent > max_spent || L.impossible (hypotheses fn e ~wide:false values) = None) ends in
+            let reached = List.filter (fun e -> !L.spent > !budget || L.impossible (hypotheses fn e ~wide:false values) = None) ends in
             let kept = List.filter (fun c -> List.for_all (fun e -> seems fn e (fun () -> after_pass e c)) reached) cands in
             if List.length kept < List.length cands then round (n + 1) kept
             else begin
@@ -1974,10 +2005,7 @@ let mentioned (body : stmt list) =
   let out = Hashtbl.create 32 in
   let add (v : var) = Hashtbl.replace out v.vid v in
   let e = iter_expr (fun (x : expr) -> match x.e with Local v | Comp (_, v) -> add v | _ -> ()) in
-  List.iter (iter_stmt (fun (s : stmt) -> List.iter add (List.filter (fun (v : var) -> not (Hashtbl.mem out v.vid)) (match s.s with
-      | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> [ v ]
-      | Unpack (vs, _) -> vs
-      | _ -> [])); List.iter e (stmt_exprs s))) body;
+  List.iter (iter_stmt (fun (s : stmt) -> List.iter add (List.filter (fun (v : var) -> not (Hashtbl.mem out v.vid)) (binds s)); List.iter e (stmt_exprs s))) body;
   List.sort (fun (a : var) (b : var) -> compare a.vid b.vid) (Hashtbl.fold (fun _ v acc -> v :: acc) out [])
 
 (* Where each local of a body is mentioned last, and where each statement ends, by the
@@ -1999,10 +2027,7 @@ let uses (body : stmt list) =
        | _ -> ());
       List.iter e (children x) in
     List.iter e (stmt_exprs s);
-    (match s.s with
-     | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> add v
-     | Unpack (vs, _) -> List.iter add vs
-     | _ -> ());
+    List.iter add (binds s);
     let loops = match s.s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> false in
     let inner = if loops && outer = None then Some (ref []) else outer in
     let note = function
@@ -2086,6 +2111,7 @@ let walk ~name ~text ~(params : var list) (body : stmt list) =
              asked_vars; asked_fields; asked_objs = Hashtbl.create 16; gone = Hashtbl.create 16; pure = Hashtbl.create 32; cur = empty_state; live = true; frames = []; record = true; at = A.no_loc; log; walked = 0 } in
   Hashtbl.replace fn.objs 0 { oty = TNone; oname = "self"; fresh = false; owned = false; fixed = None };
   L.spent := 0;
+  budget := min max_spent !left;
   let vars = mentioned body in
   globals := List.filter (fun (v : var) -> v.vglobal <> None) vars;
   let assigned = Hashtbl.create 16 in
@@ -2099,9 +2125,10 @@ let walk ~name ~text ~(params : var list) (body : stmt list) =
        | Obj o when given && has_len v.vty -> ignore (len_of fn o)
        | _ -> ());
       fn.cur <- { fn.cur with vars = IMap.add v.vid x fn.cur.vars }) vars;
-  match block fn body with
+  (match block fn body with
   | () -> Option.iter (fun log -> C.funcs := (!cur_mod, log) :: !C.funcs) log
-  | exception L.Big -> forget body
+  | exception L.Big -> forget body);
+  left := max 0 (!left - !L.spent)
 
 (* Whether a body has something to ask: an index, a pop(), a divisor or a count that is no
    constant; or, for the range of an operation, an int compared with a value that is no constant
@@ -2142,6 +2169,7 @@ let program ~(text : string -> loc -> string) (p : program) =
   let vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params in
   List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
+      left := max_module;
       let text = text m.source in
       let one name params body = if has_questions body then walk ~name ~text ~params body in
       let func name (f : func) =

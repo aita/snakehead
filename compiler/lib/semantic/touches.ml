@@ -164,12 +164,9 @@ let block ~(known : string -> t) ~own (body : stmt list) : t =
     end
   and st (s : stmt) =
     if not !acc.all then begin
+      if List.exists (fun (v : var) -> v.vglobal <> None && is_rebound v) (binds s) then add { none with globals = true };
       (match s.s with
-       | Assign (v, _) when v.vglobal <> None && is_rebound v -> add { none with globals = true }
-       | Unpack (vs, _) when List.exists (fun (v : var) -> v.vglobal <> None && is_rebound v) vs -> add { none with globals = true }
-       | ForRange (v, _, _, _, _) | ForList (v, _, _) when v.vglobal <> None && is_rebound v -> add { none with globals = true }
        | AugLocal (v, _, _) ->
-         if v.vglobal <> None && is_rebound v then add { none with globals = true };
          (match v.vty with TClass _ | TVar _ | TAny | TUnion _ | TOptional _ -> add all | t -> if resizable t then add resized)
        | SetField (_, c, f, _) -> add (store_field c f)
        | AugField (_, c, f, _, _) ->

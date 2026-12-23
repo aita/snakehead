@@ -1105,7 +1105,7 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
       | A.LShift -> (
         match small_count y with
         | Some k when B.is_zero x -> ignore k; Some B.zero
-        | Some k when B.bit_length x + k <= big_fold_bits -> Some (B.shift_left x k)
+        | Some k when k <= big_fold_bits && B.bit_length x + k <= big_fold_bits -> Some (B.shift_left x k)
         | _ -> None)
       | A.RShift -> (
         match small_count y with
@@ -1114,7 +1114,7 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
         | None -> None)
       | A.Pow -> (
         match small_count y with
-        | Some k when B.is_zero x || B.equal (B.abs x) B.one || B.bit_length x * k <= big_fold_bits -> Some (B.pow x k)
+        | Some k when B.is_zero x || B.equal (B.abs x) B.one || (k <= big_fold_bits && B.bit_length x * k <= big_fold_bits) -> Some (B.pow x k)
         | _ -> None)
       | _ -> None)
     | _ -> None)

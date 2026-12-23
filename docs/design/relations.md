@@ -42,7 +42,9 @@ operands and nothing between that could change them give the same atom.
 
 Arithmetic is the mathematical one, since a Python `int` does not overflow. A fixed-width type's
 result is its mathematical value only where that value is proven to be inside the type; else it is
-a new atom inside the type's bounds. With `--no-bigint` an `int` follows the same rule as an `i64`.
+a new atom inside the type's bounds, one for each value and type: two `i + 1` of the same `i` are the
+same value, wrapped or not. With `--no-bigint` an `int` follows the same rule as an `i64`, and so does
+`abs()`, whose result for `-2**63` is `-2**63`.
 
 ## 2. Where facts come from
 
@@ -151,6 +153,7 @@ machine. Past a limit the answer is "not proven".
 | rounds of a loop | 6 | `max_rounds` | the loop has no candidates |
 | statements walked, a function | 4000 | `max_walked` | each loop is walked once, with no candidates |
 | additions, a function | 400,000 | `max_spent` | nothing more is proven by additions |
+| additions, a module | 2,000,000 | `max_module` | the same, for the functions after it in the module |
 | the length of a container | `2**60` | `len_max` | (no list is longer) |
 
 The hypotheses are those connected to the goal through shared atoms, nearest first (a fact is taken
@@ -432,7 +435,10 @@ limits of section 5 bound.
 
 **The tests of the answers.** `tests/relations_test.py --fuzz` on 3,000 random programs (17,000 goals proven,
 3.2 million answers tested as they ran): no wrong answer. On the way it found two, both of a loop's
-variable after its loop. Of 23 faults put into the analysis on purpose (an alias forgotten, a
+variable after its loop. A review found three more, which its programs could not show then: a factor times a
+constant near `2**60` that wrapped in the compiler's own ints, a module variable rebound as the target of a
+`for` over an iterator, a `with` or a `yield`, and `abs()` with `--no-bigint`; each has its test now
+(`tests/relations/wraps.py`, `rebound.py`), and the random programs have such constants. Of 23 faults put into the analysis on purpose (an alias forgotten, a
 `continue` not looked at, a handler that starts from the wrong state) it finds 21; of the other two one
 changes no answer it can show (candidates about atoms that change with a pass), and one needs
 `xs[i] += f(xs)`, which it does not write. `--build`: 140 random functions compiled with

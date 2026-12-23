@@ -388,10 +388,13 @@ class Maker:
         if r < 0.93:
             return f"({t} {self.pick('|', '^', '&')} {u})"
         if r < 0.95:
-            return f"{t} {self.pick('>>', '<<')} {n}"
+            return f"{t} {self.pick('>>', '<<')} {n if self.built else self.r.choice([str(n), '29', '60'])}"
         if r < 0.97:
             return f"pure({t}, {u})"
-        return f"{t} * {n if self.built else self.r.choice([str(n), u])}"
+        if self.built or self.r.random() < 0.5:
+            return f"{t} * {n}"
+        # (constants whose product with a factor passes the 63 bits of the compiler's own ints)
+        return self.r.choice([f"{t} * {u}", f"(8 * {t}) * {self.pick('1152921504606846975', '1152921504606846976', '-1152921504606846976', '4611686018427387903')} + {n}"])
 
     def cond(self, depth: int = 0) -> str:
         r = self.r.random()
@@ -838,6 +841,7 @@ def main() -> int:
     failed = 0
     files = sorted((ROOT / "tests" / "relations").glob("*.py"))
     reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--host-threads"]) for f in files if f.stem == "threads"]
+    reports += [(f, f.with_suffix(".wrap64.txt"), ["--ranges", "--no-bigint"]) for f in files if f.stem == "wraps"]
     for f, expected, options in reports:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", "--relations", *options, str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))

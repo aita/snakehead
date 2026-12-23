@@ -2,4 +2,4 @@
 ; domains, its certificates, and the limits
 (test
  (name linear_test)
- (libraries semantic))
+ (libraries semantic syntax))

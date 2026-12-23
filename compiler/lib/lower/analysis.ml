@@ -211,7 +211,24 @@ let checks_report (m : module_) : string list =
     else
       let s = lines.(l.loc.line - 1) in
       if l.loc.col < 0 || i.loc.end_col > String.length s || l.loc.col >= i.loc.end_col then fallback ()
-      else String.sub s l.loc.col (i.loc.end_col - l.loc.col) ^ "]"
+      else
+        (* to the bracket that ends it: the index's own location may be that of an operand (int(y)) *)
+        let n = String.length s in
+        let rec close k depth quote =
+          if k >= n then None
+          else match (quote, s.[k]) with
+            | Some _, '\\' -> close (k + 2) depth quote
+            | Some q, c -> close (k + 1) depth (if c = q then None else quote)
+            | None, (('"' | '\'') as c) -> close (k + 1) depth (Some c)
+            | None, ('[' | '(' | '{') -> close (k + 1) (depth + 1) None
+            | None, (']' | ')' | '}') -> if depth = 0 then Some k else close (k + 1) (depth - 1) None
+            | None, _ -> close (k + 1) depth None in
+        let rec skip k depth = match close k depth None with
+          | Some k when s.[k] = ')' -> skip (k + 1) 0
+          | r -> r in
+        match skip i.loc.end_col 0 with
+        | Some k when s.[k] = ']' -> String.sub s l.loc.col (k + 1 - l.loc.col)
+        | _ -> String.sub s l.loc.col (i.loc.end_col - l.loc.col) ^ "]"
   in
   let of_func name (f : func) = (name, f.body) in
   let funcs =
