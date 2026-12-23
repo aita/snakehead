@@ -11,7 +11,7 @@ A step draws its numbers from the seed and its own number only (tests/model/rng.
 seed differs, the test drops steps while it still differs and prints the few that are left, with
 the command that runs them.
 
---seed is the first seed, --count how many (`--seed nightly`: the date's on the scheduled CI, seeds.py);
+--seed is the first seed, --count how many;
 --sanitize builds with AddressSanitizer and UBSan (with collection at every safe point and
 freed cells poisoned under --stress); --vm runs the programs on the register VM.
 """
@@ -25,7 +25,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from oracle import require_oracle
-from seeds import first_seed
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "tests" / "model"
@@ -97,7 +96,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*", help="programs of tests/model (default: all)")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
-    ap.add_argument("--seed", type=first_seed, default=1)
+    ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--count", type=int, default=20)
     ap.add_argument("--steps", type=int, default=1000)
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)

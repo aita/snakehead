@@ -21,7 +21,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from oracle import require_oracle
-from seeds import first_seed
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "ranges_random"
@@ -198,7 +197,7 @@ main()
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
-    ap.add_argument("--seed", type=first_seed, default=1)
+    ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--count", type=int, default=20)
     ap.add_argument("--functions", type=int, default=25)
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
