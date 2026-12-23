@@ -3850,7 +3850,7 @@ let rec tag_value b loc (v : tagv) =
    None) and its type; None where it is no constant *)
 let rec member_const (x : expr) =
   match x.e, base_ty x.ty with
-  | ToUnion (_, a), _ -> member_const a
+  | (ToUnion (_, a) | Widen a), _ -> member_const a
   | Int i, TFloat -> Some (1 + const_index (KFloat (Int64.to_float i)), TFloat)
   | ToFloat { e = Int i; _ }, _ -> Some (1 + const_index (KFloat (Int64.to_float i)), TFloat)
   | Int i, _ -> Some (1 + const_index (KInt i), TInt)

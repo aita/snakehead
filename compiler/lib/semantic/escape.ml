@@ -100,7 +100,7 @@ let rec flows (e : expr) : value list =
   | IfExp (_, a, b) -> flows a @ flows b
   | Comp (_, v) -> [ V v.vid ]   (* the hidden local its statements build *)
   | Or xs | And xs -> List.concat_map flows xs
-  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> flows x
+  | Widen x | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> flows x
   (* an object boxed as Any, or read back from one, is the same object *)
   | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> flows x
   | _ -> []

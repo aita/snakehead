@@ -520,7 +520,8 @@ MINI_ARENA_NEEDS = {
     "int_divide_big": 2 << 20,
 }
 
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
+# (not of a module's name: the submodule re._engine keeps its own)
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Wno-reserved-module-identifier -Werror=return-type -Werror=tautological-compare"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
