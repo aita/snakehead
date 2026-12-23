@@ -36,8 +36,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
-- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
-  has written `a ` by then.
+- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits, a `__str__` or
+  `__repr__` that raises) prints nothing; CPython has written `a ` by then.
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
   its stack does, several times deeper (`tests/cases/exception_text_deep.py`).

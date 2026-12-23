@@ -739,7 +739,7 @@ private:
 // Until Q1 the runtime calls some of the program's methods without a test after them:
 // a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
 // keys, printing, comparing containers). An exception pending where such a method returns (a
-// RecursionError from SNK_ENTER, or a raise of a built-in class) goes on as the fault it would
+// RecursionError from SNK_ENTER, or a raise) goes on as the fault it would
 // be, past the runtime's frames to the innermost guard, as an error of a runtime operation does
 // (transitional: the jump skips the destructors of those frames' locals, a std::string of a
 // container's repr, until Q1 makes those loops test). Such a method declares

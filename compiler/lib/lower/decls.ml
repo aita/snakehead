@@ -257,8 +257,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(onward = fal
 
 (* The methods the runtime calls by their C++ names without a test after them, until Q1:
    __eq__ and __hash__ (dict keys, set elements, == of containers), the text methods (print,
-   str(), f-strings), __lt__, and a value struct's operators (the same list as the rule that they
-   raise no user exception, Effects.claims_and_rules). *)
+   str(), f-strings), __lt__, and a value struct's operators. *)
 let runtime_called (me : meth) =
   List.mem me.mname [ "__eq__"; "__hash__"; "__lt__"; "__repr__"; "__str__"; "__format__"; "__add__"; "__sub__"; "__mul__"; "__truediv__" ]
 
