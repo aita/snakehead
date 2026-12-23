@@ -24,7 +24,7 @@ struct C : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L27: def m(self) -> str:
-    snakehead::str m();
+    SNK_SMALL snakehead::str m();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -34,7 +34,7 @@ inline snakehead::set<snakehead::Int> q = snakehead::set<snakehead::Int>::of_obj
 inline bool snk_h_set_q{};
 
 // L4: def f() -> None:
-void f();
+SNK_SMALL void f();
 
 // L9: def h() -> None:
 struct h_closure_1 {

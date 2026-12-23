@@ -43,7 +43,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 // L10: raise ValueError("a")

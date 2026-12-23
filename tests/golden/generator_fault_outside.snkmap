@@ -37,14 +37,14 @@ c 253 296 29 stack
 306 34 yield v
 c 300 318 29 stack
 336 30 try:
-c 322 363 29 stack
-431 42 def main() -> None:
-436 43 xs = [10]
-437 44 k = 0
-439 45 for s in stack():
-453 46 print("got", s, xs[k])
-455 47 k += 1
-l 447 460
-l 461 465
-466 45 for s in stack():
-f 432 467 42 main
+c 322 358 29 stack
+426 42 def main() -> None:
+431 43 xs = [10]
+432 44 k = 0
+434 45 for s in stack():
+448 46 print("got", s, xs[k])
+450 47 k += 1
+l 442 455
+l 456 460
+461 45 for s in stack():
+f 427 462 42 main

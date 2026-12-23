@@ -35,7 +35,7 @@ struct A : Base {
     static const snakehead::Descriptor descriptor;
 
     // L13: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -46,7 +46,7 @@ struct B : Base {
     static const snakehead::Descriptor descriptor;
 
     // L18: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,25 +60,25 @@ struct C : A {
 };
 
 // L26: def pick_a(x: A | B) -> str:
-snakehead::str pick_a(std::variant<A*, B*> x);
+SNK_SMALL snakehead::str pick_a(std::variant<A*, B*> x);
 
 // L30: def pick_a3(x: A | int | None) -> str:
-snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate> x);
+SNK_SMALL snakehead::str pick_a3(std::variant<A*, snakehead::Int, std::monostate> x);
 
 // L34: def up(x: C) -> str:
-snakehead::str up(C* x);
+SNK_SMALL snakehead::str up(C* x);
 
 // L38: def to_base(x: A | None) -> str:
-snakehead::str to_base(A* x);
+SNK_SMALL snakehead::str to_base(A* x);
 
 // L42: def down(x: Base | int) -> str:
-snakehead::str down(std::variant<Base*, snakehead::Int> x);
+SNK_SMALL snakehead::str down(std::variant<Base*, snakehead::Int> x);
 
 // L46: def widen(x: A | int) -> str:
-snakehead::str widen(std::variant<A*, snakehead::Int> x);
+SNK_SMALL snakehead::str widen(std::variant<A*, snakehead::Int> x);
 
 // L50: def report(f: str) -> None:
-void report(snakehead::str f);
+SNK_SMALL void report(snakehead::str f);
 
 // L54: def main() -> None:
 void main();

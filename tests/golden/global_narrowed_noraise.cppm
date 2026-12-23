@@ -22,7 +22,7 @@ struct N : snakehead::Object {
     snakehead::Int n{};
 
     // L7: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -30,11 +30,11 @@ struct N : snakehead::Object {
 inline N* cur{};
 
 // L14: def set_cur() -> None:
-void set_cur();
+SNK_SMALL void set_cur();
 
 // L19: @noraise
 // L20: def f() -> int:
-snakehead::Int f();
+SNK_SMALL snakehead::Int f();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

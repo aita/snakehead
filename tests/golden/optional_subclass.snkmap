@@ -7,8 +7,8 @@ file optional_subclass.impl.cpp optional_subclass.py
 46 13 return s
 f 42 47 12 to_base
 50 16 def main() -> None:
-56 17 b = to_base(Sub())
-61 18 print(b is not None, to_base(None) is None)
-f 51 68 16 main
-71 21 main()
-f 72 79 1 <module>
+55 17 b = to_base(Sub())
+58 18 print(b is not None, to_base(None) is None)
+f 51 67 16 main
+70 21 main()
+f 71 78 1 <module>

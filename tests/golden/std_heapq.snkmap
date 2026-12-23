@@ -34,154 +34,154 @@ file heapq.cppm ../../stdlib/heapq.py
 257 225 s = h[0]
 259 226 yield values[s]
 268 227 for x in sources[s]:
-360 30 def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
-365 32 heap.append(item)
-366 33 _siftdown(heap, 0, len(heap) - 1)
-373 36 def heappop[T: Ordered](heap: list[T], /) -> T:
-378 38 if len(heap) == 0:
-381 39 raise IndexError("index out of range")  # CPython's _heapq message
-386 40 lastelt = heap.pop()
-389 41 if heap:
-391 42 returnitem = heap[0]
-393 43 heap[0] = lastelt
-395 44 _siftup(heap, 0)
-397 45 return returnitem
-401 46 return lastelt
-414 49 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
-420 60 if len(heap) == 0:
-423 61 raise IndexError("index out of range")  # CPython's _heapq message
-428 62 returnitem = heap[0]
-430 63 heap[0] = item
-433 64 _siftup(heap, 0)
-435 65 return returnitem
-443 68 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
-449 74 if heap and heap[0] < item:
-451 75 returnitem = heap[0]
-453 76 heap[0] = item
-455 77 _siftup(heap, 0)
-457 78 return returnitem
-461 79 return item
-466 82 def heapify[T: Ordered](heap: list[T], /) -> None:
-471 84 n = len(heap)
-475 85 for i in reversed(range(n // 2)):
-487 86 _siftup(heap, i)
-498 89 def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-511 100 if n <= 0:
-512 101 return []
-514 102 items = [x for x in iterable]
-534 103 if n == 1:
-536 104 return [min(items)] if items else []
-550 105 if n >= len(items):
-552 106 return sorted(items)[:n]
-556 107 values = items[:n]
-559 108 orders = [i for i in range(n)]
-596 109 h = [i for i in range(n)]
-635 110 for i in reversed(range(n // 2)):
-647 111 _merge_siftup(h, i, values, orders, True)
-650 112 top = values[h[0]]
-652 113 order = n
-654 114 for elem in items[n:]:
-660 115 if elem < top:  # heapreplace_max
-661 116 values[h[0]] = elem
-663 117 orders[h[0]] = order
-665 118 _merge_siftup(h, 0, values, orders, True)
-667 119 top = values[h[0]]
-668 120 order += 1
-674 121 return _sorted_entries(h, values, orders, False)
-686 124 def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-698 135 if n <= 0:
-699 136 return []
-701 137 items = [x for x in iterable]
-721 138 if n == 1:
-723 139 return [max(items)] if items else []
-737 140 if n >= len(items):
-739 141 return sorted(items, reverse=True)[:n]
-743 142 values = items[:n]
-746 143 orders = [-i for i in range(n)]
-782 144 h = [i for i in range(n)]
-821 145 for i in reversed(range(n // 2)):
-833 146 _merge_siftup(h, i, values, orders, False)
-836 147 top = values[h[0]]
-838 148 order = -n
-839 149 for elem in items[n:]:
-845 150 if top < elem:  # heapreplace
-846 151 values[h[0]] = elem
-848 152 orders[h[0]] = order
-849 153 _merge_siftup(h, 0, values, orders, False)
-851 154 top = values[h[0]]
-852 155 order -= 1
-858 156 return _sorted_entries(h, values, orders, True)
-869 165 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
-890 170 entries.sort(key=lambda e: rank[e], reverse=reverse)
-914 159 def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
-921 165 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
-946 166 rank = [float("nan") for _ in values]
-959 167 for r in range(len(ranked)):
-980 168 rank[ranked[r]] = float(r)
-989 169 entries = [e for e in h]
-1000 170 entries.sort(key=lambda e: rank[e], reverse=reverse)
-1003 171 return [values[e] for e in entries]
-1013 287 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-1016 288 newitem = heap[pos]
-1023 289 while pos > startpos:
-1024 290 parentpos = (pos - 1) >> 1
-1026 291 parent = heap[parentpos]
-1028 292 if newitem < parent:
-1029 293 heap[pos] = parent
-1032 294 pos = parentpos
-1033 295 continue
-1036 296 break
-1039 297 heap[pos] = newitem
-1045 300 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-1051 301 endpos = len(heap)
-1053 302 startpos = pos
-1055 303 newitem = heap[pos]
-1057 304 childpos = 2 * pos + 1
-1059 305 while childpos < endpos:
-1060 306 rightpos = childpos + 1
-1061 307 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-1062 308 childpos = rightpos
-1064 309 heap[pos] = heap[childpos]
-1066 310 pos = childpos
-1067 311 childpos = 2 * pos + 1
-1070 312 heap[pos] = newitem
-1074 313 _siftdown(heap, startpos, pos)
-1079 350 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
-1083 351 x = b if reverse else a
-1084 352 y = a if reverse else b
-1085 353 if values[x] == values[y]:
-1086 354 return orders[x] < orders[y]
-1088 355 return values[x] < values[y]
-1092 358 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
-1097 360 newitem = h[pos]
-1106 361 while pos > startpos:
-1107 362 parentpos = (pos - 1) >> 1
-1109 363 parent = h[parentpos]
-1115 364 if _merge_before(values, orders, newitem, parent, reverse):
-1119 365 h[pos] = parent
-1122 366 pos = parentpos
-1123 367 continue
-1125 368 break
-1130 369 h[pos] = newitem
-1136 372 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
-1147 373 endpos = len(h)
-1149 374 startpos = pos
-1151 375 newitem = h[pos]
-1153 376 childpos = 2 * pos + 1
-1155 377 while childpos < endpos:
-1156 378 rightpos = childpos + 1
-1160 379 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
-1168 380 childpos = rightpos
-1170 381 h[pos] = h[childpos]
-1172 382 pos = childpos
-1173 383 childpos = 2 * pos + 1
-1176 384 h[pos] = newitem
-1179 385 _merge_siftdown(h, startpos, pos, values, orders, reverse)
-1184 388 def _take[T](it: Iterator[T]) -> list[T]:
-1190 389 for x in it:
-1196 390 return [x]
-1201 389 for x in it:
-1202 391 return []
+357 30 def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+360 32 heap.append(item)
+363 33 _siftdown(heap, 0, len(heap) - 1)
+369 36 def heappop[T: Ordered](heap: list[T], /) -> T:
+374 38 if len(heap) == 0:
+376 39 raise IndexError("index out of range")  # CPython's _heapq message
+379 40 lastelt = heap.pop()
+382 41 if heap:
+383 42 returnitem = heap[0]
+385 43 heap[0] = lastelt
+386 44 _siftup(heap, 0)
+388 45 return returnitem
+390 46 return lastelt
+403 49 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
+409 60 if len(heap) == 0:
+411 61 raise IndexError("index out of range")  # CPython's _heapq message
+414 62 returnitem = heap[0]
+416 63 heap[0] = item
+418 64 _siftup(heap, 0)
+420 65 return returnitem
+428 68 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
+434 74 if heap and heap[0] < item:
+435 75 returnitem = heap[0]
+437 76 heap[0] = item
+438 77 _siftup(heap, 0)
+440 78 return returnitem
+442 79 return item
+447 82 def heapify[T: Ordered](heap: list[T], /) -> None:
+450 84 n = len(heap)
+453 85 for i in reversed(range(n // 2)):
+467 86 _siftup(heap, i)
+478 89 def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
+491 100 if n <= 0:
+492 101 return []
+494 102 items = [x for x in iterable]
+513 103 if n == 1:
+515 104 return [min(items)] if items else []
+527 105 if n >= len(items):
+528 106 return sorted(items)[:n]
+530 107 values = items[:n]
+533 108 orders = [i for i in range(n)]
+569 109 h = [i for i in range(n)]
+607 110 for i in reversed(range(n // 2)):
+619 111 _merge_siftup(h, i, values, orders, True)
+622 112 top = values[h[0]]
+624 113 order = n
+626 114 for elem in items[n:]:
+632 115 if elem < top:  # heapreplace_max
+633 116 values[h[0]] = elem
+634 117 orders[h[0]] = order
+635 118 _merge_siftup(h, 0, values, orders, True)
+637 119 top = values[h[0]]
+638 120 order += 1
+644 121 return _sorted_entries(h, values, orders, False)
+656 124 def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
+668 135 if n <= 0:
+669 136 return []
+671 137 items = [x for x in iterable]
+690 138 if n == 1:
+692 139 return [max(items)] if items else []
+704 140 if n >= len(items):
+705 141 return sorted(items, reverse=True)[:n]
+707 142 values = items[:n]
+710 143 orders = [-i for i in range(n)]
+746 144 h = [i for i in range(n)]
+784 145 for i in reversed(range(n // 2)):
+796 146 _merge_siftup(h, i, values, orders, False)
+799 147 top = values[h[0]]
+801 148 order = -n
+802 149 for elem in items[n:]:
+808 150 if top < elem:  # heapreplace
+809 151 values[h[0]] = elem
+810 152 orders[h[0]] = order
+811 153 _merge_siftup(h, 0, values, orders, False)
+813 154 top = values[h[0]]
+814 155 order -= 1
+820 156 return _sorted_entries(h, values, orders, True)
+831 165 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
+852 170 entries.sort(key=lambda e: rank[e], reverse=reverse)
+876 159 def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
+883 165 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
+902 166 rank = [float("nan") for _ in values]
+915 167 for r in range(len(ranked)):
+935 168 rank[ranked[r]] = float(r)
+943 169 entries = [e for e in h]
+950 170 entries.sort(key=lambda e: rank[e], reverse=reverse)
+952 171 return [values[e] for e in entries]
+960 287 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+963 288 newitem = heap[pos]
+964 289 while pos > startpos:
+965 290 parentpos = (pos - 1) >> 1
+966 291 parent = heap[parentpos]
+967 292 if newitem < parent:
+968 293 heap[pos] = parent
+969 294 pos = parentpos
+970 295 continue
+972 296 break
+974 297 heap[pos] = newitem
+978 300 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+981 301 endpos = len(heap)
+982 302 startpos = pos
+983 303 newitem = heap[pos]
+984 304 childpos = 2 * pos + 1
+985 305 while childpos < endpos:
+986 306 rightpos = childpos + 1
+987 307 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+988 308 childpos = rightpos
+990 309 heap[pos] = heap[childpos]
+991 310 pos = childpos
+992 311 childpos = 2 * pos + 1
+994 312 heap[pos] = newitem
+998 313 _siftdown(heap, startpos, pos)
+1003 350 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
+1007 351 x = b if reverse else a
+1008 352 y = a if reverse else b
+1009 353 if values[x] == values[y]:
+1010 354 return orders[x] < orders[y]
+1012 355 return values[x] < values[y]
+1016 358 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
+1021 360 newitem = h[pos]
+1022 361 while pos > startpos:
+1023 362 parentpos = (pos - 1) >> 1
+1024 363 parent = h[parentpos]
+1029 364 if _merge_before(values, orders, newitem, parent, reverse):
+1033 365 h[pos] = parent
+1034 366 pos = parentpos
+1035 367 continue
+1037 368 break
+1039 369 h[pos] = newitem
+1043 372 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+1048 373 endpos = len(h)
+1049 374 startpos = pos
+1050 375 newitem = h[pos]
+1051 376 childpos = 2 * pos + 1
+1052 377 while childpos < endpos:
+1053 378 rightpos = childpos + 1
+1056 379 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
+1064 380 childpos = rightpos
+1066 381 h[pos] = h[childpos]
+1067 382 pos = childpos
+1068 383 childpos = 2 * pos + 1
+1070 384 h[pos] = newitem
+1074 385 _merge_siftdown(h, startpos, pos, values, orders, reverse)
+1079 388 def _take[T](it: Iterator[T]) -> list[T]:
+1085 389 for x in it:
+1091 390 return [x]
+1096 389 for x in it:
+1097 391 return []
 file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq.cppm std_heapq.py
 0 62 main()
@@ -189,66 +189,66 @@ file std_heapq.cppm std_heapq.py
 file std_heapq.impl.cpp std_heapq.py
 0 62 main()
 36 57 for i in range(n):
-48 58 yield (i * 7) % 5
-c 25 63 56 sevens
-106 8 def drain(h: list[int]) -> list[int]:
-111 9 out: list[int] = []
-115 10 while h:
-120 11 out.append(heappop(h))
-127 12 return out
-f 107 128 8 drain
-131 15 def main() -> None:
-136 16 h: list[int] = []
-158 17 for x in [5, 3, 8, 1, 9, 2, 7]:
-165 18 heappush(h, x)
-169 19 print(h)
-173 20 print(drain(h))
-178 21 xs = [9, 4, 7, 1, 8, 2, 6, 3, 5, 0]
-180 22 heapq.heapify(xs)
-182 23 print(xs)
-186 24 print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
-196 25 print(heapq.heapreplace(xs, 4), xs)
-203 26 print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
-220 27 print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
-236 29 tasks: list[tuple[int, str]] = []
-238 30 heappush(tasks, (3, "write"))
-242 31 heappush(tasks, (1, "plan"))
-246 32 heappush(tasks, (2, "test"))
-250 33 heappush(tasks, (1, "eat"))
-254 34 while tasks:
-258 35 prio, name = heappop(tasks)
-262 36 print(prio, name)
-267 37 words = ["pear", "fig", "apple", "kiwi"]
-269 38 heapq.heapify(words)
-272 39 print(heappop(words), words)
-278 40 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
-280 41 heapq.heapify(fs)
-283 42 print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
-291 43 empty: list[int] = []
-294 44 print(heapq.heappushpop(empty, 4), empty)
-300 46 print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
-329 48 print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
-l 339 350
-l 351 355
-363 49 print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in heapq.merge(empty)])
-l 373 384
-l 385 389
-l 403 414
-l 415 419
-429 50 print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in heapq.merge(sevens(4), [2, 3])])
-l 438 449
-l 450 454
-l 471 482
-l 483 487
-497 51 print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in heapq.merge([-0.0], [0.0], reverse=True)])
-l 505 513
-l 514 518
-l 529 537
-l 538 542
-552 52 print([t for t in heapq.merge([(1, "b"), (2, "a")], [(1, "a"), (3, "c")])])
-l 562 573
-l 574 578
-587 53 print([x for x in heapq.merge([3, 1], [2])])
-l 596 607
-l 608 612
-f 132 619 15 main
+47 58 yield (i * 7) % 5
+c 25 62 56 sevens
+105 8 def drain(h: list[int]) -> list[int]:
+110 9 out: list[int] = []
+114 10 while h:
+118 11 out.append(heappop(h))
+122 12 return out
+f 106 123 8 drain
+126 15 def main() -> None:
+131 16 h: list[int] = []
+153 17 for x in [5, 3, 8, 1, 9, 2, 7]:
+160 18 heappush(h, x)
+164 19 print(h)
+168 20 print(drain(h))
+173 21 xs = [9, 4, 7, 1, 8, 2, 6, 3, 5, 0]
+175 22 heapq.heapify(xs)
+177 23 print(xs)
+181 24 print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
+191 25 print(heapq.heapreplace(xs, 4), xs)
+198 26 print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
+215 27 print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
+231 29 tasks: list[tuple[int, str]] = []
+233 30 heappush(tasks, (3, "write"))
+237 31 heappush(tasks, (1, "plan"))
+241 32 heappush(tasks, (2, "test"))
+245 33 heappush(tasks, (1, "eat"))
+249 34 while tasks:
+252 35 prio, name = heappop(tasks)
+256 36 print(prio, name)
+259 37 words = ["pear", "fig", "apple", "kiwi"]
+261 38 heapq.heapify(words)
+264 39 print(heappop(words), words)
+270 40 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
+272 41 heapq.heapify(fs)
+275 42 print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
+283 43 empty: list[int] = []
+286 44 print(heapq.heappushpop(empty, 4), empty)
+292 46 print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
+321 48 print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
+l 331 341
+l 342 346
+354 49 print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in heapq.merge(empty)])
+l 364 374
+l 375 379
+l 393 403
+l 404 408
+418 50 print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in heapq.merge(sevens(4), [2, 3])])
+l 427 437
+l 438 442
+l 459 469
+l 470 474
+484 51 print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in heapq.merge([-0.0], [0.0], reverse=True)])
+l 492 500
+l 501 505
+l 516 524
+l 525 529
+539 52 print([t for t in heapq.merge([(1, "b"), (2, "a")], [(1, "a"), (3, "c")])])
+l 549 559
+l 560 564
+573 53 print([x for x in heapq.merge([3, 1], [2])])
+l 582 592
+l 593 597
+f 127 604 15 main

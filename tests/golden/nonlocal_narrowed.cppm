@@ -59,7 +59,7 @@ struct Node : snakehead::Object {
     snakehead::Int v{};
 
     // L10: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -71,7 +71,7 @@ struct Big : Node {
     snakehead::Int w{};
 
     // L15: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -83,7 +83,7 @@ struct AppError : snakehead::Exception {
     snakehead::Int v{};
 
     // L21: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -96,7 +96,7 @@ struct BigError : AppError {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L27: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -179,6 +179,6 @@ struct clear_closure_6 {
 void handler_loop_before_def();
 
 // L147: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::nonlocal_narrowed

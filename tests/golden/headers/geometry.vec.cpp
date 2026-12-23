@@ -10,7 +10,7 @@
 namespace snk::geometry::vec {
 
 // L14: def __add__(self, o: "Vec") -> "Vec":
-Vec Vec::operator+(const Vec& o) const
+SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {
     static constexpr snakehead::Function fn_{"__add__", "geometry/vec.py", 14};
     SNK_FRAME(Vec);
@@ -20,7 +20,7 @@ Vec Vec::operator+(const Vec& o) const
 }
 
 // L17: def scaled(self, k: float) -> "Vec":
-Vec Vec::scaled(double k) const
+SNK_SMALL Vec Vec::scaled(double k) const
 {
     static constexpr snakehead::Function fn_{"scaled", "geometry/vec.py", 17};
     SNK_FRAME(Vec);
@@ -38,7 +38,7 @@ const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr
                                             snakehead::Kind::Value};
 
 // L21: def dot(a: Vec, b: Vec) -> float:
-double dot(const Vec& a, const Vec& b)
+SNK_SMALL double dot(const Vec& a, const Vec& b)
 {
     static constexpr snakehead::Function fn_{"dot", "geometry/vec.py", 21};
     SNK_FRAME(double);
@@ -47,7 +47,7 @@ double dot(const Vec& a, const Vec& b)
 }
 
 // L25: def is_zero(v: Vec) -> bool:
-bool is_zero(const Vec& v)
+SNK_SMALL bool is_zero(const Vec& v)
 {
     static constexpr snakehead::Function fn_{"is_zero", "geometry/vec.py", 25};
     SNK_FRAME(bool);

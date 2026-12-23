@@ -20,7 +20,7 @@ import snakehead;
 export namespace snk::std_counted_args {
 
 // L11: def add(a: int, b: int) -> int:
-snakehead::Int add(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b);
 
 // L15: def main() -> None:
 void main();

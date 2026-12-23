@@ -32,7 +32,7 @@ struct Circle : Shape {
     double r{};
 
     // L11: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,10 +44,10 @@ struct Holder : snakehead::Object {
     snakehead::member<Shape> item{};
 
     // L16: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L19: def clear(self) -> None:
-    void clear();
+    SNK_SMALL void clear();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

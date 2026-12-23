@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::exit_arguments {
 
 // L8: def __init__(self, name: str) -> None:
-void Manager::init_(snakehead::str name)
+SNK_SMALL void Manager::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "exit_arguments.py", 8};
     SNK_FRAME(void);
@@ -26,7 +26,7 @@ void Manager::init_(snakehead::str name)
 }
 
 // L11: def __enter__(self) -> "Manager":
-Manager* Manager::enter_()
+SNK_SMALL Manager* Manager::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_arguments.py", 11};
     SNK_FRAME(Manager*);
@@ -89,7 +89,7 @@ const snakehead::Descriptor Manager::descriptor{"Manager", nullptr, &Manager::gc
                                                 snakehead::object_offset_of<Manager>};
 
 // L26: def __enter__(self) -> "Quiet":
-Quiet* Quiet::enter_()
+SNK_SMALL Quiet* Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_arguments.py", 26};
     SNK_FRAME(Quiet*);
@@ -98,7 +98,8 @@ Quiet* Quiet::enter_()
 }
 
 // L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException*, snakehead::Traceback* tb)
+SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                            snakehead::Traceback* tb)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_arguments.py", 29};
     SNK_FRAME(bool);
@@ -172,7 +173,6 @@ bool numbers::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         with_1 = manager_1;
         with_1->enter_();
         snakehead::shadow::safe_point();
@@ -182,15 +182,11 @@ bool numbers::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { with_1->exit_(nullptr, nullptr, nullptr); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::exit_with(with_1)) {

@@ -27,10 +27,10 @@ struct B : ::snk::tcheck_shapes::Shape {
     snakehead::Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L13: def text(self) -> str:
-    snakehead::str text();
+    SNK_SMALL snakehead::str text();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -46,10 +46,10 @@ void snk_h_init();
 export namespace snk::tcheck_a {
 
 // L13: def describe(s: Shape) -> str:
-snakehead::str describe(::snk::tcheck_shapes::Shape* s);
+SNK_SMALL snakehead::str describe(::snk::tcheck_shapes::Shape* s);
 
 // L17: def named(x: B) -> str:
-snakehead::str named(::snk::tcheck_b::B* x);
+SNK_SMALL snakehead::str named(::snk::tcheck_b::B* x);
 
 // tcheck_a.py's top, which the initialisation runs.
 void snk_h_top();

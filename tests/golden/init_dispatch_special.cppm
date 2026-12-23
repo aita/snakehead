@@ -42,7 +42,7 @@ struct Other : Seq {
     static const snakehead::Descriptor descriptor;
 
     // L24: def __iter__(self) -> Iterator[int]:
-    snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu() override;
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -53,13 +53,13 @@ struct Longer : Seq {
     static const snakehead::Descriptor descriptor;
 
     // L29: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu() override;
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L33: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // init_dispatch_special.py's top, which the initialisation runs.
 void snk_h_top();

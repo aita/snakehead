@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::long_line_string_brackets {
 
 // L5: def show(a: str, b: str) -> None:
-void show(snakehead::str a, snakehead::str b)
+SNK_SMALL void show(snakehead::str a, snakehead::str b)
 {
     static constexpr snakehead::Function fn_{"show", "long_line_string_brackets.py", 5};
     SNK_FRAME(void);
@@ -32,7 +32,7 @@ void show(snakehead::str a, snakehead::str b)
 }
 
 // L9: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "long_line_string_brackets.py", 9};
     SNK_FRAME(void);

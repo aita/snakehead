@@ -71,9 +71,8 @@ template <class T> snakehead::Int Node<T>::count()
         return 1;
     }
     // L66: return 1 + self.next.count()
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     SNK_REQUIRE(snakehead::not_none_attr_ok(next, "count"), 66);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int count_1 = snakehead::not_none(next)->count();
     snakehead::shadow::root<0>(snk_roots_, count_1);
     SNK_CHECK(66);
@@ -196,16 +195,12 @@ template <class T> snakehead::Int size(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"size", "generic_recursion.py", 25};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
+    if (snakehead::len(xs) == 0) {
+        return 0;
+    }
+    // L28: return 1 + size(xs[1:])
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
-    if (snakehead::len(xs) == 0) {
-        snakehead::shadow::root<0>(snk_roots_, xs);
-        return 0;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, xs);
-    }
-    snakehead::shadow::safe_point();
-    // L28: return 1 + size(xs[1:])
     snakehead::Int size_1 = ::snk::generic_recursion::size<T>(xs.slice(1,
                                                                        std::int64_t{9223372036854775807}));
     snakehead::shadow::root<1>(snk_roots_, size_1);
@@ -328,22 +323,16 @@ template <class T> T apply(snakehead::fn<T(T)> f, T x, snakehead::Int n)
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<T(T,
                                     snakehead::Int)>>* again = snakehead::make<snakehead::Cell<snakehead::fn<T(T, snakehead::Int)>>>();
-    SNK_ROOTS(depth_.context(), decltype(f), decltype(x), decltype(n),
-              snakehead::Cell<snakehead::fn<T(T, snakehead::Int)>>*);
-    snakehead::shadow::root<0>(snk_roots_, f);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::shadow::root<3>(snk_roots_, again);
     again->value = snakehead::stored<snakehead::fn<T(T,
                                                      snakehead::Int)>>(again, again_closure_0<T>{again, f});
-    snakehead::shadow::root<3>(snk_roots_, again);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L55: return again(x, n)
+    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::fn<T(T, snakehead::Int)>>*, T);
+    snakehead::shadow::root<0>(snk_roots_, again);
     T result_1 = again->value(x, n);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(55);
+    snakehead::shadow::safe_point();
     return result_1;
 }
 

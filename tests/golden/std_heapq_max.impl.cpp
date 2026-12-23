@@ -49,7 +49,6 @@ void main()
     snakehead::list<snakehead::Int> out_;
     snakehead::shadow::root<1>(snk_roots_, out_);
     while (snakehead::len(h) != 0) {
-        snakehead::shadow::root<0>(snk_roots_, h);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(16);
         // L17: out.append(heapq.heappop_max(h))
@@ -57,8 +56,6 @@ void main()
         SNK_CHECK(17);
         out_.append(heappop_max_1);
     }
-    snakehead::shadow::root<0>(snk_roots_, h);
-    snakehead::shadow::safe_point();
     snakehead::print(out_);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::shadow::unroot<1>(snk_roots_);

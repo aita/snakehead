@@ -44,10 +44,10 @@ struct Move : snakehead::Object {
     std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int> wide{};
 
     // L15: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L22: def assign(self, src: Reg, dst: Reg) -> None:
-    void assign(const Reg& src, const Reg& dst);
+    SNK_SMALL void assign(const Reg& src, const Reg& dst);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

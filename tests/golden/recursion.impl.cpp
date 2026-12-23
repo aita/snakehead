@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::recursion {
 
 // L6: def __init__(self, depth: int) -> None:
-void Tree::init_(snakehead::Int depth)
+SNK_SMALL void Tree::init_(snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion.py", 6};
     SNK_FRAME(void);
@@ -47,8 +47,6 @@ snakehead::Int Tree::size()
         SNK_CHECK(15);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, size_1));
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::root<3>(snk_roots_, size_1);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     Tree* right = this->right;
@@ -60,8 +58,6 @@ snakehead::Int Tree::size()
         SNK_CHECK(18);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, size_2));
-        snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::root<5>(snk_roots_, size_2);
     }
     return n;
 }
@@ -167,7 +163,7 @@ bool is_odd(snakehead::Int n)
 }
 
 // L48: def square(n: int) -> int:
-snakehead::Int square(snakehead::Int n)
+SNK_SMALL snakehead::Int square(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"square", "recursion.py", 48};
     SNK_FRAME(snakehead::Int);
@@ -176,7 +172,7 @@ snakehead::Int square(snakehead::Int n)
 }
 
 // L52: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "recursion.py", 52};
     SNK_FRAME(void);

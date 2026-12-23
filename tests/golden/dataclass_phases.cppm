@@ -26,7 +26,7 @@ struct BadValue : snakehead::Exception {
     snakehead::str what{};
 
     // L10: def __init__(self, what: str) -> None:
-    void init_(snakehead::str what);
+    SNK_SMALL void init_(snakehead::str what);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -85,7 +85,7 @@ struct Dial : Meter {
     snakehead::str repr_() const override;
 
     // L36: def __post_init__(self) -> None:
-    void post_init_() override;
+    SNK_SMALL void post_init_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -97,7 +97,7 @@ struct Panel : Gauge {
     snakehead::str label{};
 
     // L41: def __init__(self, name: str, value: float) -> None:
-    void init_(snakehead::str name, double value);
+    SNK_SMALL void init_(snakehead::str name, double value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

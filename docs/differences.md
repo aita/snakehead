@@ -8,6 +8,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
 
+- `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
+  cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
+  (docs/design/integers.md section 9).
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython

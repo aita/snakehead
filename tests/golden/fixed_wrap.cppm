@@ -57,7 +57,7 @@ struct Board : snakehead::Object {
     snakehead::str str_();
 
     // L26: def occupied(self) -> u64:
-    std::uint64_t occupied();
+    SNK_SMALL std::uint64_t occupied();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -121,13 +121,13 @@ inline constexpr snakehead::TypeTable Drone_table_{reflect_pool_, Drone_members_
 #endif
 
 // L35: def north(bb: u64) -> u64:
-std::uint64_t north(std::uint64_t bb);
+SNK_SMALL std::uint64_t north(std::uint64_t bb);
 
 // L39: def east(bb: u64) -> u64:
-std::uint64_t east(std::uint64_t bb);
+SNK_SMALL std::uint64_t east(std::uint64_t bb);
 
 // L43: def west(bb: u64) -> u64:
-std::uint64_t west(std::uint64_t bb);
+SNK_SMALL std::uint64_t west(std::uint64_t bb);
 
 // L47: def popcount(bb: u64) -> int:
 snakehead::Int popcount(std::uint64_t bb);
@@ -143,7 +143,7 @@ snakehead::list<snakehead::Int> squares(std::uint64_t bb);
 std::uint64_t king_moves(snakehead::Int sq);
 
 // L80: def pick(c: bool) -> u8:
-std::uint8_t pick(bool c);
+SNK_SMALL std::uint8_t pick(bool c);
 
 // L84: def kept() -> None:
 void kept();

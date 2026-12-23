@@ -35,10 +35,10 @@ struct Unit : snakehead::Object {
 };
 
 // L16: def score(u: Unit) -> int:
-snakehead::Int score(Unit* u);
+SNK_SMALL snakehead::Int score(Unit* u);
 
 // L21: def by_len(s: str) -> int:
-snakehead::Int by_len(snakehead::str s);
+SNK_SMALL snakehead::Int by_len(snakehead::str s);
 
 // L48: len
 struct lambda_closure_0 {

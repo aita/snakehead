@@ -17,7 +17,7 @@ namespace snk::protocol_name_field {
 snk_h_type_Size::snk_h_type_Size(snakehead::Int& size) : size(size) {}
 
 // L13: def __init__(self, n: int) -> None:
-void Sq::init_(snakehead::Int n)
+SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_field.py", 13};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void Sq::init_(snakehead::Int n)
 }
 
 // L17: def area(self) -> int:
-snakehead::Int Sq::area()
+SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_name_field.py", 17};
     SNK_FRAME(snakehead::Int);
@@ -49,7 +49,7 @@ const snakehead::Descriptor Sq::descriptor{"Sq", nullptr, &Sq::gc_type, "__main_
                                            snakehead::object_offset_of<Sq>};
 
 // L22: def __init__(self, s: Shape) -> None:
-void Holder::init_(snk_h_type_Shape* s)
+SNK_SMALL void Holder::init_(snk_h_type_Shape* s)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_field.py", 22};
     SNK_FRAME(void);
@@ -60,17 +60,14 @@ void Holder::init_(snk_h_type_Shape* s)
 }
 
 // L27: def Shape_protocol(self) -> int:
-snakehead::Int Holder::Shape_protocol()
+SNK_SMALL snakehead::Int Holder::Shape_protocol()
 {
     static constexpr snakehead::Function fn_{"Shape_protocol", "protocol_name_field.py", 27};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L28: return self.Shape.area() + self.Shape_of
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int area_1 = Shape->area();
-    snakehead::shadow::root<0>(snk_roots_, area_1);
     SNK_CHECK(28);
-    snakehead::shadow::safe_point();
     return area_1 + Shape_of;
 }
 
@@ -134,7 +131,6 @@ void snk_h_top()
     SNK_CHECK(39);
     ::snk::protocol_name_field::h = snakehead::stored_global<Holder*>(holder_1);
     SNK_CHECK(39);
-    snakehead::shadow::safe_point();
     // L40: print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
     snakehead::Int area_1 = ::snk::protocol_name_field::h->Shape->area();
     snakehead::shadow::root<1>(snk_roots_, area_1);
@@ -159,7 +155,6 @@ void snk_h_top()
     SNK_CHECK(40);
     snakehead::Int big_1 = ::snk::protocol_name_field::big(snakehead::list<snk_h_type_Size*>{size_of_1,
                                                                                              snakehead::make<Size_of<Sq*>>(sq_4)});
-    snakehead::shadow::root<6>(snk_roots_, sq_4);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(40);

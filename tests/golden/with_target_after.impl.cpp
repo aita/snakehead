@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::with_target_after {
 
 // L10: def __init__(self) -> None:
-void Res::init_()
+SNK_SMALL void Res::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "with_target_after.py", 10};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void Res::init_()
 }
 
 // L13: def __enter__(self) -> "Res":
-Res* Res::enter_()
+SNK_SMALL Res* Res::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "with_target_after.py", 13};
     SNK_FRAME(Res*);
@@ -36,7 +36,7 @@ Res* Res::enter_()
 }
 
 // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool Res::exit_(snakehead::BaseException*)
+SNK_SMALL bool Res::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "with_target_after.py", 16};
     SNK_FRAME(bool);
@@ -57,7 +57,7 @@ const snakehead::Descriptor Res::descriptor{"Res", nullptr, &Res::gc_type, "__ma
                                             snakehead::object_offset_of<Res>};
 
 // L22: def __enter__(self) -> int:
-snakehead::Int N::enter_()
+SNK_SMALL snakehead::Int N::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "with_target_after.py", 22};
     SNK_FRAME(snakehead::Int);
@@ -66,7 +66,7 @@ snakehead::Int N::enter_()
 }
 
 // L25: def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: Any) -> bool:
-bool N::exit_(snakehead::BaseException*)
+SNK_SMALL bool N::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "with_target_after.py", 25};
     SNK_FRAME(bool);
@@ -110,7 +110,6 @@ bool gen::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         {
             auto&& snk_held_1 = snakehead::make<N>();
             snakehead::shadow::root<2>(snk_roots_, snk_held_1);
@@ -128,7 +127,6 @@ bool gen::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L61: yield n
         snakehead::shadow::root<1>(snk_roots_, out = n);
         state = 2;
@@ -140,7 +138,6 @@ bool gen::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -348,7 +345,6 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(64);
         snk_h_comp_64_70.append(snk_h_elt_64_70);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_elt_64_70);
     }
     snakehead::shadow::root<6>(snk_roots_, snk_h_elt_64_70);
     snakehead::shadow::unroot<7>(snk_roots_);

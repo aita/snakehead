@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::generic_base_members {
 
 // L30: def set(self, item: int) -> int:
-snakehead::Int IntBox::set(snakehead::Int item)
+SNK_SMALL snakehead::Int IntBox::set(snakehead::Int item)
 {
     static constexpr snakehead::Function fn_{"set", "generic_base_members.py", 30};
     SNK_FRAME(snakehead::Int);
@@ -30,16 +30,13 @@ snakehead::Int IntBox::set(snakehead::Int item)
 }
 
 // L35: def add(self, x: int) -> int:
-snakehead::Int IntBox::add(snakehead::Int x)
+SNK_SMALL snakehead::Int IntBox::add(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"add", "generic_base_members.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::Int> items = this->items;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, items);
     items.append(x);
-    snakehead::shadow::safe_point();
     return snakehead::len(items);
 }
 
@@ -59,7 +56,7 @@ const snakehead::Descriptor IntBox::descriptor{"IntBox", &Box<snakehead::Int>::d
                                                snakehead::ancestors<Box<snakehead::Int>>};
 
 // L42: def __init__(self) -> None:
-void Late::init_()
+SNK_SMALL void Late::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base_members.py", 42};
     SNK_FRAME(void);
@@ -70,11 +67,7 @@ void Late::init_()
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     next = snakehead::stored<snakehead::Int>(this, item + 1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     after = snakehead::stored<snakehead::Int>(this, next + snakehead::len(items));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 void Late::trace_fields(snakehead::Tracer& t) const
@@ -168,10 +161,8 @@ void snk_h_top()
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     ::snk::generic_base_members::b = snakehead::stored_global<IntBox*>(intbox_1);
-    snakehead::shadow::root<3>(snk_roots_, intbox_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(83);
-    snakehead::shadow::safe_point();
     // L84: print(b.set(5), b.item, b.add(3), b.items)
     snakehead::Int set_1 = ::snk::generic_base_members::b->set(5);
     snakehead::shadow::root<4>(snk_roots_, set_1);
@@ -190,10 +181,8 @@ void snk_h_top()
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
     ::snk::generic_base_members::late = snakehead::stored_global<Late*>(late_1);
-    snakehead::shadow::root<6>(snk_roots_, late_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(85);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::generic_base_members::late->next,
                      ::snk::generic_base_members::late->after);
     snakehead::shadow::safe_point();
@@ -266,10 +255,8 @@ void snk_h_top()
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     ::snk::generic_base_members::t = snakehead::stored_global<Text*>(text_2);
-    snakehead::shadow::root<17>(snk_roots_, text_2);
     snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(89);
-    snakehead::shadow::safe_point();
     ::snk::generic_base_members::t->set("r");
     SNK_CHECK(90);
     // L91: print(t.get())
@@ -301,9 +288,7 @@ void snk_h_top()
     }
     snakehead::shadow::unroot<19>(snk_roots_);
     ::snk::generic_base_members::maybe = snakehead::stored_global<Below<snakehead::Int>*>(snk_h_self_narrowed_92_8);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_self_narrowed_92_8);
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::safe_point();
     if (::snk::generic_base_members::maybe != nullptr) {
         // L94: print(maybe.get(), Below(2).when(False) is None)
         snakehead::Int get_3 = ::snk::generic_base_members::maybe->get();
@@ -352,10 +337,8 @@ void snk_h_top()
         SNK_CHECK(95);
         snakehead::shadow::safe_point();
         ::snk::generic_base_members::w = snakehead::stored_global<Below<snakehead::Int>*>(tmp_6);
-        snakehead::shadow::root<27>(snk_roots_, tmp_6);
         snakehead::shadow::unroot<27>(snk_roots_);
         SNK_CHECK(95);
-        snakehead::shadow::safe_point();
         // L96: print(w.get(), w.items)
         snakehead::Int get_4 = ::snk::generic_base_members::w->get();
         SNK_CHECK(96);
@@ -380,10 +363,8 @@ void snk_h_top()
         SNK_CHECK(98);
         snakehead::shadow::safe_point();
         ::snk::generic_base_members::tw = snakehead::stored_global<Text*>(tmp_7);
-        snakehead::shadow::root<30>(snk_roots_, tmp_7);
         snakehead::shadow::unroot<30>(snk_roots_);
         SNK_CHECK(98);
-        snakehead::shadow::safe_point();
         // L99: print(tw.again().get())
         Below<snakehead::str>* again_2 = ::snk::generic_base_members::tw->again();
         SNK_CHECK(99);
@@ -436,7 +417,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::generic_base_members::boxes = snakehead::stored_global<snakehead::list<Box<snakehead::Int>*>>(snakehead::list<Box<snakehead::Int>*>{intbox_4});
     snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L111: print(first(boxes))
     snakehead::Int first_1 = ::snk::generic_base_members::first<snakehead::Int>(::snk::generic_base_members::boxes);
     SNK_CHECK(111);

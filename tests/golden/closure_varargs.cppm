@@ -28,6 +28,6 @@ struct f_closure_0 {
 void outer(snakehead::Int base);
 
 // L18: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::closure_varargs

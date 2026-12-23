@@ -49,7 +49,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L16: def move() -> int:
-snakehead::Int move()
+SNK_SMALL snakehead::Int move()
 {
     static constexpr snakehead::Function fn_{"move", "replace_rebinding.py", 16};
     SNK_FRAME(snakehead::Int);
@@ -86,7 +86,6 @@ P* local()
               snakehead::Int, P*);
     snakehead::shadow::root<0>(snk_roots_, p);
     p->value = snakehead::stored<P*>(p, snakehead::init_rooted(snakehead::make<P>(), 3, 4));
-    snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int()> change = change_closure_0{p};
     snakehead::shadow::root<1>(snk_roots_, change);
@@ -114,8 +113,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "replace_rebinding.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<P>, P*, snakehead::Int, P*, P*, P*, P*,
-              snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::stack<P>, P*, snakehead::Int, P*, P*, P*);
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<0>(snk_roots_, p_obj);
     // L34: print(replace(origin, x=move()), origin, local())
@@ -138,21 +136,13 @@ void main()
     P* snk_h_print_arg1_34_4 = ::snk::replace_rebinding::origin;
     snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg1_34_4);
     P* snk_h_print_arg2_34_4 = ::snk::replace_rebinding::local();
-    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg2_34_4);
     SNK_CHECK(34);
     snakehead::str snk_h_print_text0_34_4 = snk_h_print_arg0_34_4->str_();
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_text0_34_4);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::str snk_h_print_text1_34_4 = snk_h_print_arg1_34_4->str_();
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text1_34_4);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::str snk_h_print_text2_34_4 = snk_h_print_arg2_34_4->str_();
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::print(snk_h_print_text0_34_4, snk_h_print_text1_34_4, snk_h_print_text2_34_4);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_text0_34_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_text1_34_4);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

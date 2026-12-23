@@ -24,10 +24,10 @@ struct Item : snakehead::Object {
     snakehead::str name{};
 
     // L7: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L10: def describe(self) -> str:
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -39,10 +39,10 @@ struct Holder : snakehead::Object {
     snakehead::member<Item> item{};
 
     // L15: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L18: def clear(self) -> None:
-    void clear();
+    SNK_SMALL void clear();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

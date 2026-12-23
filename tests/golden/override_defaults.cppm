@@ -55,26 +55,26 @@ struct B : A {
     snakehead::str f(snakehead::Int x = 5, snakehead::str y = "a") override;
 
     // L22: def g(self, x: float = 2.5) -> float:
-    double g(double x = 2.5) override;
+    SNK_SMALL double g(double x = 2.5) override;
 
     // L25: def h(self, *, k: int = 3) -> int:
-    snakehead::Int h(snakehead::Int k = 3) override;
+    SNK_SMALL snakehead::Int h(snakehead::Int k = 3) override;
 
     // L28: def show(self, x: int = 8) -> None:
-    void show(snakehead::Int x = 8) override;
+    SNK_SMALL void show(snakehead::Int x = 8) override;
 
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
     snakehead::str snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
                                 snakehead::str y) override;
 
     // L22: def g(self, x: float = 2.5) -> float:
-    double snk_h_dflt_g(snakehead::Int snk_h_mask, double x) override;
+    SNK_SMALL double snk_h_dflt_g(snakehead::Int snk_h_mask, double x) override;
 
     // L25: def h(self, *, k: int = 3) -> int:
-    snakehead::Int snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k) override;
+    SNK_SMALL snakehead::Int snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k) override;
 
     // L28: def show(self, x: int = 8) -> None:
-    void snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x) override;
+    SNK_SMALL void snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -85,11 +85,11 @@ struct C : B {
     static const snakehead::Descriptor descriptor;
 
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
-    snakehead::str f(snakehead::Int x = 9, snakehead::str y = "c") override;
+    SNK_SMALL snakehead::str f(snakehead::Int x = 9, snakehead::str y = "c") override;
 
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
-    snakehead::str snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
-                                snakehead::str y) override;
+    SNK_SMALL snakehead::str snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
+                                          snakehead::str y) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

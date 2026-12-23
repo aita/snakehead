@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::layout_and_literals {
 
 // L5: def tabs(x: bool) -> None:
-void tabs(bool x)
+SNK_SMALL void tabs(bool x)
 {
     static constexpr snakehead::Function fn_{"tabs", "layout_and_literals.py", 5};
     SNK_FRAME(void);
@@ -37,15 +37,13 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "layout_and_literals.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::bytes,
-              snakehead::bytes, snakehead::str);
     ::snk::layout_and_literals::tabs(true);
     SNK_CHECK(12);
-    snakehead::shadow::safe_point();
     ::snk::layout_and_literals::d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
                                                                                                               snakehead::Int>{{"}", 1}, {"#", 2}, {"a", 3}});
-    snakehead::shadow::safe_point();
     // L14: print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::bytes,
+              snakehead::bytes, snakehead::str);
     snakehead::str snk_u = snakehead::format(snakehead::format("#"));
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();

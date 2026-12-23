@@ -25,7 +25,7 @@ struct Stop : snakehead::Exception {
     snakehead::str why{};
 
     // L9: def __init__(self, why: str) -> None:
-    void init_(snakehead::str why);
+    SNK_SMALL void init_(snakehead::str why);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,7 +45,7 @@ struct Gate : snakehead::Object {
     snakehead::Int limit{};
 
     // L55: def __init__(self, limit: int) -> None:
-    void init_(snakehead::Int limit);
+    SNK_SMALL void init_(snakehead::Int limit);
 
     // L58: def pass_(self, x: int) -> int:
     snakehead::Int pass_(snakehead::Int x);
@@ -57,7 +57,7 @@ struct Gate : snakehead::Object {
 snakehead::Int check_positive(snakehead::Int x);
 
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L28: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
 snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,

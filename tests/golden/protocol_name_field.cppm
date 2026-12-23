@@ -109,10 +109,10 @@ struct Sq : snakehead::Object {
     snakehead::Int size{};
 
     // L13: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L17: def area(self) -> int:
-    snakehead::Int area();
+    SNK_SMALL snakehead::Int area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -126,10 +126,10 @@ struct Holder : snakehead::Object {
     snakehead::Int Size{};
 
     // L22: def __init__(self, s: Shape) -> None:
-    void init_(snk_h_type_Shape* s);
+    SNK_SMALL void init_(snk_h_type_Shape* s);
 
     // L27: def Shape_protocol(self) -> int:
-    snakehead::Int Shape_protocol();
+    SNK_SMALL snakehead::Int Shape_protocol();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -143,14 +143,8 @@ template <class T> snakehead::Int one(T Shape, snakehead::Int Size)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L32: return Shape.area() + Size
-    SNK_ROOTS(depth_.context(), decltype(Shape), decltype(Size), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, Shape);
-    snakehead::shadow::root<1>(snk_roots_, Size);
     snakehead::Int area_1 = Shape->area();
-    snakehead::shadow::root<2>(snk_roots_, area_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
     return area_1 + Size;
 }
 

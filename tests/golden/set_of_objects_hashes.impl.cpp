@@ -19,7 +19,7 @@ import time;
 namespace snk::set_of_objects_hashes {
 
 // L9: def __init__(self, n: int) -> None:
-void Known::init_(snakehead::Int n)
+SNK_SMALL void Known::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_of_objects_hashes.py", 9};
     SNK_FRAME(void);
@@ -60,7 +60,7 @@ const snakehead::Descriptor Fields::descriptor{"Fields", nullptr, nullptr, "__ma
                                                snakehead::Kind::Value};
 
 // L19: def __init__(self, n: int) -> None:
-void Hashed::init_(snakehead::Int n)
+SNK_SMALL void Hashed::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_of_objects_hashes.py", 19};
     SNK_FRAME(void);
@@ -69,7 +69,7 @@ void Hashed::init_(snakehead::Int n)
 }
 
 // L22: def __hash__(self) -> int:
-snakehead::Int Hashed::hash_()
+SNK_SMALL snakehead::Int Hashed::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "set_of_objects_hashes.py", 22};
     SNK_FRAME(snakehead::Int);
@@ -79,7 +79,7 @@ snakehead::Int Hashed::hash_()
 }
 
 // L25: def __eq__(self, o: object) -> bool:
-bool Hashed::eq_(Hashed* o)
+SNK_SMALL bool Hashed::eq_(Hashed* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "set_of_objects_hashes.py", 25};
     SNK_FRAME(bool);
@@ -129,7 +129,8 @@ void main()
         for (; snk_h_v_i_32_12 < snk_h_v_i_32_12_end_1; snk_h_v_i_32_12++) {
             snakehead::shadow::safe_point();
             // L32: [Known(i) for i in range(n)]
-            Known* known_1 = snakehead::init(snakehead::make<Known>(), snk_h_v_i_32_12);
+            Known* known_1 = snakehead::init(snakehead::make<Known>(),
+                                             snakehead::small(snk_h_v_i_32_12));
             SNK_CHECK(32);
             snk_h_comp_32_12.append(known_1);
         }
@@ -158,7 +159,8 @@ void main()
                                                                               1);
         for (; snk_h_v_i_34_13 < snk_h_v_i_34_13_end_1; snk_h_v_i_34_13++) {
             snakehead::shadow::safe_point();
-            snk_h_comp_34_13.add(Fields{snakehead::mod64(snk_h_v_i_34_13, 40000)});
+            snk_h_comp_34_13.add(Fields{snakehead::small(snakehead::mod64(snk_h_v_i_34_13,
+                                                                          40000))});
         }
     }
     snakehead::set<Fields> fields = snk_h_comp_34_13;
@@ -175,7 +177,7 @@ void main()
             snakehead::shadow::safe_point();
             // L35: {Hashed(i % 30000) for i in range(n)}
             Hashed* hashed_1 = snakehead::init(snakehead::make<Hashed>(),
-                                               snakehead::mod64(snk_h_v_i_35_13, 30000));
+                                               snakehead::small(snakehead::mod64(snk_h_v_i_35_13, 30000)));
             SNK_CHECK(35);
             snk_h_comp_35_13.add(hashed_1);
         }
@@ -190,7 +192,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(36);
         snk_h_comp_36_11.set(snk_h_v_k_36_11, snk_h_v_k_36_11->n);
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_36_11);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::dict<Known*, snakehead::Int> keys = snk_h_comp_36_11;
@@ -198,10 +199,6 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::print(snakehead::len(known), snakehead::len(fields), snakehead::len(hashed),
                      snakehead::len(keys));
-    snakehead::shadow::root<8>(snk_roots_, fields);
-    snakehead::shadow::root<10>(snk_roots_, hashed);
-    snakehead::shadow::root<13>(snk_roots_, keys);
-    snakehead::shadow::root<6>(snk_roots_, known);
     snakehead::shadow::safe_point();
     // L38: print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
     bool snk_u = fields.contains(Fields{3});

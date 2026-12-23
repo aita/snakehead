@@ -52,7 +52,7 @@ struct Shape : Named {
     virtual bool eq_(const Shape* snk_h_other) const;
 
     // L19: def __post_init__(self) -> None:
-    void post_init_();
+    SNK_SMALL void post_init_();
 
     // L22: def describe(self) -> str:
     snakehead::str describe() override;
@@ -97,7 +97,7 @@ struct Square : Polygon {
     bool eq_(const Shape* snk_h_other_) const override;
 
     // L37: def __post_init__(self, scale: float) -> None:
-    void post_init_(double scale);
+    SNK_SMALL void post_init_(double scale);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -149,7 +149,7 @@ struct Plain : Square {
     static const snakehead::Descriptor descriptor;
 
     // L57: def area(self) -> float:
-    double area();
+    SNK_SMALL double area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -162,10 +162,10 @@ struct Custom : Polygon {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L62: def __init__(self, name: str, depth: int) -> None:
-    void init_(snakehead::str name, snakehead::Int depth);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int depth);
 
     // L66: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

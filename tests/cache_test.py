@@ -454,6 +454,25 @@ def main() -> int:
         rows.append("| --timings: facts read, a callee now raises | "
                     + ("its and its caller's record changed, not an unrelated method's" if not unrelated else "WRONG")
                     + " | | |")
+    # ... and what the shadow stack asks of a callee: whether a collection may run in it (steps), whether
+    # it allocates, whether it is small enough to be marked for inlining
+    text = (facts_src / "util.py").read_text(encoding="utf-8")
+    for what, body in (("a collection may run in a callee", "    return len([n] * n)"),
+                       ("a callee may make a big int", "    n = n * n\n    n = n * n\n    return n"),
+                       ("a callee is no longer small", "    n = max(n, 1)\n" * 14 + "    return n")):
+        (facts_src / "util.py").write_text(text[:text.index("def scale")] + "def scale(n: int) -> int:\n    return n\n", encoding="utf-8")
+        plain = facts_of(work / "facts_b4")
+        (facts_src / "util.py").write_text(text[:text.index("def scale")] + "def scale(n: int) -> int:\n" + body + "\n", encoding="utf-8")
+        other = facts_of(work / "facts_b4")
+        got = set(changed(plain, other)) if plain is not None and other is not None else set()
+        # (its size is a fact of its own lowering alone: the inlining is the C++ compiler's; that it
+        # allocates, of its callers': its own C++ follows its body, whose digest changed)
+        want = {("util", "f:util:scale") if "small" in what else ("farm", "f:farm:main")}
+        want |= {("util", "f:util:scale")} if "collection" in what else set()
+        rows.append(f"| --timings: facts read, {what} | {'the records of those that read it changed' if want <= got else 'WRONG'} | | |")
+        if not want <= got:
+            failed += 1
+            print(f"FAIL --timings, facts, {what}: changed {sorted(got)}, expected {sorted(want)} among them")
     # an import cycle (PR 4b): its modules share one unit (right.cycle_.cppm, after right,
     # the cycle's first module in the program's order), each keeps its implementation unit and a
     # forwarding module (or its source and a forwarding header). A body in one module of the

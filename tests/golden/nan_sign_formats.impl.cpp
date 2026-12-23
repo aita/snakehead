@@ -24,12 +24,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "nan_sign_formats.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
     ::snk::math::snk_h_init();
     SNK_CHECK(4);
-    snakehead::shadow::safe_point();
     // L6: inf = float("inf")
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str);
     double tmp_1 = snakehead::parse_float("inf");
     SNK_CHECK(6);
     snakehead::shadow::safe_point();

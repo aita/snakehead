@@ -9,24 +9,24 @@ file filter_none_generator.impl.cpp filter_none_generator.py
 40 6 yield i
 c 23 53 4 gen
 111 9 for i in range(n):
-123 10 yield "" if i == 1 else str(i)
-c 99 137 8 sgen
-179 15 print(list(map(abs, gen(3))))
-f 180 185 15 <lambda>
-189 16 print(list(filter(lambda v: v > 0, gen(3))))
-f 190 195 16 <lambda>
-200 12 print(list(filter(None, [0, 1, 2])))
-237 13 print(list(filter(None, gen(3))))
-l 246 256
-l 257 261
-269 14 print(list(filter(None, sgen(3))))
-l 278 288
-l 289 293
-302 15 print(list(map(abs, gen(3))))
-l 313 323
-l 324 328
-336 16 print(list(filter(lambda v: v > 0, gen(3))))
-l 347 357
-l 358 362
-f 201 369 1 <module>
-372 12 print(list(filter(None, [0, 1, 2])))
+122 10 yield "" if i == 1 else str(i)
+c 99 136 8 sgen
+178 15 print(list(map(abs, gen(3))))
+f 179 184 15 <lambda>
+188 16 print(list(filter(lambda v: v > 0, gen(3))))
+f 189 194 16 <lambda>
+199 12 print(list(filter(None, [0, 1, 2])))
+235 13 print(list(filter(None, gen(3))))
+l 244 253
+l 254 258
+266 14 print(list(filter(None, sgen(3))))
+l 275 284
+l 285 289
+298 15 print(list(map(abs, gen(3))))
+l 309 318
+l 319 323
+331 16 print(list(filter(lambda v: v > 0, gen(3))))
+l 342 351
+l 352 356
+f 200 363 1 <module>
+366 12 print(list(filter(None, [0, 1, 2])))

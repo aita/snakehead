@@ -53,7 +53,7 @@ struct N : snakehead::Object {
     snakehead::Int k{};
 
     // L5: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -70,13 +70,13 @@ inline N* snk_h_class_C_cur{};
 inline std::variant<snakehead::Int, std::monostate> snk_h_class_C_lim = std::variant<snakehead::Int, std::monostate>{std::monostate{}};
 
 // L14: def show() -> None:
-void show();
+SNK_SMALL void show();
 
 // L18: def a() -> int:
-snakehead::Int a();
+SNK_SMALL snakehead::Int a();
 
 // L25: def b() -> None:
-void b();
+SNK_SMALL void b();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

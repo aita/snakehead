@@ -22,6 +22,6 @@ g 71
 162 31 zs: list[Optional[K]] = [K(2), None]
 166 32 zs.remove(None)
 170 33 print(len(zs), zs[0] is None)
-f 90 174 23 main
-177 36 main()
-f 178 185 1 <module>
+f 90 173 23 main
+176 36 main()
+f 177 184 1 <module>

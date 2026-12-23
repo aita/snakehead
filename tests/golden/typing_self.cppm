@@ -27,27 +27,27 @@ struct Shape : snakehead::Object {
     double scale{};
     snakehead::member<Shape> parent{};
 
-    void init_(snakehead::str name = "shape");
+    SNK_SMALL void init_(snakehead::str name = "shape");
 
     virtual Shape* set_scale(double scale);
 
-    Shape* renamed(snakehead::str name);
+    SNK_SMALL Shape* renamed(snakehead::str name);
 
-    Shape* make(snakehead::str name);
+    SNK_SMALL Shape* make(snakehead::str name);
 
-    Shape* bigger(Shape* other);
+    SNK_SMALL Shape* bigger(Shape* other);
 
-    Shape* find(snakehead::str name);
+    SNK_SMALL Shape* find(snakehead::str name);
 
-    Shape* me();
+    SNK_SMALL Shape* me();
 
-    Shape* under(Shape* parent);
+    SNK_SMALL Shape* under(Shape* parent);
 
-    snakehead::Iterator<Shape*>* chain();
+    SNK_SMALL snakehead::Iterator<Shape*>* chain();
 
-    snakehead::list<Shape*> twins();
+    SNK_SMALL snakehead::list<Shape*> twins();
 
-    snakehead::str show();
+    SNK_SMALL snakehead::str show();
 
     virtual Shape* snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0);
 
@@ -61,13 +61,13 @@ struct Circle : Shape {
     snakehead::Int radius{};
 
     // L59: def __init__(self, name: str = "circle") -> None:
-    void init_(snakehead::str name = "circle");
+    SNK_SMALL void init_(snakehead::str name = "circle");
 
     // L63: def set_radius(self, r: int) -> Self:
-    Circle* set_radius(snakehead::Int r);
+    SNK_SMALL Circle* set_radius(snakehead::Int r);
 
     // L67: def set_scale(self, scale: float) -> Self:
-    Circle* set_scale(double scale) override;
+    SNK_SMALL Circle* set_scale(double scale) override;
 
     // L72: def grow(self) -> Self:
     Circle* grow();
@@ -84,7 +84,7 @@ struct Dot : Circle {
     static const snakehead::Descriptor descriptor;
 
     // L76: class Dot(Circle):
-    Shape* snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0) override;
+    SNK_SMALL Shape* snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -96,13 +96,13 @@ struct Resource : snakehead::Object {
     snakehead::list<snakehead::str> log{};
 
     // L81: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L84: def __enter__(self) -> Self:
-    Resource* enter_();
+    SNK_SMALL Resource* enter_();
 
     // L88: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -112,9 +112,9 @@ struct File : Resource {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Iterator<snakehead::str>* lines();
+    SNK_SMALL snakehead::Iterator<snakehead::str>* lines();
 
-    snakehead::Int write(snakehead::str s);
+    SNK_SMALL snakehead::Int write(snakehead::str s);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -130,13 +130,13 @@ struct Vec {
     snakehead::str repr_() const;
 
     // L109: def __add__(self, other: Self) -> Self:
-    Vec operator+(const Vec& other) const;
+    SNK_SMALL Vec operator+(const Vec& other) const;
 
     // L113: def unit(cls) -> Self:
-    Vec unit() const;
+    SNK_SMALL Vec unit() const;
 
     // L116: def times(self, k: int) -> Self:
-    Vec times(snakehead::Int k) const;
+    SNK_SMALL Vec times(snakehead::Int k) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -163,11 +163,11 @@ struct Tree : snakehead::Object {
     snakehead::Int total();
 
     // L134: def copy(self) -> Self:
-    Tree* copy();
+    SNK_SMALL Tree* copy();
 
     // L134: def copy(self) -> Self:
-    Tree* snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
-                             Tree* snk_h_maker_arg2);
+    SNK_SMALL Tree* snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
+                                       Tree* snk_h_maker_arg2);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

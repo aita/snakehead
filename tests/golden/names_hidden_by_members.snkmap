@@ -27,19 +27,19 @@ f 68 86 26 __init__
 89 42 def go(self, c: Color, v: V) -> str:
 100 43 fs = [c, Color.RED]
 103 44 return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
-f 90 130 42 go
-133 46 def total(self) -> int:
-138 47 return (self.repr_text + self.to_text + self.enum_name_ + self.enum_value_ + self.str_text + self.free
-140 48 + self.format + self.py_eq + self.fmod + self.floor + self.move)
-f 134 141 46 total
-144 50 def lam(self) -> list[int]:
-150 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
-f 145 158 50 lam
-f 187 194 51 <lambda>
-197 21 def free(n: int) -> int:
-202 22 return n + 1
-f 198 203 21 free
-206 54 print(A().go(Color.RED, V(1)))
-236 55 print(A().total(), A().lam())
-f 207 254 1 <module>
-257 54 print(A().go(Color.RED, V(1)))
+f 90 131 42 go
+134 46 def total(self) -> int:
+139 47 return (self.repr_text + self.to_text + self.enum_name_ + self.enum_value_ + self.str_text + self.free
+141 48 + self.format + self.py_eq + self.fmod + self.floor + self.move)
+f 135 142 46 total
+145 50 def lam(self) -> list[int]:
+151 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
+f 146 159 50 lam
+f 188 193 51 <lambda>
+196 21 def free(n: int) -> int:
+201 22 return n + 1
+f 197 202 21 free
+205 54 print(A().go(Color.RED, V(1)))
+235 55 print(A().total(), A().lam())
+f 206 253 1 <module>
+256 54 print(A().go(Color.RED, V(1)))

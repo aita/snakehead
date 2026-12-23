@@ -88,16 +88,13 @@ bool gen::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
-        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 30);
             snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (::snk::global_narrowed_code::cur != nullptr) {
             // L32: yield 1
             snakehead::shadow::root<1>(snk_roots_, out = 1);
@@ -110,7 +107,6 @@ bool gen::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             // L33: yield cur.k
             if (!snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k")) {
                 snakehead::tb_here(&fn_, 33);
@@ -118,10 +114,8 @@ bool gen::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_,
                                        out = snakehead::not_none(::snk::global_narrowed_code::cur)->k);
-            snakehead::shadow::safe_point();
             state = 2;
             return true;
         case 2:;
@@ -131,7 +125,6 @@ bool gen::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
         }
     }
     state = -1;
@@ -175,7 +168,7 @@ const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullp
                                             snakehead::object_offset_of<gen>};
 
 // L36: def text() -> int:
-snakehead::Int text()
+SNK_SMALL snakehead::Int text()
 {
     static constexpr snakehead::Function fn_{"text", "global_narrowed_code.py", 36};
     SNK_FRAME(snakehead::Int);
@@ -183,10 +176,9 @@ snakehead::Int text()
     // L38: cur = N(6)
     N* n_1 = snakehead::init(snakehead::make<N>(), 6);
     SNK_CHECK(38);
-    SNK_ROOTS(depth_.context(), snakehead::str);
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     if (::snk::global_narrowed_code::cur != nullptr) {
         // L40: s = f"{cur}"
         snakehead::str _format_1 = ::snk::global_narrowed_code::cur->format_("");
@@ -196,14 +188,13 @@ snakehead::Int text()
         snakehead::shadow::safe_point();
         // L41: return cur.k + len(s)
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 41);
-        snakehead::shadow::safe_point();
         return snakehead::not_none(::snk::global_narrowed_code::cur)->k + snakehead::len(s);
     }
     return 0;
 }
 
 // L45: def prop() -> int:
-snakehead::Int prop()
+SNK_SMALL snakehead::Int prop()
 {
     static constexpr snakehead::Function fn_{"prop", "global_narrowed_code.py", 45};
     SNK_FRAME(snakehead::Int);
@@ -211,24 +202,20 @@ snakehead::Int prop()
     // L47: cur = N(7)
     N* n_1 = snakehead::init(snakehead::make<N>(), 7);
     SNK_CHECK(47);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(47);
-    snakehead::shadow::safe_point();
     if (::snk::global_narrowed_code::cur != nullptr) {
         snakehead::Int t = ::snk::global_narrowed_code::cur->p();
-        snakehead::shadow::root<0>(snk_roots_, t);
         SNK_CHECK(49);
         // L50: return cur.k + t
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 50);
-        snakehead::shadow::safe_point();
         return snakehead::not_none(::snk::global_narrowed_code::cur)->k + t;
     }
     return 0;
 }
 
 // L54: def same() -> int:
-snakehead::Int same()
+SNK_SMALL snakehead::Int same()
 {
     static constexpr snakehead::Function fn_{"same", "global_narrowed_code.py", 54};
     SNK_FRAME(snakehead::Int);
@@ -236,17 +223,13 @@ snakehead::Int same()
     // L56: cur = N(8)
     N* n_1 = snakehead::init(snakehead::make<N>(), 8);
     SNK_CHECK(56);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(56);
-    snakehead::shadow::safe_point();
     if (::snk::global_narrowed_code::cur != nullptr) {
         // L58: return cur.p + cur.k
         snakehead::Int p_1 = ::snk::global_narrowed_code::cur->p();
-        snakehead::shadow::root<0>(snk_roots_, p_1);
         SNK_CHECK(58);
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 58);
-        snakehead::shadow::safe_point();
         return p_1 + snakehead::not_none(::snk::global_narrowed_code::cur)->k;
     }
     return 0;
@@ -258,13 +241,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "global_narrowed_code.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
+    ::snk::global_narrowed_code::g = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::global_narrowed_code::gen>());
+    // L63: print(next(g))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::fn<snakehead::Int()>);
-    ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
-    snakehead::shadow::safe_point();
-    ::snk::global_narrowed_code::g = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::global_narrowed_code::gen>());
-    snakehead::shadow::safe_point();
-    // L63: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(::snk::global_narrowed_code::g);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(63);
@@ -273,7 +254,6 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     ::snk::global_narrowed_code::cur = snakehead::stored_global<N*>(nullptr);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

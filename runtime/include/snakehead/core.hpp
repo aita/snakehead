@@ -11,6 +11,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <bit>
+#include <concepts>
 #include <cmath>
 #include <compare>
 #include <csetjmp>
@@ -615,6 +616,15 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
     }
     return v;
 }
+#if SNAKEHEAD_BIGINT
+// a small int refers to nothing: tested first, as it is nearly always one and often known to be
+SNAKEHEAD_INLINE const Int& shaded(const Int& v)
+{
+    if (!v.is_small()) [[unlikely]]
+        return shaded<Int>(v);
+    return v;
+}
+#endif
 
 // T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise shaded(v)): v,
 // stored into `holder` (the address of the holder object or of anything inside it: a field, a

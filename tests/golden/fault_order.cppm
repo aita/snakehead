@@ -17,9 +17,9 @@ import snakehead;
 export namespace snk::fault_order {
 
 // L5: def say(v: int) -> int:
-snakehead::Int say(snakehead::Int v);
+SNK_SMALL snakehead::Int say(snakehead::Int v);
 
 // L10: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::fault_order

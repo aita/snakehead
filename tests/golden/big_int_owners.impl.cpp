@@ -102,11 +102,7 @@ snakehead::fn<snakehead::Int()> shared(snakehead::Int n)
     snakehead::shadow::safe_point();
     auto& [a_value, b_value] = snk_held_1;
     a->value = snakehead::stored<snakehead::Int>(a, a_value);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Int>(b, b_value);
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int()> get = lambda_closure_0{b, a};
     snakehead::shadow::root<4>(snk_roots_, get);
     for (std::int64_t i = 0; i < 6; ) {
@@ -116,16 +112,14 @@ snakehead::fn<snakehead::Int()> shared(snakehead::Int n)
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             // L21: a, b = a * 3 + i, b * 5 + a
-            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{snakehead::own::add<1>(a->value * 3, snakehead::Int(i)),
+            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{snakehead::own::add<1>(a->value * 3, snakehead::small(i)),
                                                                                                            snakehead::own::add<1>(b->value * 5, a->value)};
             a_value = values_1.first;
             snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             b_value = values_1.second;
             snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             a->value = snakehead::stored<snakehead::Int>(a, a_value);
-            snakehead::shadow::root<1>(snk_roots_, a);
             b->value = snakehead::stored<snakehead::Int>(b, b_value);
-            snakehead::shadow::root<2>(snk_roots_, b);
             // L22: print(get() % 1000003)
             snakehead::Int result_1 = get();
             snakehead::shadow::root<5>(snk_roots_, result_1);
@@ -145,11 +139,7 @@ snakehead::fn<snakehead::Int()> shared(snakehead::Int n)
     b_value = values_2.second;
     snakehead::shadow::root<3>(snk_roots_, snk_held_1);
     a->value = snakehead::stored<snakehead::Int>(a, a_value);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Int>(b, b_value);
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::Int x = ([]() noexcept { static constexpr snakehead::bigint::Constant<24> k{&snakehead::bigint::Big::gc_type,
                                                                                            24, 24,
                                                                                            {1035255449u, 911560789u, 293577275u, 856856206u, 166979206u, 358442733u, 674834893u, 589658667u, 834516155u, 992650530u, 650138439u, 975162316u, 340536583u, 405569917u, 521855468u, 325798511u, 740265927u, 262136414u, 732004004u, 411772329u, 161575002u, 484273527u, 433614417u, 8680u}}; return snakehead::bigint::constant_int(k); }()) + n;
@@ -224,7 +214,7 @@ void rotated(snakehead::Int n)
 }
 
 // L45: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "big_int_owners.py", 45};
     SNK_FRAME(void);
