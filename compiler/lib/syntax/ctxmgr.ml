@@ -61,17 +61,13 @@ let rec always_raises (body : A.stmt list) =
     (match s.s with A.Return _ | A.Break | A.Continue -> true | _ -> false) || List.exists (List.exists leaves) (W.blocks s) in
   (match List.rev body with { s = A.Raise _; _ } :: _ -> true | _ -> false) && not (List.exists leaves body)
 
-(* Whether a yield is anywhere in [body], within a larger expression too *)
-and yields (body : A.stmt list) =
-  List.exists (fun s -> List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with A.Yield _ | A.YieldFrom _ -> true | _ -> false)) (W.stmt_exprs s)) body
-
 and raises_through (body : A.stmt list) =
   List.for_all (fun (s : A.stmt) ->
       match s.s with
       | A.Try (b, hs, o, f) ->
-        (not (yields b) || List.for_all (fun (h : A.handler) -> always_raises h.hbody) hs)
+        (not (W.contains_yield b) || List.for_all (fun (h : A.handler) -> always_raises h.hbody) hs)
         && f_plain f && List.for_all raises_through ((b :: List.map (fun (h : A.handler) -> h.hbody) hs) @ [ o ])
-      | A.With (_, b) -> not (yields b)
+      | A.With (_, b) -> not (W.contains_yield b)
       | A.FunctionDef _ | A.ClassDef _ -> true
       | _ -> List.for_all raises_through (W.blocks s)) body
 
