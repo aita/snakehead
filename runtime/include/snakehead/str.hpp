@@ -669,6 +669,13 @@ SNAKEHEAD_INLINE void check_key(float v)
     if (v != v) [[unlikely]]
         fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
 }
+// A key about to be looked up, not stored: the same, but for dynamic code's keys (AnyKey), whose
+// nan is found nowhere, as no table holds one.
+template <class K>
+SNAKEHEAD_INLINE void check_lookup(const K& key)
+{
+    check_key(key);
+}
 template <class A, class B>
 SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p);
 template <class... Ts>

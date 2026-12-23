@@ -572,7 +572,7 @@ public:
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
     SNAKEHEAD_INLINE V operator[](const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -593,7 +593,7 @@ public:
     template <class Op, class X>
     SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -602,7 +602,7 @@ public:
     }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         return o_->table.find(key) >= 0;
     }
 
@@ -617,7 +617,7 @@ public:
 
     SNAKEHEAD_INLINE V get(const K& key, V otherwise) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
     }
@@ -627,7 +627,7 @@ public:
     SNAKEHEAD_INLINE auto get_or_none(const K& key) const
         -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if constexpr (std::is_pointer_v<V>)
             return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -672,7 +672,7 @@ public:
     // d.pop(key): a KeyError fault when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -680,7 +680,7 @@ public:
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : take(at);
     }
@@ -688,7 +688,7 @@ public:
     // del d[key]: a KeyError fault when absent
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -842,7 +842,7 @@ public:
     Int size() const { return o_->table.used; }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         return o_->table.find(key) >= 0;
     }
     dict<K, V> mapping() const { return dict<K, V>::of_object(o_); }
@@ -1356,7 +1356,7 @@ bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class K, class V>
 bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
 {
-    check_key(kv.first);
+    check_lookup(kv.first);
     const std::int64_t at = o_->table.find(kv.first);
     return at >= 0 && py_eq(o_->table.entries[static_cast<std::size_t>(at)].value, kv.second);
 }

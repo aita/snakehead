@@ -491,8 +491,9 @@ members, IntEnums, Flags or objects is not printed yet: their hashes here are no
 program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
 `set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone
 or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
-compiled code cannot tell; dynamic code and the VM raise it too (`nan_elements_dynamic.py`). The
-check is inlined in each dict and set method that takes a key,
+compiled code cannot tell; dynamic code and the VM raise it
+where a nan would be stored, and look one up as CPython does in a table that holds none: not found
+(`nan_elements_dynamic.py`). The check is inlined in each dict and set method that takes a key,
 so the fault is reported at the Python line.
 
 A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,

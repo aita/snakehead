@@ -224,6 +224,8 @@ struct AnyKey {
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
+void check_key(const AnyKey& k);
+inline void check_lookup(const AnyKey&) {}
 std::string repr_text(const AnyKey& k);
 snakehead::Any key_any(Word w);
 // a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
@@ -1456,7 +1458,7 @@ Word exception_with_cause(Word* a)
     return a[0];
 }
 
-std::int64_t py_hash(Word w, const char* as);   // dynamic.inc
+std::int64_t hash_builtin(Word w);   // dynamic.inc
 std::string exc_repr(BaseException* e);
 
 // vars(), hasattr(), getattr(), getattr() with a default, setattr() by name (op 0 to 4)
@@ -2254,7 +2256,7 @@ const NativeEntry native_table[] = {
                           : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value()) != iv(a[1]).value())
             raise_text<RuntimeError>("dictionary changed size during iteration");
         *r = a[0]; NE},
-    {"hash", NV(x) *r = wi(py_hash(a[0], "hash() argument")); NE},
+    {"hash", NV(x) *r = wi(hash_builtin(a[0])); NE},
     {"object.field_set", NV(x) Word v; *r = wi(a[0].p != nullptr && read_field(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), &v) ? 1 : 0); NE},
     {"reflect.vars", NV(x) reflect_native(0, a, r); NE},
     {"reflect.hasattr", NV(x) reflect_native(1, a, r); NE},

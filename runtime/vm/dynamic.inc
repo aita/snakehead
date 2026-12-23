@@ -449,7 +449,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     return true;
 }
 
-// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// A nan, alone or in a tuple: stored as no key or element (as the typed containers': str.hpp, check_key).
 // CPython finds one only as the same float object, which a float here does not tell
 bool has_nan(Word w)
 {
@@ -471,8 +471,25 @@ std::int64_t py_hash(Word w, const char* as)
     const char* bad = nullptr;
     if (!hash_of(w, &h, &bad))
         throw_text<TypeError>(std::string("cannot use '") + any_type_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    return h;
+}
+
+void refuse_nan(Word w)
+{
     if (has_nan(w)) [[unlikely]]
         throw_text<ValueError>("cannot use a nan as a dict key or a set element");
+}
+void check_key(const AnyKey& k) { refuse_nan(k.w); }
+
+// the built-in hash()
+std::int64_t hash_builtin(Word w)
+{
+    std::int64_t h;
+    const char* bad = nullptr;
+    if (!hash_of(w, &h, &bad))
+        throw_text<TypeError>(std::string("unhashable type: '") + bad + "'");
+    if (has_nan(w))
+        throw_text<ValueError>("cannot hash a nan");
     return h;
 }
 
@@ -594,7 +611,12 @@ void set_add_h(Object* s, Word key, std::int64_t h)
     set_resize(s, f[SF_USED].i > 50000 ? f[SF_USED].i * 2 : f[SF_USED].i * 4);
 }
 
-void set_add(Object* s, Word key) { set_add_h(s, key, py_hash(key, "set element")); }
+void set_add(Object* s, Word key)
+{
+    const std::int64_t h = py_hash(key, "set element");
+    refuse_nan(key);
+    set_add_h(s, key, h);
+}
 
 bool set_discard_h(Object* s, Word key, std::int64_t h)
 {
@@ -3081,13 +3103,8 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
     }
-    if (name == "hash") {
-        std::int64_t h;
-        const char* bad = nullptr;
-        if (!hash_of(x[0], &h, &bad))
-            throw_text<TypeError>(std::string("unhashable type: '") + bad + "'");
-        return box_int(h);
-    }
+    if (name == "hash")
+        return box_int(hash_builtin(x[0]));
     if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
         dict<AnyKey, Word> d;
         for (std::uint32_t i = 0; i + 1 < n; i += 2)
