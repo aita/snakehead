@@ -187,6 +187,11 @@
 #ifndef SNAKEHEAD_GC_GC_HPP
 #define SNAKEHEAD_GC_GC_HPP
 
+/* A program with threads promotes at every store into a shared holder (SPEC.md 5.3 T7). */
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#define SNAKEHEAD_GC_STORE_ENTRY 1
+#endif
+
 #include <atomic>
 #include <cstddef>
 #include <cstdint>

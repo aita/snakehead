@@ -1,12 +1,13 @@
 # expect: RuntimeError: generator 'count' was made on another thread
-# expect-line: 29
+# expect-line: 31
 """A generator is bound to the thread that made it (SPEC.md 5.3), also once that thread ended."""
 from collections.abc import Iterator
 from threading import Thread
 
 
 def count(n: int) -> Iterator[int]:
-    yield from range(n)
+    for i in range(n):
+        yield i
 
 
 class Box:

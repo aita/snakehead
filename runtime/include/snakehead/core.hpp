@@ -32,10 +32,6 @@
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
-// (a program that starts threads promotes at every store: SPEC.md 5.3 T7)
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
-#define SNAKEHEAD_GC_STORE_ENTRY 1
-#endif
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)

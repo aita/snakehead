@@ -21,7 +21,8 @@ SNAKEHEAD_EXPORT namespace snakehead {
 inline constexpr bool atomic_operations = true;
 
 namespace detail {
-using snakehead::gc::lock_free, snakehead::gc::lock_held, snakehead::gc::lock_waited;
+// (the values of snakehead/gc/shared.hpp, whose collector takes the byte too: threads.cpp checks it)
+inline constexpr std::uint8_t lock_free = 0, lock_held = 1, lock_waited = 2;
 SNAKEHEAD_COLD void lock_wait(std::atomic<std::uint8_t>& b) noexcept;   // threads.cpp
 SNAKEHEAD_COLD void lock_wake(std::atomic<std::uint8_t>& b) noexcept;
 SNAKEHEAD_INLINE void lock_take(std::atomic<std::uint8_t>& b) noexcept

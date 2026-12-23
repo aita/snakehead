@@ -877,6 +877,7 @@ void loop_stop()
 }
 
 #if !defined(SNAKEHEAD_THREADS_RACY)
+static_assert(lock_free == snakehead::gc::lock_free && lock_held == snakehead::gc::lock_held && lock_waited == snakehead::gc::lock_waited);
 #if defined(SNAKEHEAD_PAUSE_REPORT)
 void timed_change(const void* p) noexcept
 {
