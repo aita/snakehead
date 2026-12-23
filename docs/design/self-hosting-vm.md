@@ -23,8 +23,8 @@ left to right), which had to be read out of each arm. That was the hard part; it
 speed (0.14 s for 5.5 MB), but these are the small programs: the number that counts comes with the classes.
 
 **What it met** in the language, each written another way: `match x.e:` does not narrow `x.e` itself in an arm (a capture by
-`as` does); `case Not(a) | Test("is_none", a)`, where an alternative that takes a part out also tests
-one; `type(x).__name__` of a union; `for a, _, _ in xs`;
+`as` does); `case Not(a) | Test("is_none", a)`, where an alternative after the first takes a part out and
+tests another (as the first it is taken); `type(x).__name__` of a union; `for a, _, _ in xs`;
 `is` between two lists; a local assigned again after `if x is not None: return x` stays `| None`; and gap 10, a name with one type
 in a function, by far the most often.
 
