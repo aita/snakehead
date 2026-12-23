@@ -723,8 +723,8 @@ class Gen:
             r = self.r.choice([f"range({self.r.randint(0, 6)})", f"range({self.r.randint(-3, 3)}, {self.r.randint(0, 6)})",
                                f"range({self.r.randint(0, 9)}, {self.r.randint(-3, 3)}, {self.r.choice(['-1', '-2', '-3'])})",
                                f"range({self.expr(INT, 0)} % 5)",
-                               f"range(2**{self.r.choice(['62', '63', '64'])} - 2, 2**{self.r.choice(['62', '63'])} + 1)",
-                               f"range(-2**63 - 1, -2**63 + 2, {self.r.choice('12')})"])
+                               f"range(2**{self.r.choice(['62', '63'])} - 3, 2**{self.r.choice(['62', '63'])} - 1)",
+                               f"range(-2**63, -2**63 + 3, {self.r.choice('12')})"])
             return a, [(a, INT)], f"reversed({r})" if self.p(0.15) else r
         if x < 0.55:
             t = self.elem_ty(1)

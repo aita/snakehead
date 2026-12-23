@@ -208,7 +208,7 @@ def cpython(source: str, folder: Path) -> tuple[str, Ran] | None:
         (folder / "p.py").write_text(source)
         r = run([sys.executable, "p.py"], folder, 5)
         text = r.out + r.err
-        if r.code in (0, 1) and not UNFAIR.search(text) and len(r.out) < OUTPUT:
+        if r.code in (0, 1) and not UNFAIR.search(text) and (folder / "stdout.txt").stat().st_size < OUTPUT // 2:
             return source, r
         done = re.findall(r"^(\d+) \[[\d, ]*\]$", r.out, re.M)
         if UNFAIR.search(r.out):

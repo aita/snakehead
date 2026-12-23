@@ -23,7 +23,7 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from harness import FLAGS, ROOT, SNAKEHEAD, UNFAIR, Fault, Ran, Result, compare, run, runner
+from harness import FLAGS, OUTPUT, ROOT, SNAKEHEAD, UNFAIR, Fault, Ran, Result, compare, run, runner
 
 NEW_ERRORS = re.compile(r"NameError|UnboundLocalError|SyntaxError|AttributeError|IndentationError|TypeError|StopIteration")
 
@@ -64,7 +64,7 @@ class Reducer:
             return []
         py = run([sys.executable, "p.py"], folder, 5)
         text = py.out + py.err
-        if py.code not in (0, 1) or UNFAIR.search(text) or set(NEW_ERRORS.findall(text)) - self.allowed:
+        if py.code not in (0, 1) or UNFAIR.search(text) or len(py.out) > OUTPUT // 8 or set(NEW_ERRORS.findall(text)) - self.allowed:
             return []
         result = Result()
         got: Ran | None = run([self.shvm, "p.shbc"], folder, 10) if self.target == "vm" else runner(self.target, folder, result, self.shvm)(source)
