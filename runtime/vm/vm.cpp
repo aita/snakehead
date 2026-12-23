@@ -234,11 +234,13 @@ bool is_frozenset_object(const Object* o);
 Word executor_new(bool given, std::int64_t workers);
 Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
-Word box_as(Word v, const Image* im, std::uint32_t t);
+// member: into a union of typed code, where a tuple's list stays the same list
+Word box_as(Word v, const Image* im, std::uint32_t t, bool member = false);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 std::string set_text(Object* s);
+[[noreturn]] void throw_key(Word key);
 bool sets_equal(Object* a, Object* b);
 std::int64_t set_used(Object* s);
 int dview_kind(const Object* o);
@@ -626,9 +628,9 @@ struct VClass {
     Func* str_ = nullptr;
     bool dataclass_repr = false;   // the generated __repr__ (a dataclass's, or its subclass's): repr_fields
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
+    bool dataclass_order = false;  // the generated __lt__ and the others: eq_fields in order
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
-    bool dataclass_order = false;  // the generated __lt__ and the others: eq_fields in order
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
     // answer, else a TypeError), slots (vars() is a TypeError), vars()'s order where every
     // object has every field, and its other members by name (1 a method, 2 a ClassVar, 3 an
@@ -2170,6 +2172,7 @@ const NativeEntry native_table[] = {
         else
             *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), a[2])
                        : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1])); NE},
+    {"dict.no_key", NV(x) throw_key(a[0]); NE},   // (the key an Any)
     {"dict.popitem", NV(x)   // (d, the tuple's type): the last item, removed
         Object* t = new_tuple(2, tref_of(native_image, static_cast<std::uint32_t>(iv(a[1]).value())));
         if (is_dict_s(a[0].p)) {
@@ -2465,8 +2468,15 @@ inline void nested_check()
         snakehead::raise_onward();
 }
 
-// str(e), or the inside of repr(e), where an argument is a list of the VM's own (a list of Anys,
-// which the runtime does not print): printed as the VM prints it, as BaseException.__str__
+// A list of Anys, a dict, a set, an object of a class of the program's: what the runtime does not print
+bool is_own_object(const Object* o)
+{
+    return o->type == &ListObject<Word>::gc_type || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
+        || (o->type->trace == trace_vobj && !is_instance(o, &BaseException::descriptor));
+}
+
+// str(e), or the inside of repr(e), where an argument is an object of the VM's own,
+// which the runtime does not print: printed as the VM prints it, as BaseException.__str__
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
@@ -2475,7 +2485,7 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
-        if (a.object() != nullptr && a.object()->type == &ListObject<Word>::gc_type)   // a list of Anys
+        if (a.object() != nullptr && is_own_object(a.object()))
             own = true;
     if (!own)
         return false;
@@ -2661,6 +2671,9 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         if (is_dict_s(w.p)) {
             for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).items())
                 item(repr(k).text(), v);
+        } else if (w.p->type == &VDictA::gc_type) {   // (a dict of dynamic code whose values have a type to name)
+            for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).items())
+                item(text_of(k.w, im, d.a, false), v);
         } else {
             for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).items())
                 item(text_of(wI(k), im, d.a, false), v);
@@ -2866,6 +2879,8 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
             }
             return true;
         };
+        if (a.p->type == &VDictA::gc_type)
+            return same(dict<AnyKey, Word>::of_object(static_cast<VDictA*>(a.p)), dict<AnyKey, Word>::of_object(static_cast<VDictA*>(b.p)));
         if (is_dict_s(a.p))
             return same(dict<str, Word>::of_object(static_cast<VDictS*>(a.p)), dict<str, Word>::of_object(static_cast<VDictS*>(b.p)));
         return same(dict<Int, Word>::of_object(static_cast<VDictI*>(a.p)), dict<Int, Word>::of_object(static_cast<VDictI*>(b.p)));
@@ -6181,7 +6196,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         case BOX: L_BOX: {
             const std::uint32_t t = *ip++;
-            R[a] = box_as(R[opB(ins)], im, t);
+            R[a] = box_as(R[opB(ins)], im, t, opC(ins) != 0);
             break;
         }
         case ANYIS: L_ANYIS: {

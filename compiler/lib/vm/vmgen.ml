@@ -133,7 +133,7 @@ let dyn2_ops =
 
 let natives_known =
   [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.popitem"; "list.clear"; "list.copy"; "list.extend";
+    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.no_key"; "dict.popitem"; "list.clear"; "list.copy"; "list.extend";
     "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
     "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
     "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
@@ -487,20 +487,31 @@ let rec flag_of (t : ty) =
 (* an enum's own __str__ or __repr__ (a function taking the member): its funcref + 1, 0 for none *)
 let enum_dunder (f : func option) = match f with Some f -> funcref (func_link f) + 1 | None -> 0
 
-(* whether a value of type t holds a typed dict where nothing says its values' type: held as an
-   Any (a union's member), a dict's words are not Anys, so a union that may hold one names its
-   members (DAnyOf), for == and its text. An object's fields have their class's types. *)
-let rec holds_typed_dict (t : ty) =
-  match base_ty t with
-  | TDict _ as d -> not (is_adict d)
-  | TList e | TTupleOf e | TOptional e -> holds_typed_dict e
-  | TTuple ts | TUnion ts -> List.exists holds_typed_dict ts
+(* whether a value of type t holds words that only their type explains, where nothing says it: held
+   as an Any (a union's member, a dict of dynamic code's value), a list or a dict keeps its elements
+   as typed code has them, so an enum's member is an int there, a tuple's fields and a typed dict's
+   values are words. Such an Any names its members' types (DAnyOf), for == and its text. An
+   object's fields have their class's types. *)
+let rec typed_inside (t : ty) =
+  match t with
+  | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> typed_inside (resolve t)
+  | TDict (_, v) when is_adict t -> typed_inside v
+  | TDict _ -> true
+  | TList e -> typed_word e || typed_inside e
+  | TTupleOf e | TOptional e -> typed_inside e
+  | TTuple ts | TUnion ts -> List.exists typed_inside ts
   | _ -> false
+
+(* whether an element of type t is such a word itself *)
+and typed_word (t : ty) =
+  enum_of t <> None || flag_of t <> None
+  || (match base_ty t with TTuple _ | TTupleOf _ -> true | TOptional e -> typed_word e | _ -> false)
 
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
   let d = match t with
+    | _ when is_adict raw && typed_inside raw -> any_of loc [ raw ]
     | _ when flag_of raw <> None ->
       let e = Option.get (flag_of raw) in
       DEnum (const_index (KStr e.ename), 32 lor (if e.ekind = EIntFlag then 64 else 0),
@@ -556,19 +567,24 @@ let rec type_index loc (t : ty) : int =
     | DTuple ts -> "t" ^ String.concat "," (List.map string_of_int ts) in
   intern !img.types key (fun () -> d)
 
-(* an Any that holds one of [ts]: its members' types where one may hold a typed dict (each list,
-   dict and tuple member; a tuple is held as one of Anys), else any Any *)
+(* an Any that holds one of [ts]: the types of its lists, dicts and tuples (held as ones of Anys)
+   where one has something typed inside, else any Any *)
 and any_of loc (ts : ty list) =
-  let ts = List.concat_map (fun t -> match base_ty t with TUnion us -> us | TOptional u -> [ u ] | t -> [ t ]) ts in
-  if not (List.exists holds_typed_dict ts) then DAny
+  let rec flat t = match t with
+    | TUnion us -> List.concat_map flat us
+    | TOptional u -> flat u
+    | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
+    | t -> [ t ] in
+  let ts = List.concat_map flat ts in
+  if not (List.exists typed_inside ts) then DAny
   else begin
     let item t = let d = any_of loc [ t ] in intern_any d in
     DAnyOf (List.filter_map (fun t ->
-        match base_ty t with
+        match t with
         | TTuple us -> let us = List.map item us in Some (intern !img.types ("t" ^ String.concat "," (List.map string_of_int us)) (fun () -> DTuple us))
         | TTupleOf u -> let u = item u in Some (intern !img.types (Printf.sprintf "T%d" u) (fun () -> DTupleOf u))
-        | TList _ -> Some (type_index loc t)
-        | TDict _ as d when not (is_adict d) -> Some (type_index loc t)
+        | TDict (k, v) when is_adict t -> let k = item k in let v = item v in Some (intern !img.types (Printf.sprintf "d%d,%d" k v) (fun () -> DDict (k, v)))
+        | TList _ | TDict _ -> Some (type_index loc t)
         | _ -> None) ts)
   end
 
@@ -1581,7 +1597,7 @@ and index fc loc (a : expr) (i : expr) d =
     word fc (native "tupleof.get");
     if base <> d then abc fc "MOV" d base 0
   | TStr -> let ra = expr fc a in let ri = expr fc i in abc fc "SGET" d ra ri
-  | TDict _ -> let ra = expr fc a in let ri = expr fc i in abc fc "DGET" d ra ri
+  | TDict _ -> let ra = expr fc a in let ri = expr fc i in key_there fc loc a.ty ra ri; abc fc "DGET" d ra ri
   | TTuple _ -> (
     match i.e with
     | Int n -> let ra = expr fc a in abc fc "TGET" d ra (Int64.to_int n)
@@ -1835,9 +1851,11 @@ and lfind fc loc mode args order d =
 
 (* register r's value of type ty, boxed as an Any into register d *)
 and box_reg fc loc ty r d =
+  (* (typed code keeps a tuple's lists as they are; dynamic code reads lists of Anys) *)
+  let member = if Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod then 0 else 1 in
   match base_ty ty with
-  | _ when enum_of ty <> None -> abc fc "BOX" d r 0; word fc (type_index loc ty)   (* (an object of its type and position) *)
-  | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r 0; word fc (type_index loc ty)
+  | _ when enum_of ty <> None -> abc fc "BOX" d r member; word fc (type_index loc ty)   (* (an object of its type and position) *)
+  | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r member; word fc (type_index loc ty)
   | TNone -> abc fc "LOADNIL" d 0 0
   | TUnion _ when union_ok ty -> abc fc "MOV" d r 0
   | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
@@ -1853,11 +1871,30 @@ and flag_members fc loc (e : enum_) d =
   abc fc "NEWLIST" d base n;
   word fc 1
 
+(* Before an operation that raises KeyError where dict rd (of type [ty]) lacks the key rk: an enum's
+   member or a bool is an int in the dict, so the error is raised here, where the key's type is
+   known (dict.no_key), and names the key as CPython does. *)
+and key_there fc loc (ty : ty) rd rk =
+  match base_ty ty with
+  | TDict (k, _) when named_key k && not (is_adict ty) ->
+    let saved = fc.top in
+    let t = temp loc fc in
+    abc fc "DIN" t rk rd;
+    let there = jump fc "JT" t in
+    box_reg fc loc k rk t;
+    abx fc "CALLN" t 1;
+    word fc (native "dict.no_key");
+    patch fc there (here fc);
+    fc.top <- saved
+  | _ -> ()
+
+and named_key k = enum_of k <> None || base_ty k = TBool
+
 (* a list whose elements dynamic code reads as Anys: a typed list of tuples (or of other
    values a word does not box by itself) as a new list of them boxed (list.boxed_t) *)
 and boxed_elements loc (x : expr) =
   match x.ty with
-  | TList t when (match base_ty t with TTuple _ | TTupleOf _ | TOptional _ | TList _ -> true | _ -> false) ->
+  | TList t when (match base_ty t with TTuple _ | TTupleOf _ | TOptional _ | TList _ -> true | _ -> enum_of t <> None) ->
     Semantic.Builtin_facts.(call_rt (runtime ~allocates:"allocates a list" (CFunc "snakehead::list_boxed"))) (TList TAny) loc
       [ x; { x with e = Int (Int64.of_int (type_index loc t)); ty = TInt } ]
   | _ -> x
@@ -2173,7 +2210,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let rd = expr fc (arg 0) in
     let rk = expr fc (arg 1) in
     match base_ty (arg 0).ty with
-    | TDict _ -> abc fc "DDEL" rd rk 0
+    | TDict _ -> key_there fc loc (arg 0).ty rd rk; abc fc "DDEL" rd rk 0
     | TList _ ->
       let base = temps loc fc 2 in
       abc fc "MOV" base rd 0;
@@ -2321,6 +2358,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         abx fc "LOADI" (base + 1) (type_index loc ty + 32768);
         abx fc "CALLN" base 2;
         word fc (native "dict.popitem");
+        if base <> d then abc fc "MOV" d base 0
+      | TDict (k, _), "pop" when List.length args = 2 && named_key k ->
+        let base = temps loc fc 2 in
+        into fc (arg 0) base;
+        into fc (arg 1) (base + 1);
+        key_there fc loc (arg 0).ty base (base + 1);
+        abx fc "CALLN" base 2;
+        word fc (native "dict.pop");
         if base <> d then abc fc "MOV" d base 0
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
@@ -2789,6 +2834,7 @@ and stmt fc (s : stmt) =
      let rc = expr fc c in
      let ri = expr fc i in
      let elt = match base_ty c.ty with TList t -> t | TDict (_, t) -> t | t -> unsupported loc "%s[...] op= in the VM" (ty_name t) in
+     key_there fc loc c.ty rc ri;
      let t = temp loc fc in
      abc fc (match base_ty c.ty with TList e -> list_op "LGET" e | _ -> "DGET") t rc ri;
      let tv = { vname = "$t"; vty = elt; vid = -1000 - t; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
