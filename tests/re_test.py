@@ -8,25 +8,32 @@ of every pattern of tests/re/patterns.jsonl, and each must be what CPython 3.14 
 word for word, the flags, the groups, or the error with its text and its place. The patterns are
 those CPython's own test_re.py compiles (its re_tests.py included), taken once by running it; a
 line is [KIND, FLAGS, PATTERN], KIND s for a str or b for a bytes pattern, written in latin-1.
-With --vm the program runs on the register VM instead.
+The matches: tests/re/match.py gives where a pattern matches a text (match, fullmatch and every match
+of finditer, with the groups' spans and lastindex), of the pairs of tests/re/texts.jsonl, those
+test_re.py uses (a line is [KIND, FLAGS, PATTERN, TEXT]), and each must be CPython's.
+With --vm the programs run on the register VM instead.
 
 --random N also compares N patterns made from those at random (--seed S: which): two spliced,
-pieces deleted, doubled or replaced, other flags. A difference is reduced to a short pattern.
+pieces deleted, doubled or replaced, other flags; and N such patterns with short texts made of
+their characters. A difference is reduced to a short pattern (and text).
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
 import io
+import itertools
 import json
 import os
 import random
 import re
+import signal
 import subprocess
 import sys
 import warnings
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
 
 from oracle import require_oracle
 
@@ -82,7 +89,7 @@ def expected_dump(case: Case) -> str:
 
 
 def argument(case: Case) -> str:
-    return f"{case[0]}:{case[1]}:" + ".".join(f"{ord(c):x}" for c in case[2])
+    return f"{case[0]}:{case[1]}:{chars(case[2])}"
 
 
 def built(a: argparse.Namespace, program: Path) -> list[str]:
@@ -113,6 +120,10 @@ def answers(command: list[str], args: list[str]) -> str:
         sys.exit(f"{command[0]} failed ({r.returncode}) on one of {len(args)} patterns, the first {args[0]}:\n"
                  f"{r.stdout[-500:]}{r.stderr[-3000:]}")
     return r.stdout
+
+
+def chars(text: str) -> str:
+    return ".".join(f"{ord(c):x}" for c in text)
 
 
 def codes(command: list[str], cases: list[Case]) -> list[str]:
@@ -207,6 +218,138 @@ def test_code(command: list[str]) -> int:
     return failed + wrong
 
 
+# -- the matches -----------------------------------------------------------------------------------
+
+Pair = tuple[str, int, str, str, int, int]   # kind, flags, pattern, text, pos, endpos
+FAR = 1 << 40
+
+
+def spans(m: re.Match[str] | re.Match[bytes] | None) -> str:
+    if m is None:
+        return "None"
+    groups = ["x" if s < 0 else f"{s}-{e}" for s, e in m.regs[1:]]
+    return ",".join([f"{m.start()}-{m.end()}", *groups, str(m.lastindex if m.lastindex is not None else -1)])
+
+
+class TooLong(Exception):
+    pass
+
+
+def expected_match(pair: Pair) -> str | None:
+    """CPython's answer, as tests/re/match.py writes it; None of a pattern that is an error, or
+    one that takes too long."""
+    kind, flags, pattern, text, pos, endpos = pair
+    old: object = None
+    warnings.simplefilter("ignore")
+    if hasattr(signal, "SIGALRM"):
+        def stop(*_: object) -> None:
+            raise TooLong
+        old = signal.signal(signal.SIGALRM, stop)
+        signal.setitimer(signal.ITIMER_REAL, 0.2)
+    try:
+        if kind == "s":
+            p: re.Pattern[Any] = re.compile(pattern, flags)
+            t: Any = text
+        else:
+            p = re.compile(pattern.encode("latin-1"), flags)
+            t = text.encode("latin-1")
+        found = [spans(m) for m in itertools.islice(p.finditer(t, pos, endpos), 50)]
+        return f"m:{spans(p.match(t, pos, endpos))} f:{spans(p.fullmatch(t, pos, endpos))} i:" + "".join(f + " " for f in found)
+    except (re.PatternError, ValueError, OverflowError, RecursionError, TooLong):
+        return None
+    finally:
+        if old is not None:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, old)  # type: ignore[arg-type]
+
+
+def matches(command: list[str], pairs: list[Pair]) -> list[str]:
+    size = 60
+    parts = [pairs[i:i + size] for i in range(0, len(pairs), size)]
+
+    def ask(part: list[Pair]) -> list[str]:
+        args = [x for k, f, p, t, a, b in part for x in (k, str(f), chars(p), chars(t), str(a), str(b))]
+        return answers(command, args).split("\n")[:-1]
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        lines = [line for part in ex.map(ask, parts) for line in part]
+    if len(lines) != len(pairs):
+        sys.exit(f"{len(lines)} answers for {len(pairs)} pairs")
+    return lines
+
+
+def reduced_pair(command: list[str], pair: Pair) -> Pair:
+    """The shortest pattern and text found by deleting pieces that still give another answer."""
+    changed = True
+    while changed:
+        changed = False
+        for part in (2, 3):
+            size = max(1, len(str(pair[part])) // 2)
+            while size > 0:
+                text = str(pair[part])
+                tries = [(*pair[:part], text[:i] + text[i + size:], *pair[part + 1:]) for i in range(0, len(text), size)]
+                good = [(t, w) for t in tries if (w := expected_match(t)) is not None and not left_out(t[:3])]  # type: ignore[arg-type]
+                wrong = [t for (t, w), line in zip(good, matches(command, [t for t, _ in good])) if line != w]  # type: ignore[misc]
+                if wrong:
+                    pair = min(wrong, key=lambda t: len(t[part]))  # type: ignore[assignment,arg-type]
+                    changed = True
+                else:
+                    size //= 2
+        for plain in ((*pair[:4], 0, FAR), (pair[0], 0, *pair[2:])):
+            if plain != pair and (w := expected_match(plain)) is not None and matches(command, [plain]) != [w]:
+                pair = plain
+                changed = True
+    return pair
+
+
+def compare_matches(command: list[str], pairs: list[Pair], what: str) -> int:
+    with ProcessPoolExecutor(os.cpu_count()) as ex:
+        want = list(ex.map(expected_match, pairs, chunksize=200))
+    good = [(p, w) for p, w in zip(pairs, want) if w is not None]
+    failed = 0
+    for (pair, w), line in zip(good, matches(command, [p for p, _ in good])):
+        if line != w:
+            failed += 1
+            if failed <= 12:
+                pair = reduced_pair(command, pair)
+                print(f"FAIL match of {pair}\n    CPython:   {expected_match(pair)}\n    Snakehead: {matches(command, [pair])[0]}")
+    print(f"the matches of {len(good) - failed} of {len(good)} {what} are CPython's")
+    return failed
+
+
+def pairs() -> list[Pair]:
+    lines = (HERE / "texts.jsonl").read_text(encoding="ascii").splitlines()
+    return [(k, f, p, t, 0, FAR) for k, f, p, t in map(json.loads, lines) if not left_out((k, f, p))]
+
+
+def random_pair(rng: random.Random, seeds: list[Pair]) -> Pair:
+    a = rng.choice(seeds)
+    kind, flags, pattern = random_case(rng, [a[:3], rng.choice(seeds)[:3]])
+    letters = [c for c in pattern if c.isalnum()] + list(a[3][:20]) + list("ab \n")
+    if kind == "s":
+        letters += rng.choice([[], ["\u00e9", "\u212a", "\u0130", "\u017f", "\u3042", "\U00010400", "\U00010428", "\udc80"]])
+    text = "".join(rng.choice(letters) for _ in range(rng.randrange(14)))
+    if rng.random() < 0.3:
+        i = rng.randrange(len(text) + 1)
+        text = text[:i] + a[3][:20] + text[i:]
+    if kind == "b":
+        text = "".join(c for c in text if ord(c) < 256)
+    pos, endpos = 0, FAR
+    if rng.random() < 0.2:
+        pos, endpos = rng.randrange(6), rng.randrange(20)
+    return (kind, flags, pattern, text, pos, endpos)
+
+
+def test_match(command: list[str], count: int, seed: int) -> int:
+    known = pairs()
+    failed = compare_matches(command, known, "pairs of a pattern and a text")
+    if count:
+        rng = random.Random(seed)
+        seeds = [p for p in known if 1 < len(p[2]) <= 40 and len(p[3]) <= 60]
+        made = [p for p in (random_pair(rng, seeds) for _ in range(count)) if not left_out(p[:3]) and len(p[2]) <= 60]
+        failed += compare_matches(command, made, f"random pairs (seed {seed})")
+    return failed
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
@@ -222,6 +365,7 @@ def main() -> int:
     failed = test_code(command)
     if a.random:
         failed += test_random(command, a.random, a.seed)
+    failed += test_match(built(a, HERE / "match.py"), a.random, a.seed)
     return 1 if failed else 0
 
 

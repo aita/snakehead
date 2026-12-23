@@ -45,6 +45,9 @@ public:
     // The heap object it holds (a str, a container, an object), or null.
     inline Object* object() const { return holds_object() ? p_ : nullptr; }
 
+    // The same, of one known to hold an object (re.hpp's texts)
+    inline const Object* object_unchecked() const { return p_; }
+
     inline void trace_fields(Tracer& t) const
     {
         if (holds_object())

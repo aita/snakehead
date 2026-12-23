@@ -1531,6 +1531,9 @@ inline Word wbytes(const bytes& b)
     return wp(o);
 }
 inline Word wbytes(const bytearray& b) { return wp(b.object()); }
+inline bytes as_bytes(Word w) { return bytes::of_object(static_cast<BytesObject*>(w.p)); }
+// a text of the module re (snakehead/re.hpp), a str's or a bytes' object
+inline snakehead::Any re_text(Word w) { return snakehead::Any::of_object(&StrObject::descriptor, static_cast<Object*>(w.p)); }
 template <class S>
 Word wparts(const list<S>& xs)
 {
@@ -1922,6 +1925,31 @@ const NativeEntry native_table[] = {
     {"math.copysign", NV(x) *r = wf(snakehead::math::copysign(a[0].f, a[1].f)); NE},
     {"math.fma", NV(x) *r = wf(snakehead::math::fma(a[0].f, a[1].f, a[2].f)); NE},
     {"re.lower", NV(x) *r = wI(snakehead::re::lower(iv(a[0]))); NE},
+    // (an Any that holds a text is the word of its object)
+    {"re.text_of_str", NV(x) *r = a[0]; NE},
+    {"re.text_of_bytes", NV(x) *r = a[0]; NE},
+    {"re.str_start", NV(x) *r = wi(snakehead::re::str_start()); NE},
+    {"re.bytes_start", NV(x) *r = wi(snakehead::re::bytes_start()); NE},
+    {"re.load", NV(x) *r = wi(snakehead::re::load(re_text(a[0]), iv(a[1]).value())); NE},
+    {"re.code_at", NV(x) *r = wi(snakehead::re::code_at(re_text(a[0]), iv(a[1]).value())); NE},
+    {"re.after", NV(x) *r = wi(snakehead::re::after(re_text(a[0]), iv(a[1]).value())); NE},
+    {"re.before", NV(x) *r = wi(snakehead::re::before(re_text(a[0]), iv(a[1]).value())); NE},
+    {"re.flag", NV(x) *r = wi(snakehead::re::flag(as_bytes(a[0]), iv(a[1]).value()) ? 1 : 0); NE},
+    {"re.span", NV(x) *r = wi(snakehead::re::span(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3]))); NE},
+    {"re.skip", NV(x) *r = wi(snakehead::re::skip(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3]))); NE},
+    {"re.find_byte", NV(x) *r = wi(snakehead::re::find_byte(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), iv(a[3]).value())); NE},
+    {"re.rfind_byte", NV(x) *r = wi(snakehead::re::rfind_byte(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), iv(a[3]).value())); NE},
+    {"re.has_at", NV(x) *r = wi(snakehead::re::has_at(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3])) ? 1 : 0); NE},
+    {"re.find_part", NV(x) *r = wi(snakehead::re::find_part(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3]))); NE},
+    {"re.same_bytes", NV(x) *r = wi(snakehead::re::same_bytes(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), iv(a[3]).value()) ? 1 : 0); NE},
+    {"re.in_category", NV(x) *r = wi(snakehead::re::in_category(iv(a[0]).value(), iv(a[1]).value()) ? 1 : 0); NE},
+    {"re.lower_char", NV(x) *r = wi(snakehead::re::lower_char(iv(a[0]).value())); NE},
+    {"re.upper_char", NV(x) *r = wi(snakehead::re::upper_char(iv(a[0]).value())); NE},
+    {"re.offset_of_index", NV(x) *r = wi(snakehead::re::offset_of_index(as_str(a[0]), iv(a[1]).value())); NE},
+    {"re.index_of_offset", NV(x) *r = wi(snakehead::re::index_of_offset(as_str(a[0]), iv(a[1]).value())); NE},
+    {"re.poll", NV(x) snakehead::re::poll(); *r = wp(nullptr); NE},
+    {"re.str_size", NV(x) *r = wi(snakehead::re::str_size(as_str(a[0]))); NE},
+    {"re.part_of", NV(x) *r = of_str(snakehead::re::part_of(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value())); NE},
     {"re.iscased", NV(x) *r = wi(snakehead::re::iscased(iv(a[0])) ? 1 : 0); NE},
     {"time.perf_counter", NV(x) *r = wf(snakehead::time::perf_counter()); NE},
     {"time.perf_counter_ns", NV(x) *r = wI(snakehead::time::perf_counter_ns()); NE},

@@ -299,7 +299,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
   - `re` (being built: [design/re.md](design/re.md)): the parser and the compiler of patterns, CPython
     3.14's ported (`re/_parser.py`, `re/_compiler.py`), whose code is CPython's word for word
-    (`tests/re_test.py`). The module has no functions yet.
+    (`tests/re_test.py`), and the matching engine (`re/_engine.py`, from `sre_lib.h`), whose matches are.
+    The module has no functions yet.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error

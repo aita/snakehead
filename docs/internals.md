@@ -178,7 +178,8 @@ python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
 python tests/re_test.py [--vm] [--random N]         # stdlib/re against CPython's re: the code of the patterns CPython's test_re
-                                                    # compiles (tests/re/patterns.jsonl), and of N made from them at random
+                                                    # compiles (tests/re/patterns.jsonl), and of N made from them at random; the same
+                                                    # of where they match (tests/re/texts.jsonl)
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives

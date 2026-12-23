@@ -67,14 +67,17 @@ raw pointer, so a collector that moves objects may run between two reads.
   30 literals and sets one after the other, in a prototype of the loop): nodes 3.9 ns an
   instruction, a list of code words 5.9 ns. (CPython's engine: 6.5 ns, but its call and its `Match`
   are in that number, so it only shows the order.)
-- **Linking may join.** Literals in a row are one node, compared as bytes. A set of characters below
-  256 is a bitmap of four words. What a repeat of one character runs is a loop for its kind (a
-  literal, not a literal, a set, any). A pattern with a literal prefix is searched for with the
-  runtime's byte search, one with a first set by a loop over the bitmap.
+- **Linking may join.** Literals in a row are one node, compared as bytes. A set is a table
+  of 256 bytes, and its code is read only for a character that is not a byte of its own. What a
+  repeat of one character runs is a loop for its kind (a literal, a set, any). A pattern with a
+  literal prefix is searched for with the runtime's byte search, one with a first set by a loop
+  over its table; the first bytes are found for more patterns than CPython's compiler does it for
+  (`(?i)abc`, alternatives), and an alternative whose first byte does not fit is not entered.
 - **The stack.** `sre_lib.h`'s contexts are objects in a chain, used again when they are left; the
   saved marks are a list of ints. Nothing recurses with the text's length.
-- **Interrupts.** Every loop of the engine is a Python loop, so the compiler's checks at its back edge
-  (SPEC.md 4.6) are there. A `KeyboardInterrupt` leaves the engine as any exception does.
+- **Interrupts.** The loops of a standard module have no interrupt check (exceptions.md, "Interrupt
+  checks"), so the matcher makes one of its own every 4096 instructions, as CPython's does. A
+  `KeyboardInterrupt` leaves the engine as any exception does.
 - The dev profile does not optimise, and the engine is a loop over instructions: it will be many times
   slower there. If the measurement of step 4 confirms it, the module should be built with `-O1` in
   the dev profile too, as the runtime could be (question 5).
@@ -123,6 +126,8 @@ None of them is needed before step 3 of the work (section 7).
    differential test with a reducer, the benchmark. 5. The modules that wait for `re`.
 
 ## 8. Questions
+
+The recommendations are what the work goes on with; the owner may still decide otherwise on 1 and 2.
 
 1. **`group(n)`'s type.** mypy lets a program write `m.group(1).upper()` and `m.group(1) is None`
    alike.
