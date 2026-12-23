@@ -11,8 +11,13 @@
    as escaping or borrowed, a fixed point over the call graph that starts from "borrowed".
 
    A site goes in the frame when its class can live there, it is not in a generator, it does
-   not escape, its __init__ borrows self, it fits the frame budget, and, in a loop, only the
-   local it is directly assigned to holds it (the storage is reused by the next iteration). *)
+   not escape, its __init__ borrows self, it fits the frame budget, and, in a loop, the next
+   iteration may reuse its storage: only the local it is directly assigned to holds it, and
+   nothing reads that local's object once the next one is being made in its place. That is, the
+   constructor's arguments do not name the local (`a = C(a.n + 1)`: the storage is cleared
+   before they are read; `a = C(a)`: the old object is lent to an __init__ writing the new one
+   over it), and an exception making it may raise is not caught in the function (CPython then
+   leaves the old object in the local). *)
 
 open Hir
 
@@ -71,7 +76,15 @@ let printing_escapes (x : expr) =
 
 (* -- one body --------------------------------------------------------------------- *)
 
-type site = { sid : int; sloc : loc; scls : cls; in_loop : bool; binder : int option }
+type site = {
+  sid : int;
+  sloc : loc;
+  scls : cls;
+  in_loop : bool;
+  binder : int option;
+  made : expr;  (** the constructor's call *)
+  guarded : bool;  (** in a try or a with of the function, which may go on after an exception *)
+}
 
 type body_result = {
   esc : (value, string) Hashtbl.t;
@@ -92,17 +105,27 @@ let rec flows (e : expr) : value list =
   | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> flows x
   | _ -> []
 
+(* Whether an expression names local [vid], in a comprehension's statements or as what a
+   closure captures too. *)
+let rec names vid (e : expr) =
+  exists_expr (fun (x : expr) -> match x.e with
+      | Local v -> v.vid = vid
+      | Closure f -> List.exists (fun (v : var) -> v.vid = vid) f.captures
+      | Comp (ss, _) -> List.exists (exists_stmt (fun s -> List.exists (names vid) (stmt_exprs s))) ss
+      | _ -> false) e
+
 let analyse (body : stmt list) : body_result =
   let esc = Hashtbl.create 16 and edges = ref [] and sites = ref [] in
   let mark v why = if not (Hashtbl.mem esc v) then Hashtbl.add esc v why in
   let esc_e why (x : expr) = List.iter (fun v -> mark v why) (flows x) in
   let at what (l : loc) = Printf.sprintf "%s at line %d" what l.line in
   let st_ref = ref (fun (_ : bool) (_ : stmt) -> ()) in
+  let guarded = ref false in
   let rec ex loop (e : expr) =
     (match e.e with
      | Call (callee, args, _) -> (
        (match callee with
-        | Ctor (c, sid) when not c.value -> sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None } :: !sites
+        | Ctor (c, sid) when not c.value -> sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None; made = e; guarded = !guarded } :: !sites
         | _ -> ());
        match callee with
        | Builtin { bk = AnyBox | AnyIs _ | AnyGet _ | Narrow _; _ } -> ()   (* the object flows on with the box (flows) *)
@@ -158,8 +181,23 @@ let analyse (body : stmt list) : body_result =
        List.iteri (fun i x -> if get (Callgraph.M m) (i + 1) then esc_e (at "passed to the base class's __init__" s.sloc) x) xs
      | _ -> ());
     let inner = match s.s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> loop in
-    List.iter (ex loop) (stmt_exprs s);
-    List.iter (List.iter (st inner)) (sub_blocks s)
+    (* a while's condition runs at each iteration *)
+    List.iter (ex (match s.s with While _ -> true | _ -> loop)) (stmt_exprs s);
+    let blocks g bs =
+      let saved = !guarded in
+      guarded := saved || g;
+      List.iter (List.iter (st inner)) bs;
+      guarded := saved in
+    (match s.s with
+    | Try (b, hs, o, f) ->
+      (* an exception of the body reaches a handler or the finally, one of a handler or of the
+         else the finally *)
+      blocks (hs <> [] || f <> []) [ b ];
+      blocks (f <> []) (List.map (fun h -> h.hbody) hs @ [ o ]);
+      blocks false [ f ]
+    | With _ -> blocks true (stmt_blocks s)
+    | _ -> blocks false (stmt_blocks s));
+    blocks false (List.concat_map comp_blocks (stmt_exprs s))
   in
   st_ref := st;
   List.iter (st false) body;
@@ -261,7 +299,7 @@ let class_problem (c : cls) =
 
 (* -- the analysis ----------------------------------------------------------------- *)
 
-let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
+let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) ~(may_raise : expr -> bool) =
   Hashtbl.reset frame_sites;
   Hashtbl.reset heap_reasons;
   Hashtbl.reset summaries;
@@ -314,6 +352,10 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) =
                 let holders = reaches r (A s.sid) in
                 if s.in_loop && not (holders = [] || (match s.binder with Some b -> holders = [ V b ] | None -> false)) then
                   Some "in a loop, another local holds it too"
+                else if s.in_loop && (match s.binder with Some b -> List.exists (names b) (children s.made) | None -> false) then
+                  Some "in a loop, its constructor's arguments name the local it replaces the object of"
+                else if s.in_loop && s.binder <> None && s.guarded && may_raise s.made then
+                  Some "in a loop, making it may raise where the exception is caught"
                 else
                   let size = object_size s.scls in
                   if size > site_budget || !used + size > budget then Some "beyond the frame's size budget"

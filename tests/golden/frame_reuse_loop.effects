@@ -1,0 +1,15 @@
+Acc.__init__: noraise; noalloc
+larger: noraise; may allocate: line 21 makes an int that has no range (`a.n` is a field of plain int), which may be a big int, which allocates
+Peek.__init__: noraise; noalloc
+Peek.look: noraise; noalloc
+Base.__init__: noraise; noalloc
+Sub.__init__: noraise; noalloc
+plain: noraise; may allocate: line 48 makes an int that has no range (`a.n` is a field of plain int), which may be a big int, which allocates
+fresh: noraise; may allocate: line 64 allocates a Peek object (in a loop, its constructor's arguments name the local it replaces the object of)
+swap: noraise; noalloc
+Even.__init__: may raise ValueError; noalloc
+raised: may raise ValueError; may allocate: line 91 allocates a list
+fresh_each: noraise; may allocate: line 103 makes an int that has no range (`total` has no range), which may be a big int, which allocates
+cond: noraise; may allocate: line 110 allocates a Peek object (in a loop, its constructor's arguments name the local it replaces the object of)
+$init: may raise ValueError; may allocate: line 114 calls plain, which makes an int that has no range (`a.n` is a field of plain int), which may be a big int, which allocates (line 48)
+$start: may raise ValueError; may allocate: line 114 calls $init, which calls plain, which makes an int that has no range (`a.n` is a field of plain int), which may be a big int, which allocates (line 48)
