@@ -544,7 +544,10 @@ let rec const_value (e : A.expr) : const option =
        | CStr s, A.Mult, CInt n | CInt n, A.Mult, CStr s -> Option.map (fun n -> CStr (repeat s n)) (times n (points s) 4096)
        | CBytes s, A.Mult, CInt n | CInt n, A.Mult, CBytes s -> Option.map (fun n -> CBytes (repeat s n)) (times n (String.length s) 4096)
        | CTuple xs, A.Mult, CInt n | CInt n, A.Mult, CTuple xs ->
-         Option.map (fun n -> CTuple (List.concat (List.init n (fun _ -> xs)))) (times n (List.length xs) 256)
+         (* (256 items, and 1024 with those of the tuples in it: check_complexity) *)
+         let rec room left = function CTuple xs -> List.fold_left (fun left x -> if left < 0 then left else room left x) (left - List.length xs) xs | _ -> left in
+         Option.bind (times n (List.length xs) 256) (fun n ->
+             if n > 0 && room (1024 / n) (CTuple xs) < 0 then None else Some (CTuple (List.concat (List.init n (fun _ -> xs)))))
        | x, _, y -> floats x y)
     | _ -> None)
   | A.Subscript (a, { desc = A.Slice (lo, hi, None); _ }) -> (

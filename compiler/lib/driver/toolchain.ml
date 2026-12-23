@@ -639,14 +639,15 @@ let link_flags_key t ~libraries ~undefined =
   let prog, _, _, args = link_command t ~libraries ~undefined [ "<objects>" ] "<exe>" in
   String.concat "\n" [ "link"; t.name; prog; String.concat " " args ]
 
-(* A runtime module whose entities are attached to the global module (snakehead.cppm, from
-   clang 19): a host header that includes the runtime's headers declares the same entities
+(* A runtime module whose entities are attached to the global module (snakehead.cppm, with
+   clang 19 and 20): a host header that includes the runtime's headers declares the same entities
    again, which the compiler merges, so such a host builds in the module form. Clang 18 fails
-   to merge a class with inline virtual members (measured), and MSVC is not measured. *)
+   to merge a class with inline virtual members (measured), clang 21 with
+   libstdc++ 15 the standard headers' functions (measured), and MSVC is not measured. *)
 let runtime_global (t : t) =
   match t.kind with
   | Clang _ -> (
     match String.split_on_char '-' t.name with
-    | _ :: v :: _ -> (match int_of_string_opt v with Some m -> m >= 19 | None -> false)
+    | _ :: v :: _ -> (match int_of_string_opt v with Some m -> m = 19 || m = 20 | None -> false)
     | _ -> false)
   | _ -> false

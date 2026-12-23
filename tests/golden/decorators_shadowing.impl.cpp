@@ -796,9 +796,9 @@ void bye(snakehead::str s)
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_subject_112_8 = "bye";
-    snakehead::shadow::root<2>(snk_roots_, snk_h_subject_112_8);
-    if (snk_h_subject_112_8 == "bye") {
+    snakehead::str snk_h_subject_112_700008 = "bye";
+    snakehead::shadow::root<2>(snk_roots_, snk_h_subject_112_700008);
+    if (snk_h_subject_112_700008 == "bye") {
         ::snk::decorators_shadowing::_decorated_bye(s);
         SNK_CHECK(114);
         bool t = true;

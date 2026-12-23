@@ -105,7 +105,8 @@ name is an entry of a table, and is named by its index there, an integer from 0.
 - **bits:** a float64's bits, 16 hexadecimal digits: `"3ff0000000000000"` is 1.0. Beside it, `text` is
   the literal as written.
 - **place** (the key `loc` and others): `[line, column, end line, end column]`, lines from 1, columns in
-  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place.
+  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place. In code the compiler
+  copies (a decorator's wrapper, in each function it is on) the k-th copy's columns have k * 100000 more.
 - **`X?`** is X or `null`; **`[X]`** a list of X.
 
 ## Modules

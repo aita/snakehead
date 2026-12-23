@@ -341,6 +341,33 @@ void collected()
     snakehead::gc::remove_root_tracer(trace_words, &kept);
 }
 
+// A small value made in a cell of large operands' size does not keep that cell: 200 values of 7
+// digits from operands of 3,000 (12 KB each) hold less than 100 KB, whether the operation made its
+// own cell or built in an operand's.
+void exact_cells()
+{
+    std::vector<bi::word> kept;
+    expect(snakehead::gc::add_root_tracer(trace_words, &kept) == snakehead::gc::Status::ok, "the root tracer is added");
+    expect(snakehead::gc::collect() == snakehead::gc::Status::ok, "a collection before the small values");
+    const std::uint64_t before = snakehead::gc::stats().live_bytes;
+    Outcome o = enter([&] {
+        const bi::word low = bi::pow(bi::from_small(2), bi::from_small(200));
+        const bi::word big = bi::pow(bi::from_small(2), bi::from_small(90000)), sum = bi::add(big, low);
+        bool equal = true;
+        for (int i = 0; i < 100; ++i) {
+            kept.push_back(bi::sub(sum, big));
+            kept.push_back(bi::sub_into(bi::copy(sum), big));
+        }
+        for (const bi::word w : kept)
+            equal = equal && bi::compare(w, low) == 0;
+        expect(equal, "the small values are right");
+    });
+    expect(static_cast<bool>(o), "the small values were made");
+    expect(snakehead::gc::collect() == snakehead::gc::Status::ok, "a collection after them");
+    expect(snakehead::gc::stats().live_bytes - before < 100000, "small values keep cells of their own size");
+    snakehead::gc::remove_root_tracer(trace_words, &kept);
+}
+
 }  // namespace
 
 int main()
@@ -353,6 +380,7 @@ int main()
     });
     expect(static_cast<bool>(o) && o.raised == nullptr, "the checks ran in one entry and left nothing pending");
     collected();
+    exact_cells();
     std::printf("bigint: %d of %d checks failed\n", failures, checked);
     return failures == 0 ? 0 : 1;
 }
