@@ -172,31 +172,38 @@ int dicts_equal(Object* a, Object* b)
     auto is_dyn_dict = [](Object* o) { return o->type == &VDictA::gc_type || is_dict_s(o); };
     if (!is_dyn_dict(a) || !is_dyn_dict(b))
         return -1;
-    // both as AnyKey dicts' (key, value) pairs
-    auto pairs = [](Object* o) {
-        std::vector<std::pair<Word, Word>> out;
-        if (o->type == &VDictA::gc_type)
-            for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items())
-                out.emplace_back(k.w, v);
-        else
-            for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items())
-                out.emplace_back(of_str(k), v);
-        return out;
+    // each entry of a looked up in b, by the hash a keeps, as CPython's dict_equal
+    const auto in = [](Object* d, Word key, const std::int64_t* hash) -> const Word* {
+        if (d->type == &VDictA::gc_type) {
+            const auto& table = static_cast<VDictA*>(d)->table;
+            const std::int64_t at = hash != nullptr ? table.find(AnyKey{key}, *hash) : table.find(AnyKey{key});
+            return at < 0 ? nullptr : &table.entries[static_cast<std::size_t>(at)].value;
+        }
+        if (any_kind(key) != A_OBJ || key.p == nullptr || key.p->type != &StrObject::gc_type)
+            return nullptr;
+        return dict<str, Word>::of_object(static_cast<VDictS*>(d)).find(as_str(key));
     };
-    const auto pa = pairs(a), pb = pairs(b);
-    if (pa.size() != pb.size())
+    const auto size = [](Object* d) { return d->type == &VDictA::gc_type ? static_cast<VDictA*>(d)->table.used : static_cast<VDictS*>(d)->table.used; };
+    if (size(a) != size(b))
         return 0;
-    for (const auto& [k, v] : pa) {
-        bool found = false;
-        for (const auto& [k2, v2] : pb)
-            if (any_equal(k, k2)) {
-                if (!any_equal(v, v2))
-                    return 0;
-                found = true;
-                break;
-            }
-        if (!found)
-            return 0;
+    const auto same = [&](Word key, Word value, const std::int64_t* hash) {
+        const Word* other = in(b, key, hash);
+        return other != nullptr && any_equal(value, *other);
+    };
+    if (a->type == &VDictA::gc_type) {
+        const auto& entries = static_cast<VDictA*>(a)->table.entries;
+        for (std::size_t i = 0; i < entries.size(); ++i) {
+            const auto e = entries[i];
+            if (e.live && !same(e.key.w, e.value, &e.hash))
+                return 0;
+        }
+    } else {
+        const auto& entries = static_cast<VDictS*>(a)->table.entries;
+        for (std::size_t i = 0; i < entries.size(); ++i) {
+            const auto e = entries[i];
+            if (e.live && !same(of_str(e.key), e.value, nullptr))
+                return 0;
+        }
     }
     return 1;
 }
@@ -2457,8 +2464,11 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             return wp(d.copy().object());
         if (name == "update" && n == 2) {   // another dict, or (key, value) pairs
             const Word other = args[1];
-            Object* pairs = is_dict_a(other) ? dict_a_list(other, 2).p
-                          : any_kind(other) == A_OBJ && is_dict_s(other.p) ? nullptr : dyn_aslist(other).p;
+            if (is_dict_a(other)) {
+                d.update(dict_a(other));
+                return wp(nullptr);
+            }
+            Object* pairs = any_kind(other) == A_OBJ && is_dict_s(other.p) ? nullptr : dyn_aslist(other).p;
             if (pairs == nullptr) {
                 for (auto [k, x] : dict<str, Word>::of_object(static_cast<VDictS*>(other.p)).items())
                     d.set(AnyKey{of_str(k)}, x);
@@ -2473,10 +2483,11 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         if (name == "popitem" && n == 1) {
             if (d.size().value() == 0)
                 throw_text<KeyError>("popitem(): dictionary is empty");
-            const Word items = dict_a_list(v, 2);
-            const Word last = any_of_element(items.p, list_size(items.p) - 1);
-            d.pop(AnyKey{fields_of(last.p)[0]});
-            return last;
+            Object* t = new_tuple(2, TREF_ANY);
+            const auto [k, x] = d.popitem();
+            fields_of(t)[0] = k.w;
+            fields_of(t)[1] = x;
+            return wp(t);
         }
         no_method(v, name);
     }

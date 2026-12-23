@@ -56,10 +56,8 @@ struct Table {
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
     {
-        if (index.empty()) {
-            (void)hash_key(key);   // CPython hashes the key first: a __hash__ runs (and may raise) (item 5)
+        if (index.empty())
             return -1;
-        }
         const std::size_t mask = index.size() - 1;
         for (auto slot = static_cast<std::size_t>(hash_key(key)) & mask;; slot = (slot + 1) & mask) {
             const std::int64_t at = index[slot];
@@ -519,11 +517,250 @@ template <class K>
 
 }  // namespace detail
 
+namespace detail {
+// A key whose hash and equality are the runtime's own: no code of the program runs, and nothing
+// raises.
+template <class K>
+constexpr bool plain_key = std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>;
+template <class A, class B>
+constexpr bool plain_key<std::pair<A, B>> = plain_key<A> && plain_key<B>;
+template <class... Ts>
+constexpr bool plain_key<std::tuple<Ts...>> = (plain_key<Ts> && ...);
+template <class T>
+constexpr bool plain_key<tuple_of<T>> = plain_key<T>;
+template <class... Ts>
+constexpr bool plain_key<std::variant<Ts...>> = ((plain_key<Ts> || std::is_same_v<Ts, std::monostate>) && ...);
+
+// The table under a dict whose keys may run the program's __hash__ and __eq__: CPython 3.14's
+// (Objects/dictobject.c), so that the calls are CPython's. The hash is taken once an operation
+// and kept with the entry, and __eq__ is called only of a key of the same hash that is not the
+// same object, in the order of CPython's probes. An exception (pending, or a jump) finds the
+// table as it was.
+template <class K, class V>
+struct HashedTable {
+    static constexpr std::int64_t unused = -1, dummy = -2;
+    struct Entry {
+        K key;
+        V value;
+        bool live;
+        std::int64_t hash;
+    };
+    HeapVec<Entry> entries;
+    HeapVec<std::int64_t> index;   // unused, dummy, or a position in entries
+    std::int64_t used = 0;             // live entries
+    std::int64_t spent = 0;            // entries placed since the index was made (dk_usable, counted up)
+    std::uint32_t changes = 0;         // counts what moves entries, for a lookup that an __eq__ interrupts
+
+    // The position of key's entry, or -1 (also with an exception pending).
+    std::int64_t find(const K& key) const
+    {
+        const std::int64_t h = element_hash(key);   // (of an empty dict too: a __hash__ runs)
+        return raised() ? -1 : find(key, h);
+    }
+    std::int64_t find(const K& key, std::int64_t h) const
+    {
+    again:
+        if (index.empty())
+            return unused;
+        const std::uint64_t mask = index.size() - 1;
+        std::uint64_t perturb = static_cast<std::uint64_t>(h);
+        for (std::uint64_t i = perturb & mask;; perturb >>= 5, i = (i * 5 + perturb + 1) & mask) {
+            const std::int64_t at = index[static_cast<std::size_t>(i)];
+            if (at == unused)
+                return -1;
+            if (at == dummy || entries[static_cast<std::size_t>(at)].hash != h)
+                continue;
+            const K held = entries[static_cast<std::size_t>(at)].key;
+            if constexpr (std::is_pointer_v<K>)
+                if (held == key)   // the same object: no __eq__
+                    return at;
+            const std::uint32_t before = changes;
+            const bool equal = key_equal(held, key);
+            if (raised())
+                return -1;
+            if (changes != before || !entries[static_cast<std::size_t>(at)].live)
+                goto again;   // the __eq__ changed the dict
+            if (equal)
+                return at;
+        }
+    }
+
+    // Insert or replace (a replaced key keeps its position)
+    void insert(const K& key, V value)
+    {
+        const std::int64_t h = element_hash(key);
+        if (!raised())
+            insert(key, std::move(value), h);
+    }
+    void insert(const K& key, V value, std::int64_t h)
+    {
+        const std::int64_t at = find(key, h);
+        if (raised())
+            return;
+        if (at >= 0)
+            entries[static_cast<std::size_t>(at)].value = stored(this, std::move(value));
+        else
+            append(key, std::move(value), h);
+    }
+
+    // d.setdefault: the position of key's entry, made with value where there is none; -1 with an
+    // exception pending
+    std::int64_t find_or_insert(const K& key, V value)
+    {
+        const std::int64_t h = element_hash(key);
+        if (raised())
+            return -1;
+        const std::int64_t at = find(key, h);
+        if (at >= 0 || raised())
+            return at;
+        append(key, std::move(value), h);
+        return static_cast<std::int64_t>(entries.size()) - 1;
+    }
+
+    void remove_at(std::int64_t at)
+    {
+        Entry& e = entries[static_cast<std::size_t>(at)];
+        index[slot_of(at, e.hash)] = dummy;
+        e.live = false;
+        used -= 1;
+    }
+
+    // Remove the last live entry and the dead ones after it, and give it (used > 0)
+    Entry pop_last()
+    {
+        while (!entries[entries.size() - 1].live)
+            entries.pop_back();
+        Entry e = entries[entries.size() - 1];
+        index[slot_of(static_cast<std::int64_t>(entries.size()) - 1, e.hash)] = dummy;
+        entries.pop_back();
+        used -= 1;
+        changes += 1;
+        return e;
+    }
+
+    void clear()
+    {
+        entries.clear();
+        index.clear();
+        used = 0;
+        spent = 0;
+        changes += 1;
+    }
+
+    // d.copy() into this table, empty: other's slot for slot, unless many are dead
+    void copy(const HashedTable& other)
+    {
+        if (other.used == 0)
+            return;
+        if (other.used >= static_cast<std::int64_t>(other.entries.size()) * 2 / 3)
+            clone(other);
+        else
+            merge(other);
+    }
+
+    // dict_dict_merge: other's entries inserted, with the hashes kept
+    void merge(const HashedTable& other)
+    {
+        if (&other == this || other.used == 0)
+            return;
+        if (used == 0 && other.used == static_cast<std::int64_t>(other.entries.size())
+            && (other.index.size() == 8 || usable(other.index.size() / 2) < other.used))
+            return clone(other);
+        if (usable(index.empty() ? 1 : index.size()) < other.used)
+            resize(((used + other.used) * 3 + 1) / 2);
+        const std::int64_t size = other.used;
+        for (std::size_t i = 0; i < other.entries.size(); ++i) {
+            if (!other.entries[i].live)
+                continue;
+            const K key = other.entries[i].key;
+            insert(key, other.entries[i].value, other.entries[i].hash);
+            if (raised())
+                return;
+            if (other.used != size) [[unlikely]]
+                fault(FaultKind::RuntimeError, "dict mutated during update");
+        }
+    }
+
+private:
+    static std::int64_t usable(std::size_t size) { return static_cast<std::int64_t>((size << 1) / 3); }
+
+    // The slot that holds position `at`, of an entry of hash h
+    std::size_t slot_of(std::int64_t at, std::int64_t h) const
+    {
+        const std::uint64_t mask = index.size() - 1;
+        std::uint64_t perturb = static_cast<std::uint64_t>(h);
+        for (std::uint64_t i = perturb & mask;; perturb >>= 5, i = (i * 5 + perturb + 1) & mask)
+            if (index[static_cast<std::size_t>(i)] == at)
+                return static_cast<std::size_t>(i);
+    }
+
+    // `at` in the first slot free for h, an unused one or a dummy
+    void place(std::int64_t at, std::int64_t h)
+    {
+        const std::uint64_t mask = index.size() - 1;
+        std::uint64_t perturb = static_cast<std::uint64_t>(h);
+        std::uint64_t i = perturb & mask;
+        while (index[static_cast<std::size_t>(i)] >= 0) {
+            perturb >>= 5;
+            i = (i * 5 + perturb + 1) & mask;
+        }
+        index[static_cast<std::size_t>(i)] = at;
+        spent += 1;
+    }
+
+    void append(const K& key, V value, std::int64_t h)
+    {
+        (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its dict's member)
+        (void)stored(this, value);
+        if (index.empty() || spent >= usable(index.size()))
+            resize(used * 3);
+        entries.push_back(Entry{key, std::move(value), true, h});
+        place(static_cast<std::int64_t>(entries.size()) - 1, h);
+        used += 1;
+    }
+
+    // dictresize: the smallest index of at least `need` slots, without the dead entries
+    void resize(std::int64_t need)
+    {
+        entries.erase_if([](const Entry& e) { return !e.live; });
+        std::size_t size = 8;
+        while (size < static_cast<std::size_t>(need))
+            size *= 2;
+        index.assign(size, unused);
+        spent = 0;
+        changes += 1;
+        for (std::size_t i = 0; i < entries.size(); ++i)
+            place(static_cast<std::int64_t>(i), entries[i].hash);
+    }
+
+    void clone(const HashedTable& other)
+    {
+        entries.clear();
+        for (const Entry& e : other.entries) {
+            if (e.live) {
+                (void)stored(this, e.key);
+                (void)stored(this, e.value);
+            }
+            entries.push_back(e);
+        }
+        index.assign(other.index.size(), unused);
+        for (std::size_t i = 0; i < other.index.size(); ++i)
+            index[i] = other.index[i];
+        used = other.used;
+        spent = other.spent;
+        changes += 1;
+    }
+};
+
+template <class K, class V>
+using DictTable = std::conditional_t<plain_key<K>, Table<K, V>, HashedTable<K, V>>;
+}  // namespace detail
+
 template <class K, class V>
 struct DictObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::Table<K, V> table;
+    detail::DictTable<K, V> table;
     void trace_fields(Tracer& t) const
     {
         for (const auto& e : table.entries)
@@ -594,8 +831,11 @@ public:
     {
         check_key(key);
         const std::int64_t at = o_->table.find(key);
-        if (at < 0) [[unlikely]]
+        if (at < 0) [[unlikely]] {
+            if (failed())
+                return V{};
             detail::fault_key(key);
+        }
         return o_->table.entries[static_cast<std::size_t>(at)].value;
     }
 
@@ -613,6 +853,12 @@ public:
     template <class Op, class X>
     SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x) const
     {
+        if constexpr (!detail::plain_key<K>) {   // two lookups, as CPython makes: a __hash__ runs twice
+            const V old = (*this)[key];
+            if (!failed())
+                set(key, op(old, x));
+            return;
+        }
         check_key(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
@@ -662,8 +908,11 @@ public:
     SNAKEHEAD_INLINE dict copy() const
     {
         dict out;
-        for (auto [key, value] : items())
-            out.set(key, value);
+        if constexpr (detail::plain_key<K>)
+            for (auto [key, value] : items())
+                out.set(key, value);
+        else
+            out.o_->table.copy(o_->table);
         return out;
     }
 
@@ -671,8 +920,11 @@ public:
     // position and takes other's value
     SNAKEHEAD_INLINE void update(const dict& other) const
     {
-        for (auto [key, value] : other.items())
-            set(key, std::move(value));
+        if constexpr (detail::plain_key<K>)
+            for (auto [key, value] : other.items())
+                set(key, std::move(value));
+        else
+            o_->table.merge(other.o_->table);
     }
 
     // a | b: a copy of a with b's entries updated in; a |= b: a itself updated (an alias sees it)
@@ -693,15 +945,18 @@ public:
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
         check_key(key);
-        const std::int64_t at = o_->table.find(key);
-        if (at < 0) [[unlikely]]
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);   // (an empty dict's hashes no key, as CPython's)
+        if (at < 0) [[unlikely]] {
+            if (failed())
+                return V{};
             detail::fault_key(key);
+        }
         return take(at);
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
         check_key(key);
-        const std::int64_t at = o_->table.find(key);
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
         return at < 0 ? otherwise : take(at);
     }
 
@@ -710,8 +965,11 @@ public:
     {
         check_key(key);
         const std::int64_t at = o_->table.find(key);
-        if (at < 0) [[unlikely]]
+        if (at < 0) [[unlikely]] {
+            if (failed())
+                return;
             detail::fault_key(key);
+        }
         o_->table.remove_at(at);
     }
 
@@ -729,6 +987,10 @@ public:
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
     {
         check_key(key);
+        if constexpr (!detail::plain_key<K>) {
+            const std::int64_t made = o_->table.find_or_insert(key, otherwise);
+            return made >= 0 ? o_->table.entries[static_cast<std::size_t>(made)].value : otherwise;
+        }
         const std::int64_t at = o_->table.find(key);
         if (at >= 0)
             return o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -781,7 +1043,7 @@ public:
         std::int64_t left_ = 0;   // entries still to come, as CPython's di->len; -1: ended
     };
 
-    using Entry = typename detail::Table<K, V>::Entry;
+    using Entry = typename detail::DictTable<K, V>::Entry;
     struct Key {
         K operator()(const Entry& e) const { return e.key; }
     };
@@ -821,6 +1083,14 @@ public:
 
 private:
     dict(DictObject<K, V>* o, detail::Adopt) : o_(o) {}
+    // whether a key's __hash__ or __eq__ raised: the exception is pending
+    static bool failed()
+    {
+        if constexpr (detail::plain_key<K>)
+            return false;
+        else
+            return raised();
+    }
     V take(std::int64_t at) const
     {
         V value = o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -1512,6 +1782,19 @@ bool py_eq(const dict<K, V>& a, const dict<K, V>& b)
 {
     if (a.size() != b.size())
         return false;
+    if constexpr (!detail::plain_key<K>) {   // looked up by the hashes a keeps
+        const auto& of_a = a.object()->table;
+        for (std::size_t i = 0; i < of_a.entries.size(); ++i) {
+            if (!of_a.entries[i].live)
+                continue;
+            const K key = of_a.entries[i].key;
+            const V value = of_a.entries[i].value;
+            const std::int64_t at = b.object()->table.find(key, of_a.entries[i].hash);
+            if (at < 0 || !py_eq(value, V(b.object()->table.entries[static_cast<std::size_t>(at)].value)))
+                return false;
+        }
+        return true;
+    }
     for (auto [key, value] : a.items()) {
         if (!b.contains(key))
             return false;
