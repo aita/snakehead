@@ -224,6 +224,8 @@ struct AnyKey {
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
+void check_key(const AnyKey& k);
+inline void check_lookup(const AnyKey&) {}
 std::string repr_text(const AnyKey& k);
 snakehead::Any key_any(Word w);
 // a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
@@ -524,6 +526,7 @@ struct Func {
     std::string_view shown;  // as a traceback shows it
     std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string_view file;
+    bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
     // code can pass, or a method's self): a dynamic call converts and boxes by them. (Read where
@@ -967,10 +970,16 @@ Object* new_object(VClass* c)
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
+// (and as many for the functions that count no depth: Func::uncounted)
+#define SNAKEHEAD_VM_FRAME_ROOM (2 * SNAKEHEAD_VM_FRAMES)
 #else
 #define SNAKEHEAD_VM_REGISTERS 512   /* 4 KiB: the RP2040's budget (section 4.3) */
 #define SNAKEHEAD_VM_FRAMES 64
 #endif
+#endif
+
+#if !defined(SNAKEHEAD_VM_FRAME_ROOM)
+#define SNAKEHEAD_VM_FRAME_ROOM SNAKEHEAD_VM_FRAMES
 #endif
 
 Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss, left out of the scan: trace_register_file
@@ -1012,8 +1021,9 @@ struct Frame {
     void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
 #endif
 };
-Frame frames[SNAKEHEAD_VM_FRAMES];
+Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
 int nframes = 0;
+bool too_deep(const Func* f);
 
 // The register file is a root the VM traces itself (docs/design/moving_gc.md, 4.5), left out of
 // the conservative scan: each frame's typed registers by their types, every other register in use
@@ -1466,7 +1476,7 @@ Word exception_with_cause(Word* a)
     return a[0];
 }
 
-std::int64_t py_hash(Word w, const char* as);   // dynamic.inc
+std::int64_t hash_builtin(Word w);   // dynamic.inc
 std::string exc_repr(BaseException* e);
 std::string exc_own_text(BaseException* e, bool to_str);
 
@@ -2233,7 +2243,7 @@ const NativeEntry native_table[] = {
                 raise_text<RuntimeError>("dictionary changed size during iteration");
                 return -1;
             }
-            std::int64_t i = iv(a[1]).value();
+            std::int64_t i = std::max(iv(a[1]).value(), static_cast<std::int64_t>(t.front));
             const auto size = static_cast<std::int64_t>(t.entries.size());
             while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
                 ++i;
@@ -2284,7 +2294,7 @@ const NativeEntry native_table[] = {
                           : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value()) != iv(a[1]).value())
             raise_text<RuntimeError>("dictionary changed size during iteration");
         *r = a[0]; NE},
-    {"hash", NV(x) *r = wi(py_hash(a[0], "hash() argument")); NE},
+    {"hash", NV(x) *r = wi(hash_builtin(a[0])); NE},
     {"object.field_set", NV(x) Word v; *r = wi(a[0].p != nullptr && read_field(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), &v) ? 1 : 0); NE},
     {"reflect.vars", NV(x) reflect_native(0, a, r); NE},
     {"reflect.hasattr", NV(x) reflect_native(1, a, r); NE},
@@ -4310,6 +4320,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_");
         f->qualname = r.ztext();
         f->file = r.ztext();
         const std::uint32_t defline = r.u32();
@@ -5378,11 +5389,26 @@ void reflect_native(int op, Word* a, Word* r)
         snakehead::detail::raise_no_attribute(o, n.c_str());
 }
 
+// Whether a frame for f more passes the recursion limit: those of functions the compiler made
+// (functools.cache's lookup, C in CPython) count for nothing.
+[[gnu::noinline, gnu::cold]] bool past_limit(const Func* f)
+{
+    if (nframes >= SNAKEHEAD_VM_FRAME_ROOM)
+        return true;
+    if (f->uncounted)
+        return false;
+    int counted = 0;
+    for (int i = 0; i < nframes; i++)
+        counted += frames[i].fn->uncounted ? 0 : 1;
+    return counted >= SNAKEHEAD_VM_FRAMES;
+}
+bool too_deep(const Func* f) { return nframes >= SNAKEHEAD_VM_FRAMES && past_limit(f); }
+
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
 SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, ResumeMode mode = M_NEXT)
 {
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + f->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(f) || base + f->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         return false;
     }
@@ -5931,7 +5957,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             Word* base = R + fr->fn->nregs;   // above the resumer's registers
-            if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+            if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
                 raise_recursion();
                 return {false, {}};
             }
@@ -6548,7 +6574,7 @@ void close_dropped_gen(GenObj* g)
         return;
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
         || (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
         finish_gen(g);   // no room to run its cleanups
         return;
@@ -6746,7 +6772,7 @@ int resume(std::uint64_t gen, std::uint64_t* out)
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     if (c_stack_low())
         return -1;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         return -1;
     }

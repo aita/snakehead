@@ -1082,6 +1082,7 @@ and check_name fs loc n =
           (fun args -> A.mk (A.Call (A.mk (A.Name n) loc, args, [])) loc)
       | Some (GFunc f) when f.generator = None && f.extern = None ->
         plain_params loc n f.fsig.params;
+        let f = Option.value (memo_part fs f Syntax.Memo.value) ~default:f in
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass c) when c.tparams = [] && subclass c Exceptions.base_exc ->
         (* an exception class as a value, a type[BaseException] (suppress(KeyError)): its type
@@ -2122,7 +2123,8 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   if in_fixed_tuple && u64_as_int x then
     error c.loc "`in` on a tuple with a u64 is not supported yet: compare int(x)";
   let x = expect_read a.loc ~target:elt x in
-  if compared_by_eq elt && not (hashable_decl elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
+  let memo_key = match x.e with Local v -> v.vname = Syntax.Memo.key | _ -> false in
+  if compared_by_eq elt && not memo_key && not (hashable_decl elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
     (match c'.ty with
      | TList _ | TTuple _ | TTupleOf _ -> ()
@@ -2711,7 +2713,8 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
                  && (match global_of fs n with Some (GVar { vty = TFunc _; _ }) -> true | _ -> false) ->
     (* a module variable holding a function *)
     call_value fs loc (check_expr fs f) args kws
-  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> call_global fs ?expected loc n args kws
+  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
+                 && (match global_of fs n with Some (GVar { vty = TAny; _ }) -> false | _ -> true) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
   | _ -> (
     let c = check_expr fs f in
@@ -4561,6 +4564,43 @@ and std_float fs target (x : expr) =
     | None -> x)
   | _ -> x
 
+(* A function the compiler made beside a cached one [fn] (Syntax.Memo), if that is one *)
+and memo_part fs (fn : func) part =
+  match Hashtbl.find_opt (module_menv fs fn.fmod).globals (part fn.name) with
+  | Some (GFunc g) when g.fmod = fn.fmod -> Some g
+  | _ -> None
+
+(* A call of [fn], its arguments bound: of a function under functools.cache, one of its lookup,
+   told how the call gives them. *)
+and memo_method fs (m : meth) part =
+  let c = generic_of m.mcls in
+  match Hashtbl.find_opt (module_menv fs c.cmod).globals (part (Syntax.Memo.method_key c.cname m.mname)) with
+  | Some (GFunc g) when g.fmod = c.cmod -> Some g
+  | _ -> None
+
+(* The method under functools.cache that `n.name` is, of the class [n] or of the object [o] it holds *)
+and cached_method fs n (o : A.expr) name =
+  let c = match (lookup_local fs n, global_of fs n) with
+    | None, Some (GClass c) -> Some c
+    | None, (None | Some (GModule _ | GFunc _)) when n <> "self" -> None
+    | _ -> (match (check_expr fs o).ty with TClass c -> Some c | _ -> None) in
+  match Option.bind c (fun c -> find_method c name) with
+  | Some m when memo_method fs m Syntax.Memo.cached <> None -> Some m
+  | _ -> None
+
+and memo_call fs loc (fn : func) (args : A.expr list) (kws : A.keyword list) xs order =
+  match memo_part fs fn Syntax.Memo.cached with
+  | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc
+  | Some g ->
+    let np = List.length (spread_literals args) in
+    let place (k : A.keyword) = Option.get (List.find_index (fun p -> Some p.pname = k.arg) fn.fsig.params) in
+    (* (one int given for a float: CPython's key is that int; a bool is no int here) *)
+    let apart = match (kws, xs) with [], { e = ToFloat _; _ } :: _ -> np = 1 | _ -> false in
+    if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) (spread_literals args) then
+      error loc "* in a call of a cached function (%s) is not supported yet" fn.name;
+    let how = Syntax.Memo.how_given ~n:(List.length xs) ~np ~apart (List.map place kws) in
+    mk (Call (Func g, mk (Int how) TInt loc :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
+
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
   match global_of fs n with
@@ -4576,7 +4616,7 @@ and call_global fs ?expected loc n args kws =
     let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
     match Stdmods.extern_of fn with
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
-    | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
+    | None -> memo_call fs loc fn args kws xs order)
   | Some (GClass c) when c.tparams <> [] -> (
     ensure_fields fs.menv c ~reader:fs;
     match expected with
@@ -4663,6 +4703,23 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
                && (match global_of fs m with Some (GClass c) -> find_method c attr = None && const_owner c attr <> None | _ -> false) ->
     let c = match global_of fs m with Some (GClass c) -> c | _ -> assert false in
     constant_call fs loc (check_attribute fs f.loc base attr) c attr args kws
+  | d when attr = "drop_first" && (match d with A.Name n -> not (Names.is_hidden n) | _ -> true)
+           && (match (check_expr fs base).ty with TDict _ -> true | _ -> false) ->
+    error loc "dict has no method drop_first"
+  | A.Attribute ({ desc = A.Name n; _ } as o, name) when List.mem attr [ "cache_info"; "cache_clear" ] && cached_method fs n o name <> None ->
+    (* C.m.cache_info(), or self.m.cache_info() *)
+    let m = Option.get (cached_method fs n o name) in
+    if args <> [] || kws <> [] then error loc "%s() takes no arguments" attr;
+    let g = Option.get (memo_method fs m (if attr = "cache_info" then Syntax.Memo.info else Syntax.Memo.clear)) in
+    mk (Call (Func g, [], [])) g.fsig.ret loc
+  | A.Name n when (match global_of fs n with Some (GFunc fn) -> memo_part fs fn Syntax.Memo.cached <> None | _ -> false) ->
+    let fn = match global_of fs n with Some (GFunc fn) -> fn | _ -> assert false in
+    let part = match attr with
+      | "cache_info" -> Syntax.Memo.info | "cache_clear" -> Syntax.Memo.clear
+      | _ -> error loc "%s.%s of a cached function is not supported (cache_info() and cache_clear() are)" n attr in
+    if args <> [] || kws <> [] then error loc "%s() takes no arguments" attr;
+    let g = Option.get (memo_part fs fn part) in
+    mk (Call (Func g, [], [])) g.fsig.ret loc
   | A.Name m when (match global_of fs m with Some (GModule _) -> true | _ -> false) -> call_module_fn fs loc m attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) when attr <> "__init__" && builtin_name fs "super" -> super_call fs loc attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) ->
@@ -4902,6 +4959,7 @@ and super_call ?(read = false) fs loc attr args kws =
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
   | Some m when fctx.binding <> Instance && not (is_class_level m) ->
     error loc "super().%s() in a class method: %s.%s needs an object (CPython raises TypeError)" attr m.mcls.cname attr
+  | Some m when memo_method fs m Syntax.Memo.cached <> None -> error loc "super().%s() of a method under functools.cache is not supported yet: call self.%s()" attr attr
   | Some m ->
     let self = match fctx.binding with Class _ -> class_receiver fs loc | _ -> check_expr fs (A.mk (A.Name "self") loc) in
     let sc = match self.ty with TClass k -> k | _ -> c in
@@ -4941,6 +4999,15 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     let iters = if Dunders.trusted m.mcls then `Iter else `No in
     let args, kws = if iters = `Iter then mapping_args fs loc params args kws else (args, kws) in
     let xs, order = bind_args ~iters ~recv:b fs loc params args kws in
+    (match memo_method fs m Syntax.Memo.cached with
+    | Some g ->
+      (* a method under functools.cache: the lookup, told how the call gives self and the others *)
+      let place (k : A.keyword) = 1 + Option.get (List.find_index (fun p -> Some p.pname = k.arg) params) in
+      let how = Syntax.Memo.how_given ~n:(1 + List.length xs) ~np:(1 + List.length (spread_literals args)) ~apart:false (List.map place kws) in
+      if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) (spread_literals args) then
+        error loc "* in a call of a cached method (%s) is not supported yet" attr;
+      mk (Call (Func g, mk (Int how) TInt loc :: expect_ty b.loc ~target:(TClass m.mcls) b :: xs, 0 :: 1 :: List.map (fun i -> i + 2) order)) mret loc
+    | None ->
     (* an argument left out whose default an override below gives otherwise: the receiver's
        class's default, through the trampoline (Decl.default_trampolines) *)
     let left_out = List.mapi (fun i (p : param) -> match p.pdefault with Some d -> List.nth xs i == d | None -> false) params in
@@ -4950,7 +5017,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
       let mask = List.fold_left (fun acc (i, l) -> if l then acc lor (1 lsl i) else acc) 0 (List.mapi (fun i l -> (i, l)) left_out) in
       self_result fs loc c m.mcls m.msig.ret (fun mret ->
           mk (Call (Method t, b :: mk (Int (Int64.of_int mask)) TInt loc :: xs, 0 :: 1 :: List.map (fun i -> i + 2) order)) mret loc)
-    | _ -> self_result fs loc c m.mcls m.msig.ret (fun mret -> mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc))
+    | _ -> self_result fs loc c m.mcls m.msig.ret (fun mret -> mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc)))
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
@@ -10642,6 +10709,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
         | Some l when l > line || (Some name = building && l <> line) -> Some l
         | _ -> None in
       let later_text who verb name l =
+        let name = Syntax.Memo.shown name in
         let what = if who = "" then name ^ " is" else Printf.sprintf "%s %s %s, which is" who verb name in
         Printf.sprintf "%s defined only later in the module's top (line %d): CPython raises NameError here (define it before this line)" what l in
       let later who verb name l = note (later_text who verb name l) in

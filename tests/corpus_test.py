@@ -216,6 +216,12 @@ PROGRAMS += [
     ("decorated", "tests/modules/decorated/decorated.py", "tests/modules/decorated/decorated.py", []),
     # a function on the line of another module's decorator, in a traceback
     ("decorplaces", "tests/modules/decorplaces/decorplaces.py", "tests/modules/decorplaces/decorplaces.py", []),
+    # a decorated method that overrides one of another module's class of the same name
+    ("methmain", "tests/modules/methmain/methmain.py", "tests/modules/methmain/methmain.py", []),
+    # cached functions of another module: called, cache_info(), cache_clear()
+    ("cachemain", "tests/modules/cachemain/cachemain.py", "tests/modules/cachemain/cachemain.py", []),
+    # cached and decorated methods of classes A (method B_c) and A_B (method c)
+    ("sepmain", "tests/modules/sepmain/sepmain.py", "tests/modules/sepmain/sepmain.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)
@@ -452,8 +458,53 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
-    # a nan as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
-    "nan_elements_dynamic": ("ValueError: cannot use a nan as a dict key or a set element\nValueError: cannot use a nan as a dict key or a set element\n2 1 True\n", "2 1 True\n2 1 True\n2 1 True\n"),
+    # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
+    "nan_elements_dynamic": (
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError nan\n"
+        "KeyError nan\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError (1, nan)\n"
+        "KeyError (1, nan)\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError 2.5\n"
+        "KeyError 2.5\n"
+        "2\n"
+        "1\n"
+        "1 1\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n",
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError nan\n"
+        "KeyError nan\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError (1, nan)\n"
+        "KeyError (1, nan)\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError 2.5\n"
+        "KeyError 2.5\n"
+        "2\n"
+        "1\n"
+        "1 1\n"
+        "2\n"
+        "1\n"
+        "1 1\n"
+        "2\n"
+        "1\n"
+        "1 1\n",
+    ),
 }
 
 # The same on WebAssembly only (SPEC.md 8.1 item 3): the recursion limit there is 200, a depth

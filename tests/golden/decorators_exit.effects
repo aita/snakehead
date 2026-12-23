@@ -1,0 +1,15 @@
+none: noraise; noalloc
+Plain.__enter__: noraise; noalloc
+Plain.__exit__: may raise TypeError, AttributeError; may allocate: line 31 allocates a list
+One.__enter__: noraise; noalloc
+One.__exit__: noraise; noalloc
+Logged._decorated_decorators_exit_6_Logged___enter__: noraise; noalloc
+Logged.__enter__: noraise; noalloc
+Logged._decorated_decorators_exit_6_Logged___exit__: noraise; noalloc
+Logged.__exit__: noraise; noalloc
+Typed._decorated_decorators_exit_5_Typed___enter__: noraise; noalloc
+Typed.__enter__: noraise; noalloc
+Typed._decorated_decorators_exit_5_Typed___exit__: noraise; may allocate: line 68 allocates a str
+Typed.__exit__: noraise; may allocate: line 11 calls Typed._decorated_decorators_exit_5_Typed___exit__, which allocates a str (line 68)
+$init: may raise TypeError, AttributeError, KeyError, ValueError; may allocate: line 22 allocates a list
+$start: may raise TypeError, AttributeError, KeyError, ValueError; may allocate: line 22 calls $init, which allocates a list (line 22)

@@ -1216,7 +1216,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     return true;
 }
 
-// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// A nan, alone or in a tuple: stored as no key or element (as the typed containers': str.hpp, check_key).
 // CPython finds one only as the same float object, which a float here does not tell
 bool has_nan(const Any& a)
 {
@@ -1236,9 +1236,13 @@ std::int64_t py_hash(const Any& a, const char* as)
     const char* bad = nullptr;
     if (!hash_of(a, &h, &bad))
         type_error(std::string("cannot use '") + type_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    return h;
+}
+
+void refuse_nan(const Any& a)
+{
     if (has_nan(a)) [[unlikely]]
         fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
-    return h;
 }
 
 }  // namespace
@@ -1251,6 +1255,8 @@ struct AnyKey {
 };
 std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.a, "dict key")); }
 bool key_equal(const AnyKey& x, const AnyKey& y) { return equal(x.a, y.a); }
+void check_key(const AnyKey& k) { refuse_nan(k.a); }
+void check_lookup(const AnyKey&) {}
 std::string repr_text(const AnyKey& k) { return text(k.a, false); }
 Any box(const AnyKey& k) { return k.a; }   // a KeyError's args hold the key itself
 
@@ -1444,7 +1450,12 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
     set_resize(s, s->used > 50000 ? s->used * 2 : s->used * 4);
 }
 
-void set_add(SetObj* s, const Any& key) { set_add_h(s, key, py_hash(key, "set element")); }
+void set_add(SetObj* s, const Any& key)
+{
+    const std::int64_t h = py_hash(key, "set element");
+    refuse_nan(key);
+    set_add_h(s, key, h);
+}
 
 bool set_discard_h(SetObj* s, const Any& key, std::int64_t h)
 {
@@ -2739,6 +2750,8 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         const char* bad = nullptr;
         if (!hash_of(x[0], &h, &bad))
             type_error(std::string("unhashable type: '") + bad + "'");
+        if (has_nan(x[0]))
+            fault(FaultKind::ValueError, "cannot hash a nan");
         return Any::of_int(h);
     }
     if (name == "list" || name == "tuple") {

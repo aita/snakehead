@@ -2747,8 +2747,18 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
 and stmts fc ss = List.iter (stmt fc) ss
 
 and assign fc loc (v : var) (e : expr) =
+  (* `and`, `or` and a chained comparison write their register once per operand: into one of
+     their own where a later operand reads v, or may raise (v then keeps its value) *)
+  let rec early (x : expr) = match x.e with
+    | And (_ :: xs) | Or (_ :: xs) | Chain (_ :: xs, _) ->
+      List.exists (fun x -> not (Semantic.Cpp_shape.stable x)
+                            || List.exists (fun (w : var) -> w.vid = v.vid) (Semantic.Cpp_shape.vars_in_expr [] x)) xs
+    | IfExp (_, a, b) -> early a || early b
+    | _ -> List.exists early (match x.e with Widen a | WidenUnion a | UnionCast a | ToUnion (_, a) -> [ a ] | _ -> []) in
   match v.vglobal with
-  | None when v.boxed -> let r = expr fc e in abc fc "SETF" (reg_of loc fc v) 0 r
+  | None when v.boxed || early e ->
+    let r = expr fc e in
+    if v.boxed then abc fc "SETF" (reg_of loc fc v) 0 r else abc fc "MOV" (reg_of loc fc v) r 0
   | None -> into fc e (reg_of loc fc v)
   | Some _ -> let r = expr fc e in abx fc "SETG" r (global_index loc v)
 
@@ -3276,6 +3286,12 @@ and reg_local fc r ty loc =
   Hashtbl.replace fc.vars v.vid r;
   { e = Local v; ty; loc }
 
+(* the class of the exception in register r, as __exit__'s first parameter takes it: an object of
+   the class where it is hinted object *)
+and exit_class fc loc r (p : param) =
+  let cls ty = { e = TypeOf (reg_local fc r (TClass Semantic.Exceptions.base_exc) loc); ty; loc } in
+  if base_ty p.pvar.vty = TAny then any_box (cls TExcType) else cls p.pvar.vty
+
 (* __exit__ on the manager in register m: with the exception in register e as its value, and its
    type and traceback, or with None for all three. Its result into a new register. *)
 and with_exit fc loc m mty (exit_ : meth) (e : int option) =
@@ -3285,7 +3301,7 @@ and with_exit fc loc m mty (exit_ : meth) (e : int option) =
     | Some r when i = 2 ->
       (* its traceback: the exception's (the runtime's entries, as e.__traceback__ reads them) *)
       Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc r p.pvar.vty loc ]
-    | Some r when i = 0 -> { e = TypeOf (reg_local fc r (TClass Semantic.Exceptions.base_exc) loc); ty = p.pvar.vty; loc }
+    | Some r when i = 0 -> exit_class fc loc r p
     | Some r -> reg_local fc r p.pvar.vty loc
     | None -> { e = None_; ty = p.pvar.vty; loc } in
   let args = recv :: List.mapi arg exit_.msig.params in
@@ -3332,7 +3348,7 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   let recv = reg_local fc mreg m.ty loc in
   let args = recv :: List.mapi (fun i (p : param) ->
       if i = 2 then Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc e p.pvar.vty loc ]
-      else if i = 0 then { e = TypeOf (reg_local fc e (TClass Semantic.Exceptions.base_exc) loc); ty = p.pvar.vty; loc }
+      else if i = 0 then exit_class fc loc e p
       else reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
   at_line fc loc;
@@ -3429,7 +3445,7 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   zstr b link;
   zstr b shown;
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
-  zstr b file;
+  zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
   u32 b (max 0 (defloc.line - !line_base));
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));
@@ -3549,6 +3565,10 @@ let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
   else Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name
 
+(* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
+let shown_meth (m : meth) =
+  Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mcls.cmod) m.mname m.mloc.line) ~default:(shown_method m)
+
 (* the file of what is being compiled, for the instances it asks for *)
 let cur_file = ref ""
 (* each module's file (an instance's lines are its definition's) *)
@@ -3602,7 +3622,7 @@ let compile_meth ?cls file (m : meth) =
          | None -> unsupported m.mloc "this combination of a constrained generic's type arguments in the VM")
       | _ -> m in
     let fc, n = compile_body ~self:true ~self_ty:(TClass owner) ~ret:m.msig.ret ~params:m.msig.params m.mbody in
-    emit_func ~link ~shown:(shown_method m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_method m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
+    emit_func ~link ~shown:(shown_meth m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
   end
 
@@ -3674,7 +3694,7 @@ let () =
               cur_file := file;
               here_mod := g.mcls.cmod; in_init := false;
               let fc, n = compile_body ~self:true ~self_ty:(TClass self_cls) ~ret:g.msig.ret ~params:g.msig.params g.mbody in
-              emit_func ~link ~shown:(shown_method m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_method m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
+              emit_func ~link ~shown:(shown_meth m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~ret:g.msig.ret fc)))
         pending_instances
     end;

@@ -1,0 +1,12 @@
+A.__enter__: noraise; noalloc
+A.__exit__: noraise; noalloc
+B.__exit__: noraise; noalloc
+C.__enter__: noraise; noalloc
+C.__exit__: noraise; may allocate: line 32 allocates a str
+F.__exit__: noraise; may allocate: line 43 calls C.__exit__, which allocates a str (line 32)
+D.__exit__: may raise TypeError, AttributeError; may allocate: line 51 allocates a str
+E.__exit__: noraise; noalloc
+f: noraise; may allocate: line 67 calls D.__exit__, which allocates a str (line 51)
+g: noraise; may allocate: line 76 calls C.__exit__, which allocates a str (line 32)
+$init: noraise; may allocate: line 82 calls g, which allocates a str (line 79)
+$start: noraise; may allocate: line 82 calls $init, which calls g, which allocates a str (line 79)
