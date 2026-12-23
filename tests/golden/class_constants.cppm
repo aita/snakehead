@@ -116,7 +116,6 @@ export namespace snk::class_constants {
 
 constexpr std::int64_t LIMIT = 10;
 constexpr Color snk_h_class_Shape_default_color = Color::RED;
-constexpr std::int64_t snk_h_class_Shape_big = LIMIT * 2;
 constexpr Color snk_h_class_Triangle_default_color = Color::BLUE;
 constexpr std::int64_t snk_h_class_Stack_LIMIT = 3;
 
@@ -127,6 +126,7 @@ struct Shape : snakehead::Object {
     static constexpr std::int64_t sides = 0;
     static constexpr double SCALE = 1.5;
     static constexpr std::int64_t MASK = 16 - 1;
+    static constexpr std::int64_t big = LIMIT * 2;
     static constexpr std::int64_t double_sides = 0 + 2;
     snakehead::Int count{};
     snakehead::Int seen{};

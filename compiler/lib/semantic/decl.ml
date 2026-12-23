@@ -138,6 +138,7 @@ let init_shape (c : cls) (body : A.stmt list) =
   (* (a host class's properties are there as its fields are: `self.x = v` and `self.x` call
      the host once its __init__ ran) *)
   let rec base_fields (k : cls) =
+    let k = generic_of k in
     (match k.base with Some b -> base_fields b | None -> []) @ List.map (fun f -> f.fname) k.fields
     @ List.filter_map (fun (m : meth) -> if is_host_property m then Some m.mname else None) k.methods in
   let inherited = match c.base with Some b -> base_fields b | None -> [] in
@@ -1443,10 +1444,9 @@ let overrides classes =
                 let seen = if signature_names_self bm.msig then bm.msig else seen in
                 if not (same_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
                 (* Self in an override: C++ takes another class's pointer as a result only *)
-                let inside t = match t with TClass _ | TOptional (TClass _) -> false | t -> mentions_self t in
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
                   error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;
-                if inside bm.msig.ret || inside m.msig.ret then
+                if self_inside bm.msig.ret || self_inside m.msig.ret then
                   error m.mloc "%s overrides %s.%s, which gives a %s: a Self inside another type is not supported in an override yet" m.mname bm.mcls.cname m.mname (ty_name bm.msig.ret);
                 if bm.mast.type_params <> [] || m.mast.type_params <> [] then
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
@@ -1727,8 +1727,8 @@ let add_makers classes =
     { mname = name; mcls = cls; msig = { params; ret }; mbody = []; mloc = loc; mdoc = None; mast; mraises = []; mfails = false;
       mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in
   List.iter (fun ((cls : cls), _, _) ->
-      if not (makes_itself cls) && cls.ckind = CKPlain then begin
-        (* the makers of the classes above, for this class *)
+      if not cls.value && cls.ckind = CKPlain then begin
+        (* the makers of the classes above, for this class (a @final one's too) *)
         let rec above seen = function
           | Some (b : cls) when b.chost = None && not b.cbuiltin ->
             let b = generic_of b in
@@ -1744,7 +1744,7 @@ let add_makers classes =
             bm.mvirtual <- true;
             bm.moverrides <- bm.moverrides @ [ m ]) (above [] cls.base);
         (* its own *)
-        if cls.tparams = [] then
+        if cls.tparams = [] && not (makes_itself cls) then
           List.iter (fun (m : meth) ->
               if is_class_method m && not (String.starts_with ~prefix:maker_prefix m.mname) then
                 List.iter (fun (npos, kws) ->

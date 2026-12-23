@@ -261,12 +261,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
-- **Constants of a class** (`tests/cases/class_constants.py`, `tests/modules/classconsts`): a
+- **Constants of a class** (`tests/cases/class_constants.py`, `class_constants_values.py`, `tests/modules/classconsts`): a
   name bound in the class body (`NAMES = ["a", "b"]`, `sides = 3`, `limit: int | None = None`),
   a class-level `Final` and a `ClassVar` of any type, in ordinary classes, exception classes, generic
   classes and dataclasses (where an annotated name without `ClassVar` is a field).
   - A number or a bool written as one is a `static constexpr` member (`Shape::sides`), as a
-    `ClassVar` of an int, float, bool, Enum or fixed-width constant is. Any other value is a
+    `ClassVar` of an int, float, bool, Enum or fixed-width constant is, where C++ has the value as a
+    constant expression (not `1 / 3`, a float's `//` and `%`, or `True + 1`). Any other value is a
     variable of the module under a hidden name (`$class_Shape_names`, or a module constant where it
     folds), assigned by a statement after the class (`Class_consts`): evaluated once, where CPython
     evaluates it, and one object that every reader shares. A name the class body bound before is
@@ -281,11 +282,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     given another. They are constants: assigning one (`C.X = v`, `self.X = v`, `C.X += 1`) is
     rejected, so a class attribute used as a counter or as an instance's default is not supported
     yet. Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
-    value, and one that is a method in the base or the subclass.
+    value, `x = None` without a type (write `x: T | None = None`), and one that is a method in the
+    base or the subclass.
+  - One that holds a function is read and called on the class (`C.key(3)`, `cls.key`); reading it
+    through an object is rejected, where CPython binds it to the object as a method (mypy's types do
+    not say so). `if self.limit is not None` does not narrow a constant: read it into a local.
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the fatal error of row 18 for another value.
 - **Static and class methods, properties** (`tests/cases/class_level_methods.py`,
-  `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
+  `class_level_final.py`, `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
   - A `@staticmethod` or `@classmethod` is a method as any other (`Hir.is_class_level`), so
     overriding, defaults, generators, generic methods, effects and the VM's calls are the
     methods' own: `obj.m()` is a virtual call where a subclass overrides it. Called on the class
@@ -303,8 +308,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     of the types C's own `__init__` takes, which every subclass overrides with a call of itself (in its
     own module: the class above need not know it). So a subclass's own `__init__` and defaults
     apply, one that does not take the arguments raises CPython's TypeError, and one whose
-    parameter has another type is rejected. A value struct and a `@final` class have none:
-    `cls(...)` is `C(...)`. No traceback shows a maker, as none shows a trampoline.
+    parameter has another type is rejected. A value struct and a `@final` class have none of
+    their own (a `@final` one overrides its bases'): there `cls(...)` is `C(...)`. No traceback shows a maker, as none shows a trampoline.
   - `@x.setter` declares the setter under a hidden name (`Hir.property_setter`): `o.x = v` is a
     call of it, the value evaluated before the object as CPython does, `o.x op= v` reads the property, then
     evaluates `v`, then writes (an int, a float, a bool, a str or a fixed-width number). In
@@ -325,7 +330,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     base's type (`shape.parent = Shape()` where `shape` is a `Circle`, then `circle.up()`), which mypy does
     not see either; there it is a TypeError where CPython goes on. An override gives its own class
     (a covariant return).
-  - Not yet: a Self inside another type (`list[Self]`, `Iterator[Self]`) of a base's method or
+  - Not yet: a Self inside another type (`list[Self]`, `Iterator[Self]`, `Box[Self]`) of a base's method or
     parameter used on a subclass's object, a field of type Self read on one, an override of a method with a Self
     parameter, a method naming Self as a value of a subclass's object, and Self in a Protocol or an Enum.
 - **One virtual family** (option (a)): as in CPython, where `object.__str__`

@@ -188,8 +188,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   property's deleter, a setter of another type than the getter's, a property in a Protocol, and
   `setattr()` with a computed name of a property with a setter. A class's
   constants are not assigned (`C.count += 1`, a class attribute as an instance's default), bound
-  twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, or a method in a base or
-  a subclass. `typing.Self` inside another type (`list[Self]`) or as a field's type is read on
+  twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, a bare `x = None`, or a method in a base or
+  a subclass; one holding a function is not read through an object (CPython binds it), and a test
+  of one (`if self.limit is not None`) does not narrow it. `typing.Self` inside another type (`list[Self]`, `Box[Self]`) or as a field's type is read on
   objects of the class that names it only, not of a subclass; it is not supported in a Protocol, an
   Enum or a parameter of an overridden method.
 - Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
@@ -209,7 +210,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   a value where the type expected has type parameters of the callee open once the call's
   other arguments are checked,
   a dataclass deriving from a generic dataclass, a type parameter named as a generic base's that
-  stands for another type, and `isinstance()` of a `Box[T]` with a class deriving from `Box[int]`.
+  stands for another type, `isinstance()` of a `Box[T]` with a class deriving from `Box[int]`, and
+  `vars()` or `getattr()` with a computed name of the fields such a class inherits.
 - Closures beyond the supported part: `nonlocal` of a variable assigned only after the nested
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host

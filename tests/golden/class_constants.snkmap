@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file class_constants.cppm class_constants.py
-124 23 class Shape:
+123 23 class Shape:
 160 59 class Triangle(Shape):
 179 66 class Right(Triangle):
 191 71 class Plain(Shape):

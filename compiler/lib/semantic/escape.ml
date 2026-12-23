@@ -230,7 +230,7 @@ and fields_size (c : cls) =
   + match c.base with Some b -> fields_size b | None -> 0
 
 let object_size (c : cls) =
-  let rec virt (c : cls) = List.exists (fun (m : meth) -> m.mvirtual) c.methods || match c.base with Some b -> virt b | None -> false in
+  let rec virt (c : cls) = List.exists (fun (m : meth) -> m.mvirtual) (generic_of c).methods || match c.base with Some b -> virt b | None -> false in
   8 + (if virt c then 8 else 0) + fields_size c
 
 let site_budget = 512

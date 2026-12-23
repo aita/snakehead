@@ -52,7 +52,9 @@ let member_names (c : cls option) =
   match c with
   | None -> []
   | Some c ->
-    let rec all c = List.map (fun f -> Semantic.Names.cpp f.fname) c.fields
+    (* (an instance's fields and methods are its generic class's) *)
+    let rec all c = let c = generic_of c in
+                    List.map (fun f -> Semantic.Names.cpp f.fname) c.fields
                     @ List.map method_cpp_name c.methods
                     @ (match c.base with Some b -> all b | None -> []) in
     all c
@@ -816,7 +818,7 @@ let dc_base (c : cls) =
 
 (* The C++ members of [c] and of the classes above it, the topmost first. *)
 let rec chain_members (c : cls) =
-  (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ c.fields
+  (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ (generic_of c).fields
 
 (* The C++ of a field's default where the constructor sets it: its constant, or the value its
    default_factory makes (a field outside __init__). *)

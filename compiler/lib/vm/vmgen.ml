@@ -3152,6 +3152,8 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   let entered = temp loc fc in
   (* (of a generic class's instance: __enter__'s type in its arguments) *)
   let ety = match m.ty with
+    | TClass c when mentions_self enter.msig.ret && generic_of c != generic_of enter.mcls ->
+      resolve (Semantic.Types.member_ty (as_seen_from c enter.mcls) enter.msig.ret)
     | TClass c when is_generic_cls c -> let i = inst c in in_instance i (fun () -> resolve enter.msig.ret)
     | _ -> enter.msig.ret in
   call fc loc ety (Method enter) [ reg_local fc mreg m.ty loc ] [ 0 ] entered;

@@ -1097,10 +1097,10 @@ and self_result fs loc (c : cls) (owner : cls) (raw : ty) (call : ty -> expr) =
   if not (mentions_self raw) || generic_of c == generic_of owner then call (member_ty c raw)
   else begin
     let owner = as_seen_from c owner in
-    let narrow (x : expr) = call_builtin (Narrow (TClass (generic_of c))) (TClass c) loc [ x ] in
+    let narrow (x : expr) = call_builtin (Narrow (TClass (unself c))) (TClass c) loc [ x ] in
     match raw with
-    | TClass _ -> narrow (call (TClass owner))
-    | TOptional (TClass _) ->
+    | TClass { cself = true; _ } -> narrow (call (TClass owner))
+    | TOptional (TClass { cself = true; _ }) ->
       let v = new_var (Hidden.self_result loc) (TOptional (TClass owner)) and r = new_var (Hidden.self_narrowed loc) (TOptional (TClass c)) in
       Hashtbl.replace fs.vars v.vname v;
       Hashtbl.replace fs.vars r.vname r;
@@ -1114,12 +1114,8 @@ and self_result fs loc (c : cls) (owner : cls) (raw : ty) (call : ty -> expr) =
 
 (* A Self inside another type (list[Self]) of a class above [c]: another C++ type for each class *)
 and no_inner_self loc (c : cls) (owner : cls) (t : ty) =
-  if generic_of c != generic_of owner then
-    match t with
-    | TClass _ | TOptional (TClass _) -> ()
-    | t when mentions_self t ->
-      error loc "a %s of %s used on an object of its subclass %s is not supported yet (a Self inside another type)" (ty_name t) owner.cname (generic_of c).cname
-    | _ -> ()
+  if generic_of c != generic_of owner && self_inside t then
+    error loc "a %s of %s used on an object of its subclass %s is not supported yet (a Self inside another type)" (ty_name t) owner.cname (generic_of c).cname
 
 (* What `base.attr` names where [base] is a class and [attr] one of its static or class methods:
    the object the method runs on. For `C` and `Box[int]` it is the class's own (ClassObject);
@@ -1391,7 +1387,12 @@ and field_access fs loc (b : expr) attr =
               error loc "the field %s of %s, a %s, read on an object of its subclass %s is not supported yet: annotate it as %s's, or read it in %s" attr
                 o.cname (ty_name f.fty) (generic_of c).cname o.cname o.cname) (field_owner c attr);
       narrowed_field fs (mk (Field (b, c, f)) (member_ty c f.fty) loc)
-    | None when const_owner c attr <> None -> class_constant fs loc c attr (Some b)
+    | None when const_owner c attr <> None ->
+      let x = class_constant fs loc c attr (Some b) in
+      (match x.ty with
+       | TFunc _ | TOptional (TFunc _) ->
+         error loc "%s.%s, a function, read through an object is not supported: CPython binds it to the object, as a method; read it on the class (%s.%s)" c.cname attr c.cname attr
+       | _ -> x)
     | None -> (
       match find_method c attr with
       | Some m when is_property m && implicit_meth m ->
@@ -4221,8 +4222,13 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
     if not (is_class_level (Option.get (find_method c attr))) then
       error loc "%s.%s is a method of an object: calling it on the class is not supported (call it on an object)" c.cname attr;
     method_call fs loc f recv attr args kws
+  | Some { ty = TClass c; _ } when const_owner c attr <> None -> constant_call fs loc (check_attribute fs f.loc base attr) c attr args kws
   | _ ->
   match base.desc with
+  | A.Name m when lookup_local fs m = None
+               && (match global_of fs m with Some (GClass c) -> find_method c attr = None && const_owner c attr <> None | _ -> false) ->
+    let c = match global_of fs m with Some (GClass c) -> c | _ -> assert false in
+    constant_call fs loc (check_attribute fs f.loc base attr) c attr args kws
   | A.Name m when (match global_of fs m with Some (GModule _) -> true | _ -> false) -> call_module_fn fs loc m attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) when attr <> "__init__" && builtin_name fs "super" -> super_call fs loc attr args kws
   | A.Call ({ desc = A.Name "super"; _ }, [], []) ->
@@ -4515,7 +4521,15 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
     | Some { fty = TType (TClass k); _ } -> type_call fs loc (field_access fs f.loc b attr) k args kws   (* a field holding a class *)
+    | None when const_owner c attr <> None -> constant_call fs loc (field_access fs f.loc b attr) c attr args kws
     | _ -> error loc "%s has no method %s" c.cname attr)
+
+(* C.key(args), [x] the value of the constant [attr] of [c]: a function or a class *)
+and constant_call fs loc (x : expr) (c : cls) attr args kws =
+  match x.ty with
+  | TFunc _ -> call_value fs loc x args kws
+  | TType (TClass k) -> type_call fs loc x k args kws
+  | t -> error loc "%s.%s, a %s, is not callable" c.cname attr (ty_name t)
 
 (* -- TypedDict ------------------------------------------------------------------------ *)
 
@@ -5932,9 +5946,12 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
       let a, s = held kx.value in
       ({ kx with value = a }, s)) kws in
   let args' = List.map fst pos and kws' = List.map fst kw in
+  (* (`type(self)(...)` where self is a Self: the classes below its class) *)
+  let self = k in
+  let k = unself k in
   let classes = List.filter (fun (d : cls) ->
       d != k && d.tparams = [] && d.targs = [] && subclass d k && not d.cbuiltin && not (is_protocol d)) !all_classes in
-  let res = new_var (Hidden.tcall_value loc) (TClass k) in
+  let res = new_var (Hidden.tcall_value loc) (TClass self) in
   Hashtbl.replace fs.vars res.vname res;
   let make (d : cls) = mk_stmt (Assign (res, construct fs loc d args' kws')) loc in
   let is_class (d : cls) = mk (Compare (A.Eq, mk (Local tv) t.ty loc, mk (TypeRef (TClass d)) (TType (TClass d)) loc)) TBool loc in
@@ -5943,7 +5960,7 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
       [ A.mk (A.Constant (A.Str (Printf.sprintf "a class derived from %s that this call does not know (calling a type[%s] makes the program's classes known where it is checked)" k.cname k.cname))) loc ], [])) loc), None); sloc = loc } in
   let last = if k.cbuiltin then other else [ mk_stmt (If (is_class k, [ make k ], other)) loc ] in
   let dispatch = List.fold_left (fun rest d -> [ mk_stmt (If (is_class d, [ make d ], rest)) loc ]) last classes in
-  mk (Comp ((set_t :: List.map snd pos) @ List.map snd kw @ dispatch, res)) (TClass k) loc
+  mk (Comp ((set_t :: List.map snd pos) @ List.map snd kw @ dispatch, res)) (TClass self) loc
 
 and construct fs loc (c : cls) args kws =
   Stdmods.check_instantiable loc c;
@@ -7457,7 +7474,7 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
               let t = member_ty c enter.msig.ret in
               if mentions_self enter.msig.ret && generic_of enter.mcls != generic_of c then begin
                 (* the base's __enter__ gives the base's Self: held, then read as this class's *)
-                let held = declare_var fs loc (Hidden.self_result loc) (member_ty enter.mcls enter.msig.ret) in
+                let held = declare_var fs loc (Hidden.self_result loc) (member_ty (as_seen_from c enter.mcls) enter.msig.ret) in
                 let x = self_result fs loc c enter.mcls enter.msig.ret (fun t -> mk (Local held) t loc) in
                 let v = declare_var fs loc n t in
                 bound := [ (fun () -> mk_stmt (Assign (v, x)) loc) ];
@@ -9720,11 +9737,14 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
           (* a default __format__ is str(self), a default __str__ repr(self) *)
           if List.mem m.mname text_dunders then
             List.iter (fun n -> match find_method m.mcls n with Some o -> meth o | None -> ()) text_dunders;
-          (* what a call of it may run: an override in a subclass *)
+          (* what a call of it may run: an override in a subclass (not one whose class statement
+             has not run: it has no object yet) *)
           let rec subs (c : cls) =
             List.iter (fun (k : cls) ->
-                (match List.find_opt (fun (o : meth) -> o.mname = m.mname) k.methods with Some o -> meth o | None -> ());
-                subs k) c.subclasses in
+                if not (k.cmod = mod_name && later_def k.cname <> None) then begin
+                  (match List.find_opt (fun (o : meth) -> o.mname = m.mname) k.methods with Some o -> meth o | None -> ());
+                  subs k
+                end) c.subclasses in
           subs m.mcls
         end in
       (* the statement's uses, its own expressions (its reads of this module's variables are

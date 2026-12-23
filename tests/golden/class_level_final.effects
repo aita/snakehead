@@ -1,0 +1,24 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[class_level_final.py]
+A.__init__: noraise; noalloc
+A.make: noraise; may allocate: line 15 calls A.$new_0_A_1, which allocates a A object (it escapes: returned at line 14) (line 14)
+A.own: noraise; may allocate: line 19 calls A.$new_0_A_1, which allocates a A object (it escapes: returned at line 14) (line 14)
+A.count: noraise; noalloc
+A.copy: may raise TypeError; may allocate: line 26 allocates a Last object (it escapes: returned at line 26)
+A.$new_0_A_1: noraise; may allocate: line 14 allocates a A object (it escapes: returned at line 14)
+A.$get0_names: noraise; noalloc
+Last.$new_0_A_1: noraise; may allocate: line 33 allocates a Last object (it escapes: returned at line 33)
+Last.$get0_names: noraise; noalloc
+Mid.twice: noraise; may allocate: line 39 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Mid.$new_0_A_1: noraise; may allocate: line 37 allocates a Mid object (it escapes: returned at line 37)
+Low.copy: may raise TypeError; may allocate: line 45 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Low.low: noraise; may allocate: line 49 allocates a Low object (it escapes: returned at line 49)
+Low.$new_0_A_1: noraise; may allocate: line 43 allocates a Low object (it escapes: returned at line 43)
+Shape.unit: may raise TypeError; may allocate: line 55 calls Square.$new_1_Shape_0, which allocates a Square object (it escapes: returned at line 62) (line 62)
+Shape.sides: may raise NotImplementedError; noalloc
+Shape.$new_1_Shape_0: may raise TypeError; noalloc
+Square.sides: noraise; noalloc
+Square.$new_1_Shape_0: noraise; may allocate: line 62 allocates a Square object (it escapes: returned at line 62)
+$init: may raise TypeError; may allocate: line 8 allocates a list
+$start: may raise TypeError; may allocate: line 3 calls $init, which allocates a list (line 8)

@@ -33,6 +33,7 @@ let ropt f = function None -> "" | Some x -> f x
 let rlist xs = String.concat "," xs
 
 let own_init (c : cls) =
+  let c = generic_of c in
   let r = List.find_opt (fun m -> m.mname = "__init__") c.methods in
   Facts.note "init" (fact_class c) (fun () -> match r with None -> "" | Some m -> Hir.meth_key m); r
 
@@ -67,6 +68,7 @@ and stmt_sees_self (s : stmt) =
 
 (* Whether making an object of [c] lets `self` be seen before it returns. *)
 let rec construction_sees_self (c : cls) =
+  let c = generic_of c in
   match own_init c with
   | Some m -> List.exists stmt_sees_self m.mbody || (match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | _ -> false)
   | None when c.dataclass -> find_method c "__post_init__" <> None

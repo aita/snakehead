@@ -498,7 +498,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(::snk::class_constants::snk_h_class_Shape_weights,
                      union_text_(::snk::class_constants::snk_h_class_Shape_note),
-                     ::snk::class_constants::snk_h_class_Shape_pair, snk_h_class_Shape_big,
+                     ::snk::class_constants::snk_h_class_Shape_pair, Shape::big,
                      Shape::double_sides, ::snk::class_constants::snk_h_class_Shape_all_names,
                      ::snk::class_constants::snk_h_class_Shape_squares);
     snakehead::shadow::safe_point();

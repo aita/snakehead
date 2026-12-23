@@ -217,7 +217,7 @@ let rec own_eq = function
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)
 let gen_eq (c : cls) =
   let c = generic_of c in
-  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") c.methods)
+  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") (generic_of c).methods)
 
 (* The topmost class above [c] (or [c]) with a generated eq_: the one whose objects eq_ takes,
    virtual there where a dataclass below generates its own. *)
@@ -995,6 +995,9 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
     when generic_of j == g && List.length ps = List.length ts -> List.iter2 unify ps ts
   | TClass { origin = Some g; targs = ps; _ }, TClass j when j == g ->
     List.iter2 unify ps (List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams)
+  (* an object of a class below an instance of it: IntBox(Box[int]) for Box[T] *)
+  | TClass { origin = Some g; cself = false; _ }, TClass j when generic_of j != g && is_instance_cls (as_seen_from j g) ->
+    unify p (TClass (as_seen_from j g))
   | _ -> leaf p t
 
 (* -- constants ---------------------------------------------------------------------- *)

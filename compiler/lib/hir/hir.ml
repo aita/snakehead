@@ -920,6 +920,11 @@ let rec mentions_self = function
   | TFunc (ps, r) -> List.exists mentions_self ps || mentions_self r
   | _ -> false
 
+(* A Self inside another type (list[Self], Box[Self]), not Self itself or Self | None *)
+let self_inside = function
+  | TClass { cself = true; _ } | TOptional (TClass { cself = true; _ }) -> false
+  | t -> mentions_self t
+
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs

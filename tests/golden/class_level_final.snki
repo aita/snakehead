@@ -1,0 +1,32 @@
+snakehead-interface 1
+module class_level_final (class_level_final.py)
+imports abc
+class A: heap
+  field x: int
+  def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
+  def make(x: int) -> A: may raise RecursionError; may allocate; escapes x
+  def own(x: int) -> Self: may raise RecursionError; may allocate; escapes x
+  def count() -> int: may raise RecursionError; noalloc
+  def copy() -> Self: virtual; may raise RecursionError, TypeError; may allocate; overridden in class_level_final.Low
+  def $new_0_A_1($maker_arg0: int) -> A: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in class_level_final.Last, class_level_final.Mid
+  def $get0_names() -> list[str]: virtual; may raise RecursionError; noalloc; overridden in class_level_final.Last
+class Last(A): heap
+  def $new_0_A_1($maker_arg0: int) -> A: may raise RecursionError; may allocate; escapes $maker_arg0
+  def $get0_names() -> list[str]: may raise RecursionError; noalloc
+class Mid(A): heap
+  def twice() -> int: may raise RecursionError; may allocate
+  def $new_0_A_1($maker_arg0: int) -> A: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in class_level_final.Low
+class Low(Mid): heap
+  def copy() -> Self: may raise RecursionError, TypeError; may allocate
+  def low() -> Self: may raise RecursionError; may allocate
+  def $new_0_A_1($maker_arg0: int) -> A: may raise RecursionError; may allocate; escapes $maker_arg0
+class Shape(abc.ABC): heap
+  def unit() -> Self: may raise TypeError, RecursionError; may allocate
+  def sides() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in class_level_final.Square
+  def $new_1_Shape_0() -> Shape: virtual; may raise TypeError, RecursionError; noalloc; overridden in class_level_final.Square
+class Square(Shape): heap
+  def sides() -> int: may raise RecursionError; noalloc
+  def $new_1_Shape_0() -> Shape: may raise RecursionError; may allocate
+def $init() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 6fb4323bce370fce157c117e6ba09e41

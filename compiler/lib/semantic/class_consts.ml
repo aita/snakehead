@@ -92,18 +92,36 @@ let rec through_class c bound (e : A.expr) : A.expr =
   | A.DictComp (k, v, gs) -> mk (A.DictComp (k, v, gens gs))
   | A.NamedExpr _ | A.Yield _ | A.YieldFrom _ | A.Await _ -> e
 
-let class_ ~const_shape ~md ~taken (c : A.classdef) (s : A.stmt) : A.stmt list =
+(* [finals]: the module's constants bound before the class, with their values; [enum]: whether a name
+   is an Enum of the module *)
+let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) : A.stmt list =
   let dataclass = List.exists (fun (d : A.expr) -> match d.desc with
       | A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) c.cdecorators in
   let bound = ref [] and numbers = ref [] and after = ref [] in
-  (* a number or a bool written as one, of such constants of the class *)
-  let rec number (e : A.expr) =
+  (* the type of a number or a bool written as one, of such constants of the class, where C++
+     has it as a constant expression: not a true division, a float's // and %, or arithmetic on
+     bools *)
+  let rec kind (e : A.expr) =
     match e.desc with
-    | A.Constant (A.Int _ | A.Float _ | A.Bool _) -> true
-    | A.Name n -> List.mem_assoc n !numbers
-    | A.UnaryOp ((A.USub | A.UAdd | A.Invert), x) -> number x
-    | A.BinOp (a, (A.Add | A.Sub | A.Mult | A.Div | A.FloorDiv | A.Mod | A.LShift | A.RShift | A.BitOr | A.BitAnd | A.BitXor), b) -> number a && number b
-    | _ -> false in
+    | A.Constant (A.Int _) -> Some `Int
+    | A.Constant (A.Float _) -> Some `Float
+    | A.Constant (A.Bool _) -> Some `Bool
+    | A.Name n when List.mem_assoc n !numbers -> kind (List.assoc n !numbers)
+    | A.Name n when not (List.mem n !bound) -> Option.bind (List.assoc_opt n finals) kind
+    | A.UnaryOp (o, x) -> (
+      match o, kind x with
+      | (A.USub | A.UAdd), ((Some (`Int | `Float)) as k) -> k
+      | A.Invert, Some `Int -> Some `Int
+      | _ -> None)
+    | A.BinOp (a, o, b) -> (
+      match o, kind a, kind b with
+      | (A.Add | A.Sub | A.Mult | A.FloorDiv | A.Mod | A.LShift | A.RShift | A.BitOr | A.BitAnd | A.BitXor), Some `Int, Some `Int -> Some `Int
+      | A.Pow, Some `Int, Some `Int when (match b.desc with A.Constant _ -> true | _ -> false) -> Some `Int   (* (not negative) *)
+      | (A.Add | A.Sub | A.Mult), Some (`Int | `Float), Some (`Int | `Float) -> Some `Float
+      | (A.BitOr | A.BitAnd | A.BitXor), Some `Bool, Some `Bool -> Some `Bool
+      | _ -> None)
+    | _ -> None in
+  let number e = kind e <> None in
   (* such an expression, with the constants it names written out: the class statement cannot read
      the class *)
   let rec written (e : A.expr) =
@@ -142,6 +160,10 @@ let class_ ~const_shape ~md ~taken (c : A.classdef) (s : A.stmt) : A.stmt list =
         | Some a -> A.AnnAssign (var, a, Some value, true)
         (* (not a module constant where it reads the class, whose constants are declared after those) *)
         | None when reads_class -> A.Assign ([ var ], value)
+        (* (nor where it is an expression the constant declarations do not take: a name's or an
+           attribute's value, None, bytes, arithmetic) *)
+        | None when (match value.desc with A.Attribute ({ desc = A.Name e; _ }, _) when enum e -> false | A.Constant (A.Bytes _ | A.None_) | A.Name _ | A.Attribute _ | A.BinOp _ | A.UnaryOp _ -> true | _ -> false) ->
+          A.Assign ([ var ], value)
         | None -> A.AnnAssign (var, A.mk (A.Name "Final") nloc, Some value, true) in
       after := { st with s = assign } :: !after;
       { st with s = A.AnnAssign (target, mark, Some (A.mk (A.Name h) nloc), true) }
@@ -158,6 +180,7 @@ let class_ ~const_shape ~md ~taken (c : A.classdef) (s : A.stmt) : A.stmt list =
     (match t.desc with A.Name ("str" | "bytes") -> false | A.Name _ | A.Attribute _ -> true | _ -> false)
     && (match v.desc with A.Constant (A.Str _ | A.Bytes _ | A.None_) -> false | _ -> true)
     && const_shape v && c.ctype_params = []
+    && (number v || not (W.exists_expr (fun (x : A.expr) -> match x.desc with A.BinOp _ | A.UnaryOp _ -> true | _ -> false) v))
     && not (List.exists (fun n -> W.exists_expr (fun (x : A.expr) -> x.desc = A.Name n) v && not (List.mem_assoc n !numbers)) !bound) in
   let cbody = List.map (fun (st : A.stmt) ->
       match st.s with
@@ -199,7 +222,12 @@ let module_ ~const_shape ~md (m : A.module_) : A.module_ =
         let n = match b.desc with A.Name n -> Option.value (imported n) ~default:n | A.Attribute (_, n) -> n | _ -> "" in
         List.mem n [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag"; "NamedTuple"; "TypedDict"; "Protocol" ]
         || (match List.assoc_opt n classes with Some k -> structural (depth - 1) k | None -> false)) c.bases in
+  let enum n = match List.assoc_opt n classes with
+    | Some k -> List.exists (fun (b : A.expr) -> match b.desc with A.Name ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag") -> true | _ -> false) k.bases
+    | None -> false in
+  let finals = ref [] in
   { A.body = List.concat_map (fun (s : A.stmt) ->
+        Option.iter (fun d -> finals := d :: !finals) (W.final_scalar s);
         match s.s with
-        | A.ClassDef c when not (structural (List.length m.body) c) -> class_ ~const_shape ~md ~taken c s
+        | A.ClassDef c when not (structural (List.length m.body) c) -> class_ ~const_shape ~md ~taken ~finals:!finals ~enum c s
         | _ -> [ s ]) m.body }
