@@ -1,0 +1,4 @@
+size: noraise; noalloc
+main: noraise; may allocate: line 9 allocates a list
+$init: noraise; may allocate: line 19 calls main, which allocates a list (line 9)
+$start: noraise; may allocate: line 19 calls $init, which calls main, which allocates a list (line 9)
