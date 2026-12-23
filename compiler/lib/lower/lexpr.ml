@@ -1268,11 +1268,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
           | _ -> cb in
         C.Call ((if c.value then C.Dot (ca, name) else C.Arrow (ca, name)), [ arg ]) in
-      let ne = match find_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
+      let ne = match plain_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
       match (op, ne) with
       | NotEq, Some ne -> call "ne_" (Some ne)
       | _ ->
-        let eq = call "eq_" (find_method c "__eq__") in
+        let eq = call "eq_" (plain_method c "__eq__") in
         if op = NotEq then C.Un ("!", eq) else eq in
     let r =
       if (if op = NotEq then reflects_ne c else reflects_eq c) then

@@ -256,6 +256,8 @@ PROGRAMS += [
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    # methods without hints that override a typed module's
+    ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),

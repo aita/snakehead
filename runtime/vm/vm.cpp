@@ -636,6 +636,17 @@ struct Func {
     }
 };
 
+// The length of the method's name in the hidden name of one behind a bridge (`$own_4_plus_B`: 4), 0 for another name
+std::size_t own_name_length(std::string_view n)
+{
+    if (!n.starts_with("$own_"))
+        return 0;
+    std::size_t len = 0;
+    for (std::size_t i = 5; i < n.size() && n[i] != '_'; i++)
+        len = len * 10 + static_cast<std::size_t>(n[i] - '0');
+    return len;
+}
+
 // A script class: its runtime descriptor (isinstance, exceptions, type names) and the
 // collector's type of its objects.
 // (gctype first: an object's VClass is its type's address, a descriptor's its type field's)
@@ -4757,8 +4768,13 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         // its own methods: the image's functions named link.m
         for (const Func* f : im->funcs)
             if (f->name.size() > link.size() + 1 && f->name.compare(0, link.size(), link) == 0 && f->name[link.size()] == '.'
-                && f->name.find_first_of(".@", link.size() + 1) == std::string::npos)
+                && f->name.find_first_of(".@", link.size() + 1) == std::string::npos) {
                 c->methods.emplace_back(f->name.substr(link.size() + 1), f);
+                // the method behind a bridge (`$own_4_plus_B`: Hir.own_prefix): found by name before the bridge
+                const std::string_view own = c->methods.back().first;
+                if (const std::size_t n = own_name_length(own); n != 0)
+                    c->methods.emplace(c->methods.begin(), own.substr(own.find('_', 5) + 1, n), f);
+            }
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
         bool host_base = false;
@@ -7309,7 +7325,7 @@ std::uint64_t call_method(const Object* self, const char* name, const std::uint6
     const Func* f = nullptr;
     for (const VClass* c = class_of(self); c != nullptr && f == nullptr; c = c->base_vc)
         for (const auto& [mn, mf] : c->methods)
-            if (mn == name) {
+            if (mn == name && mf->name.find(".$own_") == std::string::npos) {   // (a bridge, not the method behind it)
                 f = mf;
                 break;
             }

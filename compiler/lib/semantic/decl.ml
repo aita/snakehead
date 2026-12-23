@@ -47,6 +47,7 @@ let rec const_same (a : expr) (b : expr) =
     Call (Builtin { bk = WrapFixed w2; _ }, [ y ], _) -> w1 = w2 && const_same x y
   | Call (Builtin { bk = StoreFixed w1; _ }, [ x ], _),
     Call (Builtin { bk = StoreFixed w2; _ }, [ y ], _) -> w1 = w2 && const_same x y
+  | Call (Builtin { bk = AnyBox; _ }, [ x ], _), Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> const_same x y
   | TupleLit xs, TupleLit ys -> List.length xs = List.length ys && List.for_all2 const_same xs ys
   | _ -> false
 
@@ -1534,12 +1535,14 @@ let default_exprs (f : A.funcdef) =
 (* Whether a method of signature [m] may stand for one of signature [b] (what a class above gives
    it) through a bridge, as mypy takes it: the parameters of [b], each of a type [m]'s takes, then
    others with defaults, and a result that is one of [b]'s (an object of a subclass, a member of its
-   union) *)
-let widens (b : signature) (m : signature) =
+   union). [dynamic]: [m] is a method of dynamic code, whose Any parameters take what can be boxed
+   and whose Any result is read as [b]'s when it comes back (Types.dyn_to) *)
+let widens ?(dynamic = false) (b : signature) (m : signature) =
   let n = List.length b.params in
   let fits ~target ty =
     let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
     equal_ty target ty
+    || (dynamic && ((target = TAny && unboxable ty = None) || (ty = TAny && dyn_reads_as target)))
     || (not (target = TFloat || ty = TAny || target = TAny))
        && (try Syntax.Diag.quietly (fun () -> ignore (expect_ty A.no_loc ~target probe)); true with Syntax.Diag.Error _ -> false) in
   let plain (p : param) = p.pkind = Positional || p.pkind = PosOnly in
@@ -1549,7 +1552,15 @@ let widens (b : signature) (m : signature) =
       plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
-  && (if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
+  && (if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
+      else if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
+
+(* The default of [p], a parameter of dynamic code, as one of type [ty], where it is one *)
+let default_as ty (p : param) =
+  match p.pdefault with
+  | Some { e = Call (Builtin { bk = AnyBox; _ }, [ d ], _); _ } when equal_ty ty d.ty -> Some d
+  | Some ({ e = None_; _ } as d) when (match ty with TOptional _ -> true | _ -> false) -> Some { d with ty }
+  | d -> d
 
 let moved_facts ~from ~into =
   let move table = Option.iter (fun v -> Hashtbl.replace table (meth_key into) v) (Hashtbl.find_opt table (meth_key from)) in
@@ -1571,7 +1582,7 @@ let bridge_to (seen : signature) name ~target (m : meth) =
                 vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = List.filter_map Fun.id (first n (default_exprs m.mast)) } in
   let body = [ { A.s = (if seen.ret = TNone then A.Expr call else A.Return (Some call)); sloc = loc } ] in
   { m with mname = name; mast = { m.mast with fname = name; fargs; body; returns = None };
-           msig = { params = List.map2 (fun (b : param) (p : param) -> { b with pname = p.pname; pdefault = p.pdefault; pvar = new_var p.pname b.pty }) seen.params own;
+           msig = { params = List.map2 (fun (b : param) (p : param) -> { b with pname = p.pname; pdefault = default_as b.pty p; pvar = new_var p.pname b.pty }) seen.params own;
                     ret = seen.ret };
            mbody = []; moverrides = []; mdoc = None }
 
@@ -1580,7 +1591,13 @@ let bridge_to (seen : signature) name ~target (m : meth) =
 let make_bridge (cls : cls) (seen : signature) (m : meth) =
   let shown = shown_own m.mname in
   let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length shown) shown cls.cname in
-  let wide = { m with mname = name } in
+  (* (one of dynamic code that returns nothing where the base's gives a value: its None is read as one) *)
+  let msig, mast =
+    if m.msig.ret = TNone && seen.ret <> TNone && Hashtbl.mem dynamic_mods cls.cmod then
+      ({ m.msig with ret = TAny },
+       { m.mast with body = m.mast.body @ [ { A.s = A.Return (Some (A.mk (A.Constant A.None_) m.mloc)); sloc = m.mloc } ] })
+    else (m.msig, m.mast) in
+  let wide = { m with mname = name; msig; mast } in
   let bridge = bridge_to seen m.mname ~target:name m in
   moved_facts ~from:m ~into:wide;
   Hashtbl.remove overloads (meth_key bridge);
@@ -1590,7 +1607,7 @@ let make_bridge (cls : cls) (seen : signature) (m : meth) =
   bridge
 
 let same_default (a : param) (b : param) =
-  match (a.pdefault, b.pdefault) with
+  match (a.pdefault, default_as a.pty b) with
   | None, None -> true
   | Some d, Some d' -> const_same d d'
   | _ -> false
@@ -1686,7 +1703,7 @@ let overrides classes =
                 let m =
                   if overrides_signature seen m.msig || implicit bm.msig || implicit m.msig then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
-                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens seen m.msig then make_bridge cls seen m
+                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod) seen m.msig then make_bridge cls seen m
                   else error m.mloc "%s overrides %s.%s with a different signature" (shown_own m.mname) bm.mcls.cname (shown_own m.mname) in
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
@@ -1751,6 +1768,10 @@ let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n || Str
    JSON has too: a call of the method behind it *)
 let is_bridge (m : meth) =
   let behind (x : expr) = match x.e with
+    | Call (Method w, { e = Self; _ } :: _, _) when String.starts_with ~prefix:trampoline_prefix w.mname ->
+      (* (through the trampoline of defaults the overrides disagree on) *)
+      let k = String.length trampoline_prefix in
+      shown_own ("$" ^ String.sub w.mname k (String.length w.mname - k)) = shown_own m.mname
     | Call (Method w, { e = Self; _ } :: _, _) -> String.starts_with ~prefix:own_prefix w.mname && w.mname <> m.mname && shown_own w.mname = shown_own m.mname
     | _ -> false in
   match m.mbody with

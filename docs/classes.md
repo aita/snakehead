@@ -78,6 +78,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   (`Hir.find_method`). A class below overrides the latter, with a bridge of its own where its
   defaults differ. Not yet: static and class methods, generic classes, signatures that name Self, and
   an override of an overloaded method. Tests: `tests/cases/override_wider.py`.
+  A method of dynamic code (`# snakehead: dynamic`), whose parameters and result have no hints,
+  overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
+  typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
+  name, reach the method behind it (`tests/modules/dynoverride`).
 - `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
   give (the nearest above the class), on `self`, as itself: the C++ call names the class that
   defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as
@@ -265,7 +269,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   subclasses, its objects are dict keys and set elements by their identity, as in CPython
   (`Types.identity_root`; where only a subclass has one it is an error for now:
   `tests/cases/identity_keys.py`). With `__hash__` objects are dict keys and set elements
-  (`hash_key` and `key_equal` beside the class). Neither may raise.
+  (`hash_key` and `key_equal` beside the class). What they raise goes on from the operation that
+  called them, as from `__repr__` and `__lt__` (`tests/cases/runtime_called_raises.py`).
 - **The special methods operations call** (`semantic/dunders.ml`; `Check.dunder` and the functions
   after it): where the class (or one above it, generic or not) defines the method, the operation
   is a call of it, so its effects, its overrides below and its errors are any call's.

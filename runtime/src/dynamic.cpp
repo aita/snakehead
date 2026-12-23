@@ -1494,7 +1494,7 @@ const char* method_class(const Any& self, const Method* m)
 {
     for (const Descriptor* d = self.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
-            return d->name;
+            return type_short_name(d);
     return type_name(self);
 }
 

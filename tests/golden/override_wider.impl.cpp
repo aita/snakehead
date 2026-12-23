@@ -127,8 +127,7 @@ Square* Square::snk_h_own_7_ZuZuadd_ZuZuSquare(snakehead::Int k)
 // L43: def label(self, sep: str = "=", end: str = ".") -> str:
 snakehead::str Square::label(snakehead::str sep)
 {
-    static constexpr snakehead::Function fn_{"label", "override_wider.py", 43};
-    SNK_FRAME(snakehead::str);
+    SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     //          return super().label(sep) + end
