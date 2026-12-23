@@ -77,6 +77,7 @@ note and the sections above disagree about what is built, the sections above are
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Backends beyond C++ (planned) | [docs/design/backend.md](docs/design/backend.md) |
+| MIR ahead of the plan: a report | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | The CPython bridge (planned) | [docs/design/cpython-bridge.md](docs/design/cpython-bridge.md) |
 
 ## Titles inside a section

@@ -33,7 +33,7 @@ from snkbe.ir import (
     type_of,
 )
 from snkbe.layout import Array, DataLayout, Field, Layout, Leaf, MirError, Named, Struct
-from snkbe.lexer import Tok, Token, lex
+from snkbe.lexer import Tok, lex
 from snkbe.printer import arg_kind, given
 from snkbe.table import Arg, Class, Part, Table
 from snkbe.ty import DATA, FNPTR, I8, Kind, Type, is_float, ptr, show_type, type_named

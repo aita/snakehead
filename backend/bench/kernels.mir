@@ -1,0 +1,155 @@
+; Small kernels, to weigh the backends' code: size and time (bench/measure.py).
+global $flags : [1048576 x i8] = zero
+global $a : [65536 x f64] = zero
+global $b : [65536 x f64] = zero
+global $c : [65536 x f64] = zero
+
+export fn $fib(i32 %n) -> i32 {
+@entry:
+    %small = icmp slt %n, 2
+    brif %small, @base, @rec
+@base:
+    ret %n
+@rec:
+    %n1 = sub %n, 1
+    %x = call $fib(%n1)
+    %n2 = sub %n, 2
+    %y = call $fib(%n2)
+    %z = add %x, %y
+    ret %z
+}
+
+; primes below n, at most 1048576
+export fn $sieve(i32 %n) -> i32 {
+@entry:
+    memset $flags, i8 1, %n
+    br @outer(2, 0)
+@outer(i32 %i, i32 %count):
+    %done = icmp sge %i, %n
+    brif %done, @out, @look
+@look:
+    %p = addr [1048576 x i8], $flags[%i]
+    %f = load i8 %p
+    brif %f, @prime, @next(%count)
+@prime:
+    %count2 = add %count, 1
+    %i2 = add %i, %i
+    br @strike(%i2)
+@strike(i32 %j):
+    %over = icmp sge %j, %n
+    brif %over, @next(%count2), @one
+@one:
+    %q = addr [1048576 x i8], $flags[%j]
+    store i8 0, %q
+    %j2 = add %j, %i
+    br @strike(%j2)
+@next(i32 %count3):
+    %i3 = add %i, 1
+    br @outer(%i3, %count3)
+@out:
+    ret %count
+}
+
+; c = a * b, n by n, n at most 256; returns the sum of c
+export fn $matmul(i32 %n) -> f64 {
+@entry:
+    %nn = mul %n, %n
+    br @fill(0)
+@fill(i32 %k):
+    %kf = stof f64 %k
+    %x = fmul %kf, 0.5
+    %y = fsub 100.0, %kf
+    %pa = addr [65536 x f64], $a[%k]
+    store %x, %pa
+    %pb = addr [65536 x f64], $b[%k]
+    store %y, %pb
+    %k2 = add %k, 1
+    %more = icmp slt %k2, %nn
+    brif %more, @fill(%k2), @rows(0, 0.0)
+@rows(i32 %i, f64 %sum):
+    br @columns(0, %sum)
+@columns(i32 %j, f64 %sum2):
+    %in = mul %i, %n
+    br @dot(0, 0.0)
+@dot(i32 %m, f64 %s):
+    %ia = add %in, %m
+    %qa = addr [65536 x f64], $a[%ia]
+    %va = load f64 %qa
+    %mn = mul %m, %n
+    %ib = add %mn, %j
+    %qb = addr [65536 x f64], $b[%ib]
+    %vb = load f64 %qb
+    %t = fmul %va, %vb
+    %s2 = fadd %s, %t
+    %m2 = add %m, 1
+    %dots = icmp slt %m2, %n
+    brif %dots, @dot(%m2, %s2), @put
+@put:
+    %ic = add %in, %j
+    %qc = addr [65536 x f64], $c[%ic]
+    store %s2, %qc
+    %sum3 = fadd %sum2, %s2
+    %j2 = add %j, 1
+    %cols = icmp slt %j2, %n
+    brif %cols, @columns(%j2, %sum3), @row
+@row:
+    %i2 = add %i, 1
+    %rowsleft = icmp slt %i2, %n
+    brif %rowsleft, @rows(%i2, %sum3), @out
+@out:
+    ret %sum3
+}
+
+; sums with an overflow test each, as a language with big integers does
+export fn $checked(i64 %n) -> i64 {
+@entry:
+    br @loop(0, 0)
+@loop(i64 %i, i64 %acc):
+    %sq = and %i, 1023
+    %prod, %over1 = mul.ovf %sq, %i
+    brif %over1, @bad, @sum
+@sum:
+    %acc2, %over2 = add.ovf %acc, %prod
+    brif %over2, @bad, @next
+@next:
+    %i2 = add %i, 1
+    %more = icmp slt %i2, %n
+    brif %more, @loop(%i2, %acc2), @out
+@out:
+    ret %acc2
+@bad:
+    trap
+}
+
+; a state machine, as a generator becomes
+export fn $states(i32 %n) -> i32 {
+@entry:
+    br @loop(0, 0, 1)
+@loop(i32 %i, i32 %state, i32 %x):
+    %done = icmp sge %i, %n
+    brif %done, @out, @step
+@step:
+    %i2 = add %i, 1
+    switch %state, [0: @s0, 1: @s1, 2: @s2, 3: @s3], @s4
+@s0:
+    %x0 = mul %x, 1103515245
+    br @loop(%i2, 1, %x0)
+@s1:
+    %x1 = add %x, 12345
+    br @loop(%i2, 2, %x1)
+@s2:
+    %h = lshr %x, 16
+    %x2 = xor %x, %h
+    %odd = and %x2, 3
+    %to3 = icmp eq %odd, 0
+    %next = select %to3, i32 3, 4
+    br @loop(%i2, %next, %x2)
+@s3:
+    %x3 = add %x, %i
+    br @loop(%i2, 0, %x3)
+@s4:
+    %x4 = sub %x, 7
+    br @loop(%i2, 1, %x4)
+@out:
+    ret %x
+}

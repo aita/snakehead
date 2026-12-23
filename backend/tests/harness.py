@@ -186,23 +186,27 @@ void snk_gc_shade(void *p) { (void)p; printf("shade\\n"); fflush(stdout); }
 
 
 def c_main(module: Module, calls: list[Call]) -> str:
-    """The host functions, and a `main` that makes the calls and writes what they return."""
+    """The host functions, and a `main` that makes the calls and writes what they return: the
+    calls of one function that follow each other are a table of arguments and a loop."""
     lines = [C_HOST, "int main(void) {"]
-    for c in calls:
-        fn = module.function(c.name)
+    k = 0
+    while k < len(calls):
+        first = k
+        while k < len(calls) and calls[k].name == calls[first].name:
+            k += 1
+        fn = module.function(calls[first].name)
         assert fn is not None
-        args: list[str] = []
-        for v in c.args:
-            if isinstance(v, float):
-                args.append("of_bits(0x" + struct.pack(">d", v).hex() + "u)")
-            else:
-                assert isinstance(v, int)
-                args.append(f"UINT64_C({v % (1 << 64)})")
-        lines.append("{")
-        call = f"x_{mangle(c.name)}({', '.join(args)});"
+        rows: list[str] = []
+        for c in calls[first:k]:
+            words = [raw_bits(v) for v in c.args]
+            rows.append("{" + ", ".join([f"UINT64_C({n})" for n in words] + ["0"]) + "}")
+        lines.append(f"{{ static const uint64_t a[][{len(fn.params) + 1}] = {{{', '.join(rows)}}};")
+        lines.append(f"for (int k = 0; k < {k - first}; k++) {{")
+        args = [f"of_bits(a[k][{i}])" if is_float(p.type) else f"a[k][{i}]" for i, p in enumerate(fn.params)]
+        call = f"x_{mangle(fn.name)}({', '.join(args)});"
         names = [f"r.r{i}" for i in range(len(fn.results))] if len(fn.results) > 1 else ["r"]
-        lines.append((f"__auto_type r = {call}" if fn.results else call))
-        lines.append(f'printf("%s = ", {json.dumps(c.name)});')
+        lines.append(f"__auto_type r = {call}" if fn.results else call)
+        lines.append(f'printf("%s = ", {json.dumps(fn.name)});')
         for i in range(len(fn.results)):
             if i:
                 lines.append('printf(", ");')
@@ -210,8 +214,16 @@ def c_main(module: Module, calls: list[Call]) -> str:
                 lines.append(f"show_float({names[i]});")
             else:
                 lines.append(f'printf("%" PRId64, (int64_t)(int{fn.results[i].bits}_t){names[i]});')
-        lines.append('printf("\\n"); fflush(stdout); }')
+        lines.append('printf("\\n"); fflush(stdout); } }')
     return "\n".join(lines) + "\nreturn 0; }\n"
+
+
+def raw_bits(v: Scalar) -> int:
+    if isinstance(v, float):
+        n: int = struct.unpack("<Q", struct.pack("<d", v))[0]
+        return n
+    assert isinstance(v, int)
+    return v % (1 << 64)
 
 
 def compile_c(programs: list[Program], table: Table, folder: Path) -> dict[str, list[str]]:
