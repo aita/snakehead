@@ -223,6 +223,7 @@ class Var:
     ty: Ty
     is_global: bool
     boxed: bool  # shared with a closure and changed
+    rebound: bool  # a module variable that a function assigns
     name: str = ""
     cpp_name: str = ""
     module: str = ""  # a module variable's
@@ -331,9 +332,7 @@ class Cls:
     maybe_unset: list[str] = field(default_factory=list)
     loc: tuple[int, int] = (0, 0)
     cpp: str = ""  # a host class's C++ name
-    not_required: list[str] = field(
-        default_factory=list
-    )  # a TypedDict's keys that may be missing
+    not_required: list[str] = field(default_factory=list)  # a TypedDict's keys that may be missing
     class_vars: list["Const"] = field(default_factory=list)
     frozen: bool = False
     dslots: bool = False
@@ -341,6 +340,9 @@ class Cls:
     compared: bool = False
     ordered: bool = False
     hashed: bool = False
+    is_self: bool = False  # typing.Self in the class [origin]
+    class_values: list[tuple[str, str]] = field(default_factory=list)  # its other constants, and the module's variable of each
+    object_values: list[str] = field(default_factory=list)  # the fields its objects have over a constant of the class
 
 
 @dataclass(eq=False)
@@ -363,6 +365,7 @@ class Func:
     is_async: bool = False
     cpp: str = ""  # a host function's C++ name
     traceback_name: str | None = None
+    exceptions_pass: bool = False  # a @contextmanager function that every exception passes through
     captures: list[Var] = field(default_factory=list)
     captures_self: Cls | None = None
     instances: list["tuple[list[Ty], Func]"] = field(default_factory=list)
@@ -399,9 +402,7 @@ class Const:
     module: str = ""
     ty: Ty = field(default_factory=TNone)
     cls: Cls | None = None  # whose ClassVar it is
-    runtime: (
-        str
-    ) = ""  # "sys_argv", or a host's C++ name: made by the runtime or the host
+    runtime: str = ""  # "sys_argv", or a host's C++ name: made by the runtime or the host
 
 
 @dataclass(eq=False)
@@ -421,9 +422,7 @@ class Program:
     modules: list[Module]
     classes: list[Cls]
     declared: list[Cls]
-    protocols: dict[
-        str, Cls
-    ]  # by the type parameter the compiler made for a parameter of one
+    protocols: dict[str, Cls]  # by the type parameter the compiler made for a parameter of one
     functions: list[Func]
     methods: list[Meth]
     called_by_c: list[Func]  # snakehead.ffi's extern "Python" functions
@@ -912,13 +911,9 @@ class Stmt:
 def children(x: Expr) -> list[Expr]:
     """The expressions directly inside an expression (Hir.children)."""
     match x.e:
-        case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(
-            xs
-        ):
+        case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(xs):
             return xs
-        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(
-            y
-        ) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
             return [y]
         case NotNone(y, _) | BoundMethod(y, _):
             return [y]
@@ -939,17 +934,13 @@ def exists_expr(p: Callable[[Expr], bool], x: Expr) -> bool:
 def stmt_exprs(s: Stmt) -> list[Expr]:
     """The expressions a statement holds directly."""
     match s.s:
-        case Assign(_, x) | AugLocal(_, _, x) | Unpack(_, x) | ExprStmt(x) | Yield(
-            x, _
-        ) | YieldFrom(x) | Await(x):
+        case Assign(_, x) | AugLocal(_, _, x) | Unpack(_, x) | ExprStmt(x) | Yield(x, _) | YieldFrom(x) | Await(x):
             return [x]
         case SetField(o, x) | AugField(o, _, _, x):
             return [o, x]
         case SetIndex(o, i, x) | AugIndex(o, i, _, x):
             return [o, i, x]
-        case If(x, _, _) | While(x, _) | ForList(_, x, _) | ForIter(_, x, _) | With(
-            x, _, _, _, _
-        ):
+        case If(x, _, _) | While(x, _) | ForList(_, x, _) | ForIter(_, x, _) | With(x, _, _, _, _):
             return [x]
         case ForRange(_, a, b, _, _):
             return [a, b]
@@ -966,9 +957,7 @@ def stmt_blocks(s: Stmt) -> list[list[Stmt]]:
     match s.s:
         case If(_, a, b):
             return [a, b]
-        case While(_, b) | ForRange(_, _, _, _, b) | ForList(_, _, b) | ForIter(
-            _, _, b
-        ) | With(_, _, _, _, b):
+        case While(_, b) | ForRange(_, _, _, _, b) | ForList(_, _, b) | ForIter(_, _, b) | With(_, _, _, _, b):
             return [b]
         case Try(b, hs, o, f):
             return [b] + [h.body for h in hs] + [o, f]

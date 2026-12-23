@@ -760,62 +760,29 @@ and fstring_text ctx text tok_off fvs =
     else if ch = '{' then begin
       flush ();
       let start = !i in
-      let depth = ref 0 in
-      let j = ref (!i + 1) in
-      let stop = ref false in
-      while not !stop && !j < n do
-        (match body.[!j] with
-         | '{' | '(' | '[' -> incr depth
-         | ')' | ']' -> decr depth
-         | '}' -> if !depth = 0 then stop := true else decr depth
-         | ('\'' | '"') as q ->
-           let triple = !j + 2 < n && body.[!j + 1] = q && body.[!j + 2] = q in
-           let k = ref (!j + (if triple then 3 else 1)) in
-           let fin = ref false in
-           while not !fin && !k < n do
-             if body.[!k] = '\\' then k := !k + 2
-             else if body.[!k] = q && ((not triple) || (!k + 2 < n && body.[!k + 1] = q && body.[!k + 2] = q)) then
-               (fin := true; k := !k + (if triple then 3 else 1))
-             else incr k
-           done;
-           j := !k - 1
-         | _ -> ());
-        if not !stop then incr j
-      done;
-      let field = String.sub body start (!j + 1 - start) in
+      let expr_stop, field_stop = Lexer.field_extent body ~start:(start + 1) ~stop:n { Lexer.q = l.quote; triple = l.triple } ~raw in
+      let field = String.sub body start (field_stop - start) in
       let fv = match !fvs with x :: r -> fvs := r; Some x | [] -> None in
-      pieces := `Field (field, body_off + start, fv) :: !pieces;
-      i := !j + 1
+      pieces := `Field (field, body_off + start, body_off + expr_stop, fv) :: !pieces;
+      i := field_stop
     end else (Buffer.add_char lit ch; incr i)
   done;
   flush ();
   let pieces = List.rev !pieces in
   (* a field holding a quote or a backslash keeps the f-string's quotes *)
-  let fields_have q = List.exists (function `Field (f, _, _) -> String.contains f q | `Lit _ -> false) pieces in
+  let fields_have q = List.exists (function `Field (f, _, _, _) -> String.contains f q | `Lit _ -> false) pieces in
   let lits = List.filter_map (function `Lit s -> Some s | _ -> None) pieces in
   let q0 =
     if l.triple then Strings.choose ~preferred:'"' l lits
     else if fields_have '\\' then l.quote
     else Strings.choose ~preferred:(preferred_quote ctx) l lits in
-  let field_text q (f, off, fv) =
+  let field_text q (f, off, expr_stop, fv) =
     let fctx = { nl = Ex_none; fq = Some q } in
     match fv with
     | Some { desc = FormattedValue (v, _, _); _ } when real v.loc && not (String.contains f '\n') ->
       (* the field's tokens (for the parentheses in it): from after { to the conversion, the
          spec or the closing } *)
-      let fl = String.length f in
-      let stop = ref (fl - 1) and depth = ref 0 and k = ref 1 in
-      while !k < fl - 1 do
-        (match f.[!k] with
-         | '(' | '[' | '{' -> incr depth
-         | ')' | ']' | '}' -> decr depth
-         | ('\'' | '"') as q -> incr k; while !k < fl - 1 && f.[!k] <> q do (if f.[!k] = '\\' then incr k); incr k done
-         | '!' when !depth = 0 && !k + 1 < fl && f.[!k + 1] <> '=' -> stop := min !stop !k
-         | ':' when !depth = 0 -> stop := min !stop !k
-         | _ -> ());
-        if !stop < fl - 1 then k := fl else incr k
-      done;
-      let a = off + 1 and b = off + !stop in
+      let a = off + 1 and b = expr_stop in
       if Src.tok_starting !src a = None || true then begin
         let line = Src.line_of !src a in
         (try Src.add_tokens !src (Parse.expr_tokens !src.Src.text a b line (Src.offset !src line 0)) with _ -> ())

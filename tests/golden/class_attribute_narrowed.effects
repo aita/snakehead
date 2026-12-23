@@ -1,0 +1,12 @@
+Node.__init__: noraise; noalloc
+Node.link: may raise AttributeError; noalloc
+Node.drop: noraise; noalloc
+Node.total: may raise AttributeError; may allocate: line 26 calls Node.total, which makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates (line 26)
+Node.bad: may raise AttributeError; may allocate: line 33 allocates a str
+Node.tagged: may raise AttributeError; may allocate: line 42 makes an int that has no range (`self.tag` is an int out of a union), which may be a big int, which allocates
+Node.add: may raise AttributeError; may allocate: line 48 allocates a list
+Node.$get0_ready: noraise; noalloc
+Sub.$get0_ready: noraise; noalloc
+Temp.__str__: may raise AttributeError; may allocate: line 84 allocates a str
+$init: may raise AttributeError, ValueError, IndexError; may allocate: line 8 allocates a list
+$start: may raise AttributeError, ValueError, IndexError; may allocate: line 6 calls $init, which allocates a list (line 8)

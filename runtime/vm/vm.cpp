@@ -224,6 +224,8 @@ struct AnyKey {
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
+void check_key(const AnyKey& k);
+inline void check_lookup(const AnyKey&) {}
 std::string repr_text(const AnyKey& k);
 snakehead::Any key_any(Word w);
 // a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
@@ -524,6 +526,7 @@ struct Func {
     std::string_view shown;  // as a traceback shows it
     std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string_view file;
+    bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
     // code can pass, or a method's self): a dynamic call converts and boxes by them. (Read where
@@ -967,10 +970,16 @@ Object* new_object(VClass* c)
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
+// (and as many for the functions that count no depth: Func::uncounted)
+#define SNAKEHEAD_VM_FRAME_ROOM (2 * SNAKEHEAD_VM_FRAMES)
 #else
 #define SNAKEHEAD_VM_REGISTERS 512   /* 4 KiB: the RP2040's budget (section 4.3) */
 #define SNAKEHEAD_VM_FRAMES 64
 #endif
+#endif
+
+#if !defined(SNAKEHEAD_VM_FRAME_ROOM)
+#define SNAKEHEAD_VM_FRAME_ROOM SNAKEHEAD_VM_FRAMES
 #endif
 
 Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss, left out of the scan: trace_register_file
@@ -1012,12 +1021,13 @@ struct Frame {
     void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
 #endif
 };
-Frame frames[SNAKEHEAD_VM_FRAMES];
+Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
 // The frames there may be: all of them, or fewer after sys.setrecursionlimit() (frames of a limit:
 // the program's start is one more, as above); and the last one, which compiled code compares with
 int frame_limit = SNAKEHEAD_VM_FRAMES;
 Frame* frame_last = &frames[SNAKEHEAD_VM_FRAMES - 1];
 int nframes = 0;
+bool too_deep(const Func* f);
 
 // The register file is a root the VM traces itself (docs/design/moving_gc.md, 4.5), left out of
 // the conservative scan: each frame's typed registers by their types, every other register in use
@@ -1470,8 +1480,9 @@ Word exception_with_cause(Word* a)
     return a[0];
 }
 
-std::int64_t py_hash(Word w, const char* as);   // dynamic.inc
+std::int64_t hash_builtin(Word w);   // dynamic.inc
 std::string exc_repr(BaseException* e);
+std::string exc_own_text(BaseException* e, bool to_str);
 
 // vars(), hasattr(), getattr(), getattr() with a default, setattr() by name (op 0 to 4)
 void reflect_native(int op, Word* a, Word* r);
@@ -2207,6 +2218,12 @@ const NativeEntry native_table[] = {
         if (a[0].i == 0)
             snakehead::free_var_unbound(as_str(a[1]).text().c_str(), a[2].i != 0);
         *r = wi(0); NE},
+    {"module_var", NV(x)   // (flag, name, module): AttributeError where the module's top has not set it
+        if (a[0].i == 0) {
+            const std::string text = "module '" + as_str(a[2]).text() + "' has no attribute '" + as_str(a[1]).text() + "'";
+            snakehead::raise_kind(snakehead::FaultKind::AttributeError, text.data(), text.size());
+        }
+        *r = wi(0); NE},
     {"dict.clear", NV(x)
         if (is_dict_s(a[0].p)) dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).clear();
         else dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).clear();
@@ -2231,7 +2248,7 @@ const NativeEntry native_table[] = {
                 raise_text<RuntimeError>("dictionary changed size during iteration");
                 return -1;
             }
-            std::int64_t i = iv(a[1]).value();
+            std::int64_t i = std::max(iv(a[1]).value(), static_cast<std::int64_t>(t.front));
             const auto size = static_cast<std::int64_t>(t.entries.size());
             while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
                 ++i;
@@ -2282,7 +2299,7 @@ const NativeEntry native_table[] = {
                           : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value()) != iv(a[1]).value())
             raise_text<RuntimeError>("dictionary changed size during iteration");
         *r = a[0]; NE},
-    {"hash", NV(x) *r = wi(py_hash(a[0], "hash() argument")); NE},
+    {"hash", NV(x) *r = wi(hash_builtin(a[0])); NE},
     {"object.field_set", NV(x) Word v; *r = wi(a[0].p != nullptr && read_field(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), &v) ? 1 : 0); NE},
     {"reflect.vars", NV(x) reflect_native(0, a, r); NE},
     {"reflect.hasattr", NV(x) reflect_native(1, a, r); NE},
@@ -2404,6 +2421,8 @@ const NativeEntry native_table[] = {
         *r = wp(e); NE},
     {"exc.repr", NV(x) *r = of_str(str(std::string_view(exc_repr(static_cast<BaseException*>(a[0].p))))); NE},
     {"exc.repr_or_none", NV(x) *r = of_str(exception_repr_or_none(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.own_str", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), true)))); NE},
+    {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
@@ -2448,6 +2467,7 @@ const snakehead::gc::Type& gen_class_gctype();
 const snakehead::gc::Type& fn_class_gctype();
 
 Word from_any(const snakehead::Any& a);
+bool is_tuple_object(const Object* o);
 
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN
 #define SNAKEHEAD_VM_C_STACK_MARGIN 3072
@@ -2473,6 +2493,7 @@ inline void nested_check()
 bool is_own_object(const Object* o)
 {
     return o->type == &ListObject<Word>::gc_type || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
+        || is_tuple_object(o)   // (one dynamic code made)
         || (o->type->trace == trace_vobj && !is_instance(o, &BaseException::descriptor));
 }
 
@@ -2522,6 +2543,23 @@ std::string exc_repr(BaseException* e)
     return exception_repr(e).text();
 }
 
+// str(e) or repr(e) by the object's class (exc.own_str, exc.own_repr): its own method, whose raise
+// is left pending, or its args; of None too
+std::string exc_own_text(BaseException* e, bool to_str)
+{
+    if (e == nullptr)
+        return "None";
+    if (e->type->trace == trace_vobj) {
+        const Func* f = to_str ? class_of(e)->str_ : class_of(e)->repr;
+        if (f != nullptr) {
+            Word arg = wp(e);
+            const Word w = call_function(f, &arg, 1);
+            return snakehead::raised() ? std::string() : as_str(w).text();
+        }
+    }
+    return to_str ? exc_text(e) : exc_repr(e);
+}
+
 // The generated __repr__ and __eq__ read each field: one not set is CPython's AttributeError
 void unset_field_check(Object* o, const std::uint32_t* fields, std::size_t n)
 {
@@ -2552,16 +2590,22 @@ snakehead::str vm_exception_str(BaseException* e)
     return as_str(w);
 }
 
+// repr(e) of one whose script class has its own __repr__ (snakehead::exception_own_repr)
+snakehead::str vm_exception_repr(BaseException* e)
+{
+    Word arg = wp(e);
+    const Word w = call_function(class_of(e)->repr, &arg, 1);
+    if (snakehead::raised())
+        return snakehead::str("");
+    return as_str(w);
+}
+
 std::string object_text(Object* o, bool as_str)
 {
     nested_check();
     // (a built-in exception's object too, which dynamic code holds: its type is no VClass's)
     if (is_instance(o, &BaseException::descriptor)) {
-        if (as_str && o->type->trace == trace_vobj && class_of(o)->str_ != nullptr) {   // its class's __str__
-            Word arg = wp(o);
-            return as_str_text(call_function(class_of(o)->str_, &arg, 1));
-        }
-        return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+        return exc_own_text(static_cast<BaseException*>(o), as_str);
     }
     const VClass* c = class_of(o);
     const Func* f = as_str && c->str_ != nullptr ? c->str_ : c->repr;
@@ -2720,7 +2764,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         return s + "])";
     }
     case T_EXC:
-        return as_str_ ? exc_text(static_cast<BaseException*>(w.p)) : exc_repr(static_cast<BaseException*>(w.p));
+        return exc_own_text(static_cast<BaseException*>(w.p), as_str_);
     case T_CLASS:
         if (w.p == nullptr)
             return "None";
@@ -4323,6 +4367,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_");
         f->qualname = r.ztext();
         f->file = r.ztext();
         const std::uint32_t defline = r.u32();
@@ -4561,8 +4606,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             }
             c->vtable.push_back(f);
         }
-        if (!reprf.empty())
+        if (!reprf.empty()) {
             c->repr = find_named(linker.funcs, reprf);
+            if (c->exception && c->repr != nullptr)
+                snakehead::register_exception_repr(c->descp, vm_exception_repr);
+        }
         if (!strf.empty()) {
             c->str_ = find_named(linker.funcs, strf);
             if (c->exception && c->str_ != nullptr)
@@ -5389,11 +5437,26 @@ void reflect_native(int op, Word* a, Word* r)
         snakehead::detail::raise_no_attribute(o, n.c_str());
 }
 
+// Whether a frame for f more passes the recursion limit: those of functions the compiler made
+// (functools.cache's lookup, C in CPython) count for nothing.
+[[gnu::noinline, gnu::cold]] bool past_limit(const Func* f)
+{
+    if (nframes >= SNAKEHEAD_VM_FRAME_ROOM)
+        return true;
+    if (f->uncounted)
+        return false;
+    int counted = 0;
+    for (int i = 0; i < nframes; i++)
+        counted += frames[i].fn->uncounted ? 0 : 1;
+    return counted >= frame_limit;
+}
+bool too_deep(const Func* f) { return nframes >= frame_limit && past_limit(f); }
+
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
 SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, ResumeMode mode = M_NEXT)
 {
-    if (nframes >= frame_limit || base + f->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(f) || base + f->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         return false;
     }
@@ -5942,7 +6005,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             Word* base = R + fr->fn->nregs;   // above the resumer's registers
-            if (nframes >= frame_limit || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+            if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
                 raise_recursion();
                 return {false, {}};
             }
@@ -6548,7 +6611,7 @@ void close_dropped_gen(GenObj* g)
         return;
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= frame_limit || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
         || (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
         finish_gen(g);   // no room to run its cleanups
         return;
@@ -6746,7 +6809,7 @@ int resume(std::uint64_t gen, std::uint64_t* out)
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     if (c_stack_low())
         return -1;
-    if (nframes >= frame_limit || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         return -1;
     }

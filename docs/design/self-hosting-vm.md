@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). Why this pass:
 [self-hosting.md](self-hosting.md), "The next pass". **Not started**: this note comes before the code.
 
-`compiler/lib/vm/vmgen.ml` (4,355 lines) makes the image of a checked program (`runtime/vm`). The port reads the
+`compiler/lib/vm/vmgen.ml` (4,440 lines) makes the image of a checked program (`runtime/vm`). The port reads the
 HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`compile_chunk`,
 `late_bind`, `line_base`, echo) and the host glue (`host_glue.ml`) are left out: no document describes them.
 
@@ -43,7 +43,7 @@ port gives `X.got` or says what it does not take yet, `Unsupported` with a place
   or function, instruction and source line), from a reader of the image in the test itself. An arm not ported must
   refuse, never guess, so that this count is zero from the first day.
 
-Of the 537 documents of today (the corpus and `tests/ffi`), 530 have an image, 4.7 MB together; the 7 the
+Of the 618 documents of today (the corpus and `tests/ffi`), 611 have an image, 5.4 MB together; the 7 the
 VM refuses, all of `snakehead.ffi`, must be refused by the port as well. Run under CPython and compiled, as the
 other ports are. A function's bytes depend on the tables' order, and so on every function before it: a program is the
 same as a whole or not at all, and small programs come first.

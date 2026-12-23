@@ -51,10 +51,31 @@ type ctx = { gen : bool; in_lambda : bool; decisions : (int, Cpp_shape.decision)
 
 let is_call (x : expr) = match x.e with Call _ -> true | _ -> false
 
+(* The parameters of the __exit__ whose body is read, if one is, those it assigns left out (a
+   place of vid -1). *)
+let exit_params : var list ref = ref []
+
+(* super().__exit__(...): the base's C++ exit_ takes the class, the exception and the traceback
+   themselves, also where the base hints them `object`. *)
+let super_exit (m : meth) args =
+  if List.length args = List.length m.msig.params then
+    List.iteri (fun i ((p : param), (x : expr)) ->
+        if p.pty = TAny then
+          match Cpp_shape.exit_argument i x with
+          | Some (Pointer _) -> ()
+          | Some (Given v) when (match List.nth_opt !exit_params i with Some g -> g.vid = v.vid | None -> false) -> ()
+          | _ ->
+            error x.loc
+              "super().__exit__() giving an object to %s, hinted object, is not supported yet: give None, %s, or that parameter of the __exit__ the call is in, not assigned"
+              p.pname (List.nth [ "an exception's class"; "an exception"; "a traceback" ] i)) (List.combine m.msig.params args)
+
 (* An expression the lowering writes: [top] when its outermost call is a statement of its own
    (the lowering's `lcall ~top:true`), which may re-enter script code, or raise and return
    nothing. *)
 let rec expr ~top (x : expr) =
+  (match x.e with
+   | Call (Super m, _ :: args, _) when m.mname = "__exit__" -> super_exit m args
+   | _ -> ());
   (match x.e with
    | Call (callee, _, _) when not top ->
      (match callee with
@@ -169,7 +190,20 @@ let closure ~out_of_line (f : func) =
 
 let method_ (me : meth) =
   defaults me.msig.params;
-  body ~gen:false ~params:me.msig.params me.mbody;
+  (* (a parameter it assigns: none of them, its place kept) *)
+  let assigned (v : var) =
+    let found = ref false in
+    let is (x : var) = if x.vid = v.vid then found := true in
+    List.iter (iter_stmt (fun s -> match s.s with
+        | Assign (x, _) | AugLocal (x, _, _) | ForRange (x, _, _, _, _) | ForList (x, _, _) | ForIter (x, _, _) -> is x
+        | Unpack (xs, _) -> List.iter is xs
+        | Yield (_, x) | YieldFrom (_, x) | Await (_, x) | With (_, x, _, _, _) -> Option.iter is x
+        | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter is h.hvar) hs
+        | _ -> ())) me.mbody;
+    !found in
+  if me.mname = "__exit__" then
+    exit_params := List.map (fun (p : param) -> if assigned p.pvar then { p.pvar with vid = -1 } else p.pvar) me.msig.params;
+  Fun.protect ~finally:(fun () -> exit_params := []) (fun () -> body ~gen:false ~params:me.msig.params me.mbody);
   if me.mname = "__exit__" then begin
     match me.msig.params with
     | [ _; _; _ ] -> ()

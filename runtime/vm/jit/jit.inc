@@ -248,7 +248,7 @@ JH(h_resume)
 void fill_attr(Cell* cell, Word o, std::string_view name)
 {
     const VClass* c = script_class(o);
-    if (c == nullptr || c->image == nullptr)
+    if (c == nullptr || c->image == nullptr || c->set_slot >= 0)
         return;
     const int i = field_of(c, name);
     if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size()

@@ -231,13 +231,39 @@ let collect_vars acc (body : stmt list) =
 
 (* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
    (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
-   them (detail::call_exit); otherwise the exception alone. *)
+   them (detail::call_exit); otherwise the exception alone. One that overrides another or is
+   overridden takes all three: they are one virtual function. *)
 let exit_takes_three (me : meth) =
+  me.mvirtual || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
   match me.msig.params with
   | [ et; _; tb ] ->
     let used = collect_vars [] me.mbody in
     List.exists (fun (v : var) -> v.vid = et.pvar.vid || v.vid = tb.pvar.vid) used
   | _ -> false
+
+(* What the C++ exit_ takes for its argument [i] (0: the class, 1: the exception, 2: the
+   traceback) where the parameter is hinted `object`, of the argument [x] of a
+   super().__exit__(...): the pointer an object was made of, null for None, or the pointer the
+   calling __exit__ was given for that parameter (exit_given), if [x] is that parameter; None:
+   an object of any other origin, which has no such pointer. *)
+type exit_argument = Pointer of expr | Given of var
+
+let exit_given (v : var) = Names.join v.cname_ "given"
+
+let exit_argument i (x : expr) : exit_argument option =
+  let rec pointer = function
+    | TOptional t -> pointer t
+    | TExcType -> i = 0
+    | TType (TClass c) -> i = 0 && subclass c Exceptions.base_exc
+    | TClass c -> i = 1 && subclass c Exceptions.base_exc
+    | TTraceback -> i = 2
+    | _ -> false in
+  match x.e with
+  | None_ | Call (Builtin { bk = AnyBox; _ }, [ { e = None_; _ } ], _) ->
+    Some (Pointer { x with e = None_; ty = TOptional (List.nth [ TExcType; TClass Exceptions.base_exc; TTraceback ] i) })
+  | Call (Builtin { bk = AnyBox; _ }, [ y ], _) when pointer y.ty -> Some (Pointer y)
+  | Local v when v.vty = TAny -> Some (Given v)
+  | _ -> None
 
 (* The locals a function's C++ does not declare where it first assigns them: its parameters
    and what its handlers bind. *)
@@ -386,6 +412,13 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
 let direct_gen (g : expr) : (func * expr) option =
   match g.e with
   | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None -> Some (f, g)
+  | Call (Method ({ moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ } as m), recv :: args, order)
+    when f.generator <> None && is_static_method m ->
+    (* a static method's function takes no receiver, which must then be nothing to evaluate *)
+    (match recv.e with
+     | Local _ | Self | Call (Builtin { bk = ClassObject _; _ }, [], _) ->
+       Some (f, { g with e = Call (Func f, args, List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order) })
+     | _ -> None)
   | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
     when f.generator <> None ->
     Some (f, { g with e = Call (Func f, args, order) })
@@ -525,7 +558,7 @@ let deferred_generators (ordered : func list) =
 let order_classes (classes : cls list) : (cls list, cls) result =
   let in_module (d : cls) = List.memq d classes in
   let needs (c : cls) =
-    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
+    (match c.base with Some b when in_module (generic_of b) -> [ generic_of b ] | _ -> [])
     @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
   in
   let sorted = ref [] and visiting = ref [] in

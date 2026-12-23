@@ -1,0 +1,13 @@
+show: may raise TypeError, AttributeError; may allocate: line 13 allocates a str
+Base.__enter__: noraise; noalloc
+Base.__exit__: may raise TypeError, AttributeError; may allocate: line 25 calls show, which allocates a str (line 13)
+Below.__exit__: may raise TypeError, AttributeError; may allocate: line 33 calls show, which allocates a str (line 13)
+First.__enter__: noraise; noalloc
+First.__exit__: may raise TypeError, AttributeError; may allocate: line 50 calls show, which allocates a str (line 13)
+Assigned.__enter__: noraise; noalloc
+Assigned.__exit__: noraise; may allocate: line 61 makes a function value, which allocates
+use: may raise TypeError, AttributeError, ValueError; may allocate: line 67 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, KeyError; may allocate: line 6 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, KeyError; may allocate: line 6 calls $init, which allocates a list (line 6)
+lambda (line 34): noraise; noalloc
+lambda (line 61): noraise; noalloc

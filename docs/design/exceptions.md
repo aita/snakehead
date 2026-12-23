@@ -914,7 +914,8 @@ A class that defines `__str__` registers a call of it with the runtime beside it
 `static const bool <class>_str_registered_ = snakehead::register_exception_str(...)` of internal
 linkage, decls.ml, which `split.ml` keeps in the implementation unit; the registry is guarded by
 a mutex; the C++ call is virtual for overrides below); a generic exception class's own `__str__`
-is rejected, as it has no one descriptor to register with. The report's last line, the
+or `__repr__` is rejected, as it has no one descriptor to register with. The text of an exception
+held in another's args (`raise B(e)`) goes through the same registry. The report's last line, the
 unraisable report and the `traceback` module use it (`exception_text`), run under an entry of its
 own with the pending exception and the fault's state kept aside, and write CPython's
 `<exception str() failed>` when it raises or is stopped (in a finalizer, BaseException's own

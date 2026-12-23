@@ -592,9 +592,30 @@ BaseException* fault_exception() { return ctx().fault_object; }
 // program without dynamic code (the VM's image among them) does not link that code in
 bool (*dyn_repr_hook)(std::string& out, const Any& a) = nullptr;
 
+// The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
+// of the program registers one): false where it has none
+bool (*own_text_hook)(BaseException* e, bool as_str, str& out) = nullptr;
+
 namespace {
 
-void exception_repr_into(std::string& out, const BaseException* e);
+bool exception_repr_into(std::string& out, const BaseException* e);
+
+// str(e) or repr(e) of an exception held in another's args: by its class's own __str__ or
+// __repr__ where it has one. False where that raised: nothing more is to run (as in every
+// function here that returns a bool).
+bool held_text_into(std::string& out, BaseException* e, bool as_str)
+{
+    if (str own; own_text_hook != nullptr && own_text_hook(e, as_str, own)) {
+        if (raised())
+            return false;
+        out += own.view();
+        return true;
+    }
+    if (!as_str)
+        return exception_repr_into(out, e);
+    out += exception_str(e).view();
+    return !raised();
+}
 
 // The nesting it shows: where the stack can be read, what that holds
 #if defined(__EMSCRIPTEN__)
@@ -604,7 +625,7 @@ constexpr int nested_shown = INT_MAX;
 #endif
 
 // repr(a) of a value in args, as CPython writes it (see exception_str in any.hpp for the limits)
-void any_repr_into(std::string& out, const Any& a, int depth)
+bool any_repr_into(std::string& out, const Any& a, int depth)
 {
     if (a.is_none()) {
         out += "None";
@@ -622,7 +643,7 @@ void any_repr_into(std::string& out, const Any& a, int depth)
         const repr_guard under_way(a.object());
         if (under_way.running()) {   // one that holds itself
             out += "[...]";
-            return;
+            return true;
         }
         out += '[';
         bool first = true;
@@ -630,14 +651,15 @@ void any_repr_into(std::string& out, const Any& a, int depth)
             if (!first)
                 out += ", ";
             first = false;
-            any_repr_into(out, x, depth + 1);
+            if (!any_repr_into(out, x, depth + 1))
+                return false;
         }
         out += ']';
     } else if (a.type() == &DictObject<str, Any>::descriptor) {
         const repr_guard under_way(a.object());
         if (under_way.running()) {
             out += "{...}";
-            return;
+            return true;
         }
         out += '{';
         bool first = true;
@@ -647,7 +669,8 @@ void any_repr_into(std::string& out, const Any& a, int depth)
             first = false;
             out += repr(k).view();
             out += ": ";
-            any_repr_into(out, v, depth + 1);
+            if (!any_repr_into(out, v, depth + 1))
+                return false;
         }
         out += '}';
     } else if (a.type() == &tuple_type) {
@@ -659,7 +682,8 @@ void any_repr_into(std::string& out, const Any& a, int depth)
             if (!first)
                 out += ", ";
             first = false;
-            any_repr_into(out, x, depth + 1);
+            if (!any_repr_into(out, x, depth + 1))
+                return false;
         }
         if (!first && items.size().value() == 1)
             out += ",";
@@ -667,7 +691,7 @@ void any_repr_into(std::string& out, const Any& a, int depth)
     } else if (a.kind() == Kind::Type) {
         out += type_repr(a.type_value()).view();   // <class 'm.C'>
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
-        exception_repr_into(out, static_cast<const BaseException*>(a.object()));
+        return held_text_into(out, static_cast<BaseException*>(a.object()), false);
     } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
         // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
     } else {
@@ -686,6 +710,7 @@ void any_repr_into(std::string& out, const Any& a, int depth)
         out += address;
         out += '>';
     }
+    return true;
 }
 
 const ListObject<Any>* args_of(const BaseException* e)
@@ -704,47 +729,49 @@ const Any& arg_at(const BaseException* e, std::size_t i)
 }
 
 // repr(e.args): (a,) for one, (a, b) for more
-void args_repr_into(std::string& out, const BaseException* e)
+bool args_repr_into(std::string& out, const BaseException* e)
 {
     const std::size_t n = args_size(e);
     out += '(';
     for (std::size_t i = 0; i < n; i++) {
         if (i > 0)
             out += ", ";
-        any_repr_into(out, arg_at(e, i), 0);
+        if (!any_repr_into(out, arg_at(e, i), 0))
+            return false;
     }
     if (n == 1)
         out += ',';
     out += ')';
+    return true;
 }
 
 // repr(e.args[0]) of an exception with one argument. The KeyError of a missing key keeps the
 // key's repr as its message (dict.hpp's fault_key, made where the key's type is known): that
 // text, for a key the Any in args cannot print (an object's __repr__, a dataclass by value).
-void arg_repr_into(std::string& out, const BaseException* e)
+bool arg_repr_into(std::string& out, const BaseException* e)
 {
     if (e->fault_kind_ == FaultKind::KeyError && e->fault_text_ != nullptr) {
         const StrObject* kept = static_cast<const StrObject*>(e->fault_text_);
         out.append(kept->data(), static_cast<std::size_t>(kept->size));
-        return;
+        return true;
     }
-    any_repr_into(out, arg_at(e, 0), 0);
+    return any_repr_into(out, arg_at(e, 0), 0);
 }
 
 // BaseException.__repr__: the class's __name__, then (arg) for one argument, else repr(args)
-void exception_repr_into(std::string& out, const BaseException* e)
+bool exception_repr_into(std::string& out, const BaseException* e)
 {
     std::string_view name = descriptor_of(e)->name;
     if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
         name.remove_prefix(dot + 1);
     out += name;
-    if (args_size(e) == 1) {
-        out += '(';
-        arg_repr_into(out, e);
-        out += ')';
-    } else {
-        args_repr_into(out, e);
-    }
+    if (args_size(e) != 1)
+        return args_repr_into(out, e);
+    out += '(';
+    if (!arg_repr_into(out, e))
+        return false;
+    out += ')';
+    return true;
 }
 
 }  // namespace
@@ -760,8 +787,9 @@ str exception_str(const BaseException* e)
         if (any_is_str(a) && !key)
             return unbox_str(a);
         if (!key && a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor))
-            return exception_str(static_cast<const BaseException*>(a.object()));   // str(arg)
-        arg_repr_into(out, e);
+            (void)held_text_into(out, static_cast<BaseException*>(a.object()), true);   // str(arg)
+        else
+            arg_repr_into(out, e);
     } else if (n > 1) {
         args_repr_into(out, e);
     }

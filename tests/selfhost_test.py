@@ -206,13 +206,13 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
 # or next to be reads one: they are of the C++ back end, the checker, the pages of documentation and
 # the claims' messages, or syntax as written.
 UNREAD = {
-    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "fields_done", "host_export", "init_skipped",
-                "no_init", "printed", "skips_base_init", "two_phase", "type_params"},
+    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "fields_done", "final_names", "host_export", "init_skipped",
+                "no_init", "printed", "self_type", "skips_base_init", "two_phase", "type_params"},
     "fields": {"factory_syntax", "loc", "metadata_syntax", "tags_syntax"},
     "enums": {"doc", "loc"},
     "functions": {"allocation", "cpp_name", "decorators", "doc", "noalloc", "noraise"},
     "methods": {"allocation", "decorators", "doc", "noalloc", "type_params"},
-    "variables": {"rebound"},
+    "variables": set(),
     "constants": set(),
 }
 

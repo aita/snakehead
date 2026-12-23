@@ -40,6 +40,7 @@ let collect_vars = Semantic.Cpp_shape.collect_vars
 
 (* The C++ name of a parameter a closure shares, whose cell takes the name itself. *)
 let boxed_param_name (v : var) = v.cname_ ^ "_arg"
+let arg_name (v : var) = if v.boxed then boxed_param_name v else v.cname_
 
 let module_names (m : module_) =
   List.concat_map (function
@@ -52,7 +53,9 @@ let member_names (c : cls option) =
   match c with
   | None -> []
   | Some c ->
-    let rec all c = List.map (fun f -> Semantic.Names.cpp f.fname) c.fields
+    (* (an instance's fields and methods are its generic class's) *)
+    let rec all c = let c = generic_of c in
+                    List.map (fun f -> Semantic.Names.cpp f.fname) c.fields
                     @ List.map method_cpp_name c.methods
                     @ (match c.base with Some b -> all b | None -> []) in
     all c
@@ -664,26 +667,52 @@ let init_of fx (x : expr) : C.init =
   init
 
 (* A method overriding a virtual function of a base (a host class's or the program's), or the
-   default ne_ of a class above (Hir.ne_defaults), which C++ wants marked so once any member of
+   default ne_, str_ or format_ of a class above (Hir.ne_defaults, cls.dstr, cls.dfmt), which C++ wants marked so once any member of
    the class is (-Winconsistent-missing-override). *)
 let overrides_host (c : cls) (me : meth) =
   match Option.bind c.base (fun b -> find_method b me.mname) with
   | Some bm -> bm.mvirtual
-  | None -> me.mname = "__ne__" && (match c.base with Some b -> find_ne_default b <> None | None -> false)
+  | None ->
+    let rec default_above (k : cls option) =
+      match k with
+      | None -> false
+      | Some k ->
+        let virt used (d : meth option) = used && (match d with Some d -> d.mvirtual | None -> false) in
+        (match me.mname with
+         | "__str__" -> virt k.dstr_used k.dstr
+         | "__format__" -> virt k.dfmt_used k.dfmt
+         | _ -> false) || default_above k.base in
+    if me.mname = "__ne__" then (match c.base with Some b -> find_ne_default b <> None | None -> false)
+    else default_above c.base
+
+(* A static method no subclass overrides: a static member function. *)
+let static_member = Hir.static_member
+
+let method_qual (c : cls) (me : meth) =
+  if static_member me then "" else if c.value then " const" else if overrides_host c me then " override" else ""
+
+let method_prefix (c : cls) (me : meth) =
+  if static_member me then "static " else if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else ""
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
   let is_exit = me.mname = "__exit__" in
+  if is_exit && Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && (me.msig.ret = TAny || List.exists (fun (p : param) -> p.pty = TAny) me.msig.params) then
+    failwith (Printf.sprintf "line %d: dynamic code's __exit__ does not compile to C++ yet (snakehead vm runs it)" me.mloc.line);
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
+  (* a parameter of __exit__ hinted `object`: an Any made at the start of what the with gives, the
+     exception's class, the exception or its traceback *)
+  let boxed = if is_exit then List.filter (fun (p : param) -> is_used p && p.pty = TAny) me.msig.params else [] in
+  let given (p : param) = Semantic.Cpp_shape.exit_given p.pvar in
   let params, ret =
     if is_exit then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
-        let named ty (p : param) = ty ^ if is_used p then " " ^ p.pvar.cname_ else "" in
+        let named ty (p : param) = ty ^ if is_used p then " " ^ (if List.memq p boxed then given p else arg_name p.pvar) else "" in
         if Semantic.Cpp_shape.exit_takes_three me then
           ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], "bool")
         else ([ named "snakehead::BaseException*" exc ], "bool")
@@ -695,18 +724,22 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then boxed else me.msig.params) body in
+  let body = List.map (fun (p : param) ->
+      let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
+                                              | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
+      C.s (C.Decl ("snakehead::Any", arg_name p.pvar, C.Eq (C.Call (C.Id "snakehead::box", [ of_object ]))))) boxed @ body in
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
      frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
   let body =
     if Shadow.enabled () && me.munsafe <> None && (runtime_called me || is_exit || me.mname = "__enter__")
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
-  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:me.mname ~line:me.mloc.line ~ret body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
-             params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
+             params; qual = method_qual c me; inits = []; body;
              fsrc = Some (def_id m me.mloc);
              prefix = template_head me.mast.type_params
-                      ^ (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") } in
+                      ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
     (* declared in the struct, defined after every class (it uses one defined later) *)
@@ -714,7 +747,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
      [ C.DBlank;
        C.DFunc { f with name = cls_cpp c ^ "::" ^ f.name; params = params_def;
                         prefix = template_head c.tparams ^ template_head me.mast.type_params;
-                        qual = (if c.value then " const" else "") } ])
+                        qual = (if c.value && not (static_member me) then " const" else "") } ])
 
 (* A constrained generic method checked once per combination of its constraints
    (Hir.meth.mmono): the member template declared in the struct, then an explicit
@@ -815,7 +848,7 @@ let dc_base (c : cls) =
 
 (* The C++ members of [c] and of the classes above it, the topmost first. *)
 let rec chain_members (c : cls) =
-  (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ c.fields
+  (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ (generic_of c).fields
 
 (* The C++ of a field's default where the constructor sets it: its constant, or the value its
    default_factory makes (a field outside __init__). *)
@@ -968,6 +1001,19 @@ let repr_method (c : cls) : C.member =
             body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
 
+(* A __repr__ written below a dataclass that generates its own: the generated repr_ is const and
+   a written one is not, so the written one overrides it through a const member of the topmost class
+   with one, which calls the one the object's class has. *)
+let written_repr_override (c : cls) : C.member list =
+  if repr_above c && List.exists (fun (m : meth) -> m.mname = "__repr__") c.methods
+     && (match c.base with Some b -> find_method b "__repr__" = None | None -> false) then
+    [ C.MBlank;
+      C.MFunc { comment = [ "(overrides the __repr__ @dataclass generates above)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
+                qual = " const override"; inits = [];
+                body = [ C.s (C.Return (Some (C.Call (C.Arrow (C.Call (C.Id ("const_cast<" ^ cls_cpp c ^ "*>"), [ C.Id "this" ]), "repr_"), [])))) ];
+                fsrc = None; prefix = "" } ]
+  else []
+
 (* The default __ne__ of [c] (Hir.ne_defaults): object's, not eq_ (snakehead::default_ne),
    virtual, with the parameter of the __ne__ below that overrides it. *)
 let default_ne_method (c : cls) : C.member list =
@@ -1081,10 +1127,11 @@ let order_methods (c : cls) : C.member list =
 
 (* A ClassVar: a static constant of the struct. *)
 let classvar_member (k : const) : C.member =
+  let name = match k.kcls with Some c -> const_member c k.kname | None -> Semantic.Names.cpp k.kname in
   match k.kvalue.e with
   | BigInt _ ->
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
-    C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+    C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" name (Cppgen.Emit.expr e))
   | _ ->
   let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
@@ -1095,7 +1142,7 @@ let classvar_member (k : const) : C.member =
     | TEnum en -> enum_cpp en
     | TFixed f -> fixed_cty f
     | _ -> internal "the ClassVar %s of type %s (Decl rejects it)" k.kname (ty_name k.kty) in
-  C.MText (Printf.sprintf "static constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  C.MText (Printf.sprintf "static constexpr %s %s = %s;" t name (Cppgen.Emit.expr e))
 
 (* The methods CPython generates or inherits from object (a dataclass's __repr__, __eq__ and
    ordering, object's __str__ and __format__): no line of the program is theirs, so CPython's
@@ -1194,7 +1241,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             g.maybe_unset) (chain_inst c) in
       if body = [] then []
       else [ C.MBlank; C.MFunc { C.comment = [ "(the class defaults an object of this class reads where it has not set the field)" ];
-                                 ret = ""; name = Semantic.Names.cpp c.cname; params = []; qual = ""; inits = []; body; fsrc = None; prefix = "" } ]
+                                 ret = ""; name = Semantic.Names.type_cpp c.cname; params = []; qual = ""; inits = []; body; fsrc = None; prefix = "" } ]
     end in
   (* the order root of its chain: the record of the order its objects' fields were first set in,
      which vars() lists them in (Semantic.Unset.order_root) *)
@@ -1229,6 +1276,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ reflects_marker c
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
+         @ written_repr_override c
          @ default_text_methods c
          @ default_ne_method c
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
@@ -1267,6 +1315,11 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       need "cstdint";
       [ C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_key(%s()); }" head t (call "o" "hash_"));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
+    | None when c.hashed && not c.dhash ->
+      (* no class of its family has a __hash__ or an __eq__: by its identity (Types.identity_root) *)
+      need "cstdint";
+      [ C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }" head t);
+        C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return a == b; }" head t t) ]
     | None when c.hashed && c.dhash ->
       (* the __hash__ @dataclass generates (frozen, or unsafe_hash): of the fields __eq__
          compares, which hash as CPython's tuple of them would agree *)
@@ -1281,15 +1334,17 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   (* an exception class's own __str__, which the report of an uncaught exception and the
-     traceback module call (SPEC.md 4.2, E3): registered with the runtime beside the
+     traceback module call (SPEC.md 4.2, E3), and its __repr__, both for str(e) and repr(e) where
+     only the object tells the class (Effects.exception_texts): registered with the runtime beside the
      descriptor, by a variable of internal linkage of the unit that defines the descriptor (Split
      moves it there; the call is virtual for overrides below) *)
-  let exc_str = match List.find_opt (fun (me : meth) -> me.mname = "__str__") c.methods with
+  let exc_text what = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
     | Some me when head = "" && (not c.value) && Hir.subclass c Semantic.Exceptions.base_exc ->
       let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
-      [ C.DText (Printf.sprintf "static const bool %s_str_registered_ = snakehead::register_exception_str(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
-                   var cn cn (method_cpp_name me)) ]
+      [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_exception_%s(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
+                   var what what cn cn (method_cpp_name me)) ]
     | _ -> [] in
+  let exc_str = exc_text "str" @ exc_text "repr" in
   let defs = List.concat_map (fun me ->
       if out_of_line || me.mmono <> [] then snd (lower_method ~out_of_line m src c me) else []) methods in
   (* reflection's member table (step 1b), once the program reflects: before the

@@ -46,9 +46,10 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
     | None -> "nullptr" in
   Printf.sprintf "    {%s, %s, %s}," (c_string name) get set
 
-(* Whether a method is a plain instance method (no @staticmethod, @classmethod, @property): the
+(* Whether a method is called on the object with its arguments (a @staticmethod or @classmethod
+   too, whose class is the object's; not a @property): the
    others are listed, and calling them stops as not run yet *)
-let plain_method (me : meth) = me.mast.decorators = []
+let plain_method (me : meth) = me.mast.decorators = [] || is_class_level me
 
 (* A class's table; [default_of] a parameter's default as C++ (Decls.default_text's) *)
 let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string option) (mod_vars : var list) (c : cls) =
@@ -79,7 +80,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
     let attrs = props @ attrs in
-    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Hir.is_user_property me)) c.methods in
+    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in
     let param_tables = List.concat (List.mapi (fun i (me : meth) ->

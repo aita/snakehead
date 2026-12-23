@@ -849,10 +849,10 @@ void main()
         snakehead::shadow::root<38>(snk_roots_, snk_h_counted95_15_95_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(95);
-        std::pair<snakehead::Int, snakehead::str> snk_h_elt = std::pair<snakehead::Int, snakehead::str>{snk_h_count95_15_95_15,
-                                                                                                        snk_h_counted95_15_95_15};
+        std::pair<snakehead::Int, snakehead::str> snk_h_elt_95_15 = std::pair<snakehead::Int, snakehead::str>{snk_h_count95_15_95_15,
+                                                                                                              snk_h_counted95_15_95_15};
         snk_h_count95_15_95_15 += 1;
-        snk_h_comp_95_15.append(snk_h_elt);
+        snk_h_comp_95_15.append(snk_h_elt_95_15);
     }
     snakehead::print(snk_h_comp_95_15);
     snakehead::shadow::root<37>(snk_roots_, snk_h_comp_95_15);
