@@ -63,16 +63,16 @@ f 85 102 70 __or__
 484 45 print(t)
 l 470 486
 489 46 except TypeError as e:
-491 47 print("TypeError")
-l 490 492
-497 46 except TypeError as e:
-l 493 501
-l 487 503
-504 42 try:
-f 119 507 3 main
-510 50 def pick():
-515 51 print("pick")
-516 52 return 0
-f 511 517 50 pick
-520 74 main()
-f 521 528 1 <module>
+493 47 print("TypeError")
+l 490 494
+499 46 except TypeError as e:
+l 495 503
+l 487 505
+506 42 try:
+f 119 509 3 main
+512 50 def pick():
+517 51 print("pick")
+518 52 return 0
+f 513 519 50 pick
+522 74 main()
+f 523 530 1 <module>

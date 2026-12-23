@@ -235,9 +235,9 @@ snakehead::str slices()
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::list<snakehead::Int>>, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::bytes, snakehead::bytes, snakehead::Int,
-              snakehead::str);
+              snakehead::list<snakehead::list<snakehead::Int>>, snakehead::str, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::str, snakehead::bytes,
+              snakehead::bytes, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::list<snakehead::Int> tmp_1 = xs.slice(big_1, 2);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
@@ -287,37 +287,47 @@ snakehead::str slices()
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: return f"{ys} {xs} {'abc'[big(1) : 2]} {'abc'[: -big(5)]} {b'abc'[big(1) : 2]!r} {'abc'[2 : 0 : big(5)]}"
+    snakehead::str tmp_6 = snakehead::str(repr_text(ys));
+    snakehead::shadow::root<9>(snk_roots_, tmp_6);
+    snakehead::shadow::root<8>(snk_roots_, ys);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_7 = snakehead::str(repr_text(xs));
+    snakehead::shadow::root<10>(snk_roots_, tmp_7);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::Int big_8 = ::snk::int_big_conversions::big(1);
-    snakehead::shadow::root<9>(snk_roots_, big_8);
+    snakehead::shadow::root<11>(snk_roots_, big_8);
     SNK_CHECK(73);
-    snakehead::str tmp_6 = snakehead::str("abc").slice(big_8, 2);
-    snakehead::shadow::root<10>(snk_roots_, tmp_6);
-    snakehead::shadow::root<9>(snk_roots_, big_8);
+    snakehead::str tmp_8 = snakehead::str("abc").slice(big_8, 2);
+    snakehead::shadow::root<12>(snk_roots_, tmp_8);
+    snakehead::shadow::root<11>(snk_roots_, big_8);
     snakehead::shadow::safe_point();
     snakehead::Int big_9 = ::snk::int_big_conversions::big(5);
-    snakehead::shadow::root<11>(snk_roots_, big_9);
+    snakehead::shadow::root<13>(snk_roots_, big_9);
     SNK_CHECK(73);
-    snakehead::str tmp_7 = snakehead::str("abc").slice(0, -big_9);
-    snakehead::shadow::root<12>(snk_roots_, tmp_7);
+    snakehead::str tmp_9 = snakehead::str("abc").slice(0, -big_9);
+    snakehead::shadow::root<14>(snk_roots_, tmp_9);
     snakehead::shadow::safe_point();
     snakehead::bytes snk_u_1 = snakehead::bytes(std::string_view("abc", 3));
-    snakehead::shadow::root<13>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::Int big_10 = ::snk::int_big_conversions::big(1);
     SNK_CHECK(73);
-    snakehead::bytes tmp_8 = snk_u_1.slice(big_10, 2);
-    snakehead::shadow::root<14>(snk_roots_, tmp_8);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::bytes tmp_10 = snk_u_1.slice(big_10, 2);
+    snakehead::shadow::root<16>(snk_roots_, tmp_10);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int big_11 = ::snk::int_big_conversions::big(5);
-    snakehead::shadow::root<15>(snk_roots_, big_11);
+    snakehead::shadow::root<17>(snk_roots_, big_11);
     SNK_CHECK(73);
-    snakehead::str tmp_9 = snakehead::str("abc").slice(2, 0, big_11);
-    snakehead::shadow::root<16>(snk_roots_, tmp_9);
-    snakehead::shadow::root<15>(snk_roots_, big_11);
+    snakehead::str tmp_11 = snakehead::str("abc").slice(2, 0, big_11);
+    snakehead::shadow::root<18>(snk_roots_, tmp_11);
+    snakehead::shadow::root<17>(snk_roots_, big_11);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    return snakehead::format(ys, " ", xs, " ", tmp_6, " ", tmp_7, " ", tmp_8, " ", tmp_9);
+    return snakehead::format(tmp_6, " ", tmp_7, " ", tmp_8, " ", tmp_9, " ", tmp_10, " ", tmp_11);
 }
 
 // L76: def get_item() -> str:

@@ -488,6 +488,8 @@ void main()
                     SNK_FRAME(void);
                     snakehead::try_(
                         [&] {
+                            snakehead::shadow::root<3>(snk_roots_,
+                                                       e = snakehead::box(snk_h_v_e_46_8));
                             snakehead::print("TypeError");
                         },
                         snakehead::finally([&] {

@@ -30,15 +30,15 @@ void main()
     snakehead::print(::snk::html::escape("<a href='x'>", false));
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"&lt;p&gt; &amp;amp; &#38; &#x26;",
+        auto&& snk_held_5 = snakehead::list<snakehead::str>{"&lt;p&gt; &amp;amp; &#38; &#x26;",
                                                             "&notit; &notin; &eacute &Eacuteric",
                                                             "&; &#; &#x; &#xg; & &K; &",
                                                             "&#0;&#128;&#x1;&#xD800;&#99999999999999999999999;",
                                                             "&" + snakehead::str("a") * 40 + ";",
                                                             "no reference"};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
-        for (snakehead::str s : snk_held_3) {
+        for (snakehead::str s : snk_held_5) {
             snakehead::shadow::root<1>(snk_roots_, s);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(11);

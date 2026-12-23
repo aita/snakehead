@@ -514,7 +514,7 @@ void snk_h_top()
               ::snk::none_yielded::beats*, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::none_yielded::outer*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_36_11);
-    Node* snk_h_elt_36_11;
+    Node* snk_h_elt_36_11 = nullptr;
     ::snk::none_yielded::nodes* nodes_1 = snakehead::make<::snk::none_yielded::nodes>();
     snakehead::shadow::root<2>(snk_roots_, nodes_1);
     while (nodes_1->snk_h_next(snk_h_elt_36_11)) {
@@ -530,7 +530,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::list<Node*> snk_h_comp_36_21;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_36_21);
-    Node* snk_h_v_n_36_21;
+    Node* snk_h_v_n_36_21 = nullptr;
     ::snk::none_yielded::nodes* nodes_2 = snakehead::make<::snk::none_yielded::nodes>();
     snakehead::shadow::root<5>(snk_roots_, nodes_2);
     while (nodes_2->snk_h_next(snk_h_v_n_36_21)) {

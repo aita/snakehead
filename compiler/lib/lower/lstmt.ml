@@ -26,6 +26,17 @@ let raises_call (x : expr) = match x.e with Call (c, xs, _) -> An.callee_raises 
 let reenters = function Func { extern = Some { reenters = true; _ }; _ } -> true | _ -> false
 let reenters_call (x : expr) = match x.e with Call (c, _, _) -> reenters c | _ -> false
 
+(* Whether an unpacked tuple may be larger than the slot the shadow stack has for a value it bound
+   itself (snakehead::shadow::ErasedWide, 64 bytes): it is bound by its type then, whose slot fits *)
+let wide_parts (t : ty) =
+  let rec size = function
+    | TInt | TFloat | TBool | TFixed _ | TList _ | TDict _ | TSet _ -> 8
+    | TClass c when not c.value -> 8
+    | TStr | TBytes -> 16
+    | TTuple ts -> List.fold_left (fun n t -> n + size t) 0 ts
+    | _ -> 32 in
+  Shadow.enabled () && size t > 64
+
 (* Python reads the target before it evaluates the value: read it first where
    the value could change it (it writes the heap) or where reading the target can
    error after the value has had effects. *)
@@ -399,8 +410,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
     let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in
     let check = if raises_call x then [ check_stmt fx sx ] else [] in
-    if all_init then
-      split pre (C.s (C.Decl ("auto", "[" ^ String.concat ", " (List.map (fun v -> v.cname_) vs) ^ "]", C.Eq cx)) :: check)
+    if all_init then begin
+      let names = "[" ^ String.concat ", " (List.map (fun v -> v.cname_) vs) ^ "]" in
+      if wide_parts x.ty then
+        let v = Shadow.fresh_held () in
+        split pre (C.s (C.Decl (cty x.ty, v, C.Eq cx)) :: C.s (C.Decl ("auto&", names, C.Eq (C.Id v))) :: check)
+      else split pre (C.s (C.Decl ("auto", names, C.Eq cx)) :: check)
+    end
     else begin
       let t = fresh fx "values" in
       let n = List.length vs in
@@ -495,7 +511,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     | Some (vs, rest) ->
       need_parts v.vty;
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' rest)) in
-      split pre [ C.s (C.ForEach ("auto", "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]", cl, body)) ]
+      let names = "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]" in
+      split pre [ C.s (
+        if wide_parts v.vty then
+          let t = Shadow.fresh_held () in
+          C.ForEach (cty v.vty, t, cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
+        else C.ForEach ("auto", names, cl, body)) ]
     | None ->
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' b)) in
       let elem_ty = match v.vty with

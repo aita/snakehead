@@ -37,13 +37,13 @@ f 85 95 26 __init__
 273 47 if isinstance(v, str):
 276 48 print(v)
 292 49 for k, w in vars(ok).items():
-305 50 print(k)
-308 51 c = Lazy(False)
-311 52 u = getattr(c, "n" + "", -1)
-317 53 if isinstance(u, int):
-320 54 print(hasattr(c, name), u)
-338 55 setattr(c, "n", 9)
-340 56 print(c.n, hasattr(c, "n"))
-344 57 setattr(c, name, "dyn")
-351 58 print(c.label, hasattr(c, "label"))
-f 113 356 33 main
+307 50 print(k)
+310 51 c = Lazy(False)
+313 52 u = getattr(c, "n" + "", -1)
+319 53 if isinstance(u, int):
+322 54 print(hasattr(c, name), u)
+340 55 setattr(c, "n", 9)
+342 56 print(c.n, hasattr(c, "n"))
+346 57 setattr(c, name, "dyn")
+353 58 print(c.label, hasattr(c, "label"))
+f 113 358 33 main

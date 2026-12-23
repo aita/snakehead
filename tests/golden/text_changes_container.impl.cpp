@@ -404,7 +404,7 @@ snakehead::str attempt(snakehead::Int k)
         // L75: return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
         snakehead::list<snakehead::Int> snk_h_comp_75_19;
         snakehead::shadow::root<10>(snk_roots_, snk_h_comp_75_19);
-        Item* snk_h_v_x_75_19;
+        Item* snk_h_v_x_75_19 = nullptr;
         // L75: [x.n for x in filter(lambda x: x.key() < 0, xs)])
         snakehead::fn<bool(Item*)> snk_u_1 = lambda_closure_3{};
         snakehead::shadow::root<12>(snk_roots_, snk_u_1);
@@ -586,7 +586,7 @@ snakehead::str attempt(snakehead::Int k)
         }
         snakehead::list<snakehead::Int> snk_h_comp_94_44;
         snakehead::shadow::root<34>(snk_roots_, snk_h_comp_94_44);
-        Item* snk_h_v_x_94_44;
+        Item* snk_h_v_x_94_44 = nullptr;
         // L94: [x.n for x in reversed(xs) if x.key()]
         snakehead::Iterator<Item*>* generator_4 = snakehead::reversed_list(xs);
         snakehead::shadow::root<36>(snk_roots_, generator_4);
