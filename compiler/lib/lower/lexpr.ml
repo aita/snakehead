@@ -1035,7 +1035,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let owner = match x.e with
       | Local ({ vty = TVar _; _ } as v) when is_protocol m.mcls ->
         (* a parameter typed as a Protocol: the class it stands for *)
-        "std::remove_pointer_t<" ^ cty v.vty ^ ">"
+        (need "type_traits"; "std::remove_pointer_t<" ^ cty v.vty ^ ">")
       | _ -> cls_cpp (seen_by x m.mcls) in
     (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ owner ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
