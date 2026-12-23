@@ -153,6 +153,7 @@ class Gen:
         self.enums: list[tuple[str, list[str], str]] = []
         self.count = 0
         self.traces = 0
+        self.inside = 0         # loops around, a finally's too
         self.loops = 0          # loops around this statement in this function
         self.calls_ok = True
         self.result: Ty | None = None
@@ -1076,7 +1077,7 @@ class Gen:
         return None
 
     def s_coro(self) -> None:
-        if not self.coros or not self.calls_ok or self.loops:
+        if not self.coros or not self.calls_ok or self.inside:
             return self.s_new()
         held = [v for v in self.scope if v.now[0] == "gen"]
         if held and self.p(0.4):
@@ -1214,8 +1215,10 @@ class Gen:
     def loop_body(self, d: int) -> None:
         keep, self.in_finally = self.in_finally, 0
         self.loops += 1
+        self.inside += 1
         self.body(self.r.randint(1, 3), d)
         self.loops -= 1
+        self.inside -= 1
         self.in_finally = keep
 
     def s_for(self, d: int) -> None:
@@ -1279,7 +1282,8 @@ class Gen:
             e = self.name("e")
             self.put(f"except {k} as {e}:")
             with self.block():
-                self.scope.append(Var(e, ("exc",), store=False))
+                if "Exception" not in k and "ValueError" not in k:      # (a UnicodeError's args are the message alone, by decision)
+                    self.scope.append(Var(e, ("exc",), store=False))
                 if self.p(0.7):
                     self.put(f"print(type({e}).__name__, {e})" if "(" not in k else f"print({e})")
                 self.body(self.r.randint(1, 2), d)
@@ -1518,7 +1522,7 @@ class Gen:
                     self.put("print('inner', x)")
             self.put(f"except {self.r.choice(['ValueError', 'Oops', 'KeyError', 'GeneratorExit'])} as e:")
             with self.block():
-                self.put("print('handles', repr(e))")
+                self.put("print('handles', type(e).__name__, e)")
                 if self.p(0.4):
                     self.put(self.r.choice(["raise", f"raise {self.exception()}"]))
             if self.p(0.6):
