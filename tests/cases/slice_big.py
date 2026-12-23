@@ -1,4 +1,4 @@
-"""A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is an error."""
+"""A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is its IndexError."""
 
 
 def main() -> None:
@@ -20,7 +20,6 @@ def main() -> None:
 
 
 def more() -> None:
-    """(The kind of the error is not CPython's for xs[big]: OverflowError here.)"""
     big = 1 << 70
     xs = [1, 2, 3]
     ba = bytearray(b"abc")
@@ -55,12 +54,68 @@ def more() -> None:
             else:
                 del ba[big]
         except (OverflowError, IndexError) as e:
-            print(k, "refused", len(str(e)) > 0)
+            print(k, type(e).__name__, e)
         xs.append(k)
         ba.append(k)
     print(xs, ba)
 
 
+def index(k: int) -> None:
+    big = 1 << 70
+    xs = [1, 2, 3]
+    s = "abc"
+    u = "héé"
+    b = b"abc"
+    ba = bytearray(b"abc")
+    t = (1, 2, 3)
+    vt: tuple[int, ...] = (1, 2, 3)
+    ns = [big, -big]
+    for i in ns:
+        try:
+            if k == 0:
+                print(xs[i])
+            elif k == 1:
+                xs[i] = 1
+            elif k == 2:
+                del xs[i]
+            elif k == 3:
+                print(s[i])
+            elif k == 4:
+                print(u[i])
+            elif k == 5:
+                print(b[i])
+            elif k == 6:
+                print(ba[i])
+            elif k == 7:
+                ba[i] = 1
+            elif k == 8:
+                del ba[i]
+            elif k == 9:
+                print(vt[i])
+            elif k == 10:
+                xs[i] += 1
+            elif k == 11:
+                print(-1)
+            elif k == 12:
+                xs.pop(i)
+            elif k == 13:
+                xs.insert(i, 1)
+            elif k == 14:
+                ba.pop(i)
+            elif k == 15:
+                ba.insert(i, 1)
+            elif k == 16:
+                ba[i] += 1
+            elif k == 17:
+                print(s[i] == "a")
+            else:
+                print(len(t))
+        except (IndexError, OverflowError) as e:
+            print(k, type(e).__name__, e)
+
+
 if __name__ == "__main__":
     main()
     more()
+    for k in range(19):
+        index(k)

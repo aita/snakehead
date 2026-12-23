@@ -186,7 +186,7 @@ public:
 
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
-    SNAKEHEAD_INLINE T operator[](Int index) const { return element(index.value()); }
+    SNAKEHEAD_INLINE T operator[](Int index) const { return element(index.index()); }
     // a machine integer (a literal, a range() counter): as it is, not made an Int and read back
     template <std::signed_integral I>
     SNAKEHEAD_INLINE T operator[](I index) const
@@ -231,7 +231,7 @@ public:
     }
 
     // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
-    SNAKEHEAD_INLINE void set(Int index, T value) const { set_element(index.value(), std::move(value)); }
+    SNAKEHEAD_INLINE void set(Int index, T value) const { set_element(index.index(), std::move(value)); }
     template <std::signed_integral I>
     SNAKEHEAD_INLINE void set(I index, T value) const
     {
@@ -262,7 +262,7 @@ public:
     // operations below the answer (Analysis.find_asks): where it is yes they are a list's of a
     // program without threads, and unchecked_asked's index is proven in range.
     bool unshared() const { return !detail::shared_now(o_); }
-    SNAKEHEAD_INLINE T at_asked(bool unshared, Int index) const { return element_asked(unshared, index.value()); }
+    SNAKEHEAD_INLINE T at_asked(bool unshared, Int index) const { return element_asked(unshared, index.index()); }
     template <std::signed_integral I>
     SNAKEHEAD_INLINE T at_asked(bool unshared, I index) const
     {
@@ -280,7 +280,7 @@ public:
             return size_shared();
         return Int::of_size(o_->items.size());
     }
-    SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.value(), std::move(value), Asked{unshared}); }
+    SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.index(), std::move(value), Asked{unshared}); }
     template <std::signed_integral I>
     SNAKEHEAD_INLINE void set_asked(bool unshared, I index, T value) const
     {
@@ -344,7 +344,7 @@ public:
     // del xs[i]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
-        const std::int64_t given = index.value();
+        const std::int64_t given = index.index();
         {
             const Locked hold(o_);
             const std::int64_t i = position(given);
@@ -1185,7 +1185,7 @@ public:
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
         const std::int64_t n = size().value();
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -1253,7 +1253,7 @@ template <class Tuple>
 SNAKEHEAD_INLINE auto tuple_index(const Tuple& t, Int index)
 {
     constexpr std::int64_t n = static_cast<std::int64_t>(std::tuple_size_v<Tuple>);
-    std::int64_t i = index.value();
+    std::int64_t i = index.index();
     if (i < 0)
         i += n;
     if (i < 0 || i >= n) [[unlikely]]

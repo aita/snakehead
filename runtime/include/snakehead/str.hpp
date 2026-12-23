@@ -270,7 +270,7 @@ private:
     SNAKEHEAD_INLINE std::int64_t place(Int index) const
     {
         const std::int64_t n = size().value();
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]

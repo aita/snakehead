@@ -4,10 +4,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is an error.
+// A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is its IndexError.
 module;
 
 #include <string_view>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module slice_big;
@@ -16,12 +17,23 @@ import snakehead;
 
 export namespace snk::slice_big {
 
+inline snakehead::Int k{};
+inline bool snk_h_set_k{};
+
 // L4: def main() -> None:
 void main();
 
 // L22: def more() -> None:
-// (The kind of the error is not CPython's for xs[big]: OverflowError here.)
 void more();
+
+// L63: def index(k: int) -> None:
+void index(snakehead::Int k);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, k);
+}
 
 // slice_big.py's top, which the initialisation runs.
 void snk_h_top();
@@ -29,7 +41,7 @@ void snk_h_top();
 // The module's initialisation (slice_big.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L65: main() more()
+// L118: main() more() for k in range(19):
 void snk_h_start();
 
 }  // namespace snk::slice_big

@@ -306,7 +306,7 @@ public:
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
         const std::int64_t n = size().value();
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -423,7 +423,7 @@ public:
 
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
-        const std::int64_t given = index.value();   // (before the lock: a fault past 64 bits)
+        const std::int64_t given = index.index();   // (before the lock: a fault past 64 bits)
         {
             const Locked hold(o_);
             const std::int64_t i = position(given);
@@ -436,7 +436,7 @@ public:
     // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
     SNAKEHEAD_INLINE void set(Int index, Int value) const
     {
-        const std::int64_t given = index.value();
+        const std::int64_t given = index.index();
         bool in_range = false;
         {
             const Locked hold(o_);
@@ -540,7 +540,7 @@ public:
     // del ba[i], del ba[a:b], del ba[a:b:c]
     SNAKEHEAD_INLINE void erase(Int index) const
     {
-        const std::int64_t given = index.value();
+        const std::int64_t given = index.index();
         {
             const LockedWrite hold(o_);
             const std::int64_t i = position(given);

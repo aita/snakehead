@@ -173,6 +173,8 @@ namespace detail {
 // its value when it fits 64 bits; otherwise OverflowError, as a fault (int.cpp's neighbour,
 // errors.cpp), CPython's text for a Py_ssize_t.
 SNAKEHEAD_COLD std::int64_t big_to_i64(bigint::word w);
+// The same for x[n]: CPython's IndexError.
+SNAKEHEAD_COLD std::int64_t big_to_index(bigint::word w);
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -254,6 +256,8 @@ public:
     // The value as a machine integer: a big one that does not fit 64 bits is an OverflowError
     // fault (detail::big_to_i64).
     SNAKEHEAD_INLINE constexpr std::int64_t value() const { return is_small() ? bigint::small_value(w_) : detail::big_to_i64(w_); }
+    // The same of the n in x[n], where it is an IndexError.
+    SNAKEHEAD_INLINE constexpr std::int64_t index() const { return is_small() ? bigint::small_value(w_) : detail::big_to_index(w_); }
     // The value clamped to 64 bits (a slice's bound, which CPython clamps the same way).
     inline std::int64_t clamped() const
     {
@@ -807,6 +811,7 @@ public:
         requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
+    inline constexpr std::int64_t index() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
     static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }
     static inline constexpr Int of_size(std::size_t n) { return static_cast<std::int64_t>(n); }
