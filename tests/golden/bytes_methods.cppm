@@ -7,7 +7,6 @@
 // bytes and bytearray methods: codecs, hex, searching, splitting, joining, stripping.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

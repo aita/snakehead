@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
-92 78 class FrameSummary:
+91 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
 63 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
 74 104 self.filename = filename
@@ -34,8 +34,8 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 230 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
 234 45 _RECURSIVE_CUTOFF = 3
 file std_traceback_frames.cppm std_traceback_frames.py
-23 21 class Box:
-59 85 f: Callable[[int], int] = lambda x: 10 // x
+22 21 class Box:
+58 85 f: Callable[[int], int] = lambda x: 10 // x
 file std_traceback_frames.impl.cpp std_traceback_frames.py
 24 22 def __init__(self, n: int) -> None:
 29 23 self.n = n

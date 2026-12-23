@@ -25,7 +25,7 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
 A file whose first line is `# expect-helper` is not a program: a module beside one, which it
 imports (tests/expect/cycles: import cycles).
 
-    python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...] [--stress]
+    python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...] [--stress] [--shard K/N]
 
 --modules builds them with C++20 modules (snakehead build --modules); the header form is the default; a program whose host API
 is a C++ module must then be rejected with the error that says so, and is skipped. GCC (--cc gcc)
@@ -43,6 +43,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shard
 from oracle import require_oracle
 from reports import normalize
 
@@ -98,6 +99,7 @@ def main() -> int:
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--stress", action="store_true", help="collect at every safe point of the shadow stack (clang and GCC)")
     ap.add_argument("--python", action="append", help="a CPython for the expect-cpython lines (default: this one)")
+    shard.add_option(ap)
     args = ap.parse_args()
     pythons = args.python or [sys.executable]
     for py in pythons:
@@ -107,7 +109,7 @@ def main() -> int:
     skipped = 0
     cpython_checks = 0
     helpers = 0
-    files = sorted((ROOT / "tests" / "expect").glob("*/*.py"))
+    files = args.shard.of(sorted((ROOT / "tests" / "expect").glob("*/*.py")))
     if args.stress:
         os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
@@ -141,7 +143,7 @@ def main() -> int:
             print(f"FAIL {f.name}: no `# expect: TEXT` line")
             failed += 1
             continue
-        out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("" if args.modules else "-headers") + ("-stress" if args.stress else ""))
+        out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("" if args.modules else "-headers") + ("-stress" if args.stress else "") + args.shard.suffix)
         b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out), *form], capture_output=True, text=True)
         headers = not args.modules or args.cc.split("=")[0] == "gcc"
         if headers and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:

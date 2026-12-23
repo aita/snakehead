@@ -10,7 +10,6 @@
 // iterators; zip() stops at its shortest source, taking the sources in order.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

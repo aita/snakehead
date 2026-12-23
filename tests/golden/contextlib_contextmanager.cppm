@@ -13,7 +13,6 @@
 // with its defaults; a function of the program named like the generator the rewrite makes.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module contextlib_contextmanager;

@@ -14,4 +14,4 @@ def handler_raises() -> None: may raise ValueError, RecursionError; noalloc
 def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, BaseException; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, BaseException; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, BaseException; may allocate
-cpp-interface dc96168b8983018b17e65ee474d3bb54
+cpp-interface 25f6774300dfcdb8e4924862729ea68e

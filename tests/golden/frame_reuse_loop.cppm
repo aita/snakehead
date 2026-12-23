@@ -10,7 +10,6 @@
 // raises and the local keeps the old one.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module frame_reuse_loop;

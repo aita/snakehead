@@ -9,7 +9,6 @@
 // is the outer loop's); print()'s sep= and end= (None is the default), also to stderr.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module loop_else_print;

@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file filter_none_generator.cppm filter_none_generator.py
-21 4 def gen(n: int) -> Iterator[int]:
-48 8 def sgen(n: int) -> Iterator[str]:
-74 15 print(list(map(abs, gen(3))))
-81 16 print(list(filter(lambda v: v > 0, gen(3))))
+20 4 def gen(n: int) -> Iterator[int]:
+47 8 def sgen(n: int) -> Iterator[str]:
+73 15 print(list(map(abs, gen(3))))
+80 16 print(list(filter(lambda v: v > 0, gen(3))))
 file filter_none_generator.impl.cpp filter_none_generator.py
 31 5 for i in range(n):
 40 6 yield i

@@ -12,7 +12,6 @@
 // @noraise code lets no exception out but RecursionError: what may raise is caught.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module claims;

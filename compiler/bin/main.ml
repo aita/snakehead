@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* The Snakehead command: check, cpp, build, run, symbolize (specification 7.6). *)
+(* The Snakehead command: check, cpp, hir, build, run, symbolize (specification 7.6). *)
 
 let usage =
   {|usage: snakehead COMMAND FILE [options]
@@ -14,6 +14,8 @@ let usage =
   cpp FILE           write FILE's C++ (a header and a source per module, or with --modules a
                      module interface and an implementation unit), entry point and source map
                      (-o DIR, default .)
+  hir FILE           write FILE's checked program, the HIR, as JSON (docs/design/hir-json.md), for back
+                     ends, passes and checkers in other languages (-o PATH, default the standard output)
   build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build)
   run FILE [-- ARGS] build, then run with ARGS
   symbolize PROG.js [REPORT]
@@ -34,6 +36,9 @@ let usage =
 
 options:
   --project FILE     the project file (default: snakehead.build found upward from FILE)
+  --from-hir         cpp, vm, hir: FILE is a program's HIR as JSON (snakehead hir), not its source.
+                     cpp and vm analyse it again and compile it; hir writes it as it read it, or with --analyse
+                     after the analyses (what each function may raise, the claims...)
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
@@ -48,6 +53,9 @@ options:
                      build(runner=...)): no interrupt checks, so the host cannot interrupt a
                      running script (SPEC.md 4.6); the default, the development kind, has them,
                      as a stand-alone program always does
+  --dump-cpp-tree FILE
+                     cpp: also write the C++ trees of the program, before they are printed, to
+                     FILE as JSON (docs/design/self-hosting.md)
   --no-debug         build without debug information (error reports then lack the Python line)
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
@@ -136,6 +144,8 @@ type opts = {
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
   mutable bigint : bool option;  (** --no-bigint; the project's build(bigint=...) otherwise *)
+  mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
+  mutable analyse : bool;  (** hir --from-hir --analyse *)
 }
 
 let jobs_count n =
@@ -146,7 +156,7 @@ let jobs_count n =
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; formal = false; formal_infer = false; verified_infer = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
-            vm_run = false; device = None; typed_repl = false } in
+            vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -155,8 +165,11 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
+    | "--from-hir" :: rest -> o.from_hir <- true; go rest
+    | "--analyse" :: rest -> o.analyse <- true; go rest
     | "--typed" :: rest -> o.typed_repl <- true; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
@@ -348,13 +361,37 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --timings times a build: use it with build or run");
     exit 2
   end;
+  if !Driver.Tree_dump.path <> None && cmd <> "cpp" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --dump-cpp-tree is for snakehead cpp");
+    exit 2
+  end;
   if o.shipping && cmd <> "build" && cmd <> "run" then begin
     prerr_endline ("snakehead " ^ cmd ^ ": --shipping is a kind of build: use it with build or run");
     exit 2
   end;
+  if o.from_hir && not (List.mem cmd [ "cpp"; "vm"; "hir" ]) then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --from-hir reads a program for cpp, vm or hir");
+    exit 2
+  end;
+  if o.from_hir && o.bigint <> None then begin
+    prerr_endline "--no-bigint is of a program's check: its HIR says what int is";
+    exit 2
+  end;
+  if o.analyse && not (cmd = "hir" && o.from_hir) then begin
+    prerr_endline "--analyse goes with hir --from-hir (a program just checked is analysed)";
+    exit 2
+  end;
   try
+    (* a program read from its HIR: its source's name stands for FILE from here on *)
+    let program, file =
+      if not o.from_hir then (None, file)
+      else
+        let json = Syntax.Parse.read_file file in
+        let source, p = try Hirjson.Read.of_string json with Failure m -> failwith (file ^ ": " ^ m) in
+        if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p;
+        (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
-    Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+    if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
     match cmd with
     | "interp" ->
       let p = Semantic.Front.load_program ~project file in
@@ -460,11 +497,22 @@ let () =
            go (List.combine files dumps));
       print_endline (file ^ ": ok")
     | "vm" ->
-      Vm_cmd.vm ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
+      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
+    | "hir" ->
+      let p = match program with
+        | Some p -> p
+        | None ->
+          let p = Semantic.Front.load_program ~project file in
+          Driver.Build.check_cycle_reads ();
+          p in
+      let json = Hirjson.Write.to_string ~source:file p in
+      (match o.out with
+       | Some out -> Out_channel.with_open_bin out (fun oc -> output_string oc json)
+       | None -> set_binary_mode_out stdout true; print_string json)
     | "cpp" ->
       if o.verified_infer then verified_inference (Semantic.Front.load_program ~project file);
       let modules = Option.value o.modules ~default:project.modules in
-      let g = try Driver.Build.generate ~project ~modules file
+      let g = try Driver.Build.generate ?program ~project ~modules file
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
       let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in

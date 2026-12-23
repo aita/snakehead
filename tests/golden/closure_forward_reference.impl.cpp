@@ -706,10 +706,11 @@ snakehead::str called_in_loop()
     static constexpr snakehead::Function fn_{"called_in_loop", "closure_forward_reference.py", 99};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    std::uint64_t out_room = 0;
     snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
               snakehead::Cell<bool>*, snakehead::list<snakehead::fn<snakehead::Int()>>,
-              snakehead::str, snakehead::Int);
+              snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::safe_point();
     snakehead::Cell<snakehead::Int>* m = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -720,6 +721,7 @@ snakehead::str called_in_loop()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     snakehead::shadow::root<3>(snk_roots_, fs);
+    out_room = 0;
     snakehead::str out_ = "";
     snakehead::shadow::root<4>(snk_roots_, out_);
     for (std::int64_t k_value = 0; k_value < 2; ) {
@@ -736,13 +738,17 @@ snakehead::str called_in_loop()
                     SNK_FRAME(void);
                     // L105: out += str(fs[k]()) + ","
                     snakehead::Int result_1 = fs[k->value]();
+                    snakehead::shadow::root<5>(snk_roots_, result_1);
                     SNK_CHECK(105);
                     snakehead::shadow::root<4>(snk_roots_,
-                                               out_ += snakehead::to_str(result_1) + ",");
+                                               out_ = snakehead::own::append(out_, out_room, snakehead::to_str(result_1), ","));
+                    snakehead::shadow::root<4>(snk_roots_, out_);
+                    snakehead::shadow::root<5>(snk_roots_, result_1);
                 },
                 snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
                     snakehead::shadow::root<4>(snk_roots_,
-                                               out_ += snakehead::type_attr_name(snakehead::type_of(e)) + ",");
+                                               out_ = snakehead::own::append(out_, out_room, snakehead::type_attr_name(snakehead::type_of(e)), ","));
+                    snakehead::shadow::root<4>(snk_roots_, out_);
                 }));
             SNK_PASS
         }
@@ -751,7 +757,7 @@ snakehead::str called_in_loop()
     snk_h_bound_m->value = true;
     // L109: return out + str(fs[0]())
     snakehead::Int result_2 = fs[0]();
-    snakehead::shadow::root<5>(snk_roots_, result_2);
+    snakehead::shadow::root<6>(snk_roots_, result_2);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
     return out_ + snakehead::to_str(result_2);

@@ -8,7 +8,6 @@
 // Each value printed here is a float on both sides, so CPython and the compiled program agree.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>

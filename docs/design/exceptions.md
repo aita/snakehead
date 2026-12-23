@@ -924,8 +924,14 @@ of an uncaught exception writes the fatal error's message, then the report with 
 failed>`, and exits with status 1 (`tests/expect/memory/str_fatal_*`). The `traceback` module is
 `stdlib/traceback.py` (Standard modules). On WebAssembly under node the jump walks V8's
 JavaScript stack instead: its wasm offsets are the native entry's addresses, and
-`llvm-symbolizer`, run by node with the code section's offset as its base (as `emsymbolizer`
-runs it), resolves them when the report or a script reads them. That stack has no addresses to
+`llvm-symbolizer`, run by node, resolves them when the report or a script reads them. An
+address counts from the start of the `.wasm` in the symboliser of Emscripten 7.0.5 and from its
+code section in 4.0.9's (`--adjust-vma` gives that section's offset), and one read the wrong way
+names another function's line: each run also asks for the address of the runtime's own call,
+whose line it knows, and the way that finds it is kept. The release link stops at `-O1`, since
+from `-O2` Binaryen rewrites the DWARF and loses the ranges of inlined functions (a function
+named twice, a line of its region's start): aobench is about 5% slower for it, and a build with
+`--no-debug` keeps `-O2`. That stack has no addresses to
 compare with the record's, so the walk ends at the frame of a function holding a record (each
 `SNAKEHEAD_NOINLINE`, a wasm function of its own) found by count: `Context::holders` counts the
 holders' frames alive (`HolderFrame`; a finally or `__exit__` runs in its holder's frame after
@@ -1227,7 +1233,7 @@ no exit has more to do than return. The line is the Python line, the constant of
   the caller's test (question 3).
 - **The traceback entry is decided per function, not per translation unit.** `SNK_HERE_(line)`
   (internal to the header) is
-  `if constexpr (snk_fn_ != nullptr) snakehead::tb_here(snk_fn_, line);`. A library frame
+  `if constexpr (snk_named_) snakehead::tb_here(snk_fn_, line);`. A library frame
   then compiles to a plain return (question 3: library frames do not appear), and the text of
   library code has the same shape as user code. A define set per translation unit would not
   work in the header form (SPEC.md 7.3): the inline bodies of `stdlib/` headers are included

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file big_int_owners.cppm big_int_owners.py
 0 52 main()
-26 19 get: Callable[[], int] = lambda: a + b
+25 19 get: Callable[[], int] = lambda: a + b
 file big_int_owners.impl.cpp big_int_owners.py
 0 52 main()
 23 6 def twice(n: int) -> None:

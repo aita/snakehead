@@ -1,0 +1,40 @@
+; what the design asks of small CPUs: a 16-bit address unit, big-endian, a flash memory of its own
+; with wider pointers
+; only interp: no compiled backend has these
+; run $sum() = 60
+; run $high() = 0x1234
+; run $far(1) = 20
+; undefined $write_flash(): which is constant
+layout unit=16 endian=big ptr=16 ptr<flash>=32
+const<flash> $t : [3 x i16] = { 10, 20, 30 }
+export fn $far(i16 %i) -> i16 {
+@entry:
+    %p = addr [3 x i16], $t[%i]
+    %v = load i16 %p
+    ret %v
+}
+export fn $sum() -> i16 {
+@entry:
+    br @loop(0, 0)
+@loop(i32 %i, i16 %s):
+    %p = ptradd $t, %i
+    %v = load i16 %p
+    %s2 = add %s, %v
+    %i2 = add %i, 1
+    %more = icmp slt %i2, 3
+    brif %more, @loop(%i2, %s2), @out
+@out:
+    ret %s2
+}
+export fn $high() -> i16 {
+@entry:
+    %a = slot [2 x i16]
+    store i32 0x12345678, %a
+    %v = load i16 %a
+    ret %v
+}
+export fn $write_flash() {
+@entry:
+    store i16 1, $t
+    ret
+}

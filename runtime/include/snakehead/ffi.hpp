@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// snakehead.ffi (tier 1 step 1): what generated code needs to call a C
-// function of a module that cffi generates (a build file's cdef and set_source; COMPILER.md,
-// "snakehead.ffi").
+// snakehead.ffi (tier 1): what generated code needs to call a C function of a module that cffi
+// generates (a build file's cdef and set_source; docs/hosts.md, "snakehead.ffi"), and cdata, the
+// C values a program holds: pointers, arrays, the memory ffi.new makes, ffi.buffer.
 //
 // On desktop, with set_source's libraries=, the generated module opens each library and looks
 // each function up once, when the program starts (a variable's initializer), and calls it
@@ -13,11 +13,17 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <limits>
+#include <string>
+#include <string_view>
 #include <type_traits>
 #endif
 
+#include "bytes.hpp"
 #include "core.hpp"
+#include "list.hpp"
+#include "str.hpp"
 
 SNAKEHEAD_EXPORT namespace snakehead::ffi {
 
@@ -42,7 +48,7 @@ void missing(const char* mod, const char* name);
 void result_overflow();
 
 // An int argument that does not fit its C type: cffi's OverflowError, reported the same way.
-void overflow(std::int64_t v, int bits, bool is_unsigned);
+void overflow(std::int64_t v, int bits, bool is_unsigned, const char* name = nullptr);
 void negative_unsigned();
 // one past 64 bits (big integers): CPython's OverflowError of the conversion
 void too_big();
@@ -55,10 +61,11 @@ SNAKEHEAD_INLINE void* either(void* a, void* b)
 }
 
 // Whether a Python int fits the C integer type T, as cffi checks an argument; an OverflowError
-// with cffi's message when it does not ("integer 300 does not fit '8-bit unsigned int'").
+// with cffi's message when it does not ("integer 300 does not fit '8-bit unsigned int'"; an enum's
+// has its name).
 template <class T>
     requires std::is_integral_v<T>
-SNAKEHEAD_INLINE bool fits(Int v)
+SNAKEHEAD_INLINE bool fits(Int v, const char* name = nullptr)
 {
 #if SNAKEHEAD_BIGINT
     if (!v.is_small()) [[unlikely]] {
@@ -87,14 +94,14 @@ SNAKEHEAD_INLINE bool fits(Int v)
         }
         if constexpr (bits < 64) {
             if (static_cast<std::uint64_t>(x) > static_cast<std::uint64_t>((std::numeric_limits<T>::max)())) [[unlikely]] {
-                overflow(x, bits, true);
+                overflow(x, bits, true, name);
                 return false;
             }
         }
     }
     else if constexpr (bits < 64) {
         if (x < static_cast<std::int64_t>((std::numeric_limits<T>::min)()) || x > static_cast<std::int64_t>((std::numeric_limits<T>::max)())) [[unlikely]] {
-            overflow(x, bits, false);
+            overflow(x, bits, false, name);
             return false;
         }
     }
@@ -135,5 +142,612 @@ using result_t = decltype(result(std::declval<T>()));
 SNAKEHEAD_INLINE Int int_result(std::int64_t r) { return Int(r); }
 SNAKEHEAD_INLINE Int int_result(std::uint64_t r) { return Int::from_u64(r); }
 #endif
+
+// -- cdata ---------------------------------------------------------------------------------
+//
+// A cdata's C type is known when compiling (Cdata_check), so the operations below take the C++
+// type of what they read or write as a template argument, and check only what cffi checks when it
+// runs: an index, a null pointer, an integer's range. Their errors are pending exceptions, with
+// cffi's classes and messages.
+
+// A C type as cffi names it: what repr(), the error messages and the sizes need of it. Generated
+// code defines one, a constant, for each type whose cdata it makes.
+enum class CKind : std::uint8_t { void_, number, pointer, array, record, function };
+
+// An enum's enumerator: its value, or the C function that gives the header's (constant())
+struct EnumName {
+    const char* name;
+    std::int64_t value;
+    unsigned long long (*header)(int*);
+};
+struct CType {
+    const char* name;            // cffi's: "int *", "char[]", "struct point"
+    CKind kind;
+    std::size_t bytes;           // its size; a record's is at `layout`, an array's is its items'
+    const CType* item;           // what a pointer points to, an array's items
+    std::int64_t length;         // T[n]: n; -1 otherwise
+    const std::size_t* layout;   // a record: its size, then its fields' offsets, which the C
+                                 // compiler computed (Ffi.c_unit); null for an opaque one
+    const EnumName* names = nullptr;   // an enum's, ended by a null name
+    bool is_unsigned = false;          // a number's: an unsigned integer type
+    inline std::size_t size() const
+    {
+        if (kind == CKind::record)
+            return layout != nullptr ? layout[0] : 0;
+        if (kind == CKind::array)
+            return static_cast<std::size_t>(length < 0 ? 0 : length) * item->size();
+        return bytes;
+    }
+};
+
+// `void *` and `char *`, whose cdata the runtime itself makes (ffi.NULL, a bytes passed to C).
+extern const CType void_type, char_type, void_pointer_type, char_pointer_type;
+
+// Memory of ffi.new: a heap object that owns a block of C's heap, freed by its finalizer when
+// the collector finds it unreachable. Every cdata made from one refers to it (CData::owner), so
+// the block lives as long as any pointer into it that the program holds.
+struct CMemory : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    void* block = nullptr;
+    std::size_t bytes = 0;
+    static void finalize(Object* o) noexcept;
+};
+
+// A cdata: a C pointer, an array, a struct, or a number ffi.cast made. Immutable but for the C
+// memory it refers to.
+struct CData : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    const CType* type = nullptr;
+    unsigned char* data = nullptr;   // the pointer's value; an array's or a struct's address
+    std::int64_t length = -1;        // an array's length
+    Object* owner = nullptr;         // what keeps `data` alive: a CMemory, a bytes; null for C's own
+    bool owns = false;               // ffi.new's own result (cffi: "owning"), indexed by 0 alone
+    std::uint64_t number = 0;        // a number's bits (a double's, a signed or unsigned integer's)
+
+    inline void trace_fields(Tracer& t) const { t.edge(owner); }
+    str repr_() const;
+    inline bool eq_(const CData* other) const { return data == other->data && number == other->number; }
+    // CPython's hash of a pointer: the address, its low bits (zeros of the alignment) rotated away
+    inline Int hash_() const
+    {
+        const auto a = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(data));
+        return Int(static_cast<std::int64_t>((a >> 4) | (a << 60)));
+    }
+    // the bytes of the memory it is (an array's, a struct's) or points to
+    inline std::size_t size() const { return type->kind == CKind::array ? static_cast<std::size_t>(length) * type->item->size() : type->size(); }
+    inline std::size_t target_size() const { return type->kind == CKind::pointer ? type->item->size() : size(); }
+};
+inline std::uint64_t hash_key(const CData* c) { return snakehead::hash_key(c->hash_()); }
+inline bool key_equal(const CData* a, const CData* b) { return a->eq_(b); }
+
+// ffi.buffer(cdata, size): its memory as bytes, read and written in place.
+struct Buffer : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    unsigned char* data = nullptr;
+    std::int64_t size = 0;
+    Object* owner = nullptr;
+    inline void trace_fields(Tracer& t) const { t.edge(owner); }
+    str repr_() const;
+};
+
+CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner);
+
+namespace detail {
+// The errors, out of line, each a pending exception.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_bad_index(const CData* c, Int i);   // at() below found it bad
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_null(const CData* c);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_does_not_fit(Int v, bool is_unsigned, const char* name);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_not_one_byte(const char* name);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_too_many(const char* what, const CType* type, std::int64_t given);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_result_overflow();
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_bad_bool(unsigned value);
+}  // namespace detail
+
+// A C value as the Python value cffi gives: an int, a float, a bool, a bytes of length 1.
+SNAKEHEAD_INLINE bytes of_char(char v) { return bytes(std::string_view(&v, 1)); }
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto to_python(T v)
+{
+    if constexpr (std::is_same_v<T, char>)
+        return of_char(v);
+    else if constexpr (std::is_same_v<T, bool>)
+        return v;
+    else if constexpr (std::is_floating_point_v<T>)
+        return static_cast<double>(v);
+    else if constexpr (std::is_unsigned_v<T> && sizeof(T) == 8) {
+#if SNAKEHEAD_BIGINT
+        return Int::from_u64(v);
+#else
+        if (v > static_cast<T>(INT64_MAX)) [[unlikely]]
+            return detail::raise_result_overflow(), Int{};
+        return Int(static_cast<std::int64_t>(v));
+#endif
+    }
+    else
+        return Int(static_cast<std::int64_t>(v));
+}
+template <class T>
+using python_t = decltype(to_python(std::declval<T>()));
+// The C value at p. A bool's byte may be any, and a C++ bool only 0 or 1: cffi's ValueError.
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> read_value(const unsigned char* p)
+{
+    if constexpr (std::is_same_v<T, bool>) {
+        if (*p > 1) [[unlikely]]
+            return detail::raise_bad_bool(*p), false;
+        return *p != 0;
+    }
+    else {
+        T v;
+        std::memcpy(&v, p, sizeof v);
+        return to_python(v);
+    }
+}
+
+// lib.NAME of a constant whose value is the header's: what the C translation unit's function
+// for it gives
+template <unsigned long long (*F)(int*)>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int constant()
+{
+    int negative = 0;
+    const unsigned long long v = F(&negative);
+    return negative != 0 ? Int(static_cast<std::int64_t>(v)) : to_python(static_cast<std::uint64_t>(v));
+}
+
+// lib.NAME of a function extern "Python" declares: a pointer to the C function
+template <const CType& T, const void* const* A>
+SNAKEHEAD_INLINE CData* function()
+{
+    return make_cdata(T, const_cast<void*>(*A), -1, nullptr);
+}
+
+// Runs a function of the program's that C called: f(converting) under a host entry, so that an
+// exception it leaves stops here and is printed, as cffi prints it (converting: while the
+// result was made a C value). The collector takes no step while it runs: C's frames hold
+// references it does not see.
+SNAKEHEAD_COLD void callback_failed(const char* name, bool converting, BaseException* e);
+template <class F>
+void callback(const char* name, F&& f)
+{
+    bool converting = false;
+    const Outcome r = enter([&] { f(converting); });
+    if (r.failed && r.stopped == Fatal::none) [[unlikely]]
+        callback_failed(name, converting, r.raised);
+}
+// After a C function that may have called back: a fatal error that stopped the program's code
+// there goes on outward from here.
+SNAKEHEAD_INLINE void called_back()
+{
+    if (stopped() != Fatal::none) [[unlikely]]
+        snakehead::detail::stop_again(stopped());
+}
+// A struct argument of a callback: a copy, as C's own ends with the call
+SNAKEHEAD_RAISES CData* copied_record(const CType& type, const void* from);
+// and a struct result, written where C takes it
+SNAKEHEAD_INLINE void give_record(void* to, const CData* c) { std::memcpy(to, c->data, c->size()); }
+
+// Whether v fits the C integer type T, without an error.
+template <class T>
+SNAKEHEAD_INLINE bool in_range(Int v)
+{
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) [[unlikely]] {
+        std::int64_t w = 0;
+        std::uint64_t u = 0;
+        if constexpr (sizeof(T) < 8)
+            return false;
+        else if constexpr (std::is_unsigned_v<T>)
+            return v.sign() > 0 && bigint::to_u64(v.word(), u);
+        else
+            return bigint::to_i64(v.word(), w);
+    }
+#endif
+    const std::int64_t x = v.value();
+    if constexpr (std::is_unsigned_v<T>)
+        return x >= 0 && (sizeof(T) == 8 || static_cast<std::uint64_t>(x) <= static_cast<std::uint64_t>((std::numeric_limits<T>::max)()));
+    else
+        return x >= static_cast<std::int64_t>((std::numeric_limits<T>::min)()) && x <= static_cast<std::int64_t>((std::numeric_limits<T>::max)());
+}
+
+// Writes a Python value at p as a T, checked as cffi checks an initializer of the C type
+// [type]; false with an exception pending when it does not fit.
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool store(unsigned char* p, const python_t<T>& v, const CType* type)
+{
+    T x;
+    if constexpr (std::is_same_v<T, char>) {
+        if (v.view().size() != 1) [[unlikely]]
+            return detail::raise_not_one_byte(type->name), false;
+        x = v.view()[0];
+    }
+    else if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>) {
+        if (!in_range<T>(v)) [[unlikely]]
+            return detail::raise_does_not_fit(v, std::is_unsigned_v<T>, type->name), false;
+        x = static_cast<T>(v.low_bits());
+    }
+    else
+        x = static_cast<T>(v);
+    std::memcpy(p, &x, sizeof x);
+    return true;
+}
+
+// The address of item i of a pointer or an array, its items of `size` bytes: null with cffi's
+// error pending where cffi raises (an index out of an array, any but 0 of an owning pointer,
+// a null pointer).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE unsigned char* at(const CData* c, Int i, std::size_t size)
+{
+#if SNAKEHEAD_BIGINT
+    if (!i.is_small()) [[unlikely]]
+        return detail::raise_bad_index(c, i), nullptr;
+#endif
+    const std::int64_t k = i.value();
+    if (c->length >= 0 ? static_cast<std::uint64_t>(k) >= static_cast<std::uint64_t>(c->length)
+                       : (c->data == nullptr || (c->owns && k != 0))) [[unlikely]]
+        return detail::raise_bad_index(c, i), nullptr;
+    return reinterpret_cast<unsigned char*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(k) * size);
+}
+
+// c[i], a number or a char
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> item(const CData* c, Int i)
+{
+    const unsigned char* p = at(c, i, sizeof(T));
+    if (p == nullptr) [[unlikely]]
+        return python_t<T>{};
+    return read_value<T>(p);
+}
+// A cdata read from C memory at p: the pointer stored there, or the array or struct that is there
+CData* read_cdata(const CType& type, unsigned char* p, Object* owner);
+// c[i], a pointer, an array or a struct of the type T
+template <const CType& T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* item_cdata(const CData* c, Int i)
+{
+    unsigned char* p = at(c, i, T.size());
+    if (p == nullptr) [[unlikely]]
+        return nullptr;
+    CData* r = read_cdata(T, p, c->owner);
+    // ffi.new("struct s *")[0] is the struct it owns (cffi's repr)
+    r->owns = c->owns && c->length < 0 && T.kind == CKind::record;
+    return r;
+}
+
+// A struct's member: the address of the one at offset L[K] of the struct p points to or is, null
+// with cffi's RuntimeError pending where p is a null pointer (CPython's cffi does not test it
+// there: the program crashes).
+template <const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE unsigned char* member(const CData* c)
+{
+    if (c->data == nullptr) [[unlikely]]
+        return detail::raise_null(c), nullptr;
+    return c->data + L[K];
+}
+// p.name, a number or a char; a pointer, an array or a struct of the type T
+template <class T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> field(const CData* c)
+{
+    const unsigned char* p = member<L, K>(c);
+    if (p == nullptr) [[unlikely]]
+        return python_t<T>{};
+    return read_value<T>(p);
+}
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_cdata(const CData* c)
+{
+    unsigned char* p = member<L, K>(c);
+    return p != nullptr ? read_cdata(T, p, c->owner) : nullptr;
+}
+
+// c[i] = v; gives c, so that an initializer is a chain of them
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_item(CData* c, Int i, const python_t<T>& v)
+{
+    unsigned char* p = at(c, i, sizeof(T));
+    if (p != nullptr) [[likely]]
+        store<T>(p, v, c->type->item);
+    return c;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_item_pointer(CData* c, Int i, const CData* v)
+{
+    unsigned char* p = at(c, i, sizeof(void*));
+    if (p != nullptr) [[likely]]
+        std::memcpy(p, &v->data, sizeof(void*));
+    return c;
+}
+
+// p.name = v (F: the member's type)
+template <class T, const CType& F, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field(CData* c, const python_t<T>& v)
+{
+    unsigned char* p = member<L, K>(c);
+    if (p != nullptr) [[likely]]
+        store<T>(p, v, &F);
+    return c;
+}
+template <const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_field_pointer(CData* c, const CData* v)
+{
+    unsigned char* p = member<L, K>(c);
+    if (p != nullptr) [[likely]]
+        std::memcpy(p, &v->data, sizeof(void*));
+    return c;
+}
+// A whole struct or array stored over another of its type
+SNAKEHEAD_INLINE CData* copy(CData* to, const CData* from)
+{
+    std::memmove(to->data, from->data, to->size());
+    return to;
+}
+// ffi.addressof(p, "name"): a pointer of type T to the member
+template <const CType& T, const std::size_t* L, int K>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_address(const CData* c)
+{
+    unsigned char* p = member<L, K>(c);
+    return p != nullptr ? make_cdata(T, p, -1, c->owner) : nullptr;
+}
+template <const std::size_t* L, int K>
+SNAKEHEAD_INLINE Int offset()
+{
+    return Int(static_cast<std::int64_t>(L[K]));
+}
+
+// ffi.new("T *") and ffi.new("T[n]"): zeroed memory the cdata owns
+SNAKEHEAD_RAISES CData* new_cdata(const CType& type, Int length);
+// the struct a C function returns by value: memory for it, which the cdata owns
+SNAKEHEAD_RAISES CData* new_record(const CType& type);
+template <const CType& T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* new_item()
+{
+    return new_cdata(T, -1);
+}
+template <const CType& T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* new_array(Int length)
+{
+    return new_cdata(T, length);
+}
+
+// An array's items from a bytes (char, signed char, unsigned char: a NUL after it where there is
+// room), or from a list; IndexError past its length.
+SNAKEHEAD_RAISES bool fill_bytes(unsigned char* p, const CType* type, std::int64_t length, std::string_view v);
+template <class T>
+SNAKEHEAD_RAISES bool fill_list(unsigned char* p, const CType* type, std::int64_t length, const list<python_t<T>>& xs)
+{
+    if (xs.size().value() > length) [[unlikely]]
+        return detail::raise_too_many("too many initializers for '", type, xs.size().value()), false;
+    for (const auto& x : xs) {
+        if (!store<T>(p, x, type->item)) [[unlikely]]
+            return false;
+        p += sizeof(T);
+    }
+    return true;
+}
+SNAKEHEAD_RAISES bool fill_pointers(unsigned char* p, const CType* type, std::int64_t length, const list<CData*>& xs);
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_bytes(CData* c, const bytes& v) { return fill_bytes(c->data, c->type, c->length, v.view()), c; }
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_list(CData* c, const list<python_t<T>>& xs) { return fill_list<T>(c->data, c->type, c->length, xs), c; }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* set_pointers(CData* c, const list<CData*>& xs) { return fill_pointers(c->data, c->type, c->length, xs), c; }
+// ffi.new("T[]", v): as long as v, and a bytes' NUL
+template <const CType& T>
+SNAKEHEAD_RAISES CData* new_of_bytes(const bytes& v)
+{
+    CData* c = new_cdata(T, v.size() + Int(1));
+    return c != nullptr ? set_bytes(c, v) : c;
+}
+template <const CType& T, class E>
+SNAKEHEAD_RAISES CData* new_of_list(const list<python_t<E>>& xs)
+{
+    CData* c = new_cdata(T, xs.size());
+    return c != nullptr ? set_list<E>(c, xs) : c;
+}
+template <const CType& T>
+SNAKEHEAD_RAISES CData* new_of_pointers(const list<CData*>& xs)
+{
+    CData* c = new_cdata(T, xs.size());
+    return c != nullptr ? set_pointers(c, xs) : c;
+}
+
+// ffi.NULL, and what a C function's `T *` parameter takes: a cdata's address, a bytes' own
+// bytes (alive while the cdata is; a moving collector would have to pin it for the call)
+SNAKEHEAD_INLINE CData* null() { return make_cdata(void_pointer_type, nullptr, -1, nullptr); }
+SNAKEHEAD_INLINE CData* of_bytes(const bytes& b)
+{
+    return make_cdata(char_pointer_type, const_cast<char*>(b.c_str()), -1, b.object());
+}
+// a bytes literal's: a constant of the program, with its NUL, which C may write to (cffi passes
+// the address of the bytes object's own bytes)
+template <std::size_t N>
+struct Literal {
+    char text[N];
+    consteval Literal(const char (&s)[N])
+    {
+        for (std::size_t i = 0; i < N; ++i)
+            text[i] = s[i];
+    }
+};
+template <Literal S>
+inline constinit auto literal_bytes = S;
+template <Literal S>
+SNAKEHEAD_INLINE CData* of_literal()
+{
+    return make_cdata(char_pointer_type, literal_bytes<S>.text, -1, nullptr);
+}
+// A C function's pointer result
+template <const CType& T>
+SNAKEHEAD_INLINE CData* of_pointer(const void* p)
+{
+    return make_cdata(T, const_cast<void*>(p), -1, nullptr);
+}
+// a function pointer's
+template <const CType& T, class R, class... A>
+SNAKEHEAD_INLINE CData* of_pointer(R (*p)(A...))
+{
+    return make_cdata(T, reinterpret_cast<void*>(p), -1, nullptr);
+}
+// Whether a `char` argument is a bytes of length 1; cffi's TypeError otherwise, reported as fits
+// reports its error
+bool one_byte(const bytes& b);
+
+// p == q, p < q...: the addresses
+SNAKEHEAD_INLINE bool same(const CData* a, const CData* b) { return a->data == b->data; }
+SNAKEHEAD_INLINE bool less(const CData* a, const CData* b) { return reinterpret_cast<std::uintptr_t>(a->data) < reinterpret_cast<std::uintptr_t>(b->data); }
+SNAKEHEAD_INLINE bool is_null(const CData* c) { return c->data == nullptr; }
+
+// p + n, a - n: a pointer of p's own type, which a hint may have called a `void *` (as_declared),
+// or of type T, to an array's items; p - q: how many items apart
+template <const CType& T>
+SNAKEHEAD_INLINE CData* add(const CData* c, Int n)
+{
+    const CType& t = c->type->kind == CKind::pointer ? *c->type : T;
+    const std::uintptr_t step = c->type->item->kind == CKind::void_ ? 1 : c->type->item->size();
+    return make_cdata(t, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(c->data) + static_cast<std::uintptr_t>(n.low_bits()) * step), -1, c->owner);
+}
+template <const CType& T>
+SNAKEHEAD_INLINE CData* subtract(const CData* c, Int n)
+{
+    const CType& t = c->type->kind == CKind::pointer ? *c->type : T;
+    const std::uintptr_t step = c->type->item->kind == CKind::void_ ? 1 : c->type->item->size();
+    return make_cdata(t, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(c->data) - static_cast<std::uintptr_t>(n.low_bits()) * step), -1, c->owner);
+}
+SNAKEHEAD_RAISES Int distance(const CData* a, const CData* b);
+
+SNAKEHEAD_INLINE Int length(const CData* c) { return Int(c->length); }
+SNAKEHEAD_INLINE Int size_of(const CData* c) { return Int(static_cast<std::int64_t>(c->type->kind == CKind::pointer ? sizeof(void*) : c->size())); }
+template <const CType& T>
+SNAKEHEAD_INLINE Int size_of_type()
+{
+    return Int(static_cast<std::int64_t>(T.size()));
+}
+
+// list(a) of an array
+template <class T>
+SNAKEHEAD_RAISES list<python_t<T>> to_list(const CData* c)
+{
+    list<python_t<T>> out;
+    for (std::int64_t i = 0; i < c->length; ++i) {
+        out.append(item<T>(c, i));
+        if (raised()) [[unlikely]]
+            break;
+    }
+    return out;
+}
+template <const CType& T>
+list<CData*> to_list_cdata(const CData* c)
+{
+    list<CData*> out;
+    for (std::int64_t i = 0; i < c->length; ++i)
+        out.append(item_cdata<T>(c, i));
+    return out;
+}
+
+// ffi.string(p, maxlen) of a char, signed char or unsigned char pointer or array: the bytes up to
+// the first NUL, within maxlen (< 0: no limit) and an array's length
+SNAKEHEAD_RAISES bytes string(const CData* c, Int maxlen);
+
+// ffi.cast: to a pointer (from a pointer or an integer), to a number (from a number, a pointer)
+template <const CType& T>
+SNAKEHEAD_INLINE CData* cast_pointer(const CData* c)
+{
+    return make_cdata(T, c->data, -1, c->owner);
+}
+// A cdata where the program declares another C type that takes it (an array as a pointer, a
+// `void *` as an `int *`): the same object, as under CPython, which converts nothing there
+SNAKEHEAD_INLINE CData* as_declared(const CData* c) { return const_cast<CData*>(c); }
+// A `void *` where a pointer of type T is declared: the same object when it is null (ffi.NULL).
+// Another one could not be read under CPython, whose cffi wants the ffi.cast this makes of it.
+template <const CType& T>
+SNAKEHEAD_INLINE CData* from_void(const CData* c)
+{
+    return c != nullptr && c->data != nullptr && c->type->item->kind == CKind::void_ ? make_cdata(T, c->data, -1, c->owner) : const_cast<CData*>(c);
+}
+template <const CType& T>
+SNAKEHEAD_INLINE CData* cast_address(Int v)
+{
+    return make_cdata(T, reinterpret_cast<void*>(static_cast<std::uintptr_t>(v.low_bits())), -1, nullptr);
+}
+CData* make_number(const CType& type, std::uint64_t bits);
+template <const CType& T, class N>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* cast_int(Int v)
+{
+    if constexpr (std::is_floating_point_v<N>) {
+        const double x = to_float(v);
+        if (raised()) [[unlikely]]
+            return nullptr;
+        const double d = static_cast<double>(static_cast<N>(x));
+        std::uint64_t bits;
+        std::memcpy(&bits, &d, sizeof bits);
+        return make_number(T, bits);
+    }
+    else if constexpr (std::is_same_v<N, bool>)
+        return make_number(T, v.sign() != 0 ? 1 : 0);
+    else if constexpr (std::is_same_v<N, char>)
+        return make_number(T, static_cast<unsigned char>(v.low_bits()));
+    else
+        return make_number(T, static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<N>(v.low_bits()))));
+}
+// The low 64 bits of int(v)
+SNAKEHEAD_RAISES std::uint64_t truncated_bits(double v);
+template <const CType& T, class N>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* cast_float(double v)
+{
+    if constexpr (std::is_floating_point_v<N>) {
+        const double d = static_cast<double>(static_cast<N>(v));
+        std::uint64_t bits;
+        std::memcpy(&bits, &d, sizeof bits);
+        return make_number(T, bits);
+    }
+    else if constexpr (std::is_same_v<N, bool>)
+        return make_number(T, v != 0 ? 1 : 0);
+    else {
+        const std::uint64_t bits = truncated_bits(v);
+        if (raised()) [[unlikely]]
+            return nullptr;
+        if constexpr (std::is_same_v<N, char>)
+            return make_number(T, static_cast<unsigned char>(bits));
+        else
+            return make_number(T, static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<N>(bits))));
+    }
+}
+template <const CType& T, class N>
+SNAKEHEAD_INLINE CData* cast_from_pointer(const CData* c)
+{
+    return make_number(T, static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<N>(reinterpret_cast<std::uintptr_t>(c->data)))));
+}
+// int(x), float(x) of a number cdata whose C type is N
+template <class N>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int number_int(const CData* c)
+{
+    if constexpr (std::is_unsigned_v<N> && sizeof(N) == 8)
+        return to_python(c->number);
+    else
+        return Int(static_cast<std::int64_t>(c->number));
+}
+SNAKEHEAD_INLINE double number_float(const CData* c)
+{
+    double d;
+    std::memcpy(&d, &c->number, sizeof d);
+    return d;
+}
+
+// ffi.memmove(to, from, n), of cdata and bytes
+SNAKEHEAD_RAISES void move_bytes(void* to, const void* from, Int n);
+SNAKEHEAD_INLINE const void* bytes_of(const CData* c) { return c->data; }
+SNAKEHEAD_INLINE const void* bytes_of(const Buffer* b) { return b->data; }
+SNAKEHEAD_INLINE const void* bytes_of(const ByteView& b) { return b.data; }
+template <class A, class B>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const A& to, const B& from, Int n)
+{
+    move_bytes(const_cast<void*>(bytes_of(to)), bytes_of(from), n);
+}
+
+// ffi.buffer(c, size) (size < 0: the whole of what c points to or is), its bytes and items
+Buffer* buffer(const CData* c, Int size);
+SNAKEHEAD_INLINE Int buffer_length(const Buffer* b) { return Int(b->size); }
+SNAKEHEAD_INLINE bytes buffer_bytes(const Buffer* b) { return bytes(std::string_view(reinterpret_cast<const char*>(b->data), static_cast<std::size_t>(b->size))); }
+bytes buffer_slice(const Buffer* b, Int start, Int stop);
+SNAKEHEAD_RAISES bytes buffer_item(const Buffer* b, Int i);
+SNAKEHEAD_RAISES void set_buffer_item(const Buffer* b, Int i, const bytes& v);
+SNAKEHEAD_RAISES void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v);
 
 }  // namespace snakehead::ffi

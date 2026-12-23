@@ -180,16 +180,39 @@ EM_JS(int, snakehead_wasm_walk, (std::uint32_t* out, int cap, int holder), {
 
 // llvm-symbolizer's answer for the wasm offsets [list] (" 0x1 0x2 ..."), each address's line and
 // then its frames' "file:line:column" lines, innermost first (--addresses); none where it cannot be
-// run. The DWARF's addresses start at the code section, as emsymbolizer reads them: --adjust-vma
-// is the code section's offset in the .wasm. The symboliser is emsdk's (EMSDK, which emsdk_env
-// sets), else the first on the PATH.
-EM_JS(int, snakehead_wasm_symbolize, (const char* list), {
+// run. The symboliser is emsdk's (EMSDK, which emsdk_env sets), else the first on the PATH.
+// What an address counts from is the symboliser's own: from the start of the .wasm, as V8's offsets
+// do (Emscripten 7.0.5's LLVM), or from its code section, whose offset --adjust-vma then gives
+// (Emscripten 4.0.9's); read the wrong way an offset gives another function's line. So each run asks
+// for one more address first, that of the call of this function, which is at report.cpp's line
+// [line]: the way that finds it is the right one, kept for the later runs. (A build without debug
+// information has no line for it either way: its answer has none for the others.)
+EM_JS(int, snakehead_wasm_symbolize, (const char* list, int line), {
     try {
         if (typeof require === "undefined" || typeof __filename === "undefined")
             return -1;
-        var fs = require("fs");
+        // the innermost wasm frame: the caller
+        var own = /wasm-function[[][0-9]+]:(0x[0-9a-f]+)/.exec(globalThis.snakeheadTakeStack(10).text);
+        if (own === null)
+            return -1;
+        var addresses = [own[1]].concat(UTF8ToString(list).split(" ").filter(function(a) { return a.length > 0; }));
         var wasm = __filename.replace(/[.]js$/, "") + ".wasm";
-        var bytes = fs.readFileSync(wasm);
+        var ask = function(way) {
+            var out = require("child_process").execFileSync(way.tool, ["--obj=" + wasm, "--adjust-vma=" + way.base, "--functions=none", "--addresses"].concat(addresses),
+                                                            {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]});
+            // the first address's frames, and the answer for the others
+            var next = out.indexOf("\n0x");
+            var first = next < 0 ? out : out.substring(0, next);
+            return {out: next < 0 ? "" : out.substring(next + 1), found: first.indexOf("report.cpp:" + line + ":") >= 0,
+                    lines: /:[1-9][0-9]*:[0-9]+/.test(first)};
+        };
+        var answer = function(asked) {
+            globalThis.snakeheadAnswer = asked.out;
+            return lengthBytesUTF8(asked.out);
+        };
+        if (globalThis.snakeheadSymbolizer !== undefined)
+            return answer(ask(globalThis.snakeheadSymbolizer));
+        var bytes = require("fs").readFileSync(wasm);
         var p = 8;
         var code = -1;
         while (p < bytes.length) {
@@ -215,14 +238,20 @@ EM_JS(int, snakehead_wasm_symbolize, (const char* list), {
         if (process.env.EMSDK)
             tools.push(require("path").join(process.env.EMSDK, "upstream", "bin", exe));
         tools.push(exe);
-        var args = ["--obj=" + wasm, "--adjust-vma=" + code, "--functions=none", "--addresses"];
-        var addresses = UTF8ToString(list).trim();
-        if (addresses.length > 0)
-            args = args.concat(addresses.split(" "));
         for (var i = 0; i < tools.length; i++) {
             try {
-                globalThis.snakeheadAnswer = require("child_process").execFileSync(tools[i], args, {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]});
-                return lengthBytesUTF8(globalThis.snakeheadAnswer);
+                var from_file = {tool: tools[i], base: 0};
+                var from_code = {tool: tools[i], base: code};
+                var by_file = ask(from_file);
+                if (by_file.found) {
+                    globalThis.snakeheadSymbolizer = from_file;
+                    return answer(by_file);
+                }
+                var by_code = ask(from_code);
+                if (by_code.found || (!by_file.lines && !by_code.lines)) {
+                    globalThis.snakeheadSymbolizer = from_code;
+                    return answer(by_code);
+                }
             } catch (e) {
             }
         }
@@ -980,7 +1009,7 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
         list += hex;
     }
     std::string rows;
-    if (!snakehead_wasm_answer(snakehead_wasm_symbolize(list.c_str()), rows))
+    if (!snakehead_wasm_answer(snakehead_wasm_symbolize(list.c_str(), __LINE__), rows))
         return out;
     std::size_t k = 0;
     bool started = false;
@@ -1357,7 +1386,7 @@ bool wasm_frames_read(const std::string& where)
 {
     static const bool runs = [] {
         std::string answer;
-        return snakehead_wasm_answer(snakehead_wasm_symbolize(""), answer);
+        return snakehead_wasm_answer(snakehead_wasm_symbolize("", __LINE__), answer);
     }();
     return runs && !where.empty();
 }
@@ -1710,6 +1739,14 @@ void close_ignored(const char* generator, BaseException* e)
     }
     std::fflush(stdout);
     std::fprintf(stderr, "%sRuntimeError: generator ignored GeneratorExit\n", heading.c_str());
+}
+
+void report_unraisable(const char* heading, BaseException* e)
+{
+    if (e != nullptr)
+        return write_unraisable(heading, e);
+    std::fflush(stdout);
+    std::fputs(heading, stderr);
 }
 
 // A dropped generator's close left by a fault (an operation's error in its cleanups, which the

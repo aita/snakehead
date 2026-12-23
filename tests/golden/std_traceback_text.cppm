@@ -8,7 +8,6 @@
 // a closure, a cause's chain, assert, an augmented subscript and format_exc().
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

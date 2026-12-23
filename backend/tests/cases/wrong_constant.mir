@@ -1,0 +1,6 @@
+; wrong: write the constant's type
+fn $f() -> i32 {
+@entry:
+    %x = add 1, 2
+    ret %x
+}

@@ -1,0 +1,6 @@
+; wrong: a block has one terminator, its last instruction
+fn $f() {
+@entry:
+    ret
+    ret
+}

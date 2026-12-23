@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file stop_iteration_value.cppm stop_iteration_value.py
-22 6 def counted(n: int) -> Generator[int, None, int]:
-49 12 def named() -> Generator[int, None, str]:
-71 17 def plain() -> Iterator[int]:
+21 6 def counted(n: int) -> Generator[int, None, int]:
+48 12 def named() -> Generator[int, None, str]:
+70 17 def plain() -> Iterator[int]:
 file stop_iteration_value.impl.cpp stop_iteration_value.py
 36 7 for i in range(n):
 48 8 yield i

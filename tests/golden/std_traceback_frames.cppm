@@ -9,7 +9,6 @@
 // statement, a bare raise and `raise e` of one exception, and the module's top.
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

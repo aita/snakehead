@@ -37,7 +37,6 @@
 // TracebackException objects; no colours, exception groups or SyntaxError details.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file tuple_values.cppm tuple_values.py
 0 46 main()
-26 9 class Point:
+25 9 class Point:
 file tuple_values.impl.cpp tuple_values.py
 0 46 main()
 g 25

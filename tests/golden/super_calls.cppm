@@ -10,7 +10,6 @@
 // itself, not as the override.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module super_calls;

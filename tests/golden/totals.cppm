@@ -7,7 +7,6 @@
 // A module of the report program that uses the host API too (both modules import counter).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 #include "counter.hpp"
 

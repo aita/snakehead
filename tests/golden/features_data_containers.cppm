@@ -10,7 +10,6 @@
 // map, filter, iter, reversed.
 module;
 
-#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
