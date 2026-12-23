@@ -86,10 +86,14 @@ options:
   --relations        check: print each proof about an index, a divisor, a shift's count or a pop():
                      the goal, the inequalities it takes and how they add up to it
                      (docs/design/relations.md)
+  --certificates FILE
+                     check: write every proof about relations between values to FILE as JSON, for a
+                     checker outside the compiler (docs/design/relations.md, section 8)
   --host-threads     check, cpp, build, run: threads of the host's run the program's code, so
                      nothing is proven of an object another thread may change (a program that
                      imports threading is compiled so by itself); the project file's
-                     build(host_threads=True) is the same
+                     build(host_threads=True) is the same. For the proofs only: it does not make
+                     the runtime safe for threads
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -183,6 +187,7 @@ let parse_opts args =
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--host-threads" :: rest -> Semantic.Relations.host_threads := true; go rest
     | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
+    | "--certificates" :: f :: rest -> Semantic.Certificates.file := Some f; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
@@ -408,6 +413,7 @@ let () =
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
             List.iter print_endline (Semantic.Relations.report m)) p.modules;
+      Option.iter (fun f -> Semantic.Certificates.write f (List.map (fun (m : Hir.module_) -> (m.mod_name, m.file)) p.modules)) !Semantic.Certificates.file;
       if o.ranges then
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");

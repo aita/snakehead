@@ -12,6 +12,7 @@
 open Hir
 module A = Syntax.Ast
 module L = Linear
+module C = Certificates
 module IMap = Map.Make (Int)
 module FMap = Map.Make (struct
     type t = int * string
@@ -155,6 +156,8 @@ type fn = {
   mutable live : bool;
   mutable frames : frame list;
   mutable record : bool;
+  mutable at : loc;  (** the statement being walked *)
+  log : C.func option;  (** the proofs, for --certificates *)
   mutable walked : int;
 }
 
@@ -213,6 +216,8 @@ let exact_bounds (t : ty) : (int * int) option =
 
 (* -- states *)
 
+let place (l : loc) : C.place = { line = l.line; col = l.col }
+
 let with_cur fn st k = let saved = fn.cur in fn.cur <- st; let r = k () in let after = fn.cur in fn.cur <- saved; (r, after)
 
 let add_fact fn (st : state) (t : L.term) =
@@ -222,7 +227,9 @@ let add_fact fn (st : state) (t : L.term) =
   if same then st
   else
     let f = { t; stamp = 0 } in
-    { st with facts = IMap.add (fresh_id fn) f st.facts;
+    let id = fresh_id fn in
+    Option.iter (fun (log : C.func) -> Hashtbl.replace log.born id (t, place fn.at, None)) fn.log;
+    { st with facts = IMap.add id f st.facts;
               about = List.fold_left (fun m a -> IMap.update a (fun l -> Some (f :: Option.value l ~default:[])) m) st.about (L.atoms t) }
 
 let about_of facts =
@@ -301,20 +308,83 @@ let prove ?(wide = false) fn st (goal : L.term) : L.cert option =
       | None when List.compare_length_with few few_hyps < 0 -> None
       | None -> L.prove (hypotheses fn st ~wide [ L.neg goal ]) goal)
 
-let holds ?wide fn st goal = match goal () with exception L.Big -> false | g -> prove ?wide fn st g <> None
+(* -- the proofs kept for --certificates (Certificates) *)
+
+(* the log, where what is proven now counts: not in the rounds of a loop *)
+let logged fn = if fn.record then fn.log else None
+
+(* a certificate with why each of its hypotheses holds at [st]; [negated]: the goal's line *)
+let explained fn (log : C.func) (st : state) ?goal (cert : L.cert) : C.proof option =
+  let negated = Option.map L.negated goal in
+  let fact (h : L.term) = IMap.fold (fun i f acc -> if acc = None && L.equal f.t h then Some (C.Fact i) else acc) st.facts None in
+  let own (h : L.term) =
+    let bound = match h.cs with
+      | [ (a, 1) ] when (info fn a).lo = Some (-h.k) -> Some (C.Low a)
+      | [ (a, -1) ] when (info fn a).hi = Some h.k -> Some (C.High a)
+      | _ -> None in
+    if bound <> None then bound
+    else List.find_map (fun a -> Option.map (fun i -> C.Def (a, i)) (List.find_index (fun d -> L.equal d.t h) (info fn a).defs)) (L.atoms h) in
+  let why (h : L.term) =
+    match negated with
+    | Some n when L.equal n h -> Some C.Goal
+    | _ -> (match own h with Some _ as w -> w | None -> fact h) in
+  let whys = List.map why (Array.to_list cert.hyps) in
+  if List.mem None whys then begin log.complete <- false; None end
+  else Some { goal; cert; why = List.map Option.get whys }
+
+let log_goal fn (st : state) ?(used = fun () -> true) ?at kind text (goal : L.term) (cert : L.cert) =
+  Option.iter (fun (log : C.func) ->
+      Option.iter (fun proof ->
+          log.goals <- { gkind = kind; gat = place (Option.value at ~default:fn.at); text; used; proof } :: log.goals)
+        (explained fn log st ~goal cert)) (logged fn)
+
+(* What is proven again for the log takes nothing from the function's additions. *)
+let aside f = let spent = !L.spent in L.spent := 0; let r = f () in L.spent := spent; r
+
+(* the proof of [goal] at [st] once more; the log says where there is none *)
+let again ?wide fn (log : C.func) (st : state) (goal : unit -> L.term) : C.proof option =
+  let p = match goal () with
+    | exception L.Big -> None
+    | g -> Option.bind (aside (fun () -> prove ?wide fn st g)) (explained fn log st ~goal:g) in
+  if p = None then log.complete <- false;
+  p
+
+(* [holds]: an answer the walk goes by, which is kept; [seems]: one it only tries *)
+let seems ?wide fn st goal = match goal () with exception L.Big -> false | g -> prove ?wide fn st g <> None
+
+let holds ?wide fn st goal =
+  match goal () with
+  | exception L.Big -> false
+  | g -> (
+    match prove ?wide fn st g with
+    | Some c -> log_goal fn st "side" "" g c; true
+    | None -> false)
 
 (* the constant bounds of a term at [st]; L.Impossible where [st] cannot be *)
-let bounds_at fn st (t : L.term) : int option * int option =
+let rec bounds_at fn st (t : L.term) : int option * int option =
   match (least fn t, greatest fn t) with
-  | (Some _, Some _) as r -> r
+  | (Some _, Some _) as r -> log_bounds fn st t r (None, None); r
   | lo, hi ->
-    if !L.spent > max_spent then (lo, hi)
+    if !L.spent > max_spent then begin log_bounds fn st t (lo, hi) (None, None); (lo, hi) end
     else
       (* each way round on its own: the facts that bound a value above are not those below *)
-      let h = if hi = None then snd (L.bounds (hypotheses fn st ~wide:true [ t ]) t) else None in
-      let l = if lo = None then fst (L.bounds (hypotheses fn st ~wide:true [ L.neg t ]) t) else None in
-      ((match (l, lo) with Some a, Some b -> Some (max a b) | None, x | x, None -> x),
-       (match (h, hi) with Some a, Some b -> Some (min a b) | None, x | x, None -> x))
+      let up = if hi = None then L.bound ~low:false (hypotheses fn st ~wide:true [ t ]) t else None in
+      let down = if lo = None then L.bound ~low:true (hypotheses fn st ~wide:true [ L.neg t ]) t else None in
+      let either (own : int option) (b : L.bound option) = match b with Some b -> Some b.at | None -> own in
+      let r = (either lo down, either hi up) in
+      log_bounds fn st t r (down, up);
+      r
+
+(* the bounds [bounds_at] found, each a goal: by its atoms' own bounds, or as the elimination has it *)
+and log_bounds fn st t (lo, hi) (down, up) =
+  Option.iter (fun log ->
+      let one low kind at (by : L.bound option) =
+        let proof = match by with
+          | Some b -> let goal, c = L.settled ~low t b in explained fn log st ~goal c
+          | None -> again ~wide:true fn log st (fun () -> L.past ~low t at) in
+        Option.iter (fun proof -> log.C.goals <- { gkind = kind; gat = place fn.at; text = ""; used = (fun () -> true); proof } :: log.goals) proof in
+      Option.iter (fun b -> one true "low" b down) lo;
+      Option.iter (fun b -> one false "high" b up) hi) (logged fn)
 
 let bounds fn st t = try bounds_at fn st t with L.Impossible -> (None, None)
 
@@ -606,6 +676,25 @@ let prune fn (s : stmt) (st : state) : state =
               fields = FMap.filter (fun (o, _) _ -> Hashtbl.mem named o) st.fields; elems = EMap.filter (fun (o, _) _ -> Hashtbl.mem named o) st.elems }
   end
 
+let number_meet (log : C.func) = log.count <- log.count + 1; log.count - 1
+
+(* the facts of [st], and not of [before], that are candidates kept by the meet [number] *)
+let from_meet (log : C.func) number ~(before : state) (st : state) (kept : L.term list) =
+  IMap.iter (fun i f -> if List.memq f.t kept && not (IMap.mem i before.facts) then
+                match Hashtbl.find_opt log.born i with
+                | Some (t, at, _) -> Hashtbl.replace log.born i (t, at, Some number)
+                | None -> ()) st.facts
+
+(* A meet for the log. [st]: the state after it; [kept]: its facts, each with the state of each edge
+   and what the fact says there; [own]: the same of its new atoms' bounds. *)
+let log_meet fn (log : C.func) kind at ~number ~atoms ~unreached (st : state) ~own kept =
+  let edges es = List.map (Option.map (fun (st, goal) -> again fn log st goal)) es in
+  let one ~own (t, es) : C.kept =
+    let fact = if own then None else IMap.fold (fun i f acc -> if f.t == t then Some i else acc) st.facts None in
+    { t; fact; edges = List.map Option.join (edges es) } in
+  let kept = List.map (one ~own:true) own @ List.map (one ~own:false) kept in
+  if atoms <> [] || kept <> [] then log.meets <- { number; kind; at = place at; atoms; unreached; kept } :: log.meets
+
 (* Two states that meet, and with them the value [pair] an expression has in each. *)
 let join_with fn (a : state) (b : state) (pair : (value * value) option) : state * value option =
   if a == b && pair = None then (a, None)
@@ -681,8 +770,26 @@ let join_with fn (a : state) (b : state) (pair : (value * value) option) : state
     let own = take 8 (IMap.fold (fun i f acc -> if IMap.mem i b.facts then acc else f.t :: acc) (if a.facts == b.facts then IMap.empty else a.facts) []) in
     let news c = match least fn c with Some b -> b < 0 | None -> true in
     let cands = take max_candidates (List.filter news (dedupe (near @ sides @ pairs @ own))) in
+    let kept = ref [] in
     let st = List.fold_left (fun st c ->
-        if (not (holds fn st (fun () -> c))) && holds fn a (fun () -> in_a c) && holds fn b (fun () -> in_b c) then Option.value (assume fn st (fun () -> c)) ~default:st else st) st cands in
+        if (not (seems fn st (fun () -> c))) && seems fn a (fun () -> in_a c) && seems fn b (fun () -> in_b c) then begin
+          kept := c :: !kept;
+          Option.value (assume fn st (fun () -> c)) ~default:st
+        end
+        else st) st cands in
+    Option.iter (fun log ->
+        let number = number_meet log in
+        from_meet log number ~before:a st !kept;
+        let atoms = List.sort compare (Hashtbl.fold (fun (ta, tb) p acc -> (p, [ ta; tb ]) :: acc) made []) in
+        let kept = List.rev_map (fun c -> (c, [ Some (a, fun () -> in_a c); Some (b, fun () -> in_b c) ])) !kept in
+        (* a new atom's own bounds are the lesser and the greater of its values' *)
+        let own = List.concat_map (fun (p, vs) ->
+            let i = info fn p in
+            let edges f = List.map2 (fun st v -> Some (st, fun () -> f v)) [ a; b ] vs in
+            let bound f = (f (L.atom p), edges f) in
+            Option.to_list (Option.map (fun lo -> bound (fun v -> L.plus v (-lo))) i.lo)
+            @ Option.to_list (Option.map (fun hi -> bound (fun v -> L.sub (L.const hi) v)) i.hi)) atoms in
+        log_meet fn log "join" fn.at ~number ~atoms ~unreached:[ None; None ] st ~own kept) (logged fn);
     (st, result)
   end
 
@@ -700,9 +807,12 @@ let note_proof fn ~still (l : loc) goal (c : L.cert) =
                            pfacts = List.map (L.show_fact (atom_name fn)) (Array.to_list c.hyps); psteps = c.steps }) :: !proofs
 
 (* a yes-or-no question about the expression [x], its answer kept in [table] *)
-let ask fn table (x : expr) goal (cert : L.cert option) =
+let ask fn table kind (x : expr) goal (cert : (L.term * L.cert) option) =
   Phys.replace table x (cert <> None && Phys.find_opt table x <> Some false);
-  Option.iter (note_proof fn ~still:(fun () -> Phys.find_opt table x = Some true) x.loc goal) cert
+  let still () = Phys.find_opt table x = Some true in
+  Option.iter (fun (g, c) ->
+      note_proof fn ~still x.loc goal c;
+      log_goal fn fn.cur ~used:still ~at:x.loc kind goal g c) cert
 
 let weaker a b = match (a, b) with Kept _, _ -> a | _, Kept _ -> b | Safe, _ | _, Safe -> Safe | Inside, Inside -> Inside
 
@@ -718,10 +828,13 @@ let ask_index fn (l : expr) (i : expr) (o : int) (t : L.term) =
   let past () = L.plus (L.sub len t) (-1) and wraps () = L.add t len in
   if fn.record then begin
     let name = fn.text i.loc and xs = fn.text l.loc in
-    let q g = match g () with exception L.Big -> None | g -> prove fn fn.cur g in
+    let q g = match g () with exception L.Big -> None | g -> Option.map (fun c -> (g, c)) (prove fn fn.cur g) in
     let below = q past in
     let had = Phys.find_opt indexes l in
-    let note_proof goal c = if had = None then note_proof fn ~still:(fun () -> match Phys.find_opt indexes l with Some (Kept _) -> false | _ -> true) i.loc goal c in
+    let still () = match Phys.find_opt indexes l with Some (Kept _) -> false | _ -> true in
+    let note_proof goal (g, c) =
+      if had = None then note_proof fn ~still i.loc goal c;
+      log_goal fn fn.cur ~used:still ~at:i.loc "index" goal g c in
     let v =
       match (q (fun () -> t), below) with
       | Some c, Some d ->
@@ -740,7 +853,7 @@ let ask_index fn (l : expr) (i : expr) (o : int) (t : L.term) =
       | lo, None ->
         let what = if lo = None then Printf.sprintf "neither `%s >= 0` nor `%s < len(%s)` is proven" name name xs
           else Printf.sprintf "`%s < len(%s)` is not proven" name xs in
-        Kept (what ^ if holds fn fn.cur (fun () -> L.sub len t) then Printf.sprintf ": it may be len(%s)" xs else why_len fn len) in
+        Kept (what ^ if seems fn fn.cur (fun () -> L.sub len t) then Printf.sprintf ": it may be len(%s)" xs else why_len fn len) in
     Phys.replace indexes l (match Phys.find_opt indexes l with Some u -> weaker u v | None -> v)
   end;
   know fn past;
@@ -761,9 +874,9 @@ let ask_operands fn (op : A.binop) (b : expr) (vb : value) =
     match (op, vb) with
     | (A.Div | FloorDiv | Mod), Num t ->
       let above () = L.plus t (-1) and below () = L.plus (L.neg t) (-1) in
-      let q g = match g () with exception L.Big -> None | g -> prove fn fn.cur g in
-      ask fn nonzeros b (fn.text b.loc ^ " != 0") (match q above with Some c -> Some c | None -> q below)
-    | (A.LShift | RShift), Num t -> ask fn counts b ("0 <= " ^ fn.text b.loc) (prove fn fn.cur t)
+      let q g = match g () with exception L.Big -> None | g -> Option.map (fun c -> (g, c)) (prove fn fn.cur g) in
+      ask fn nonzeros "nonzero" b (fn.text b.loc ^ " != 0") (match q above with Some c -> Some c | None -> q below)
+    | (A.LShift | RShift), Num t -> ask fn counts "count" b ("0 <= " ^ fn.text b.loc) (Option.map (fun c -> (t, c)) (prove fn fn.cur t))
     | _ -> ()
 
 (* -- expressions -------------------------------------------------------------------------------------------- *)
@@ -1049,7 +1162,7 @@ and call fn (x : expr) c (xs : expr list) order any : value =
     | Runtime, "pop" when list0 && not eff.all ->
       (if fn.record && Array.length arr = 1 then
          match obj_at 0 with
-         | Some o -> ask fn filled arr.(0) (Printf.sprintf "0 < len(%s)" (fn.text arr.(0).loc)) (try prove fn fn.cur (L.plus (len_of fn o) (-1)) with L.Big -> None)
+         | Some o -> ask fn filled "nonempty" arr.(0) (Printf.sprintf "0 < len(%s)" (fn.text arr.(0).loc)) (try let g = L.plus (len_of fn o) (-1) in Option.map (fun c -> (g, c)) (prove fn fn.cur g) with L.Big -> None)
          | None -> ());
       mutates (fun o ->
           know fn (fun () -> L.plus (len_of fn o) (-1));
@@ -1235,7 +1348,7 @@ and bind fn (v : var) (x : value) =
     | x -> x in
   fn.cur <- { fn.cur with vars = IMap.add v.vid x fn.cur.vars }
 
-and block fn (b : stmt list) = List.iter (fun s -> if fn.live then stmt fn s) b
+and block fn (b : stmt list) = List.iter (fun s -> if fn.live then begin let at = fn.at in stmt fn s; fn.at <- at end) b
 
 and store_field fn (o : value) (c : cls) (f : field) (x : value) (l : loc) =
   if Touches.foreign c f then touch fn Touches.all ~since:(line l ^ " stores a host's field")
@@ -1263,6 +1376,7 @@ and store_elem fn (l : expr) (o : value) (t : L.term option) (x : value) =
 
 and stmt fn (s : stmt) =
   fn.walked <- fn.walked + 1;
+  fn.at <- s.sloc;
   let since what = Printf.sprintf "%s %s" (line s.sloc) what in
   match s.s with
   | Assign (v, x) -> let r = ev fn x in bind fn v r
@@ -1742,7 +1856,7 @@ and loop fn (s : stmt) ~(target : var option) ~(pass : L.term option) ~first ~st
       let changes a = new_ a || (match pass with Some { cs = [ (p, _) ]; _ } -> p = a | _ -> false) in
       let fit (c : L.term) = List.for_all (fun a -> a <= oldest || new_ a) (L.atoms c) && List.exists changes (L.atoms c) in
       let n = ref 0 in
-      List.filter (fun c -> !n < max_candidates && fit c && holds fn entry (fun () -> at_entry c) && (incr n; true)) all in
+      List.filter (fun c -> !n < max_candidates && fit c && seems fn entry (fun () -> at_entry c) && (incr n; true)) all in
     List.iter (fun (v : var) -> if not (is_target v.vid || Hashtbl.mem slots (Var v.vid)) then open_slot (Var v.vid)) (List.rev (defined s));
     List.iter (fun k -> if not (Hashtbl.mem slots k) then open_slot k) (List.rev known);
     (* the bindings at the end of a pass that are not what they were at its head *)
@@ -1772,11 +1886,30 @@ and loop fn (s : stmt) ~(target : var option) ~(pass : L.term option) ~first ~st
                of them (a question from facts that cannot all hold is not answered) *)
             let values = List.concat_map (fun (p, _, _, _) -> [ L.atom p; L.neg (L.atom p) ]) !nums in
             let reached = List.filter (fun e -> !L.spent > max_spent || L.impossible (hypotheses fn e ~wide:false values) = None) ends in
-            let kept = List.filter (fun c -> List.for_all (fun e -> holds fn e (fun () -> after_pass e c)) reached) cands in
+            let kept = List.filter (fun c -> List.for_all (fun e -> seems fn e (fun () -> after_pass e c)) reached) cands in
             if List.length kept < List.length cands then round (n + 1) kept
             else begin
               fn.record <- record;
-              if record then finish (run h) else finish r
+              if not record then finish r
+              else begin
+                let number = Option.map number_meet fn.log in
+                Option.iter (fun log -> from_meet log (Option.get number) ~before:entry h cands) fn.log;
+                let (_, _, ends) as r = run h in
+                Option.iter (fun log ->
+                    fn.at <- s.sloc;
+                    let refuted e = Option.bind (aside (fun () -> L.impossible (hypotheses fn e ~wide:false values))) (explained fn log e) in
+                    let unreached = List.map refuted ends in
+                    let value read = List.map (fun e -> match read e with Some t -> t | None -> log.C.complete <- false; L.const 0) ends in
+                    let atoms = List.rev_map (fun (p, _, before, read) -> (p, before :: value read)) !nums in
+                    let atoms = match pass with
+                      | Some ({ cs = [ (p, 1) ]; _ } as t) -> (p, L.const 0 :: List.map (fun _ -> L.plus t 1) ends) :: atoms
+                      | _ -> atoms in
+                    let kept = List.map (fun c ->
+                        (c, Some (entry, fun () -> at_entry c)
+                            :: List.map2 (fun e u -> if u <> None then None else Some (e, fun () -> after_pass e c)) ends unreached)) cands in
+                    log_meet fn log "loop" s.sloc ~number:(Option.get number) ~atoms ~unreached:(None :: unreached) h ~own:[] kept) fn.log;
+                finish r
+              end
             end)
       end in
     round 1 (candidates ())
@@ -1943,10 +2076,14 @@ let forget (body : stmt list) =
   List.iter (iter_stmt (fun (s : stmt) -> Hashtbl.remove aug_bounds s.id)) body
 
 let walk ~name ~text ~(params : var list) (body : stmt list) =
+  let atoms = Hashtbl.create 64 in
+  let log = if !C.file = None then None else Some (C.start name (fun a ->
+      let i : atom_info = Hashtbl.find atoms a in
+      { C.name = i.aname; lo = i.lo; hi = i.hi; defs = List.map (fun d -> d.t) i.defs })) in
   let last, ends = uses body in
   let asked_vars, asked_fields = asked_about body in
-  let fn = { name; text; last; ends; next = 0; atoms = Hashtbl.create 64; objs = Hashtbl.create 16; unset = Hashtbl.create 16; owned = owned_vars ~params body;
-             asked_vars; asked_fields; asked_objs = Hashtbl.create 16; gone = Hashtbl.create 16; pure = Hashtbl.create 32; cur = empty_state; live = true; frames = []; record = true; walked = 0 } in
+  let fn = { name; text; last; ends; next = 0; atoms; objs = Hashtbl.create 16; unset = Hashtbl.create 16; owned = owned_vars ~params body;
+             asked_vars; asked_fields; asked_objs = Hashtbl.create 16; gone = Hashtbl.create 16; pure = Hashtbl.create 32; cur = empty_state; live = true; frames = []; record = true; at = A.no_loc; log; walked = 0 } in
   Hashtbl.replace fn.objs 0 { oty = TNone; oname = "self"; fresh = false; owned = false; fixed = None };
   L.spent := 0;
   let vars = mentioned body in
@@ -1962,7 +2099,9 @@ let walk ~name ~text ~(params : var list) (body : stmt list) =
        | Obj o when given && has_len v.vty -> ignore (len_of fn o)
        | _ -> ());
       fn.cur <- { fn.cur with vars = IMap.add v.vid x fn.cur.vars }) vars;
-  try block fn body with L.Big -> forget body
+  match block fn body with
+  | () -> Option.iter (fun log -> C.funcs := (!cur_mod, log) :: !C.funcs) log
+  | exception L.Big -> forget body
 
 (* Whether a body has something to ask: an index, a pop(), a divisor or a count that is no
    constant; or, for the range of an operation, an int compared with a value that is no constant
@@ -1997,6 +2136,7 @@ let program ~(text : string -> loc -> string) (p : program) =
   Phys.reset expr_bounds;
   Hashtbl.reset aug_bounds;
   proofs := [];
+  C.funcs := [];
   alone := not (!host_threads || starts_threads p);
   Touches.compute p;
   let vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params in

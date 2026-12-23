@@ -53,6 +53,9 @@ let scale m x =
   else { k = mul_const m x.k; cs = List.map (fun (a, c) -> (a, factor_ok (m * c))) x.cs }
 
 let neg x = scale (-1) x
+
+(* a goal's negation, -g - 1 >= 0: a constant at the limit goes one past it, which an int holds *)
+let negated g = { k = -g.k - 1; cs = List.map (fun (a, c) -> (a, -c)) g.cs }
 let sub x y = add x (neg y)
 let plus x n = { x with k = add_const x.k n }
 let is_const x = x.cs = []
@@ -338,34 +341,59 @@ let impossible (hyps : term list) : cert option =
   | exception (Give_up | Big) -> None
   | exception Found i -> let c = certificate s given i in if check c then Some c else None
 
-(* The constant bounds the hypotheses give [t]: the least and the greatest value, each None
-   where they give none. The value is an atom of its own (-1) kept to the end; each bound's
-   derivation is computed again. Raises [Impossible] where the hypotheses cannot all hold. *)
+(* The least constant bound above, or the greatest below ([low]), that the hypotheses give [t]:
+   None where they give none. The bound's value is an atom of its own ([value]) kept to the end,
+   tied to [t] on the one side that matters: t <= value for a lower bound. Each bound's derivation
+   is computed again, and given beside it ([settled]). Raises [Impossible] where the hypotheses
+   cannot all hold. *)
 exception Impossible
 
-let bounds (hyps : term list) (t : term) : int option * int option =
-  if is_const t then (Some t.k, Some t.k)
+type bound = { at : int; by : cert }
+
+(* that [t] is not below, or not above, [at], as a goal *)
+let past ~low t at = if low then plus t (-at) else sub (const at) t
+
+let value = -1
+
+let bound ~low (hyps : term list) (t : term) : bound option =
+  if is_const t then Some { at = t.k; by = { hyps = [||]; steps = [] } }
   else
-    match (sub (atom (-1)) t, sub t (atom (-1))) with
-    | exception Big -> (None, None)
-    | up, down -> (
-      let given = Array.of_list (hyps @ [ up; down ]) in
-      let s, lines = start hyps [ up; down ] in
-      match Array.iter (consider s) lines; eliminate s ~keep:(-1) with
-      | exception (Give_up | Big) -> (None, None)
+    match if low then sub (atom value) t else sub t (atom value) with
+    | exception Big -> None
+    | tie -> (
+      let given = Array.of_list (hyps @ [ tie ]) in
+      let s, lines = start hyps [ tie ] in
+      match Array.iter (consider s) lines; eliminate s ~keep:value with
+      | exception (Give_up | Big) -> None
       | exception Found _ -> raise Impossible
       | () ->
-        List.fold_left (fun (lo, hi) i ->
-            match derive (certificate s given i) with
-            | Some { cs = [ (-1, c) ]; k } ->
-              (* c * v + k >= 0 *)
-              if c > 0 then
-                let b = -fdiv k c in
-                ((match lo with Some l when l >= b -> lo | _ -> Some b), hi)
-              else
-                let b = fdiv k (-c) in
-                (lo, match hi with Some h when h <= b -> hi | _ -> Some b)
-            | _ -> (lo, hi)) (None, None) (List.filter (fun i -> s.lines.(i).live) (List.init s.count Fun.id)))
+        List.fold_left (fun best i ->
+            let by = certificate s given i in
+            match derive by with
+            | Some { cs = [ (a, c) ]; k } when a = value && c > 0 = low ->
+              (* c * value + k >= 0 *)
+              let at = if low then -fdiv k c else fdiv k (-c) in
+              (match best with
+               | Some b when (if low then b.at >= at else b.at <= at) -> best
+               (* (one past the limit as a goal is none) *)
+               | _ -> (match past ~low t at with _ -> Some { at; by } | exception Big -> best))
+            | _ -> best) None (List.filter (fun i -> s.lines.(i).live) (List.init s.count Fun.id)))
+
+let bounds hyps t =
+  let at low = Option.map (fun b -> b.at) (bound ~low hyps t) in
+  let lo = at true in
+  (lo, at false)
+
+(* The certificate that [t] is not past a bound of it that [bound] found, as [prove] gives one of
+   the goal `t - at` ([low]) or `at - t`, with that goal. The value takes the number next to the
+   bound on its wrong side: the line that ties it to [t] is then the goal negated, and the
+   derivation, step by step the same, ends in a constant below 0. ([check] may not say so: beside
+   a bound near 2**61 the lines between pass the limit of a constant, which the certificate does
+   not write and a checker over all integers does not have.) *)
+let settled ~low (t : term) (b : bound) : term * cert =
+  let goal = past ~low t b.at in
+  let hyps = Array.map (fun h -> if factor value h = 0 then h else negated goal) b.by.hyps in
+  (goal, { b.by with hyps })
 
 (* -- text ---------------------------------------------------------------------------- *)
 

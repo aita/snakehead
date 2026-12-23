@@ -16,6 +16,7 @@ a small prover that answers whether one follows from others. It is also the base
 | Module | |
 |---|---|
 | `compiler/lib/semantic/linear.ml` | the prover: linear inequalities over integers, certificates, their checker. It knows nothing of Python |
+| `compiler/lib/semantic/certificates.ml` | the proofs written as JSON, for a checker outside the compiler (section 8) |
 | `compiler/lib/semantic/touches.ml` | what a call of each function may change: lengths, fields, elements |
 | `compiler/lib/semantic/relations.ml` | the walk over the HIR that collects the facts and asks the prover |
 
@@ -114,8 +115,10 @@ A list the function made and never let out of it stands across all of these but 
 
 `--threads=racy` (SPEC.md 5.3, T2) changes nothing here: a program that races would else read outside a
 list. A job has a heap of its own, which no other thread changes. A host that lets a second thread in without
-the declaration breaks SPEC.md 9.3 rule 1, today as before; the declaration covers what is proven, and does
-not make the runtime fit for it, which is the threads' work.
+the declaration breaks SPEC.md 9.3 rule 1, today as before.
+
+**The declaration is for the proofs only.** It does not make the runtime safe for threads: neither the
+containers, nor the collector, nor the module variables. That is the threads' work.
 
 ## 4. The prover
 
@@ -275,10 +278,9 @@ to be trusted. A proof here divides the same way:
    facts that were kept, and checks one certificate per fact and incoming edge (or, for an edge that is
    not reached, one that its facts cannot all hold); the rounds that found them are not repeated.
 
-So what the compiler has to hand over for a function is: the kept facts at each join and loop head, and for
-each of them and each goal its certificate. Today every certificate is made and checked, and those of the
-goals are kept (`Relations.proofs`, on request); those of the joins, the loops and the constant bounds are
-dropped once checked, and keeping them is a list more in `join_with`, `loop` and `bounds_at`.
+So what the compiler hands over for a function is: the kept facts at each join and loop head, and for each of
+them and each goal its certificate. `snakehead check --certificates FILE` writes it ("The document", below);
+a check without it keeps none of this and takes no longer.
 
 What it does not cover: that the lowering writes `unchecked` only where the goal was proven.
 
@@ -308,12 +310,12 @@ Record cert := { hyps : list term; steps : list step }.
   positions. For an edge that is not reached all are facts.
 - **A constant bound** (`lo <= t <= hi`, for a range) is two goals, `t - lo` and `hi - t`, each with a
   certificate of this format.
-- **No limit is part of it.** The numbers fit in 63 bits as the compiler writes them; a checker over `Z`
-  needs no bound of its own and accepts all that `Linear.check` does.
+- **No limit is part of it.** The numbers written fit in 63 bits; those of the lines between may not, beside a
+  bound near `2**61`. A checker over `Z` needs no bound of its own and accepts all that `Linear.check` does.
 
-As text, where a certificate leaves the process, it is JSON in the style of hir-json.md, constants and factors as
-decimal strings (as that format's numbers a program computes with), the rest as numbers. This is
-`mid < len(xs)` of section 5's search, with the atoms 0 `lo`, 1 `hi`, 2 `len(xs)`, 3 `(lo + hi) // 2`:
+As text it is JSON in the style of hir-json.md, constants, factors and divisors as decimal strings (as that
+format's numbers a program computes with), the rest as numbers. This is `mid < len(xs)` of section 5's search,
+with the atoms 0 `lo`, 1 `hi`, 2 `len(xs)`, 3 `(lo + hi) // 2`:
 
 ```json
 {"hyps": [{"k": "0",  "cs": [[1, "-1"], [2, "1"]]},
@@ -336,9 +338,46 @@ check c = true    -> ~ (forall h, In h (hyps c) -> 0 <= eval v h)
 ```
 
 The second follows from the first; and with the hypotheses facts that hold and `-g - 1`, it gives `0 <= g`.
-**Not built yet**: writing the JSON, and handing over the certificates of joins, loops and bounds. The search and
-`Linear.check` already use exactly these values, so an executable that links the compiler's libraries can take
-them as they are.
+### The document
+
+`snakehead check --certificates FILE` writes `{"format": "snakehead-relations", "version": 1, "modules": [...]}`, a
+module being `{"module", "file", "functions"}`. A change of what a document may hold is a new version. A function is
+
+| Key | Value |
+|---|---|
+| `name` | as `--relations` names it; one for each instance of a function checked once per type |
+| `complete` | whether every proof the walk relied on is here. `false` where the last walk of a loop's body met a limit that the one before did not: then some proof is `null`, and a checker takes nothing of the function as proven |
+| `atoms` | `{name, lo, hi, defs}`, numbered by their place: the bounds every value of it has (`null`: none), and the inequalities that define it (a quotient's two) |
+| `facts` | `{t, at, meet}`, numbered by their place: `t >= 0`, found at the statement `at` (`[line, column]`); `meet`: the join or loop that kept it, or `null` where a rule of section 2 gives it |
+| `meets` | the joins and loops, below |
+| `goals` | `{k, at, text, used, proof}`: `k` is `index`, `nonzero`, `count`, `nonempty` (an answer of section 6), `low` or `high` (a constant bound), or `side` (what a rule of the walk asked before it used it: that an operand is not negative, say). `used` is `false` where the operation was asked about twice and the other answer is weaker |
+
+**A proof** is a certificate with two keys more: `goal`, the term proven not negative (`null`: that the facts cannot
+all hold), and `why`, one entry for each hypothesis: `["fact", n]`, `["lo", a]` (`a - lo`), `["hi", a]` (`hi - a`),
+`["def", a, i]`, or `["goal"]`, the negated goal.
+
+**A meet** is `{k, at, atoms, unreached, facts}`, `k` being `join` (its edges are the two sides) or `loop` (the first edge
+is the entry, the others the ends of a pass: the end of the body, each `continue`).
+
+- `atoms`: `{atom, values}`, the new atoms with the term each is on each edge. A loop's counter of passes is 0 at the
+  entry and itself plus 1 at the end of a pass.
+- `unreached`: for each edge `null`, or the proof that its facts cannot all hold.
+- `facts`: `{t, fact, edges}`: what was kept, its number in the function's `facts`, and for each edge the proof of `t`
+  with the new atoms replaced by their values there (`null` only on an edge with a proof in `unreached`).
+  `fact` is `null` where `t` is a bound of a join's new atom (its `lo` or `hi`, which rest on these proofs), or
+  where it became no fact, others saying as much. The atoms of a loop have the bounds of their types only.
+
+In a loop, the facts that a proof of an edge uses may be the loop's own: that is the induction. The proofs of a
+pass's end are those of the last walk, whose facts are the ones the goals inside use.
+
+`tests/certificates.py` is such a checker, in 200 lines of Python that share nothing with the compiler.
+`tests/relations_test.py` runs it on the programs of its tests, and on every random one; of 12,000 of these it
+refused none, and 3 functions were not complete.
+
+**What the document does not say**: that a rule of section 2 gives a fact where it says so, that a fact holds where a
+goal uses it (it names the statement that found it), and what each expression's term is. A checker has these
+from the program, by the walk's rules (point 2 above); should it be easier to be told the term of each
+expression, that is one more table.
 
 ## 9. Measurements
 
@@ -402,8 +441,7 @@ changes no answer it can show (candidates about atoms that change with a pass), 
 ## 10. Points for the owner
 
 1. **Lists in fields** lose their check where the program has no threads (section 3, which also says how that is
-   known). `build(host_threads=True)` is a new word of the project file: its name and that it exists at all
-   are to be confirmed with the threads' work.
+   known). `build(host_threads=True)` is a new word of the project file, for the proofs only.
 2. **The limits are part of the language** by SPEC.md 3.3's rule, since `@noalloc` and `@noraise` accept
    by them. Until 0.3 is out they are free to move.
 3. **An ordinary function that is accepted under `@noraise` may stop being so** when a call in it starts to

@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import ast
 import io
+import json
 import os
 import random
 import re
@@ -31,9 +32,13 @@ import signal
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 from pathlib import Path
+from typing import Any
+
+import certificates
 
 try:
     import resource
@@ -63,13 +68,21 @@ class Answers:
         self.goals: dict[int, set[str]] = {}
         self.ranges: dict[tuple[int, str], tuple[int | None, int | None]] = {}
         self.locals: dict[tuple[str, str], tuple[int | None, int | None]] = {}
-        r = subprocess.run([str(exe), "check", "--no-ast-compare", "--relations", "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
-                            str(file)], capture_output=True, text=True)
+        proofs = file.with_name(file.stem + f".{os.getpid()}.json")   # (beside a test's own file: one name a process)
+        r = subprocess.run([str(exe), "check", "--no-ast-compare", "--relations", "--certificates", str(proofs), "--no-cpython-diff-warnings",
+                            "--no-cpython-may-diff-warnings", str(file)], capture_output=True, text=True)
         self.error = r.stderr if r.returncode != 0 else ""
         self.crashed = r.returncode not in (0, 1) or "exception" in r.stderr.lower() and "Fatal" in r.stderr
         for line in r.stdout.splitlines():
             if m := LINE.fullmatch(line):
                 self.goals.setdefault(int(m[1]), set()).add(m[3])
+        # the proofs as the compiler hands them over, by a checker that shares nothing with it
+        self.proofs, self.refused, self.partial = 0, list[str](), list[str]()
+        if proofs.exists():
+            self.proofs, self.refused, self.partial = certificates.check(proofs)
+            listed = {(g["at"][0], g["text"]) for m in json.loads(proofs.read_text(encoding="utf-8"))["modules"] for f in m["functions"] for g in f["goals"] if g["used"]}
+            self.refused += [f"no certificate of line {line}: {goal}" for line, goals in self.goals.items() for goal in sorted(goals) if (line, goal) not in listed]
+            proofs.unlink()
         r = subprocess.run([str(exe), "check", "--no-ast-compare", "--ranges", "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
                             str(file)], capture_output=True, text=True)
         for line in r.stdout.splitlines():
@@ -667,8 +680,9 @@ def built(exe: Path, out: Path, seed: int, count: int) -> int:
 sys.path.insert(0, str(ROOT / "cpython-compat"))      # the support package the programs import
 
 
-def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int]:
-    """One random program: (its seed, what is wrong with it or "", tests made, operations proven)."""
+def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int, int]:
+    """One random program: (its seed, what is wrong with it or "", tests made, operations proven, functions
+    whose certificates are not all there)."""
     seed, exe, out, keep = job
     rng = random.Random(seed)
     source = Maker(rng).program() + "\n\nif __name__ == \"__main__\":\n    print(f([1], [2], 1, 2, 3, Box([1], 1), Box([2], 2)))\n"
@@ -679,10 +693,12 @@ def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int]:
         if not keep:
             file.unlink()
         # a program the compiler refuses is none of this test's, but it must say so in its own words
-        return seed, ("the compiler failed:\n" + answers.error) if answers.crashed or "error:" not in answers.error else "refused", 0, 0
+        return seed, ("the compiler failed:\n" + answers.error) if answers.crashed or "error:" not in answers.error else "refused", 0, 0, 0
     made = 0
     wrong = ""
     run = Run()
+    if answers.refused:
+        return seed, "a certificate refused: " + answers.refused[0], 0, 0, 0
 
     def late(*_: object) -> None:
         raise Stop
@@ -720,7 +736,7 @@ def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int]:
     made = run.made
     if not wrong and not keep:
         file.unlink()
-    return seed, wrong, made, sum(len(g) for g in answers.goals.values())
+    return seed, wrong, made, sum(len(g) for g in answers.goals.values()), len(answers.partial)
 
 
 def with_threads(snakehead: Path) -> int:
@@ -765,6 +781,50 @@ def with_threads(snakehead: Path) -> int:
     return failed
 
 
+def tampered(snakehead: Path) -> int:
+    """The checker of the certificates refuses what it should: a proof of proven.py with one number changed, or a
+    line left out. (Another proof may still be right, as one with an unneeded hypothesis; these are not.)"""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp, "p.json")
+        subprocess.run([str(snakehead), "check", "--no-ast-compare", "--certificates", str(path), str(ROOT / "tests/relations/proven.py")],
+                       capture_output=True, check=True)
+        text = path.read_text(encoding="utf-8")
+
+        def refused(change: Callable[[dict[str, Any]], None]) -> bool:
+            j = json.loads(text)
+            change(next(f for m in j["modules"] for f in m["functions"] if f["name"] == "bisect"))
+            path.write_text(json.dumps(j), encoding="utf-8")
+            return any(certificates.check(path)[1:])
+
+        def goal(f: dict[str, Any]) -> dict[str, Any]:
+            found: dict[str, Any] = next(g["proof"] for g in f["goals"] if g["text"] == "mid < len(xs)")
+            return found
+
+        def loop(f: dict[str, Any]) -> dict[str, Any]:
+            found: dict[str, Any] = next(m for m in f["meets"] if m["k"] == "loop" and m["facts"])
+            return found
+
+        def stronger(f: dict[str, Any]) -> None:
+            goal(f)["goal"]["k"] = str(int(goal(f)["goal"]["k"]) - 1)
+
+        cases: dict[str, Callable[[dict[str, Any]], None]] = {
+            "a stronger goal": stronger,
+            "a step left out": lambda f: goal(f)["steps"].pop(),
+            "a negative factor": lambda f: goal(f)["steps"][0]["parts"][0].__setitem__(1, "-1"),
+            "a hypothesis that is no fact": lambda f: goal(f)["hyps"][0].update(k="7"),
+            "a loop's edge without a proof": lambda f: loop(f)["facts"][0]["edges"].__setitem__(1, None),
+            "a loop's fact another one": lambda f: loop(f)["facts"][0]["t"].update(k="-3"),
+            "a loop's value another one": lambda f: [v.update(k=str(int(v["k"]) - 9)) for a in loop(f)["atoms"] for v in a["values"]] and None,
+            "a missing proof": lambda f: f.update(complete=False),
+        }
+        missed = [what for what, change in cases.items() if not refused(change)]
+        missed += [] if not refused(lambda f: None) else ["the document as it was written"]
+    for what in missed:
+        print(f"FAIL the checker of certificates: {what}")
+    print(f"{len(cases) + 1 - len(missed)} of {len(cases) + 1} documents judged right by the checker of certificates")
+    return len(missed)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -789,11 +849,15 @@ def main() -> int:
     print(f"{len(reports) - failed} of {len(reports)} reports of relations equal")
 
     failed += with_threads(args.snakehead.resolve())
+    failed += tampered(args.snakehead.resolve())
 
     # their answers, and those of tests/ranges, against this Python
     for f in [*files, *sorted((ROOT / "tests" / "ranges").glob("*.py"))]:
         source = f.read_text(encoding="utf-8")
         answers = Answers(args.snakehead, f)
+        for what in answers.refused + answers.partial:
+            print(f"FAIL {f.name}: a certificate refused: {what}")
+            failed += 1
         run = Run()
         run.steps = -10**9
         try:
@@ -806,23 +870,28 @@ def main() -> int:
             failed += 1
         except SystemExit:
             pass
-        print(f"{f.parent.name}/{f.name}: {run.made} answers held")
+        print(f"{f.parent.name}/{f.name}: {run.made} answers held, {answers.proofs} certificates checked")
 
     if args.fuzz:
         out = ROOT / "build" / "relations"
         out.mkdir(parents=True, exist_ok=True)
         jobs = [(args.seed * 1_000_000 + i, str(args.snakehead), str(out), args.keep) for i in range(args.fuzz)]
-        refused = made = goals = wrong = 0
+        refused = made = goals = wrong = partial = 0
         with ProcessPoolExecutor(args.jobs) as ex:
-            for seed, what, n, g in ex.map(one, jobs, chunksize=8):
+            for seed, what, n, g, p in ex.map(one, jobs, chunksize=8):
                 refused += what == "refused"
                 made += n
                 goals += g
+                partial += p
                 if what and what != "refused":
                     wrong += 1
                     if wrong <= 10:
                         print(f"WRONG build/relations/p{seed}.py: {what}")
-        print(f"random programs: {args.fuzz - refused} run ({refused} refused), {goals} goals proven, {made} answers tested, {wrong} programs wrong")
+        print(f"random programs: {args.fuzz - refused} run ({refused} refused), {goals} goals proven, {made} answers tested, {wrong} programs wrong, "
+              f"{partial} without all their certificates")
+        if partial > 1 + args.fuzz // 500:   # (one past the limits of the analysis, now and then)
+            print("FAIL too many programs without all their certificates")
+            failed += 1
         failed += wrong
     if args.build:
         out = ROOT / "build" / "relations"

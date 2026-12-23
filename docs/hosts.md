@@ -324,8 +324,9 @@ implemented and tested.
 
   `build(host_threads=True)` (`--host-threads`) says that threads of the host's run the program's code, so
   the compiler proves nothing of an object another thread may change (an index into a list in a field
-  or a parameter keeps its bounds check; docs/design/relations.md, section 3). It says no more than
-  that: the runtime takes one thread at a time (SPEC.md 9.3 rule 1) until threads are built.
+  or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
+  the proofs only and does not make the runtime safe for threads: that takes one thread at a time
+  (SPEC.md 9.3 rule 1) until threads are built.
 
   `build(runner="ns::run_program")` makes a host own main (SPEC.md 9.3 rule 2): the generated
   main returns `ns::run_program(entry, argc, argv, program)` instead of `snakehead::run_main(entry,

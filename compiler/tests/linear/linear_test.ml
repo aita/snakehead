@@ -34,7 +34,7 @@ let in_box = List.concat_map (fun a -> [ term box [ (a, 1) ]; term box [ (a, -1)
 let () =
   let st = Random.State.make [| 20261223 |] in
   let rounds = 6000 in
-  let truths = ref 0 and missed = ref 0 and proofs = ref 0 in
+  let truths = ref 0 and missed = ref 0 and proofs = ref 0 and settled = ref 0 in
   for i = 1 to rounds do
     let factor = 1 + (i mod 3) and const = 2 + (i mod 5) in
     let hyps = List.init (1 + Random.State.int st 4) (fun _ -> random_term st ~factor ~const) in
@@ -69,12 +69,29 @@ let () =
     if L.impossible all <> None && inside <> [] then fail "called impossible: %s" (text ());
     (* the bounds of the goal's term *)
     let lo, hi = try L.bounds all goal with L.Impossible -> if inside <> [] then fail "called impossible: %s" (text ()); (None, None) in
+    (match L.bound ~low:true all goal, L.bound ~low:false all goal with
+     | exception L.Impossible -> ()
+     | low, high ->
+       (* each bound as a goal of its own: its certificate, from the same hypotheses *)
+       let one low (b : L.bound) =
+         if not (L.is_const goal) then begin
+           incr checks;
+           incr settled;
+           let g, c = L.settled ~low goal b in
+           let negated = L.plus (L.neg g) (-1) in
+           if not (L.check c && L.equal g (if low then L.plus goal (-b.at) else L.sub (L.const b.at) goal)
+                     && Array.for_all (fun h -> L.equal h negated || List.exists (L.equal h) all) c.hyps) then
+             fail "a bound's certificate: %s" (text ())
+         end in
+       Option.iter (one true) low;
+       Option.iter (one false) high);
     incr checks;
     List.iter (fun p ->
         let v = value p goal in
         if (match lo with Some l -> v < l | None -> false) || (match hi with Some h -> v > h | None -> false) then
           fail "a bound that does not hold: %s" (text ())) inside
   done;
+  Printf.printf "linear: %d bounds have a certificate\n" !settled;
   Printf.printf "linear: %d questions, %d proven, %d of %d true ones not proven\n" rounds !proofs !missed !truths;
   if !missed * 25 > !truths then fail "more than 4%% of the true goals are not proven";
 
