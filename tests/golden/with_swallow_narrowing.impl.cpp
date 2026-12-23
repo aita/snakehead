@@ -112,8 +112,7 @@ void raised(std::variant<snakehead::Int, std::monostate> v)
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
     } else {
-        snakehead::print("none", union_text_(v));
-        snakehead::shadow::root<0>(snk_roots_, v);
+        snakehead::print("none", ::snk::with_swallow_narrowing::union_text_(v));
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<0>(snk_roots_);

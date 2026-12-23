@@ -161,7 +161,8 @@ struct Spot : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Spot* o) { return snakehead::hash_fields(o->x, o->tag); }
+inline std::uint64_t hash_key(Spot* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->x,
+                                                                                                                                       o->tag); }
 inline bool key_equal(Spot* a, Spot* b) { return snakehead::py_eq(a, b); }
 
 // L23: class Named:
