@@ -1448,6 +1448,7 @@ struct Spec {
     std::int64_t width = -1;
     char group = 0;
     std::int64_t precision = -1;
+    char fraction_group = 0;
     char type = 0;
 };
 
@@ -1503,9 +1504,14 @@ Spec parse_spec(std::string_view s, char default_align = '>')
         p.group = s[i++];
     if (i < s.size() && s[i] == '.') {
         ++i;
+        const std::size_t start = i;
         p.precision = 0;
         while (i < s.size() && ascii_digit(s[i]))
             add_digit(p.precision, s[i++]);
+        if (i == start)
+            p.precision = -1;   // (".,f": the separator alone)
+        if (i < s.size() && (s[i] == ',' || s[i] == '_'))
+            p.fraction_group = s[i++];
     }
     if (i < s.size())
         p.type = s[i];
@@ -1693,6 +1699,17 @@ str format_float(double v, std::string_view spec_text)
     if (upper)
         for (char& c : body)
             c = to_upper(c);
+    if (const auto point = body.find('.'); p.fraction_group && point != std::string::npos) {
+        // the digits after the point in threes, from the point (CPython 3.14)
+        const std::size_t end = std::min(body.find_first_of("eE%", point), body.size());
+        std::string fraction;
+        for (std::size_t k = point + 1; k < end; ++k) {
+            if (k > point + 1 && (k - point - 1) % 3 == 0)
+                fraction += p.fraction_group;
+            fraction += body[k];
+        }
+        body = body.substr(0, point + 1) + fraction + body.substr(end);
+    }
     if (p.group && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
         const std::size_t end = body.find_first_of(".eE%");
         const std::string digits = body.substr(0, end);
@@ -1849,7 +1866,7 @@ namespace detail {
 // CPython's messages, for a spec made when the program runs.
 std::string spec_problem(char kind, std::string_view s)
 {
-    const char* type_name = kind == 'i' ? "int" : kind == 'f' ? "float" : "str";
+    const char* type_name = kind == 'b' ? "bool" : kind == 'i' ? "int" : kind == 'f' ? "float" : "str";
     const std::size_t n = s.size();
     std::size_t i = 0;
     auto is_align = [](char c) { return c == '<' || c == '>' || c == '=' || c == '^'; };
@@ -1873,31 +1890,54 @@ std::string spec_problem(char kind, std::string_view s)
     while (i < n && ascii_digit(s[i]))
         ++i;
     const char group = take([](char c) { return c == ',' || c == '_'; });
+    // (CPython: ",," is an invalid spec, the other pairs this)
+    const auto both = [&](char first) { return first && i < n && (s[i] == ',' || s[i] == '_') && !(first == ',' && s[i] == ',') && !(first == '_' && s[i] == '_'); };
+    if (both(group))
+        return "Cannot specify both ',' and '_'.";
     bool precision = false;
+    char fraction = 0;
     if (take([](char c) { return c == '.'; })) {
         const std::size_t start = i;
         while (i < n && ascii_digit(s[i]))
             ++i;
-        if (i == start)
+        precision = i > start;
+        fraction = take([](char c) { return c == ',' || c == '_'; });
+        if (both(fraction))
+            return "Cannot specify both ',' and '_'.";
+        if (!precision && !fraction)
             return "Format specifier missing precision";
-        precision = true;
     }
-    const char type = i < n ? s[i++] : 0;
+    char32_t code = 0;
+    if (i < n)
+        code = decode(s, i);
     if (i < n)
         return "Invalid format specifier '" + std::string(s) + "' for object of type '" + type_name + "'";
-    auto unknown = [&] { return std::string("Unknown format code '") + type + "' for object of type '" + type_name + "'"; };
+    const char type = code < 0x80 ? static_cast<char>(code) : '\x7f';   // (no type is written so)
+    std::string shown(1, type);
+    if (code <= 32 || code >= 0x80) {   // CPython's '%c' or '\\x%x'
+        char hex[16];
+        std::snprintf(hex, sizeof hex, "\\x%x", static_cast<unsigned>(code));
+        shown = hex;
+    }
+    auto unknown = [&] { return "Unknown format code '" + shown + "' for object of type '" + type_name + "'"; };
     const std::string_view int_types = "bcdoxXn", float_types = "eEfFgGn%";
+    // (CPython's parser checks the separator against the type before anything else of the type)
+    if (group && kind == 's' && type == 0)
+        return std::string("Cannot specify '") + group + "' with 's'.";
+    if (group && type != 0 && std::string_view("deEfFgG%").find(type) == std::string_view::npos
+        && !(group == '_' && std::string_view("boxX").find(type) != std::string_view::npos))
+        return std::string("Cannot specify '") + group + "' with '" + shown + "'.";
+    if (type == 'n' && fraction)
+        return std::string("Cannot specify '") + fraction + "' with 'n'.";
     if (kind == 's') {
         if (type != 0 && type != 's')
             return unknown();
         if (sign)
-            return "Sign not allowed in string format specifier";
+            return sign == ' ' ? "Space not allowed in string format specifier" : "Sign not allowed in string format specifier";
         if (z)
-            return "Negative zero coercion (z) not allowed in format specifier";
+            return "Negative zero coercion (z) not allowed in string format specifier";
         if (alt)
             return "Alternate form (#) not allowed in string format specifier";
-        if (group)
-            return std::string("Cannot specify '") + group + "' with 's'.";
         if (align == '=')
             return "'=' alignment not allowed in string format specifier";
         return "";
@@ -1905,24 +1945,18 @@ std::string spec_problem(char kind, std::string_view s)
     if (kind == 'f') {
         if (type != 0 && float_types.find(type) == std::string_view::npos)
             return unknown();
-        if (type == 'n' && group)
-            return std::string("Cannot specify '") + group + "' with 'n'.";
         return "";
     }
     if (type != 0 && int_types.find(type) == std::string_view::npos && float_types.find(type) == std::string_view::npos)
         return unknown();
     if (type != 0 && float_types.find(type) != std::string_view::npos && type != 'n')
         return "";   // the int as a float
-    if (z)
-        return "Negative zero coercion (z) not allowed in integer format specifier";
     if (precision)
         return "Precision not allowed in integer format specifier";
+    if (z)
+        return "Negative zero coercion (z) not allowed in integer format specifier";
     if (type == 'c' && (sign || alt))
         return std::string(sign ? "Sign" : "Alternate form (#)") + " not allowed with integer format specifier 'c'";
-    if ((type == 'c' || type == 'n') && group)
-        return std::string("Cannot specify '") + group + "' with '" + type + "'.";
-    if ((type == 'b' || type == 'o' || type == 'x' || type == 'X') && group == ',')
-        return std::string("Cannot specify ',' with '") + type + "'.";
     return "";
 }
 
