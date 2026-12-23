@@ -194,6 +194,15 @@ let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
 let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
 let set_partial k v = Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
 
+(* The first partial type that nothing settled in a run *)
+let unsettled () =
+  let number n = Option.value (int_of_string_opt (String.sub n 2 (String.length n - 2))) ~default:max_int in
+  let first = Hashtbl.fold (fun n p acc -> match p with
+      | PPartial (k, _) when not (Hashtbl.mem partial_res k) && String.length n > 2 -> (
+          match acc with Some (m, _) when m <= number n -> acc | _ -> Some (number n, k))
+      | _ -> acc) placeholders None in
+  Option.map snd first
+
 let note_called k =
   Hashtbl.replace called k ();
   match !frames with f :: _ -> f.fcalled <- k :: f.fcalled | [] -> ()
@@ -289,6 +298,7 @@ let rec bases (c : cls) = c :: (match c.base with Some b -> bases b | None -> []
 
 (* The joins of the revised design: T | None, and the nearest common user base class; an array of
    C's and a pointer to its items. Numbers and container elements never join. *)
+let join_any = ref false   (* with dynamic modules whose types are inferred, an Any and another type are an Any *)
 let join (a : ty) (b : ty) : ty option =
   let eq = !equal_hook in
   if eq a b then Some a
@@ -298,6 +308,7 @@ let join (a : ty) (b : ty) : ty option =
     let (a', an), (b', bn) = (strip a, strip b) in
     let opt t n = if n then !union_hook [ t; TNone ] else t in
     match (a', b') with
+    | TAny, _ | _, TAny when !join_any -> Some TAny
     | TNone, t | t, TNone -> Some (opt t true)
     | _ when eq a' b' -> Some (opt a' (an || bn))
     | _ when !cdata_join a' b' <> None -> Some (opt (Option.get (!cdata_join a' b')) (an || bn))

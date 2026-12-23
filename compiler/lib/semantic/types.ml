@@ -843,12 +843,30 @@ let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* Whether a hint of the source gives its type to the place the value being checked goes to. What is not
    known to be hinted counts as not: a marked module then falls back to Anys, which is always right. *)
-let into_hinted : bool ref = ref false
-let into h f =
+type place = Unknown | Hinted | Inferred of name option
+(* the parameter (its module, its place) or the field a value is given to, where that is known: the name an
+   error makes an Any (Anys) *)
+and name = Param of string * Syntax.Ast.loc | Attr of string
+let into_hinted : place ref = ref Unknown
+let param_places : (int, string * Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 16
+let param (v : var) = Option.map (fun (m, l) -> Param (m, l)) (Hashtbl.find_opt param_places v.vid)
+let into_ h f =
   if !into_hinted = h then f () else begin
+    let saved = !into_hinted in
     into_hinted := h;
-    Fun.protect ~finally:(fun () -> into_hinted := not h) f
+    Fun.protect ~finally:(fun () -> into_hinted := saved) f
   end
+let into ?who hinted f = into_ (if hinted then Hinted else Inferred who) f
+
+(* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
+   conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
+   to a type no hint gives, and a copy of a list made into an Any. *)
+let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+let suspect () = match !into_hinted with
+  | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
+  | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
+  | _ -> ()
+let mixed_now () = Hashtbl.length mixed_mods > 0 && Hashtbl.mem mixed_mods !cur_mod
 
 (* The hints inference wrote into the modules' trees, by module and place (Infer.apply). Lifetime: one
    program (Front.load_program). *)
@@ -862,7 +880,9 @@ let hinted_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_rets : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_fields : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
 let note_var (v : var) = Hashtbl.replace hinted_vars v.vid ()
-let note_param (v : var) (x : Syntax.Ast.arg) = match x.annotation with Some a when written_ann a -> note_var v | _ -> ()
+let note_param (v : var) (x : Syntax.Ast.arg) =
+  Hashtbl.replace param_places v.vid (!cur_mod, x.aloc);
+  match x.annotation with Some a when written_ann a -> note_var v | _ -> ()
 let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
   | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
   | _ -> ()
@@ -872,13 +892,19 @@ let hinted_field (c : cls) (f : field) = match field_owner c f.fname with
   | Some g -> Hashtbl.mem hinted_fields (g.cmod, f.floc, f.fname)
   | None -> false
 (* a parameter's copy of a combination of type arguments *)
-let same_hint (from : var) (v : var) = if hinted_var from then note_var v; v
+let same_hint (from : var) (v : var) =
+  Option.iter (Hashtbl.replace param_places v.vid) (Hashtbl.find_opt param_places from.vid);
+  if hinted_var from then note_var v; v
 (* the place an expression reads, or the container it is *)
 let rec hinted_place (e : expr) = match e.e with
   | Local v -> hinted_var v
   | Field (_, c, f) -> hinted_field c f
   | Index (x, _) | NotNone (x, _) | UnionGet (x, _) | NarrowedAs (x, _, _, _) -> hinted_place x
   | _ -> false
+(* into a container of that type; of another object's method nothing is known *)
+let into_elements (x : expr) f = match x.ty with
+  | TList _ | TDict _ | TSet _ -> into (hinted_place x) f
+  | _ -> into_ Unknown f
 
 (* An __exit__ of dynamic code's: its parameters Anys, not (exc_type, exc, tb) as the C++'s with
    passes them *)
@@ -906,7 +932,48 @@ let rec dyn_tuple_item (t : ty) =
   | t -> unboxable t = None
 
 (* [e] stored where an Any is expected: boxed. *)
+let rec copied (t : ty) = match t with
+  | TList t -> t <> TAny
+  | TDict (k, v) -> not (k = TStr && v = TAny)
+  | TTuple ts | TUnion ts -> List.exists copied ts
+  | TTupleOf t | TOptional t -> copied t
+  | _ -> false
+(* made here, so that nothing else holds it, nor a list in it *)
+let rec fresh (e : expr) =
+  let flat = match e.ty with TList t | TDict (_, t) -> not (copied t) | _ -> false in
+  match e.e with
+  | ListLit xs -> flat || List.for_all fresh xs
+  | Comp _ | Arith _ -> flat
+  | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
+  | IfExp (_, a, b) -> fresh a && fresh b
+  | TupleLit xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
+  | Call (Builtin _, xs, _) ->
+    (* a new list of a list's items (xs[a:b], sorted(xs)); not a list out of one that holds it *)
+    let rec holds t = equal_ty t e.ty || match t with
+      | TList t | TDict (_, t) | TTupleOf t | TOptional t | TIter t | TSet t -> holds t
+      | TTuple ts | TUnion ts -> List.exists holds ts
+      | TInt | TFloat | TStr | TBool | TBytes | TNone -> false
+      | _ -> true in
+    List.for_all (fun (x : expr) -> (match x.ty with TInt | TFloat | TStr | TBool | TBytes -> true | t -> (equal_ty t e.ty && flat) || not (holds t))) xs
+  | _ -> false
+(* ... or of a type that a hint gives (a typed module's result too): copied, as docs/differences.md says *)
+let hinted_value (e : expr) = hinted_place e || match e.e with
+  | Call (Func f, _, _) ->
+    (not (Hashtbl.mem mixed_mods f.fmod)) || (match f.fast.body with st :: _ -> Hashtbl.mem hinted_rets (f.fmod, st.sloc) | [] -> false)
+  | Call (Method m, _, _) ->
+    (not (Hashtbl.mem mixed_mods m.mcls.cmod)) || (match m.mast.body with st :: _ -> Hashtbl.mem hinted_rets (m.mcls.cmod, st.sloc) | [] -> false)
+  | _ -> false
 let to_any loc (e : expr) =
+  if mixed_now () then begin
+    if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
+    match (e.e, e.ty) with
+    | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
+    | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()
+    | BoundMethod (_, m), _ -> Hashtbl.replace Anys.reached (Called m.mname) ()
+    | TypeRef (TClass c), _ -> Hashtbl.replace Anys.reached (Value c.cname) ()
+    | _, TFunc (ps, _) when List.exists (fun p -> p <> TAny) ps -> error loc "a function of %s made into an Any" (ty_name e.ty)
+    | _ -> ()
+  end;
   match (e.e, e.ty) with
   | _, TAny -> e
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
@@ -927,12 +994,34 @@ let to_any loc (e : expr) =
     | Some why -> error loc "%s where Any is expected: %s" (ty_name t) why
     | None -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ])
 
+(* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
+let note_reach op (args : expr list) =
+  if Hashtbl.length mixed_mods > 0 then begin
+    let after p = if String.starts_with ~prefix:p op then
+        let n = String.sub op (String.length p) (String.length op - String.length p) in
+        Some (List.hd (String.split_on_char '/' n))
+      else None in
+    let note r = Hashtbl.replace Anys.reached r () in
+    match (after "getattr:", after "setattr:", after "callmethod:") with
+    | Some n, _, _ -> note (Read n)
+    | _, Some n, _ -> note (Set n)
+    | _, _, Some n -> note (Called n)
+    | _ -> (
+      match (op, args) with
+      | "builtin:getattr", _ :: { e = Str n; _ } :: _ -> note (Read n)
+      | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
+      | ("getattr" | "setattr" | "builtin:getattr" | "builtin:setattr"), _ -> note Everything
+      | _ -> ())
+  end
+
 (* A dynamic operation on [args] (each boxed), of result type [ty]. *)
 let dyn op ty loc (args : expr list) =
+  note_reach op args;
   Builtin_facts.call (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args)
 
 (* The same, its arguments evaluated in [order] (indices into [args]) *)
 let dyn_ordered op ty loc (args : expr list) order =
+  note_reach op args;
   Builtin_facts.call_ (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args) order
 
 (* The dynamic operations' names of Python's operators *)
@@ -1106,8 +1195,10 @@ and settle loc (target : ty) (t : ty) =
 (* An int where a float is expected (mypy's numeric promotion): a float,
    and a warning, since CPython keeps the int (2 prints as 2, not 2.0). *)
 let int_as_float (e : expr) =
-  if (not !into_hinted) && Hashtbl.mem marked_mods !cur_mod then
-    error e.loc "an int where only floats were seen: CPython keeps the int";
+  if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || mixed_now ()) then begin
+    suspect ();
+    error e.loc "an int where only floats were seen: CPython keeps the int"
+  end;
   let hint = match e.e with
     | Int n -> Printf.sprintf "write %Ld.0 (a float literal)" n
     | Neg { e = Int n; _ } -> Printf.sprintf "write -%Ld.0 (a float literal)" n
@@ -1154,6 +1245,9 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  | _ when e.ty = TAny && (match !into_hinted with Inferred _ -> true | _ -> false) && mixed_now () ->
+    suspect ();
+    error loc "an Any value where only %s was seen" (ty_name target)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"

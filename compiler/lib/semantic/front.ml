@@ -77,9 +77,6 @@ let all_names body =
 (* What a name of a module stands for: a definition (module, name) or a module. *)
 type target = Def of string * string | Mod of string
 
-(* the marked modules checked as ordinary ones: as diagnostics name them, and their paths *)
-let marked_paths : (string, string * string) Hashtbl.t = Hashtbl.create 4
-
 type unit_ = {
   pyname : string;  (** the dotted Python name ("geometry.vec"); the first module's file name *)
   cname : string;  (** the C++ module name *)
@@ -109,8 +106,7 @@ let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections";
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; dynamic : Project.dynamic;
-               anys : string list option;  (** the dynamic modules whose names are Anys, by path (None: all) *)
-               units : (string, unit_) Hashtbl.t;
+ units : (string, unit_) Hashtbl.t;
                mutable order : unit_ list; mutable stack : string list;
                mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *);
                provisional : (string, unit) Hashtbl.t;
@@ -556,9 +552,10 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Ctxmgr.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
       let marked = Dynamic.is_dynamic_source src || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
-      let dynamic = List.mem u.path !Dynamic.forced
-                    || (marked && (Stdmods.in_dir u.path || match st.anys with None -> true | Some l -> List.mem u.path l)) in
-      if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace marked_paths u.cname (u.display, u.path));
+      if List.mem u.path !Dynamic.forced || (marked && Stdmods.in_dir u.path) then ignore (Anys.everything u.path);
+      let whole = Hashtbl.mem Anys.whole u.path and some = Hashtbl.mem Anys.some u.path in
+      let dynamic = whole || some in
+      if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -568,7 +565,12 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
-          Dynamic.module_ ast
+          if not whole then begin
+            Hashtbl.replace Types.mixed_mods u.cname ();
+            Hashtbl.replace Anys.trees u.path (u.display, ast);
+            ignore (Anys.start u.path)
+          end;
+          Dynamic.module_ ~path:u.path ast
         end
         else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
@@ -2268,30 +2270,57 @@ let search_dirs ~(project : Project.t) source =
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
-   checked as an ordinary one first, its types inferred; one that does not pass is taken again with its
-   names as Anys, and so are all the marked ones where an ordinary module does not pass. The error of a
-   program that does not pass so either is that of all of them taken as Anys. *)
+   checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
+   concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
+   not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  let rec go again anys =
-    Infer.notes := [];
-    match load_program_once ~again ~anys ~project source with
-    | p -> p
-    | exception Class_consts.Load_again -> go true anys
-    | exception ((Syntax.Diag.Error _ | Failure _) as e) when Hashtbl.length Types.marked_mods > 0 ->
-      if !Dynamic.why then prerr_endline (match e with
-          | Syntax.Diag.Error (l, m) -> Printf.sprintf "%s:%d:%d: Anys, for: %s" !Syntax.Diag.file l.line (l.col + 1) m
-          | Failure m -> "Anys, for: " ^ m | _ -> "");
-      let at = !Syntax.Diag.file and taken = Option.value anys ~default:[] in
-      let failing = Hashtbl.fold (fun m () acc ->
-          match Hashtbl.find_opt marked_paths m with Some (display, path) when display = at -> path :: acc | _ -> acc) Types.marked_mods [] in
-      go false (if failing = [] then None else Some (failing @ taken)) in
+  Anys.reset ();
+  let runs = ref 0 in
+  let rec go again =
+    Infer.notes := []; Anys.failures := [];
+    incr runs;
+    match load_program_once ~again ~project source with
+    | p -> if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.start_round (); Anys.close ()) then go false else p
+    | exception Class_consts.Load_again -> go true
+    | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
+      when Hashtbl.length Types.marked_mods > 0 || Hashtbl.fold (fun p () any -> any || not (Hashtbl.mem Anys.whole p)) Anys.some false ->
+      (match e with
+       | Syntax.Diag.Error (l, m) -> Anys.fail !Syntax.Diag.file l m
+       | Failure m -> Anys.fail "" A.no_loc m
+       | _ -> ());
+      let failures = List.rev !Anys.failures in
+      if !Dynamic.why then
+        List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%d %s:%d:%d: Anys, for: %s" !runs f l.line (l.col + 1) m)) failures;
+      let at = List.map (fun (f, _, _, _) -> f) failures in
+      let marked = Hashtbl.fold (fun display path acc -> (display, path) :: acc) Anys.marked [] in
+      let failing = List.filter (fun (display, _) -> List.mem display at) marked in
+      let take ms = List.iter (fun (_, path) -> Hashtbl.replace Anys.some path ()) ms in
+      take failing;
+      Anys.start_round ();
+      let widened = List.fold_left (fun any f -> Anys.widen f || any) false failures in
+      if Hashtbl.mem Anys.added Anys.Ordinary then take marked;
+      if (failing = [] && not widened) || !runs > 300 then begin
+        (* what fails is of an ordinary module, or known no better *)
+        if marked <> [] then take marked else Hashtbl.iter (fun p () -> ignore (Anys.everything p)) Anys.some
+      end;
+      go false in
   let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
-  match go false (Some []) with
+  match go false with
   | p -> notes (); Syntax.Diag.flush_warnings ~default:source; p
   | exception e -> notes (); raise e
 
-and load_program_once ~again ~anys ~project source : program =
-  Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.marked_mods; Hashtbl.reset marked_paths; Hashtbl.reset Types.inferred_anns;
+(* Fields and results an Any reaches whose value would be copied to become one: Anys *)
+and dynamic_copies () =
+  List.iter (fun (c : cls) ->
+      if Hashtbl.mem Types.mixed_mods c.cmod then begin
+        List.iter (fun (f : field) -> if Types.copied f.fty && Hashtbl.mem Anys.reached (Anys.Read f.fname) then
+                      Hashtbl.replace Anys.reached (Anys.Set f.fname) ()) c.fields;
+        List.iter (fun (m : meth) -> if Types.copied m.msig.ret && (Hashtbl.mem Anys.reached (Anys.Called m.mname) || Hashtbl.mem Anys.reached (Anys.Read m.mname)) then
+                      Hashtbl.replace Anys.reached (Anys.Result_of m.mname) ()) c.methods
+      end) !all_classes
+
+and load_program_once ~again ~project source : program =
+  Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
   closing := [];
@@ -2331,7 +2360,7 @@ and load_program_once ~again ~anys ~project source : program =
   ne_defaults := [];
   Type_args.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
-  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dynamic = project.dynamic; anys; units = Hashtbl.create 8;
+  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dynamic = project.dynamic; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
   let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
@@ -2377,6 +2406,7 @@ and load_program_once ~again ~anys ~project source : program =
   let cname_of py = (Hashtbl.find st.units py).cname in
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
      filled trees as if the hints were written *)
+  Implicit.join_any := Hashtbl.length Types.mixed_mods > 0;
   let snapshot = (!next_id, !next_site, Context.pctx.var_count, Context.pctx.generic_count) in
   let fresh = ref true in
   let reset_check () =
@@ -2401,6 +2431,7 @@ and load_program_once ~again ~anys ~project source : program =
     | None -> let s = Syntax.Parse.read_file u.path in Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
+    Anys.start_run ();
     Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
@@ -2448,6 +2479,7 @@ and load_program_once ~again ~anys ~project source : program =
     Check.recheck_attributes ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();
+    Anys.finish_run ();
     modules in
   let units = List.map (fun (u : unit_) ->
       { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root;
@@ -2479,6 +2511,7 @@ and load_program_once ~again ~anys ~project source : program =
   let p = { name = prog_name; root = root_m; modules } in
   Hold.program p;
   Syntax.Timing.phase "analyses" (fun () -> Passes.analyse p);
+  Anys.finish_run ();
   enter_mod root_m.mod_name;
   p
 

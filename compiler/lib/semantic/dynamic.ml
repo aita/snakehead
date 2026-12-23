@@ -42,6 +42,14 @@ let is_dynamic_source (src : string) =
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
 
+(* Which of the names without a hint are Anys: all of them, or the module's exceptions (Anys) *)
+let path = ref ""
+let is_any k = Anys.is !path k
+let local (at : A.loc) n = is_any (Anys.Local (!path, Anys.at at, n))
+let global n = is_any (Anys.Global (!path, n)) || String.starts_with ~prefix:"_dyncls_" n
+(* a dunder method's parameters: an operation on Anys calls it, with anything *)
+let is_dunder n = n <> "__init__" && String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n
+
 (* The names a target binds (x, a.b no, (x, y), [x, *y]). *)
 let rec target_names (e : A.expr) =
   match e.desc with
@@ -274,9 +282,11 @@ and stmt_returns ~only_yield (s : A.stmt) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
-let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+  let any n = local at n || (is_method && is_dunder f.fname) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
+    | None when not (any x.name) && not (String.starts_with ~prefix:(packed_name "") x.name) -> x
     | None when is_method && f.fname = "__format__" -> { x with annotation = Some (A.mk (A.Name "str") x.aloc) }
     | None -> { x with annotation = Some (any_ann x.aloc) } in
   let a = f.fargs in
@@ -289,13 +299,14 @@ let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.fun
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
   (* *args and **kwargs without annotations: Anys in the body, set from hidden parameters (a
      tuple[Any, ...] and a dict[str, Any]) *)
-  let packed = List.filter (fun (x : A.arg) -> x.annotation = None) (Option.to_list a.vararg @ Option.to_list a.kwarg) in
-  let hide (x : A.arg) = if x.annotation = None then { x with name = packed_name x.name } else x in
+  let packed = List.filter (fun (x : A.arg) -> x.annotation = None && any x.name) (Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let hide (x : A.arg) = if List.memq x packed then { x with name = packed_name x.name } else x in
   let fargs = { a with posonlyargs = posonly; args; vararg = Option.map (fun x -> ann (hide x)) a.vararg;
                        kwonlyargs = List.map ann a.kwonlyargs; kwarg = Option.map (fun x -> ann (hide x)) a.kwarg } in
   let falls = ref [] in
   let returns = match f.returns with
     | Some r -> Some r
+    | None when not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
     | None ->
       let loc = { A.no_loc with line = 0 } in
       let t = match (if is_method then dunder_ret f.fname else None) with
@@ -312,9 +323,9 @@ let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.fun
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
-  let declared = to_declare ~params f.body in
+  let declared = List.filter (local at) (to_declare ~params f.body) in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
-  let body = if is_method && f.fname = "__init__" then fields ~may_lack class_fields body else body in
+  let body = if is_method && f.fname = "__init__" then fields ~may_lack (class_fields @ typed_fields body) body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
@@ -322,12 +333,15 @@ let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.fun
       { A.s = A.AnnAssign (A.mk (A.Name x.name) x.aloc, any_ann x.aloc, Some (A.mk (A.Name (packed_name x.name)) x.aloc), true); sloc = x.aloc }) packed in
   { f with fargs; returns; body = unpacked @ decls @ body @ !falls }
 
+(* the fields whose types are inferred *)
+and typed_fields body = List.filter (fun x -> not (is_any (Anys.Field x))) (assigned_fields ~surely:false body)
+
 (* the functions and classes inside a block *)
 and nested (body : A.stmt list) = List.map nested_stmt body
 
 and nested_stmt (s : A.stmt) =
   match s.s with
-  | A.FunctionDef f -> { s with s = A.FunctionDef (func ~is_method:false ~class_fields:[] f) }
+  | A.FunctionDef f -> { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:false ~class_fields:[] f) }
   | A.ClassDef c -> { s with s = A.ClassDef (cls c) }
   | A.If (c, a, b) -> { s with s = A.If (c, nested a, nested b) }
   | A.For (t, it, a, b) -> { s with s = A.For (t, it, nested a, nested b) }
@@ -361,7 +375,7 @@ and cls (c : A.classdef) : A.classdef =
       | A.FunctionDef f ->
         let f = if f.fname = "__init__" then { f with body = List.map base_init f.body } else f in
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
-        { s with s = A.FunctionDef (func ~is_method:(not static) ~may_lack ~class_fields:annotated f) }
+        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~may_lack ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
       | _ -> s) c.cbody in
   { c with cbody }
@@ -435,9 +449,10 @@ let class_attrs (body : A.stmt list) =
           :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body
 
-let module_ (m : A.module_) : A.module_ =
+let module_ ~path:p (m : A.module_) : A.module_ =
+  path := p;
   let m = { A.body = class_attrs m.body } in
-  let declared = to_declare ~params:[] m.body in
+  let declared = List.filter global (to_declare ~params:[] m.body) in
   let body = loops declared (nested m.body) in
   (* the declarations after the docstring and the imports at the top *)
   let rec split acc = function

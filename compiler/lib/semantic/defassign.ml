@@ -132,7 +132,10 @@ let note_unbound_globals (init : func) =
 let rec read (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
-  | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> 
+  | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) ->
+    (* (only an Any can be held unbound: Anys makes it one) *)
+    if v.vty <> TAny && Types.mixed_now () && not (Types.hinted_var v) then
+      Anys.fail !Syntax.Diag.file e.loc (v.vname ^ " may be unbound here");
     Hashtbl.replace maybe_unbound (v.vid, e.loc) (S.mem v.vid !captured_here)
   | Local v when v.vglobal <> None && v.vglobal <> !init_of ->
     (match Hashtbl.find_opt unbound_globals v.vid with
