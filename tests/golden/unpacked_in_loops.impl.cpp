@@ -86,10 +86,10 @@ snakehead::Int run(snakehead::Int steps)
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::shadow::ErasedWide, Box*, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide, Box*, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, Box*,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, steps);
     snakehead::shadow::root<1>(snk_roots_, boxes);
     snakehead::shadow::root<2>(snk_roots_, sets);
@@ -162,7 +162,7 @@ snakehead::Int run(snakehead::Int steps)
             snakehead::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
             snakehead::shadow::root<11>(snk_roots_, k_from_2);
             snakehead::shadow::root<12>(snk_roots_, k_to_2);
-            if (k_cut_2) {
+            {
                 snakehead::RangeLoop<true> k_range_2 = snakehead::RangeLoop<true>(k_from_2, k_to_2,
                                                                                   1);
                 snakehead::shadow::root<13>(snk_roots_, k_range_2);
@@ -190,29 +190,6 @@ snakehead::Int run(snakehead::Int steps)
                                                total = snakehead::own::add<1>(total, x->n));
                     snakehead::shadow::root<3>(snk_roots_, total);
                 }
-            } else {
-                for (std::int64_t k = k_a_2; k < k_b_2; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(27);
-                    const std::int64_t k_end_2 = snakehead::range_block_end(k, k_b_2, 1);
-                    for (; k < k_end_2; k++) {
-                        snakehead::shadow::safe_point();
-                        // L28: x, y = Box(k), Box(step)
-                        Box* box_6 = snakehead::init(snakehead::make<Box>(), k);
-                        SNK_CHECK(28);
-                        Box* box_7 = snakehead::init(snakehead::make<Box>(), step_big_1);
-                        SNK_CHECK(28);
-                        auto snk_held_4 = std::pair<Box*, Box*>{box_6, box_7};
-                        snakehead::shadow::root<16>(snk_roots_, snk_held_4);
-                        auto& [x, y] = snk_held_4;
-                        x = snakehead::init(snakehead::make<Box>(), x->n + y->n);
-                        snakehead::shadow::root<16>(snk_roots_, snk_held_4);
-                        SNK_CHECK(29);
-                        snakehead::shadow::root<3>(snk_roots_,
-                                                   total = snakehead::own::add<1>(total, x->n));
-                        snakehead::shadow::root<3>(snk_roots_, total);
-                    }
-                }
             }
             snakehead::shadow::root<3>(snk_roots_,
                                        total = snakehead::own::add<3>(total, snakehead::own::add<2>(snakehead::len(a), p->n * q->n)));
@@ -227,31 +204,31 @@ snakehead::Int run(snakehead::Int steps)
             const std::int64_t step_end_1 = snakehead::range_block_end(step, step_b_1, 1);
             for (; step < step_end_1; step++) {
                 snakehead::shadow::safe_point();
-                auto snk_held_5 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[snakehead::Int(step) % 3],
+                auto snk_held_4 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[snakehead::Int(step) % 3],
                                                                                                             sets[snakehead::own::mod<1>(snakehead::Int(step) + 1, snakehead::Int(3))]};
-                snakehead::shadow::root<17>(snk_roots_, snk_held_5);
-                auto& [a, b] = snk_held_5;
+                snakehead::shadow::root<16>(snk_roots_, snk_held_4);
+                auto& [a, b] = snk_held_4;
                 // L20: p, q = pick(boxes, step % 3), pick(boxes, 1)
                 Box* pick_3 = ::snk::unpacked_in_loops::pick(boxes, snakehead::Int(step) % 3);
-                snakehead::shadow::root<18>(snk_roots_, pick_3);
+                snakehead::shadow::root<17>(snk_roots_, pick_3);
                 SNK_CHECK(20);
                 Box* pick_4 = ::snk::unpacked_in_loops::pick(boxes, 1);
                 SNK_CHECK(20);
-                auto snk_held_6 = std::pair<Box*, Box*>{pick_3, pick_4};
-                snakehead::shadow::root<19>(snk_roots_, snk_held_6);
-                snakehead::shadow::unroot<18>(snk_roots_);
-                auto& [p, q] = snk_held_6;
+                auto snk_held_5 = std::pair<Box*, Box*>{pick_3, pick_4};
+                snakehead::shadow::root<18>(snk_roots_, snk_held_5);
+                snakehead::shadow::unroot<17>(snk_roots_);
+                auto& [p, q] = snk_held_5;
                 if (snakehead::Int(step) % 2 == 0) {
                     a |= b;
-                    snakehead::shadow::root<17>(snk_roots_, snk_held_5);
+                    snakehead::shadow::root<16>(snk_roots_, snk_held_4);
                     p = ::snk::unpacked_in_loops::pick(boxes, 2);
-                    snakehead::shadow::root<19>(snk_roots_, snk_held_6);
+                    snakehead::shadow::root<18>(snk_roots_, snk_held_5);
                     SNK_CHECK(23);
                 } else {
                     a ^= b;
-                    snakehead::shadow::root<17>(snk_roots_, snk_held_5);
+                    snakehead::shadow::root<16>(snk_roots_, snk_held_4);
                     q = ::snk::unpacked_in_loops::pick(boxes, 0);
-                    snakehead::shadow::root<19>(snk_roots_, snk_held_6);
+                    snakehead::shadow::root<18>(snk_roots_, snk_held_5);
                     SNK_CHECK(26);
                 }
                 // L27: for k in range(step % 4):
@@ -259,38 +236,38 @@ snakehead::Int run(snakehead::Int steps)
                 //          x = Box(x.n + y.n)
                 //          total += x.n
                 snakehead::Int k_from_1 = snakehead::Int(0);
-                snakehead::shadow::root<20>(snk_roots_, k_from_1);
+                snakehead::shadow::root<19>(snk_roots_, k_from_1);
                 snakehead::Int k_to_1 = snakehead::Int(step) % 4;
-                snakehead::shadow::root<21>(snk_roots_, k_to_1);
+                snakehead::shadow::root<20>(snk_roots_, k_to_1);
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;
                 snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                snakehead::shadow::root<20>(snk_roots_, k_from_1);
-                snakehead::shadow::root<21>(snk_roots_, k_to_1);
+                snakehead::shadow::root<19>(snk_roots_, k_from_1);
+                snakehead::shadow::root<20>(snk_roots_, k_to_1);
                 if (k_cut_1) {
                     snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1,
                                                                                       k_to_1, 1);
-                    snakehead::shadow::root<22>(snk_roots_, k_range_1);
-                    snakehead::shadow::root<20>(snk_roots_, k_from_1);
-                    snakehead::shadow::root<21>(snk_roots_, k_to_1);
+                    snakehead::shadow::root<21>(snk_roots_, k_range_1);
+                    snakehead::shadow::root<19>(snk_roots_, k_from_1);
+                    snakehead::shadow::root<20>(snk_roots_, k_to_1);
                     snakehead::Int k_big_1;
-                    snakehead::shadow::root<23>(snk_roots_, k_big_1);
+                    snakehead::shadow::root<22>(snk_roots_, k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
-                        snakehead::shadow::root<23>(snk_roots_, k_big_1);
-                        snakehead::shadow::root<22>(snk_roots_, k_range_1);
+                        snakehead::shadow::root<22>(snk_roots_, k_big_1);
+                        snakehead::shadow::root<21>(snk_roots_, k_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(27);
                         // L28: x, y = Box(k), Box(step)
-                        Box* box_8 = snakehead::init(snakehead::make<Box>(), k_big_1);
+                        Box* box_6 = snakehead::init(snakehead::make<Box>(), k_big_1);
                         SNK_CHECK(28);
-                        Box* box_9 = snakehead::init(snakehead::make<Box>(), step);
+                        Box* box_7 = snakehead::init(snakehead::make<Box>(), step);
                         SNK_CHECK(28);
-                        auto snk_held_7 = std::pair<Box*, Box*>{box_8, box_9};
-                        snakehead::shadow::root<24>(snk_roots_, snk_held_7);
-                        auto& [x, y] = snk_held_7;
+                        auto snk_held_6 = std::pair<Box*, Box*>{box_6, box_7};
+                        snakehead::shadow::root<23>(snk_roots_, snk_held_6);
+                        auto& [x, y] = snk_held_6;
                         x = snakehead::init(snakehead::make<Box>(), x->n + y->n);
-                        snakehead::shadow::root<24>(snk_roots_, snk_held_7);
+                        snakehead::shadow::root<23>(snk_roots_, snk_held_6);
                         SNK_CHECK(29);
                         snakehead::shadow::root<3>(snk_roots_,
                                                    total = snakehead::own::add<1>(total, x->n));
@@ -304,15 +281,15 @@ snakehead::Int run(snakehead::Int steps)
                         for (; k < k_end_1; k++) {
                             snakehead::shadow::safe_point();
                             // L28: x, y = Box(k), Box(step)
-                            Box* box_10 = snakehead::init(snakehead::make<Box>(), k);
+                            Box* box_8 = snakehead::init(snakehead::make<Box>(), k);
                             SNK_CHECK(28);
-                            Box* box_11 = snakehead::init(snakehead::make<Box>(), step);
+                            Box* box_9 = snakehead::init(snakehead::make<Box>(), step);
                             SNK_CHECK(28);
-                            auto snk_held_8 = std::pair<Box*, Box*>{box_10, box_11};
-                            snakehead::shadow::root<25>(snk_roots_, snk_held_8);
-                            auto& [x, y] = snk_held_8;
+                            auto snk_held_7 = std::pair<Box*, Box*>{box_8, box_9};
+                            snakehead::shadow::root<24>(snk_roots_, snk_held_7);
+                            auto& [x, y] = snk_held_7;
                             x = snakehead::init(snakehead::make<Box>(), x->n + y->n);
-                            snakehead::shadow::root<25>(snk_roots_, snk_held_8);
+                            snakehead::shadow::root<24>(snk_roots_, snk_held_7);
                             SNK_CHECK(29);
                             snakehead::shadow::root<3>(snk_roots_,
                                                        total = snakehead::own::add<1>(total, x->n));

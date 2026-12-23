@@ -1,0 +1,47 @@
+snakehead-sourcemap 1
+file range_nested_big.cppm range_nested_big.py
+file range_nested_big.impl.cpp range_nested_big.py
+18 3 def up(a: int, b: int, c: int) -> list[int]:
+23 4 out: list[int] = []
+24 5 for i in range(a, a + 2):
+43 6 for j in range(b, b + 3):
+55 7 for k in range(c, c + 2):
+68 8 out.append(i * 100 + j * 10 + k)
+73 9 out.append(j)
+80 10 return out
+f 19 81 3 up
+84 13 def down(a: int, b: int, c: int) -> list[int]:
+89 14 out: list[int] = []
+99 15 for i in reversed(range(a, a + 2)):
+135 16 for j in range(b, b - 3, -1):
+148 17 if j % 5 == 4:
+149 18 continue
+155 19 for k in reversed(range(c, c + 3)):
+180 20 if k % 3 == 0:
+181 21 break
+183 22 out.append(i - j + k)
+189 23 out.append(i)
+202 15 for i in reversed(range(a, a + 2)):
+207 16 for j in range(b, b - 3, -1):
+220 17 if j % 5 == 4:
+221 18 continue
+227 19 for k in reversed(range(c, c + 3)):
+252 20 if k % 3 == 0:
+253 21 break
+255 22 out.append(i - j + k)
+267 19 for k in reversed(range(c, c + 3)):
+268 20 if k % 3 == 0:
+269 21 break
+271 22 out.append(i - j + k)
+276 23 out.append(i)
+281 24 return out
+f 85 282 13 down
+285 27 def main() -> None:
+293 28 values = [0, 5, 2**63 - 2, 2**63, -(2**63) - 1, 10**30]
+299 29 for a in values:
+303 30 for b in values:
+307 31 for c in values:
+312 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
+f 286 332 27 main
+335 35 main()
+f 336 343 1 <module>

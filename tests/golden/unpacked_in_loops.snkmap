@@ -26,33 +26,29 @@ f 41 49 10 pick
 179 28 x, y = Box(k), Box(step)
 186 29 x = Box(x.n + y.n)
 189 30 total += x.n
-196 27 for k in range(step % 4):
-201 28 x, y = Box(k), Box(step)
-208 29 x = Box(x.n + y.n)
-211 30 total += x.n
-217 31 total += len(a) + p.n * q.n
-220 32 boxes[step % 3] = p
-226 18 for step in range(steps):
-230 19 a, b = sets[step % 3], sets[(step + 1) % 3]
-235 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
-244 21 if step % 2 == 0:
-245 22 a |= b
-247 23 p = pick(boxes, 2)
-251 25 a ^= b
-253 26 q = pick(boxes, 0)
-261 27 for k in range(step % 4):
-285 28 x, y = Box(k), Box(step)
-292 29 x = Box(x.n + y.n)
-295 30 total += x.n
-302 27 for k in range(step % 4):
-307 28 x, y = Box(k), Box(step)
-314 29 x = Box(x.n + y.n)
-317 30 total += x.n
-323 31 total += len(a) + p.n * q.n
-326 32 boxes[step % 3] = p
-330 33 return total
-f 53 331 14 run
-334 36 def main() -> None:
-341 37 print(run(7))
-349 38 print(run(40))
-f 335 353 36 main
+194 31 total += len(a) + p.n * q.n
+197 32 boxes[step % 3] = p
+203 18 for step in range(steps):
+207 19 a, b = sets[step % 3], sets[(step + 1) % 3]
+212 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
+221 21 if step % 2 == 0:
+222 22 a |= b
+224 23 p = pick(boxes, 2)
+228 25 a ^= b
+230 26 q = pick(boxes, 0)
+238 27 for k in range(step % 4):
+262 28 x, y = Box(k), Box(step)
+269 29 x = Box(x.n + y.n)
+272 30 total += x.n
+279 27 for k in range(step % 4):
+284 28 x, y = Box(k), Box(step)
+291 29 x = Box(x.n + y.n)
+294 30 total += x.n
+300 31 total += len(a) + p.n * q.n
+303 32 boxes[step % 3] = p
+307 33 return total
+f 53 308 14 run
+311 36 def main() -> None:
+318 37 print(run(7))
+326 38 print(run(40))
+f 312 330 36 main

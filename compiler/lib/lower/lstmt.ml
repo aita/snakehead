@@ -69,6 +69,9 @@ let drop_trailing_return (b : C.stmt list) =
 (* Lowering `v op= x` once the flag of v, a module variable, is tested (lstmt_). *)
 let flag_tested = ref false
 
+(* Whether the statements being lowered are in an outer loop's copy for values past 64 bits (lfor_range) *)
+let in_cold_copy = ref false
+
 (* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
   let saved = (!stmt_lines, !cur_line) in
@@ -740,7 +743,11 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     Semantic.Effects.polls s && fx.gen = None && fx.framed
     && (let _, brk, _ = escapes b ~in_loop:false in not brk) in
   (* the indexes its counter proves in range were found by An.prove_indices (unchecked_index) *)
-  let body = loop_flags lp (if strip then lblock fx sx' b else polled fx sx' s (lblock fx sx' b)) in
+  let make_body () = loop_flags lp (if strip then lblock fx sx' b else polled fx sx' s (lblock fx sx' b)) in
+  (* in the copy of an outer loop for values past 64 bits (in_cold_copy) a loop that would have two
+     copies has that one only, so that nested loops do not double the code at each level *)
+  let cold_copy = !in_cold_copy in
+  let body = if cold_copy then lazy (make_body ()) else Lazy.from_val (make_body ()) in
   (* reversed(range(a, z, k)) (Check: start RangeLast (a, z, k), stop a - k, step -k): counted
      down by its number of values, taken on 64 unsigned bits, so that a range at either end of
      the 64-bit span runs exactly as CPython's (its exclusive bound a - k would wrap); the stop
@@ -892,8 +899,9 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   need "cstdint";
   if raw then begin
     let ty = if fx.gen <> None then None else Some "std::int64_t" in   (* a generator's counter is a field *)
-    let out = stop_pre @ [ loop ~ty v.cname_ body ] in
-    let out = match left with
+    let fast () =
+      let out = stop_pre @ [ loop ~ty v.cname_ (Lazy.force body) ] in
+      match left with
       | Some left when may_pass ->
         C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", !reversed_args)))) :: out
       | _ -> out in
@@ -907,12 +915,14 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       | _ -> None in
     let out = match other with
       | Some (when_past, from, upto) ->
+        let out = if cold_copy then [] else fast () in
         let rl = fresh fx (v.cname_ ^ "_range") and big = fresh fx (v.cname_ ^ "_big") in
         let saved = v.cname_ in
         let body2 =
           v.raw <- false;
           v.cname_ <- big;
-          Fun.protect ~finally:(fun () -> v.raw <- true; v.cname_ <- saved) (fun () ->
+          in_cold_copy := true;
+          Fun.protect ~finally:(fun () -> v.raw <- true; v.cname_ <- saved; in_cold_copy := cold_copy) (fun () ->
               let lp2 = { break_flag = None; cont_flag = None } in
               let sx2 = { sx with loop = Some lp2; crossed = false } in
               loop_flags lp2 (if strip then lblock fx sx2 b else polled fx sx2 s (lblock fx sx2 b))) in
@@ -927,8 +937,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
             C.s (C.Decl ("snakehead::Int", big, C.NoInit));
             C.s (C.For ({ C.ftype = None; fvar = ""; fstart = C.Id ""; fcond = C.Call (C.Dot (C.Id rl, "next"), [ C.Id big ]); fstep = C.Id "" },
                         poll @ body2)) ] in
-        [ C.s (C.If (when_past, cold, out)) ]
-      | None -> out in
+        if cold_copy then [ C.s (C.Block cold) ] else [ C.s (C.If (when_past, cold, out)) ]
+      | None -> fast () in
     let pre = pre_a @ pre_b in
     (if pre <> [] || stop_pre <> [] then C.s (C.Comment (stmt_comment fx.src s.sloc)) :: [] else [])
     @ with_src s.id (pre @ out)
@@ -944,7 +954,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       end else [] in
     let none = C.Id "" in
     let loop = C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Call (C.Dot (C.Id rl, "next"), [ target ]); fstep = none },
-                           poll @ body)) in
+                           poll @ Lazy.force body)) in
     with_src s.id
       (pre_a @ pre_b @ stop_pre
        @ (if header then [ C.s (C.Block [ C.s (C.Decl ("snakehead::Int", v.cname_, C.NoInit)); loop ]) ] else [ loop ]))
@@ -960,7 +970,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     let counter_decl, ty =
       if fx.gen <> None then ([ C.s (C.Decl ("std::int64_t", counter, C.NoInit)) ], None) else ([], Some "std::int64_t") in
     with_src s.id
-      (pre_a @ pre_b @ stop_pre @ counter_decl @ [ loop ~ty counter (set :: body) ])
+      (pre_a @ pre_b @ stop_pre @ counter_decl @ [ loop ~ty counter (set :: Lazy.force body) ])
   end
 
 and lreturn fx sx (s : stmt) (x : expr option) split =
