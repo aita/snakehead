@@ -260,7 +260,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
              for d, p in [("plain", "plain.py"), ("classes", "classes.py"), ("cyclepkg", "cyclepkg"), ("fncycle", "fncycle.py"),
                           ("rex", "rex.py"), ("selfimp", "selfimp.py"), ("infer", "infer.py"), ("three", "three.py"),
                           ("initpkg", "initpkg.py"), ("ownlate", "ownlate.py"), ("applyok", "applyok.py"),
-                          ("method", "method.py"), ("methodfrom", "methodfrom.py")]]
+                          ("method", "method.py"), ("methodfrom", "methodfrom.py"), ("submodules", "submodules.py")]]
 # reads of a module still initialising, checked where they run (PR 4c): CPython's errors where
 # a name is not bound yet (a read at a top, through a call, a callback or a subclass's method),
 # caught in a package's modules, a variable copied by `from m import x` (D6), one assigned inside

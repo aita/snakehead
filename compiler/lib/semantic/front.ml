@@ -659,7 +659,10 @@ and load_unit ?(again = false) st (u : unit_) =
           (* the submodules it imports (from pkg import sub), each after the package *)
           let subs () = List.filter_map (fun (a : A.alias) ->
               let sub = absolute ^ "." ^ a.aname in
-              if a.aname <> "*" && Option.bind src (fun v -> resolve v a.aname) = None && find_file st sub <> None then Some (marker s sub)
+              (* (the name may be the submodule already: bound by the package, or, in the second pass
+                 over an import cycle, by this very import) *)
+              let own = match Option.bind src (fun v -> resolve v a.aname) with None -> true | Some (Mod m) -> m = sub | Some _ -> false in
+              if a.aname <> "*" && own && find_file st sub <> None then Some (marker s sub)
               else None) names in
           own @
           match names with
@@ -1766,6 +1769,9 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
        | _ -> [])
       @ List.concat_map (List.concat_map imported) (W.blocks s) in
     fst (scope_names stmts) @ List.concat_map imported stmts in
+  (* whether `from v import x` imports the submodule v.x: CPython finds it in sys.modules, however
+     far v and it are initialised *)
+  let own_submodule (v : unit_) x = match resolve v x with Some (Mod m) -> m = v.pyname ^ "." ^ x | _ -> false in
   let sure = ref false in
   (* the reads certain to fail: (reader, place, module read, name, its order in the statement,
      the statement's line), and whether it is a `from m import x` *)
@@ -1857,7 +1863,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
                 if force || Hashtbl.find_opt state v.cname <> Some Finished then
                   reject u s.sloc (Printf.sprintf "from %s import * while module %s is still initialising (an import cycle): CPython binds only the names %s has bound so far, which Snakehead does not follow; not supported (a compile-time difference): import the names one by one" v.pyname v.pyname v.pyname)
               end
-              else if resolve v a.aname <> None && unsafe v.cname a.aname then begin
+              else if not (own_submodule v a.aname) && resolve v a.aname <> None && unsafe v.cname a.aname then begin
                 add_top u t v.cname a.aname (TImport s.sloc.line);
                 if s == t && !sure && (not force) && certain_unbound state v.cname a.aname then
                   note_certain u t a.alias_loc v.cname a.aname order true
@@ -2093,7 +2099,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
           match Hashtbl.find_opt st.units (from_module u s modname level) with
           | Some v when Hashtbl.mem scc v.cname ->
             List.iter (fun (a : A.alias) ->
-                if a.aname <> "*" && resolve v a.aname <> None then
+                if a.aname <> "*" && not (own_submodule v a.aname) && resolve v a.aname <> None then
                   Hashtbl.replace fn_imports k ((s.sloc.line, v.cname, a.aname) :: Option.value ~default:[] (Hashtbl.find_opt fn_imports k))) names
           | _ -> ())
         | _ -> List.iter (List.iter (go ~def)) (W.blocks s) in
