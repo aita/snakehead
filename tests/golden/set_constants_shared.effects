@@ -1,0 +1,7 @@
+f: noraise; may allocate: line 4 allocates a set
+g: noraise; may allocate: line 8 makes a function value, which allocates
+C.m: noraise; may allocate: line 27 allocates a set
+$init: may raise ValueError; may allocate: line 16 allocates a list
+$start: may raise ValueError; may allocate: line 16 calls $init, which allocates a list (line 16)
+lambda (line 16): noraise; may allocate: line 16 allocates a set
+h (line 8): noraise; may allocate: line 9 allocates a set

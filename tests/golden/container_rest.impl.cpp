@@ -123,7 +123,7 @@ void equality()
     snakehead::set<snakehead::Int> s = snakehead::set_constant<snakehead::Int>({3, 1, 2});
     snakehead::shadow::root<2>(snk_roots_, s);
     snakehead::shadow::safe_point();
-    snakehead::set<snakehead::Int> t = snakehead::set_constant<snakehead::Int>({1, 2, 3});
+    snakehead::set<snakehead::Int> t = snakehead::set_constant<snakehead::Int>({3, 1, 2});
     snakehead::shadow::root<3>(snk_roots_, t);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::py_eq(s, t), !snakehead::py_eq(s, t),

@@ -361,6 +361,94 @@ let is_main_guard (s : A.stmt) =
 let main_guard (body : A.stmt list) =
   List.fold_left (fun acc (s : A.stmt) -> match is_main_guard s with Some m -> Some (m, s.sloc) | None -> acc) None body
 
+(* -- set displays of constants ---------------------------------------------------------- *)
+
+(* The value of a constant element as CPython's folding gives it, with its type: 1, True and 1.0
+   are three constants. None: not a constant expression. *)
+let rec constant_text (e : A.expr) : string option =
+  let int_of s = if String.length s > 4 && s.[0] = 'i' then Int64.of_string_opt (String.sub s 4 (String.length s - 4)) else None in
+  let int v = Some ("int " ^ Int64.to_string v) in
+  match e.desc with
+  | A.Constant (A.Int s) -> (match Int64.of_string_opt s with Some v -> int v | None -> Some ("int " ^ s))
+  | A.Constant (A.Float (f, _)) -> Some (Printf.sprintf "float %h" f)
+  | A.Constant (A.Imag f) -> Some (Printf.sprintf "complex %h" f)
+  | A.Constant (A.Str s) -> Some (Printf.sprintf "str %S" s)
+  | A.Constant (A.Bytes s) -> Some (Printf.sprintf "bytes %S" s)
+  | A.Constant (A.Bool b) -> Some (if b then "bool 1" else "bool 0")
+  | A.Constant A.None_ -> Some "None"
+  | A.Constant A.Ellipsis -> Some "..."
+  | A.UnaryOp (op, a) ->
+    Option.map (fun t ->
+        match (op, int_of t) with
+        | A.USub, Some v when v <> Int64.min_int -> "int " ^ Int64.to_string (Int64.neg v)
+        | A.UAdd, Some _ -> t
+        | A.Invert, Some v -> "int " ^ Int64.to_string (Int64.lognot v)
+        | _ ->
+          match (op, e.desc) with
+          | A.USub, A.UnaryOp (_, { desc = A.Constant (A.Float (f, _)); _ }) -> Printf.sprintf "float %h" (-.f)
+          | _ -> Printf.sprintf "(%s %s)" (match op with A.USub -> "-" | A.UAdd -> "+" | A.Invert -> "~" | A.Not -> "not") t)
+      (constant_text a)
+  | A.BinOp (a, op, b) -> (
+    match (constant_text a, constant_text b) with
+    | Some x, Some y ->
+      let small v = Int64.abs v < 0x4000_0000L in
+      (match (op, int_of x, int_of y) with
+       | A.Add, Some v, Some w when small v && small w -> int (Int64.add v w)
+       | A.Sub, Some v, Some w when small v && small w -> int (Int64.sub v w)
+       | A.Mult, Some v, Some w when small v && small w -> int (Int64.mul v w)
+       | _ -> Some (Printf.sprintf "(%s %d %s)" x (Hashtbl.hash op) y))
+    | _ -> None)
+  | A.Subscript (a, b) -> (
+    match (constant_text a, constant_text b) with Some x, Some y -> Some (Printf.sprintf "%s[%s]" x y) | _ -> None)
+  | A.Tuple xs ->
+    let ts = List.map constant_text xs in
+    if List.mem None ts then None else Some ("(" ^ String.concat ", " (List.filter_map Fun.id ts) ^ ")")
+  | _ -> None
+
+(* A set display that CPython keeps as one frozenset constant: three elements or more, each a
+   constant. Its key: the elements, whatever their order. *)
+let constant_set (elts : A.expr list) : string list option =
+  if List.length elts < 3 then None
+  else
+    let ts = List.map constant_text elts in
+    if List.mem None ts then None else Some (List.sort_uniq compare (List.filter_map Fun.id ts))
+
+(* The elements, as first written, of each such constant of a module: equal ones are one object in
+   all the code CPython compiles for it (its compiler's table of constants), so each prints in the
+   order the first gives. First: a function's, a class's or a lambda's code is finished before
+   the code around it. *)
+let shared_sets (body : A.stmt list) : (string list, A.expr list) Hashtbl.t =
+  let t = Hashtbl.create 8 in
+  let note elts = match constant_set elts with
+    | Some k -> if not (Hashtbl.mem t k) then Hashtbl.replace t k elts
+    | None -> () in
+  (* a code unit: its own displays noted after those of the units in it *)
+  let rec unit_ walk =
+    let own = ref [] in
+    let rec expr (e : A.expr) =
+      match e.desc with
+      | A.Lambda (a, b) ->
+        List.iter expr (a.defaults @ List.filter_map Fun.id a.kw_defaults);
+        unit_ (fun expr _ -> expr b)
+      | A.GeneratorExp (_, g :: _) ->
+        expr g.iter;
+        unit_ (fun expr _ -> List.iter (fun x -> if x != g.iter then expr x) (children e))
+      | A.Set elts -> List.iter expr elts; own := elts :: !own
+      | _ -> List.iter expr (children e) in
+    let rec stmt (s : A.stmt) =
+      match s.s with
+      | A.FunctionDef f ->
+        List.iter expr (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
+        unit_ (fun _ stmt -> List.iter stmt f.body)
+      | A.ClassDef c ->
+        List.iter expr (c.cdecorators @ c.bases);
+        unit_ (fun _ stmt -> List.iter stmt c.cbody)
+      | _ -> List.iter expr (stmt_exprs s); List.iter (List.iter stmt) (blocks s) in
+    walk expr stmt;
+    List.iter note (List.rev !own) in
+  unit_ (fun _ stmt -> List.iter stmt body);
+  t
+
 (* `if TYPE_CHECKING:`: CPython does not run the block (TYPE_CHECKING is False at run time), so
    the checker reads it for types and the program does not emit it. *)
 let type_checking_block (s : A.stmt) =

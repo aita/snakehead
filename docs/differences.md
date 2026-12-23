@@ -42,6 +42,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
+- A set display of three constants or more in an imported module prints in the order CPython gives
+  when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
+  CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
 
 ## Warnings
 

@@ -301,7 +301,7 @@ void main()
     std::int64_t n = 5;
     snakehead::print(snakehead::set<snakehead::Int>{n, 6, 7, 8, 29},
                      snakehead::set_constant<snakehead::Int>({5, 6, 7, 8, 29}),
-                     snakehead::set_constant<snakehead::Int>({1 + 4, 6, 7, 8, 29}));
+                     snakehead::set_constant<snakehead::Int>({5, 6, 7, 8, 29}));
     snakehead::shadow::safe_point();
 }
 

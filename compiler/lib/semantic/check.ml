@@ -168,6 +168,9 @@ let frame_summary_attribute loc (c : cls) attr =
    module's body (its names, its global declarations). Filled as each module's phases begin. *)
 let module_bodies : (string, A.stmt list) Hashtbl.t = Hashtbl.create 8
 
+(* The set constants of each, made when the first is met (Ast_walk.shared_sets) *)
+let module_sets : (string, (string list, A.expr list) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
+
 (* A read of this module's variable where the def or class statement runs: a parameter's or a
    field's default, a decorator. CPython would read it when the statement runs; Snakehead does
    not support that yet. (A cycle declares its variables earlier, so the read is found to be the
@@ -317,7 +320,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Set elts when (expected = None || expected = Some TAny) && dynamic_now ()
                     && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
     (* of constants only, CPython merges a frozenset constant into set(): its own order *)
-    let spec = if constant_display elts then "builtin:set_ofc" else "builtin:set_of" in
+    let elts, constant = set_display elts in
+    let spec = if constant then "builtin:set_ofc" else "builtin:set_of" in
     dyn spec TAny loc (List.map (fun x -> as_bound (check_expr fs ~expected:TAny x)) elts)
   | A.ListComp _ | A.SetComp _ | A.DictComp _ -> comp_expr fs ?expected e
   (* a dict display of dynamic code with nothing expected: the VM's dict of any keys, each key
@@ -759,12 +763,13 @@ and dict_unpack_lit fs ?expected loc (ks : A.expr option list) (vs : A.expr list
 
 (* {a, b, ...} *)
 and set_lit fs ?expected loc (elts : A.expr list) =
+  let elts, constant = set_display elts in
   (* without a type expected, the first element checked once: its type is the set's, or the
      join of the elements' where it is an instance of a class (joined_items) *)
   let lit et es =
     require_hashable `Elt loc et;
     let info = info_of SetLit (TSet et) in
-    let info = if constant_display elts then { info with bcall = CFunc "snakehead::set_constant" } else info in
+    let info = if constant then { info with bcall = CFunc "snakehead::set_constant" } else info in
     mk (Call (Builtin { bk = SetLit; info }, es, List.mapi (fun i _ -> i) es)) (TSet et) loc in
   match (expected, elts) with
   | Some (TSet t), _ -> lit t (List.map (fun x -> expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x)) elts)
@@ -775,17 +780,24 @@ and set_lit fs ?expected loc (elts : A.expr list) =
     | None -> lit f.ty (expect_ty first.loc ~target:f.ty f :: List.map (fun x -> expect_ty x.A.loc ~target:f.ty (check_expr fs ~expected:f.ty x)) rest))
   | _, [] -> error loc "unexpected empty set"
 
-(* Whether CPython keeps a set display as one frozenset constant, which it merges into a new set
-   (another order than adding the elements in turn gives): three elements or more, each a
-   constant once its constant expressions are folded. *)
-and constant_display (elts : A.expr list) =
-  let rec const (x : A.expr) = match x.desc with
-    | A.Constant _ -> true
-    | A.UnaryOp (_, a) -> const a
-    | A.BinOp (a, _, b) | A.Subscript (a, b) -> const a && const b
-    | A.Tuple xs -> List.for_all const xs
-    | _ -> false in
-  List.length elts >= 3 && List.for_all const elts
+(* A set display's elements, and whether CPython keeps it as one frozenset constant, which it
+   merges into a new set (another order than adding the elements in turn gives): then in the
+   order its module first writes that constant in (Ast_walk.shared_sets) *)
+and set_display (elts : A.expr list) : A.expr list * bool =
+  match W.constant_set elts with
+  | None -> (elts, false)
+  | Some key ->
+    let shared = match Hashtbl.find_opt module_sets !cur_mod with
+      | Some t -> t
+      | None ->
+        let t = match Hashtbl.find_opt module_bodies !cur_mod with Some b -> W.shared_sets b | None -> Hashtbl.create 1 in
+        Hashtbl.replace module_sets !cur_mod t;
+        t in
+    match Hashtbl.find_opt shared key with
+    | Some first ->
+      let n = List.length elts in
+      (List.mapi (fun i (x : A.expr) -> { x with loc = (List.nth elts (min i (n - 1))).A.loc }) first, true)
+    | None -> (elts, true)
 
 (* A lambda: a closure of the function type expected *)
 and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
@@ -9738,6 +9750,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     enter_mod mod_name;
     W.module_body := m.body;
     Hashtbl.replace module_bodies mod_name m.body;
+    Hashtbl.remove module_sets mod_name;
     (* a Final whose value names another module's variable is a variable *)
     let fg = Hashtbl.create 8 in
     List.iter (fun (n, g) -> match g with GVar _ -> Hashtbl.replace fg n () | _ -> ()) bindings;
