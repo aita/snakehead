@@ -2097,7 +2097,10 @@ template <class T> snakehead::list<T> deque<T>::_items()
 // L146: def __len__(self) -> int:
 template <class T> snakehead::Int deque<T>::snk_u_ZuZulen_Zu()
 {
-    return snakehead::len(_left).value() + snakehead::len(_right).value();
+    // L147: return len(self._left) + len(self._right)
+    snakehead::Int tmp_1 = snakehead::len(_left);
+    snakehead::Int tmp_2 = snakehead::len(_right);
+    return tmp_1.value() + tmp_2.value();
 }
 
 // L149: def __iter__(self) -> Iterator[T]:
@@ -3699,7 +3702,10 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         while (generator_1->next(elem)) {
             snakehead::shadow::root<2>(snk_roots_, elem);
-            _d.set(elem, _d.get(elem, 0) + 1);
+            // L814: self._d[elem] = self._d.get(elem, 0) + 1
+            snakehead::Int snk_u = _d.get(elem, 0) + 1;
+            snakehead::shadow::root<2>(snk_roots_, elem);
+            _d.set(elem, snk_u);
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
         snakehead::shadow::root<2>(snk_roots_, elem);
@@ -3715,7 +3721,10 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
             snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
             snakehead::Int count = values_1.second;
             snakehead::shadow::root<5>(snk_roots_, count);
-            _d.set(elem, count + _d.get(elem, 0));
+            // L817: self._d[elem] = count + self._d.get(elem, 0)
+            snakehead::Int snk_u_1 = count + _d.get(elem, 0);
+            snakehead::shadow::root<2>(snk_roots_, elem);
+            _d.set(elem, snk_u_1);
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
     }
@@ -3745,7 +3754,10 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         while (generator_1->next(elem)) {
             snakehead::shadow::root<2>(snk_roots_, elem);
-            _d.set(elem, _d.get(elem, 0) - 1);
+            // L828: self._d[elem] = self._d.get(elem, 0) - 1
+            snakehead::Int snk_u = _d.get(elem, 0) - 1;
+            snakehead::shadow::root<2>(snk_roots_, elem);
+            _d.set(elem, snk_u);
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
         snakehead::shadow::root<2>(snk_roots_, elem);
@@ -3761,7 +3773,10 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
             snakehead::shadow::root<2>(snk_roots_, elem = values_1.first);
             snakehead::Int count = values_1.second;
             snakehead::shadow::root<5>(snk_roots_, count);
-            _d.set(elem, _d.get(elem, 0) - count);
+            // L831: self._d[elem] = self._d.get(elem, 0) - count
+            snakehead::Int snk_u_1 = _d.get(elem, 0) - count;
+            snakehead::shadow::root<2>(snk_roots_, elem);
+            _d.set(elem, snk_u_1);
             snakehead::shadow::root<2>(snk_roots_, elem);
         }
     }

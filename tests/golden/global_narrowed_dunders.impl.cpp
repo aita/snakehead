@@ -705,6 +705,7 @@ snakehead::Int equal(snakehead::Int w)
     // L251: cur = N(5)
     N* n_1 = snakehead::init(snakehead::make<N>(), 5);
     SNK_CHECK(251);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     ::snk::global_narrowed_dunders::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(251);
     snakehead::shadow::safe_point();
@@ -712,10 +713,15 @@ snakehead::Int equal(snakehead::Int w)
         // L253: return (1 if bag == bag else 0) + cur.k
         bool eq_1 = ::snk::global_narrowed_dunders::bag->eq_(::snk::global_narrowed_dunders::bag);
         SNK_CHECK(253);
+        snakehead::Int tmp_1 = eq_1 ? snakehead::Int(1) : snakehead::Int(0);
+        snakehead::shadow::root<0>(snk_roots_, tmp_1);
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 253);
         snakehead::shadow::safe_point();
-        return (eq_1 ? snakehead::Int(1) : snakehead::Int(0)) +
-               snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
+        snakehead::shadow::safe_point();
+        snakehead::Int tmp_2 = snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
+        snakehead::shadow::root<1>(snk_roots_, tmp_2);
+        snakehead::shadow::safe_point();
+        return tmp_1 + tmp_2;
     }
     return 0;
 }

@@ -44,10 +44,10 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, ds);
     snakehead::shadow::root<2>(snk_roots_, ys);
-    for (std::int64_t n = 0; n < 12; ) {
+    for (std::int64_t n = 0; n < 10; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(10);
-        const std::int64_t n_end_1 = snakehead::range_block_end(n, 12, 1);
+        const std::int64_t n_end_1 = snakehead::range_block_end(n, 10, 1);
         for (; n < n_end_1; n++) {
             snakehead::shadow::safe_point();
             std::int64_t i = (snakehead::mod64(n,
@@ -86,7 +86,7 @@ void main()
                         snakehead::list<snakehead::Int> old_4 = ys[i];
                         old_4 += ys[7];
                         ys.set(i, old_4);
-                    } else if (n < 10) {
+                    } else {
                         // L23: xs[i] //= int("x") % 7
                         snakehead::Int old_5 = xs[i];
                         snakehead::shadow::root<8>(snk_roots_, old_5);
@@ -100,9 +100,6 @@ void main()
                         snakehead::shadow::root<10>(snk_roots_, r_1);
                         xs.set(i, r_1);
                         snakehead::shadow::root<10>(snk_roots_, r_1);
-                    } else {
-                        xs.set(i, xs[i] - snakehead::dict<snakehead::Int,
-                               snakehead::Int>{{1, 2}}[i + 10]);
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::IndexError, snakehead::KeyError, snakehead::ValueError>([&](snakehead::Exception* e) {
@@ -130,7 +127,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::aug_target_first::main();
-    SNK_CHECK(31);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
 }
 
@@ -148,12 +145,12 @@ void snk_h_init()
     }
 }
 
-// L31: main()
+// L29: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::aug_target_first::snk_h_init();
-    SNK_CHECK(31);
+    SNK_CHECK(29);
 }
 
 }  // namespace snk::aug_target_first

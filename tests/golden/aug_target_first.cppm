@@ -25,7 +25,7 @@ void snk_h_top();
 // The module's initialisation (aug_target_first.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L31: main()
+// L29: main()
 void snk_h_start();
 
 }  // namespace snk::aug_target_first

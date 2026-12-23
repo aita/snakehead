@@ -79,22 +79,22 @@ f 269 278 71 differ
 461 106 print("index, count")
 464 107 print(xs.index(Base(2)), xs.count(s))
 478 108 print("in a set")
-480 109 print(s in {b1}, b1 in {s})
-484 110 print("in a dict")
-486 111 print(s in {b1: 1}, {b1: 1}.get(s))
-490 112 print("list ==")
-492 113 print([b1] == [s], [s] == [b1])
-495 114 print("dataclass field")
-498 115 print(Holder(b1) == Holder(s))
-504 116 print("TypedDict field")
-506 117 e1: Entry = {"b": b1}
-510 118 e2: Entry = {"b": s}
-515 119 print(e1 == e2)
-520 120 print("inherited, not symmetric")
-522 121 lo = Left(1)
-525 122 hi: Left = Right(2)
-529 123 print(lo == hi, hi == lo, lo != hi, hi == Right(3))
-571 124 print(hi in [lo], lo in [hi], [lo].count(hi))
-f 282 586 75 main
-589 127 main()
-f 590 597 1 <module>
+481 109 print(s in {b1}, b1 in {s})
+489 110 print("in a dict")
+492 111 print(s in {b1: 1}, {b1: 1}.get(s))
+502 112 print("list ==")
+505 113 print([b1] == [s], [s] == [b1])
+511 114 print("dataclass field")
+514 115 print(Holder(b1) == Holder(s))
+520 116 print("TypedDict field")
+522 117 e1: Entry = {"b": b1}
+526 118 e2: Entry = {"b": s}
+531 119 print(e1 == e2)
+536 120 print("inherited, not symmetric")
+538 121 lo = Left(1)
+541 122 hi: Left = Right(2)
+545 123 print(lo == hi, hi == lo, lo != hi, hi == Right(3))
+588 124 print(hi in [lo], lo in [hi], [lo].count(hi))
+f 282 603 75 main
+606 127 main()
+f 607 614 1 <module>

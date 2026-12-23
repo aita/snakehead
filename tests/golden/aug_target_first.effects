@@ -1,4 +1,4 @@
 none: may raise ValueError; noalloc
 main: may raise ZeroDivisionError; may allocate: line 7 allocates a list
-$init: may raise ZeroDivisionError; may allocate: line 31 calls main, which allocates a list (line 7)
-$start: may raise ZeroDivisionError; may allocate: line 31 calls $init, which calls main, which allocates a list (line 7)
+$init: may raise ZeroDivisionError; may allocate: line 29 calls main, which allocates a list (line 7)
+$start: may raise ZeroDivisionError; may allocate: line 29 calls $init, which calls main, which allocates a list (line 7)

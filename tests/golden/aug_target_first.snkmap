@@ -8,7 +8,7 @@ f 19 27 2 none
 35 7 xs = [1, 2]
 36 8 ds = {"a": 1.5}
 38 9 ys = [[1], [2]]
-47 10 for n in range(12):
+47 10 for n in range(10):
 53 11 i = 5 if n % 2 == 0 else 1
 55 12 k = "zz" if n % 2 == 0 else "a"
 58 13 try:
@@ -20,14 +20,12 @@ f 19 27 2 none
 79 19 ds[k] += float("no")
 84 20 elif n < 8:
 86 21 ys[i] += ys[7]
-89 22 elif n < 10:
 91 23 xs[i] //= int("x") % 7
-104 25 xs[i] -= {1: 2}[i + 10]
-l 59 107
-109 27 print(n, type(e).__name__, e)
-l 108 111
-113 13 try:
-116 28 print(xs, ds, ys)
-f 31 124 6 main
-127 31 main()
-f 128 135 1 <module>
+l 59 104
+106 25 print(n, type(e).__name__, e)
+l 105 108
+110 13 try:
+113 26 print(xs, ds, ys)
+f 31 121 6 main
+124 29 main()
+f 125 132 1 <module>

@@ -1025,6 +1025,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/taken_source_first.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/protocol_bound_method.py::Sq.area": PROTOCOL_CONFORMANCE,
     "tests/cases/protocol_bound_method.py::area_of": BY_DESIGN_PROTOCOL,
+    "tests/cases/runtime_calls_ordered.py::main": MODULE_VAR_UNTYPED,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

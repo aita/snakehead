@@ -1,0 +1,55 @@
+snakehead-sourcemap 1
+file runtime_calls_ordered.cppm runtime_calls_ordered.py
+19 6 class K:
+file runtime_calls_ordered.impl.cpp runtime_calls_ordered.py
+31 7 def __init__(self, x: int) -> None:
+36 8 self.x = x
+f 32 37 7 __init__
+40 10 def __eq__(self, other: object) -> bool:
+49 11 LOG[0] = LOG[0] * 3 + 1
+52 12 return isinstance(other, K) and self.x == other.x
+f 41 53 10 __eq__
+56 14 def __hash__(self) -> int:
+63 15 LOG[0] = LOG[0] * 5 + 2
+66 16 return self.x % 2
+f 57 67 14 __hash__
+70 19 def both(a: int, b: bool) -> int:
+77 20 return a * 2 + int(b)
+f 71 78 19 both
+81 23 def main() -> None:
+98 24 d = {K(1): 1, K(3): 2}
+105 25 e = {K(1): 1, K(3): 2}
+111 26 print(LOG)
+114 27 LOG[0] += 1 if d == e else 0
+121 28 print("a", LOG)
+124 29 LOG[0] += int(d == e)
+130 30 print("b", LOG)
+133 31 print("c", both(LOG[0], d == e), LOG)
+144 32 print("d", LOG[0] + (1 if d == e else 0), LOG)
+154 33 LOG[0] += 1 if K(1) in d else 0
+165 34 print("e", LOG)
+168 35 LOG[0] += d.get(K(3), 0)
+177 36 print("f", LOG)
+180 37 print("g", LOG[0] + d[K(3)], LOG)
+192 38 LOG[0] += len({K(5), K(7)})
+204 39 print("h", LOG)
+207 40 LOG[0] += len({K(5): 1})
+216 41 print("i", LOG)
+219 42 LOG[0] += len(d.copy() | e)
+223 43 print("j", LOG)
+226 44 xs = [K(1), K(2)]
+233 45 LOG[0] += xs.count(K(2))
+243 46 print("k", LOG)
+246 47 LOG[0] += 1 if xs == [K(1), K(2)] else 0
+261 48 print("l", LOG)
+264 49 LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
+279 50 print("m", LOG)
+282 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
+297 52 print("n", LOG)
+300 53 LOG[0] += 1 if set(d) == set(e) else 0
+319 54 print("o", LOG)
+f 82 321 23 main
+324 3 LOG = [1]
+331 57 main()
+f 325 333 1 <module>
+336 3 LOG = [1]
