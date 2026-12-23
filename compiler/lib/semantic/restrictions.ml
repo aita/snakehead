@@ -209,10 +209,10 @@ let method_ (me : meth) =
     | [ _; _; _ ] -> ()
     | _ -> error me.mloc "__exit__ must take (exc_type, exc, tb)"
   end;
-  (* its C++ answers whether it swallowed the exception: a bool (an object's truth is the with's to test) *)
+  (* its truth says whether it swallowed the exception: the with tests it *)
   if me.mname = "__exit__" then
     (match me.msig.ret with
-     | TBool | TLiteral (TBool, _) | TNone | TAny -> ()
+     | t when exit_truth_known t -> ()
      | t -> error me.mloc "__exit__ returning a %s is not supported yet: write -> bool (or -> None when it swallows nothing)" (ty_name t))
 
 let cls (c : cls) =
