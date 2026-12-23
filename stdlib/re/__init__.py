@@ -222,8 +222,16 @@ class Match[AnyStr: (str, bytes)]:
         self._begin: i64 = st.begin
         self._start: i64 = st.start
         self._end: i64 = st.ptr
-        # the groups' first and last places in turn, of those up to the last that took part
-        self._marks: list[i64] = st.marks[:int(st.lastmark) + 1] if st.lastmark >= 0 else re._nothing
+        # The groups' first and last places in turn, _count of them: those up to the last that took
+        # part. Two groups' are here, more in a list, which most matches need not make.
+        marks = st.marks
+        n = st.lastmark + 1
+        self._count: i64 = n
+        self._mark0: i64 = marks[0] if n > 0 else i64(-1)
+        self._mark1: i64 = marks[1] if n > 1 else i64(-1)
+        self._mark2: i64 = marks[2] if n > 2 else i64(-1)
+        self._mark3: i64 = marks[3] if n > 3 else i64(-1)
+        self._marks: list[i64] = marks[:int(n)] if n > 4 else re._nothing
 
     def _index(self, group: int | str) -> int:
         if isinstance(group, str):
@@ -234,18 +242,23 @@ class Match[AnyStr: (str, bytes)]:
             raise IndexError("no such group")
         return i
 
+    def _mark(self, k: int) -> i64:
+        if self._count > 4:
+            return self._marks[k]
+        return self._mark0 if k == 0 else self._mark1 if k == 1 else self._mark2 if k == 2 else self._mark3
+
     def _from(self, i: int) -> i64:
         # where group i starts, a byte of the text; -1 where it took no part
         if i == 0:
             return self._start - self._begin
         k = 2 * i - 1
-        if k >= len(self._marks) or self._marks[k - 1] < 0 or self._marks[k] < 0:
+        if k >= self._count or self._mark(k - 1) < 0 or self._mark(k) < 0:
             return i64(-1)
-        return self._marks[k - 1] - self._begin
+        return self._mark(k - 1) - self._begin
 
     def _to(self, i: int) -> i64:
         # where group i, which took part, ends
-        return (self._end if i == 0 else self._marks[2 * i - 1]) - self._begin
+        return (self._end if i == 0 else self._mark(2 * i - 1)) - self._begin
 
     def _part(self, i: int) -> AnyStr | None:
         a = self._from(i)
@@ -357,7 +370,7 @@ class Pattern[AnyStr: (str, bytes)]:
         self._istext: bool = _is_text(pattern)
         self._program: Program = Program(code, groups, self._istext)
         self._templates: dict[AnyStr, _Template[AnyStr]] = {}
-        self._nothing: list[i64] = []   # the marks of a match without groups
+        self._nothing: list[i64] = []   # the list of marks of a match that needs none
         self._states: list[State] = []   # what matches run in, kept for the next ones
 
     @property
@@ -573,18 +586,20 @@ def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
 
 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
     n = len(string)
-    pos = max(0, min(pos, n))
-    endpos = max(0, min(endpos, n))
     if isinstance(string, str):
-        begin = str_start()
-        start = begin + offset_of_index(string, i64(pos)) if pos != 0 else begin
-        end = begin + (offset_of_index(string, i64(endpos)) if endpos != n else str_size(string))
         text = text_of_str(string)
+        begin = str_start()
+        start = begin
+        end = begin + str_size(string)
+        if pos > 0:
+            start = begin + offset_of_index(string, i64(min(pos, n)))
+        if endpos < n:
+            end = begin + offset_of_index(string, i64(max(0, endpos)))
     else:
-        begin = bytes_start()
-        start = begin + i64(pos)
-        end = begin + i64(endpos)
         text = text_of_bytes(string)
+        begin = bytes_start()
+        start = begin + i64(max(0, min(pos, n)))
+        end = begin + i64(max(0, min(endpos, n)))
     if st is None:
         return State(program, text, begin, start, end)
     st.again(text, begin, start, end)

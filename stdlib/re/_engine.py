@@ -148,7 +148,7 @@ _POSSESSIVE_REPEAT: Final = 14   # lo, hi, sub: the body, which ends in SUCCESS
 _ATOMIC_GROUP: Final = 15        # sub
 _GROUPREF: Final = 16  # arg: the first mark of the group; fold
 _GROUPREF_EXISTS: Final = 17     # arg: the first mark; alts: yes, no
-_ASSERT: Final = 18    # arg: how many characters behind; sub
+_ASSERT: Final = 18    # arg: how many characters behind; sub; lo: 1 where sub is one character or a text
 _ASSERT_NOT: Final = 19
 _FAILURE: Final = 20
 _ALT: Final = 21       # an alternative's head: arg: its first byte, or -1; table: its first bytes
@@ -507,6 +507,8 @@ class _Linker:
                 ends = _after_ends(ends, node)
                 skip = i + 1 + code[i + 1]
                 node.sub = self.body(i + 3, skip - 1, _Node(i64(_SUCCESS)))
+                if node.sub.op <= _ALL and node.sub.nxt.op == _SUCCESS:
+                    node.lo = i64(1)
                 i = skip
             elif (op == GROUPREF or op == GROUPREF_IGNORE or op == GROUPREF_UNI_IGNORE
                   or op == GROUPREF_LOC_IGNORE):
@@ -944,6 +946,13 @@ def _one(st: State, node: _Node, ptr: i64) -> i64:
     return _after(st.text, ptr) if c >= 128 and st.program.istext else ptr + 1
 
 
+def _is_at(st: State, node: _Node, ptr: i64) -> bool:
+    """Whether the node, one character or a text, matches at ptr."""
+    if node.op == _TEXT:
+        return _has_at(st.text, ptr, st.end, node.text)
+    return ptr < st.end and _one(st, node, ptr) >= 0
+
+
 def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
     """The place after at most so many characters in a row that the node matches."""
     text = st.text
@@ -1047,6 +1056,12 @@ def _same_group(st: State, node: _Node, ptr: i64) -> i64:
         ptr = _after(text, ptr) if istext else ptr + 1
         p = _after(text, p) if istext else p + 1
     return ptr
+
+
+def _stands(st: State, node: _Node, ptr: i64) -> bool:
+    """Whether an assertion about one character or a text (its lo is 1) holds at ptr."""
+    i = _backward(st, ptr, node.arg)
+    return (i >= 0 and _is_at(st, node.sub, i)) == (node.op == _ASSERT)
 
 
 def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
@@ -1293,6 +1308,11 @@ def _match(st: State, node: _Node, toplevel: bool) -> bool:
                     i = i64(0)
             node = node.alts[int(i)].nxt
             continue
+
+        elif node.lo == 1 and (op == _ASSERT or op == _ASSERT_NOT):
+            if _stands(st, node, ptr):
+                node = node.nxt
+                continue
 
         elif op == _ASSERT:
             # assert subpattern
@@ -1619,10 +1639,15 @@ def _search(st: State) -> bool:
     if kind == _SEARCH_FIRST or kind == _SEARCH_SET:
         # pattern starts with a character from a known set
         st.must_advance = False
+        # an assertion that starts it is tested before the rest is tried
+        asserts = (node.op == _ASSERT or node.op == _ASSERT_NOT) and node.lo == 1
         while True:
             ptr = _skip(text, ptr, end, program.first)
             if ptr >= end:
                 return False
+            if asserts and not _stands(st, node, ptr):
+                ptr = _after(text, ptr) if program.istext else ptr + 1
+                continue
             if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr) < 128
                     or _in_set(program.set, _code_at(text, ptr))):
                 st.start = ptr

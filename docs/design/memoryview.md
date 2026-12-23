@@ -171,30 +171,27 @@ for gcc, nor for either with checks. **So: the engine's readers stay in C++.** T
 2. contracts prove the reads after a test;
 3. decoding a character stays a helper of the runtime, whatever is decided of the rest.
 
-## 8. The two slow cases of `re`: what is fixed
+## 8. The two slow cases of `re`: what was fixed cost
 
-Two uses are slower than CPython's: `match()` once for each short line (1.5 times its time) and `(?<=\()\w+` (1.29). A view
-changes neither. Instructions a call, `--release`, clang, on a line of 55 ASCII characters:
+When this was written two uses were slower than CPython's: `match()` once for each short line (1.5 times its time) and
+`(?<=\()\w+` (1.29). A view would have changed neither, and both are repaired in the engine: 0.88 and 0.84 (of a text
+with Japanese; 0.63 in ASCII). Instructions a call, `--release`, clang, on a line of 55 ASCII characters:
 
-| `(\w+) (\w+)` with `match()` | | |
+| | before | now |
 |---|---|---|
-| the engine | 808 | matching |
-| the `Match` object and its list of marks | 559 | fixed, for a match |
-| taking the state up again for a new text | 335 | fixed |
-| giving the state back | about 125 | fixed |
-| the caller's loop and the collector's steps | about 265 | the collector's share follows from what is allocated |
-| **a call** | **2,093** | |
-| a call that finds nothing (another pattern) | 782 | |
-| `m.group()`, one slice of the `str` | +240 | |
+| `(\w+) (\w+)`, `match()` | 2,093 | 1,697 |
+| the same and `m.group()` | 2,333 | 1,946 |
+| a `match()` that finds nothing | 782 | 734 |
+| `\w+`, `match()` | 1,232 | 1,182 |
+| `(?<=\()\w+`, `search()` | 5,700 | 3,955 |
 
-So about half of a short match is the call's fixed cost. What can go, all of it in Snakehead: the marks in one block with the
-`Match` instead of a list of their own (an allocation less), and less of the state renewed where the pattern has
-no groups or repeats.
-
-**The lookbehind** takes 5,700 instructions to find its match in the same line. The search goes by the first bytes of what
-follows the assertion, so it stops at each of the 16 letters before the match, and each stop costs about 290: the
-assertion makes a frame, steps back a character and fails. A lookbehind of one character tested in place, without
-a frame, would remove most of it.
+- **A short match**: of the 2,093, 808 were the matching. The rest was the `Match` and its list of marks (559), the state
+  taken up again (335) and given back (about 125), and the caller's loop with the collector's steps. Now the marks of up to
+  two groups are fields of the `Match`, and no list is made. Taking up the state and giving it back stay about as
+  they were: the `try` around the list's `pop()`, for other threads, is the larger part of it, and a dict's `pop()` with a
+  default, which needs none, costs as much.
+- **The lookbehind** made a context at each of the 16 letters before the match. An assertion about one character
+  or a text is now tested in place, and before the matcher is entered where the pattern starts with it.
 
 ## 9. Questions
 

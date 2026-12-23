@@ -139,112 +139,115 @@ _Linker.__init__: noraise; noalloc
 _Linker.set_node: may raise ValueError, MemoryError, IndexError; may allocate: line 341 allocates a _Node object (its __init__ keeps self)
 _Linker.one: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 364 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 _Linker.block: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 412 allocates a bytearray
-_Linker.body: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 551 allocates a _Node object (its __init__ keeps self)
-_after_ends: noraise; may allocate: line 559 allocates a list
-_literal_node: may raise IndexError; may allocate: line 564 allocates a _Node object (its __init__ keeps self)
-_First.__init__: may raise ValueError, MemoryError; may allocate: line 578 allocates a bytearray
-_First.add: may raise IndexError, ValueError; may allocate: line 584 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
-Program.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyError; may allocate: line 639 allocates a _Node object (its __init__ keeps self)
-_mark_alternatives: may raise IndexError, KeyError, ValueError, MemoryError; may allocate: line 694 allocates a list
-_follows: noraise; may allocate: line 717 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_back_to: noraise; may allocate: line 726 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_run_of: may raise IndexError; may allocate: line 739 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_after_run: may raise IndexError, ValueError; may allocate: line 754 calls _count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 951)
-_mark_alternative: may raise ValueError, MemoryError, IndexError; may allocate: line 768 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_Linker.body: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 553 allocates a _Node object (its __init__ keeps self)
+_after_ends: noraise; may allocate: line 561 allocates a list
+_literal_node: may raise IndexError; may allocate: line 566 allocates a _Node object (its __init__ keeps self)
+_First.__init__: may raise ValueError, MemoryError; may allocate: line 580 allocates a bytearray
+_First.add: may raise IndexError, ValueError; may allocate: line 586 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
+Program.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyError; may allocate: line 641 allocates a _Node object (its __init__ keeps self)
+_mark_alternatives: may raise IndexError, KeyError, ValueError, MemoryError; may allocate: line 696 allocates a list
+_follows: noraise; may allocate: line 719 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_back_to: noraise; may allocate: line 728 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_run_of: may raise IndexError; may allocate: line 741 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_after_run: may raise IndexError, ValueError; may allocate: line 756 calls _count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 960)
+_mark_alternative: may raise ValueError, MemoryError, IndexError; may allocate: line 770 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 _Repeat.__init__: noraise; noalloc
 _Frame.__init__: noraise; noalloc
-State.__init__: may raise MemoryError; may allocate: line 838 allocates a list
+State.__init__: may raise MemoryError; may allocate: line 840 allocates a list
 State.again: noraise; noalloc
 State.reset: noraise; noalloc
-State.advance: noraise; may allocate: line 868 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-State.match: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate: line 874 calls _match, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1092)
-State.search: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate: line 877 calls _search, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1593)
-_save_marks: may raise IndexError; may allocate: line 881 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_restore_marks: may raise IndexError; may allocate: line 886 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_drop_marks: may raise IndexError, KeyError, ValueError; may allocate: line 893 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_is_word: noraise; may allocate: line 899 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_at: noraise; may allocate: line 906 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_one: may raise IndexError, ValueError; may allocate: line 933 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_count: may raise IndexError, ValueError; may allocate: line 951 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_forward: noraise; may allocate: line 994 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_backward: noraise; may allocate: line 1005 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_same_group: may raise IndexError; may allocate: line 1019 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_wait: noraise; may allocate: line 1059 allocates a _Frame object (its __init__ keeps self)
-_next_alternative: may raise IndexError; may allocate: line 1074 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_match: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate: line 1092 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_search: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate: line 1593 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+State.advance: noraise; may allocate: line 870 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+State.match: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate: line 876 calls _match, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1107)
+State.search: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate: line 879 calls _search, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1613)
+_save_marks: may raise IndexError; may allocate: line 883 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_restore_marks: may raise IndexError; may allocate: line 888 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_drop_marks: may raise IndexError, KeyError, ValueError; may allocate: line 895 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_word: noraise; may allocate: line 901 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_at: noraise; may allocate: line 908 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_one: may raise IndexError, ValueError; may allocate: line 935 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_at: may raise IndexError, ValueError; may allocate: line 951 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_count: may raise IndexError, ValueError; may allocate: line 960 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_forward: noraise; may allocate: line 1003 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_backward: noraise; may allocate: line 1014 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_same_group: may raise IndexError; may allocate: line 1028 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_stands: may raise IndexError, ValueError; may allocate: line 1063 calls _backward, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1014)
+_wait: noraise; may allocate: line 1074 allocates a _Frame object (its __init__ keeps self)
+_next_alternative: may raise IndexError; may allocate: line 1089 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_match: may raise Exception, IndexError, ValueError, RuntimeError, KeyError; may allocate: line 1107 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_search: may raise Exception, IndexError, ValueError, RuntimeError, KeyError, TypeError; may allocate: line 1613 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 [../../stdlib/re/__init__.py]
 _flags_text: noraise; may allocate: line 191 allocates a list
 _Template.__init__: noraise; noalloc
-Match.__init__: noraise; may allocate: line 220 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Match.__init__: may raise IndexError; may allocate: line 220 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 Match._index: may raise IndexError; noalloc
-Match._from: may raise IndexError; may allocate: line 241 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-Match._to: may raise IndexError; may allocate: line 248 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-Match._part: may raise IndexError; may allocate: line 251 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 241)
-Match.group: may raise IndexError; may allocate: line 260 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 241)
-Match._whole: noraise; may allocate: line 264 calls _cut, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 599)
-Match._several: may raise IndexError; may allocate: line 268 allocates a list
-Match.__getitem__: may raise IndexError; may allocate: line 275 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 241)
-Match.groups: may raise IndexError; may allocate: line 282 allocates a list
-Match.groupdict: may raise RuntimeError, IndexError; may allocate: line 293 allocates a dict
-Match.start: may raise IndexError; may allocate: line 301 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 241)
-Match.end: may raise IndexError; may allocate: line 306 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 241)
-Match.span: may raise IndexError; may allocate: line 311 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 241)
-Match.expand: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate: line 318 calls Pattern._template, which calls _decoded, which allocates a str (line 629)
-Match._expand: may raise IndexError; may allocate: line 321 allocates a list
-Match.regs: may raise IndexError; may allocate: line 331 allocates a list
+Match._mark: may raise IndexError; may allocate: line 246 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Match._from: may raise IndexError; may allocate: line 254 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Match._to: may raise IndexError; may allocate: line 261 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Match._part: may raise IndexError; may allocate: line 264 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 254)
+Match.group: may raise IndexError; may allocate: line 273 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 254)
+Match._whole: noraise; may allocate: line 277 calls _cut, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 614)
+Match._several: may raise IndexError; may allocate: line 281 allocates a list
+Match.__getitem__: may raise IndexError; may allocate: line 288 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 254)
+Match.groups: may raise IndexError; may allocate: line 295 allocates a list
+Match.groupdict: may raise RuntimeError, IndexError; may allocate: line 306 allocates a dict
+Match.start: may raise IndexError; may allocate: line 314 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 254)
+Match.end: may raise IndexError; may allocate: line 319 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 254)
+Match.span: may raise IndexError; may allocate: line 324 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 254)
+Match.expand: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate: line 331 calls Pattern._template, which calls _decoded, which allocates a str (line 644)
+Match._expand: may raise IndexError; may allocate: line 334 allocates a list
+Match.regs: may raise IndexError; may allocate: line 344 allocates a list
 Match.lastgroup: noraise; noalloc
-Match.__repr__: may raise IndexError; may allocate: line 344 calls Match.span, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 241)
-Pattern.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyError; may allocate: line 358 allocates a Program object (it escapes: stored in a field at line 358)
-Pattern.groupindex: noraise; may allocate: line 366 allocates a dict
-Pattern._state: may raise KeyError, ValueError, MemoryError; may allocate: line 374 calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern._left: noraise; may allocate: line 382 appends to a list, which can allocate
-Pattern._found: noraise; may allocate: line 386 allocates a Match object (its field lastindex is a int | None)
-Pattern.match: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate: line 390 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern.fullmatch: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate: line 397 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern.search: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 407 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern.finditer: noraise; may allocate: line 412 calls Pattern_finditer, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern.findall: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 427 allocates a list
-Pattern._findall_texts: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 438 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern._findall_groups: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 451 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern.split: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 464 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern._split_texts: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 485 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern.sub: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate: line 500 calls Pattern.subn, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
-Pattern.subn: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate: line 506 calls Pattern._template, which calls _decoded, which allocates a str (line 629)
-Pattern._template: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate: line 538 calls Pattern.__hash__, which makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 554)
+Match.__repr__: may raise IndexError; may allocate: line 357 calls Match.span, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 254)
+Pattern.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyError; may allocate: line 371 allocates a Program object (it escapes: stored in a field at line 371)
+Pattern.groupindex: noraise; may allocate: line 379 allocates a dict
+Pattern._state: may raise KeyError, ValueError, MemoryError; may allocate: line 387 calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern._left: noraise; may allocate: line 395 appends to a list, which can allocate
+Pattern._found: may raise IndexError; may allocate: line 399 allocates a Match object (its field lastindex is a int | None)
+Pattern.match: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate: line 403 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern.fullmatch: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate: line 410 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern.search: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 420 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern.finditer: noraise; may allocate: line 425 calls Pattern_finditer, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern.findall: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 440 allocates a list
+Pattern._findall_texts: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 451 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern._findall_groups: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 464 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern.split: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 477 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern._split_texts: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 498 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern.sub: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate: line 513 calls Pattern.subn, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
+Pattern.subn: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate: line 519 calls Pattern._template, which calls _decoded, which allocates a str (line 644)
+Pattern._template: may raise ValueError, IndexError, UnicodeEncodeError, PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate: line 551 calls Pattern.__hash__, which makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 567)
 Pattern.__eq__: noraise; noalloc
-Pattern.__hash__: noraise; may allocate: line 554 makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-Pattern.__repr__: noraise; may allocate: line 560 makes an int that has no range (`flags` has no range), which may be a big int, which allocates
+Pattern.__hash__: noraise; may allocate: line 567 makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Pattern.__repr__: noraise; may allocate: line 573 makes an int that has no range (`flags` has no range), which may be a big int, which allocates
 _is_text: noraise; noalloc
-_state_of: may raise MemoryError; may allocate: line 589 allocates a State object (it escapes: returned at line 589)
-_cut: noraise; may allocate: line 599 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_marked: may raise IndexError; may allocate: line 604 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-_place: noraise; may allocate: line 611 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-_joined: may raise IndexError; may allocate: line 622 allocates a str
-_decoded: noraise; may allocate: line 629 allocates a str
-_encoded: may raise UnicodeEncodeError; may allocate: line 636 allocates a bytes
-match: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 645 calls compile, which calls _compile, which stores into a dict, which can allocate (line 773)
-search: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 657 calls compile, which calls _compile, which stores into a dict, which can allocate (line 773)
-sub: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 668 calls compile, which calls _compile, which stores into a dict, which can allocate (line 773)
-split: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 693 calls compile, which calls _compile, which stores into a dict, which can allocate (line 773)
-findall: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 704 calls compile, which calls _compile, which stores into a dict, which can allocate (line 773)
-finditer: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 712 calls compile, which calls _compile, which stores into a dict, which can allocate (line 773)
-compile: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 721 calls _compile, which stores into a dict, which can allocate (line 773)
-escape: may raise UnicodeEncodeError; may allocate: line 738 allocates a list
+_state_of: may raise MemoryError; may allocate: line 604 allocates a State object (it escapes: returned at line 604)
+_cut: noraise; may allocate: line 614 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_marked: may raise IndexError; may allocate: line 619 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+_place: noraise; may allocate: line 626 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_joined: may raise IndexError; may allocate: line 637 allocates a str
+_decoded: noraise; may allocate: line 644 allocates a str
+_encoded: may raise UnicodeEncodeError; may allocate: line 651 allocates a bytes
+match: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 660 calls compile, which calls _compile, which stores into a dict, which can allocate (line 788)
+search: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 672 calls compile, which calls _compile, which stores into a dict, which can allocate (line 788)
+sub: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 683 calls compile, which calls _compile, which stores into a dict, which can allocate (line 788)
+split: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 708 calls compile, which calls _compile, which stores into a dict, which can allocate (line 788)
+findall: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 719 calls compile, which calls _compile, which stores into a dict, which can allocate (line 788)
+finditer: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 727 calls compile, which calls _compile, which stores into a dict, which can allocate (line 788)
+compile: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 736 calls _compile, which stores into a dict, which can allocate (line 788)
+escape: may raise UnicodeEncodeError; may allocate: line 753 allocates a list
 _oldest: may raise KeyError; noalloc
-_compile: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 768 calls _make, which calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
-_make: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 789 calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
-Pattern_finditer: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 412 is a generator, whose call allocates its frame
+_compile: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 783 calls _make, which calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
+_make: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 804 calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
+Pattern_finditer: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 425 is a generator, whose call allocates its frame
 $init: noraise; may allocate: line 127 calls $init, which calls $init, which allocates the tuple of *args (line 16)
 [std_re_types.py]
 shout: noraise; may allocate: line 12 allocates a str
-parse: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 16 calls Pattern.match, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
+parse: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate: line 16 calls Pattern.match, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
 notes: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate: line 23 allocates a dict
-number: may raise ValueError; may allocate: line 37 calls Match._whole, which calls _cut, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 599)
-total: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 42 calls finditer, which calls compile, which calls _compile, which stores into a dict, which can allocate (line 773)
-groups: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 48 calls match, which calls Pattern.match, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 589) (line 589)
+number: may raise ValueError; may allocate: line 37 calls Match._whole, which calls _cut, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 614)
+total: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 42 calls finditer, which calls compile, which calls _compile, which stores into a dict, which can allocate (line 788)
+groups: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate: line 48 calls match, which calls Pattern.match, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 604) (line 604)
 main: may raise ValueError, IndexError, KeyError, TypeError, AssertionError, PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, AttributeError, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate: line 64 calls groups, which allocates a list (line 50)
 $init: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 4 calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
 $start: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate: line 63 calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
 lambda (line 96): noraise; noalloc
-lambda (line 111): noraise; may allocate: line 111 calls Match._whole, which calls _cut, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 599)
+lambda (line 111): noraise; may allocate: line 111 calls Match._whole, which calls _cut, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 614)

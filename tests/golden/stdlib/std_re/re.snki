@@ -33,9 +33,15 @@ class Match: heap
   field _begin: i64
   field _start: i64
   field _end: i64
+  field _count: i64
+  field _mark0: i64
+  field _mark1: i64
+  field _mark2: i64
+  field _mark3: i64
   field _marks: list[i64]
-  def __init__(re: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int, st: State) -> None: may allocate; escapes re, string, pos, endpos
+  def __init__(re: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int, st: State) -> None: may raise IndexError; may allocate; escapes re, string, pos, endpos
   def _index(group: int | str) -> int: may raise IndexError; noalloc; escapes group
+  def _mark(k: int) -> i64: may raise IndexError; may allocate
   def _from(i: int) -> i64: may raise IndexError; may allocate
   def _to(i: int) -> i64: may raise IndexError; may allocate
   def _part(i: int) -> AnyStr | None: may raise IndexError; may allocate
@@ -68,7 +74,7 @@ class Pattern: heap
   def groupindex() -> dict[str, int]: may allocate
   def _state(string: AnyStr, pos: int, endpos: int) -> State: may raise KeyError, ValueError, MemoryError; may allocate; escapes pos, endpos
   def _left(st: State) -> None: may allocate; escapes st
-  def _found(string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]: may allocate; escapes self, string, pos, endpos
+  def _found(string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]: may raise IndexError; may allocate; escapes self, string, pos, endpos
   def match(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate; escapes self, string, pos, endpos
   def fullmatch(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate; escapes self, string, pos, endpos
   def search(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
@@ -111,4 +117,4 @@ def RegexFlag_str_(self: RegexFlag) -> str: may allocate
 def RegexFlag_repr_(self: RegexFlag) -> str: may allocate; escapes self
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface e8fc267197ab367d18d521e9b171ebe2
+cpp-interface 1e8257f2581701044b6b56f532dbe867

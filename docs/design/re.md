@@ -79,7 +79,10 @@ raw pointer, so a collector that moves objects may run between two reads.
   nothing it repeats is one of them, only the run's end can do: a search for `(\w+)@` that fails
   there goes on after the run, where CPython's tries each letter of the word (`Program.run`).
 - **What a match runs in is kept** for the pattern's next call (`Pattern._states`): its contexts, its
-  marks. A `Match` copies the marks and works out places when it is asked.
+  marks. A `Match` copies the marks, two groups' into its own fields and more into a list, and works out
+  places when it is asked.
+- **An assertion about one character or a text** (`(?<=\()`, `(?!ab)`) is tested in place, without a context;
+  where it starts the pattern, the search tests it before it tries the rest.
 - **The stack.** `sre_lib.h`'s contexts are objects in a chain, used again when they are left; the
   saved marks are a list of ints. Nothing recurses with the text's length.
 - **Interrupts.** The loops of a standard module have no interrupt check (exceptions.md, "Interrupt
@@ -87,8 +90,8 @@ raw pointer, so a collector that moves objects may run between two reads.
   `KeyboardInterrupt` leaves the engine as any exception does.
 - **Speed.** `python bench/re/compare.py` times some fifty uses of the module against CPython, whose
   engine is C: in the release profile 0.6 of its time (geometric mean; clang 18, x86-64). Most ASCII
-  ones take 0.2 to 0.9 of it; above it, to about 1.5, are a tokenizer's alternatives, a call for each
-  short line, and texts beyond ASCII whose places are asked (a place in such a str is counted from
+  ones take 0.2 to 0.9 of it; above it, to about 1.7, are a tokenizer's alternatives and texts beyond
+  ASCII whose places are asked (a place in such a str is counted from
   its bytes). The register VM takes 9 times CPython's time.
 - **The dev profile** does not optimise, and the engine is a loop over instructions: 8 times CPython's
   time there. So `re/_engine.py` is built with `-O1` in it too, which makes it 2.8 times
