@@ -744,6 +744,9 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
    interface, for an importer or the module's own implementation unit, so the link failed;
    the overloads are templates of the class, which it instantiates. *)
 let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
+  (* what the analyses found of the method holds for each combination's body (which its own body
+     is one after the other): without it a combination kept nothing in the shadow stack *)
+  List.iter (fun (_, (g : meth)) -> g.mraises <- me.mraises; g.mfails <- me.mfails; g.munsafe <- me.munsafe) me.mmono;
   let ncls = List.length c.tparams in
   let class_in = match me.mmono with
     | (tys, g) :: _ -> List.length tys = ncls + List.length me.mast.type_params - List.length g.mast.type_params

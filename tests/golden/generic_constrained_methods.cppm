@@ -84,6 +84,9 @@ template <> inline double Calc::scale<snakehead::Int, snakehead::Int>(snakehead:
     static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
     SNK_FRAME(double);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, k);
     return snakehead::to_float(x * k) * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
@@ -133,8 +136,11 @@ template <> inline snakehead::Int Calc::last_of<snakehead::Int>(snakehead::list<
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L24: return self.total(xs) * 1
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int total_1 = total<snakehead::Int>(xs);
+    snakehead::shadow::root<0>(snk_roots_, total_1);
     SNK_CHECK(24);
+    snakehead::shadow::safe_point();
     return total_1 * 1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
@@ -146,6 +152,7 @@ template <> inline double Calc::last_of<double>(snakehead::list<double> xs)
     // L24: return self.total(xs) * 1
     double total_1 = total<double>(xs);
     SNK_CHECK(24);
+    snakehead::shadow::safe_point();
     return total_1 * 1.0;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
@@ -154,7 +161,10 @@ template <> inline snakehead::Int Counter::add<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"add", "generic_constrained_methods.py", 31};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     n = snakehead::stored<snakehead::Int>(this, n + 1);
+    snakehead::shadow::safe_point();
     return x * 2;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
@@ -164,6 +174,7 @@ template <> inline double Counter::add<double>(double x)
     SNK_FRAME(double);
     SNK_ENTER();
     n = snakehead::stored<snakehead::Int>(this, n + 1);
+    snakehead::shadow::safe_point();
     return x * 2.0;
 }
 

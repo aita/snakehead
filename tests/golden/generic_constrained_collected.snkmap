@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file generic_constrained_collected.cppm generic_constrained_collected.py
+0 48 main()
+25 5 class Node:
+38 18 class Joiner[T: (str, bytes)]:
+56 19 def __init__(self, sep: T) -> None:
+61 20 self.sep: T = sep
+f 57 62 19 __init__
+65 22 def parts(self, x: T, k: int) -> tuple[list[T], Node]:
+70 23 out: list[T] = []
+71 24 chain = Node("first", None)
+83 25 for i in range(k):
+109 26 chain = Node("link" + str(i), chain)
+113 27 out.append(x + self.sep)
+114 28 churn(20)
+121 25 for i in range(k):
+125 26 chain = Node("link" + str(i), chain)
+128 27 out.append(x + self.sep)
+129 28 churn(20)
+134 29 return out, chain
+f 66 135 22 parts
+file generic_constrained_collected.impl.cpp generic_constrained_collected.py
+0 48 main()
+23 6 def __init__(self, text: str, next: "Node | None") -> None:
+28 7 self.text = text
+29 8 self.next = next
+f 24 30 6 __init__
+46 31 def length(self, x: T, k: int) -> int:
+53 32 out, chain = self.parts(x, k)
+58 33 churn(20)
+60 34 n = 0
+62 35 node: Node | None = chain
+64 36 while node is not None:
+67 37 n += len(node.text)
+70 38 node = node.next
+74 39 return n + sum([len(y) for y in out])
+f 47 84 31 length
+87 31 def length(self, x: T, k: int) -> int:
+94 32 out, chain = self.parts(x, k)
+99 33 churn(20)
+101 34 n = 0
+103 35 node: Node | None = chain
+105 36 while node is not None:
+108 37 n += len(node.text)
+111 38 node = node.next
+115 39 return n + sum([len(y) for y in out])
+f 88 125 31 length
+128 11 def churn(n: int) -> int:
+133 12 kept: list[Node] = []
+140 13 for i in range(n):
+166 14 kept.append(Node("n" + str(i), None))
+176 13 for i in range(n):
+181 14 kept.append(Node("n" + str(i), None))
+189 15 return len(kept)
+f 129 190 11 churn
+193 42 def main() -> None:
+206 43 print(Joiner("-").length("abc", 12))
+216 44 print(Joiner(b"-").length(b"abc", 12))
+f 194 229 42 main

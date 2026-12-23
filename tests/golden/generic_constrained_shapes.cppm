@@ -138,8 +138,14 @@ template <class A> template <class V> inline snakehead::Int Holder<A>::snk_h_pai
     static constexpr snakehead::Function fn_{"pair", "generic_constrained_shapes.py", 27};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(v), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, v);
+    snakehead::shadow::root<2>(snk_roots_, n);
     snakehead::print(snakehead::len(snakehead::list<A>{a, a}),
                      snakehead::len(snakehead::list<V>{v}));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     return snakehead::own::add<1>(x * 2, n);
 }
 template <class A> template <class V> inline double Holder<A>::snk_h_pair_mono(double x, V v,
@@ -148,8 +154,13 @@ template <class A> template <class V> inline double Holder<A>::snk_h_pair_mono(d
     static constexpr snakehead::Function fn_{"pair", "generic_constrained_shapes.py", 27};
     SNK_FRAME(double);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::print(snakehead::len(snakehead::list<A>{a, a}),
                      snakehead::len(snakehead::list<V>{v}));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return x * 2.0 + snakehead::to_float(n);
 }
 template <class V> inline snakehead::Int Plain::snk_h_mix_mono(snakehead::Int x, V v)
@@ -157,7 +168,12 @@ template <class V> inline snakehead::Int Plain::snk_h_mix_mono(snakehead::Int x,
     static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     return x + 1;
 }
 template <class V> inline double Plain::snk_h_mix_mono(double x, V v)
@@ -165,7 +181,11 @@ template <class V> inline double Plain::snk_h_mix_mono(double x, V v)
     static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 33};
     SNK_FRAME(double);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return x + 1.0;
 }
 // L39: def __init__(self, x: T) -> None:
@@ -178,8 +198,13 @@ template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_m
     static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(u));
+    snakehead::shadow::root<0>(snk_roots_, u);
     x = snakehead::stored<snakehead::Int>(this, x + 1);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(snakehead::list<U>{u}));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return x * 2;
 }
 template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snakehead::type_args<double>,
@@ -188,8 +213,13 @@ template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snak
     static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(double);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(u));
+    snakehead::shadow::root<0>(snk_roots_, u);
     x = snakehead::stored<double>(this, x + 1.0);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(snakehead::list<U>{u}));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return x * 2.0;
 }
 

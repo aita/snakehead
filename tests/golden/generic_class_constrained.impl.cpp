@@ -26,7 +26,11 @@ template <> void Box<snakehead::Int>::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L11: def __init__(self, x: T) -> None:
@@ -36,6 +40,7 @@ template <> void Box<double>::init_(double x)
     SNK_FRAME(void);
     SNK_ENTER();
     this->x = snakehead::stored<double>(this, x * 2.0);
+    snakehead::shadow::safe_point();
 }
 
 // L14: def twice(self) -> T:
@@ -63,6 +68,7 @@ template <> void Box<snakehead::Int>::bump()
     SNK_FRAME(void);
     SNK_ENTER();
     x = snakehead::stored<snakehead::Int>(this, x + 1);
+    snakehead::shadow::safe_point();
 }
 
 // L17: def bump(self) -> None:
@@ -72,6 +78,7 @@ template <> void Box<double>::bump()
     SNK_FRAME(void);
     SNK_ENTER();
     x = snakehead::stored<double>(this, x + 1.0);
+    snakehead::shadow::safe_point();
 }
 
 // L20: def show(self) -> str:
@@ -81,8 +88,11 @@ template <> snakehead::str Box<snakehead::Int>::show()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L21: return "twice=" + str(self.twice())
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int twice_1 = twice();
+    snakehead::shadow::root<0>(snk_roots_, twice_1);
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     return "twice=" + snakehead::to_str(twice_1);
 }
 
@@ -95,6 +105,7 @@ template <> snakehead::str Box<double>::show()
     // L21: return "twice=" + str(self.twice())
     double twice_1 = twice();
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     return "twice=" + snakehead::to_str(twice_1);
 }
 
@@ -105,9 +116,20 @@ template <> snakehead::Int Acc<snakehead::Int>::sum2()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = items[0] * 2;
-    for (snakehead::Int x : items.slice(1, std::int64_t{9223372036854775807})) {
-        SNK_SAFEPOINT(36);
-        t = snakehead::own::add<1>(t, x);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, t);
+    {
+        auto&& snk_held_3 = items.slice(1, std::int64_t{9223372036854775807});
+        snakehead::shadow::root<1>(snk_roots_, snk_held_3);
+        snakehead::shadow::safe_point();
+        for (snakehead::Int x : snk_held_3) {
+            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(36);
+            snakehead::shadow::root<0>(snk_roots_, t = snakehead::own::add<1>(t, x));
+            snakehead::shadow::root<0>(snk_roots_, t);
+            snakehead::shadow::root<2>(snk_roots_, x);
+        }
     }
     return t;
 }
@@ -119,9 +141,15 @@ template <> double Acc<double>::sum2()
     SNK_FRAME(double);
     SNK_ENTER();
     double t = items[0] * 2.0;
-    for (double x : items.slice(1, std::int64_t{9223372036854775807})) {
-        SNK_SAFEPOINT(36);
-        t = t + x;
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
+    {
+        auto&& snk_held_4 = items.slice(1, std::int64_t{9223372036854775807});
+        snakehead::shadow::root<0>(snk_roots_, snk_held_4);
+        snakehead::shadow::safe_point();
+        for (double x : snk_held_4) {
+            SNK_SAFEPOINT(36);
+            t = t + x;
+        }
     }
     return t;
 }
@@ -132,8 +160,18 @@ template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, s
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x), decltype(y));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<2>(snk_roots_, y);
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     this->y = snakehead::stored<snakehead::Int>(this, y * 3);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L42: def __init__(self, x: T, y: U) -> None:
@@ -142,8 +180,16 @@ template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     this->y = snakehead::stored<double>(this, y * 3.0);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L42: def __init__(self, x: T, y: U) -> None:
@@ -152,8 +198,16 @@ template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(y));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, y);
     this->x = snakehead::stored<double>(this, x * 2.0);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     this->y = snakehead::stored<snakehead::Int>(this, y * 3);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L42: def __init__(self, x: T, y: U) -> None:
@@ -162,8 +216,14 @@ template <> void Grid<double, double>::init_(double x, double y)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     this->x = snakehead::stored<double>(this, x * 2.0);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     this->y = snakehead::stored<double>(this, y * 3.0);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L46: def total(self) -> float:
@@ -208,8 +268,18 @@ template <> void Show<snakehead::Int>::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
     this->x = snakehead::stored<snakehead::Int>(this, snakehead::abs_int(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::safe_point();
     tag = snakehead::stored<snakehead::str>(this, "v=" + snakehead::to_str(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L51: def __init__(self, x: T) -> None:
@@ -218,8 +288,14 @@ template <> void Show<double>::init_(double x)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     this->x = snakehead::stored<double>(this, snakehead::abs(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     tag = snakehead::stored<snakehead::str>(this, "v=" + snakehead::to_str(x));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L55: def doubled(self) -> T:
@@ -247,8 +323,11 @@ template <> snakehead::Int Pair<snakehead::Int>::twice()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L71: return self.total() * 2
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int total_1 = total();
+    snakehead::shadow::root<0>(snk_roots_, total_1);
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     return total_1 * 2;
 }
 
@@ -261,6 +340,7 @@ template <> double Pair<double>::twice()
     // L71: return self.total() * 2
     double total_1 = total();
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     return total_1 * 2.0;
 }
 

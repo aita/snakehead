@@ -8,94 +8,94 @@ f 44 49 20 label
 109 38 class Point[T: (int, float)]:
 g 129
 151 15 def bump[U](self, u: U) -> T:
-157 16 self.x = self.x + 1
-158 17 print(len([u, u]))
-159 18 return self.x * 3
-f 153 160 15 bump
-161 15 def bump[U](self, u: U) -> T:
-167 16 self.x = self.x + 1
-168 17 print(len([u, u]))
-169 18 return self.x * 3
-f 163 170 15 bump
-187 32 def scale[V](self, v: V) -> T:
-194 33 print(len([v]))
-195 34 return self.x * 2
-f 190 196 32 scale
+159 16 self.x = self.x + 1
+161 17 print(len([u, u]))
+164 18 return self.x * 3
+f 153 165 15 bump
+166 15 def bump[U](self, u: U) -> T:
+174 16 self.x = self.x + 1
+176 17 print(len([u, u]))
+179 18 return self.x * 3
+f 168 180 15 bump
 197 32 def scale[V](self, v: V) -> T:
-204 33 print(len([v]))
-205 34 return self.x * 2
-f 200 206 32 scale
-207 32 def scale[V](self, v: V) -> T:
-214 33 print(len([v]))
-215 34 return self.x * 2
-f 210 216 32 scale
-217 32 def scale[V](self, v: V) -> T:
-224 33 print(len([v]))
-225 34 return self.x * 2
-f 220 226 32 scale
-231 44 def tagged[V](self, v: V, x: T) -> T:
-238 45 print(len([v, v, v]))
-239 46 return x * 3 + self.n
-f 234 240 44 tagged
-241 44 def tagged[V](self, v: V, x: T) -> T:
-247 45 print(len([v, v, v]))
-248 46 return x * 3 + self.n
-f 243 249 44 tagged
+206 33 print(len([v]))
+209 34 return self.x * 2
+f 200 210 32 scale
+211 32 def scale[V](self, v: V) -> T:
+220 33 print(len([v]))
+223 34 return self.x * 2
+f 214 224 32 scale
+225 32 def scale[V](self, v: V) -> T:
+234 33 print(len([v]))
+237 34 return self.x * 2
+f 228 238 32 scale
+239 32 def scale[V](self, v: V) -> T:
+248 33 print(len([v]))
+251 34 return self.x * 2
+f 242 252 32 scale
+257 44 def tagged[V](self, v: V, x: T) -> T:
+267 45 print(len([v, v, v]))
+270 46 return x * 3 + self.n
+f 260 271 44 tagged
+272 44 def tagged[V](self, v: V, x: T) -> T:
+280 45 print(len([v, v, v]))
+283 46 return x * 3 + self.n
+f 274 284 44 tagged
 file boxes.impl.cpp boxes.py
 22 9 def __init__(self, x: T) -> None:
-27 10 self.x: T = x * 2
-f 23 28 9 __init__
-31 9 def __init__(self, x: T) -> None:
-36 10 self.x: T = x * 2
-f 32 37 9 __init__
-40 12 def twice(self) -> T:
-45 13 return self.x * 2
-f 41 46 12 twice
-49 12 def twice(self) -> T:
-54 13 return self.x * 2
-f 50 55 12 twice
-58 25 def __init__(self, x: T, y: U) -> None:
-63 26 self.x: T = x * 2
-64 27 self.y: U = y * 3
-f 59 65 25 __init__
-68 25 def __init__(self, x: T, y: U) -> None:
-73 26 self.x: T = x * 2
-74 27 self.y: U = y * 3
-f 69 75 25 __init__
-78 25 def __init__(self, x: T, y: U) -> None:
-83 26 self.x: T = x * 2
-84 27 self.y: U = y * 3
-f 79 85 25 __init__
-88 25 def __init__(self, x: T, y: U) -> None:
-93 26 self.x: T = x * 2
-94 27 self.y: U = y * 3
-f 89 95 25 __init__
-98 29 def total(self) -> float:
-103 30 return self.x * self.y * 1.0
-f 99 104 29 total
-107 29 def total(self) -> float:
-112 30 return self.x * self.y * 1.0
-f 108 113 29 total
-116 29 def total(self) -> float:
-121 30 return self.x * self.y * 1.0
-f 117 122 29 total
-125 29 def total(self) -> float:
-130 30 return self.x * self.y * 1.0
-f 126 131 29 total
-134 41 def scaled(self, x: T) -> T:
-139 42 return x * 2 + self.n
-f 135 140 41 scaled
-143 41 def scaled(self, x: T) -> T:
-148 42 return x * 2 + self.n
-f 144 149 41 scaled
-152 49 def local_use() -> None:
-165 50 b = Box(1)
-170 51 print(b.twice(), b.bump("s"), b.label())
-183 52 g = Grid(1, 2.5)
-188 53 print(g.scale("v"), g.total())
-197 54 p: Point[int] = Point(1)
-200 55 print(p.scaled(2), p.tagged(0.5, 3))
-f 153 213 49 local_use
+29 10 self.x: T = x * 2
+f 23 32 9 __init__
+35 9 def __init__(self, x: T) -> None:
+40 10 self.x: T = x * 2
+f 36 42 9 __init__
+45 12 def twice(self) -> T:
+50 13 return self.x * 2
+f 46 51 12 twice
+54 12 def twice(self) -> T:
+59 13 return self.x * 2
+f 55 60 12 twice
+63 25 def __init__(self, x: T, y: U) -> None:
+72 26 self.x: T = x * 2
+76 27 self.y: U = y * 3
+f 64 80 25 __init__
+83 25 def __init__(self, x: T, y: U) -> None:
+91 26 self.x: T = x * 2
+95 27 self.y: U = y * 3
+f 84 98 25 __init__
+101 25 def __init__(self, x: T, y: U) -> None:
+109 26 self.x: T = x * 2
+112 27 self.y: U = y * 3
+f 102 116 25 __init__
+119 25 def __init__(self, x: T, y: U) -> None:
+126 26 self.x: T = x * 2
+129 27 self.y: U = y * 3
+f 120 132 25 __init__
+135 29 def total(self) -> float:
+140 30 return self.x * self.y * 1.0
+f 136 141 29 total
+144 29 def total(self) -> float:
+149 30 return self.x * self.y * 1.0
+f 145 150 29 total
+153 29 def total(self) -> float:
+158 30 return self.x * self.y * 1.0
+f 154 159 29 total
+162 29 def total(self) -> float:
+167 30 return self.x * self.y * 1.0
+f 163 168 29 total
+171 41 def scaled(self, x: T) -> T:
+176 42 return x * 2 + self.n
+f 172 177 41 scaled
+180 41 def scaled(self, x: T) -> T:
+185 42 return x * 2 + self.n
+f 181 186 41 scaled
+189 49 def local_use() -> None:
+202 50 b = Box(1)
+207 51 print(b.twice(), b.bump("s"), b.label())
+220 52 g = Grid(1, 2.5)
+225 53 print(g.scale("v"), g.total())
+234 54 p: Point[int] = Point(1)
+237 55 print(p.scaled(2), p.tagged(0.5, 3))
+f 190 250 49 local_use
 file constrained.cppm constrained.py
 0 24 main()
 file constrained.impl.cpp constrained.py

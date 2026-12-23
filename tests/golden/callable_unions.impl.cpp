@@ -103,12 +103,21 @@ template <> snakehead::str Holder<snakehead::str>::put(std::variant<snakehead::f
     static constexpr snakehead::Function fn_{"put", "callable_unions.py", 41};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(r), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, r);
     if (r.index() == 1) {
         return *std::get_if<1>(&r);
     }
+    snakehead::shadow::safe_point();
     // L44: return r(self)
     snakehead::str result_1 = (*std::get_if<0>(&r))(this);
+    snakehead::shadow::root<2>(snk_roots_, result_1);
+    snakehead::shadow::root<1>(snk_roots_, r);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     return result_1;
 }
 
@@ -119,12 +128,21 @@ template <> snakehead::bytes Holder<snakehead::bytes>::put(std::variant<snakehea
     static constexpr snakehead::Function fn_{"put", "callable_unions.py", 41};
     SNK_FRAME(snakehead::bytes);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(r), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, r);
     if (r.index() == 1) {
         return *std::get_if<1>(&r);
     }
+    snakehead::shadow::safe_point();
     // L44: return r(self)
     snakehead::bytes result_1 = (*std::get_if<0>(&r))(this);
+    snakehead::shadow::root<2>(snk_roots_, result_1);
+    snakehead::shadow::root<1>(snk_roots_, r);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     return result_1;
 }
 
