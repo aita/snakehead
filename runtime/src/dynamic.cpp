@@ -1724,7 +1724,9 @@ bool compare_dunder_call(Op op, const Any& a, const Any& b, bool& out)
     if (!has_table(a) && !has_table(b))
         return false;
     Any r;
-    if (dunder(a, names[i], &b, 1, r) || dunder(b, swapped[i], &a, 1, r)) {
+    // (the right operand's first where its class is a proper subclass of the left one's)
+    const bool below = has_table(a) && has_table(b) && a.type() != b.type() && is_instance(b.object(), a.type());
+    if ((below && dunder(b, swapped[i], &a, 1, r)) || dunder(a, names[i], &b, 1, r) || dunder(b, swapped[i], &a, 1, r)) {
         out = raised() ? false : r.kind() == Kind::Bool ? r.bool_value() : !r.is_none();
         return true;
     }
@@ -1780,8 +1782,9 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound(v)->name;
         return true;
     }
+    const bool exception = v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor);
     if (!has_table(v)) {
-        if (number_attr(v, name, out))
+        if (exception ? exception_attr(v.object(), name, out) : number_attr(v, name, out))
             return true;
         if (!has_builtin_method(type_name(v), name))
             return false;
@@ -1822,7 +1825,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         detail::catching_faults(get, nullptr);
         return true;
     }
-    return false;
+    return exception && exception_attr(v.object(), name, out);
 }
 
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
@@ -4550,6 +4553,21 @@ Any pow_mod(const Any& b, const Any& e, const Any& m)
         if (!is_intlike(*v))
             type_error("pow() 3rd argument not allowed unless all arguments are integers");
     return Any::of_int(snakehead::pow_mod(int_val(b), int_val(e), int_val(m)));
+}
+
+bool exception_attr(Object* o, std::string_view name, Any& out)
+{
+    const tuple_of<Any> args = exception_args(static_cast<BaseException*>(o));
+    if (name == "args") {
+        out = box(args);
+        return true;
+    }
+    const std::int64_t at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : -1;
+    if (at < 0 || !is_instance(o, &OSError::descriptor))
+        return false;
+    const std::int64_t n = args.size().value();
+    out = n >= 2 && n <= 5 && at < n ? args[at] : Any();
+    return true;
 }
 
 bool number_attr(const Any& x, std::string_view name, Any& out)

@@ -607,6 +607,9 @@ Any pow_mod(const Any& b, const Any& e, const Any& m);
 // A number's attribute (numerator, real), or the call of its method that takes no arguments; a
 // pair for as_integer_ratio(). False where it has none of that name
 bool number_attr(const Any& x, std::string_view name, Any& out);
+// An exception's args, and an OSError's errno, strerror and filename: its arguments, where it has two
+// to five of them, as CPython's OSError reads them; None otherwise
+bool exception_attr(Object* e, std::string_view name, Any& out);
 struct NumberResult {
     Any value, second;
     bool pair = false;

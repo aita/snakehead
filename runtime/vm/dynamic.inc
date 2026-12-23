@@ -1435,7 +1435,7 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     if (c == nullptr)
         return false;
     const Func* f = find_method(c, name);
-    if (f == nullptr)
+    if (f == nullptr || (n == 1 && std::strcmp(name, "__eq__") == 0 && !eq_takes(f, rest[0])))
         return false;
     Word args[4];
     args[0] = self;
@@ -2216,6 +2216,16 @@ bool function_attr(Word v, std::string_view name, Word* out)
     return true;
 }
 
+// an exception's own attributes (snakehead::dyn::exception_attr)
+bool exception_attr(Word v, std::string_view name, Word* out)
+{
+    snakehead::Any r;
+    if (any_kind(v) != A_OBJ || !is_instance(v.p, &BaseException::descriptor) || !snakehead::dyn::exception_attr(v.p, name, r))
+        return false;
+    *out = from_any(r);
+    return true;
+}
+
 bool try_getattr(Word v, std::string_view name, Word* out)
 {
     if (is_typebox(v))
@@ -2258,9 +2268,9 @@ bool try_getattr(Word v, std::string_view name, Word* out)
             *out = *slot;
             return true;
         }
-        return false;
+        return exception_attr(v, name, out);
     }
-    if (function_attr(v, name, out))
+    if (exception_attr(v, name, out) || function_attr(v, name, out))
         return true;
     if (snakehead::Any r; snakehead::dyn::number_attr(to_any(v), name, r)) {
         *out = from_any(r);
@@ -2308,7 +2318,7 @@ Word dyn_getattr(Word v, std::string_view name)
         const auto* r = static_cast<const DynIter*>(v.p);
         return box_int(name == "start" ? r->index : name == "stop" ? r->stop : r->step);
     }
-    if (Word w; function_attr(v, name, &w))
+    if (Word w; exception_attr(v, name, &w) || function_attr(v, name, &w))
         return w;
     if (snakehead::Any r; snakehead::dyn::number_attr(to_any(v), name, r))
         return from_any(r);
