@@ -76,7 +76,8 @@ What is used, from where, and what was changed:
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
 )notice",
 R"notice(- snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping, ADJUST_INDICES, handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: C++ over UTF-8 with our own tables; one group size and separator; digits from std::to_chars.
-- snakehead/runtime/include/snakehead/array.hpp and snakehead/runtime/src/array.cpp: Modules/arraymodule.c (the typecodes' ranges and the messages). Changes: C++ over a byte vector; no 'u' and 'w'.
+- snakehead/runtime/include/snakehead/array.hpp: Modules/arraymodule.c (the typecodes' widths and the messages). Changes: C++ over a byte vector; no 'u' and 'w'.
+- snakehead/runtime/src/array.cpp: Modules/arraymodule.c (the typecodes' ranges and the messages). Changes: the checks as one function.
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
 
 A. HISTORY OF THE SOFTWARE
