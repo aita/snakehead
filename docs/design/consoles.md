@@ -77,41 +77,31 @@ What differs:
 
 | | GBA | PlayStation |
 |---|---|---|
-| `print("hi")`, code and constants | 266 KB | 356 KB |
-| the measurements' program (`bench/ops.py`) | 292 KB | 406 KB |
-| the same on the VM: firmware with its image | 804 KB | 1,256 KB |
+| `print("hi")`, code and constants | 133 KB | 215 KB |
+| the measurements' program (`bench/ops.py`) | 160 KB | 265 KB |
+| the same on the VM: firmware with its image | 679 KB | 1,127 KB |
 | data and bss beside the arena | 5 KB | 11 KB, 4 of them the output's ring |
 | stack used by `bench/ops.py` | 1.9 KB | 1.5 KB |
 
-**Where it goes** (`runtime/mcu/sizes.py`, from the linker map of the GBA's programs, in KB):
+**Where it goes** (`runtime/mcu/sizes.py`, from the linker map of the GBA's `print("hi")`, in KB):
+Unicode tables 35, exceptions' reports and tracebacks 26, errors and exception objects 17, the collector
+12, strings and formatting 10, big integers 8, newlib 8, unwinding and C++ exceptions 5, software
+arithmetic 4, the rest 15 (sections as the map lists them, before equal strings are merged). The VM adds 318 KB of its own.
 
-| | `print("hi")` | a test of classes, lists, dicts, floats | the VM |
-|---|---|---|---|
-| float text: libstdc++'s `std::to_chars` and its tables | 124 | 126 | 126 |
-| the VM | | | 318 |
-| Unicode tables | 35 | 35 | 37 |
-| exceptions' reports and tracebacks | 26 | 26 | 28 |
-| errors and exception objects | 16 | 17 | 31 |
-| the collector | 12 | 13 | 15 |
-| newlib | 13 | 13 | 17 |
-| strings and formatting | 10 | 17 | 48 |
-| big integers | 9 | 23 | 84 |
-| unwinding and C++ exceptions | 5 | 5 | 5 |
-| dynamic values | 3 | 4 | 70 |
-| the program | 0.2 | 23 | in the VM's |
+**What was left out.** Before, the same program took 266 KB. By linking without each:
 
-**What leaving a part out saves,** by linking the first two without it:
+- **`std::to_chars` of floats, 124 KB:** libstdc++'s tables, which the shortest form of a float needs as
+  well as a precision. A microcontroller's build takes the digits from `runtime/src/float_text.hpp`:
+  exact arithmetic on integers of up to 1,280 bits, some 2 KB of code, with no table and no allocation.
+  Its text is `std::to_chars`'s, byte for byte: `tests/runtime/float_text.cpp` compares them, and 135
+  million texts of random floats had no difference. It is faster on most everyday values (`str(0.1)`
+  0.8 ms on the GBA against 5.2, `str(1 / 3)` 3.2 against 1.9, `f"{x:.2f}"` 0.7 for both) and slower on extreme ones (`str()` of the largest
+  float 24 ms against 2.4, its `.2f` 235 against 16).
+- **newlib's `printf` of floats, 10 KB:** nothing in the runtime uses it.
+- **Unwinding, 5 KB:** still there, for libstdc++'s own `throw`s.
+- **Big integers** (`--no-bigint`), 2 KB of `print("hi")` and 21 KB of a test of classes, lists and dicts.
 
-| left out | `print("hi")`, 266 KB | the test, 315 KB |
-|---|---|---|
-| `std::to_chars` of floats | 124 KB | 126 KB |
-| newlib's `printf` of floats | 10 KB | 10 KB |
-| big integers (`--no-bigint`) | 2 KB | 21 KB |
-| unwinding | 5 KB | 5 KB |
-
-The boards link without `printf` of floats, which nothing in the runtime uses; the first table
-above has it still. Float text of the runtime's own, with small tables, is the one large gain: about
-40% of a program. A build without big integers is worth it for speed more than for size: a loop's
+A build without big integers is worth it for speed more than for size: a loop's
 iteration takes 5.0 µs instead of 10.1 and a `dict[str, int]` read 100 instead of 141, while list,
 attribute and float operations hardly change. On the PlayStation it saves 3 KB and 37 KB.
 
@@ -215,7 +205,7 @@ faster than `Int` at `+` on the GBA and 50 times at `*`, today.
    loop is in the GBA's fast RAM, and what an object takes is spread over its trace function (in
    the cartridge), the bitmaps' words (in the slow RAM) and the sweep. A game's pause is longer than
    its few live objects explain: probably the sweep of the dead ones.
-2. **Float text without libstdc++'s tables** (section 4).
+2. **Unicode tables only where they are used** (35 KB, now a quarter of the smallest program).
 3. **Out of C heap** ends in a C++ exception nobody catches: a silent exit with status 1 on the GBA, a
    breakpoint fault on the PlayStation. It should be the fatal error the arena gives.
 
