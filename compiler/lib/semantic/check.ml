@@ -9387,7 +9387,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
         && List.exists (fun (e : A.expr) -> match e.desc with
             | A.Call ({ desc = A.Name "isinstance"; _ }, _, _) | A.Compare (_, [ A.IsNot ], _) -> true
             | _ -> false) tests in
-      let retold = first = [] || not (List.exists several (List.tl (List.rev compiled))) in
+      let retold = first = [] || not (List.exists several compiled) in
       if (not retold) || List.exists (fun (_, steps) -> List.exists takes_apart steps) compiled then alternatives path ty compiled first l
       else
       (* each alternative: its tests, and the value of each name it binds *)
