@@ -202,30 +202,38 @@ list's. `hash(s)` as a program sees it is seeded too, as CPython's is.
 | | Function | Secret | Who sees it |
 |---|---|---|---|
 | `hash()`, sets, dynamic code's dicts, keys that run code | SipHash-1-3 of the code points, as today | 16 bytes, in place of zeros | the program: values, and the order a set prints in |
-| a plain dict's str and bytes keys | a folded multiplication (proposed, below) in place of FNV-1a | 32 bytes of their own | nobody |
+| a plain dict's str and bytes keys | a folded multiplication (below) in place of FNV-1a | 32 bytes of their own | nobody |
 
 - The parts are independent, so a `hash(s)` that a program prints says nothing about its dicts.
 - A tuple, a frozenset, a union, a dataclass or an Enum's member that holds a str is seeded through it. `hash("")` and `hash(b"")` stay 0, as in CPython.
 - **Not covered: ints and floats**, as in CPython. Their mixing is public, so ints that collide can still be chosen.
 
-**The folded multiplication**: two words of the key are xor'ed with two words of the secret and multiplied to 128 bits, and the halves xor'ed. A key of up to 16 bytes takes one such step and a last one with its length; a longer one, one more
-for every 16 bytes. Every multiplication takes a part of the secret. *It has no proof behind it*, unlike a hash made for this purpose, SipHash. In a trial it spread seven families of regular keys (counters, few bits changed, halves
-exchanged) like random ones: 101 to 169 equal tags among 2**20 keys under 20 secrets, where 128 are expected. That shows a good spread, not that nobody can attack it.
+**The folded multiplication**: two words of the key, each xor'ed with a word of the secret, are multiplied to 128 bits, and the two halves xor'ed. A key of up to 16 bytes takes one such step, a longer one another for every 16 bytes,
+whose second word carries the result so far; a last step takes in the length. Every multiplication takes a part of the secret, so nobody who cannot read the process can prepare keys by working the hash out beforehand.
+
+- **It has no proof behind it**, unlike SipHash, which was made for this purpose. In a trial it spread nine families of regular keys (counters, few bits changed, halves exchanged, short keys) like random ones: 103 to 158 equal
+  tags among 2**20 keys under 20 secrets, where 128 are expected. That shows a good spread, not that it withstands an attack.
+- **The known weakness of its family: a zero product.** Where a word of the key equals its word of the secret, one factor is 0, and so is the product, whatever the other word is: all keys with that word then have one hash, and in a long key
+  all that came before is forgotten. Two measures deal with it. *Both factors are xor'ed into the result*, so the other word, or the result so far, still tells keys apart. *And each word of the secret has its top bit set*: a key under
+  8 bytes, which never fills a word, cannot equal one (so it goes without the first measure), nor can a length. In a trial that puts the secret's own words into 100,000 keys, in each of four places, there were 100,000 hashes; without the first
+  measure there was one.
+- **To change it later** is to change one function of the core, `snk_hash_key_bytes`: bytes and the secret in, 64 bits out. No order, no printed value, no image and no generated C++ depends on it, and the secret's 32 bytes
+  are enough for SipHash too. The loss would be the one below.
 
 **Why not SipHash for the dicts too**: short keys. Instructions for one operation, gcc / clang, a dict of 100 str keys of the length given; "today" is today's table and hash, the others are the short index:
 
 | | today | SipHash-1-3 | folded multiplication |
 |---|---|---|---|
-| find, 3 bytes | 169 / 180 | 210 / 197 | 144 / 136 |
-| find, 8 bytes | 199 / 181 | 226 / 207 | 131 / 127 |
-| find, 12 bytes | 231 / 214 | 229 / 211 | 131 / 127 |
-| not there, 3 bytes | 100 / 123 | 147 / 141 | 80 / 79 |
-| not there, 8 bytes | 139 / 132 | 163 / 150 | 69 / 70 |
-| `d[k] = v` of a key there, 3 bytes | 201 / 222 | 242 / 222 | 176 / 161 |
-| build, 8 bytes, for a key | 691 / 626 | 304 / 293 | 218 / 222 |
+| find, 3 bytes | 169 / 180 | 210 / 197 | 147 / 135 |
+| find, 8 bytes | 199 / 181 | 226 / 207 | 138 / 128 |
+| find, 12 bytes | 231 / 214 | 229 / 211 | 138 / 128 |
+| not there, 3 bytes | 100 / 123 | 147 / 141 | 83 / 78 |
+| not there, 8 bytes | 139 / 132 | 163 / 150 | 77 / 72 |
+| `d[k] = v` of a key there, 3 bytes | 201 / 222 | 242 / 222 | 179 / 160 |
+| build, 8 bytes, for a key | 691 / 626 | 304 / 293 | 219 / 216 |
 
-In time, for keys of 3, 5 and 8 bytes, a find takes 12 to 17 ns today, 17 to 20 with SipHash and 10 to 12 folded; a key not there 7 to 11, 9 to 11 and 6 to 7. So SipHash loses up to 47% for the shortest keys, and the folded multiplication is under today's
-instructions at every length tried (3 to 64 bytes) and, in time, never more than 3% over it (a find of 3 bytes with gcc, 11.9 ns against 11.6).
+So SipHash takes up to 47% more than today for the shortest keys, and the folded multiplication less than today at every length tried (3 to 64 bytes). In time, today and folded, gcc / clang: a find of 3 bytes 11.5 / 13.3 and
+10.8 / 11.4 ns, of 8 bytes 15.2 / 15.1 and 10.5 / 10.6; not there, 3 bytes 6.5 / 6.8 and 6.5 / 5.8, 8 bytes 9.0 / 9.2 and 6.4 / 6.5. SipHash, timed apart, took 17 to 20 ns for a find of these lengths.
 
 **`hash()` and sets** pay for reading the secret: 3 to 8 instructions a hash with gcc, 3 to 4 with clang. That is a small part of a set's lookup; step 2 below measures the whole.
 
@@ -248,13 +256,13 @@ by the compiler, a kept hash):
 - only a build with a fixed seed may compute it at compile time;
 - otherwise it has a word in the module's *writable* data, never in the image (which may be in flash or shared by processes), zero until it is first used, then filled with one relaxed store. Two threads store the same value. The start-up pays only for the zeroed words.
 
-Keeping a literal's hash beside its object was tried. Against the folded multiplication a find of 8 bytes takes 122 instructions for 131 with gcc and 113 for 127 with clang, but every other str pays for the question whether it has one. Not worth it now.
+Keeping a literal's hash beside its object was tried. A find of 8 bytes then takes 122 instructions with gcc and 113 with clang, against the 138 and 128 above, but every other str pays for the question whether it has one. Not worth it now.
 
 **Tests and goldens.** Dicts keep insertion order, so only a printed set of strs or a printed `hash()` can show the seed. Under five runs of CPython, with four seeds, 5 of the corpus's 511 programs change their output: `builtins_more`, `hashes`, `set_text`,
 `set_constants_shared` and `dynamic_set_strs`. The compiler's own warnings, over the 1,045 programs under `tests`, name the same ones (but the last, which is dynamic code) and two tests of these warnings, which print nothing at run time. Generated C++ holds no hash, so no golden changes.
 
 - The suites set `SNAKEHEAD_HASH_SEED=0` where they set `PYTHONHASHSEED=0`, and so do the stress runs.
-- The corpus runs once with another seed for both, which shows that nothing else depends on it.
+- One existing job of the corpus, `corpus-gcc`, gives both sides another seed, which shows that nothing else depends on it. No job is added.
 - A small test: two processes without the variable print different hashes, two with the same seed the same ones, and threads that hash first at the same moment agree.
 - The texts that name `PYTHONHASHSEED=0` change: two warnings of the compiler with their expected files, SPEC.md 8.1 item 11, builtins.md.
 
@@ -315,7 +323,7 @@ Each step is a commit with figures in instructions, and leaves everything workin
 
 - The limit of 2.86 billion entries in a dict of plain keys, with the fatal error of exhausted memory past it.
 - Dropped slots of a plain dict are not taken again before a refill. (CPython's tables do take them.)
-- A str's and a bytes' hash is seeded for each process from 0.3 on, with a switch for a fixed seed, and fixed on microcontrollers and WebAssembly (above). *Open:* whether a plain dict's hash may be the folded multiplication, which has no proof, or must be SipHash,
-  which is over the limit of 3% for short keys.
+- A str's and a bytes' hash is seeded for each process from 0.3 on, with a switch for a fixed seed, and fixed on microcontrollers and WebAssembly (above). `hash()` and sets take SipHash-1-3, a plain dict's own
+  hash is the folded multiplication, the secret is drawn at the first hash, and ints and floats stay as they are.
 - The entries stay typed, in the C++ layer. Whether they follow into the core, moved by their size and traced by a function of their type, is decided when the containers written in
   Python are designed.
