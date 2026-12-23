@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file abc.cppm ../../stdlib/abc.py
+35 22 class ABC:
+60 30 def abstractmethod[F](funcobj: F, /) -> F:
+62 49 return funcobj
+file abc.impl.cpp ../../stdlib/abc.py
+file decorators_methods_overrides.cppm decorators_methods_overrides.py
+20 14 class Base(ABC):
+37 25 class Impl(Base):
+54 44 class A:
+68 50 class B(A):
+79 55 class C(A):
+93 38 def w(a: "A", x: int) -> int:
+105 45 @plus
+file decorators_methods_overrides.impl.cpp decorators_methods_overrides.py
+20 15 @abstractmethod
+f 21 29 15 m
+32 19 @abstractmethod
+38 22 raise NotImplementedError
+f 33 39 19 n
+42 20 @loud
+49 9 return f(*args, **kwargs) + "!"
+f 43 54 20 w
+71 26 def m(self, x: int) -> str:
+76 27 return str(x)
+f 72 77 26 m
+80 29 @loud
+85 31 return "n"
+f 81 86 29 n
+89 29 @loud
+96 9 return f(*args, **kwargs) + "!"
+f 90 101 29 w
+117 45 @plus
+122 47 return x
+f 118 123 45 m
+126 45 @plus
+133 39 return f(a, x) + 1
+f 127 138 45 w
+150 51 def m(self, x: int, /) -> int:
+157 52 return super().m(x) * 10
+f 151 162 51 m
+177 56 def m(self, x: int) -> int:
+182 57 return x * 100
+f 178 183 56 m
+197 38 def w(a: "A", x: int) -> int:
+204 39 return f(a, x) + 1
+f 198 209 38 w
+217 37 def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
+223 38 def w(a: "A", x: int) -> int:
+224 41 return w
+f 219 225 37 plus
+227 45 @plus
+f 228 236 45 <lambda>
+241 3 from abc import ABC, abstractmethod
+253 34 print(Impl().m(1), Impl().n())
+267 60 for a in [A(), B(), C()]:
+278 61 print(a.m(2))
+f 242 283 1 <module>
+286 3 from abc import ABC, abstractmethod

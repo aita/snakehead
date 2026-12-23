@@ -3,10 +3,33 @@
 
 exception Error of Ast.loc * string
 
+(* How a message shows a name the compiler made for a thing of the program (a class's constant kept
+   in a module variable: `C.NAMES`), by that name. Lifetime: the process. *)
+let shown_names : (string, string) Hashtbl.t = Hashtbl.create 8
+
+let show_names msg =
+  if Hashtbl.length shown_names = 0 || not (String.contains msg '$') then msg
+  else begin
+    let b = Buffer.create (String.length msg) and n = String.length msg in
+    let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || Char.code c >= 128 in
+    let rec go i =
+      if i < n then
+        if msg.[i] <> '$' then (Buffer.add_char b msg.[i]; go (i + 1))
+        else begin
+          let j = ref (i + 1) in
+          while !j < n && ident msg.[!j] do incr j done;
+          let name = String.sub msg i (!j - i) in
+          Buffer.add_string b (Option.value (Hashtbl.find_opt shown_names name) ~default:name);
+          go !j
+        end in
+    go 0;
+    Buffer.contents b
+  end
+
 (* What a message says of the compiler's own names in the user's words (Cdata_check: a cdata's class) *)
 let reword : (string -> string) ref = ref Fun.id
 
-let error loc fmt = Printf.ksprintf (fun msg -> raise (Error (loc, !reword msg))) fmt
+let error loc fmt = Printf.ksprintf (fun msg -> raise (Error (loc, !reword (show_names msg)))) fmt
 
 (* The file errors are in, when the program has several (set as each module is checked,
    analysed and lowered); empty: the file the command was given. *)
@@ -69,7 +92,7 @@ let reset_warnings () = warnings := []
 let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
       if mode_of tag <> Off then begin
-        let w = { wfile = !file; wloc = loc; wtag = tag; what; hint; once } in
+        let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
         if not (List.mem w !warnings) then warnings := w :: !warnings
       end) fmt
 

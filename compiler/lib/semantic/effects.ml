@@ -630,8 +630,9 @@ let op_tested (e : expr) =
   ||
   match e.e with
   | Widen { ty = TFixed U64; _ } -> not !Syntax.Int_mode.bigint   (* an int of any size holds it *)
-  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) -> true
-  | UnionCast { e = Field _ | Local { boxed = true; _ } | Call (Func _, _, _); _ } -> true
+  | UnionGet (x, _) when may_change x -> true
+  | UnionCast { e = Call (Func _, _, _); _ } -> true
+  | UnionCast x when may_change x -> true
   | NotNone _ | NarrowedAs _ -> true
   | Field (o, _, f) -> checked o f
   | _ -> false
@@ -656,8 +657,8 @@ let op_raises (e : expr) =
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
     | _ -> [ index_error; key_error ])
-  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
+  | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
   | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
@@ -833,13 +834,15 @@ and stmt_raises_ (s : stmt) =
 (* Whether [e] reads a field through a check (a comprehension's too): two such reads in one
    expression are evaluated in Python's order (item 6), so the
    AttributeError names the field CPython names. *)
-let rec has_checked_read (e : expr) =
+let checked_answers : bool Settled.answers = Settled.answers ()
+let rec has_checked_read (e : expr) = Settled.ask checked_answers e @@ fun () ->
   match e.e with
   | Field (o, _, f) when checked o f -> true
   | Comp (b, _) -> List.exists has_checked_read (block_exprs b)
   | _ -> List.exists has_checked_read (children e)
 
-let rec expr_fails (e : expr) =
+let fails_answers : bool Settled.answers = Settled.answers ()
+let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   let any = List.exists expr_fails in
   match e.e with
   | (Neg _ | Arith _) when Types.int_folded e -> false   (* -1, 2 * 3: folded *)
@@ -867,8 +870,8 @@ let rec expr_fails (e : expr) =
   | ToFloat x when float_overflows x -> true
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> expr_fails x
-  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
   | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
+  | (UnionGet (x, _) | UnionCast x) when may_change x -> true
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fail *)

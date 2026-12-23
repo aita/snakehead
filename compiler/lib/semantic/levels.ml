@@ -17,6 +17,8 @@ let key_meth = meth_key
 (* a __post_init__ run by the generated __init__, on the object under construction *)
 let key_post_init m = meth_key m ^ "#init"
 
+let level_answers : level Settled.answers = Settled.answers ()
+
 let rec callee_level = function
   | Builtin b -> b.info.level
   | Func f | Generic (f, _) -> if f.extern <> None then Heap else Option.value (Hashtbl.find_opt func_levels (key_func f)) ~default:Heap
@@ -53,7 +55,9 @@ and run_by_runtime (e : expr) : meth list =
   | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> keys a
   | _ -> []
 
-and expr_level (e : expr) : level =
+and expr_level (e : expr) : level = Settled.ask level_answers e (fun () -> level_of_expr e)
+
+and level_of_expr (e : expr) : level =
   List.fold_left (fun acc m -> max_level acc (callee_level (Method m))) (own_level e) (run_by_runtime e)
 
 and own_level (e : expr) : level =

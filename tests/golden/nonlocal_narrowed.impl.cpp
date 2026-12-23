@@ -172,10 +172,7 @@ void none_again()
     snakehead::fn<void()> clear = clear_closure_0{n};
     snakehead::shadow::root<1>(snk_roots_, clear);
     if (n->value != nullptr) {
-        // L40: print(n.v)
-        SNK_REQUIRE(snakehead::not_none_attr_ok(n->value, "v"), 40);
-        snakehead::shadow::safe_point();
-        snakehead::print(snakehead::not_none(n->value)->v);
+        snakehead::print(n->value->v);
         snakehead::shadow::safe_point();
         clear();
         SNK_CHECK(41);

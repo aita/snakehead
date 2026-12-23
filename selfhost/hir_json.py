@@ -164,7 +164,7 @@ class Reader:
             self.fields.append(FieldRec(o.text("name"), self.ty(o, "type")))
         for x in doc.items("variables"):
             o = as_obj(x)
-            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed")))
+            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed"), o.flag("rebound")))
         for i, x in enumerate(doc.items("functions")):
             o = as_obj(x)
             loc = ints(o, "loc")

@@ -150,6 +150,11 @@ let note_hidden_types ~host (p : program) =
   List.iter (fun (m : module_) ->
       List.iter (fun (f, _) -> func f) m.closures;
       List.iter (fun (f, _) -> func f) m.method_closures) p.modules
+
+(* The static member that holds the constant [n] of [c]: under a hidden name where an object has a
+   field of that name, a base's (`o.n` is the field's, `C.n` the constant), or the class has it *)
+let const_member (c : cls) n =
+  Semantic.Names.cpp (if n = c.cname || find_field c n <> None then Semantic.Names.hidden ("value_" ^ n) else n)
 (* an Enum of the runtime's (reflect.Kind) is in namespace snakehead::reflect *)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
@@ -171,6 +176,7 @@ let func_cpp (f : func) =
    its type arguments (Box<snakehead::Int>). *)
 let rec cls_cpp (c : cls) =
   match c.origin with
+  | Some g when c.targs = [] -> cls_name g   (* a class's Self *)
   | Some g -> cls_name g ^ "<" ^ String.concat ", " (List.map (fun t -> cty t) c.targs) ^ ">"
   | None -> cls_name c ^ template_args c.tparams
 

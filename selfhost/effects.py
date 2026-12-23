@@ -58,7 +58,9 @@ from hir import (
     Program,
     Raise,
     SetIndex,
+    If,
     Stmt,
+    Test,
     StrLit,
     TAny,
     TByteArray,
@@ -400,6 +402,30 @@ def holds_any(t: Ty) -> bool:
             return any(holds_any(x) for x in xs)
         case _:
             return False
+
+
+def own_attribute_read(x: Expr) -> bool:
+    """The read of an attribute both a class and its objects have (Hir.own_attribute_read)."""
+    match x.e:
+        case Comp(body) if len(body) > 0:
+            match body[-1].s:
+                case If(Expr(e=Test("has_field")), [Stmt(s=Assign(_, Expr(e=Field())))], _):
+                    return True
+                case _:
+                    return False
+        case _:
+            return False
+
+
+def may_change(x: Expr) -> bool:
+    """A place a call may change between a test of it and a read (Hir.may_change)."""
+    match x.e:
+        case Field():
+            return True
+        case Local(v):
+            return v.boxed or v.rebound
+        case _:
+            return own_attribute_read(x)
 
 
 def holds_none(t: Ty) -> bool:
@@ -993,7 +1019,9 @@ class Effects:
                         return self.err("IndexError")
                     case _:
                         return self.err("IndexError", "KeyError")
-            case UnionGet(Expr(e=Field() | Local(Var(boxed=True)))) | UnionCast(Expr(e=Field() | Local(Var(boxed=True)) | Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc(), _))):
+                return self.err("TypeError")
+            case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return self.err("TypeError")
             case NotNone(_, use):
                 return self.err("TypeError") if use == "passed" else self.err("AttributeError")
@@ -1145,7 +1173,9 @@ class Effects:
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
             case Index() | CallValue() | NotNone() | NarrowedAs():
                 return True
-            case UnionGet(Expr(e=Field() | Local(Var(boxed=True)))) | UnionCast(Expr(e=Field() | Local(Var(boxed=True)) | Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc(), _))):
+                return True
+            case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return True
             case Operator(m, a, b):
                 return m.fails or self.any_fails([a, b])

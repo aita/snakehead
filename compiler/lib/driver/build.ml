@@ -169,6 +169,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
+          Semantic.Settled.during @@ fun () ->
           Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
             ~hand_written_main:((not root) || project.main <> None) m) in
       (* (a module importing itself: no import of its own) *)

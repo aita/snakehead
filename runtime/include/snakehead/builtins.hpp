@@ -514,7 +514,7 @@ std::int64_t element_hash(const T& v)
     else if constexpr (requires { std::variant_size<T>::value; })
         return std::visit([](const auto& x) -> std::int64_t { return element_hash(x); }, v);
     else if constexpr (std::is_pointer_v<T>)
-        return static_cast<std::int64_t>(hash_key(v));   // (not hash_of(v): a pointer converts to bool)
+        return static_cast<std::int64_t>(hash_key(v));   // (before hash_of: a pointer converts to its bool)
     else if constexpr (requires { hash_of(v); })
         return hash_of(v);
     else

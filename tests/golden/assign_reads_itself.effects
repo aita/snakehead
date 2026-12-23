@@ -1,0 +1,8 @@
+no: noraise; noalloc
+bad: may raise ValueError; noalloc
+reads: noraise; may allocate: line 26 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+raises: noraise; may allocate: line 45 allocates a str
+nested: noraise; may allocate: line 68 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+raised: noraise; may allocate: line 82 allocates a str
+$init: noraise; may allocate: line 94 calls reads, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 26)
+$start: noraise; may allocate: line 94 calls $init, which calls reads, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 26)

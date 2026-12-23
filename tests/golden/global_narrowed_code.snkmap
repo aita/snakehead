@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file global_narrowed_code.cppm global_narrowed_code.py
+21 7 class N:
+46 28 def gen() -> Iterator[int]:
+file global_narrowed_code.impl.cpp global_narrowed_code.py
+g 21
+39 10 def __init__(self, k: int) -> None:
+44 11 self.k = k
+f 40 45 10 __init__
+48 13 def __str__(self) -> str:
+54 15 cur = None
+55 16 return "N"
+f 49 56 13 __str__
+59 19 def p(self) -> int:
+64 21 cur = None
+65 22 return 1
+f 60 66 19 p
+84 30 cur = N(5)
+101 31 if cur is not None:
+103 32 yield 1
+115 33 yield cur.k
+c 72 139 28 gen
+178 36 def text() -> int:
+184 38 cur = N(6)
+190 39 if cur is not None:
+192 40 s = f"{cur}"
+198 41 return cur.k + len(s)
+202 42 return 0
+f 179 203 36 text
+206 45 def prop() -> int:
+212 47 cur = N(7)
+218 48 if cur is not None:
+219 49 t = cur.p
+223 50 return cur.k + t
+227 51 return 0
+f 207 228 45 prop
+231 54 def same() -> int:
+237 56 cur = N(8)
+243 57 if cur is not None:
+245 58 return cur.p + cur.k
+252 59 return 0
+f 232 253 54 same
+256 25 cur: N | None = None
+265 62 g = gen()
+268 63 print(next(g))
+275 64 cur = None
+277 65 try:
+281 66 print(next(g))
+l 278 288
+290 68 print(e)
+l 289 292
+293 65 try:
+294 69 for f in [text, prop, same]:
+305 70 try:
+309 71 print(f())
+l 306 312
+314 73 print(e)
+l 313 315
+316 70 try:
+f 257 319 1 <module>
+322 25 cur: N | None = None

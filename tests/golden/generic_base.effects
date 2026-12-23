@@ -1,0 +1,36 @@
+Box.__init__: noraise; may allocate: line 12 allocates a list
+Box.get: noraise; noalloc
+Box.put: noraise; may allocate: line 19 appends to a list, which can allocate
+Box.swap: noraise; may allocate: line 23 calls Named.get, which allocates a str (line 75)
+Box.with_item: noraise; may allocate: line 27 calls Box.put, which appends to a list, which can allocate (line 19)
+Box.size: noraise; noalloc
+Box.kind: noraise; noalloc
+Box.show: noraise; may allocate: line 39 allocates a str
+Box.info: noraise; may allocate: line 43 allocates a str
+Box.is_int: noraise; noalloc
+Box.same: noraise; noalloc
+Box.$get0_cap: noraise; noalloc
+Box.$get0_tags: noraise; noalloc
+IntBox.double: noraise; may allocate: line 57 makes an int that has no range (`self.item` is a field of plain int), which may be a big int, which allocates
+IntBox.put: noraise; may allocate: line 62 makes an int that has no range (`item` is a parameter of plain int), which may be a big int, which allocates
+IntBox.kind: noraise; noalloc
+IntBox.$get0_cap: noraise; noalloc
+IntBox.$get0_tags: noraise; noalloc
+Named.__init__: may raise MemoryError, OverflowError; may allocate: line 71 allocates a str
+Named.get: noraise; may allocate: line 75 calls Named.get, which allocates a str (line 75)
+Deep.get: noraise; may allocate: line 80 makes an int that has no range (`self.item` is a field of plain int), which may be a big int, which allocates
+Stack.__init__: noraise; may allocate: line 87 calls Box.__init__, which allocates a list (line 12)
+Stack.push: noraise; may allocate: line 93 calls Box.put, which appends to a list, which can allocate (line 19)
+Stack.all: noraise; noalloc
+Pairs.key: noraise; noalloc
+Pairs.value: noraise; may allocate: line 105 calls Named.get, which allocates a str (line 75)
+Lists.first: may raise IndexError; noalloc
+Words.join: noraise; may allocate: line 115 allocates a str
+Item.__init__: noraise; noalloc
+ItemBox.weight: noraise; may allocate: line 125 allocates a list
+Fault.__init__: noraise; noalloc
+total: noraise; may allocate: line 141 calls Named.get, which allocates a str (line 75)
+first: noraise; may allocate: line 146 calls Named.get, which allocates a str (line 75)
+main: may raise TypeError, IndexError, MemoryError, OverflowError; may allocate: line 150 allocates a IntBox object (it escapes: passed to Box.with_item, which keeps it at line 153)
+$init: noraise; may allocate: line 8 allocates a list
+$start: may raise TypeError, IndexError, MemoryError, OverflowError; may allocate: line 149 calls $init, which allocates a list (line 8)
