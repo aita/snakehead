@@ -31,6 +31,9 @@ ffibuilder.cdef("""
     int helper_exported(int x);
     int helper_nested(int depth);
     extern "Python" int on_nested(int depth);
+    enum cb_mode { CB_OFF, CB_ON };
+    extern "Python" enum cb_mode on_mode(enum cb_mode m);
+    int helper_mode(int x);
 """)
 ffibuilder.set_source(
     "_tiny_callbacks",
@@ -38,6 +41,8 @@ ffibuilder.set_source(
 #include <string.h>
 #include "tiny.h"
 typedef struct { int x, y; } tiny_pair;
+enum cb_mode { CB_OFF, CB_ON };
+static enum cb_mode on_mode(enum cb_mode m);
 static double on_mix(double a, float b, bool c, char d, unsigned long long e);
 static void on_event(const char *name);
 static tiny_pair on_pair(tiny_pair p, tiny_pair *q);
@@ -60,6 +65,7 @@ static int helper_pair(int x)
 }
 static int helper_name(void) { const char *s = on_name(); return s == NULL ? -1 : (int)strlen(s); }
 static int helper_undefined(void) { return on_undefined(5); }
+static int helper_mode(int x) { return (int)on_mode((enum cb_mode)x); }
 static int helper_small(int x) { return on_small(x); }
 static int helper_exported(int x) { return on_exported(x) + 1; }
 static int helper_nested(int depth) { return depth == 0 ? 1 : 2 * on_nested(depth - 1); }

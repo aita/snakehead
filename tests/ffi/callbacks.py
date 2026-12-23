@@ -79,6 +79,11 @@ def on_nested(depth: int) -> int:
     return lib.helper_nested(depth) + 1
 
 
+@ffi.def_extern()
+def on_mode(m: int) -> int:
+    return lib.CB_OFF if m == lib.CB_ON else lib.CB_ON
+
+
 def main() -> None:
     print(lib.tiny_each(5, lib.on_visit, ffi.NULL))
     counts = ffi.new("int[2]")
@@ -99,6 +104,7 @@ def main() -> None:
     print(log.lines, lib.helper_name(), lib.helper_pair(3))
     print(lib.helper_undefined())
     print(lib.helper_small(1), lib.helper_small(-1), lib.helper_small(2))
+    print(lib.helper_mode(0), lib.helper_mode(1))
     print(lib.helper_exported(5), lib.helper_nested(4))
     print(lib.on_visit != ffi.NULL, lib.on_visit == lib.on_visit)
     visit = ffi.new("tiny_visit *", lib.on_visit)

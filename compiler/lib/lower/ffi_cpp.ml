@@ -144,7 +144,9 @@ let types cname : C.decl list =
                  (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length layout (match t.d with
                     | D.Scalar (_, cpp, _) ->
                       let cpp = if String.starts_with ~prefix:"std::" cpp then String.sub cpp 5 (String.length cpp - 5) else cpp in
-                      Printf.sprintf ", %s, %b" (if names = None then "nullptr" else table) (String.starts_with ~prefix:"u" cpp || cpp = "size_t")
+                      Printf.sprintf ", %s, %s" (if names = None then "nullptr" else table)
+                        (if cpp = D.enum_int then "snakehead::ffi::enums_unsigned"
+                         else string_of_bool (String.starts_with ~prefix:"u" cpp || cpp = "size_t"))
                     | _ -> "")) ])
     (Option.value (Hashtbl.find_opt F.types_made cname) ~default:[])
 

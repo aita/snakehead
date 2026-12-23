@@ -440,7 +440,7 @@ print(lib.tiny_add(1, 2))
   | `float`, `double` | `float` (an int is a compile error, as everywhere in the subset: write `16.0`) | `float` (`float`'s rounded to float32 first) |
   | `_Bool`, `bool` | `bool` | `bool` |
   | `void` (result) | | the call is a statement |
-  | an `enum` | `int`, checked against the type C gives it (an unsigned int, or an int when a value is negative), its name in the message | `int` |
+  | an `enum` | `int`, checked against the type C gives it (an int when a value is negative; else an unsigned int, but an int for MSVC's target), its name in the message | `int` |
   | `char` | `bytes` of length 1; another length is cffi's TypeError | `bytes` of length 1 |
   | `char *`, `signed char *`, `unsigned char *`, `void *` | a `bytes` (C sees its own bytes and the NUL after them, for the call), or a cdata | a cdata |
   | a `struct` or a `union` by value | a struct cdata, or a `{"name": v}` or `[v, ...]` written there | a cdata that owns its copy |
