@@ -343,7 +343,7 @@ runs. `@property` and `@abstractmethod` go above such decorators, `@override` an
 The application is checked after the class, of a lambda that calls the method
 (`Decorate.decorated_method`). Rejected, each by name: a decorator that keeps something (its value would
 be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
-decorator, `__init__`, generic, generator and async methods, classes inside functions.
+decorator, `__init__`, `__exit__`, generic, generator and async methods, classes inside functions.
 
 **`functools.cache` and `lru_cache`** (`maxsize`, an int written there or None; `@lru_cache` alone keeps
 128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict
@@ -351,8 +351,8 @@ keyed by the arguments and by how the call gives them, as CPython's key is (`f(1
 two entries); the checker makes each call of `f` one of that lookup (`Check.memo_call`), which has
 no frame in a traceback and counts no recursion depth. The parameters are of types a dict's key can
 have. `f.cache_info()` and `f.cache_clear()` work, from another module too. **On a method** of a class at the
-module's top `self` is the first of the arguments, as in CPython: the class needs a `__hash__` (a
-frozen dataclass has one), the cache is one for all the objects and keeps them alive, and
+module's top `self` is the first of the arguments, as in CPython: the class needs a `__hash__`, or no
+`__eq__` either (then an object is known by its identity), the cache is one for all the objects and keeps them alive, and
 `C.m.cache_info()` reads it. A bound method as a value, and a call through a Protocol, are calls that
 give every argument by position, with a frame of their own. Rejected, each by name:
 `typed=True`, `__wrapped__`, `cache_parameters()`, `*args`, an override of or by a cached method,

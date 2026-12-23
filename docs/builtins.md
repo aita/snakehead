@@ -473,7 +473,7 @@ rejects.
 ## Dicts and sets
 
 Keys and elements are ints, floats, strs, bools, Enum members, fixed-width numbers, or tuples of
-them (nested too), objects with a `__hash__` of their own and frozen dataclasses (Classes), and
+them (nested too), objects (by a `__hash__` of their own, or by identity: Classes) and frozen dataclasses, and
 some unions (Unions).
 A dict keeps insertion order, so its hash (`hash_key`) needs only to agree with equality: `-0.0`
 and `0.0` are one key, as in CPython. **A set keeps CPython 3.14's table** (`Objects/setobject.c`:

@@ -244,6 +244,21 @@ let plain_union ts = List.for_all (function TInt | TStr | TBool | TNone | TEnum 
 let hashed_by_fields (c : cls) =
   (generic_of c).dhash && find_method c "__hash__" = None && find_method c "__eq__" = None && not (is_namedtuple c)
 
+(* An object hashed and compared by its identity, as CPython does where no class of it has a
+   __hash__ or an __eq__: a plain class of the program's, whose subclasses have none either
+   (require_hashable). The class at the top of its bases, which has the hash_key of them all. *)
+let rec identity_root (c : cls) =
+  let g = generic_of c in
+  if g.dataclass || g.value || g.cbuiltin || g.chost <> None || g.ckind <> CKPlain
+  || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") g.methods then None
+  else match g.base with
+    | None -> Some g
+    | Some b -> identity_root b
+
+let rec hash_or_eq_below (c : cls) =
+  List.exists (fun (k : cls) -> k.dataclass || hash_or_eq_below k
+                                || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") k.methods) (generic_of c).subclasses
+
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
    runtime compares (a float nan, which CPython finds only as the same object, fails); a
    tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
@@ -264,7 +279,7 @@ let rec hashable = function
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
     List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
-  | TClass c -> find_method c "__hash__" <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
+  | TClass c -> find_method c "__hash__" <> None || identity_root c <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   (* of those values and of frozen dataclasses, each hashed by its fields *)
   | TUnion ts -> List.for_all (function TClass c -> hashed_by_fields c | t -> plain_union [ t ]) ts
   | TOptional (TClass c) -> hashed_by_fields c
@@ -272,7 +287,7 @@ let rec hashable = function
 
 (* What [hashable] accepts, for the messages. *)
 let hashable_kinds =
-  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
+  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)
@@ -287,6 +302,13 @@ let require_hashable ?(decl = false) what loc t =
     | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
       if not (generic_of c).hashed then Implicit.touch ();
       (generic_of c).hashed <- true
+    | TClass c when find_method c "__hash__" = None && identity_root c <> None ->
+      let root = Option.get (identity_root c) in
+      if not root.hashed then Implicit.touch ();
+      root.hashed <- true;
+      Closed_world.check ("identity key:" ^ c.cmod ^ "." ^ c.cname) (fun () ->
+          if hash_or_eq_below root then
+            error loc "%s as a dict key or a set element, by its identity, is not supported yet where a class of the same family has a __hash__ or an __eq__: write them in %s" c.cname root.cname)
     | TTuple ts | TUnion ts -> List.iter mark ts
     | TTupleOf t | TOptional t -> mark t
     | _ -> () in
