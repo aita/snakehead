@@ -444,6 +444,11 @@ supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before
 after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
 `tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
 
+**Stars in a list display** (`[a, *xs, b]`): the list of its parts joined with `+`, the items between
+two stars and a copy of what each star gives, made where it is written (`Check.starred_list`: `[x for
+x in xs]`, so a star takes what a `for` loop takes). Without a type expected every part must fit one
+part's element type. A star in a set or tuple display is not supported.
+
 `tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
 copies them: a later change to the list does not reach it), of another iterable's (below), and of
 a tuple itself (the same value, as CPython gives it); `tuple()` is `()`.

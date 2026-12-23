@@ -317,6 +317,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Subscript (v, i) when enum_named fs v <> None -> enum_subscript fs loc (Option.get (enum_named fs v)) i
   | A.Subscript (v, i) -> check_subscript fs loc v i
   (* a display of dynamic code with nothing expected: of Anys, as dynamic code holds it *)
+  | A.List elts when List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts ->
+    starred_list fs ?expected:(if dynamic_now () && expected = None then Some (TList TAny) else expected) loc elts
   | A.List elts when expected = None && dynamic_now () -> list_lit fs ~expected:(TList TAny) loc elts
   | A.List elts -> list_lit fs ?expected loc elts
   | A.Tuple elts ->
@@ -716,6 +718,40 @@ and list_lit fs ?expected loc (elts : A.expr list) =
     | None ->
     let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') rest in
     mk (ListLit (f :: es)) (TList f.ty) loc
+
+(* [a, *xs, b]: a list of its parts joined, the items between two stars and what each star gives,
+   copied where it is written ([x for x in xs]: a later item may change xs) *)
+and starred_list fs ?expected loc (elts : A.expr list) =
+  let rec parts = function
+    | [] -> []
+    | { A.desc = A.Starred x; loc } :: rest ->
+      let v = A.mk (A.Name Hidden.elt) loc in
+      A.mk (match x.desc with
+          | A.GeneratorExp (e, gens) -> no_super_in_genexp x; A.ListComp (e, gens)
+          | _ -> A.ListComp (v, [ { A.target = v; iter = x; ifs = [] } ])) loc :: parts rest
+    | x :: rest ->
+      (match parts rest with
+       | { A.desc = A.List xs; _ } :: more -> A.mk (A.List (x :: xs)) x.loc :: more
+       | more -> A.mk (A.List [ x ]) x.loc :: more) in
+  let parts = parts elts in
+  let expected = match expected with
+    | Some (TUnion ts) -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> None)
+    | Some TAny -> Some (TList TAny)
+    | Some (TList _) -> expected
+    | _ -> None in
+  let ty = match expected with
+    | Some t -> t
+    | None ->
+      (* the first part's type which the others' items fit *)
+      let tys = List.map (fun p -> (check_expr fs p).ty) parts in
+      let elt = function TList t -> t | t -> t in
+      match List.find_opt (fun t -> List.for_all (fun u -> equal_ty t u || assignable ~target:(elt t) (elt u)) tys) tys with
+      | Some t -> t
+      | None -> error loc "the items of this list are of several types (%s): annotate the variable (xs: list[A | B] = ...)"
+                  (String.concat ", " (List.sort_uniq compare (List.map (fun t -> ty_name (elt t)) tys))) in
+  match List.map (fun (p : A.expr) -> expect_ty p.loc ~target:ty (check_expr fs ~expected:ty p)) parts with
+  | [] -> assert false
+  | p :: rest -> List.fold_left (fun a b -> mk (Arith (A.Add, a, b)) ty loc) p rest
 
 (* The items of a list or set literal without a type expected whose first item is an object of
    a class or None: their join (mypy's: the nearest common base class, T | None) is the element
