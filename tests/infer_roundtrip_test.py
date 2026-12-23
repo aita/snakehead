@@ -735,6 +735,18 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/star_targets.py::others": VARIADIC_TUPLE,
     "tests/cases/star_targets_module.py::summed": VARARGS,
     "tests/cases/star_targets_module.py::rebound": GLOBAL_UNPACKED,
+    "tests/cases/decorators_wrappers.py::retry": DECORATORS,
+    "tests/cases/decorators_wrappers.py::retry.deco": DECORATORS,
+    "tests/cases/decorators_wrappers.py::retry.deco.wrapper": DECORATORS,
+    "tests/cases/decorators_wrappers.py::parse": DECORATORS,
+    "tests/cases/decorators_wrappers.py::timed": DECORATORS,
+    "tests/cases/decorators_wrappers.py::timed.wrapper": DECORATORS,
+    "tests/cases/decorators_wrappers.py::total": DECORATORS,
+    "tests/cases/decorators_wrappers.py::squares": DECORATORS,
+    "tests/cases/decorators_wrappers.py::positive": DECORATORS,
+    "tests/cases/decorators_wrappers.py::positive.check": DECORATORS,
+    "tests/cases/decorators_wrappers.py::even": DECORATORS,
+    "tests/cases/decorators_wrappers.py::clash": DECORATORS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

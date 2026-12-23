@@ -320,7 +320,8 @@ parameter is a parameter's or a result's type for this (its `__name__`, a store 
 expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since its call has no `T` to
 infer.
 
-Not yet: decorators of methods, of generic functions with a `ParamSpec`, on overloaded functions;
+Not yet: decorators of methods, of generator and async functions (which are not function values),
+of generic functions with a `ParamSpec`, on overloaded functions;
 `functools.cache` and the others of the standard library.
 
 `tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/vm/cases/dynamic_decorators.py`,
