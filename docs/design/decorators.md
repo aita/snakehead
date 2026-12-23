@@ -1,7 +1,7 @@
 # User-defined decorators
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). The design the
-work was done from, with what is built and what is left to the owner at the end.
+work was done from, with what is built and what is left, in order, at the end.
 
 Goal: `@d` on a function (and on a class whose type it keeps), with `d` written in the program,
 behaving as CPython 3.14 and typed as mypy `--strict` types it, on the C++ path and in the VM.
@@ -109,16 +109,21 @@ supported). Measured, a decorator with one comparison around a function of one l
 the release profile: expanded 0.70 s, the two functions written as one by hand 0.70 s, as values
 0.73 s (clang 18; the function's modulo is most of it).
 
-Left, each for the owner to choose:
+Left, in the order they are to be built: the first two for 0.2, the others for 0.3.
 
-- **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
-  give the decorator's variables a module variable each per decorated function. It is compile-time
-  only: what the program does stays CPython's.
-- **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
-  expansion must be made there, or its names written as `module.name`, which the rule on another
-  module's private names forbids today.
-- **Methods.** `self` is a parameter like another for the expansion, and an override stays one; as
-  values, a class attribute that holds a function must bind.
-- **`functools.cache` and `lru_cache`.** typeshed gives an object of its own (`cache_info()`), callable
-  with any hashable arguments: mypy then checks no argument. Compiling it with the function's own
-  parameters would be stricter than mypy.
+1. **Methods.** `self` is a parameter like another for the expansion, and an override stays one; as
+   values, a class attribute that holds a function must bind. To settle in the work: a stack with
+   `@property`, `@classmethod` or `@staticmethod`, and override families that share one signature.
+2. **`functools.cache` and `lru_cache`**, of functions and then of methods. typeshed gives an object
+   of its own (`cache_info()`), callable with any hashable arguments, so mypy checks no argument;
+   compiled with the function's own parameters, a call is checked more strictly, which is accepted.
+   Each of `cache_info()`, `cache_clear()`, `maxsize` and the bare `@lru_cache` is supported or
+   rejected by name. As in CPython: an unhashable argument is a `TypeError`, an exception is not
+   cached, the wrapper counts no recursion depth (it is C there), and a method's `self` needs a
+   hash and is kept alive by the cache.
+3. **`ParamSpec` decorators of another module.** The wrapper's names are that module's: the
+   expansion must be made there, or its names written as `module.name`, which the rule on another
+   module's private names forbids today.
+4. **State in a `ParamSpec` decorator** (a counter, a cache keyed by the arguments). The expansion can
+   give the decorator's variables a module variable each per decorated function. It is compile-time
+   only: what the program does stays CPython's.
