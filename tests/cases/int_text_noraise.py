@@ -39,4 +39,21 @@ def counted(k: i64) -> int:
     return t
 
 
-print(fixed(i64(3), True, 1.5), ranged(7), ranged(10**5000), caught(10**5000), caught(4), counted(i64(2)))
+print(
+    fixed(i64(3), True, 1.5),
+    ranged(7),
+    ranged(10**5000),
+    caught(10**5000),
+    caught(4),
+    counted(i64(2)),
+)
+
+
+@noraise
+def bounded(n: int, xs: list[int], s: str) -> None:
+    print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
+    for i, x in enumerate(xs, 1):
+        print(i, i + 1, x == n)
+
+
+bounded(10**5000, [1, 2], "ab")

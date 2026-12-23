@@ -1,0 +1,54 @@
+snakehead-sourcemap 1
+file int_text_pieces.cppm int_text_pieces.py
+52 45 class D:
+file int_text_pieces.impl.cpp int_text_pieces.py
+g 31
+g 42
+g 48
+67 9 def boom() -> int:
+73 10 raise KeyError("boom")
+f 68 75 9 boom
+78 13 def g(o: int | None, u: int | str, m: int | float) -> None:
+91 14 for k in range(6):
+97 15 try:
+100 16 if k == 0:
+102 17 print(f"{o} {boom()}")
+111 18 elif k == 1:
+113 19 print(f"{u} {boom()}")
+122 20 elif k == 2:
+124 21 print(f"{m} {boom()}")
+133 22 elif k == 3:
+135 23 print(f"{o!r}{u!s}{boom()}")
+148 24 elif k == 4:
+150 25 print(f"{[o]} {boom()}")
+162 27 print(f"a{o}b{u}", str(o) + str(boom()), sep="")
+l 98 179
+181 29 print(k, type(e).__name__)
+l 180 182
+183 15 try:
+f 80 186 13 g
+189 37 def loc(a: int | None, b: int | str, xs: list[int]) -> str:
+201 38 return f"{a} {b} {xs.pop()} {a} {len(xs)} {b}"
+f 191 214 37 loc
+217 50 def h(d: D, e: D | None, w: D | str) -> None:
+227 51 for k in range(3):
+233 52 try:
+236 53 if k == 0:
+238 54 print(f"{d} {boom()}")
+247 55 elif k == 1:
+249 56 print(f"{e} {boom()}")
+261 58 print(f"{w} {boom()}")
+l 234 271
+273 60 print(k, type(x).__name__)
+l 272 274
+275 52 try:
+f 218 278 50 h
+281 6 n = 10**5000
+301 32 g(n, n, n)
+308 33 g(None, "s", 1.5)
+313 34 g(3, 4, 5)
+320 41 print(loc(1, "x", [1, 2]), loc(None, 2, [3]))
+337 63 h(D(n), D(1, D(n)), D(n))
+343 64 h(D(1), None, "s")
+f 282 347 1 <module>
+350 6 n = 10**5000

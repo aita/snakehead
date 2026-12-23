@@ -787,7 +787,8 @@ and fstring fs loc (parts : A.expr list) =
   in
   (* each piece's text is made before the next piece is evaluated: the text of an int may raise
      (past 4300 digits), so where a later piece may have effects or raise too, the int is tested,
-     and a container that may hold one turned into text, in its place *)
+     and a container, an Optional, a union or a dataclass that may hold one turned into text, in
+     its place *)
   let rec plain (x : expr) = match x.e with
     | Int _ | BigInt _ | Str _ | Float _ | Bool _ | None_ | Local _ | Const _ | Self | EnumMember _ -> true
     | Call (Builtin { bk = EnumName | EnumValue | Len; _ }, [ y ], _) -> plain y
@@ -800,7 +801,8 @@ and fstring fs loc (parts : A.expr list) =
       let v = match (v.ty, v.e) with
         | TInt, (Int _ | Widen { ty = TFixed _; _ } | Call (Builtin { bk = EnumValue | Len; _ }, _, _)) -> v
         | TInt, _ -> call_rt (runtime ~fails:true (CFunc "snakehead::int_text")) TInt v.loc [ v ]
-        | (TList _ | TDict _ | TTuple _ | TTupleOf _ | TSet _ | TFrozenSet _), _ when Effects.int_in_text v.ty -> str_builtin v.loc v
+        | (TList _ | TDict _ | TTuple _ | TTupleOf _ | TSet _ | TFrozenSet _ | TOptional _ | TUnion _ | TClass _), _
+          when Effects.int_in_text v.ty -> str_builtin v.loc v
         | _ -> v in
       FValue v :: ordered rest
     | p :: rest -> p :: ordered rest

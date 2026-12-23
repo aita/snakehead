@@ -1656,16 +1656,45 @@ let int_in_text (t : ty) =
   go ~printed:true t
 
 (* The first conversion in [body] that may meet one, not inside a try that catches a ValueError. *)
-let int_text_site (body : stmt list) =
+let int_text_site ~(params : param list) (body : stmt list) =
+  (* what each local that only assignments and unpackings of tuples written out set is given
+     (enumerate()'s index is one); None: it is set otherwise too *)
+  let given : (int, expr list option) Hashtbl.t = Hashtbl.create 8 in
+  let give (v : var) x = Hashtbl.replace given v.vid (match x, Hashtbl.find_opt given v.vid with
+      | Some x, None -> Some [ x ]
+      | Some x, Some (Some xs) -> Some (x :: xs)
+      | _ -> None) in
+  List.iter (iter_stmt (fun (s : stmt) ->
+      match s.s with
+      | Assign (v, x) -> give v (Some x)
+      | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs -> List.iter2 (fun v x -> give v (Some x)) vs xs
+      | Unpack (vs, _) -> List.iter (fun v -> give v None) vs
+      | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) | With (_, Some v, _, _, _) -> give v None
+      | _ -> ())) body;
+  List.iter (fun (p : param) -> give p.pvar None) params;
   let rec fits (x : expr) =
     match x.e with
+    | Call (Builtin { bk = Hash _ | Ord; _ }, _, _) -> true
+    | Call (Builtin { info = { bcall = CMethod ("count" | "index" | "find" | "rfind" | "rindex"); _ }; _ }, _, _) -> true   (* a length's *)
+    | Arith ((Syntax.Ast.Add | Sub), a, b) -> (fits a && fits b) || in_range x   (* a digit more at most *)
+    | Local v when v.vglobal = None && not v.boxed && (match Hashtbl.find_opt given v.vid with Some (Some _) -> true | _ -> false) ->
+      let xs = Option.join (Hashtbl.find_opt given v.vid) in
+      Hashtbl.replace given v.vid None;   (* (one given itself: not known) *)
+      let r = List.for_all fits (Option.get xs) || in_range x in
+      Hashtbl.replace given v.vid xs;
+      r
     | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, [ y ], _) -> fits y
     | Int _ | Widen { ty = TFixed _; _ } | Call (Builtin { bk = EnumValue | Len; _ }, _, _) -> true
-    | _ ->
-      is_int_result x.ty
-      && (match !cur_ranges with
-          | Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) = Ranges.H64
-          | None -> false) in
+    | _ -> in_range x
+  and in_range x =
+    is_int_result x.ty
+    && (match !cur_ranges with
+        | Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) = Ranges.H64
+        | None -> false) in
+  (* a format in base 2, 8 or 16 has no limit *)
+  let unlimited (spec : expr list) = match spec with
+    | [ { e = Str t; _ } ] when t <> "" -> String.contains "bBoOxX" t.[String.length t - 1]
+    | _ -> false in
   let big (x : expr) = int_in_text x.ty && not (fits x) in
   let found (e : expr) what =
     Some (site e.loc (Printf.sprintf "makes the text of %s, which raises ValueError past 4300 digits: test its range before (`if -2**63 <= n < 2**63:`), or use an i64" what)) in
@@ -1675,7 +1704,7 @@ let int_text_site (body : stmt list) =
       | None -> None in
     match e.e with
     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> of_ xs
-    | Call (Builtin { info = { bcall = CFunc "snakehead::format_int"; _ }; _ }, x :: _, _) -> of_ [ x ]
+    | Call (Builtin { info = { bcall = CFunc "snakehead::format_int"; _ }; _ }, x :: spec, _) when not (unlimited spec) -> of_ [ x ]
     | Call (Method m, x :: _, _) when is_default_text m -> of_ [ x ]   (* print(x) of a dataclass *)
     | Format ps -> of_ (List.filter_map (function FValue y -> Some y | _ -> None) ps)
     | _ -> None in
@@ -1727,7 +1756,7 @@ let check_noraise_texts funcs meths =
         else begin
           Hashtbl.replace seen key ();
           enter_mod md;
-          let found = with_tparams tparams @@ fun () -> with_ranges params body (fun () -> int_text_site body) in
+          let found = with_tparams tparams @@ fun () -> with_ranges params body (fun () -> int_text_site ~params body) in
           Some (found, name, path, body)
         end in
       (* breadth first: the nearest one, with the calls that lead to it *)

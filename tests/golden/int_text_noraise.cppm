@@ -6,6 +6,7 @@
 module;
 
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module int_text_noraise;
@@ -50,13 +51,17 @@ snakehead::str caught(snakehead::Int n);
 // L33: def counted(k: i64) -> int:
 snakehead::Int counted(std::int64_t k);
 
+// L52: @noraise
+// L53: def bounded(n: int, xs: list[int], s: str) -> None:
+void bounded(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::str s);
+
 // int_text_noraise.py's top, which the initialisation runs.
 void snk_h_top();
 
 // The module's initialisation (int_text_noraise.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L42: print(fixed(i64(3), True, 1.5), ranged(7), ranged(10**5000), caught(10**5000), caught(4), counted(i64(2)))
+// L42: print(fixed(i64(3), True, 1.5), ranged(7), ranged(10**5000), caught(10**5000), caught(4), counted(i64(2)),) @noraise def bounded(n: int, xs: list[int], s: str) -> None:
 void snk_h_start();
 
 }  // namespace snk::int_text_noraise

@@ -115,6 +115,8 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/int_text_pieces.py::boom": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/int_text_pieces.py::g": NARROWED_UNIONS,
     "tests/cases/eq_of_fields.py::Own.__init__": PLACEHOLDER_USE,
     "tests/cases/eq_of_fields.py::L.__init__:self.head": PARTIAL_TYPES,
     "tests/cases/eq_of_fields.py::go": NARROWED_UNIONS,
