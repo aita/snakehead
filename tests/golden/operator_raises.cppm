@@ -5,18 +5,15 @@
 // does not read like the Python.
 module;
 
-#include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module operator_raises;
 
 import snakehead;
-import collections;
 
 export namespace snk::operator_raises {
 
-// L6: class Mismatch(Exception):
+// L4: class Mismatch(Exception):
 struct Mismatch : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -24,23 +21,23 @@ struct Mismatch : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L10: class Money:
+// L8: class Money:
 struct Money : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int amount{};
     snakehead::str unit{};
 
-    // L11: def __init__(self, amount: int, unit: str) -> None:
+    // L9: def __init__(self, amount: int, unit: str) -> None:
     SNK_SMALL void init_(snakehead::Int amount, snakehead::str unit);
 
-    // L15: def __add__(self, other: "Money") -> "Money":
+    // L13: def __add__(self, other: "Money") -> "Money":
     virtual Money* operator+(Money* other);
 
-    // L20: def __sub__(self, other: "Money") -> "Money":
+    // L18: def __sub__(self, other: "Money") -> "Money":
     Money* operator-(Money* other);
 
-    // L25: def __mul__(self, other: "Money") -> int:
+    // L23: def __mul__(self, other: "Money") -> int:
     snakehead::Int operator*(Money* other);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -58,8 +55,6 @@ struct Tagged : Money {
 };
 
 inline Money* yen{};
-inline ::snk::collections::Counter<snakehead::str>* a{};
-inline ::snk::collections::Counter<snakehead::str>* b{};
 
 // L36: def total(parts: list[Money]) -> Money:
 Money* total(snakehead::list<Money*> parts);
@@ -71,8 +66,6 @@ void show(snakehead::list<Money*> parts);
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, yen);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
 }
 
 // operator_raises.py's top, which the initialisation runs.
@@ -81,37 +74,7 @@ void snk_h_top();
 // The module's initialisation (operator_raises.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L2: import json from collections import Counter class Mismatch(Exception):
+// L53: yen = Money(100, "JPY") show([yen, Money(5, "JPY"), Money(7, "JPY")]) show([yen, Money(5, "USD"), Money(7, "JPY")]) show([Tagged(1, "JPY"), Money(0, "JPY")]) show([Tagged(1, "JPY"), Money(2, "USD")]) try:
 void snk_h_start();
-
-// the names of class Mismatch for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Mismatch_{&Mismatch::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Mismatch>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Mismatch>};
-inline const bool snk_dyn_Mismatch_registered_ = snakehead::dyn::register_class(&snk_dyn_Mismatch_);
-
-// the names of class Money for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Money_fields_[] = {
-    {"amount", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Money*>(o)->amount); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Money*>(o)->amount = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"unit", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Money*>(o)->unit); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Money*>(o)->unit = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-};
-inline const snakehead::dyn::Param snk_dyn_Money_params0_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Money_params1_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Money_params2_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Money_methods_[] = {
-    {"__add__", snk_dyn_Money_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Money*>(o)->operator+(snakehead::dyn::to_object<Money>(a[0], false))); }},
-    {"__sub__", snk_dyn_Money_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Money*>(o)->operator-(snakehead::dyn::to_object<Money>(a[0], false))); }},
-    {"__mul__", snk_dyn_Money_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Money*>(o)->operator*(snakehead::dyn::to_object<Money>(a[0], false))); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Money_init_[] = {{"amount", 0, false}, {"unit", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 2, snk_dyn_Money_methods_, 3, nullptr, 0, nullptr, snk_dyn_Money_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Money>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_str(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Money>};
-inline const bool snk_dyn_Money_registered_ = snakehead::dyn::register_class(&snk_dyn_Money_);
-
-// the names of class Tagged for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_Tagged_params0_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Tagged_methods_[] = {
-    {"__add__", snk_dyn_Tagged_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Tagged*>(o)->operator+(snakehead::dyn::to_object<Money>(a[0], false))); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Tagged_init_[] = {{"amount", 0, false}, {"unit", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Tagged_{&Tagged::descriptor, nullptr, 0, snk_dyn_Tagged_methods_, 1, nullptr, 0, nullptr, snk_dyn_Tagged_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Tagged>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_str(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Tagged>};
-inline const bool snk_dyn_Tagged_registered_ = snakehead::dyn::register_class(&snk_dyn_Tagged_);
 
 }  // namespace snk::operator_raises

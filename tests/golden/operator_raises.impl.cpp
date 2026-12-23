@@ -6,15 +6,11 @@
 module;
 
 #include <cstdint>
-#include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module operator_raises;
 
 import snakehead;
-import collections;
-import json;
 
 namespace snk::operator_raises {
 
@@ -30,20 +26,20 @@ const snakehead::Descriptor Mismatch::descriptor{"Mismatch", &snakehead::Excepti
                                                  snakehead::ancestors<snakehead::BaseException,
                                                  snakehead::Exception>};
 
-// L11: def __init__(self, amount: int, unit: str) -> None:
+// L9: def __init__(self, amount: int, unit: str) -> None:
 SNK_SMALL void Money::init_(snakehead::Int amount, snakehead::str unit)
 {
-    static constexpr snakehead::Function fn_{"__init__", "operator_raises.py", 11};
+    static constexpr snakehead::Function fn_{"__init__", "operator_raises.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
     this->amount = snakehead::stored<snakehead::Int>(this, amount);
     this->unit = snakehead::stored<snakehead::str>(this, unit);
 }
 
-// L15: def __add__(self, other: "Money") -> "Money":
+// L13: def __add__(self, other: "Money") -> "Money":
 Money* Money::operator+(Money* other)
 {
-    static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 15};
+    static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 13};
     SNK_FRAME(Money*);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
@@ -51,20 +47,20 @@ Money* Money::operator+(Money* other)
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     if (unit != other->unit) {
-        // L17: raise Mismatch(f"{self.unit} + {other.unit}")
+        // L15: raise Mismatch(f"{self.unit} + {other.unit}")
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::format(unit, " + ", other->unit))),
-                  17);
+                  15);
     }
-    // L18: return Money(self.amount + other.amount, self.unit)
+    // L16: return Money(self.amount + other.amount, self.unit)
     Money* money_1 = snakehead::init(snakehead::make<Money>(), amount + other->amount, unit);
-    SNK_CHECK(18);
+    SNK_CHECK(16);
     return money_1;
 }
 
-// L20: def __sub__(self, other: "Money") -> "Money":
+// L18: def __sub__(self, other: "Money") -> "Money":
 Money* Money::operator-(Money* other)
 {
-    static constexpr snakehead::Function fn_{"__sub__", "operator_raises.py", 20};
+    static constexpr snakehead::Function fn_{"__sub__", "operator_raises.py", 18};
     SNK_FRAME(Money*);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
@@ -72,25 +68,28 @@ Money* Money::operator-(Money* other)
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     if (unit != other->unit) {
-        // L22: raise Mismatch(f"{self.unit} - {other.unit}")
+        // L20: raise Mismatch(f"{self.unit} - {other.unit}")
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::format(unit, " - ", other->unit))),
-                  22);
+                  20);
     }
-    // L23: return Money(self.amount - other.amount, self.unit)
+    // L21: return Money(self.amount - other.amount, self.unit)
     Money* money_1 = snakehead::init(snakehead::make<Money>(), amount - other->amount, unit);
-    SNK_CHECK(23);
+    SNK_CHECK(21);
     return money_1;
 }
 
-// L25: def __mul__(self, other: "Money") -> int:
+// L23: def __mul__(self, other: "Money") -> int:
 snakehead::Int Money::operator*(Money* other)
 {
-    static constexpr snakehead::Function fn_{"__mul__", "operator_raises.py", 25};
+    static constexpr snakehead::Function fn_{"__mul__", "operator_raises.py", 23};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    // L26: raise Mismatch("*")
-    SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::str("*"))), 26);
+    if (unit != "") {
+        // L25: raise Mismatch("*")
+        SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::str("*"))), 25);
+    }
+    return amount * other->amount;
 }
 
 void Money::trace_fields(snakehead::Tracer& t) const
@@ -151,10 +150,10 @@ Money* total(snakehead::list<Money*> parts)
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::shadow::root<1>(snk_roots_, out_);
     {
-        auto&& snk_held_65 = parts.slice(1, std::int64_t{9223372036854775807});
-        snakehead::shadow::root<2>(snk_roots_, snk_held_65);
+        auto&& snk_held_1 = parts.slice(1, std::int64_t{9223372036854775807});
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
-        for (Money* p : snk_held_65) {
+        for (Money* p : snk_held_1) {
             snakehead::shadow::root<3>(snk_roots_, p);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(38);
@@ -196,7 +195,7 @@ void show(snakehead::list<Money*> parts)
             snakehead::shadow::safe_point();
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
-            snakehead::print("mismatch:", snakehead::exception_own_str(e));
+            snakehead::print("mismatch:", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }),
         snakehead::finally([&] {
@@ -212,16 +211,6 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "operator_raises.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Money*, Money*, Money*, Money*, Tagged*, Money*, Tagged*, Money*,
-              ::snk::collections::Counter<snakehead::str>*,
-              ::snk::collections::Counter<snakehead::str>*, snakehead::Int, snakehead::str,
-              ::snk::collections::Counter<snakehead::str>*,
-              snakehead::list<std::pair<snakehead::str, snakehead::Int>>,
-              ::snk::collections::Counter<snakehead::str>*,
-              snakehead::list<std::pair<snakehead::str, snakehead::Int>>);
-    ::snk::json::snk_h_init();
-    SNK_CHECK(2);
-    snakehead::shadow::safe_point();
     // L53: yen = Money(100, "JPY")
     Money* money_1 = snakehead::init(snakehead::make<Money>(), 100, "JPY");
     SNK_CHECK(53);
@@ -229,16 +218,18 @@ void snk_h_top()
     SNK_CHECK(53);
     // L54: show([yen, Money(5, "JPY"), Money(7, "JPY")])
     Money* money_2 = snakehead::init(snakehead::make<Money>(), 5, "JPY");
-    snakehead::shadow::root<0>(snk_roots_, money_2);
     SNK_CHECK(54);
     Money* money_3 = snakehead::init(snakehead::make<Money>(), 7, "JPY");
-    snakehead::shadow::root<1>(snk_roots_, money_3);
     SNK_CHECK(54);
+    SNK_ROOTS(depth_.context(), Money*, Money*, Money*, Money*, Tagged*, Money*, Tagged*, Money*);
+    snakehead::shadow::root<0>(snk_roots_, money_2);
+    snakehead::shadow::root<1>(snk_roots_, money_3);
     ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen, money_2,
                                                          money_3});
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(54);
+    snakehead::shadow::safe_point();
     // L55: show([yen, Money(5, "USD"), Money(7, "JPY")])
     Money* money_4 = snakehead::init(snakehead::make<Money>(), 5, "USD");
     snakehead::shadow::root<2>(snk_roots_, money_4);
@@ -283,71 +274,10 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<Mismatch>([&](Mismatch* e) {
-            snakehead::print(snakehead::exception_own_str(e));
+            snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L64: a = Counter("abca")
-    ::snk::collections::Counter<snakehead::str>* counter_1 = snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
-                                                                                    snakehead::iter_list(snakehead::str("abca").chars()),
-                                                                                    std::variant<snakehead::dict<snakehead::str,
-                                                                                    snakehead::Int>,
-                                                                                    std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<8>(snk_roots_, counter_1);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    ::snk::operator_raises::a = snakehead::stored_global<::snk::collections::Counter<snakehead::str>*>(counter_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(64);
-    // L65: b = Counter("bcd")
-    ::snk::collections::Counter<snakehead::str>* counter_2 = snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
-                                                                                    snakehead::iter_list(snakehead::str("bcd").chars()),
-                                                                                    std::variant<snakehead::dict<snakehead::str,
-                                                                                    snakehead::Int>,
-                                                                                    std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<9>(snk_roots_, counter_2);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    ::snk::operator_raises::b = snakehead::stored_global<::snk::collections::Counter<snakehead::str>*>(counter_2);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(65);
-    // L66: print(json.dumps({"a": a["a"]}), sorted((a + b).items()), sorted((a - b).items()))
-    snakehead::Int _getitem_1 = ::snk::operator_raises::a->snk_u_ZuZugetitem_Zu("a");
-    snakehead::shadow::root<10>(snk_roots_, _getitem_1);
-    SNK_CHECK(66);
-    snakehead::str dumps_1 = ::snk::json::dumps(snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"a", snakehead::box(_getitem_1)}}),
-                                                false, true, true, true, snakehead::Any(),
-                                                snakehead::Any(), snakehead::Any(),
-                                                snakehead::Any(), false,
-                                                snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<11>(snk_roots_, dumps_1);
-    snakehead::shadow::root<10>(snk_roots_, _getitem_1);
-    SNK_CHECK(66);
-    snakehead::shadow::safe_point();
-    ::snk::collections::Counter<snakehead::str>* _add_1 = ::snk::operator_raises::a->operator+(::snk::operator_raises::b);
-    snakehead::shadow::root<12>(snk_roots_, _add_1);
-    SNK_CHECK(66);
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_u = snakehead::sorted(_add_1->_dict().items_view().list(),
-                                                                                         false);
-    snakehead::shadow::root<13>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::collections::Counter<snakehead::str>* _sub_1 = ::snk::operator_raises::a->operator-(::snk::operator_raises::b);
-    snakehead::shadow::root<14>(snk_roots_, _sub_1);
-    SNK_CHECK(66);
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_u_1 = snakehead::sorted(_sub_1->_dict().items_view().list(),
-                                                                                           false);
-    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(dumps_1, snk_u, snk_u_1);
-    snakehead::shadow::root<11>(snk_roots_, dumps_1);
-    snakehead::shadow::root<13>(snk_roots_, snk_u);
-    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (operator_raises.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -369,12 +299,12 @@ void snk_h_init()
     }
 }
 
-// L2: import json from collections import Counter class Mismatch(Exception):
+// L53: yen = Money(100, "JPY") show([yen, Money(5, "JPY"), Money(7, "JPY")]) show([yen, Money(5, "USD"), Money(7, "JPY")]) show([Tagged(1, "JPY"), Money(0, "JPY")]) show([Tagged(1, "JPY"), Money(2, "USD")]) try:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::operator_raises::snk_h_init();
-    SNK_CHECK(2);
+    SNK_CHECK(53);
 }
 
 }  // namespace snk::operator_raises

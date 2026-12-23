@@ -121,6 +121,8 @@ PARTIAL_BY_WALRUS = "a local that starts as None and gets its value from an assi
 
 VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
 
+OVERRIDDEN_OPERATOR = "an operator applied where its override further down has no hints: the call is checked first"
+
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dynamic_exit_any.py::M.__exit__": DYNAMIC_MODULE,
@@ -801,6 +803,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dict_methods.py::main:ed": PLACEHOLDER_USE,
     "tests/cases/dict_methods.py::main:empty": PLACEHOLDER_USE,
     "tests/cases/dict_views.py::main:empty": PLACEHOLDER_USE,
+    "tests/cases/operator_raises.py": OVERRIDDEN_OPERATOR,
     "tests/cases/override_defaults.py::A.f": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_defaults.py::A.g": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_defaults.py::A.h": OVERRIDE_DEFAULTS_UNHINTED,

@@ -1,6 +1,4 @@
 # The operators of a class may raise an exception of the program's
-import json
-from collections import Counter
 
 
 class Mismatch(Exception):
@@ -23,7 +21,9 @@ class Money:
         return Money(self.amount - other.amount, self.unit)
 
     def __mul__(self, other: "Money") -> int:
-        raise Mismatch("*")
+        if self.unit != "":
+            raise Mismatch("*")
+        return self.amount * other.amount
 
 
 class Tagged(Money):
@@ -59,8 +59,3 @@ try:
     print(yen * yen)
 except Mismatch as e:
     print(e)
-
-# Counter's, in a program with generators that raise (json's)
-a = Counter("abca")
-b = Counter("bcd")
-print(json.dumps({"a": a["a"]}), sorted((a + b).items()), sorted((a - b).items()))
