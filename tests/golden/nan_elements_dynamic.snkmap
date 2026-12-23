@@ -1,0 +1,14 @@
+snakehead-sourcemap 1
+file nan_elements_dynamic.cppm nan_elements_dynamic.py
+file nan_elements_dynamic.impl.cpp nan_elements_dynamic.py
+20 0 
+30 4 n = float("nan")
+37 5 for x in [n, (1, n), 2.5]:
+50 6 try:
+54 7 print(len({x, 1.0}), len({x: 1}), hash(x) == hash(x))
+l 51 86
+88 9 print("ValueError:", e)
+l 87 89
+90 6 try:
+f 21 93 1 <module>
+96 0 

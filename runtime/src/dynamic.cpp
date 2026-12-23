@@ -1144,6 +1144,19 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     return true;
 }
 
+// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// CPython finds one only as the same float object, which a float here does not tell
+bool has_nan(const Any& a)
+{
+    if (a.kind() == Kind::Float)
+        return std::isnan(a.float_value());
+    if (is_tuple(a))
+        for (const Any& x : list_of(a))
+            if (has_nan(x))
+                return true;
+    return false;
+}
+
 // hash(a) as a dict key or a set element (`as`): CPython's TypeError for an unhashable one
 std::int64_t py_hash(const Any& a, const char* as)
 {
@@ -1151,6 +1164,8 @@ std::int64_t py_hash(const Any& a, const char* as)
     const char* bad = nullptr;
     if (!hash_of(a, &h, &bad))
         type_error(std::string("cannot use '") + type_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    if (has_nan(a)) [[unlikely]]
+        fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
     return h;
 }
 

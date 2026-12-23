@@ -449,6 +449,21 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     return true;
 }
 
+// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// CPython finds one only as the same float object, which a float here does not tell
+bool has_nan(Word w)
+{
+    const int k = any_kind(w);
+    if (k == A_FLOAT)
+        return std::isnan(any_float(w));
+    if (k != A_OBJ || !is_tuple_object(w.p))
+        return false;
+    for (std::int64_t i = 0, n = tuple_size(w.p); i < n; i++)
+        if (has_nan(fields_of(w.p)[i]))
+            return true;
+    return false;
+}
+
 // hash(w) as a dict key or set element (`as`): CPython's TypeError for an unhashable one
 std::int64_t py_hash(Word w, const char* as)
 {
@@ -456,6 +471,8 @@ std::int64_t py_hash(Word w, const char* as)
     const char* bad = nullptr;
     if (!hash_of(w, &h, &bad))
         throw_text<TypeError>(std::string("cannot use '") + any_type_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    if (has_nan(w)) [[unlikely]]
+        throw_text<ValueError>("cannot use a nan as a dict key or a set element");
     return h;
 }
 

@@ -438,6 +438,8 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # a nan as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
+    "nan_elements_dynamic": ("ValueError: cannot use a nan as a dict key or a set element\nValueError: cannot use a nan as a dict key or a set element\n2 1 True\n", "2 1 True\n2 1 True\n2 1 True\n"),
 }
 
 # The same on WebAssembly only (SPEC.md 8.1 item 3): the recursion limit there is 200, a depth
