@@ -582,6 +582,7 @@ MINI_ARENA_NEEDS = {
     # or off; a large-object arena out of the same 1 MiB does not help). --gc-mini-grow runs
     # it, as it runs the others here
     "int_divide_big": 2 << 20,
+    "dynamic_equal_raises": 4 << 20,   # a tuple nested 80,000 deep
 }
 
 RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"

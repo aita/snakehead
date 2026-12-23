@@ -781,6 +781,8 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
     raise_onward();
 }
 
+// a == b. False with an exception pending where a class's __eq__ raised or the values nest too
+// deeply: a caller that goes on after a false tests raised() first.
 bool equal(const Any& a, const Any& b);
 
 // Whether a walk of nested values (==, <, hash, repr) must end here, RecursionError pending: the
@@ -1246,10 +1248,13 @@ bool has_nan(const Any& a)
 {
     if (a.kind() == Kind::Float)
         return std::isnan(a.float_value());
-    if (is_tuple(a))
+    if (is_tuple(a)) {
+        if (nested_too_deep())
+            return false;
         for (const Any& x : list_of(a))
             if (has_nan(x))
                 return true;
+    }
     return false;
 }
 
@@ -1380,7 +1385,7 @@ std::uint64_t set_lookkey(SetObj* s, const Any& key, std::int64_t h)
             const SetSlot& e = s->table[j];
             if (e.state == 0)
                 return j;
-            if (e.state == 1 && e.hash == h && equal(e.key, key))
+            if (e.state == 1 && e.hash == h && (equal(e.key, key) || raised()))
                 return j;
             if (probes-- == 0)
                 break;
@@ -1449,7 +1454,7 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
                 break;
             }
             if (e.state == 1 && e.hash == h) {
-                if (equal(e.key, key))
+                if (equal(e.key, key) || raised())
                     return;   // there already
             } else if (e.state == 2) {
                 freeslot = static_cast<std::int64_t>(j);
@@ -1912,7 +1917,7 @@ bool seq_compare(Op op, const Any& a, const Any& b)
     const std::int64_t n = x.size().value(), m = y.size().value();
     for (std::int64_t i = 0; i < n && i < m; i++)
         if (!equal(x[Int(i)], y[Int(i)]))
-            return order(op, x[Int(i)], y[Int(i)]);
+            return !raised() && order(op, x[Int(i)], y[Int(i)]);
     switch (op) {
     case Op::Lt: return n < m;
     case Op::Le: return n <= m;
@@ -2088,8 +2093,8 @@ bool contains_any(const Any& c, const Any& x)
         return in;
     if (is_seq(c)) {
         for (const Any& v : list_of(c))
-            if (equal(v, x))
-                return true;
+            if (equal(v, x) || raised())
+                return !raised();
         return false;
     }
     if (is_dict(c))
@@ -2116,8 +2121,8 @@ bool contains_any(const Any& c, const Any& x)
     }
     if (is_iter(c)) {   // consumed up to the value
         for (Any v; next_of(c, v);)
-            if (equal(v, x))
-                return true;
+            if (equal(v, x) || raised())
+                return !raised();
         return false;
     }
     if (Any r; dunder(c, "__contains__", &x, 1, r))
@@ -2389,7 +2394,9 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             argc_error(self, name, "exactly one argument", n);
         std::int64_t count = 0;
         for (std::int64_t i = 0; i < l.size().value(); i++)
-            if (equal(l[Int(i)], args[0])) {
+            if (const bool found = equal(l[Int(i)], args[0]); raised()) {
+                return Any();
+            } else if (found) {
                 if (name == "index")
                     return Any::of_int(i);
                 if (name == "remove") {
@@ -2629,7 +2636,9 @@ Any call_method(const Any& self, std::string_view spec, const Any* args, std::si
         std::int64_t count = 0;
         const list<Any> items = list_of(self);
         for (std::int64_t i = 0; i < items.size().value(); i++)
-            if (equal(items[Int(i)], args[0])) {
+            if (const bool found = equal(items[Int(i)], args[0]); raised()) {
+                return Any();
+            } else if (found) {
                 if (name == "index")
                     return Any::of_int(i);
                 count++;
