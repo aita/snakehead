@@ -44,6 +44,8 @@ public:
     inline Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
     // The heap object it holds (a str, a container, an object), or null.
     inline Object* object() const { return holds_object() ? p_ : nullptr; }
+    // The same where its type is known to be an object's.
+    inline Object* object_unchecked() const { return p_; }
 
     inline void trace_fields(Tracer& t) const
     {

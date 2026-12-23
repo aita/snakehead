@@ -624,7 +624,7 @@ std::pair<snakehead::Int, snakehead::Int> fibs(snakehead::Int n)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(171);
             // L172: a, b = b, a + b

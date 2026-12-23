@@ -195,15 +195,15 @@ void snk_h_init();
 
 // the names of class JSONEncoder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_JSONEncoder_fields_[] = {
-    {"skipkeys", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->skipkeys; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->skipkeys = snakehead::stored<snakehead::Any>(o, v); }},
-    {"ensure_ascii", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->ensure_ascii; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->ensure_ascii = snakehead::stored<snakehead::Any>(o, v); }},
-    {"check_circular", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->check_circular; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->check_circular = snakehead::stored<snakehead::Any>(o, v); }},
-    {"allow_nan", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->allow_nan; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->allow_nan = snakehead::stored<snakehead::Any>(o, v); }},
-    {"sort_keys", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->sort_keys; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->sort_keys = snakehead::stored<snakehead::Any>(o, v); }},
-    {"indent", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->indent; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->indent = snakehead::stored<snakehead::Any>(o, v); }},
-    {"item_separator", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->item_separator; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->item_separator = snakehead::stored<snakehead::Any>(o, v); }},
-    {"key_separator", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->key_separator; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->key_separator = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_default", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->_default; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->_default = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("skipkeys", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->skipkeys; }),
+    snakehead::dyn::any_field("ensure_ascii", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->ensure_ascii; }),
+    snakehead::dyn::any_field("check_circular", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->check_circular; }),
+    snakehead::dyn::any_field("allow_nan", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->allow_nan; }),
+    snakehead::dyn::any_field("sort_keys", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->sort_keys; }),
+    snakehead::dyn::any_field("indent", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->indent; }),
+    snakehead::dyn::any_field("item_separator", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->item_separator; }),
+    snakehead::dyn::any_field("key_separator", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->key_separator; }),
+    snakehead::dyn::any_field("_default", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->_default; }),
 };
 inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params0_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params2_[] = {{"o", 0, false}};
@@ -224,10 +224,10 @@ inline const bool snk_dyn_JSONEncoder_registered_ = snakehead::dyn::register_cla
 
 // the names of class _Writer for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Writer_p_fields_[] = {
-    {"encoder", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer_*>(o)->encoder; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer_*>(o)->encoder = snakehead::stored<snakehead::Any>(o, v); }},
-    {"markers", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer_*>(o)->markers; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer_*>(o)->markers = snakehead::stored<snakehead::Any>(o, v); }},
-    {"indent", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer_*>(o)->indent; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer_*>(o)->indent = snakehead::stored<snakehead::Any>(o, v); }},
-    {"out", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer_*>(o)->out_; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer_*>(o)->out_ = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("encoder", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer_*>(o)->encoder; }),
+    snakehead::dyn::any_field("markers", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer_*>(o)->markers; }),
+    snakehead::dyn::any_field("indent", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer_*>(o)->indent; }),
+    snakehead::dyn::any_field("out", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer_*>(o)->out_; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Writer_p_params0_[] = {{"s", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Writer_p_params1_[] = {{"o", 0, false}};

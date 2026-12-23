@@ -68,7 +68,7 @@ void fill(snakehead::list<Node*> into, snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, j_big_1);
         for (; j_range_1.next(j_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, j_big_1);
-            snakehead::shadow::root<3>(snk_roots_, j_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, j_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(11);
             // L12: into.append(Node(j))
@@ -268,7 +268,7 @@ void main()
         snakehead::shadow::root<23>(snk_roots_, k_big_1);
         for (; k_range_1.next(k_big_1); ) {
             snakehead::shadow::root<23>(snk_roots_, k_big_1);
-            snakehead::shadow::root<22>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<22>(snk_roots_, k_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
             if (snakehead::id_of(keep[k_big_1]) != ids[k_big_1]) {

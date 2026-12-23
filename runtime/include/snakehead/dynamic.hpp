@@ -443,7 +443,9 @@ struct Field {
     // of a typed list: the list it holds, after making it `set` (not null, of its type) or, with
     // `fill`, appending set's items to it
     Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
+    Any* (*slot)(Object* self) = nullptr;   // a field that is an Any: where it is (get and set are then null)
 };
+constexpr Field any_field(const char* name, Any* (*slot)(Object* self)) { return {name, nullptr, nullptr, false, nullptr, slot}; }
 template <class T>
 Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
 {
@@ -466,6 +468,15 @@ struct Param {
     std::uint8_t kind;
     bool has_default;
 };
+
+// Whether every parameter is one an argument is passed to by position.
+constexpr bool plain_params(const Param* params, std::uint16_t n)
+{
+    for (std::uint16_t i = 0; i < n; i++)
+        if (params[i].kind > 1)
+            return false;
+    return true;
+}
 
 // A method: its parameters, and the function that converts the arguments bound to them (one an
 // omitted default left as missing()) and calls it. A null call: a method whose parameters or
@@ -542,6 +553,9 @@ struct FuncInfo {
     const char* name;
     const Param* params;
     std::uint16_t nparams;
+    bool plain;   // plain_params: a call by position with every argument given needs no binding
+    SNAKEHEAD_INLINE constexpr FuncInfo(const char* name_, const Param* params_, std::uint16_t nparams_)
+        : name(name_), params(params_), nparams(nparams_), plain(plain_params(params_, nparams_)) {}
 };
 
 struct FuncObj : Object {
@@ -655,6 +669,180 @@ Any from_iterator(Iterator<T>* it)
     GenAdapter<T>* g = make<GenAdapter<T>>(it);
     return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(g)));
 }
+
+// -- the operations as compiled code calls them ------------------------------------------------
+//
+// One function for each common operation: its operands and its result pass in registers, and what
+// most operands are (two ints of the small range, two floats, a list and an int, an object of the
+// class the place saw last) is tested first, inline where the test is about as short as the call.
+// eval() does the rest. A function here that may run the program's code or allocate any amount
+// ends with a safe point of its own, its result in a root, so that the compiled code writes none
+// after it (compiler/lib/lower/shadow.ml, reach_of).
+
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b)
+{
+    return a.type() == &int_type && b.type() == &int_type && ((a.int_value().word() | b.int_value().word()) & 1) == 0;
+}
+#else
+SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b) { return a.type() == &int_type && b.type() == &int_type; }
+#endif
+
+// a op b for the operation's number (Op::Add to Op::Xor, Op::IAdd to Op::IXor), a op b of a comparison
+Any arith(Op op, Any a, Any b);
+bool compares(Op op, Any a, Any b);
+bool truth_of(Any a);
+
+template <Op Slow = Op::Add>
+SNAKEHEAD_INLINE Any add(Any a, Any b)
+{
+    if (two_small(a, b)) [[likely]] {
+#if SNAKEHEAD_BIGINT
+        std::int64_t r;
+        if (snakehead::detail::small_add(a.int_value().word(), b.int_value().word(), r)) [[likely]]
+            return Any::of_int(Int::of_word(r));
+#else
+        return Any::of_int(a.int_value() + b.int_value());
+#endif
+    }
+    return arith(Slow, a, b);
+}
+template <Op Slow = Op::Sub>
+SNAKEHEAD_INLINE Any sub(Any a, Any b)
+{
+    if (two_small(a, b)) [[likely]] {
+#if SNAKEHEAD_BIGINT
+        std::int64_t r;
+        if (snakehead::detail::small_sub(a.int_value().word(), b.int_value().word(), r)) [[likely]]
+            return Any::of_int(Int::of_word(r));
+#else
+        return Any::of_int(a.int_value() - b.int_value());
+#endif
+    }
+    return arith(Slow, a, b);
+}
+SNAKEHEAD_INLINE Any iadd(Any a, Any b) { return add<Op::IAdd>(a, b); }
+SNAKEHEAD_INLINE Any isub(Any a, Any b) { return sub<Op::ISub>(a, b); }
+Any mul(Any a, Any b);
+Any truediv(Any a, Any b);
+Any floordiv(Any a, Any b);
+Any mod(Any a, Any b);
+Any bit_and(Any a, Any b);
+
+#if SNAKEHEAD_BIGINT
+#define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \
+    SNAKEHEAD_INLINE bool NAME(Any a, Any b)                                                                           \
+    {                                                                                                                  \
+        if (two_small(a, b)) [[likely]]   /* (a small int's word keeps their order) */                                 \
+            return a.int_value().word() SYMBOL b.int_value().word();                                                   \
+        return compares(Op::OP, a, b);                                                                                 \
+    }
+#else
+#define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \
+    SNAKEHEAD_INLINE bool NAME(Any a, Any b)                                                                           \
+    {                                                                                                                  \
+        if (two_small(a, b)) [[likely]]                                                                                \
+            return a.int_value().value() SYMBOL b.int_value().value();                                                 \
+        return compares(Op::OP, a, b);                                                                                 \
+    }
+#endif
+SNK_DYN_COMPARE(eq, Eq, ==)
+SNK_DYN_COMPARE(ne, Ne, !=)
+SNK_DYN_COMPARE(lt, Lt, <)
+SNK_DYN_COMPARE(le, Le, <=)
+SNK_DYN_COMPARE(gt, Gt, >)
+SNK_DYN_COMPARE(ge, Ge, >=)
+#undef SNK_DYN_COMPARE
+
+SNAKEHEAD_INLINE bool truth(Any a)
+{
+    if (a.type() == &bool_type) [[likely]]
+        return a.bool_value();
+    return truth_of(a);
+}
+
+// A local of dynamic code before its first assignment: a value no script makes. bound: its read
+// where that may come first (an UnboundLocalError pending); free: the same in a closure.
+extern const Descriptor unbound_desc;
+SNAKEHEAD_INLINE Any unbound() { return Any::of_object(&unbound_desc, nullptr); }
+SNAKEHEAD_COLD void unbound_error(const char* name, bool free);
+SNAKEHEAD_INLINE Any bound(Any a, const char* name)
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return unbound_error(name, false), Any();
+    return a;
+}
+SNAKEHEAD_INLINE Any free(Any a, const char* name)
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return unbound_error(name, true), Any();
+    return a;
+}
+
+// a bound of range(), a start of enumerate(): the int a is, or its __index__'s
+Int index_value(Any a);
+
+// a name of the program's, its hash with it (made when the program is compiled)
+constexpr std::uint32_t name_hash(std::string_view s)
+{
+    std::uint32_t h = 2166136261u;
+    for (const char c : s)
+        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+    return h;
+}
+
+// How the objects of a class answer to an attribute's name, looked up once (dynamic.cpp, answer_of): made when
+// it is first asked for, never changed nor freed, so that any thread may read one.
+struct Answer {
+    const Descriptor* type;
+    std::uint32_t hash;
+    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod } what;   // Slot: a field that is an Any, at `offset`
+    bool plain;                 // a method that takes its arguments as they come
+    std::uint16_t nparams;
+    std::int32_t offset;
+    std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1
+    const Field* field;         // ByCall, OfClass
+    const Method* method;
+    Any (*call)(Object* self, const Any* args);
+    const char* name;
+    Answer* next;
+};
+extern const Answer no_answer;   // of a type that no value has
+
+// A place of the program that names an attribute, with the answer of the class it saw last.
+struct Site {
+    const char* name;
+    std::uint32_t size;
+    std::uint32_t hash;
+    mutable std::atomic<const Answer*> last{&no_answer};
+    template <std::size_t N>
+    constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
+};
+Any getattr_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->type && a->what == Answer::Slot) [[likely]]
+        return *reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset);
+    return getattr_of(s, o);
+}
+void setattr(const Site& s, Any o, Any v);
+// o.name(args...), all of them by position
+Any callmethod(const Site& s, Any o, std::initializer_list<Any> args);
+// f(args...), all of them by position
+Any call(Any f, std::initializer_list<Any> args);
+
+Any getitem(Any a, Any key);
+void setitem(Any a, Any key, Any v);
+Int len(Any a);
+// a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
+Any unpacked(Any v, std::int64_t n);
+// min(a, b) and max(a, b)
+Any lesser(Any a, Any b);
+Any greater(Any a, Any b);
+
+// The other operations: eval(), and a safe point
+Any run(Op op, std::string_view name, std::initializer_list<Any> args);
 
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);

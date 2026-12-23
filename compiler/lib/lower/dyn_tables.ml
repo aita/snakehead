@@ -45,6 +45,9 @@ let not_yet what =
 let immutable = Semantic.Types.immutable
 
 let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
+  if t = TAny && self_of <> "" then
+    Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
+  else
   let get = match box_text ~field:true t read with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in

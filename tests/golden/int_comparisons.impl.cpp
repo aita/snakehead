@@ -48,7 +48,7 @@ snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int 
         snakehead::shadow::root<3>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<3>(snk_roots_, i);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
             if (i < n) {
@@ -80,7 +80,7 @@ snakehead::Int count_range(snakehead::Int n)
         snakehead::shadow::root<2>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<2>(snk_roots_, i);
-            snakehead::shadow::root<1>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<1>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(27);
             if (i != std::int64_t{9007199254740993}) {

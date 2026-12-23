@@ -441,7 +441,7 @@ snakehead::Int n6(snakehead::list<std::variant<snakehead::Int, std::monostate>> 
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(95);
             std::variant<snakehead::Int, std::monostate> x = xs.unchecked(i_big_1.value());

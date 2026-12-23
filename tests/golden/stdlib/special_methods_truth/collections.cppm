@@ -1321,7 +1321,7 @@ template <class T> bool deque<T>::snk_u_ZuZucontains_Zu(T x)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             // L197: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i_big_1);
             SNK_CHECK(197);
@@ -1562,7 +1562,7 @@ template <class T> snakehead::Int deque<T>::count(T x)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             // L280: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i_big_1);
             SNK_CHECK(280);
@@ -1652,7 +1652,7 @@ template <class T> snakehead::Int deque<T>::index(T x, snakehead::Int start,
         snakehead::shadow::root<10>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<10>(snk_roots_, i);
-            snakehead::shadow::root<9>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<9>(snk_roots_, i_range_1);
             // L300: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i);
             SNK_CHECK(300);
@@ -1710,7 +1710,7 @@ template <class T> void deque<T>::remove(T value)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             // L312: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i_big_1);
             SNK_CHECK(312);
@@ -1843,7 +1843,7 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(snakehead::Int value)
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             for (T x : items) {
                 snakehead::shadow::root<7>(snk_roots_, x);
                 append(x);
@@ -2724,7 +2724,7 @@ template <class T> void _move(snakehead::list<T> a, snakehead::list<T> b, snakeh
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             // L57: b.append(a.pop())
             T tmp_1 = a.pop();
             SNK_CHECK(57);

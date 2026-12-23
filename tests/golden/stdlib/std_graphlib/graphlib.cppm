@@ -164,9 +164,9 @@ void snk_h_init();
 
 // the names of class _NodeInfo for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_NodeInfo_p_fields_[] = {
-    {"node", [](snakehead::Object* o) -> snakehead::Any { return static_cast<NodeInfo_*>(o)->node; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<NodeInfo_*>(o)->node = snakehead::stored<snakehead::Any>(o, v); }},
-    {"npredecessors", [](snakehead::Object* o) -> snakehead::Any { return static_cast<NodeInfo_*>(o)->npredecessors; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<NodeInfo_*>(o)->npredecessors = snakehead::stored<snakehead::Any>(o, v); }},
-    {"successors", [](snakehead::Object* o) -> snakehead::Any { return static_cast<NodeInfo_*>(o)->successors; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<NodeInfo_*>(o)->successors = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("node", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->node; }),
+    snakehead::dyn::any_field("npredecessors", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->npredecessors; }),
+    snakehead::dyn::any_field("successors", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->successors; }),
 };
 inline const snakehead::dyn::Param snk_dyn_NodeInfo_p_init_[] = {{"node", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_NodeInfo_p_{&NodeInfo_::descriptor, snk_dyn_NodeInfo_p_fields_, 3, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NodeInfo_*>(o)->dyn_attrs_; }, snk_dyn_NodeInfo_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<NodeInfo_>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<NodeInfo_>};
@@ -178,10 +178,10 @@ inline const bool snk_dyn_CycleError_registered_ = snakehead::dyn::register_clas
 
 // the names of class TopologicalSorter for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_TopologicalSorter_fields_[] = {
-    {"_node2info", [](snakehead::Object* o) -> snakehead::Any { return static_cast<TopologicalSorter*>(o)->_node2info; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TopologicalSorter*>(o)->_node2info = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_ready_nodes", [](snakehead::Object* o) -> snakehead::Any { return static_cast<TopologicalSorter*>(o)->_ready_nodes; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TopologicalSorter*>(o)->_ready_nodes = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_npassedout", [](snakehead::Object* o) -> snakehead::Any { return static_cast<TopologicalSorter*>(o)->_npassedout; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TopologicalSorter*>(o)->_npassedout = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_nfinished", [](snakehead::Object* o) -> snakehead::Any { return static_cast<TopologicalSorter*>(o)->_nfinished; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<TopologicalSorter*>(o)->_nfinished = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_node2info", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->_node2info; }),
+    snakehead::dyn::any_field("_ready_nodes", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->_ready_nodes; }),
+    snakehead::dyn::any_field("_npassedout", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->_npassedout; }),
+    snakehead::dyn::any_field("_nfinished", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<TopologicalSorter*>(o)->_nfinished; }),
 };
 inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params0_[] = {{"node", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_TopologicalSorter_params1_[] = {{"node", 0, false}, {"predecessors", 3, false}};

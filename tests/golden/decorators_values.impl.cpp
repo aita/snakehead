@@ -84,7 +84,7 @@ snakehead::Int wrapper_closure_1::operator()(snakehead::Int x)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(22);
             // L23: x = f(x)

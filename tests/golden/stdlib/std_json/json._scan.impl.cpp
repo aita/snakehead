@@ -109,7 +109,7 @@ snakehead::Int Scanner::place(snakehead::Int pos)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             if (static_cast<std::int64_t>(data[i_big_1].low_bits() & 192ULL) != 128) {
                 snakehead::shadow::root<1>(snk_roots_,
                                            n = snakehead::own::add<1>(n, snakehead::Int(1)));
@@ -160,7 +160,7 @@ snakehead::Int Scanner::byte_at(snakehead::Int place)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             if (static_cast<std::int64_t>(data[i_big_1].low_bits() & 192ULL) != 128) {
                 if (n == place) {
                     return i_big_1;
@@ -437,7 +437,7 @@ snakehead::Any Scanner::number(snakehead::Int start)
             snakehead::shadow::root<9>(snk_roots_, i);
             for (; i_range_1.next(i); ) {
                 snakehead::shadow::root<9>(snk_roots_, i);
-                snakehead::shadow::root<8>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<8>(snk_roots_, i_range_1);
                 if (data[i] != 45) {
                     snakehead::shadow::root<7>(snk_roots_,
                                                n = snakehead::own::add<3>(n * 10, data[i] - 48));
@@ -631,7 +631,7 @@ snakehead::Int Scanner::hex4(snakehead::Int pos)
         snakehead::shadow::root<3>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<3>(snk_roots_, i);
-            snakehead::shadow::root<2>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, i_range_1);
             snakehead::Int d = ::snk::json::_scan::_hex_digit(data[i]);
             if (d < 0) {
                 // L240: raise ScanError("Invalid \\uXXXX escape", pos)

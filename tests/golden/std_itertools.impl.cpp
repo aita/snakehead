@@ -2185,7 +2185,7 @@ snakehead::list<snakehead::Int> range_list(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_79_11_big_1);
         for (; snk_h_v_i_79_11_range_1.next(snk_h_v_i_79_11_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_79_11_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_79_11_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_i_79_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(79);
             snk_h_comp_79_11.append(snk_h_v_i_79_11_big_1);

@@ -97,7 +97,7 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
         snakehead::shadow::root<2>(snk_roots_, c);
         for (; c_range_1.next(c); ) {
             snakehead::shadow::root<2>(snk_roots_, c);
-            snakehead::shadow::root<1>(snk_roots_, c_range_1);
+            snakehead::shadow::root_moved<1>(snk_roots_, c_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             snakehead::str ch = snakehead::chr(c);
@@ -251,7 +251,7 @@ void main()
         snakehead::shadow::root<10>(snk_roots_, k_big_1);
         for (; k_range_1.next(k_big_1); ) {
             snakehead::shadow::root<10>(snk_roots_, k_big_1);
-            snakehead::shadow::root<9>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<9>(snk_roots_, k_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(77);
             // L78: print(starts[k], block(starts[k], stops[k]))

@@ -157,7 +157,7 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(52);
             out_.append(x);

@@ -53,7 +53,7 @@ snakehead::Int triangle(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
             snakehead::shadow::root<0>(snk_roots_, total = snakehead::own::add<1>(total, i_big_1));
@@ -104,7 +104,7 @@ double mixed(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);
             // L26: acc += i / n + float(i * STEP)
@@ -181,7 +181,7 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(37);
             snakehead::shadow::root<1>(snk_roots_,
@@ -261,7 +261,7 @@ snakehead::Int countdown(snakehead::Int n)
         snakehead::shadow::root<2>(snk_roots_, k);
         for (; k_range_1.next(k); ) {
             snakehead::shadow::root<2>(snk_roots_, k);
-            snakehead::shadow::root<1>(snk_roots_, k_range_1);
+            snakehead::shadow::root_moved<1>(snk_roots_, k_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(52);
             snakehead::shadow::root<0>(snk_roots_, steps = snakehead::own::add<3>(steps, k % STEP));

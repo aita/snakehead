@@ -178,8 +178,8 @@ void snk_h_start();
 
 // the names of class Money for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Money_fields_[] = {
-    {"cents", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Money*>(o)->cents; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Money*>(o)->cents = snakehead::stored<snakehead::Any>(o, v); }},
-    {"cur", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Money*>(o)->cur; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Money*>(o)->cur = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("cents", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Money*>(o)->cents; }),
+    snakehead::dyn::any_field("cur", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Money*>(o)->cur; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Money_params0_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Money_params1_[] = {{"other", 0, false}};
@@ -208,7 +208,7 @@ inline const bool snk_dyn_Money_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Bag_fields_[] = {
-    {"items", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Bag*>(o)->items; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Bag*>(o)->items = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("items", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Bag*>(o)->items; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Bag_params0_[] = {{"x", 0, false}, {"times", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_Bag_params2_[] = {{"x", 0, false}};
@@ -237,7 +237,7 @@ inline const bool snk_dyn_Empty_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Shape_fields_[] = {
-    {"size", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Shape*>(o)->size; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Shape*>(o)->size = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("size", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Shape*>(o)->size; }),
 };
 inline const snakehead::dyn::Method snk_dyn_Shape_methods_[] = {
     {"describe", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Shape*>(o)->describe(); }},

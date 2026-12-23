@@ -60,7 +60,7 @@ void snk_h_start();
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Box*>(o)->v; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->v = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("v", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->v; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Box_params0_[] = {{"want", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Box_methods_[] = {

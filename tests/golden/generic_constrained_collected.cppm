@@ -96,7 +96,7 @@ template <class T> std::pair<snakehead::list<T>, Node*> Joiner<T>::parts(T x, sn
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);
             snakehead::shadow::root<2>(snk_roots_,

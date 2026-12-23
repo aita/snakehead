@@ -1228,7 +1228,7 @@ void iterators()
         snakehead::shadow::root<17>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<17>(snk_roots_, i_big_1);
-            snakehead::shadow::root<16>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<16>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(126);
             snakehead::print("never", i_big_1);
@@ -1282,7 +1282,7 @@ void iterators()
         snakehead::shadow::root<22>(snk_roots_, i_big_2);
         for (; i_range_2.next(i_big_2); ) {
             snakehead::shadow::root<22>(snk_roots_, i_big_2);
-            snakehead::shadow::root<21>(snk_roots_, i_range_2);
+            snakehead::shadow::root_moved<21>(snk_roots_, i_range_2);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(128);
             seen.append(i_big_2);

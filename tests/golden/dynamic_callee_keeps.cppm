@@ -158,8 +158,8 @@ void snk_h_start();
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Node_fields_[] = {
-    {"name", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Node*>(o)->name; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Node*>(o)->name = snakehead::stored<snakehead::Any>(o, v); }},
-    {"items", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Node*>(o)->items; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Node*>(o)->items = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("name", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->name; }),
+    snakehead::dyn::any_field("items", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->items; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Node_params1_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Node_params2_[] = {{"first", 0, false}, {"_dyn_rest", 3, false}, {"last", 2, true}, {"_dyn_more", 4, false}};
@@ -178,7 +178,7 @@ inline const bool snk_dyn_Node_registered_ = snakehead::dyn::register_class(&snk
 
 // the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Holder_fields_[] = {
-    {"f", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Holder*>(o)->f; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Holder*>(o)->f = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("f", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->f; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Holder_params0_[] = {{"x", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Holder_methods_[] = {

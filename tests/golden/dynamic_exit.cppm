@@ -205,7 +205,7 @@ inline const bool snk_dyn_T_registered_ = snakehead::dyn::register_class(&snk_dy
 
 // the names of class W for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_W_fields_[] = {
-    {"r", [](snakehead::Object* o) -> snakehead::Any { return static_cast<W*>(o)->r; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<W*>(o)->r = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("r", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<W*>(o)->r; }),
 };
 inline const snakehead::dyn::Param snk_dyn_W_params1_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_W_methods_[] = {
@@ -254,7 +254,7 @@ inline const bool snk_dyn_Nones_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class Keep for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Keep_fields_[] = {
-    {"seen", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Keep*>(o)->seen; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Keep*>(o)->seen = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("seen", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Keep*>(o)->seen; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Keep_params1_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Keep_methods_[] = {

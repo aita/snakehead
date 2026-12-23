@@ -188,7 +188,7 @@ void snk_h_start();
 
 // the names of class E for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_E_fields_[] = {
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return static_cast<E*>(o)->n; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<E*>(o)->n = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("n", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<E*>(o)->n; }),
 };
 inline const snakehead::dyn::Param snk_dyn_E_params0_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_E_methods_[] = {

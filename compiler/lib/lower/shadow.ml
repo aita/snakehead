@@ -66,7 +66,7 @@ let assigns op =
 let root_fn = "snakehead::shadow::root<"
 let unroot_fn = "snakehead::shadow::unroot<"
 let starts p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
-let is_root_fn s = starts root_fn s || starts unroot_fn s
+let is_root_fn s = starts root_fn s || starts unroot_fn s || starts "snakehead::shadow::root_moved<" s
 let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
 let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_name ])
 
@@ -146,8 +146,20 @@ let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 
    what it makes is made again at every depth. *)
 let on_cycle = ref false
 
+(* The operations of dynamic code (snakehead/dynamic.hpp): each that may run the program's code or
+   allocate any amount has its safe point inside. These do neither. *)
+let dyn_prefix = "snakehead::dyn::"
+let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str" ]
+let is_dyn_operation f =
+  starts dyn_prefix f
+  && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))
+    [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
+      "len"; "getitem"; "setitem"; "getattr"; "setattr"; "callmethod"; "call"; "index_value"; "unpacked"; "lesser"; "greater"; "run" ]
+
 let reach_of (g : C.expr) =
   match g with
+  | C.Id f when List.mem f dyn_quiet -> Quiet
+  | C.Id f when is_dyn_operation f -> Steps
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet
@@ -289,6 +301,11 @@ let passed_only v (x : C.stmt) =
       List.fold_left (fun n e -> n + ncalls e) 0 (own_exprs x) = 1)
   && List.exists (fun e ->
       let rec direct (e : C.expr) = match e with
+        (* (a dynamic call's arguments, which its callee keeps; an operation's operands are not read
+           after its safe point) *)
+        | C.Call (C.Id f, xs) when is_dyn_operation f ->
+          let args = List.concat_map (function C.Braced (None, ys) -> ys | x -> [ x ]) xs in
+          List.exists (function C.Id s -> s = v | _ -> false) args || List.exists direct args
         | C.Call (_, xs) -> List.exists (function C.Id s -> s = v | _ -> false) xs || List.exists direct xs
         | C.Bin (_, a, b) -> direct a || direct b
         | C.Un (_, a) | C.Lined (_, a) -> direct a
@@ -384,7 +401,7 @@ let hoist (x : C.stmt) : C.stmt list =
     | C.Bin (op, C.Id m, r) when assigns op -> m = n || go r
     | C.Call (g, xs) ->
       go g || List.exists go xs
-      || (not (match g with C.Id f -> starts "::snk::" f | _ -> false)
+      || (not (match g with C.Id f -> starts "::snk::" f || is_dyn_operation f | _ -> false)
           && List.exists (function C.Id m | C.Un ("&", C.Id m) -> m = n | _ -> false) xs)
     | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
     | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -671,7 +688,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
           (* a function of the program takes its parameters by value, and an object's
              construction does not write its arguments *)
-          | C.Call (C.Id f, xs) when starts "::snk::" f || f = "snakehead::init" || f = "snakehead::init_rooted" -> List.iter go xs
+          | C.Call (C.Id f, xs) when starts "::snk::" f || is_dyn_operation f || f = "snakehead::init" || f = "snakehead::init_rooted" -> List.iter go xs
           | C.Call (C.Lined (k, g), xs) when k < 0 -> go g; List.iter go xs
           (* the runtime's operations write no argument but the last, where that takes the result;
              not so replace(v, now) and range_bounds, as any other call below *)
@@ -724,10 +741,14 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
           | C.Id _ | C.Line _ -> () in
         go e;
         List.rev !acc in
+      (* (a RangeLoop refers to other ints than when it was made only past the small range) *)
+      let store_again name =
+        if in_place name then C.s (C.ExprS (C.Call (C.Id (Printf.sprintf "snakehead::shadow::root_moved<%d>" (index name)), [ C.Id frame_name; C.Id name ])))
+        else store name in
       let restore es =
         let gone = List.concat_map dropped es |> List.sort_uniq compare in
         (List.concat_map outs es @ List.concat_map rebound es |> List.sort_uniq compare
-         |> List.filter (fun v -> not (List.mem v gone)) |> List.map store)
+         |> List.filter (fun v -> not (List.mem v gone)) |> List.map store_again)
         @ List.map clear gone in
       let pointer t = let t = String.trim t in String.length t > 0 && t.[String.length t - 1] = '*' in
       (* A slot whose local is not used again holds an object the program no longer reaches (a

@@ -1,7 +1,7 @@
 # Dynamic code: types where the program gives them
 
-State: sections 1 to 7 proposed, nothing of them built. Section 8 (the operations on values of no
-known type, on the C++ path) is written and in its tests; section 9 has the measurements.
+State: sections 1 to 7 decided, nothing of them built yet. Section 8 (the operations on values of no
+known type, on the C++ path) is built; section 9 has the measurements.
 
 `# snakehead: dynamic` makes every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That is slow, and it is also wrong: the marker
@@ -49,7 +49,7 @@ module lets an int into a float's place and converts it. Without hints, that is 
 | `x = 1 if a else 2.5` | `1` | `1.0` |
 
 "The same result with the marker as without" and "CPython's result" cannot both hold for these.
-Proposed: with the marker, an int that reaches a float whose type was *inferred* is a conflict, and the name
+Decided: with the marker, an int that reaches a float whose type was *inferred* is a conflict, and the name
 is an `Any` (rule 3); a *written* `float` converts, as everywhere. The marker's test above
 therefore takes programs with hints; hint-free ones are compared with CPython.
 
@@ -68,7 +68,7 @@ types from what is in the function; its parameters are `Any`, or tested at the e
 
 **Is the marker needed at all?** Not for speed any more. It still says that the program wants
 CPython's TypeError when it runs where an ordinary module reports an error when it compiles.
-Proposed: keep it, and decide on dropping it once the new meaning has been used.
+Decided: it stays for now.
 
 ## 2. How a type is found: the same inference, and a set of exceptions
 
@@ -171,11 +171,13 @@ name lookups or allocate, and come first. No change of the image or of the HIR's
 Each with golden, rejects, `vm --corpus`, hir_json, selfhost, dynamic_tables, the fuzzers, the clang corpus and its stress run. New: a generator of programs that
 mix types on purpose (int, float, bool, None, two classes; lists shared by two names), compared with CPython on both back ends.
 
-To be decided by the owner:
+Decided:
 
-- an int into an inferred float: CPython's `1` (proposed) or an ordinary module's `1.0`;
-- a value of another type stored through an `Any` into a list whose hint says `list[int]`: a TypeError (proposed), as against today's lost change;
-- whether ordinary modules without hints should also stop widening ints (outside this work).
+- an int that reaches an inferred float makes the name an `Any`, so the value is CPython's `1`; a written `float` converts;
+- a value of another type stored through an `Any` into a list whose hint says `list[int]` is a TypeError;
+- the marker stays.
+
+Open: whether ordinary modules without hints should also stop widening ints (outside this work).
 
 Not known yet: how many names of a real program become `Any`, and so what sections 2 to 4 give without section 5. The first
 step prints that count (`--show-inferred`), and is measured on a large program before the next is begun.
@@ -192,6 +194,10 @@ them"), its operands and result in registers:
 - a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
 - the safe point is inside these functions, not after each call of them;
 - a `range()` loop with a body that is not small is written once.
+
+The size of the objects had another cause than the code: a shadow frame kept its slots in a `std::tuple`, each of whose
+bases names the rest of the list, and debug information spells those names out (for a program of 3,400 lines, 120 MB of
+its 178 MB). The frame's slots are now bases of its own, each named by its number and its type (`shadow::FrameOf`).
 
 ## 9. Measurements
 

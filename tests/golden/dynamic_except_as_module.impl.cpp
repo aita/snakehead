@@ -59,8 +59,8 @@ void snk_h_top()
                     snakehead::Any rd_1 = ::snk::dynamic_except_as_module::rd();
                     snakehead::shadow::root<1>(snk_roots_, rd_1);
                     SNK_CHECK(12);
-                    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
-                                                                                       "", {rd_1}));
+                    snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+                                                                                      "", {rd_1}));
                     snakehead::shadow::root<2>(snk_roots_, tmp_1);
                     snakehead::shadow::unroot<1>(snk_roots_);
                     SNK_CHECK(12);

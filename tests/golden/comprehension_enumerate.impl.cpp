@@ -260,7 +260,7 @@ void f()
             snakehead::shadow::root<33>(snk_roots_, snk_h_counted11_23_11_11_big_1);
             for (; snk_h_counted11_23_11_11_range_1.next(snk_h_counted11_23_11_11_big_1); ) {
                 snakehead::shadow::root<33>(snk_roots_, snk_h_counted11_23_11_11_big_1);
-                snakehead::shadow::root<32>(snk_roots_, snk_h_counted11_23_11_11_range_1);
+                snakehead::shadow::root_moved<32>(snk_roots_, snk_h_counted11_23_11_11_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(11);
                 std::pair<snakehead::Int, snakehead::Int> snk_h_v_p_11_11 = std::pair<snakehead::Int, snakehead::Int>{snk_h_count11_23_11_11,

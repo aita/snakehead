@@ -118,14 +118,14 @@ void main()
     snakehead::str snk_h_elt_19_28;
     snakehead::shadow::root<10>(snk_roots_, snk_h_elt_19_28);
     // L19: difflib.ndiff(a, b))
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(a)});
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(a)});
     snakehead::shadow::root<11>(snk_roots_, tmp_2);
     snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(b)});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(b)});
     snakehead::shadow::root<12>(snk_roots_, tmp_3);
     snakehead::shadow::root<8>(snk_roots_, b);
     SNK_CHECK(19);
@@ -168,8 +168,8 @@ void main()
     snakehead::str snk_h_elt_21_18;
     snakehead::shadow::root<18>(snk_roots_, snk_h_elt_21_18);
     // L21: difflib.restore(delta, 1)), end="")
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(delta)});
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(delta)});
     snakehead::shadow::root<19>(snk_roots_, tmp_4);
     snakehead::shadow::root<16>(snk_roots_, delta);
     SNK_CHECK(21);
@@ -201,14 +201,14 @@ void main()
     snakehead::shadow::root<21>(snk_roots_, line);
     // L22: for line in difflib.unified_diff(a, b, "before", "after", n=1):
     //          print(line, end="")
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(a)});
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(a)});
     snakehead::shadow::root<22>(snk_roots_, tmp_5);
     snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(b)});
+    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(b)});
     snakehead::shadow::root<23>(snk_roots_, tmp_6);
     snakehead::shadow::root<8>(snk_roots_, b);
     SNK_CHECK(22);
@@ -247,14 +247,14 @@ void main()
     snakehead::str snk_h_elt_24_23;
     snakehead::shadow::root<26>(snk_roots_, snk_h_elt_24_23);
     // L24: difflib.context_diff(a, b, "x", "y"))), end="")
-    snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(a)});
+    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(a)});
     snakehead::shadow::root<27>(snk_roots_, tmp_7);
     snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(b)});
+    snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(b)});
     snakehead::shadow::root<28>(snk_roots_, tmp_8);
     snakehead::shadow::root<8>(snk_roots_, b);
     SNK_CHECK(24);
@@ -297,14 +297,14 @@ void main()
                                                               snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
     snakehead::shadow::root<30>(snk_roots_, self_1);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::dyn::box_copy(a)});
+    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                               {snakehead::dyn::box_copy(a)});
     snakehead::shadow::root<31>(snk_roots_, tmp_9);
     snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                 {snakehead::dyn::box_copy(b)});
+    snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(41), "",
+                                                {snakehead::dyn::box_copy(b)});
     snakehead::shadow::root<32>(snk_roots_, tmp_10);
     snakehead::shadow::root<8>(snk_roots_, b);
     snakehead::shadow::unroot<7>(snk_roots_);

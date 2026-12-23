@@ -186,13 +186,13 @@ inline const bool snk_dyn_JSONDecodeError_registered_ = snakehead::dyn::register
 
 // the names of class JSONDecoder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_JSONDecoder_fields_[] = {
-    {"object_hook", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONDecoder*>(o)->object_hook; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->object_hook = snakehead::stored<snakehead::Any>(o, v); }},
-    {"parse_float", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONDecoder*>(o)->parse_float; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->parse_float = snakehead::stored<snakehead::Any>(o, v); }},
-    {"parse_int", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONDecoder*>(o)->parse_int; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->parse_int = snakehead::stored<snakehead::Any>(o, v); }},
-    {"parse_constant", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONDecoder*>(o)->parse_constant; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->parse_constant = snakehead::stored<snakehead::Any>(o, v); }},
-    {"strict", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONDecoder*>(o)->strict; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->strict = snakehead::stored<snakehead::Any>(o, v); }},
-    {"object_pairs_hook", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONDecoder*>(o)->object_pairs_hook; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->object_pairs_hook = snakehead::stored<snakehead::Any>(o, v); }},
-    {"memo", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONDecoder*>(o)->memo; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->memo = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("object_hook", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONDecoder*>(o)->object_hook; }),
+    snakehead::dyn::any_field("parse_float", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONDecoder*>(o)->parse_float; }),
+    snakehead::dyn::any_field("parse_int", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONDecoder*>(o)->parse_int; }),
+    snakehead::dyn::any_field("parse_constant", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONDecoder*>(o)->parse_constant; }),
+    snakehead::dyn::any_field("strict", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONDecoder*>(o)->strict; }),
+    snakehead::dyn::any_field("object_pairs_hook", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONDecoder*>(o)->object_pairs_hook; }),
+    snakehead::dyn::any_field("memo", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONDecoder*>(o)->memo; }),
     {"_plain", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<JSONDecoder*>(o)->_plain); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONDecoder*>(o)->_plain = snakehead::dyn::to_bool(v); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_JSONDecoder_params0_[] = {{"s", 0, false}};

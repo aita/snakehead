@@ -164,7 +164,7 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
         snakehead::shadow::root<9>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, i_big_1);
-            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(44);
             snakehead::Int r = rng->next();
@@ -600,7 +600,7 @@ void big_cases()
                     snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_112_18_big_1);
                     for (; snk_h_v_i_112_18_range_1.next(snk_h_v_i_112_18_big_1); ) {
                         snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_112_18_big_1);
-                        snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_112_18_range_1);
+                        snakehead::shadow::root_moved<9>(snk_roots_, snk_h_v_i_112_18_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(112);
                         snk_h_comp_112_18.append(snk_h_v_i_112_18_big_1);
@@ -653,7 +653,7 @@ void big_cases()
                     snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_115_18_big_1);
                     for (; snk_h_v_i_115_18_range_1.next(snk_h_v_i_115_18_big_1); ) {
                         snakehead::shadow::root<16>(snk_roots_, snk_h_v_i_115_18_big_1);
-                        snakehead::shadow::root<15>(snk_roots_, snk_h_v_i_115_18_range_1);
+                        snakehead::shadow::root_moved<15>(snk_roots_, snk_h_v_i_115_18_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(115);
                         snk_h_comp_115_18.append(snk_h_v_i_115_18_big_1);

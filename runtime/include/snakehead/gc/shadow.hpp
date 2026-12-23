@@ -174,6 +174,15 @@ SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
     return std::forward<T>(v);
 }
 
+// The store again of a range() loop's snakehead::RangeLoop after its next(): needed only while its
+// counter is past the small range, where it is an int made anew at each step.
+template <std::size_t K, class F, class T>
+SNAKEHEAD_INLINE void root_moved(F& f, const T& r) noexcept
+{
+    if (r.past_small()) [[unlikely]]
+        std::get<K>(f.slots).set(r);
+}
+
 // Slot k emptied: its local is not used again, so what it held is no root (the compiler writes
 // it where a collection may still run under the frame).
 template <std::size_t K, class F>

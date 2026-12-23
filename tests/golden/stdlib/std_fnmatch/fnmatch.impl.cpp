@@ -361,7 +361,7 @@ Piece_* _set_piece(snakehead::list<snakehead::str> chunks)
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_148_13_big_1);
         for (; snk_h_v_k_148_13_range_1.next(snk_h_v_k_148_13_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_148_13_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_148_13_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_k_148_13_range_1);
             snk_h_comp_148_13.append(std::pair<snakehead::str,
                                      snakehead::str>{chunks.unchecked(snk_h_v_k_148_13_big_1.value() - 1)[-1], chunks.unchecked(snk_h_v_k_148_13_big_1.value())[0]});
         }

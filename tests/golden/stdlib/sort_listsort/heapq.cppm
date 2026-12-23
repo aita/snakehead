@@ -130,7 +130,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
         snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_108_13_big_1);
         for (; snk_h_v_i_108_13_range_1.next(snk_h_v_i_108_13_big_1); ) {
             snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_108_13_big_1);
-            snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_108_13_range_1);
+            snakehead::shadow::root_moved<11>(snk_roots_, snk_h_v_i_108_13_range_1);
             snk_h_comp_108_13.append(snk_h_v_i_108_13_big_1);
         }
     } else {
@@ -166,7 +166,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
         snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_109_8_big_1);
         for (; snk_h_v_i_109_8_range_1.next(snk_h_v_i_109_8_big_1); ) {
             snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_109_8_big_1);
-            snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_109_8_range_1);
+            snakehead::shadow::root_moved<17>(snk_roots_, snk_h_v_i_109_8_range_1);
             snk_h_comp_109_8.append(snk_h_v_i_109_8_big_1);
         }
     } else {
@@ -307,7 +307,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_143_13_big_1);
         for (; snk_h_v_i_143_13_range_1.next(snk_h_v_i_143_13_big_1); ) {
             snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_143_13_big_1);
-            snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_143_13_range_1);
+            snakehead::shadow::root_moved<11>(snk_roots_, snk_h_v_i_143_13_range_1);
             snk_h_comp_143_13.append(snakehead::small(-snk_h_v_i_143_13_big_1.value()));
         }
     } else {
@@ -343,7 +343,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_144_8_big_1);
         for (; snk_h_v_i_144_8_range_1.next(snk_h_v_i_144_8_big_1); ) {
             snakehead::shadow::root<18>(snk_roots_, snk_h_v_i_144_8_big_1);
-            snakehead::shadow::root<17>(snk_roots_, snk_h_v_i_144_8_range_1);
+            snakehead::shadow::root_moved<17>(snk_roots_, snk_h_v_i_144_8_range_1);
             snk_h_comp_144_8.append(snk_h_v_i_144_8_big_1);
         }
     } else {
@@ -506,7 +506,7 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         snakehead::shadow::root<9>(snk_roots_, r_big_1);
         for (; r_range_1.next(r_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, r_big_1);
-            snakehead::shadow::root<8>(snk_roots_, r_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, r_range_1);
             rank.set(ranked.unchecked(r_big_1.value()), snakehead::to_float(r_big_1));
         }
     } else {

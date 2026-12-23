@@ -170,7 +170,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
         snakehead::shadow::root<9>(snk_roots_, step_big_1);
         for (; step_range_1.next(step_big_1); ) {
             snakehead::shadow::root<9>(snk_roots_, step_big_1);
-            snakehead::shadow::root<8>(snk_roots_, step_range_1);
+            snakehead::shadow::root_moved<8>(snk_roots_, step_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             // L25: i, j = r.below(4), r.below(4)
@@ -229,7 +229,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         snakehead::shadow::root<17>(snk_roots_, k_big_3);
                         for (; k_range_3.next(k_big_3); ) {
                             snakehead::shadow::root<17>(snk_roots_, k_big_3);
-                            snakehead::shadow::root<16>(snk_roots_, k_range_3);
+                            snakehead::shadow::root_moved<16>(snk_roots_, k_range_3);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(34);
                             // L35: a.add(r.below(span))
@@ -264,7 +264,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         snakehead::shadow::root<21>(snk_roots_, k_big_4);
                         for (; k_range_4.next(k_big_4); ) {
                             snakehead::shadow::root<21>(snk_roots_, k_big_4);
-                            snakehead::shadow::root<20>(snk_roots_, k_range_4);
+                            snakehead::shadow::root_moved<20>(snk_roots_, k_range_4);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(37);
                             // L38: a.discard(r.below(span))
@@ -400,7 +400,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                             snakehead::shadow::root<31>(snk_roots_, k_big_1);
                             for (; k_range_1.next(k_big_1); ) {
                                 snakehead::shadow::root<31>(snk_roots_, k_big_1);
-                                snakehead::shadow::root<30>(snk_roots_, k_range_1);
+                                snakehead::shadow::root_moved<30>(snk_roots_, k_range_1);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(34);
                                 // L35: a.add(r.below(span))
@@ -450,7 +450,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                             snakehead::shadow::root<35>(snk_roots_, k_big_2);
                             for (; k_range_2.next(k_big_2); ) {
                                 snakehead::shadow::root<35>(snk_roots_, k_big_2);
-                                snakehead::shadow::root<34>(snk_roots_, k_range_2);
+                                snakehead::shadow::root_moved<34>(snk_roots_, k_range_2);
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(37);
                                 // L38: a.discard(r.below(span))

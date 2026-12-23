@@ -187,8 +187,8 @@ void snk_h_init();
 
 // the names of class _Text for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Text_p_fields_[] = {
-    {"text", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Text_*>(o)->text; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Text_*>(o)->text = snakehead::stored<snakehead::Any>(o, v); }},
-    {"pos", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Text_*>(o)->pos; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Text_*>(o)->pos = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("text", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Text_*>(o)->text; }),
+    snakehead::dyn::any_field("pos", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Text_*>(o)->pos; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Text_p_params0_[] = {{"size", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Text_p_methods_[] = {
@@ -212,10 +212,10 @@ inline const bool snk_dyn_NoInput_p_registered_ = snakehead::dyn::register_class
 
 // the names of class shlex for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_shlex_fields_[] = {
-    {"instream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->instream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->instream = snakehead::stored<snakehead::Any>(o, v); }},
-    {"infile", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->infile; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->infile = snakehead::stored<snakehead::Any>(o, v); }},
-    {"posix", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->posix; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->posix = snakehead::stored<snakehead::Any>(o, v); }},
-    {"eof", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->eof; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->eof = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("instream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->instream; }),
+    snakehead::dyn::any_field("infile", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->infile; }),
+    snakehead::dyn::any_field("posix", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->posix; }),
+    snakehead::dyn::any_field("eof", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->eof; }),
     {"commenters", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->commenters); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->commenters = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
     {"wordchars", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->wordchars); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->wordchars = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
     {"whitespace", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->whitespace); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->whitespace = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
@@ -223,14 +223,14 @@ inline const snakehead::dyn::Field snk_dyn_shlex_fields_[] = {
     {"quotes", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->quotes); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->quotes = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
     {"escape", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->escape); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->escape = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
     {"escapedquotes", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->escapedquotes); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->escapedquotes = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"state", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->state_; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->state_ = snakehead::stored<snakehead::Any>(o, v); }},
-    {"pushback", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->pushback; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->pushback = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("state", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->state_; }),
+    snakehead::dyn::any_field("pushback", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->pushback; }),
     {"lineno", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->lineno); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->lineno = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"debug", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<shlex*>(o)->debug); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->debug = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"token", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->token; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->token = snakehead::stored<snakehead::Any>(o, v); }},
-    {"filestack", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->filestack; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->filestack = snakehead::stored<snakehead::Any>(o, v); }},
-    {"source", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->source; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->source = snakehead::stored<snakehead::Any>(o, v); }},
-    {"_punctuation_chars", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->_punctuation_chars; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<shlex*>(o)->_punctuation_chars = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("token", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->token; }),
+    snakehead::dyn::any_field("filestack", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->filestack; }),
+    snakehead::dyn::any_field("source", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->source; }),
+    snakehead::dyn::any_field("_punctuation_chars", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->_punctuation_chars; }),
 };
 inline const snakehead::dyn::Param snk_dyn_shlex_params0_[] = {{"tok", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_shlex_params1_[] = {{"newstream", 0, false}, {"newfile", 0, true}};

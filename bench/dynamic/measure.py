@@ -47,12 +47,12 @@ def calls(n: int) -> int:
 
 
 # program: the two sizes the instructions are counted at, and the steps a size makes
-SIZES = {"fib": ((12, 17), calls), "loop": ((2000, 12000), int), "lists": ((3, 13), lambda n: n * 1000), "floats": ((2000, 12000), int),
+SIZES: dict[str, tuple[tuple[int, int], Callable[[int], int]]] = {"fib": ((12, 17), calls), "loop": ((2000, 12000), int), "lists": ((3, 13), lambda n: n * 1000), "floats": ((2000, 12000), int),
          "attrs": ((2000, 12000), int)}
 
 
 def must(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, **kw)  # type: ignore[call-overload]
+    r: subprocess.CompletedProcess[str] = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=ROOT, **kw)  # type: ignore[call-overload]
     if r.returncode != 0:
         raise SystemExit(f"{' '.join(cmd)}: exit status {r.returncode}\n{(r.stdout + r.stderr)[-3000:]}")
     return r
@@ -88,7 +88,7 @@ def text_size(name: str, engine: str) -> int:
     must(["clang++", "-std=c++20", "-O2", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES", "-I", str(src.parent),
           "-I", str(ROOT / "runtime/include"), "-c", str(src), "-o", str(obj)])
     sizes = must(["llvm-size", "-A", str(obj)]).stdout
-    return sum(int(m[1]) for m in re.finditer(r"^\.text\S*\s+(\d+)", sizes, re.M))
+    return sum(int(m[1]) for m in re.finditer(r"^\.text\S*\s+(\d+)", sizes, re.MULTILINE))
 
 
 def instructions(cmd: list[str], sizes: tuple[int, int], steps: Callable[[int], int] = int) -> float:
@@ -146,7 +146,7 @@ def main() -> int:
             a.json.write_text(json.dumps(ops, indent=1) + "\n")
         return 0
     jobs = [(n, e) for n in names for e in engines]
-    first = {}  # one of each engine alone, so that the runtime is compiled once
+    first: dict[str, tuple[str, str]] = {}  # one of each engine alone, so that the runtime is compiled once
     for j in jobs:
         first.setdefault(j[1], j)
     with ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -164,7 +164,7 @@ def main() -> int:
                     want = want or r.stdout
                     if r.stdout != want:
                         raise SystemExit(f"{n}, {e}: the output is not CPython's: {r.stdout!r}, not {want!r}")
-                    t = float(re.search(r"^time: ([\d.]+) s$", r.stderr, re.M)[1])  # type: ignore[index]
+                    t = float(re.search(r"^time: ([\d.]+) s$", r.stderr, re.MULTILINE)[1])  # type: ignore[index]
                     times[e][n] = min(t, times[e].get(n, t))
         figures["seconds"] = times
         table(f"Seconds, the best of {a.runs}", times, names, "{:.4f}")

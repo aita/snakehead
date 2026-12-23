@@ -88,7 +88,7 @@ note and the sections above disagree about what is built, the sections above are
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
-| Dynamic code: types where the program gives them (proposed) | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
+| Dynamic code: types where the program gives them (the operations built; the types decided) | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
