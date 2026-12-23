@@ -8,7 +8,7 @@ gt: noraise; noalloc
 add: noraise; noalloc
 sub: noraise; noalloc
 mul: noraise; noalloc
-truediv: may raise ZeroDivisionError; noalloc
+truediv: may raise OverflowError, ZeroDivisionError; noalloc
 floordiv: may raise ZeroDivisionError; noalloc
 mod: may raise ZeroDivisionError; noalloc
 neg: noraise; noalloc
@@ -36,5 +36,5 @@ _take: may raise ValueError, IndexError; may allocate: line 54 allocates a list
 accumulate: may raise ValueError, IndexError; may allocate: line 91 is a generator, whose call allocates its frame
 _take: may raise ValueError, IndexError; may allocate: line 366 allocates a list
 [std_functools_operator.py]
-main: may raise TypeError, IndexError, ValueError, ZeroDivisionError, KeyError; may allocate: line 11 allocates a list
+main: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError, KeyError; may allocate: line 11 allocates a list
 lambda (line 12): noraise; noalloc

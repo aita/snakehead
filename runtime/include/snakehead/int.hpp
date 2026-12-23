@@ -167,6 +167,7 @@ namespace detail {
 // its value when it fits 64 bits; otherwise OverflowError, as a fault (int.cpp's neighbour,
 // errors.cpp), CPython's text for a Py_ssize_t.
 std::int64_t big_to_i64(bigint::word w);
+double big_to_float(bigint::word w);         // as to_float() below
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -1226,12 +1227,14 @@ SNAKEHEAD_INLINE bool cmp_ge(A a, B b) { const int r = cmp3_(a, b); return r == 
 
 // float(i)
 #if SNAKEHEAD_BIGINT
-// float(i): OverflowError "int too large to convert to float" past a float's range
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE double to_float(Int i)
+// float(i): the OverflowError fault "int too large to convert to float" past a float's range. A
+// jump, not a pending error: an int becomes a float in the middle of an expression, where the
+// generated code makes no test.
+SNAKEHEAD_INLINE double to_float(Int i)
 {
     if (i.is_small()) [[likely]]
         return static_cast<double>(i.value());
-    return bigint::to_double(i.word());
+    return detail::big_to_float(i.word());
 }
 #else
 inline double to_float(Int i) { return static_cast<double>(i.value()); }

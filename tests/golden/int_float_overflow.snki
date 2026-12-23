@@ -1,0 +1,24 @@
+snakehead-interface 1
+module int_float_overflow (int_float_overflow.py)
+imports math
+class C: heap
+  field x: float
+  field log: list[str]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def __enter__() -> C: may raise RecursionError; noalloc; escapes self
+  def __exit__(a: Any, b: Any, c: Any) -> None: may raise RecursionError; may allocate
+def fin(n: int, k: int) -> float: may raise OverflowError, ValueError, RecursionError; noalloc
+def withs(c: C, n: int) -> None: may raise OverflowError, RecursionError; may allocate; escapes c
+def gen(n: int) -> Iterator[float]: generator; may raise OverflowError, RecursionError; noalloc; escapes n
+def gen2(n: int) -> Iterator[float]: generator; may raise RecursionError; may allocate; escapes n
+def zero(n: int, d: int) -> str: may raise OverflowError, RecursionError; may allocate
+def outer(n: int, d: int) -> str: may raise OverflowError, RecursionError; may allocate
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate
+def f(n: int) -> float: may raise OverflowError, RecursionError; noalloc
+def g(n: int) -> float: may raise OverflowError, RecursionError; noalloc
+def h(n: int, ys: list[float]) -> float: may raise OverflowError, IndexError, RecursionError; may allocate
+def k(n: int) -> None: may raise RecursionError; noalloc
+def more() -> None: may raise RecursionError, IndexError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError; may allocate
+cpp-interface 10497fe604cb3ab7605b8e9c5e1b5e29

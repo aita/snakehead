@@ -60,94 +60,94 @@ f 267 276 81 __repr__
 300 87 if spec == "":
 302 88 return str(self)
 309 89 return f"EUR {self.cents / 100:{spec}}"
-f 292 316 86 __format__
-319 91 def __str__(self) -> str:
-326 92 return f"{self.cents} cents"
-f 320 327 91 __str__
-g 350
-g 356
-g 362
-381 111 def __str__(self) -> str:
-388 112 return f"pixel at {self.x},{self.y}"
-f 382 389 111 __str__
-405 23 def as_text(x: Shown) -> str:
-411 24 return str(x)
-f 406 414 23 as_text
-417 43 def named_text(x: Named) -> str:
-426 44 return str(x) + " " + f"{x}" + " " + format(x, "")
-f 418 447 43 named_text
-450 47 def tagged_text(x: Tagged) -> str:
-459 48 return str(x) + " " + repr(x) + " " + f"{x!r} {x!s} {x}"
-f 451 486 47 tagged_text
-489 67 def root_text(x: Root) -> str:
-498 68 return f"{x} {x!r} {x!s} " + str(x) + " " + repr(x) + " " + format(x, "")
-f 490 533 67 root_text
-536 71 def show_root(x: Root) -> None:
-544 72 print(x)
-551 73 print([x])
-f 537 553 71 show_root
-556 95 def money_text(x: Money) -> str:
-565 96 return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
-f 557 594 95 money_text
-597 99 def euros_text(x: Euros, spec: str) -> str:
-608 100 return f"{x:.2f}|{x:>10.1f}|" + format(x, ".3f") + "|" + format(x, spec) + f"|{x:{spec}}|{x}"
-f 598 648 99 euros_text
-651 115 def point_text(p: Point) -> str:
-660 116 return str(p) + " / " + repr(p) + " / " + f"{p}"
-f 652 677 115 point_text
-680 135 def maybe(x: Root | None) -> None:
-687 136 print(x)
-690 137 print(str(x))
-693 138 print(f"{x}")
-f 681 696 135 maybe
-699 141 def maybe_named(x: Named | None) -> None:
-706 142 print(x, str(x), f"{x}")
-f 700 709 141 maybe_named
-712 145 def either(x: Root | int) -> None:
-719 146 print(x)
-722 147 print(str(x))
-725 148 print(f"{x}")
-f 713 728 145 either
-731 151 def main() -> None:
-786 152 t = Three()
-790 153 print(t.s)
-793 154 print(Shown().s)
-800 155 print(str(t), as_text(t), f"{t}")
-819 156 print(as_text(Shown()), str(Shown()), f"{Shown()}")
-850 158 print(named_text(Named()), "|", named_text(Tagged()), "|", named_text(Labelled()))
-868 159 print(tagged_text(Tagged()), "|", tagged_text(Labelled()))
-880 160 print([Tagged(), Labelled()])
-883 162 for r in [Root(), Middle(), Leaf()]:
-894 163 print(root_text(r))
-898 164 show_root(r)
-903 165 print([Root(), Middle(), Leaf()])
-906 167 m = Money(250)
-910 168 e = Euros(1999)
-915 169 print(money_text(m))
-924 170 print(money_text(e))
-933 171 print(euros_text(e, "8.1f"))
-942 172 print(e, [e])
-952 174 p = Point(1, 2)
-955 175 q = Pixel(3, 4)
-959 176 print(point_text(p))
-968 177 print(point_text(q))
-977 178 print(p, q, [p, q])
-992 180 print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
-997 181 print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
-1040 183 maybe(None)
-1043 184 maybe(Root())
-1046 185 maybe(Middle())
-1049 186 maybe(Leaf())
-1052 187 maybe_named(None)
-1055 188 maybe_named(Named())
-1058 189 maybe_named(Labelled())
-1061 190 either(3)
-1064 191 either(Root())
-1068 192 either(Leaf())
-f 732 1072 151 main
-1075 124 def __repr__(self) -> str:
-1080 125 return "<color " + self.name.lower() + ">"
-f 1076 1081 124 Color_repr_
-1084 131 def __str__(self) -> str:
-1089 132 return "dark shade"
-f 1085 1090 131 Shade_str_
+f 292 318 86 __format__
+321 91 def __str__(self) -> str:
+328 92 return f"{self.cents} cents"
+f 322 329 91 __str__
+g 352
+g 358
+g 364
+383 111 def __str__(self) -> str:
+390 112 return f"pixel at {self.x},{self.y}"
+f 384 391 111 __str__
+407 23 def as_text(x: Shown) -> str:
+413 24 return str(x)
+f 408 416 23 as_text
+419 43 def named_text(x: Named) -> str:
+428 44 return str(x) + " " + f"{x}" + " " + format(x, "")
+f 420 449 43 named_text
+452 47 def tagged_text(x: Tagged) -> str:
+461 48 return str(x) + " " + repr(x) + " " + f"{x!r} {x!s} {x}"
+f 453 488 47 tagged_text
+491 67 def root_text(x: Root) -> str:
+500 68 return f"{x} {x!r} {x!s} " + str(x) + " " + repr(x) + " " + format(x, "")
+f 492 535 67 root_text
+538 71 def show_root(x: Root) -> None:
+546 72 print(x)
+553 73 print([x])
+f 539 555 71 show_root
+558 95 def money_text(x: Money) -> str:
+567 96 return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
+f 559 596 95 money_text
+599 99 def euros_text(x: Euros, spec: str) -> str:
+610 100 return f"{x:.2f}|{x:>10.1f}|" + format(x, ".3f") + "|" + format(x, spec) + f"|{x:{spec}}|{x}"
+f 600 650 99 euros_text
+653 115 def point_text(p: Point) -> str:
+662 116 return str(p) + " / " + repr(p) + " / " + f"{p}"
+f 654 679 115 point_text
+682 135 def maybe(x: Root | None) -> None:
+689 136 print(x)
+692 137 print(str(x))
+695 138 print(f"{x}")
+f 683 698 135 maybe
+701 141 def maybe_named(x: Named | None) -> None:
+708 142 print(x, str(x), f"{x}")
+f 702 711 141 maybe_named
+714 145 def either(x: Root | int) -> None:
+721 146 print(x)
+724 147 print(str(x))
+727 148 print(f"{x}")
+f 715 730 145 either
+733 151 def main() -> None:
+788 152 t = Three()
+792 153 print(t.s)
+795 154 print(Shown().s)
+802 155 print(str(t), as_text(t), f"{t}")
+821 156 print(as_text(Shown()), str(Shown()), f"{Shown()}")
+852 158 print(named_text(Named()), "|", named_text(Tagged()), "|", named_text(Labelled()))
+870 159 print(tagged_text(Tagged()), "|", tagged_text(Labelled()))
+882 160 print([Tagged(), Labelled()])
+885 162 for r in [Root(), Middle(), Leaf()]:
+896 163 print(root_text(r))
+900 164 show_root(r)
+905 165 print([Root(), Middle(), Leaf()])
+908 167 m = Money(250)
+912 168 e = Euros(1999)
+917 169 print(money_text(m))
+926 170 print(money_text(e))
+935 171 print(euros_text(e, "8.1f"))
+944 172 print(e, [e])
+954 174 p = Point(1, 2)
+957 175 q = Pixel(3, 4)
+961 176 print(point_text(p))
+970 177 print(point_text(q))
+979 178 print(p, q, [p, q])
+994 180 print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
+999 181 print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
+1042 183 maybe(None)
+1045 184 maybe(Root())
+1048 185 maybe(Middle())
+1051 186 maybe(Leaf())
+1054 187 maybe_named(None)
+1057 188 maybe_named(Named())
+1060 189 maybe_named(Labelled())
+1063 190 either(3)
+1066 191 either(Root())
+1070 192 either(Leaf())
+f 734 1074 151 main
+1077 124 def __repr__(self) -> str:
+1082 125 return "<color " + self.name.lower() + ">"
+f 1078 1083 124 Color_repr_
+1086 131 def __str__(self) -> str:
+1091 132 return "dark shade"
+f 1087 1092 131 Shade_str_

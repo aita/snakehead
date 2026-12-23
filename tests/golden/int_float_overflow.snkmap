@@ -1,0 +1,174 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+43 54 def sqrt(x: float, /) -> float:
+55 46 inf: Final = float("inf")
+64 47 nan: Final = float("nan")
+71 46 inf: Final = float("inf")
+file int_float_overflow.cppm int_float_overflow.py
+17 8 class C:
+37 43 def gen(n: int) -> Iterator[float]:
+75 52 def gen2(n: int) -> Iterator[float]:
+130 102 f: Callable[[int], float] = lambda n: n / 2 + 1
+file int_float_overflow.impl.cpp int_float_overflow.py
+19 9 def __init__(self) -> None:
+24 10 self.x = 1.0
+27 11 self.log: list[str] = []
+f 20 31 9 __init__
+34 13 def __enter__(self) -> "C":
+39 14 return self
+f 35 40 13 __enter__
+43 16 def __exit__(self, a: object, b: object, c: object) -> None:
+49 17 self.log.append("exit")
+51 18 print("exit")
+f 44 54 16 __exit__
+78 45 yield 1.0
+88 46 yield n / 2
+104 47 yield 3.0
+c 73 116 43 gen
+122 49 print("gen finally")
+c 120 123 43 gen
+137 44 try:
+c 127 153 43 gen
+215 53 try:
+223 58 print("gen2", e)
+225 59 yield 4.0
+235 53 try:
+c 210 242 52 gen2
+248 61 print("gen2 finally")
+c 246 249 52 gen2
+258 54 yield 1.0
+268 55 yield n * 1.5
+278 56 yield 3.0
+c 253 290 52 gen2
+307 53 try:
+c 294 334 52 gen2
+393 21 def fin(n: int, k: int) -> float:
+398 22 r = 0.0
+399 23 try:
+402 24 if k == 0:
+403 25 r = n + 1.5
+404 26 elif k == 1:
+406 27 r = n / 2
+409 28 elif k == 2:
+411 29 r = math.sqrt(n)
+414 30 elif k == 3:
+415 31 r = max(1.0, float(n))
+l 400 417
+419 33 print("finally", r)
+l 418 420
+421 23 try:
+422 34 return r
+f 394 423 21 fin
+426 37 def withs(c: C, n: int) -> None:
+434 38 with c:
+435 39 c.x = n * 0.5
+438 40 print("not here")
+l 434 440
+441 38 with c:
+f 427 442 37 withs
+445 64 def zero(n: int, d: int) -> str:
+455 65 try:
+459 66 return str(n / d)
+l 456 466
+468 68 return "zero"
+l 467 469
+470 65 try:
+f 446 472 64 zero
+475 71 def outer(n: int, d: int) -> str:
+480 72 s = zero(n, d)
+485 73 print("outer goes on")
+487 74 return s
+f 476 488 71 outer
+490 102 f: Callable[[int], float] = lambda n: n / 2 + 1
+f 491 499 102 <lambda>
+504 77 def main() -> None:
+509 78 big = 10**400
+517 79 c = C()
+521 80 for k in range(4):
+527 81 try:
+531 82 print(fin(big, k))
+l 528 535
+537 84 print(k, e)
+l 536 538
+539 81 try:
+542 85 try:
+545 86 withs(c, big)
+l 543 550
+553 88 print(e, c.x, c.log)
+l 551 563
+564 85 try:
+565 89 try:
+569 90 for x in gen(big):
+579 91 print(x)
+l 574 583
+l 584 588
+589 90 for x in gen(big):
+l 566 590
+592 93 print(e)
+l 591 594
+595 89 try:
+597 94 for y in gen2(big):
+607 95 print(y)
+l 602 611
+l 612 616
+617 94 for y in gen2(big):
+619 96 print(outer(1, 0))
+626 97 try:
+630 98 print(outer(big, 3))
+l 627 638
+640 100 print(e)
+l 639 642
+643 97 try:
+645 101 print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
+655 102 f: Callable[[int], float] = lambda n: n / 2 + 1
+657 103 try:
+661 104 print(f(big))
+l 658 667
+669 106 print(e)
+l 668 671
+672 103 try:
+f 505 673 77 main
+676 112 def f(n: int) -> float:
+682 113 x = n / 2
+685 114 print("after div", x)
+686 115 return x
+f 677 687 112 f
+690 118 def g(n: int) -> float:
+695 119 x = float(n)
+696 120 print("after float", x)
+697 121 return x
+f 691 698 118 g
+701 124 def h(n: int, ys: list[float]) -> float:
+709 125 ys.append(n + 0.5)
+712 126 ys.append(n * 0.5)
+715 127 return ys[0]
+f 702 716 124 h
+719 130 def k(n: int) -> None:
+726 131 try:
+730 132 x = n / 2
+l 727 733
+735 134 print("caught")
+736 135 return
+l 734 737
+738 131 try:
+741 136 print("not caught", x)
+f 720 742 130 k
+745 139 def more() -> None:
+750 140 ys: list[float] = []
+753 141 for i in range(4):
+759 142 try:
+762 143 if i == 0: f(10**400)
+769 144 if i == 1: g(10**400)
+776 145 if i == 2: h(10**400, ys)
+782 146 if i == 3: k(10**400)
+l 760 789
+791 148 print(i, e, ys)
+l 790 793
+794 142 try:
+f 746 797 139 more
+800 4 import math
+808 109 main()
+811 151 more()
+f 801 814 1 <module>
+817 4 import math

@@ -94,7 +94,10 @@ double half(snakehead::Int n)
     if (n == 0) {
         return 0.0;
     }
-    return snakehead::truediv(n, 2);
+    // L29: return n / 2
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 29);
+    return truediv_1;
 }
 
 // L32: def maybe(n: int) -> float | None:

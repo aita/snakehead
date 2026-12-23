@@ -7,5 +7,5 @@ negatives: noraise; noalloc
 counters: noraise; noalloc
 constants: noraise; noalloc
 floats: may raise OverflowError, ZeroDivisionError; may allocate: line 64 makes an int that has no range (`m` is a parameter of plain int), which may be a big int, which allocates
-fixed: noraise; may allocate: line 74 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+fixed: may raise OverflowError; may allocate: line 74 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
 main: may raise OverflowError, ZeroDivisionError; may allocate: line 82 calls count_below, which makes an int that has no range (`c` has no range), which may be a big int, which allocates (line 20)

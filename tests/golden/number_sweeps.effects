@@ -1,6 +1,6 @@
-quotient: may raise ZeroDivisionError; noalloc
+quotient: may raise OverflowError, ZeroDivisionError; noalloc
 float_quotient: may raise ZeroDivisionError; noalloc
 compare: noraise; noalloc
-main: may raise ZeroDivisionError, OverflowError; may allocate: line 44 allocates a list
+main: may raise OverflowError, ZeroDivisionError; may allocate: line 44 allocates a list
 $init: may raise ValueError; may allocate: line 7 makes an int that has no range (`TOP` is a module variable), which may be a big int, which allocates
-$start: may raise ValueError, ZeroDivisionError, OverflowError; may allocate: line 35 calls $init, which makes an int that has no range (`TOP` is a module variable), which may be a big int, which allocates (line 7)
+$start: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 35 calls $init, which makes an int that has no range (`TOP` is a module variable), which may be a big int, which allocates (line 7)

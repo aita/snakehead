@@ -467,6 +467,71 @@ let rec nonzero (e : expr) =
   | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
 
+(* The ranges of the function being looked at (I2), computed once for its body: what its int
+   expressions may be, for the raises and the allocations below. *)
+let cur_ranges : Ranges.result Lazy.t option ref = ref None
+
+module Bodies = Hashtbl.Make (struct
+    type t = stmt list
+    let equal = ( == )
+    let hash = Hashtbl.hash
+  end)
+
+let ranges_cache : Ranges.result Lazy.t Bodies.t = Bodies.create 64
+
+(* each module's source, by its C++ module name, for the reasons' quotes *)
+let mod_texts : (string, loc -> string) Hashtbl.t = Hashtbl.create 8
+
+let with_ranges (params : param list) (body : stmt list) k =
+  if not !Syntax.Int_mode.bigint then k ()
+  else begin
+    let r =
+      match Bodies.find_opt ranges_cache body with
+      | Some r -> r
+      | None ->
+        let text = Option.value (Hashtbl.find_opt mod_texts !cur_mod) ~default:(fun _ -> "the expression") in
+        let r = lazy (Ranges.analyse ~text ~params:(List.map (fun (p : param) -> p.pvar) params) body) in
+        Bodies.replace ranges_cache body r;
+        r
+    in
+    let saved = !cur_ranges in
+    cur_ranges := Some r;
+    Fun.protect ~finally:(fun () -> cur_ranges := saved) k
+  end
+
+(* At most how many bits an int expression's value has, where its form alone says so (a constant,
+   a length, a range counter, a fixed width, a remainder by a constant, sums and products of
+   those); None for any other, which may be of any size. *)
+let rec int_bits (e : expr) =
+  let both a b f = match (int_bits a, int_bits b) with Some x, Some y -> Some (f x y) | _ -> None in
+  match e.e with
+  | Int _ | Bool _ -> Some 64
+  | Const { kvalue; _ } -> int_bits kvalue
+  | Local v when v.raw -> Some 64
+  | Widen _ -> Some 64
+  | Call (Builtin { bk = Len | Ord; _ }, _, _) -> Some 64
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::Int"; _ } }, [ { ty = TBool; _ } ], _) -> Some 1
+  | Neg x -> int_bits x
+  | Arith ((Syntax.Ast.Add | Sub), a, b) -> both a b (fun x y -> max x y + 1)
+  | Arith (Syntax.Ast.Mult, a, b) -> both a b ( + )
+  | Arith (Syntax.Ast.FloorDiv, a, _) -> Option.map (fun x -> x + 1) (int_bits a)
+  | Arith (Syntax.Ast.Mod, _, b) -> int_bits b
+  | Arith (Syntax.Ast.BitAnd, a, b) ->
+    let mask x = match Types.const_value x with Some c when Int64.compare c 0L >= 0 -> true | _ -> false in
+    if mask a || mask b then Some 64 else both a b (fun x y -> max x y + 1)
+  | _ -> None
+
+(* float(n) and n / m of an int that may be past a float's range: CPython's OverflowError. The
+   function's ranges answer where they are known (the raise sets); the lowering, which asks
+   without them, may test an operation the raise sets leave out, never the other way round. *)
+let float_overflows (e : expr) =
+  !Syntax.Int_mode.bigint
+  && (match e.ty with TInt | TVar _ -> true | _ -> false)
+  && (match int_bits e with Some n -> n > 1000 | None -> true)
+  && (match !cur_ranges with
+      | Some r when e.ty = TInt -> Ranges.width (Ranges.of_expr (Lazy.force r) e) = Ranges.Tagged
+      | _ -> true)
+
 (* Iterating a dict fails (RuntimeError) when the dict gains or loses a key meanwhile. The
    loop body may do that when it writes a dict or calls user code, which may write one. *)
 let iterates_dict (x : expr) =
@@ -493,10 +558,11 @@ let rec may_write_dict body =
 let checked (o : expr) (f : field) = checked_read o f.fname
 
 (* What the arithmetic [op] on operands of type [t] raises of itself (x op y, x op= y): a zero
-   divisor, a negative shift count, a float power out of range. Int arithmetic never raises
+   divisor, a negative shift count, a float power out of range, the quotient of two ints past a
+   float's range ([a], the left operand, tells where it cannot be). Int arithmetic never raises
    OverflowError: it wraps modulo 2**64 (SPEC.md 3.3, 8.1 item 20). [b]: the right operand,
    where a constant tells. *)
-let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
+let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   let open Exceptions in
   let divisor = match b with Some b when nonzero b -> [] | _ -> [ zero_division ] in
   let count = match Option.bind b Types.const_value with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ] in
@@ -510,6 +576,7 @@ let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   | Syntax.Ast.Pow, TInt when (match Option.bind b Types.const_value with Some c -> Int64.compare c 0L >= 0 | None -> false) -> []
   | Syntax.Ast.Pow, (TInt | TVar _) -> [ zero_division; value_error ]
   | Syntax.Ast.Pow, TFloat -> [ overflow; zero_division ]   (* a negative base to a fractional power: a nan (4.3 row 5) *)
+  | Syntax.Ast.Div, (TInt | TVar _) when (match a with Some a -> float_overflows a | None -> !Syntax.Int_mode.bigint) -> overflow :: divisor
   | (Syntax.Ast.Div | FloorDiv | Mod), _ -> divisor
   | (Syntax.Ast.LShift | RShift), TFixed _ -> count
   | _ -> []
@@ -548,7 +615,7 @@ let arith_tested (e : expr) =
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     let _, n, _ = Option.get (Types.masked_shift e a b) in
     (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
-  | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises op a.ty (Some b) <> []
+  | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises ~a op a.ty (Some b) <> []
   | _ -> false
 
 (* An operation whose failure the lowering tests where it is, before its value is read
@@ -580,7 +647,7 @@ let op_raises (e : expr) =
   | Arith (Syntax.Ast.Mult, a, b) when repeated_ty e.ty && small_repeat a b -> []
   | Arith (Syntax.Ast.Mult, _, b) when repeated_ty e.ty ->
     arith_raises Syntax.Ast.Mult e.ty (Some b)   (* s * n or n * s, xs * n or n * xs *)
-  | Arith (op, a, b) -> arith_raises op a.ty (Some b)
+  | Arith (op, a, b) -> arith_raises ~a op a.ty (Some b)
   | Index (a, _) -> (
     match a.ty with
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
@@ -589,6 +656,7 @@ let op_raises (e : expr) =
   | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
+  | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
   | NotNone (_, Passed) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
@@ -736,7 +804,9 @@ let rec expr_fails (e : expr) =
     expr_fails a || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
   | Arith (Syntax.Ast.Pow, ({ ty = TInt; _ } as a), n) when (match Types.const_value n with Some c -> Int64.compare c 0L >= 0 | None -> false) ->
     expr_fails a || expr_fails n
-  | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
+  | Arith (((Syntax.Ast.Div | Mod | FloorDiv) as op), a, b) ->
+    expr_fails a || not (nonzero b) || arith_raises ~a op a.ty (Some b) <> []   (* by zero, past a float's range: an error *)
+  | ToFloat x when float_overflows x -> true
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> expr_fails x
   | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
@@ -823,36 +893,6 @@ let dc_ctor_unsafe at (c : cls) =
    With big integers on, an operation that makes a new int makes a big one, which allocates, when
    its result leaves the small range; I2's ranges say when it cannot. The ranges of the function
    being looked at, computed once for its body. *)
-let cur_ranges : Ranges.result Lazy.t option ref = ref None
-
-module Bodies = Hashtbl.Make (struct
-    type t = stmt list
-    let equal = ( == )
-    let hash = Hashtbl.hash
-  end)
-
-let ranges_cache : Ranges.result Lazy.t Bodies.t = Bodies.create 64
-
-(* each module's source, by its C++ module name, for the reasons' quotes *)
-let mod_texts : (string, loc -> string) Hashtbl.t = Hashtbl.create 8
-
-let with_ranges (params : param list) (body : stmt list) k =
-  if not !Syntax.Int_mode.bigint then k ()
-  else begin
-    let r =
-      match Bodies.find_opt ranges_cache body with
-      | Some r -> r
-      | None ->
-        let text = Option.value (Hashtbl.find_opt mod_texts !cur_mod) ~default:(fun _ -> "the expression") in
-        let r = lazy (Ranges.analyse ~text ~params:(List.map (fun (p : param) -> p.pvar) params) body) in
-        Bodies.replace ranges_cache body r;
-        r
-    in
-    let saved = !cur_ranges in
-    cur_ranges := Some r;
-    Fun.protect ~finally:(fun () -> cur_ranges := saved) k
-  end
-
 let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
 
 (* the operations that make a new int: 2.3's table, int(), round(), sum(), divmod(), abs(),
@@ -1453,14 +1493,14 @@ let raises_and_fails (p : program) =
     match deps.nodes.(i) with
     | F f ->
       enter_mod f.fmod;
-      let r = block_raises f.body and fl = block_fails f.body || rec_.(i) in
+      let r, fl = with_ranges f.fsig.params f.body (fun () -> (block_raises f.body, block_fails f.body || rec_.(i))) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
       let r = if polls_at_entry_func f then union r [ Exceptions.keyboard_interrupt ] else r in
       let r = if f.generator <> None then pep479 r else r in
       if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; changed i)
     | M me ->
       enter_mod me.mcls.cmod;
-      let r = block_raises me.mbody and fl = block_fails me.mbody || rec_.(i) in
+      let r, fl = with_ranges me.msig.params me.mbody (fun () -> (block_raises me.mbody, block_fails me.mbody || rec_.(i))) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
       let r = if polls_at_entry_meth me then union r [ Exceptions.keyboard_interrupt ] else r in
       if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; changed i)
@@ -1468,6 +1508,7 @@ let raises_and_fails (p : program) =
   fn_raises := [];
   any_generator_raises := [];
   job_raises := [];
+  Bodies.reset ranges_cache;
   Callgraph.Worklist.run w ~round ~eval
 
 (* A next(g) or g.send(v) of a generator's own body (not of a closure in it) where no try around

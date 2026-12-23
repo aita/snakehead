@@ -10,7 +10,7 @@ def gt[T](a: T, b: T) -> bool: noalloc
 def add[T](a: T, b: T) -> T: noalloc
 def sub[T](a: T, b: T) -> T: noalloc
 def mul[T](a: T, b: T) -> T: noalloc
-def truediv[T](a: T, b: T) -> float: may raise ZeroDivisionError; noalloc
+def truediv[T](a: T, b: T) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def floordiv[T](a: T, b: T) -> T: may raise ZeroDivisionError; noalloc
 def mod[T](a: T, b: T) -> T: may raise ZeroDivisionError; noalloc
 def neg[T](a: T) -> T: noalloc
