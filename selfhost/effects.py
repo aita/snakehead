@@ -582,9 +582,7 @@ class Effects:
         return [] if s is None or s is m else [s]
 
     def generates(self, c: Cls, name: str) -> bool:
-        g = generic_of(c)
-        made = g.deq if name == "__eq__" else g.dhash if name == "__hash__" else g.drepr if name == "__repr__" else False
-        return g.dataclass and made and find_method(g, name) is None
+        return generated_by(c, name) is not None
 
     def generated_node(self, c: Cls, method: str) -> list[Node]:
         """The node of the method the dataclass c generates, numbered below 0."""
@@ -594,7 +592,8 @@ class Effects:
         key = generated_key(c, name)
         if key not in self.generated_nodes:
             self.generated_nodes[key] = -1 - len(self.generated_nodes)
-            self.generated_of.append((generic_of(c), name))
+            maker = generated_by(c, name)
+            self.generated_of.append((generic_of(c) if maker is None else maker, name))
         return [NSet(self.generated_nodes[key])]
 
     def runtime_runs(self, c: Cls, name: str) -> list[Node]:
@@ -1123,7 +1122,7 @@ class Effects:
                 return (self.callee_fails(c) and not cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
                 g = self.program.classes[k]
-                own = (g.dataclass and g.deq) or find_method(g, "__eq__") is not None or (op == "ne" and find_method(g, "__ne__") is not None)
+                own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None or (op == "ne" and find_method(g, "__ne__") is not None)
                 return (own and len(self.dunders_raise(cmp_dunders(op), a)) > 0) or self.any_fails([a, b])
             case Compare("eq" | "ne", Expr(ty=TUnion() | TOptional()), _):
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
@@ -1735,8 +1734,22 @@ def generated_name(name: str) -> str:
     return "__repr__" if name in ("__str__", "__format__") else name
 
 
-def generated_key(c: Cls, name: str) -> str:
+def generated_by(c: Cls, name: str) -> Cls | None:
+    """The class whose generated method an object of c has: c, or the nearest class above it that
+    generates one, with none written on the way."""
     g = generic_of(c)
+    if any(m.name == name for m in g.methods):
+        return None
+    if g.dataclass and (g.deq if name == "__eq__" else g.dhash if name == "__hash__" else g.drepr if name == "__repr__" else False):
+        return g
+    b = g.base
+    return None if b is None or b.builtin or b.host else generated_by(b, name)
+
+
+def generated_key(c: Cls, name: str) -> str:
+    g = generated_by(c, name)
+    if g is None:
+        g = generic_of(c)
     return f"g:{g.module}:{g.name}.{name}"
 
 

@@ -1733,7 +1733,7 @@ and check_compare fs loc (a : A.expr) ops cs =
     when (match a.ty with
         | TEnum _ -> true
         (* an object compared by identity (no __eq__ of its own, a dataclass(eq=False)) *)
-        | TClass c -> find_method c "__eq__" = None && not ((generic_of c).dataclass && (generic_of c).deq)
+        | TClass c -> find_method c "__eq__" = None && not (has_gen_eq c)
         | _ -> false) && same_place a b ->
     (* c == c, self.c == self.c of an Enum value or an object compared by identity: the same (a
        C++ self-comparison, -Wtautological-compare); reading a local or a field runs no code *)
@@ -1966,7 +1966,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let x = as_union fs loc u x in
     let y = as_union fs loc u y in
     mk (Compare (op, x, y)) TBool loc
-  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && not c.deq && find_method c "__eq__" = None ->
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && find_method c "__eq__" = None && not (has_gen_eq c) ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if c.value then error loc "== on %s (eq=False) compares identity, which a frozen dataclass (a value) does not have: not supported" c.cname;
@@ -1980,7 +1980,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     check_dicts loc (List.hd ops) (dunder_of fs loc x (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ]) y
   | [ (A.Eq | A.NotEq) ], [ ({ ty = TDict _; _ } as x); ({ ty = (TClass _ as t); _ } as y) ] when Dunders.as_dict t <> None ->
     check_dicts loc (List.hd ops) x (dunder_of fs loc y (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ])
-  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c0; _ } as x); y ] when c0.dataclass || find_method c0 "__eq__" <> None ->
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c0; _ } as x); y ] when c0.dataclass || find_method c0 "__eq__" <> None || has_gen_eq c0 ->
     (* an object of a subclass compared as one of its base (eq_ dispatches to its class's) *)
     let x, y = match (x.ty, y.ty) with
       | TClass a, TClass b when a != b && subclass a b -> ({ x with ty = y.ty }, y)

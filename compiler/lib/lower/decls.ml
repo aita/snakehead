@@ -1042,7 +1042,7 @@ let field_eq (c : cls) (f : field) =
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
   | TClass k when reflects_eq k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
-  | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
+  | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])

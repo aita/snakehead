@@ -298,7 +298,7 @@ let eq_comparable t =
     | TClass c when c.dataclass && c.deq && c.origin <> None ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
       once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
-    | TClass c when c.dataclass && c.deq ->
+    | TClass c when has_gen_eq c ->
       (* the object may be of a dataclass below, whose eq_ overrides this one's; every eq_
          overriding the same one is generated with it *)
       dc_eq_dispatches c
@@ -327,7 +327,7 @@ let rec mark_compared (t : ty) =
     k.compared <- true;
     List.iter (fun f -> mark_compared (member_ty k f.fty)) (dc_fields k);
     mark_compared (TClass (generic_of k))
-  | TClass k when gen_eq k ->
+  | TClass k when has_gen_eq k ->
     (* the eq_ of every class its objects may be of: they override one another (a class marked
        already may have one below it declared since) *)
     List.iter (fun (d : cls) ->
@@ -388,9 +388,9 @@ let union_operands loc (a : ty) (b : ty) =
       | TClass c when find_method c "__eq__" <> None ->
         error loc "== on %s is not supported yet: %s has an __eq__ of its own, which CPython calls with a value of another member" (ty_name u) c.cname
       | TClass c when is_protocol c -> error loc "== on %s is not supported yet: %s is a Protocol" (ty_name u) c.cname
-      | TClass c when gen_eq c && not (dc_eq_dispatches c) ->
+      | TClass c when has_gen_eq c && not (dc_eq_dispatches c) ->
         error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname
-      | TClass c when not (gen_eq c) && List.exists (fun d -> find_method d "__eq__" <> None) (subtree (generic_of c)) ->
+      | TClass c when not (has_gen_eq c) && List.exists (fun d -> find_method d "__eq__" <> None) (subtree (generic_of c)) ->
         error loc "== on %s is not supported yet: a class derived from %s has an __eq__ of its own" (ty_name u) c.cname
       | TVar n -> error loc "comparing values of the type parameter %s is not supported in a union" n
       | _ -> ()) ts;

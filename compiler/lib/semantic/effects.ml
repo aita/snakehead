@@ -175,12 +175,12 @@ let default_runs (m : meth) =
 let generated_dunder_name name =
   match name with "__str__" | "__format__" -> "__repr__" | n -> n
 
-let generates (c : cls) name =
-  let g = generic_of c in
-  g.dataclass && find_method g name = None
-  && (match name with "__eq__" -> g.deq | "__hash__" -> g.dhash | "__repr__" -> g.drepr | _ -> false)
+let generator_of (c : cls) name =
+  Types.generated_by (fun g -> match name with "__eq__" -> g.deq | "__hash__" -> g.dhash | "__repr__" -> g.drepr | _ -> false) name c
 
-let generated_key (c : cls) name = let g = generic_of c in Printf.sprintf "g:%s:%s.%s" g.cmod g.cname name
+let generates (c : cls) name = generator_of c name <> None
+
+let generated_key (c : cls) name = let g = Option.value (generator_of c name) ~default:(generic_of c) in Printf.sprintf "g:%s:%s.%s" g.cmod g.cname name
 
 let generated_nodes : (string, int) Hashtbl.t = Hashtbl.create 8
 let generated_of : (int, cls * string) Hashtbl.t = Hashtbl.create 8
@@ -195,7 +195,7 @@ let generated_node (c : cls) name =
     | None ->
       let n = -1 - Hashtbl.length generated_nodes in
       Hashtbl.replace generated_nodes k n;
-      Hashtbl.replace generated_of n (generic_of c, name);
+      Hashtbl.replace generated_of n (Option.get (generator_of c name), name);
       [ Callgraph.S n ]
   end
 
@@ -626,7 +626,7 @@ let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne_
    (Lexpr, Cpp_shape.needs_pre). *)
 let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
   match a.ty with
-  | TClass c when (c.dataclass && c.deq) || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
+  | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
     dunders_raises (cmp_dunders op) a
   | _ -> []
 
