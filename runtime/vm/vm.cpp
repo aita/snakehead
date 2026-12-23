@@ -5671,6 +5671,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 switch (opB(ins)) {
                 case 1: snakehead::detail::raise_no_attribute(nullptr, text.c_str()), raise_onward(); break;
                 case 2: snakehead::detail::raise_none_store(text.c_str()), raise_onward(); break;
+                case 3: snakehead::detail::raise_none_used(text.c_str()), raise_onward(); break;
+                case 4: snakehead::detail::raise_none_used(nullptr), raise_onward(); break;
                 default:
                     text[bar] = '\0';
                     snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, text.c_str(),

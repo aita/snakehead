@@ -8,6 +8,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
 
+- None in a value of type `T | Any` (typeshed's type of `Match.group()`; docs/types.md, "T | Any")
+  is a TypeError where the value is passed to a parameter, returned or assigned as a `T`
+  (`expected str, got NoneType`), where CPython goes on and fails at the first operation that does
+  not take None, or never.
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython

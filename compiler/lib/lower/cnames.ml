@@ -166,6 +166,7 @@ and cty ?(q = "") (t : ty) =
   | TAny -> "snakehead::Any"
   | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
+  | TMaybe t -> cty ~q (or_none t)
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
@@ -254,6 +255,7 @@ let rec error_value (t : ty) : C.expr option =
   | TClass c when not c.value -> Some (C.Id "nullptr")
   | TOptional _ | TType _ -> Some (C.Id "nullptr")
   | TLiteral (b, _) -> error_value b
+  | TMaybe t -> error_value (or_none t)
   | _ -> Some (C.Braced (None, []))
 
 (* -- literals --------------------------------------------------------------------- *)
@@ -347,6 +349,7 @@ let rec holds_references = function
   | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
   | TTuple ts | TUnion ts -> List.exists holds_references ts
   | TLiteral (b, _) -> holds_references b
+  | TMaybe t -> holds_references (or_none t)
   | _ -> true
 
 (* A value stored into the heap or a root, through the write barrier when its type holds

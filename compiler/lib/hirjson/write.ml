@@ -208,6 +208,7 @@ let rec ty w t : json =
     | TUnion ts -> node "union" [ ("members", list ty ts) ]
     | TAny -> node "any" []
     | TType t -> node "type" [ ("of", ty t) ]
+    | TMaybe t -> node "maybe" [ ("item", ty t) ]
     | TLiteral (t, ls) -> node "literal" [ ("base", ty t); ("values", list literal ls) ] in
   intern w.types v
 
@@ -405,6 +406,8 @@ and none_use : none_use -> json = function
   | Passed -> node "passed" []
   | Attr a -> node "attr" [ ("name", str a) ]
   | AttrStore a -> node "attr_store" [ ("name", str a) ]
+  | KeyOf -> node "key" []
+  | Raises s -> node "raises" [ ("text", str s) ]
 
 and callee w : callee -> json = function
   | Func f -> node "function" [ ("function", func w f) ]

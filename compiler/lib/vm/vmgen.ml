@@ -344,6 +344,7 @@ let rec base_ty (t : ty) =
   match t with
   | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) -> base_ty (List.assoc n !tsubst)
   | TLiteral (b, _) -> base_ty b
+  | TMaybe t -> base_ty (or_none t)
   | TFixed f -> if fixed_is_float f then TFloat else TInt
   | TSet _ | TFrozenSet _ -> TAny   (* a set of dynamic code (runtime/vm/dynamic.inc), its elements Anys *)
   | TDict (k, _) when not (dict_key_ok k) -> TAny   (* a dict of dynamic code: its keys and values Anys *)
@@ -378,6 +379,7 @@ let rec reflect_kind (t : ty) : int * bool * bool =
   | TFixed _ -> k "FIXED"
   | TEnum _ -> k "ENUM"
   | TLiteral (b, _) -> reflect_kind b
+  | TMaybe t -> reflect_kind (or_none t)
   | TClass c when c.value -> opaque "VALUE"
   | TClass c when is_typeddict c -> opaque "DICT"
   | TClass c when is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c -> opaque "CLASS"
@@ -455,6 +457,7 @@ let rec union_member_ok (t : ty) =
   | TInt | TFloat | TBool | TNone | TStr | TBytes | TByteArray | TList _ | TDict _ | TAny | TFunc _ -> true
   | TSet _ | TFrozenSet _ -> true   (* (a set of Anys, an Any as it is) *)
   | TClass c -> c.chost = None
+  | TMaybe t -> union_member_ok (or_none t)
   | TEnum e -> (match e.ekind with EPlain | EIntEnum | EStrEnum -> true | EFlag | EIntFlag -> false)   (* (its member boxed) *)
   | TTuple ts -> List.for_all union_member_ok ts   (* (a tuple of Anys, a typed copy read out) *)
   | TTupleOf e -> union_member_ok e
@@ -466,7 +469,7 @@ let type_ty (t : ty) =
   | TInt | TAny -> (match t with TEnum _ | TSet _ | TFrozenSet _ | TDict _ -> t | TLiteral (b, _) -> (match b with TEnum _ -> b | _ -> base_ty b) | _ -> base_ty t)
   | b -> b
 
-let union_ok (t : ty) = match t with TUnion ts -> List.for_all union_member_ok ts | _ -> false
+let union_ok (t : ty) = match Hir.base_ty t with TUnion ts -> List.for_all union_member_ok ts | _ -> false
 
 (* an enum the VM shows by its members (Enum, IntEnum, StrEnum: not a Flag, an int) *)
 let rec enum_of (t : ty) =
@@ -1062,9 +1065,12 @@ and into fc (x : expr) d =
        | AttrStore n -> (2, n)
        | Passed ->
          let where = match a.e with Field (_, c, f) -> Printf.sprintf "field '%s' of '%s'" f.fname c.cname | _ -> "a value" in
-         (0, where ^ "|" ^ py_name x.ty) in
+         (0, where ^ "|" ^ py_name x.ty)
+       | Raises s -> (3, s)
+       | KeyOf -> (4, "") in
      abc fc "NOTNONE" d kind 0;
-     word fc (const_index (KStr text))
+     word fc (const_index (KStr text));
+     if union_ok (base_ty a.ty) then member_of_reg fc loc d x.ty d
    | NarrowedAs (a, c, attr, use) ->
      (* the object if it is a c still; otherwise TypeError, or for None read for an attribute
         (or an attribute only c has) CPython's AttributeError (native "narrowed") *)
@@ -1075,7 +1081,7 @@ and into fc (x : expr) d =
        | Some n, _ -> (3, n)
        | None, Attr n -> (1, n)
        | None, AttrStore n -> (2, n)
-       | None, Passed -> (0, "") in
+       | None, (Passed | KeyOf | Raises _) -> (0, "") in
      abx fc "LOADI" (base + 2) (mode + 32768);
      let where = match a.e with Field (_, c, f) -> Printf.sprintf "field '%s' of '%s'" f.fname c.cname | _ -> "" in
      abx fc "LOADK" (base + 3) (const_index (KStr where));
@@ -1239,8 +1245,14 @@ and union_member fc loc (a : expr) m d =
   match base_ty m with
   | TNone -> abc fc "LOADNIL" d 0 0
   | TUnion _ | TOptional _ -> into fc a d   (* a member that is a union itself: the same Any *)
-  | TClass c when not c.cbuiltin -> let r = expr fc a in abc fc "UNBOX" d r 3; word fc (classref c); word fc 0
-  | _ -> let r = expr fc a in abc fc "UNBOX" d r 2; word fc (type_index loc m); word fc 0
+  | _ -> member_of_reg fc loc (expr fc a) m d
+
+(* ... out of a union in a register *)
+and member_of_reg fc loc r m d =
+  match base_ty m with
+  | TUnion _ | TOptional _ -> if r <> d then abc fc "MOV" d r 0
+  | TClass c when not c.cbuiltin -> abc fc "UNBOX" d r 3; word fc (classref c); word fc 0
+  | _ -> abc fc "UNBOX" d r 2; word fc (type_index loc m); word fc 0
 
 (* xs += ys and xs *= n of a list: the list itself extended or repeated, as list.__iadd__ and
    list.__imul__ (an alias sees it) *)

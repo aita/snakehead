@@ -52,6 +52,11 @@ type ty =
       (** Literal[...]: some values of int, str, bool or an Enum (the first type), in a canonical
           order. A storage type, as a fixed-width one is: a value of it reads as the underlying
           type (Widen), and C++ holds it as that type *)
+  | TMaybe of ty
+      (** `T | Any`, as typeshed types what is a T or None but seldom None (Match.group()): a T or
+          None. A storage type, as a Literal is: a value of it is held as a `T | None` and reads
+          as one (Widen), and as a T where a T is needed, None there raising what CPython does
+          (NotNone) *)
 
 and dview = VKeys | VValues | VItems
 
@@ -329,7 +334,9 @@ and edesc =
           tuple[T, ...]): each a value, or (true) a list or tuple spread out (`*xs`) *)
   | Format of fpart list
   | ToFloat of expr  (** an int used as a float *)
-  | Widen of expr  (** a fixed-width value read as an int or a float *)
+  | Widen of expr
+      (** a value of a storage type read as what it holds: a fixed-width value as an int or a float,
+          a Literal's as its type's, a TMaybe's as a `T | None` (or a `T | None` stored as one) *)
   | ToUnion of int * expr  (** a value as the union's member with this index *)
   | WidenUnion of expr  (** a union of some of the members as the union: the member it holds *)
   | UnionCast of expr  (** a union local narrowed to some of its members, as the union of those *)
@@ -375,6 +382,8 @@ and none_use =
   | Passed  (** passed on or stored: a TypeError (4.3 row 11) *)
   | Attr of string  (** its attribute or method read: CPython's AttributeError *)
   | AttrStore of string  (** its attribute stored: CPython's AttributeError for a store *)
+  | KeyOf  (** a TMaybe's value looked up in a dict of Ts: CPython's KeyError *)
+  | Raises of string  (** a TMaybe's value where a T is needed: a TypeError with this text *)
 
 and const = {
   kname : string;
@@ -811,6 +820,7 @@ let rec ty_name = function
   | TType t -> "type[" ^ ty_name t ^ "]"
   | TLiteral (_, []) -> "Never"
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
+  | TMaybe t -> ty_name t ^ " | Any"
 
 (* A Literal's value as Python writes it (mypy's form: 'a', 1, True, Color.RED). *)
 and lit_name b = function
@@ -841,8 +851,26 @@ let fixed_range = function
 (* What a fixed-width value reads as. *)
 let widened = function F32 | F64 -> TFloat | _ -> TInt
 
+(* A type whose values are pointers (an object, a generator, a function...): `T | None` of it
+   is a null pointer. *)
+let is_reference = function
+  | TClass c -> not c.value
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ | TType _ -> true
+  | _ -> false
+
+(* What a `T | Any` (TMaybe) is held as: a `T | None`. *)
+let or_none = function
+  | (TOptional _ | TNone) as t -> t
+  | TUnion ts when List.mem TNone ts -> TUnion ts
+  | TUnion ts -> TUnion (ts @ [ TNone ])
+  | t -> if is_reference t then TOptional t else TUnion [ t; TNone ]
+
+(* (a `T | Any` is the type a `T | None` is: mypy takes either for the other, inside a container
+   too, and they are held alike) *)
 let rec equal_ty a b =
   match (a, b) with
+  | TMaybe x, _ -> equal_ty (or_none x) b
+  | _, TMaybe y -> equal_ty a (or_none y)
   | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y | TCoro x, TCoro y | TJob x, TJob y -> equal_ty x y
   | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
   | TGen _, _ | _, TGen _ -> false
@@ -866,7 +894,7 @@ let rec equal_ty a b =
 let rec mentions_var n = function
   | TVar m -> m = n
   | TClass c -> List.exists (mentions_var n) c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_var n t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t | TMaybe t -> mentions_var n t
   | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
   | TDict (a, b) | TDictView (_, a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
@@ -876,15 +904,15 @@ let rec mentions_var n = function
 let rec has_type_var = function
   | TVar _ -> true
   | TClass c -> List.exists has_type_var c.targs
-  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> has_type_var t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t | TMaybe t -> has_type_var t
   | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
   | TDict (a, b) | TDictView (_, a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts
   | TFunc (ps, r) -> List.exists has_type_var ps || has_type_var r
   | _ -> false
 
-(* A Literal type as the type C++ holds it as; other types as they are. *)
-let base_ty = function TLiteral (b, _) -> b | t -> t
+(* A Literal type or a `T | Any` as the type C++ holds it as; other types as they are. *)
+let base_ty = function TLiteral (b, _) -> b | TMaybe t -> or_none t | t -> t
 
 
 let is_flag (en : enum_) = en.ekind = EFlag || en.ekind = EIntFlag
@@ -924,7 +952,7 @@ let nt_ordered c =
 (* The user classes a type names (their definitions), onto [acc]. *)
 let rec classes_in_ty acc = function
   | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
-  | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> classes_in_ty acc t
+  | TList t | TTupleOf t | TOptional t | TMaybe t | TIter t | TSet t | TFrozenSet t -> classes_in_ty acc t
   | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
   | TDict (k, v) | TDictView (_, k, v) -> classes_in_ty (classes_in_ty acc k) v
   | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)

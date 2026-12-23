@@ -16,6 +16,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   (* a generator: an iterator of dynamic code over its values *)
   | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
+  | TMaybe t -> box_text ~field (or_none t) c
   | _ -> None
 
 (* An Any [v] as a [t], or None *)

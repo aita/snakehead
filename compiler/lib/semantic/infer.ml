@@ -421,7 +421,7 @@ let aliases_in (u : unit_in) : (string * ty) list =
    rename every hint of that type in the module, those that mean the type itself too. *)
 let spelled_compound (t : ty) =
   match t with
-  | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TDict _ | TSet _ | TFrozenSet _ | TUnion _ | TFunc _ -> true
+  | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TDict _ | TSet _ | TFrozenSet _ | TUnion _ | TMaybe _ | TFunc _ -> true
   | TClass { origin = Some _; _ } -> true
   | _ -> false
 
@@ -468,6 +468,7 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TTuple ts -> "tuple[" ^ String.concat ", " (List.map h ts) ^ "]"
   | TTupleOf t -> "tuple[" ^ h t ^ ", ...]"
   | TOptional t -> h t ^ " | None"
+  | TMaybe t -> h t ^ " | Any"
   | TIter t -> "Iterator[" ^ h t ^ "]"
   | TGen (y, s, r) -> "Generator[" ^ h y ^ ", " ^ h s ^ ", " ^ h r ^ "]"
   | TDict (k, v) -> "dict[" ^ h k ^ ", " ^ h v ^ "]"
@@ -753,6 +754,7 @@ let rec resolve (t : ty) = match t with
     (try function_type (String.sub n 4 (String.length n - 4)) with Unwritable _ -> t)
   | TList t -> TList (resolve t) | TSet t -> TSet (resolve t) | TDict (a, b) -> TDict (resolve a, resolve b)
   | TTuple ts -> TTuple (List.map resolve ts) | TOptional t -> TOptional (resolve t)
+  | TMaybe t -> TMaybe (resolve t)
   | t -> t
 
 let rec all_stmts (b : A.stmt list) = List.concat_map (fun (s : A.stmt) -> s :: List.concat_map all_stmts (W.blocks s)) b

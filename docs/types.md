@@ -663,7 +663,7 @@ same tree as CPython's `ast`).
 
 `Any` only where it is written (SPEC.md 3.2): `x: Any`, `list[Any]`, `dict[str, Any]`,
 `-> Any`, a field or a parameter of type `Any`. `Any | None` is `Any` (a box holds None too);
-a union of `Any` with other types is rejected.
+a union of `Any` with one other type is a `T | Any` (below); with more it is rejected.
 
 - **The box.** An `Any` is a `snakehead::Any` (`runtime/include/snakehead/any.hpp`), a value of 16
   bytes: a tag and a payload. The tag is a `snakehead::Descriptor`, the type identity the collector
@@ -730,6 +730,32 @@ a union of `Any` with other types is rejected.
   row 10's text here, `expected int, got str`).
   An overload giving another type (a tuple, `None`...) under an `Any` result is rejected.
   An `Any` argument picks no overload until it is narrowed: it fits no concrete parameter.
+
+### T | Any
+
+typeshed types what is a `T` or `None`, but which a program seldom has to test for None, `T | Any`
+(`Match.group()`), and mypy lets it be used as a `T`. Snakehead reads such an annotation as "a T
+that may be None" (`Hir.TMaybe`), in a standard module or in the program; it holds nothing else.
+
+- It is held as a `T | None` and is one wherever None may go: printed, compared with `==`, tested
+  (`x is None`, `if x:`, `match`), which narrows it, stored in a `T | None` or in another
+  `T | Any`. A variable, a list's items, a dict's values without an annotation keep the type.
+- Where a `T` is needed, it is read as one, and None there raises (`Types.settle`, which wraps it
+  in a `NotNone` with its use, `Hir.none_use`). What it raises is what CPython does, with its text:
+  an attribute or a method is AttributeError (`'NoneType' object has no attribute 'upper'`);
+  arithmetic, an order, an index, `len()`, `int()`, a loop, a call and the like are TypeError
+  (`Check.none_operands`, `none_ordered`, `none_argument`); a key looked up in a dict of `T`s is
+  KeyError, and None is `in` no container of `T`s.
+- Passed to a parameter, returned, or assigned to a variable of type `T`, None is a TypeError of
+  Snakehead's own (`expected str, got NoneType`): a `T` cannot hold it, while CPython goes on until
+  it is used. An operand is tested as it is evaluated, before the operands after it.
+- A `list[T | Any]` is not held as a `list[T]` is, though mypy takes one for the other. Where the
+  other is expected, a new value (a call's result, a display) becomes a new list of its items, each
+  read as a `T`, and so does a dict; a tuple, which cannot change, always does. One that a variable
+  holds is an error, which says to annotate it where it is made
+  (`tests/rejects/maybe_list_passed.py`).
+
+`tests/cases/maybe_none.py`, `maybe_none_kinds.py` and `maybe_none_places.py`.
 
 ## mypy --strict
 

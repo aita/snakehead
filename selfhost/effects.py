@@ -971,7 +971,13 @@ class Effects:
             case UnionGet(Expr(e=Field() | Local(Var(boxed=True)))) | UnionCast(Expr(e=Field() | Local(Var(boxed=True)) | Call(CFunc(), _))):
                 return self.err("TypeError")
             case NotNone(_, use):
-                return self.err("TypeError") if use == "passed" else self.err("AttributeError")
+                match use:
+                    case "passed" | "raises":
+                        return self.err("TypeError")
+                    case "key":
+                        return self.err("KeyError")
+                    case _:
+                        return self.err("AttributeError")
             case Field():
                 return self.err("AttributeError") if self.checked(x) != "" else []
             case NarrowedAs():

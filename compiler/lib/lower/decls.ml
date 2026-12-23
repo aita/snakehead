@@ -1019,7 +1019,7 @@ let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else C.Arrow
 (* == between two values of a field, as CPython's tuple of fields compares them *)
 let field_eq (c : cls) (f : field) =
   let n = Semantic.Names.cpp f.fname in
-  match f.fty with
+  match base_ty f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
   | TClass k when reflects_eq k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
@@ -1399,6 +1399,7 @@ let var_decl (v : var) =
     | TList _ | TDict _ | TSet _ | TByteArray -> Some (cty t ^ "::of_object(nullptr)")
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
     | TOptional t' -> unset t'
+    | TMaybe t' -> unset (or_none t')
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")
     | TUnion ts when List.mem TNone ts -> Some (cty t ^ "{std::monostate{}}")

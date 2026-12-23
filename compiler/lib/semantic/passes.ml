@@ -71,7 +71,7 @@ let check_hashed (p : program) =
       if cls.tparams <> [] then Syntax.Diag.error cls.cloc "a generic dataclass as a dict key or set element (hashed by its fields) is not supported yet";
       cls.hashed <- true;
       List.iter (fun (f : field) ->
-          let ok = match f.fty with
+          let ok = match (match f.fty with TMaybe t -> or_none t | t -> t) with
             | TInt | TStr | TBool | TEnum _ -> true
             | TClass k when find_method k "__hash__" <> None -> true
             | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
@@ -89,7 +89,7 @@ let check_hashed (p : program) =
   and parts = function
     | TClass k when Types.hashed_by_fields k -> hashed (generic_of k)
     | TTuple ts | TUnion ts -> List.iter parts ts
-    | TTupleOf t | TOptional t -> parts t
+    | TTupleOf t | TOptional t | TMaybe t -> parts t
     | _ -> () in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
 
@@ -134,7 +134,7 @@ let cpython_diffs (p : program) =
   let rec holds_float = function
     | TFloat -> true
     | TTuple ts -> List.exists holds_float ts
-    | TTupleOf t | TList t | TOptional t | TDict (_, t) -> holds_float t
+    | TTupleOf t | TList t | TOptional t | TMaybe t | TDict (_, t) -> holds_float t
     | TUnion ts -> List.exists holds_float ts
     | _ -> false in
   (* a container of floats, itself or a union's member (a float alone compares by value in CPython
@@ -188,7 +188,7 @@ let cpython_diffs (p : program) =
   (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
   let rec str_set = function
     | TSet t | TFrozenSet t -> has_str t || str_set t
-    | TList t | TTupleOf t | TOptional t | TDictView (_, _, t) -> str_set t
+    | TList t | TTupleOf t | TOptional t | TMaybe t | TDictView (_, _, t) -> str_set t
     | TDict (k, v) -> str_set k || str_set v
     | TTuple ts | TUnion ts -> List.exists str_set ts
     | _ -> false in

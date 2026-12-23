@@ -247,6 +247,7 @@ and type_row r j : ty =
       | "union" -> TUnion (many "members")
       | "any" -> TAny
       | "type" -> TType (one "of")
+      | "maybe" -> TMaybe (one "item")
       | "literal" -> TLiteral (one "base", get o "values" (list literal))
       | k -> unknown "type" k)
 
@@ -424,6 +425,8 @@ and none_use j : none_use =
       | "passed" -> Passed
       | "attr" -> Attr (get o "name" str)
       | "attr_store" -> AttrStore (get o "name" str)
+      | "key" -> KeyOf
+      | "raises" -> Raises (get o "text" str)
       | k -> unknown "use" k)
 
 and callee r j =

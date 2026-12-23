@@ -35,6 +35,7 @@ let path_id base f =
 let rec narrow_key (x : expr) =
   match x.e with
   | Local v -> Some v.vid
+  | Widen ({ ty = TMaybe _; _ } as y) -> narrow_key y
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
   | NarrowedAs (y, _, None, _) | NotNone (y, _) -> narrow_key y   (* a narrowed field, tested again *)
@@ -125,7 +126,7 @@ let drop_lit_fields narrowed = List.filter (fun (id, _) -> not (is_lit_field id)
 (* Types whose comparisons and hashing run no code of the program's. *)
 let rec plain_ty = function
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TLiteral _ | TEnum _ | TFixed _ -> true
-  | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t -> plain_ty t
+  | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t | TMaybe t -> plain_ty t
   | TDict (k, v) | TDictView (_, k, v) -> plain_ty k && plain_ty v
   | TTuple ts | TUnion ts -> List.for_all plain_ty ts
   | _ -> false
@@ -344,23 +345,27 @@ let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
 
 (* A read of local [v]: as what a test narrowed it to. *)
 let local_expr fs (v : var) loc =
-  let ty = match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty in
-  match (v.vty, ty) with
+  match (v.vty, List.assoc_opt v.vid fs.narrowed) with
+  | TMaybe _, None -> mk (Local v) v.vty loc
+  | _, narrowed ->
+  let vty = match v.vty with TMaybe t -> or_none t | t -> t in
+  let ty = Option.value narrowed ~default:vty in
+  match (vty, ty) with
   | TUnion _, TUnion _ ->
     (* narrowed to some members: still the union, which converts to theirs where expected *)
-    let x = mk (Local v) v.vty loc in
+    let x = mk (Local v) vty loc in
     fctx.narrowed_reads <- (x, ty) :: fctx.narrowed_reads;
     x
-  | TUnion ts, _ when subclass_of_member ts ty <> None -> read_as_subclass (mk (Local v) v.vty loc) (Option.get (subclass_of_member ts ty))
+  | TUnion ts, _ when subclass_of_member ts ty <> None -> read_as_subclass (mk (Local v) vty loc) (Option.get (subclass_of_member ts ty))
   | TUnion ts, _ ->
     (* narrowed to one member: that member's value *)
-    mk (UnionGet (mk (Local v) v.vty loc, member_index ts ty)) ty loc
+    mk (UnionGet (mk (Local v) vty loc, member_index ts ty)) ty loc
   | TAny, t when t <> TAny -> any_get (mk (Local v) TAny loc) t
   (* a local in a cell that a nested function assigns (nonlocal): a call may have changed it, so
      it is read again with a check, as a narrowed field is (SPEC.md 4.3 rows 10, 11) *)
   | (TClass b | TOptional (TClass b)), TClass d when v.boxed && d != b && not d.value ->
-    mk (NarrowedAs (mk (Local v) v.vty loc, d, None, Passed)) ty loc
-  | TOptional (TClass b), TClass d when v.boxed && d == b -> mk (NotNone (mk (Local v) v.vty loc, Passed)) ty loc
+    mk (NarrowedAs (mk (Local v) vty loc, d, None, Passed)) ty loc
+  | TOptional (TClass b), TClass d when v.boxed && d == b -> mk (NotNone (mk (Local v) vty loc, Passed)) ty loc
   | _ -> mk (Local v) ty loc
 
 (* A field read where a test narrowed it: as the member left (an `is not None` one checked
@@ -377,7 +382,10 @@ let narrowed_field fs (x : expr) =
     match (x.ty, lit_narrowed id) with
     | (TLiteral _ | TEnum _), Some t -> { x with ty = t }
     | _ ->
-    match (List.assoc_opt id fs.narrowed, x.ty) with
+    let narrowed = List.assoc_opt id fs.narrowed in
+    (* a `T | Any` narrowed: read as the `T | None` it is *)
+    let x = match x.ty with TMaybe t when narrowed <> None -> { x with ty = or_none t } | _ -> x in
+    match (narrowed, x.ty) with
     | Some (TClass d), (TClass b | TOptional (TClass b)) when d != b && not d.value ->
       (* narrowed to a subclass by isinstance() or `type(x) is C`: checked again where it is read *)
       mk (NarrowedAs (x, d, None, Passed)) (TClass d) x.loc
@@ -573,7 +581,7 @@ let add_missing narrowed more =
    field of type [fty] narrows the field to, as mypy does: the optional's value, or the union's
    member it is. None for a value that may be None or is no one member. *)
 let assigned_narrowing fty given =
-  match (fty, given) with
+  match ((match fty with TMaybe t -> or_none t | t -> t), given) with
   | _, (TNone | TOptional _ | TUnion _) -> None
   | TOptional t, _ -> Some t
   | TUnion ts, _ when List.exists (equal_ty given) ts -> Some given

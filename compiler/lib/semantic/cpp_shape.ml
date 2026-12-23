@@ -430,6 +430,7 @@ let rec ty_key = function
       | ts -> List.map ty_key ts in
     c.cmod ^ "." ^ c.cname ^ "[" ^ String.concat "," args ^ "]"
   | TOptional t -> ty_key t ^ "|None"
+  | TMaybe t -> ty_key (or_none t)
   | TList t -> "list[" ^ ty_key t ^ "]"
   | TDict (k, v) -> "dict[" ^ ty_key k ^ "," ^ ty_key v ^ "]"
   | TSet t -> "set[" ^ ty_key t ^ "]"

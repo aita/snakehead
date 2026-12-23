@@ -97,7 +97,7 @@ let check_job (site : loc) (root : func) =
   and ty path loc (t : ty) =
     match t with
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ | TExcType | TTraceback | TVar _ | TAny -> ()
-    | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t -> ty path loc t
+    | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t | TMaybe t -> ty path loc t
     | TExecutor -> fail path loc "uses an InterpreterPoolExecutor (a job inside a job is not supported yet)"
     | TTuple ts | TUnion ts -> List.iter (ty path loc) ts
     | TGen (a, b, c) -> List.iter (ty path loc) [ a; b; c ]

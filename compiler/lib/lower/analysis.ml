@@ -72,7 +72,7 @@ let first_length_change (body : stmt list) : string option =
     match t with
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ -> true
     | TEnum en -> en.estr = None && en.erepr = None && not (List.mem_assoc "__format__" en.emethods)
-    | TLiteral (t, _) | TList t | TSet t | TFrozenSet t | TTupleOf t -> plain t
+    | TLiteral (t, _) | TMaybe t | TList t | TSet t | TFrozenSet t | TTupleOf t -> plain t
     | TTuple ts | TUnion ts -> List.for_all plain ts
     | TDict (k, v) | TDictView (_, k, v) -> plain k && plain v
     | _ -> false

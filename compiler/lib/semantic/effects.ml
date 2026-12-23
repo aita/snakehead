@@ -142,7 +142,7 @@ let classes_in (t : ty) =
         seen := g :: !seen;
         if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
       end
-    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
+    | TList x | TTupleOf x | TOptional x | TMaybe x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
     | TVar _ -> List.iter (fun c -> go (TClass c)) !Type_args.classes   (* any class the program gives a type parameter *)
@@ -218,7 +218,7 @@ let rec hashed_in (t : ty) =
   match t with
   | TDict (k, v) | TDictView (_, k, v) -> classes_in k @ hashed_in v
   | TSet x | TFrozenSet x -> classes_in x
-  | TList x | TTupleOf x | TOptional x -> hashed_in x
+  | TList x | TTupleOf x | TOptional x | TMaybe x -> hashed_in x
   | TTuple xs | TUnion xs -> List.concat_map hashed_in xs
   | _ -> []
 
@@ -523,7 +523,7 @@ let rec hashes_float (t : ty) =
   match t with
   | TFloat | TVar _ -> true
   | TTuple xs | TUnion xs -> List.exists hashes_float xs
-  | TTupleOf x | TOptional x -> hashes_float x
+  | TTupleOf x | TOptional x | TMaybe x -> hashes_float x
   | _ -> false
 
 let keyed_by_float (t : ty) =
@@ -593,7 +593,8 @@ let op_raises (e : expr) =
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
-  | NotNone (_, Passed) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
+  | NotNone (_, KeyOf) -> [ key_error ]
+  | NotNone (_, (Passed | Raises _)) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
   | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
   (* a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a

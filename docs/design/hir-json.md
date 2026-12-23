@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 6**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -52,6 +52,8 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 2: the document has `type_arguments`.
 - Version 3: a method has `traceback_name`, as a function.
 - Version 4: `called_by_c`.
+- Version 6: the type `maybe` (`T | Any`), and the uses `key` and `raises` of a failed test. (5 is
+  given to the parameter kind `var_keywords`.)
 
 ## The document
 
@@ -61,7 +63,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `2` |
+| `version` | `6` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -145,6 +147,7 @@ module, assigned by its `init`.
 | `enum` | `enum`: enum | |
 | `union` | `members`: [type] | a union other than `optional`, in the canonical order (by name, `none` last) |
 | `literal` | `base`: type; `values`: [node] | `Literal[...]`: `int` (`value`: int64), `str` (`value`: str), `bool` (`value`: bool), `enum` (`member`: position) |
+| `maybe` | `item`: type | `T \| Any`: a T or None, held as a `T \| None` |
 | `fixed` | `fixed`: `i8` `i16` `i32` `i64` `u8` `u16` `u32` `u64` `f32` `f64` | a fixed-width type |
 | `function` | `params`: [type]; `result`: type | `Callable[[A], R]` |
 | `generator` | `yields`, `sends`, `returns`: type | `Generator[Y, S, R]` |
@@ -326,7 +329,7 @@ place needs.
 | `list`, `tuple` | `items` | |
 | `pack` | `items`: `{value, spread}` | the value of a `*args` parameter; `spread`: a `*xs` |
 | `format` | `parts`: `text` (`value`: str), `value` (`value`: expression), `fixed` (`value`; `digits`: `:.2f`) | an f-string |
-| `to_float`, `widen` | `value` | an int as a float; a fixed-width or Literal value as its plain type |
+| `to_float`, `widen` | `value` | an int as a float; a fixed-width or Literal value as its plain type, a `maybe` as a union with None (or such a union as one) |
 | `to_union` | `member`: position; `value` | a value as a union's member |
 | `widen_union`, `union_cast` | `value` | a union as a wider one; as a narrower one |
 | `union_get`, `is_instance` | `value`, `member` | the member a union is known to hold; whether it holds it |
@@ -343,7 +346,8 @@ place needs.
 
 - `order` lists positions in `args`: the first is evaluated first (Python's order in the source).
 - `use` says which error a failed test is: `passed` (TypeError), `attr` or `attr_store` (`name`: str;
-  AttributeError of a read or a store).
+  AttributeError of a read or a store), `key` (KeyError, a dict's key), `raises` (`text`: str; a
+  TypeError with that text).
 - A comparison's `op`: `eq` `ne` `lt` `le` `gt` `ge` `is` `is_not` `in` `not_in`.
 
 ### Callees

@@ -219,10 +219,72 @@ let def_time_var_read loc n =
    module variables in CPython (clause_name_read). *)
 let top_scope : fscope option ref = ref None
 
-let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
+(* What a value of type `T | Any` (Hir.TMaybe) raises for None in the arguments of a built-in
+   function being checked: by the argument, as written *)
+let settles : (A.expr * none_use) list ref = ref []
+
+(* CPython's text where a built-in function [n] is given None as its argument [k] of [count];
+   None where it takes None *)
+let none_argument n k count =
+  let iterable = Some "'NoneType' object is not iterable" and index = Some "'NoneType' object cannot be interpreted as an integer" in
+  match n with
+  | "len" -> Some "object of type 'NoneType' has no len()"
+  | "int" when count = 1 -> Some "int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"
+  | "int" when k = 0 -> Some "int() can't convert non-string with explicit base"
+  | "int" -> index
+  | "float" -> Some "float() argument must be a string or a real number, not 'NoneType'"
+  | "ord" -> Some "ord() expected string of length 1, but NoneType found"
+  | "abs" -> Some "bad operand type for abs(): 'NoneType'"
+  | "round" when k = 0 -> Some "type NoneType doesn't define __round__ method"
+  | "chr" | "hex" | "oct" | "bin" | "range" -> index
+  | "sum" | "sorted" | "any" | "all" | "iter" | "enumerate" | "list" | "tuple" | "set" | "frozenset" | "dict" when k = 0 -> iterable
+  | "min" | "max" when count = 1 -> iterable
+  (* (%T: the type it is of otherwise, as the arguments it is compared with are) *)
+  | "min" | "max" ->
+    let sign = if n = "min" then "<" else ">" in
+    Some (Printf.sprintf (if k = 0 then "'%s' not supported between instances of '%%T' and 'NoneType'"
+                          else "'%s' not supported between instances of 'NoneType' and '%%T'") sign)
+  | "map" | "filter" when k > 0 -> iterable
+  | "zip" -> iterable
+  | "reversed" -> Some "'NoneType' object is not reversible"
+  | "next" when k = 0 -> Some "'NoneType' object is not an iterator"
+  | _ -> None
+
+(* A text of [none_argument], split where the type's name goes (%T) *)
+let split_on_type s =
+  let rec go i =
+    if i + 1 >= String.length s then [ s ]
+    else if s.[i] = '%' && s.[i + 1] = 'T' then [ String.sub s 0 i; String.sub s (i + 2) (String.length s - i - 2) ]
+    else go (i + 1) in
+  go 0
+
+(* A type's name in CPython's messages *)
+let type_word (t : ty) =
+  let n = ty_name t in
+  match String.index_opt n '[' with Some i -> String.sub n 0 i | None -> n
+
+(* [f ()] with these [uses] of the arguments (settles) *)
+let settling uses f =
+  let saved = !settles in
+  settles := uses @ saved;
+  Fun.protect ~finally:(fun () -> settles := saved) f
+
+let rec check_expr fs ?expected (e : A.expr) : expr =
+  let outer = !Types.scope in
+  Types.scope := Some fs;
+  let x = widen (check_expr_ fs ?expected e) in
+  if outer <> None then Types.scope := outer;
+  match !settles with
+  | [] -> x
+  | l ->
+    match x.e, List.assq_opt e l with
+    | Widen { ty = TMaybe t; _ }, Some (Raises text) -> settle (Raises (String.concat (type_word t) (split_on_type text))) x
+    | _, Some use -> settle use x
+    | _, None -> x
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
   let loc = e.loc in
+  let expected = match expected with Some (TMaybe t) -> Some (or_none t) | e -> e in
   (* a lambda or a function's name where `str | Callable[...]` is expected: as the Callable *)
   let expected = match expected, e.desc with
     | Some (TUnion ts), (A.Lambda _ | A.Name _) -> (match List.find_opt (function TFunc _ -> true | _ -> false) ts with Some f -> Some f | None -> expected)
@@ -354,6 +416,13 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
           (* (an object of a subclass, or None, is that pointer) *)
           (match t with TClass _ | TOptional _ when not (equal_ty y.ty t) -> { y with ty = t } | _ -> y)
         | None -> unwiden (check_expr fs x)) elts slots in   (* (u8(1), u8(2)): a tuple[u8, u8], as mypy infers *)
+    (* a `T | Any` (Hir.TMaybe) where a T is expected *)
+    let es = match expected with
+      | Some (TTuple ts) when List.length ts = List.length es ->
+        List.map2 (fun t (x : expr) -> match x.ty with
+            | TMaybe u when equal_ty t u -> expect_ty x.loc ~target:t (widen x)
+            | _ -> x) ts es
+      | _ -> es in
     List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
   | A.JoinedStr parts -> fstring fs loc parts
@@ -478,7 +547,7 @@ and check_unary fs loc op (a : A.expr) =
     let x = check_expr fs a in
     dunder_of fs loc x (match x.ty with TClass c -> c | _ -> assert false) (Option.get (Dunders.unop op)) [] ~order:[ 0 ]
   | A.USub -> (
-    let a = enum_as_value (as_bound (check_expr fs a)) in
+    let a = enum_as_value (as_bound (settle (Raises "bad operand type for unary -: 'NoneType'") (check_expr fs a))) in
     if dyn_any [ a ] then dyn "neg" TAny loc [ a ] else
     match a.ty with
     | _ when fixed_int_of a <> None -> mk (Neg (unwiden a)) (unwiden a).ty loc   (* wraps *)
@@ -492,7 +561,7 @@ and check_unary fs loc op (a : A.expr) =
       mk (Neg a) a.ty loc   (* a constrained type parameter of int and float *)
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
   | A.UAdd ->
-    let a = enum_as_value (as_bound (check_expr fs a)) in
+    let a = enum_as_value (as_bound (settle (Raises "bad operand type for unary +: 'NoneType'") (check_expr fs a))) in
     if dyn_any [ a ] then dyn "pos" TAny loc [ a ] else
     if fixed_int_of a <> None then unwiden a   (* +x keeps the type *)
     else if a.ty = TInt || a.ty = TFloat then a
@@ -500,7 +569,7 @@ and check_unary fs loc op (a : A.expr) =
     else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.Not -> mk (Not (check_cond fs a)) TBool loc
   | A.Invert -> (
-    let x = check_expr fs a in
+    let x = settle (Raises "bad operand type for unary ~: 'NoneType'") (check_expr fs a) in
     match x.ty with
     | TEnum en when is_flag en -> flag_invert loc x
     | _ when dyn_any [ x ] -> dyn "invert" TAny loc [ x ]
@@ -545,6 +614,10 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
       (b, branch else_n ?expected o) in
   fs.narrowed <- saved;
   (match expected with
+  | _ when (match expected with Some (TAny | TUnion _ | TOptional _) -> false | _ -> true) && maybe_joined b o <> None ->
+    (* `m.group(1) if m else ""`: a `T | Any` (Hir.TMaybe) as one of the branches is *)
+    let j = Option.get (maybe_joined b o) in
+    mk (IfExp (t, expect_ty b.loc ~target:j b, expect_ty o.loc ~target:j o)) j loc
   | Some TAny when not (equal_ty b.ty o.ty) ->
     (* `x if c else None` where an Any is expected: each branch boxed *)
     mk (IfExp (t, to_any b.loc b, to_any o.loc o)) TAny loc
@@ -601,6 +674,14 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
     in
     mk (IfExp (t, b, o)) ty loc)
 
+(* The type of two values one of which is of a type `T | Any` (Hir.TMaybe), the other of that
+   type, of T or None: that type *)
+and maybe_joined (a : expr) (b : expr) =
+  let one (x : expr) (y : expr) = match x.e with
+    | Widen { ty = TMaybe t as m; _ } when equal_ty t y.ty || y.ty = TNone || equal_ty (or_none t) y.ty -> Some m
+    | _ -> None in
+  match one a b with Some m -> Some m | None -> one b a
+
 (* Color["RED"]: an Enum's member by name *)
 and enum_subscript fs loc (en : enum_) (i : A.expr) =
   match i.desc with
@@ -624,7 +705,19 @@ and dyn_slice_bounds fs loc lo hi st =
 
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
-  let v = check_expr fs v in
+  let v = settle (Raises "'NoneType' object is not subscriptable") (check_expr fs v) in
+  let index what = [ (i, Raises (what ^ " indices must be integers or slices, not NoneType")) ] in
+  let uses = match v.ty with
+    | TStr -> [ (i, Raises "string indices must be integers, not 'NoneType'") ]
+    | TBytes -> [ (i, Raises "byte indices must be integers or slices, not NoneType") ]
+    | TByteArray -> index "bytearray"
+    | TList _ -> index "list"
+    | TTuple _ | TTupleOf _ -> index "tuple"
+    | TDict (k, _) when not (takes_none k) -> [ (i, KeyOf) ]
+    | _ -> [] in
+  settling uses (fun () -> check_subscript_ fs loc v i)
+
+and check_subscript_ fs loc (v : expr) (i : A.expr) =
   if dyn_any [ v ] then begin
     match i.desc with
     | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
@@ -742,8 +835,13 @@ and list_lit fs ?expected loc (elts : A.expr list) =
     match joined_items fs first f rest with
     | Some (t, es) -> mk (ListLit es) (TList t) loc
     | None ->
-    let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') rest in
-    mk (ListLit (f :: es)) (TList f.ty) loc
+    let es = List.map (fun x -> (x.A.loc, check_expr fs ~expected:f.ty x)) rest in
+    let t = join_maybe f (List.map snd es) in
+    mk (ListLit (expect_ty first.loc ~target:t f :: List.map (fun (l, x) -> expect_ty l ~target:t x) es)) (TList t) loc
+
+(* The type of a display's items, the first [f]'s, or with a `T | Any` (Hir.TMaybe) among them that *)
+and join_maybe (f : expr) (xs : expr list) =
+  match List.find_map (fun x -> maybe_joined f x) xs with Some m -> m | None -> f.ty
 
 (* The items of a list or set literal without a type expected whose first item is an object of
    a class or None: their join (mypy's: the nearest common base class, T | None) is the element
@@ -824,7 +922,12 @@ and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
     let k' = unwiden (check_expr fs k) in
     let v' = unwiden (check_expr fs (List.hd vs)) in
     require_hashable `Key k.loc k'.ty;
-    dict_lit fs loc ~first:(k', v') k'.ty v'.ty keys vs
+    (* (a display among the others is of no `T | Any` type) *)
+    let others = List.filter_map (fun (v : A.expr) -> match v.desc with
+        | A.Constant _ | A.List _ | A.Dict _ | A.Set _ | A.Tuple _ | A.ListComp _ -> None
+        | _ -> Some (check_expr fs ~expected:v'.ty v)) (List.tl vs) in
+    let vt = join_maybe v' others in
+    dict_lit fs loc ~first:(k', expect_ty (List.hd vs).loc ~target:vt v') k'.ty vt keys vs
 
 (* {**d, "k": v, ...}: CPython copies the unpacked dict at its place and merges the entries in
    order, a later key winning. Checked as a chain of merges: an empty dict, then each unpacked
@@ -927,12 +1030,12 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     (* a generic call's type parameters not inferred yet (T'1); the enclosing generic
        function's own (T) are known *)
     let rec open_ = function TVar n -> String.contains n '\'' | t -> has_type_var t && List.exists open_ (match t with
-        | TList t | TSet t | TOptional t | TIter t -> [ t ] | TDict (a, b) -> [ a; b ]
+        | TList t | TSet t | TOptional t | TMaybe t | TIter t -> [ t ] | TDict (a, b) -> [ a; b ]
         | TTuple ts | TUnion ts -> ts | TFunc (ps, r) -> r :: ps | _ -> []) in
     List.iter (fun t -> if open_ t then error loc "the parameter types of this lambda are not known yet: pass the arguments that fix them first") pts;
     let inner = closure_scope fs ~ret:r params [] in
     (* a result type a generic call has yet to infer: the body's type *)
-    let x = if open_ r then check_expr inner body else expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
+    let x = if open_ r then (let x = check_expr inner body in if maybe_none x then unwiden x else x) else expect_ty body.loc ~target:r (check_expr inner ~expected:r body) in
     let r = if open_ r then x.ty else r in
     let s = mk_stmt (if r = TNone then ExprStmt x else Return (Some x)) body.loc in
     mk (Closure (make_closure fs inner "lambda" loc params r [ s ])) (TFunc (pts, r)) loc
@@ -1274,6 +1377,7 @@ and check_attribute fs loc (base : A.expr) attr =
   | _ -> field_access fs loc (check_expr fs base) attr
 
 and field_access fs loc (b : expr) attr =
+  let b = settle (Attr attr) b in
   let given = b in
   let b = attribute_read (as_bound b) attr in
   match b.ty with
@@ -1598,7 +1702,29 @@ and tuple_of_operand loc target (x : expr) =
   | TTupleOf t, TTuple us when List.for_all (equal_ty t) us -> expect_ty loc ~target x
   | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
 
+(* The operands of a binary operator where they are of a type `T | Any` (Hir.TMaybe): Ts, None
+   raising CPython's TypeError *)
+and none_operands op (a : expr) (b : expr) =
+  if not (maybe_none a || maybe_none b) || (op = A.Mod && a.ty = TStr && not (maybe_none a)) then (a, b)
+  else begin
+    let sign = match op with
+      | A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | A.Div -> "/" | A.FloorDiv -> "//" | A.Mod -> "%" | A.Pow -> "** or pow()"
+      | A.LShift -> "<<" | A.RShift -> ">>" | A.BitAnd -> "&" | A.BitOr -> "|" | A.BitXor -> "^" | A.MatMult -> "@" in
+    let word (x : expr) = match x.e with Widen { ty = TMaybe t; _ } -> type_word t | _ -> type_word x.ty in
+    let wa = word a and wb = word b in
+    let unsupported = Printf.sprintf "unsupported operand type(s) for %s: '%s' and '%s'" sign in
+    let left = if op = A.Mult && List.mem wb [ "str"; "list"; "tuple"; "bytes" ] then "can't multiply sequence by non-int of type 'NoneType'"
+      else unsupported "NoneType" wb in
+    let right = match op, wa with
+      | A.Add, ("str" | "list" | "tuple") -> Printf.sprintf "can only concatenate %s (not \"NoneType\") to %s" wa wa
+      | A.Add, "bytes" -> "can't concat NoneType to bytes"
+      | A.Mult, ("str" | "list" | "tuple" | "bytes") -> "can't multiply sequence by non-int of type 'NoneType'"
+      | _ -> unsupported wa "NoneType" in
+    (settle (Raises left) a, settle (Raises right) b)
+  end
+
 and check_binop fs loc op (a : expr) (b : expr) =
+  let a, b = none_operands op a b in
   let is_tuple (x : expr) = match x.ty with TTuple _ -> true | _ -> false in
   if dyn_any [ a; b ] || ((is_tuple a || is_tuple b) && dyn_boxable [ a; b ]) then dyn (dyn_binop op) TAny loc [ a; b ] else begin
   no_any a "arithmetic";
@@ -1783,9 +1909,10 @@ and check_compare_ fs loc (a : A.expr) ops cs =
     (* a value narrowed already (`a.next = b`, then `if a.next is not None`) is tested as itself,
        as mypy does *)
     let x = match x.e with
-      | NotNone (({ e = Field _; _ } as y), _) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
+      | NotNone (({ e = Field _ | Local _; _ } as y), _) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
       | Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y   (* an Any narrowed already: the box *)
       | NarrowedAs (({ e = Field _; _ } as y), _, None, _) -> y
+      | Local ({ vty = TMaybe t; _ }) -> { x with ty = or_none t }
       | Local v when (match v.vty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
         { x with ty = v.vty }
       | _ -> x in
@@ -1841,7 +1968,32 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     if op = A.NotIn then mk (Not has) TBool loc else has
   | _ ->
   let x = check_expr fs a in
-  let c' = check_expr fs c in
+  let c' = settle (Raises "argument of type 'NoneType' is not a container or iterable") (check_expr fs c) in
+  let holds_none = match c'.ty with
+    | TDict (t, _) | TDictView (VKeys, t, _) | TDictView (VValues, _, t) | TSet t | TFrozenSet t | TList t | TTupleOf t | TTuple (t :: _) -> takes_none t
+    | TDictView _ -> false
+    | _ -> true in
+  if maybe_none x && c'.ty = TStr then
+    raise (Flag_in (check_in_ fs loc op a c (settle (Raises "'in <string>' requires string as left operand, not NoneType") x) c'));
+  if maybe_none x && not holds_none then begin
+    (* None is in no container of Ts: `x is not None and x in c` *)
+    let none is l = a_cmp l (if is then A.Is else A.IsNot) (A.mk (A.Constant A.None_) loc) loc in
+    let test (l : A.expr) =
+      let has = A.mk (A.Compare (l, [ op ], [ c ])) loc in
+      check_expr fs (A.mk (if op = A.NotIn then A.BoolOp (A.Or, [ none true l; has ]) else A.BoolOp (A.And, [ none false l; has ])) loc) in
+    raise (Flag_in (match a.desc with
+        | A.Name n when lookup_local fs n <> None -> test a
+        | _ ->
+          let v = new_var (Hidden.part "member" a.loc) x.ty in
+          Hashtbl.replace fs.vars v.vname v;
+          let first = mk_stmt (Assign (v, x)) a.loc in
+          let has = test (A.mk (A.Name v.vname) a.loc) in
+          let r = new_var (Hidden.part "member_result" a.loc) TBool in
+          mk (Comp ([ first; mk_stmt (Assign (r, has)) loc ], r)) TBool loc))
+  end;
+  check_in_ fs loc op a c x c'
+
+and check_in_ fs loc op (a : A.expr) (c : A.expr) (x : expr) (c' : expr) =
   if dyn_any [ c' ] then dyn (if op = A.NotIn then "notcontains" else "contains") TBool loc [ as_bound x; c' ] else
   let () = if Dunders.find c'.ty "__contains__" <> None then begin
     let cls = match c'.ty with TClass k -> k | _ -> assert false in
@@ -1934,6 +2086,23 @@ and identity_class (t : ty) =
   | _ -> None
 
 (* a < b, a == b, a < b <= c...: values of one comparable type *)
+(* The operands of < <= > >= where they are of a type `T | Any` (Hir.TMaybe): Ts, None raising
+   CPython's TypeError (== and != compare None too) *)
+and none_ordered ops (xs : expr list) =
+  let sign = function A.Lt -> Some "<" | A.LtE -> Some "<=" | A.Gt -> Some ">" | A.GtE -> Some ">=" | _ -> None in
+  if not (List.exists maybe_none xs) then xs
+  else begin
+    let xs = Array.of_list xs in
+    let word (x : expr) = match x.e with Widen { ty = TMaybe t; _ } -> type_word t | _ -> type_word x.ty in
+    let words = Array.map word xs in
+    let use k op a b = Option.iter (fun s ->
+        xs.(k) <- settle (Raises (Printf.sprintf "'%s' not supported between instances of '%s' and '%s'" s a b)) xs.(k)) (sign op) in
+    List.iteri (fun i op ->
+        use i op "NoneType" words.(i + 1);
+        use (i + 1) op words.(i) "NoneType") ops;
+    Array.to_list xs
+  end
+
 and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   let one s = [ mk_stmt s loc ] in
   List.iter (fun op -> match op with
@@ -1950,6 +2119,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       | A.Dict _, Some _, _ -> as_bound (check_expr fs ?expected x)
       | A.List _, _, Some (TList _) | A.Tuple _, _, Some (TTuple _) -> as_bound (check_expr fs ?expected:list_expected x)
       | _ -> as_bound (check_expr fs x)) cs in
+  let xs = none_ordered ops xs in
   (* a tuple[T, ...] compared with a fixed tuple of Ts: both tuple[T, ...]s, as mypy compares them *)
   let xs = match (ops, xs) with
     | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) ], [ ({ ty = TTupleOf _; _ } as x); ({ ty = TTuple _; _ } as y) ] ->
@@ -2477,7 +2647,7 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
   | _ -> (
-    let c = check_expr fs f in
+    let c = settle (Raises "'NoneType' object is not callable") (check_expr fs f) in
     match c.ty with
     | TFunc _ -> call_value fs loc c args kws
     | TAny when dynamic_now () ->
@@ -2758,6 +2928,12 @@ and soft_number (x : expr) =
 
 (* A call of a builtin function [n] (no local or global hides it): its handler. *)
 and call_builtin_fn fs loc n args kws =
+  let count = List.length args in
+  let uses = List.concat (List.mapi (fun k (a : A.expr) ->
+      match none_argument n k count with Some text -> [ (a, Raises text) ] | None -> []) args) in
+  settling uses (fun () -> call_builtin_fn_ fs loc n args kws)
+
+and call_builtin_fn_ fs loc n args kws =
   let one () = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
   let empty_literal = match args with
     | [ { desc = A.List [] | A.Tuple [] | A.Dict ([], []); _ } ] -> kws = []
@@ -4489,6 +4665,7 @@ and cffi_unknown loc cm m attr =
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
+  let b = settle (Attr attr) b in
   let b = attribute_read (as_bound b) attr in
   let kws = match b.ty with TList _ when attr = "sort" -> no_none_key kws | _ -> kws in
   (* an IntEnum or StrEnum member has its value's methods too *)
@@ -4834,6 +5011,10 @@ and nt_replace fs loc (b : expr) (c : cls) args (kws : A.keyword list) =
 and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword list) =
   let args = if t = TStr && kws <> [] then str_kw_args loc attr args kws else args in
   let kws = if t = TStr then [] else kws in
+  (* d.get(k) of a dict whose values may be None: d.get(k, None) *)
+  let args = match t, attr, args with
+    | TDict (_, v), "get", [ k ] when kws = [] && takes_none v && v <> TAny -> [ k; A.mk (A.Constant A.None_) loc ]
+    | _ -> args in
   let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method ~loc t attr (List.length xs) with
@@ -4859,6 +5040,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
      | _ -> ());
     let xs' = List.mapi (fun i ((a : A.expr), pt) ->
         let x = check_expr fs ~expected:pt a in
+        let x = if t = TStr && attr = "join" then settle (Raises "can only join an iterable") x else x in
         (* str.join takes any iterable of str: a str, its characters (" ".join("abc")) *)
         let x = if t = TStr && attr = "join" then (match x.ty with
             | TDictView _ -> view_list x
@@ -5006,14 +5188,14 @@ and none_of_flat_unions loc ~method_ name names tys (params : param list) fret =
   let binds = List.combine names tys in
   let flat v = match List.assoc_opt v binds with
     | Some (TUnion _ | TOptional _) -> true
-    | Some b -> Types.is_reference b
+    | Some b -> is_reference b
     | None -> false in
   let none_union = function
-    | TUnion [ TVar v; TNone ] | TUnion [ TNone; TVar v ] | TOptional (TVar v) when flat v -> Some v
+    | TUnion [ TVar v; TNone ] | TUnion [ TNone; TVar v ] | TOptional (TVar v) | TMaybe (TVar v) when flat v -> Some v
     | _ -> None in
   let children = function
     | TClass { origin = Some _; targs; _ } -> targs
-    | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> [ t ]
+    | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TMaybe t | TIter t | TCoro t | TJob t | TType t -> [ t ]
     | TGen (y, s, r) -> [ y; s; r ]
     | TDict (a, b) -> [ a; b ]
     | TTuple ts | TUnion ts -> ts
@@ -5094,6 +5276,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
     | t -> map_ty subst t in
   (* C[T] | None given a C[int] (not an optional or None): T from the C[int] *)
   let rec unify (a : A.expr) p t =
+    let p = match p with TMaybe p when open_ p -> or_none p | p -> p in
     match (p, t) with
     | TOptional p, t when open_ p && (match t with TOptional _ | TNone -> false | _ -> true) -> unify a p t
     | TOptional p, TNone when open_ p -> ()   (* None: tells nothing of T *)
@@ -5178,6 +5361,14 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         | A.Name n, `One when generic_fn n && not (open_ pt) -> check_expr fs ~expected:pt a
         | _, `Spread -> check_expr fs a
         | _ -> if open_ pt then check_expr fs a else check_expr fs ~expected:pt a in
+      (* a `T | Any` (Hir.TMaybe): that type for a type parameter that may be any; a T where the
+         parameter's bound or constraints, or its form, have no place for None *)
+      let x = match pt with
+        | TVar m when maybe_none x && open_ pt
+                      && not (List.exists (fun (orig, fresh) -> fresh = m && List.mem_assoc orig bounds) fresh) -> unwiden x
+        | _ when maybe_none x && open_ pt && not (takes_none pt) ->
+          settle (Raises (Printf.sprintf "expected %s, got NoneType" (match x.e with Widen { ty = TMaybe t; _ } -> ty_name t | _ -> ty_name pt))) x
+        | _ -> x in
       (* an Iterable[T] parameter of a standard module: a list's, a tuple's or a str's iterator *)
       let x = match (pt, x.ty) with
         | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
@@ -5620,7 +5811,11 @@ and key_fn fs (elt : ty) (k : A.expr) =
       lambda (fun x -> A.mk (A.Call (A.mk (A.Attribute (x, m)) k.loc, [], [])) k.loc)
     | _ -> k in
   let x = match k.desc with
-    | A.Lambda _ -> check_expr fs ~expected:(TFunc ([ elt ], TVar "K'")) k
+    | A.Lambda (_, body) ->
+      (* a key (or an item of a tuple of them) of a type `T | Any` (Hir.TMaybe) *)
+      let use = Raises "'<' not supported between instances of 'NoneType' and '%T'" in
+      let uses = (body, use) :: (match body.desc with A.Tuple xs -> List.map (fun x -> (x, use)) xs | _ -> []) in
+      settling uses (fun () -> check_expr fs ~expected:(TFunc ([ elt ], TVar "K'")) k)
     | _ -> check_expr fs k in
   match x.ty with
   | TFunc ([ p ], r) when equal_ty p elt ->
@@ -6846,6 +7041,7 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
       []
 
 and check_stmt_ fs (st : A.stmt) : stmt list =
+  Types.scope := Some fs;
   let loc = st.sloc in
   let one s = [ mk_stmt s loc ] in
   match W.marker_module st with
@@ -7576,7 +7772,10 @@ and loop_body fs loc (body : A.stmt list) make =
 (* range(stop), range(start, stop), range(start, stop, step): ints, the step a constant (a
    constant expression folded). *)
 and range_args fs loc (args : A.expr list) =
-  let ints = List.map (fun a -> let x = check_expr fs a in if x.ty <> TInt then error a.A.loc "range() takes ints"; x) args in
+  let ints = List.map (fun a ->
+      let x = settle (Raises "'NoneType' object cannot be interpreted as an integer") (check_expr fs a) in
+      if x.ty <> TInt then error a.A.loc "range() takes ints";
+      x) args in
   match ints with
   | [ stop ] -> (mk (Int 0L) TInt loc, stop, 1L)
   | [ start; stop ] -> (start, stop, 1L)
@@ -7594,6 +7793,7 @@ and range_args fs loc (args : A.expr list) =
 (* A loop over a value [it] of another type: a list, a dict's keys, a str's code points, a
    generator ([loop]: check_for's). *)
 and for_iterate fs (iter : A.expr) loop (it : expr) =
+  let it = settle (Raises "'NoneType' object is not iterable") it in
   match it.ty with
   | TList t -> loop t (fun var b -> ForList (var, it, b))
   | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))
@@ -9259,7 +9459,7 @@ and assign_chained fs loc (targets : A.expr list) (value : A.expr) =
 
 and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
-  let x = check_expr fs value in
+  let x = settle (Raises "cannot unpack non-iterable NoneType object") (check_expr fs value) in
   (* a, b = v of dynamic code: v's values as a tuple of Anys, counted when it runs *)
   let typed_fit = match x.ty with TTuple ts -> List.length ts = List.length names | TClass c -> is_namedtuple c | _ -> false in
   let x = if dynamic_now () && not typed_fit && (x.ty = TAny || dyn_boxable [ x ]) then
@@ -10740,3 +10940,64 @@ let check_cycle ~stubs (members : cycle_member list) : module_ list =
     end in
   phases ();
   List.map (fun ((_, _, finish, _) as run) -> in_member run finish) runs
+
+(* A container whose items are of a type `T | Any` (Hir.TMaybe) where one of Ts is expected, or
+   the other way round (Types.settled_items): mypy takes either for the other, but they are held
+   apart. A new container of its items, each settled: a tuple's (which cannot change) always, and
+   a list's or a dict's where the value is new, which nothing else holds. *)
+let () =
+  Types.std_result := (fun e -> match e.e with
+      | Call ((Func f | Generic (f, _)), _, _) -> Stdmods.is_std_module f.fmod
+      | Call ((Method m | GenericMethod (m, _)), _, _) -> Stdmods.is_std_module m.mcls.cmod
+      | _ -> false);
+  Types.settled_items := fun loc target (e : expr) ->
+    match !Types.scope with
+    | None -> None
+    | Some fs ->
+      let l = e.loc in
+      let held k =
+        bind_first ~always:true fs "settled" l e (fun x ->
+            let name = match x.e with Local v -> v.vname | _ -> assert false in
+            k (A.mk (A.Name name) l)) in
+      let v = A.mk (A.Name Hidden.elt) l in
+      let gen target iter = [ { A.target; iter; ifs = [] } ] in
+      let checked = !any_checked || (match e.ty with TList (TAny | TTupleOf _) | TTupleOf TAny -> true | _ -> false) in
+      let items t xs =
+        let saved = !any_checked in
+        any_checked := checked;
+        Fun.protect ~finally:(fun () -> any_checked := saved)
+          (fun () -> check_expr fs ~expected:(TList t) (A.mk (A.ListComp (v, gen v xs)) l)) in
+      let fresh = match e.e with Local _ | Field _ | Index _ | Self | Const _ | NotNone _ | UnionGet _ -> false | _ -> true in
+      let must_be_fresh () =
+        if not fresh then
+          error loc "a %s where a %s is expected: they are held apart, so the value is not passed on as it is: give it that type where it is made (name: %s = ...)"
+            (ty_name e.ty) (ty_name target) (ty_name target) in
+      match target, e.ty with
+      | TList t, TList _ -> must_be_fresh (); Some (held (items t))
+      | TTupleOf t, (TTupleOf _ | TTuple _) ->
+        Some (held (fun xs ->
+            let xs = match e.ty with
+              | TTuple ts -> A.mk (A.List (List.mapi (fun k _ -> A.mk (A.Subscript (xs, A.mk (A.Constant (A.Int (string_of_int k))) l)) l) ts)) l
+              | _ -> xs in
+            call_rt (runtime ~allocates:"copies the items into a tuple" (CFunc "snakehead::to_tuple")) target l [ items t xs ]))
+      | TTuple ts, TTupleOf _ ->
+        (* its length tested, as an unpacking does *)
+        let names = List.mapi (fun k _ -> a_name (Hidden.unpacked l k) l) ts in
+        List.iter (fun (n : A.expr) -> match n.desc with A.Name n -> Hashtbl.replace fs.local_names n () | _ -> ()) names;
+        Some (bind_first ~always:true fs "settled" l e (fun x ->
+            let name = match x.e with Local v -> v.vname | _ -> assert false in
+            let parts = check_stmt fs { A.s = A.Assign ([ A.mk (A.Tuple names) l ], A.mk (A.Name name) l); sloc = l } in
+            let made = check_expr fs ~expected:target (A.mk (A.Tuple names) l) in
+            let v = new_var (Hidden.part "settled_tuple" l) target in
+            mk (Comp (parts @ [ mk_stmt (Assign (v, made)) l ], v)) target l))
+      | TTuple ts, TTuple _ ->
+        Some (held (fun xs ->
+            check_expr fs ~expected:target
+              (A.mk (A.Tuple (List.mapi (fun k _ -> A.mk (A.Subscript (xs, A.mk (A.Constant (A.Int (string_of_int k))) l)) l) ts)) l)))
+      | TDict _, TDict _ ->
+        must_be_fresh ();
+        let k = A.mk (A.Name Hidden.dict_key) l and v = A.mk (A.Name Hidden.dict_value) l in
+        Some (held (fun d ->
+            let pairs = A.mk (A.Call (A.mk (A.Attribute (d, "items")) l, [], [])) l in
+            comp_of fs ~expected:target l `Dict [ k; v ] (gen (A.mk (A.Tuple [ k; v ]) l) pairs)))
+      | _ -> None
