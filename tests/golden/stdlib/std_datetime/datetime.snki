@@ -57,6 +57,7 @@ class timedelta: heap
   def __sub__(other: timedelta) -> timedelta: may raise ValueError, OverflowError, ZeroDivisionError; may allocate
   def __neg__() -> timedelta: may raise ValueError, OverflowError, ZeroDivisionError; may allocate
   def __pos__() -> timedelta: noalloc; escapes self
+  def __abs__() -> timedelta: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes self
   def __mul__(other: float | int) -> timedelta: may raise OverflowError, ValueError, ZeroDivisionError; may allocate
   def _to_microseconds() -> int: may allocate
   def __floordiv__(other: int) -> timedelta: may raise ZeroDivisionError, ValueError, OverflowError; may allocate
@@ -226,4 +227,4 @@ class datetime: heap
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime: may raise ZeroDivisionError, ValueError, IndexError; may allocate; escapes t, us, tz, fold
 def _mktime(t: int, fold: int) -> int: may raise Exception; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate
-cpp-interface 1a1ffae129385644838e139014690e1e
+cpp-interface 0144a53f07676c4e3780206bc718007a

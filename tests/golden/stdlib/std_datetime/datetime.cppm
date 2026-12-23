@@ -177,52 +177,55 @@ struct timedelta : snakehead::Object {
     // Number of microseconds (>= 0 and less than 1 second).
     SNK_SMALL snakehead::Int microseconds();
 
-    // L781: def __add__(self, other: timedelta) -> timedelta:
+    // L784: def __add__(self, other: timedelta) -> timedelta:
     SNK_SMALL timedelta* operator+(timedelta* other);
 
-    // L785: def __sub__(self, other: timedelta) -> timedelta:
+    // L788: def __sub__(self, other: timedelta) -> timedelta:
     SNK_SMALL timedelta* operator-(timedelta* other);
 
-    // L789: def __neg__(self) -> timedelta:
+    // L792: def __neg__(self) -> timedelta:
     SNK_SMALL timedelta* snk_u_ZuZuneg_Zu();
 
-    // L792: def __pos__(self) -> timedelta:
+    // L795: def __pos__(self) -> timedelta:
     SNK_SMALL timedelta* snk_u_ZuZupos_Zu();
 
-    // L795: def __mul__(self, other: int | float) -> timedelta:
+    // L798: def __abs__(self) -> timedelta:
+    SNK_SMALL timedelta* snk_u_ZuZuabs_Zu();
+
+    // L804: def __mul__(self, other: int | float) -> timedelta:
     timedelta* operator*(std::variant<double, snakehead::Int> other);
 
-    // L801: def _to_microseconds(self) -> int:
+    // L810: def _to_microseconds(self) -> int:
     SNK_SMALL snakehead::Int _to_microseconds();
 
-    // L804: def __floordiv__(self, other: int) -> timedelta:
+    // L813: def __floordiv__(self, other: int) -> timedelta:
     SNK_SMALL timedelta* snk_u_ZuZufloordiv_Zu(snakehead::Int other);
 
-    // L807: def __truediv__(self, other: timedelta) -> float:
+    // L816: def __truediv__(self, other: timedelta) -> float:
     SNK_SMALL double operator/(timedelta* other);
 
-    // L810: def __mod__(self, other: timedelta) -> timedelta:
+    // L819: def __mod__(self, other: timedelta) -> timedelta:
     timedelta* snk_u_ZuZumod_Zu(timedelta* other);
 
-    // L815: def __eq__(self, other: object) -> bool:
+    // L824: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(timedelta* other);
 
-    // L821: def __lt__(self, other: timedelta) -> bool:
+    // L830: def __lt__(self, other: timedelta) -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(timedelta* other);
 
-    // L824: def __le__(self, other: timedelta) -> bool:
+    // L833: def __le__(self, other: timedelta) -> bool:
     SNK_SMALL bool snk_u_ZuZule_Zu(timedelta* other);
 
-    // L827: def __gt__(self, other: timedelta) -> bool:
+    // L836: def __gt__(self, other: timedelta) -> bool:
     SNK_SMALL bool snk_u_ZuZugt_Zu(timedelta* other);
 
-    // L830: def __ge__(self, other: timedelta) -> bool:
+    // L839: def __ge__(self, other: timedelta) -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(timedelta* other);
 
-    // L833: def __hash__(self) -> int:
+    // L842: def __hash__(self) -> int:
     SNK_SMALL snakehead::Int hash_();
 
-    // L836: def __bool__(self) -> bool:
+    // L845: def __bool__(self) -> bool:
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -230,14 +233,14 @@ struct timedelta : snakehead::Object {
 inline std::uint64_t hash_key(timedelta* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(timedelta* a, timedelta* b) { return snakehead::py_eq(a, b); }
 
-// L842: class IsoCalendarDate(NamedTuple):
+// L851: class IsoCalendarDate(NamedTuple):
 struct IsoCalendarDate {
     static const snakehead::Descriptor descriptor;
     snakehead::Int year;
     snakehead::Int week;
     snakehead::Int weekday;
 
-    // L847: def __repr__(self) -> str:
+    // L856: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_() const;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -249,7 +252,7 @@ inline std::uint64_t hash_key(const IsoCalendarDate& o) { return snakehead::hash
 inline bool key_equal(const IsoCalendarDate& a,
                       const IsoCalendarDate& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
-// L851: class date:
+// L860: class date:
 // date(year, month, day) --> date object
 struct snk_h_type_date : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -331,7 +334,7 @@ struct snk_h_type_date : snakehead::Object {
 inline std::uint64_t hash_key(snk_h_type_date* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(snk_h_type_date* a, snk_h_type_date* b) { return snakehead::py_eq(a, b); }
 
-// L1056: class tzinfo:
+// L1067: class tzinfo:
 // Abstract base class for time zone info objects.
 struct snk_h_type_tzinfo : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -350,7 +353,7 @@ struct snk_h_type_tzinfo : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L1093: class timezone(tzinfo):
+// L1104: class timezone(tzinfo):
 // Fixed offset from UTC implementation of tzinfo.
 struct timezone : snk_h_type_tzinfo {
     static const snakehead::GcType gc_type;
@@ -385,7 +388,7 @@ struct timezone : snk_h_type_tzinfo {
 inline std::uint64_t hash_key(timezone* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(timezone* a, timezone* b) { return snakehead::py_eq(a, b); }
 
-// L1164: class time:
+// L1175: class time:
 // time([hour[, minute[, second[, microsecond[, tzinfo]]]]]) --> a time object
 //
 // All arguments are optional. tzinfo may be None, or an instance of
@@ -400,102 +403,102 @@ struct snk_h_type_time : snakehead::Object {
     snakehead::member<snk_h_type_tzinfo> _tzinfo{};
     snakehead::Int _fold{};
 
-    // L1175: def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *, fold: int = 0) -> None:
+    // L1186: def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *, fold: int = 0) -> None:
     SNK_SMALL void init_(snakehead::Int hour = 0, snakehead::Int minute = 0,
                          snakehead::Int second = 0, snakehead::Int microsecond = 0,
                          snk_h_type_tzinfo* tzinfo = nullptr, snakehead::Int fold = 0);
 
-    // L1187: def hour(self) -> int:
+    // L1198: def hour(self) -> int:
     // hour (0-23)
     SNK_SMALL snakehead::Int hour();
 
-    // L1192: def minute(self) -> int:
+    // L1203: def minute(self) -> int:
     // minute (0-59)
     SNK_SMALL snakehead::Int minute();
 
-    // L1197: def second(self) -> int:
+    // L1208: def second(self) -> int:
     // second (0-59)
     SNK_SMALL snakehead::Int second();
 
-    // L1202: def microsecond(self) -> int:
+    // L1213: def microsecond(self) -> int:
     // microsecond (0-999999)
     SNK_SMALL snakehead::Int microsecond();
 
-    // L1207: def tzinfo(self) -> _TZInfo | None:
+    // L1218: def tzinfo(self) -> _TZInfo | None:
     // timezone info object
     SNK_SMALL snk_h_type_tzinfo* tzinfo();
 
-    // L1212: def fold(self) -> int:
+    // L1223: def fold(self) -> int:
     SNK_SMALL snakehead::Int fold();
 
-    // L1216: def fromisoformat(cls, time_string: str) -> time:
+    // L1227: def fromisoformat(cls, time_string: str) -> time:
     // str -> Construct a time from a string in ISO 8601 format.
     snk_h_type_time* fromisoformat(snakehead::str time_string);
 
-    // L1232: def __eq__(self, other: object) -> bool:
+    // L1243: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(snk_h_type_time* other);
 
-    // L1237: def __le__(self, other: time) -> bool:
+    // L1248: def __le__(self, other: time) -> bool:
     SNK_SMALL bool snk_u_ZuZule_Zu(snk_h_type_time* other);
 
-    // L1240: def __lt__(self, other: time) -> bool:
+    // L1251: def __lt__(self, other: time) -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(snk_h_type_time* other);
 
-    // L1243: def __ge__(self, other: time) -> bool:
+    // L1254: def __ge__(self, other: time) -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(snk_h_type_time* other);
 
-    // L1246: def __gt__(self, other: time) -> bool:
+    // L1257: def __gt__(self, other: time) -> bool:
     SNK_SMALL bool snk_u_ZuZugt_Zu(snk_h_type_time* other);
 
-    // L1249: def _cmp(self, other: time, allow_mixed: bool) -> int:
+    // L1260: def _cmp(self, other: time, allow_mixed: bool) -> int:
     snakehead::Int _cmp(snk_h_type_time* other, bool allow_mixed);
 
-    // L1271: def _day_microseconds(self) -> int:
+    // L1282: def _day_microseconds(self) -> int:
     SNK_SMALL snakehead::Int _day_microseconds();
 
-    // L1274: def __hash__(self) -> int:
+    // L1285: def __hash__(self) -> int:
     snakehead::Int hash_();
 
-    // L1285: def _tzstr(self) -> str:
+    // L1296: def _tzstr(self) -> str:
     // Return formatted timezone offset (+xx:xx) or an empty string.
     SNK_SMALL snakehead::str _tzstr();
 
-    // L1289: def __repr__(self) -> str:
+    // L1300: def __repr__(self) -> str:
     snakehead::str repr_();
 
-    // L1304: def isoformat(self, timespec: str = "auto") -> str:
+    // L1315: def isoformat(self, timespec: str = "auto") -> str:
     // Return string in ISO 8601 format, [HH[:MM[:SS[.mmm[uuu]]]]][+HH:MM].
     //
     // The optional argument timespec specifies the number of additional
     // terms of the time to include.
     snakehead::str isoformat(snakehead::str timespec = "auto");
 
-    // L1316: def __str__(self) -> str:
+    // L1327: def __str__(self) -> str:
     SNK_SMALL snakehead::str str_();
 
-    // L1319: def strftime(self, format: str) -> str:
+    // L1330: def strftime(self, format: str) -> str:
     // format -> strftime() style string.
     snakehead::str strftime(snakehead::str format);
 
-    // L1324: def _zone(self) -> str:
+    // L1335: def _zone(self) -> str:
     SNK_SMALL snakehead::str _zone();
 
-    // L1328: def __format__(self, fmt: str) -> str:
+    // L1339: def __format__(self, fmt: str) -> str:
     SNK_SMALL snakehead::str format_(snakehead::str fmt);
 
-    // L1335: def utcoffset(self) -> timedelta | None:
+    // L1346: def utcoffset(self) -> timedelta | None:
     // Return self.tzinfo.utcoffset(self).
     SNK_SMALL timedelta* utcoffset();
 
-    // L1342: def tzname(self) -> str | None:
+    // L1353: def tzname(self) -> str | None:
     // Return self.tzinfo.tzname(self).
     SNK_SMALL std::variant<snakehead::str, std::monostate> tzname();
 
-    // L1349: def dst(self) -> timedelta | None:
+    // L1360: def dst(self) -> timedelta | None:
     // Return self.tzinfo.dst(self).
     SNK_SMALL timedelta* dst();
 
-    // L1356: def replace(self, hour: int | None = None, minute: int | None = None, second: int | None = None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None = None) -> time:
+    // L1367: def replace(self, hour: int | None = None, minute: int | None = None, second: int | None = None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None = None) -> time:
     // Return time with new specified fields.
     snk_h_type_time* replace(std::variant<snakehead::Int,
                              std::monostate> hour = std::variant<snakehead::Int,
@@ -517,7 +520,7 @@ struct snk_h_type_time : snakehead::Object {
 inline std::uint64_t hash_key(snk_h_type_time* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(snk_h_type_time* a, snk_h_type_time* b) { return snakehead::py_eq(a, b); }
 
-// L1387: class datetime:
+// L1400: class datetime:
 // datetime(year, month, day[, hour[, minute[, second[, microsecond[,tzinfo]]]]])
 //
 // The year, month and day arguments are required. tzinfo may be None, or an
@@ -819,26 +822,26 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
 // L657: def _check_finite(x: float) -> None:
 void _check_finite(double x);
 
-// L1032: def _floor_seconds(timestamp: int | float) -> int:
+// L1043: def _floor_seconds(timestamp: int | float) -> int:
 snakehead::Int _floor_seconds(std::variant<double, snakehead::Int> timestamp);
 
-// L1044: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+// L1055: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
 timedelta* _check_utc_offset(timedelta* offset);
 
-// L1368: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+// L1379: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
 // replace()'s tzinfo argument: True (the default) keeps the old one
 snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::monostate> new_,
                                 snk_h_type_tzinfo* old);
 
-// L1379: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+// L1390: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
 SNK_SMALL bool _same_offset(timedelta* a, timedelta* b);
 
-// L1854: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+// L1869: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
 // the datetime t seconds after 1970-01-01 00:00
 datetime* _from_seconds(snakehead::Int t, snakehead::Int us, snk_h_type_tzinfo* tz,
                         snakehead::Int fold);
 
-// L1865: def _mktime(t: int, fold: int) -> int:
+// L1880: def _mktime(t: int, fold: int) -> int:
 // the POSIX time of the local time t seconds after 1970-01-01 00:00
 snakehead::Int _mktime(snakehead::Int t, snakehead::Int fold);
 
