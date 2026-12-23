@@ -8901,6 +8901,9 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
         | _ -> None in
       (match t with Some (TList _) -> t | _ -> None) in
   let v = as_bound (check_expr fs ?expected value) in
+  (* xs += o where o's class has the reflected method (__radd__), which CPython asks before a list
+     extends itself: xs = xs + o *)
+  let reflected (t : expr) = has_reflected t v op in
   let combine (t : expr) =
     (* a fixed-width float target would store a plain float; an integer one keeps its type *)
     (match t.ty with
@@ -8913,9 +8916,15 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     let r = if flag then flag_binop loc op t v else check_binop fs loc op t v in
     if not (equal_ty r.ty t.ty) then
       error loc "this would change the type of the target from %s to %s" (ty_name t.ty) (ty_name r.ty);
-    match r.e with Arith (_, _, v') -> v' | Operator (_, _, _, _, v') -> v' | _ -> v
+    match r.e with
+    | Arith (_, _, v') -> v'
+    | Operator (_, _, _, _, v') -> v'
+    | Call ((Method _ | Super _), _, _) -> error loc "this augmented assignment through a class's method is not supported yet: write x = x %s ..." (Dunders.op_text op)
+    | _ -> v
   in
   match target.desc with
+  | (A.Attribute _ | A.Subscript (_, { desc = A.Constant _ | A.Name _ | A.BinOp _ | A.UnaryOp _ | A.Attribute _ | A.Subscript _ | A.Call _; _ }))
+    when (match v.ty with TClass _ -> reflected (check_expr_ fs target) | _ -> false) -> aug_by_item fs loc target op value
   | A.Name n when dynamic_now () && (match lookup_local fs n with Some var -> var.vty = TAny | None -> false) ->
     (* x += v of an Any: x = x op v, a list extended in place as CPython's += does *)
     let var = Option.get (lookup_local fs n) in
@@ -8947,7 +8956,7 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     if Dunders.iop t.ty op <> None then
       let _, x = assign_var fs loc n (Option.get (dunder_iop fs loc t op v)) in
       one (Assign (var, x))
-    else if Dunders.aug t.ty op then
+    else if Dunders.aug t.ty op || reflected t then
       let _, x = assign_var fs loc n (check_binop fs loc op t v) in
       one (Assign (var, x))
     else
