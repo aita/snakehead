@@ -138,6 +138,17 @@ let basic_ty = function TInt | TFloat | TBool | TStr -> true | _ -> false
 (* a field in memory: not a host class's, which may be a property of the host's *)
 let plain_field (c : cls) = List.for_all (fun (k : cls) -> k.chost = None && not k.cbuiltin) (generic_of c :: strict_ancestors (generic_of c))
 
+(* the language's own containers: their len() and truth run nothing (their items' ==, text and
+   hash may) *)
+let container = function TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TBytes | TByteArray -> true | _ -> false
+
+(* built-ins that, given int, float, bool and str values, run nothing of the program's *)
+let quiet_builtin (b : builtin) =
+  match b.bk, b.info.bcall with
+  | (Print _ | StrOf | ReprOf | ParseInt | FloatToInt), _ -> true
+  | Runtime, CFunc n -> List.exists (fun p -> String.starts_with ~prefix:("snakehead::" ^ p) n) [ "min_of<"; "max_of<"; "abs_"; "format_" ]
+  | _ -> false
+
 let rec silent (x : expr) =
   let basic y = silent y && basic_ty y.ty in
   let number y = basic y && y.ty <> TStr in
@@ -150,18 +161,31 @@ let rec silent (x : expr) =
   | Compare (_, a, b) -> basic a && basic b
   | Chain (ys, _) -> List.for_all basic ys
   | And ys | Or ys -> List.for_all basic ys
-  | Not y | Truth y -> basic y
+  | Truth y -> basic y || (silent y && container y.ty)
+  | Not y -> basic y
   | IfExp (a, b, c) -> basic a && silent b && silent c
+  | ListLit ys | TupleLit ys -> List.for_all silent ys
+  | Format ps -> List.for_all (function FLit _ -> true | FValue y | FFixed (y, _) -> basic y) ps
+  | Index (y, i) -> silent y && basic i && (match y.ty with TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false)
+  | Call (Builtin { bk = Len; _ }, [ y ], _) -> silent y && (y.ty = TStr || container y.ty)
+  | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, [ y ], _) when String.starts_with ~prefix:"std::get<" n -> silent y   (* t[0] of a tuple *)
+  | Call (Builtin b, ys, _) -> quiet_builtin b && List.for_all basic ys
   | IsNone (y, _) | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | NotNone (y, _) | UnionGet (y, _) | IsInstance (y, _) | InstanceOf (y, _)
   | NarrowedAs (y, _, _, _) -> silent y
   | _ -> false
 
 let rec silent_stmt (s : stmt) =
+  let body = List.for_all silent_stmt in
+  let augments t op (x : expr) = basic_ty t && silent x && basic_ty x.ty && (op = Syntax.Ast.Add || (t <> TStr && x.ty <> TStr)) in
   match s.s with
   | Assign (_, x) | ExprStmt x | Return (Some x) -> silent x
   | SetField (o, c, _, x) -> silent o && plain_field c && silent x
-  | AugLocal (v, op, x) -> basic_ty v.vty && silent x && basic_ty x.ty && (op = Syntax.Ast.Add || (v.vty <> TStr && x.ty <> TStr))
-  | If (c, a, b) -> silent c && basic_ty c.ty && List.for_all silent_stmt a && List.for_all silent_stmt b
+  | AugLocal (v, op, x) -> augments v.vty op x
+  | AugField (o, c, f, op, x) -> silent o && plain_field c && augments f.fty op x
+  | If (c, a, b) -> silent c && basic_ty c.ty && body a && body b
+  | While (c, b) -> silent c && basic_ty c.ty && body b
+  | ForRange (_, a, b, _, ss) -> silent a && silent b && body ss
+  | ForList (_, x, ss) -> silent x && container x.ty && body ss
   | Return None | Pass | Break | Continue -> true
   | _ -> false
 
@@ -384,9 +408,13 @@ let unit_allows fs (loc : A.loc) =
       && List.for_all ok (W.children e) in
   List.for_all ok !current_unit && !found
 
+(* the variables of the loops being looked at (quiet_loop), which have no type yet, with theirs *)
+let loop_vars : (string * ty) list ref = ref []
+
 (* The type of a name, or of a plain field of one (path_ty, module variables too) *)
 let rec place_ty fs (e : A.expr) =
   match e.desc with
+  | A.Name n when peek_local fs n = None && List.mem_assoc n !loop_vars -> List.assoc_opt n !loop_vars
   | A.Name n when (not (is_local fs n)) && (match Hashtbl.find_opt fs.menv.globals n with Some (GVar _) -> true | _ -> false) ->
     (match Hashtbl.find_opt fs.menv.globals n with Some (GVar v) -> Some v.vty | _ -> None)
   | A.Attribute (({ desc = A.Name _ | A.Attribute _; _ } as b), f) when (match b.desc with A.Name n -> is_local fs n || path_ty fs b = None | _ -> true) -> (
@@ -396,37 +424,116 @@ let rec place_ty fs (e : A.expr) =
   | A.Name _ | A.Attribute _ -> path_ty fs e
   | _ -> None
 
-(* Whether the unit's source (see above: [silent]'s forms, by their spelling) runs nothing before
-   the read at [loc] of a variable: beside the read stand silent operands only, and what it is an
-   operand of runs after all of them. False where the read is not in the unit. *)
+(* [silent]'s forms, by their spelling: an expression that runs nothing, and the type of one that is
+   an int, a float, a bool or a str *)
+let rec quiet fs (e : A.expr) =
+  match e.desc with
+  | A.Constant _ | A.Name _ -> true
+  | A.Attribute _ -> place_ty fs e <> None
+  | A.List xs | A.Tuple xs -> List.for_all (quiet fs) xs
+  | A.IfExp (c, a, b) -> basic fs c <> None && quiet fs a && quiet fs b
+  | _ -> basic fs e <> None
+
+and basic fs (e : A.expr) =
+  let basic = basic fs and quiet = quiet fs in
+  let some x = basic x <> None in
+  let number x = match basic x with Some t when t <> TStr -> Some t | _ -> None in
+  let held (x : A.expr) = match x.desc with A.Name _ | A.Attribute _ -> (match place_ty fs x with Some t -> container t | None -> false) | _ -> false in
+  match e.desc with
+  | A.Constant (A.Int _) -> Some TInt
+  | A.Constant (A.Float _) -> Some TFloat
+  | A.Constant (A.Bool _) -> Some TBool
+  | A.Constant (A.Str _) -> Some TStr
+  | A.Name _ | A.Attribute _ -> (match place_ty fs e with Some t when basic_ty t -> Some t | _ -> None)
+  | A.BinOp (a, op, b) -> (
+    match basic a, basic b with
+    | Some TStr, Some TStr when op = A.Add -> Some TStr
+    | Some t, Some u when t <> TStr && u <> TStr -> Some (if t = TFloat || u = TFloat || op = A.Div then TFloat else TInt)
+    | _ -> None)
+  | A.UnaryOp (A.Not, a) -> if some a || held a then Some TBool else None
+  | A.UnaryOp (_, a) -> number a
+  | A.Compare (a, [ (A.Is | A.IsNot) ], [ b ]) -> if quiet a && quiet b then Some TBool else None
+  | A.Compare (a, ops, bs) -> if List.for_all some (a :: bs) && not (List.exists (fun o -> o = A.Is || o = A.IsNot) ops) then Some TBool else None
+  | A.BoolOp (_, xs) -> if List.for_all (fun x -> basic x = Some TBool) xs then Some TBool else None
+  | A.IfExp (c, a, b) when some c -> (match basic a, basic b with Some t, Some u when t = u -> Some t | _ -> None)
+  | A.JoinedStr xs -> if List.for_all (fun (x : A.expr) -> match x.desc with
+      | A.Constant _ -> true
+      | A.FormattedValue (v, _, None) -> some v
+      | A.FormattedValue (v, _, Some { desc = A.JoinedStr ys; _ }) -> some v && List.for_all (fun (y : A.expr) -> match y.desc with A.Constant _ -> true | _ -> false) ys
+      | _ -> false) xs then Some TStr else None
+  | A.Call ({ desc = A.Name n; _ }, args, []) when builtin_call fs e -> (
+    match n, args with
+    | "len", [ x ] -> if held x || basic x = Some TStr then Some TInt else None
+    | "str", [ x ] when some x -> Some TStr
+    | "int", [ x ] when some x -> Some TInt
+    | "float", [ x ] when number x <> None -> Some TFloat
+    | "bool", [ x ] when some x || held x -> Some TBool
+    | "abs", [ x ] -> (match number x with Some TBool -> Some TInt | t -> t)
+    | ("min" | "max"), x :: _ :: _ -> (match number x with Some t when List.for_all (fun y -> basic y = Some t) args -> Some t | _ -> None)
+    | _ -> None)
+  | _ -> None
+
+(* A test: its value, or whether a container is empty *)
+let quiet_test fs (e : A.expr) = basic fs e <> None || basic fs { e with desc = A.UnaryOp (A.Not, e) } <> None
+
+(* Whether a variable of the module's top being checked is one a function rebinds (Check: it is no
+   module variable, vglobal, until the top is checked) *)
+let top_rebound : (var -> bool) ref = ref (fun _ -> false)
+
+(* A variable only this function assigns: no narrowing of a shared one ends with its assignment *)
+let own_name fs n =
+  match peek_local fs n with
+  | Some v -> not (Hashtbl.mem shared_vars v.vid || v.boxed || is_rebound v || !top_rebound v)
+  | None -> is_local fs n
+
+let rec quiet_stmt fs (s : A.stmt) =
+  let body = List.for_all (quiet_stmt fs) in
+  match s.s with
+  | A.Assign ([ { desc = A.Name n; _ } ], v) -> own_name fs n && quiet fs v
+  | A.Assign ([ ({ desc = A.Attribute _; _ } as t) ], v) -> place_ty fs t <> None && quiet fs v
+  | A.AugAssign (t, op, v) ->
+    (match t.desc with A.Name n -> own_name fs n | A.Attribute _ -> true | _ -> false)
+    && basic fs { t with desc = A.BinOp (t, op, v) } <> None
+  | A.Expr ({ desc = A.Call ({ desc = A.Name "print"; _ }, args, []); _ } as e) when builtin_call fs e -> List.for_all (fun a -> basic fs a <> None) args
+  | A.Expr { desc = A.Constant _; _ } | A.Pass | A.Break | A.Continue | A.Return None -> true
+  | A.Return (Some v) -> quiet fs v
+  | A.If (c, a, b) -> quiet_test fs c && body a && body b
+  | A.For _ | A.While _ -> quiet_loop fs s
+  | _ -> false
+
+(* A loop that runs nothing: what holds before it holds in every pass, and after it *)
+and quiet_loop fs (s : A.stmt) =
+  match s.s with
+  | A.While (c, b, []) -> quiet_test fs c && List.for_all (quiet_stmt fs) b
+  | A.For ({ desc = A.Name n; _ }, it, b, []) ->
+    let elt = match it.desc with
+      | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_call fs it && List.for_all (fun a -> basic fs a = Some TInt) args -> Some TInt
+      | A.Name _ | A.Attribute _ -> (match place_ty fs it with Some (TList t | TTupleOf t) -> Some t | _ -> None)
+      | _ -> None in
+    (match elt with
+     | Some t when own_name fs n ->
+       let saved = !loop_vars in
+       loop_vars := (n, t) :: saved;
+       Fun.protect ~finally:(fun () -> loop_vars := saved) (fun () -> List.for_all (quiet_stmt fs) b)
+     | _ -> false)
+  | _ -> false
+
+(* the loop about to be checked is one (Check.check_stmt sets it) *)
+let loop_is_quiet = ref false
+
+(* The narrowings a loop starts with, and what to do once it has counted its passes *)
+let enter_loop narrowed =
+  let q = !loop_is_quiet and before = !loud in
+  loop_is_quiet := false;
+  ((if q then List.filter (fun (id, _) -> not (is_lit_field id)) narrowed else drop_lit_fields narrowed), fun () -> if q then loud := before)
+
+(* Whether the unit's source (see above) runs nothing before the read at [loc] of a variable: beside
+   the read stand silent operands only, and what it is an operand of runs after all of them. False
+   where the read is not in the unit. *)
 let silent_unit fs (loc : A.loc) =
   let is_read (e : A.expr) = e.loc = loc && (match e.desc with A.Attribute _ | A.Name _ -> true | _ -> false) in
   let rec has (e : A.expr) = is_read e || List.exists has (W.children e) in
-  let rec quiet (e : A.expr) =
-    match e.desc with
-    | A.Constant _ | A.Name _ -> true
-    | A.Attribute _ -> place_ty fs e <> None
-    | A.Compare (a, [ (A.Is | A.IsNot) ], [ b ]) -> quiet a && quiet b
-    | _ -> basic e <> None
-  and basic (e : A.expr) =
-    let both a b = match basic a, basic b with Some t, Some u -> Some (t, u) | _ -> None in
-    match e.desc with
-    | A.Constant (A.Int _) -> Some TInt
-    | A.Constant (A.Float _) -> Some TFloat
-    | A.Constant (A.Bool _) -> Some TBool
-    | A.Constant (A.Str _) -> Some TStr
-    | A.Name _ | A.Attribute _ -> (match place_ty fs e with Some t when basic_ty t -> Some t | _ -> None)
-    | A.BinOp (a, op, b) -> (
-      match both a b with
-      | Some (TStr, TStr) when op = A.Add -> Some TStr
-      | Some (t, u) when t <> TStr && u <> TStr -> Some (if t = TFloat || u = TFloat || op = A.Div then TFloat else TInt)
-      | _ -> None)
-    | A.UnaryOp (A.Not, a) -> Option.map (fun _ -> TBool) (basic a)
-    | A.UnaryOp (_, a) -> (match basic a with Some t when t <> TStr -> Some t | _ -> None)
-    | A.Compare (a, [ (A.Is | A.IsNot) ], [ b ]) -> if quiet a && quiet b then Some TBool else None
-    | A.Compare (a, _, bs) -> if List.for_all (fun x -> basic x <> None) (a :: bs) then Some TBool else None
-    | A.BoolOp (_, xs) -> if List.for_all (fun x -> basic x = Some TBool) xs then Some TBool else None
-    | _ -> None in
+  let quiet = quiet fs and basic = basic fs in
   (* the operands of [e], one of which holds the read, are evaluated before [e] does anything *)
   let rec ok (e : A.expr) =
     if is_read e then true
@@ -435,6 +542,7 @@ let silent_unit fs (loc : A.loc) =
       let all xs = List.for_all ok xs in
       match e.desc with
       | A.BoolOp (_, xs) -> List.for_all (fun x -> if has x then ok x else basic x <> None) xs
+      | A.IfExp (c, a, b) -> (if has c then ok c else quiet_test fs c) && ok a && ok b
       | A.Attribute (x, _) | A.UnaryOp (_, x) | A.FormattedValue (x, _, None) -> ok x
       | A.BinOp (a, _, b) | A.Compare (a, [ _ ], [ b ]) | A.Subscript (a, b) -> ok a && ok b
       | A.List xs | A.Tuple xs -> all xs
@@ -467,10 +575,6 @@ let read_as_subclass (x : expr) (i, c, d) = mk (NarrowedAs (mk (UnionGet (x, i))
 
 (* An Any narrowed to [t] by isinstance, read as a [t]. *)
 let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
-
-(* Whether a variable of the module's top being checked is one a function rebinds (Check: it is no
-   module variable, vglobal, until the top is checked) *)
-let top_rebound : (var -> bool) ref = ref (fun _ -> false)
 
 (* A read of local [v]: as what a test narrowed it to. *)
 let local_expr fs (v : var) loc =
@@ -705,6 +809,26 @@ let meet ends =
   | first :: rest ->
     List.filter (fun (id, t) ->
         List.for_all (fun e -> match List.assoc_opt id e with Some u -> equal_ty t u | None -> false) rest) first
+
+(* The id under which a variable's last assignment is kept where the value was of a narrower type
+   than the variable: no read is narrowed by it, but where paths meet it stands for a test
+   (`if x is None: x = N()`, then x is an N). *)
+let assigned_ids : (int, int) Hashtbl.t = Hashtbl.create 16
+let assigned_id vid =
+  match Hashtbl.find_opt assigned_ids vid with
+  | Some k -> k
+  | None ->
+    let k = fresh_neg () in
+    Hashtbl.replace assigned_ids vid k;
+    Hashtbl.replace path_info k (vid, "");
+    k
+
+let meet ends =
+  let known = List.sort_uniq compare (List.concat_map (fun e -> List.filter_map (fun (id, _) -> if id >= 0 then Some id else None) e) ends) in
+  meet (List.map (fun e ->
+      e @ List.filter_map (fun vid ->
+          if List.mem_assoc vid e then None
+          else Option.map (fun t -> (vid, t)) (Option.bind (Hashtbl.find_opt assigned_ids vid) (fun k -> List.assoc_opt k e))) known) ends)
 
 (* [narrowed] and, after it, those of [more] for ids it has not *)
 let add_missing narrowed more =

@@ -1,0 +1,134 @@
+snakehead-sourcemap 1
+file global_narrowed_loops.cppm global_narrowed_loops.py
+22 5 class N:
+37 99 class Loud:
+file global_narrowed_loops.impl.cpp global_narrowed_loops.py
+21 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+f 22 27 6 __init__
+30 10 def p(self) -> int:
+35 11 clear()
+37 12 return 1
+f 31 38 10 p
+g 53
+59 100 def __init__(self) -> None:
+64 101 self.items = [1, 2]
+f 60 67 100 __init__
+70 103 def __iadd__(self, o: int) -> "Loud":
+75 104 clear()
+77 105 return self
+f 71 78 103 __iadd__
+81 107 def __str__(self) -> str:
+87 108 clear()
+89 109 return "x"
+f 82 90 107 __str__
+105 18 def clear() -> None:
+110 20 cur = None
+f 106 111 18 clear
+114 23 def b(w: int) -> int:
+120 25 cur = N(1)
+126 26 t = 0
+128 27 if cur is not None:
+129 28 for i in range(3):
+135 29 for j in range(2):
+138 30 t += cur.n
+144 31 if i == 1:
+145 32 clear()
+151 33 return t
+f 115 152 23 b
+155 36 def c(w: int) -> int:
+164 38 cur = N(1)
+169 39 o = N(2)
+173 40 t = 0
+175 41 if cur is not None:
+176 42 for i in range(3):
+183 43 t += cur.n
+189 44 t += o.p
+196 45 return t
+f 156 197 36 c
+200 48 def d(w: int) -> int:
+206 50 cur = N(1)
+212 51 t = 0
+214 52 if cur is not None:
+215 53 while t < 5:
+219 54 t += cur.n
+223 55 for i in range(2):
+225 56 t += 1
+229 57 clear()
+233 58 return t
+f 201 234 48 d
+237 61 def e(w: int) -> int:
+243 63 if cur is None:
+245 64 cur = N(5)
+251 65 clear()
+254 66 if cur is None:
+256 67 cur = N(6)
+263 68 t = cur.n
+268 69 if cur is None:
+269 70 return -1
+271 71 clear()
+274 72 return t + cur.n
+f 238 277 61 e
+280 75 def f(w: int) -> int:
+290 76 x: N | None = None if w > 0 else N(1)
+299 77 if x is None:
+300 78 if w > 1:
+301 79 x = N(3)
+304 81 x = N(4)
+308 82 t = x.n
+309 83 x = None
+310 84 if x is None:
+311 85 x = N(9)
+314 86 for i in range(2):
+315 87 if i == 0:
+316 88 x = None
+319 89 return t
+f 281 320 75 f
+323 112 def g(w: int) -> int:
+329 114 cur = N(1)
+336 115 louds = [Loud(), Loud()]
+348 116 t = 0
+350 117 if cur is not None:
+351 118 for i in louds:
+356 119 t += cur.n
+361 120 print(i)
+366 121 return t
+f 324 367 112 g
+370 124 def h(w: int) -> int:
+376 126 cur = N(1)
+382 127 x = Loud()
+386 128 t = 0
+388 129 if cur is not None:
+389 130 for i in range(2):
+396 131 t += cur.n
+401 132 x += i
+406 133 return t
+f 371 407 124 h
+410 136 def k(w: int) -> int:
+416 138 cur = N(1)
+423 139 xs = [Loud()]
+430 140 t = 0
+432 141 if cur is not None:
+433 142 while t < 3:
+437 143 t += cur.n
+442 144 s = f"{xs[0]}"
+446 145 t += len(s)
+453 146 return t
+f 411 454 136 k
+457 15 cur: N | None = None
+467 92 for fn in [b, c, d, e, f]:
+480 93 try:
+484 94 print(fn(1), fn(2))
+l 481 491
+493 96 print(er)
+l 492 494
+495 93 try:
+498 149 for fn in [g, h, k]:
+509 150 try:
+513 151 print(fn(1))
+l 510 516
+518 153 print(er)
+l 517 519
+520 150 try:
+f 458 523 1 <module>
+526 15 cur: N | None = None

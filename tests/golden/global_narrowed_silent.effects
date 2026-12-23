@@ -1,0 +1,6 @@
+N.__init__: noraise; may allocate: line 12 allocates a list
+set_cur: noraise; may allocate: line 20 allocates a N object (it escapes: stored in a module variable at line 20)
+f1: noraise; may allocate: line 27 makes an int that has no range (`a.hits` is a field of plain int), which may be a big int, which allocates
+f2: noraise; may allocate: line 49 makes an int that has no range (`cur.n` is a field of plain int), which may be a big int, which allocates
+$init: noraise; may allocate: line 59 calls set_cur, which allocates a N object (it escapes: stored in a module variable at line 20) (line 20)
+$start: noraise; may allocate: line 15 calls $init, which calls set_cur, which allocates a N object (it escapes: stored in a module variable at line 20) (line 20)
