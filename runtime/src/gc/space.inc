@@ -293,25 +293,17 @@ bool commit_frontier(Space &s, std::size_t n, std::size_t bytes) noexcept
 #endif
 }
 
-/* A released run kept committed that n pages fit in (false: none): one of that length, else the
- * shortest up to twice as long if it is committed to its end, cut to n, the rest kept. */
+/* A released run of n pages kept committed (false: none). Of that length only: cutting a longer
+ * one leaves pieces that later runs do not fit (measured: docs/memory.md). */
 bool take_kept(Space &s, std::uint32_t n, CachedRun *run) noexcept
 {
-    constexpr std::uint32_t per_page = page_size / os_page;
-    auto kept = s.cached.lower_bound(n);
-    if (kept == s.cached.end() || kept->first / 2 > n)
+    auto kept = s.cached.find(n);
+    if (kept == s.cached.end())
         return false;
-    const std::uint32_t length = kept->first;
     *run = kept->second.back();
-    if (length != n && run->committed / per_page < length)
-        return false;
     kept->second.pop_back();
     if (kept->second.empty())
         s.cached.erase(kept);
-    if (length != n) {
-        s.cached[length - n].push_back(CachedRun{run->start + n, (length - n) * per_page});
-        run->committed = n * per_page;
-    }
     s.cached_pages -= n;
     return true;
 }

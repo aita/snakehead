@@ -1062,10 +1062,9 @@ TEST(gc_a_vacant_page_taken_before_the_next_sweep_reaches_it)
     CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
 }
 
-/* Runs of pages go back to the range and are taken again at other lengths: a kept run is cut for
- * a shorter object and its rest serves another. Each object's memory is zero when it is made and
- * is no other live object's. */
-TEST(gc_kept_runs_serve_shorter_objects)
+/* Runs of pages of many lengths go back to the range and are taken again: each object's memory is
+ * zero when it is made and is no other live object's. */
+TEST(gc_runs_taken_again_are_zero_and_apart)
 {
     constexpr std::size_t held = 40;
     unsigned seed = 1;

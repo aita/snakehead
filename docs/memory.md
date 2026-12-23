@@ -601,11 +601,13 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   caches and the hardware's prefetcher already follow; the queue only breaks that order.
 - **Large objects: fewer system calls, hardly any time.** Each run of pages past the range's
   frontier was made writable by an `mprotect` of its own. It is now done 4 MiB at a time
-  (`commit_frontier`, POSIX), and a released run up to twice as long as what is asked is cut to
-  serve it (`take_kept`; before, only one of the exact length). A program that keeps 12,000 strs of
+  (`commit_frontier`, POSIX). A program that keeps 12,000 strs of
   up to 96 KB (591 MB): 10,033 calls to 231, the time within the noise (1.680 s to 1.651 s; system
   0.29 to 0.32 s), as here the system's time is the first touch of each page, 150,000 faults, which
   memory that is kept must pay.
+- **Rejected: a longer released run cut to serve a shorter object.** Up to twice as long as what is
+  asked, the rest kept for another: pixels' peak went from 222 to 240 MB, as the pieces fit no later
+  run and are not joined while they are kept. A released run serves its own length only, as before.
 - **Rejected: a cell whose payload is not zeroed**, for an object that ends in bytes the collector
   never reads (a big int's digits, a str's bytes): an entry that zeroes the header alone. A spigot
   of pi's digits: -9.6% instructions, but 0.549 s to 0.556 s; 12,000 strs of up to 96 KB, -1 to
