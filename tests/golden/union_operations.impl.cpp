@@ -325,12 +325,12 @@ void main()
     c->bump();
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(c->count));
+    snakehead::print(::snk::union_operations::union_text_(c->count));
     snakehead::shadow::safe_point();
     c->relabel();
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(c->label));
+    snakehead::print(::snk::union_operations::union_text_(c->label));
     snakehead::shadow::safe_point();
     c->label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(c,
                                                                                std::variant<snakehead::Int,

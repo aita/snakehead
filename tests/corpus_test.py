@@ -218,6 +218,8 @@ PROGRAMS += [
     # a module's call of its own function beside an imported module's function of the same
     # name taking the same class (C++ argument-dependent lookup found both)
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
+    # a union of another module's classes, printed in both modules
+    ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
     ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),

@@ -51,34 +51,34 @@ l 168 178
 184 48 raise Done("custom")
 l 181 186
 190 50 print(type(e).__name__, e.code, str(e))
-l 187 201
-202 47 try:
-203 51 try:
-207 52 raise SystemExit
-l 204 208
-212 54 print(e.code)
-l 209 219
-220 51 try:
-222 55 print(classify(1))
-229 56 try:
-232 57 classify(-1)
-l 230 235
-239 59 code = e.code
-244 60 if isinstance(code, str):
-245 61 print(code.upper())
-l 236 250
-251 56 try:
-252 62 flag = True
-253 63 try:
-257 64 sys.exit(flag)
-l 254 258
-260 66 print(len(e.args))
-l 259 262
-263 63 try:
-265 67 print("leaving")
-268 68 sys.exit(3)
-f 70 269 25 main
-272 72 main()
-280 73 print("not reached")
-f 273 282 1 <module>
-285 72 main()
+l 187 202
+203 47 try:
+204 51 try:
+208 52 raise SystemExit
+l 205 209
+213 54 print(e.code)
+l 210 220
+221 51 try:
+223 55 print(classify(1))
+230 56 try:
+233 57 classify(-1)
+l 231 236
+240 59 code = e.code
+245 60 if isinstance(code, str):
+246 61 print(code.upper())
+l 237 251
+252 56 try:
+253 62 flag = True
+254 63 try:
+258 64 sys.exit(flag)
+l 255 259
+261 66 print(len(e.args))
+l 260 263
+264 63 try:
+266 67 print("leaving")
+269 68 sys.exit(3)
+f 70 270 25 main
+273 72 main()
+281 73 print("not reached")
+f 274 283 1 <module>
+286 72 main()

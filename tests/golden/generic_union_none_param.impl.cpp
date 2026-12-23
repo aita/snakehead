@@ -287,7 +287,8 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, is_or_s_4);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(opt_6), union_text_(opt_7));
+    snakehead::print(::snk::generic_union_none_param::union_text_(opt_6),
+                     ::snk::generic_union_none_param::union_text_(opt_7));
     snakehead::shadow::root<15>(snk_roots_, opt_6);
     snakehead::shadow::root<19>(snk_roots_, opt_7);
     snakehead::shadow::safe_point();
@@ -312,7 +313,8 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, is_or_s_6);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(first_1), union_text_(first_2));
+    snakehead::print(::snk::generic_union_none_param::union_text_(first_1),
+                     ::snk::generic_union_none_param::union_text_(first_2));
     snakehead::shadow::root<21>(snk_roots_, first_1);
     snakehead::shadow::root<23>(snk_roots_, first_2);
     snakehead::shadow::safe_point();
@@ -351,7 +353,8 @@ void main()
     snakehead::shadow::root<28>(snk_roots_, maybe_6);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(later_1), union_text_(later_2));
+    snakehead::print(::snk::generic_union_none_param::union_text_(later_1),
+                     ::snk::generic_union_none_param::union_text_(later_2));
     snakehead::shadow::root<26>(snk_roots_, later_1);
     snakehead::shadow::root<29>(snk_roots_, later_2);
     snakehead::shadow::safe_point();
@@ -477,7 +480,9 @@ void main()
     snakehead::shadow::root<48>(snk_roots_, is_s_or_none_3);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(opt_8), union_text_(opt_9), union_text_(opt_10));
+    snakehead::print(::snk::generic_union_none_param::union_text_(opt_8),
+                     ::snk::generic_union_none_param::union_text_(opt_9),
+                     ::snk::generic_union_none_param::union_text_(opt_10));
     snakehead::shadow::root<49>(snk_roots_, opt_10);
     snakehead::shadow::root<45>(snk_roots_, opt_8);
     snakehead::shadow::root<47>(snk_roots_, opt_9);

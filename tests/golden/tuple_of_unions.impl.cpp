@@ -121,7 +121,7 @@ snakehead::str show(std::pair<snakehead::str, std::variant<A, B*, std::monostate
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, snk_held_1);
     auto& [name, v] = snk_held_1;
-    return snakehead::format(name, ": ", union_text_(v));
+    return snakehead::format(name, ": ", ::snk::tuple_of_unions::union_text_(v));
 }
 
 // L39: def maybe(k: int) -> tuple[A | B, str] | None:
@@ -247,7 +247,9 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, maybe_3);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(maybe_1), union_text_(maybe_2), union_text_(maybe_3));
+    snakehead::print(::snk::tuple_of_unions::union_text_(maybe_1),
+                     ::snk::tuple_of_unions::union_text_(maybe_2),
+                     ::snk::tuple_of_unions::union_text_(maybe_3));
     snakehead::shadow::root<8>(snk_roots_, maybe_1);
     snakehead::shadow::root<9>(snk_roots_, maybe_2);
     snakehead::shadow::root<10>(snk_roots_, maybe_3);
@@ -279,7 +281,8 @@ void main()
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(snk_u), union_text_(value_1));
+    snakehead::print(::snk::tuple_of_unions::union_text_(snk_u),
+                     ::snk::tuple_of_unions::union_text_(value_1));
     snakehead::shadow::root<12>(snk_roots_, snk_u);
     snakehead::shadow::root<13>(snk_roots_, value_1);
     snakehead::shadow::safe_point();

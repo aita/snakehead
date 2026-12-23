@@ -35,7 +35,8 @@ void N0::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N0::repr_() const
 {
-    return snakehead::format("N0(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N0(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -74,7 +75,8 @@ void N1::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N1::repr_() const
 {
-    return snakehead::format("N1(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N1(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -113,7 +115,8 @@ void N2::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N2::repr_() const
 {
-    return snakehead::format("N2(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N2(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -152,7 +155,8 @@ void N3::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N3::repr_() const
 {
-    return snakehead::format("N3(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N3(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -191,7 +195,8 @@ void N4::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N4::repr_() const
 {
-    return snakehead::format("N4(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N4(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -230,7 +235,8 @@ void N5::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N5::repr_() const
 {
-    return snakehead::format("N5(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N5(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -269,7 +275,8 @@ void N6::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N6::repr_() const
 {
-    return snakehead::format("N6(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N6(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -308,7 +315,8 @@ void N7::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N7::repr_() const
 {
-    return snakehead::format("N7(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N7(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -347,7 +355,8 @@ void N8::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N8::repr_() const
 {
-    return snakehead::format("N8(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N8(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -386,7 +395,8 @@ void N9::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, 
 // (the __repr__ @dataclass generates)
 snakehead::str N9::repr_() const
 {
-    return snakehead::format("N9(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N9(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -425,7 +435,8 @@ void N10::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N10::repr_() const
 {
-    return snakehead::format("N10(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N10(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -464,7 +475,8 @@ void N11::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N11::repr_() const
 {
-    return snakehead::format("N11(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N11(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -503,7 +515,8 @@ void N12::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N12::repr_() const
 {
-    return snakehead::format("N12(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N12(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -542,7 +555,8 @@ void N13::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N13::repr_() const
 {
-    return snakehead::format("N13(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N13(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -581,7 +595,8 @@ void N14::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N14::repr_() const
 {
-    return snakehead::format("N14(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N14(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -620,7 +635,8 @@ void N15::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N15::repr_() const
 {
-    return snakehead::format("N15(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N15(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -659,7 +675,8 @@ void N16::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N16::repr_() const
 {
-    return snakehead::format("N16(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N16(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -698,7 +715,8 @@ void N17::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N17::repr_() const
 {
-    return snakehead::format("N17(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N17(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -737,7 +755,8 @@ void N18::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N18::repr_() const
 {
-    return snakehead::format("N18(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N18(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -776,7 +795,8 @@ void N19::init_(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
 // (the __repr__ @dataclass generates)
 snakehead::str N19::repr_() const
 {
-    return snakehead::format("N19(left=", union_repr_(left), ", right=", union_repr_(right), ")");
+    return snakehead::format("N19(left=", ::snk::union_many::union_repr_(left), ", right=",
+                             ::snk::union_many::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)

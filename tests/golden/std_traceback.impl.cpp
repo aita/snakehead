@@ -395,7 +395,8 @@ void main()
             snakehead::shadow::root<17>(snk_roots_, framesummary_2);
             SNK_CHECK(87);
             snakehead::shadow::safe_point();
-            snakehead::print(!last->eq_(framesummary_2), union_text_(last->line));
+            snakehead::print(!last->eq_(framesummary_2),
+                             ::snk::std_traceback::union_text_(last->line));
             snakehead::shadow::root<17>(snk_roots_, framesummary_2);
             snakehead::shadow::safe_point();
         }));
@@ -558,7 +559,7 @@ void main()
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
     // L111: print(repr(made.line), repr(traceback.FrameSummary("f.py", None, "g").line))
-    snakehead::str snk_u = snakehead::str(union_repr_(made->line));
+    snakehead::str snk_u = snakehead::str(::snk::std_traceback::union_repr_(made->line));
     snakehead::shadow::root<32>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     ::snk::traceback::FrameSummary* framesummary_3 = snakehead::init_rooted(snakehead::make<::snk::traceback::FrameSummary>(),
@@ -571,7 +572,8 @@ void main()
     snakehead::shadow::root<33>(snk_roots_, framesummary_3);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snakehead::str(union_repr_(framesummary_3->line)));
+    snakehead::print(snk_u,
+                     snakehead::str(::snk::std_traceback::union_repr_(framesummary_3->line)));
     snakehead::shadow::root<32>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     // L112: print(repr(traceback.FrameSummary("f.py", 3, "g", line="  x = 1\n  y = 2").line))
@@ -585,7 +587,7 @@ void main()
     snakehead::shadow::root<34>(snk_roots_, framesummary_4);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::str(union_repr_(framesummary_4->line)));
+    snakehead::print(snakehead::str(::snk::std_traceback::union_repr_(framesummary_4->line)));
     snakehead::shadow::safe_point();
     // L113: print(traceback.format_list([made, traceback.FrameSummary("g.py", 7, "h")]))
     ::snk::traceback::FrameSummary* framesummary_5 = snakehead::init_rooted(snakehead::make<::snk::traceback::FrameSummary>(),

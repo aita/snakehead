@@ -69,7 +69,7 @@ snakehead::str TList::repr_() const
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("TList(item=", union_repr_(item), ")");
+    return snakehead::format("TList(item=", ::snk::match_or_nested::union_repr_(item), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -108,7 +108,8 @@ snakehead::str TFun::repr_() const
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("TFun(params=", params, ", ret=", union_repr_(ret), ")");
+    return snakehead::format("TFun(params=", params, ", ret=",
+                             ::snk::match_or_nested::union_repr_(ret), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -149,7 +150,8 @@ snakehead::str TPair::repr_() const
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("TPair(a=", union_repr_(a), ", b=", union_repr_(b), ", n=", n, ")");
+    return snakehead::format("TPair(a=", ::snk::match_or_nested::union_repr_(a), ", b=",
+                             ::snk::match_or_nested::union_repr_(b), ", n=", n, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -1316,7 +1318,7 @@ snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
             std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_149_13;
             snakehead::shadow::root<12>(snk_roots_, x);
             snk_h_matched_146_4 = true;
-            return snakehead::format("one ", union_text_(x));
+            return snakehead::format("one ", ::snk::match_or_nested::union_text_(x));
         }
         if (!snk_h_matched_146_4) {
             return "none";
@@ -1350,7 +1352,8 @@ snakehead::str ends(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*
             snakehead::shadow::root<2>(snk_roots_, y);
             snakehead::shadow::root<0>(snk_roots_, ts);
             snakehead::shadow::safe_point();
-            return snakehead::format(union_text_(x), " ", union_text_(y));
+            return snakehead::format(::snk::match_or_nested::union_text_(x), " ",
+                                     ::snk::match_or_nested::union_text_(y));
         } else {
             snakehead::shadow::root<0>(snk_roots_, ts);
             return "none";

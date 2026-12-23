@@ -91,8 +91,9 @@ snakehead::str Bin::repr_() const
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("Bin(op=", repr_text(op), ", left=", union_repr_(left), ", right=",
-                             union_repr_(right), ")");
+    return snakehead::format("Bin(op=", repr_text(op), ", left=",
+                             ::snk::union_classes::union_repr_(left), ", right=",
+                             ::snk::union_classes::union_repr_(right), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -137,8 +138,8 @@ snakehead::str Call::repr_() const
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("Call(fn=", union_repr_(fn), ", args=", args, ", star=",
-                             union_repr_(star), ")");
+    return snakehead::format("Call(fn=", ::snk::union_classes::union_repr_(fn), ", args=", args,
+                             ", star=", ::snk::union_classes::union_repr_(star), ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -366,7 +367,8 @@ void main()
                                                                                                                                                          {e, "bin"},
                                                                                                                                                          {std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}}, "two"}};
     snakehead::shadow::root<10>(snk_roots_, seen);
-    snakehead::print(seen[c2], union_text_(seen.get_or_none(c3)), seen.get(c3, "none"),
+    snakehead::print(seen[c2], ::snk::union_classes::union_text_(seen.get_or_none(c3)),
+                     seen.get(c3, "none"),
                      seen.contains(std::visit([](const auto& x) { return std::variant<Bin*, Call*, Name*, Num>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, nn)),
                      seen.contains(c3), snakehead::len(seen));
     snakehead::shadow::root<8>(snk_roots_, c3);
@@ -413,7 +415,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, opt);
     snakehead::print(opt[std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>}],
                      opt[std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>, snakehead::init_rooted(name_obj.make(), "x", 1)}],
-                     union_text_(opt.get_or_none(std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Name>(), "x", 2)})));
+                     ::snk::union_classes::union_text_(opt.get_or_none(std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Name>(), "x", 2)})));
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>, snakehead::Int> many = snakehead::dict<snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>, snakehead::Int>{{snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>{std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x}, e}, 1},
                                                                                                                                                                                                    {snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>(), 0}};

@@ -235,7 +235,7 @@ void main()
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::print(n, describe_2, snakehead::has_key(n, 1), !snakehead::has_key(n, 1),
-                     union_text_(snakehead::has_key(n, 1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                     ::snk::typed_dicts::union_text_(snakehead::has_key(n, 1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
                      snakehead::has_key(n, 1) ? n->year : snakehead::Int(0));
     snakehead::shadow::root<7>(snk_roots_, describe_2);
     snakehead::shadow::root<6>(snk_roots_, n);
@@ -254,7 +254,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, n);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
-    snakehead::print(n, union_text_(snk_u), tmp_1->year + 1);
+    snakehead::print(n, ::snk::typed_dicts::union_text_(snk_u), tmp_1->year + 1);
     snakehead::shadow::root<6>(snk_roots_, n);
     snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();

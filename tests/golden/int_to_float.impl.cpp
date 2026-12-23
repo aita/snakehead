@@ -193,7 +193,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, maybe_2);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(maybe_1), maybe_2.index() == 1);
+    snakehead::print(::snk::int_to_float::union_text_(maybe_1), maybe_2.index() == 1);
     snakehead::shadow::root<6>(snk_roots_, maybe_1);
     snakehead::shadow::safe_point();
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};

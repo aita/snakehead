@@ -210,7 +210,8 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::dict<Key*, snakehead::Int> d = snakehead::dict<Key*, snakehead::Int>{{a, 1}};
     snakehead::shadow::root<12>(snk_roots_, d);
-    snakehead::print(d.contains(b), d[b], union_text_(d.get_or_none(b)), snakehead::len(d));
+    snakehead::print(d.contains(b), d[b], ::snk::eq_any_dunder::union_text_(d.get_or_none(b)),
+                     snakehead::len(d));
     snakehead::shadow::root<9>(snk_roots_, b);
     snakehead::shadow::root<12>(snk_roots_, d);
     snakehead::shadow::safe_point();

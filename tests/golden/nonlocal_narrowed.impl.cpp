@@ -306,7 +306,7 @@ void union_again()
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(u->value));
+    snakehead::print(::snk::nonlocal_narrowed::union_text_(u->value));
     snakehead::shadow::safe_point();
 }
 

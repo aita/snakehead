@@ -43,8 +43,6 @@ let fixed_helper = ref false
 (* whether the module calls union_text_ and union_repr_ (printing a union) *)
 let union_helper = ref false
 
-let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
-
 (* The C++ name of a variable the compiler writes by hand into generated code (a parameter, a
    local of a generated method): hidden ("snk_h_other"), so a program's names never meet it.
    *)
@@ -98,6 +96,10 @@ let qualify md name =
 (* A module variable of module [md] as any code names it: fully qualified, in its own module
    too (a method's member of the same name would hide the unqualified name). *)
 let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::" ^ name else qualify md name
+
+(* a call of the module's helper for a union's text, qualified: argument-dependent lookup would
+   also find the helper of the module that the union's classes come from *)
+let union_text name c = union_helper := true; C.Call (C.Id (module_var_cpp !cur_mod name), [ c ])
 
 (* The C++ names of the runtime's constants (Hir.runtime_const). *)
 let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q -> q

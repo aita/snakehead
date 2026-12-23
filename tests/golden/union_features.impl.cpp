@@ -168,7 +168,7 @@ snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str, std::mo
     }
     snakehead::shadow::safe_point();
     if (x.index() == 1 || x.index() == 0) {
-        return "numeric " + snakehead::str(union_text_(x));
+        return "numeric " + snakehead::str(::snk::union_features::union_text_(x));
     }
     snakehead::shadow::safe_point();
     // L48: return show(x)
@@ -320,7 +320,8 @@ void main()
         // L76: print("next has", a.next.value)
         SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 76);
         snakehead::shadow::safe_point();
-        snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));
+        snakehead::print("next has",
+                         ::snk::union_features::union_text_(snakehead::not_none(a->next)->value));
         snakehead::shadow::safe_point();
     }
     // L77: print(first_word(a), first_word(b), first_word(Node("z")))
@@ -450,7 +451,7 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, holder_1);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, union_text_(holder_1->p));
+    snakehead::print(snk_u, ::snk::union_features::union_text_(holder_1->p));
     snakehead::shadow::safe_point();
     if (a->next != nullptr) {
         a->unlink();

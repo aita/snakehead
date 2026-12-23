@@ -160,9 +160,9 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::v
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(d.index() == 0 ? std::variant<snakehead::Int,
-                                 snakehead::str>{std::in_place_index<0>, (*std::get_if<0>(&d))->line} : std::variant<snakehead::Int,
-                                 snakehead::str>{std::in_place_index<1>, (*std::get_if<1>(&d))->line}));
+    snakehead::print(::snk::union_fields::union_text_(d.index() == 0 ? std::variant<snakehead::Int,
+                                                      snakehead::str>{std::in_place_index<0>, (*std::get_if<0>(&d))->line} : std::variant<snakehead::Int,
+                                                      snakehead::str>{std::in_place_index<1>, (*std::get_if<1>(&d))->line}));
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::safe_point();
     if (p.index() == 2 || (p.index() == 0 ? (*std::get_if<0>(&p))->line : (*std::get_if<1>(&p))->line) == 3) {
@@ -283,7 +283,7 @@ snakehead::str deep(D* d)
         snakehead::shadow::root<2>(snk_roots_, snk_h_part_union_63_14);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_,
-                                   value_1 = snakehead::format(union_text_(snk_h_part_union_result_63_14)));
+                                   value_1 = snakehead::format(::snk::union_fields::union_text_(snk_h_part_union_result_63_14)));
         snakehead::shadow::root<3>(snk_roots_, snk_h_part_union_result_63_14);
         snakehead::shadow::safe_point();
     } else {
