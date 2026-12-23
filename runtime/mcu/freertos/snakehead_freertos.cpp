@@ -7,6 +7,7 @@
 #include "task.h"
 
 #include "snakehead/gc/mini.hpp"
+#include "snakehead/snakehead.hpp"
 
 // The program's entry: the generated main, renamed (-Dmain=snakehead_program_main), a C++ function.
 int snakehead_program_main(int argc, char **argv);
@@ -60,6 +61,10 @@ void program_task(void *)
     char top;
     program_stack_top = &top;
     program_stack_floor = &top - program_stack_bytes + 256;
+#if !defined(__linux__)   // (the POSIX simulator's tasks are threads, whose stacks the runtime finds)
+    // the recursion guard tests this stack: a RecursionError before its last quarter is used
+    snakehead::set_stack(program_stack_floor, static_cast<std::size_t>(&top - program_stack_floor));
+#endif
     static char name[] = "main";
     static char *argv[] = {name, nullptr};
     const int status = snakehead_program_main(1, argv);
