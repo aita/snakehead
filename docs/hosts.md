@@ -364,7 +364,8 @@ implemented and tested.
 
 C functions of a library, called from compiled code and from CPython with one file: tier 1
 (decisions D1 to D6; the issue keeps the design and the measurements). Step 1 was functions of
-scalar types; step 2 adds cdata, the C values a program holds ("cdata" below). Since D6, `snakehead.ffi` is a static subset of **cffi's API mode**
+scalar types; step 2 adds cdata, the C values a program holds, structs, constants and callbacks
+("cdata" and "Callbacks" below). Since D6, `snakehead.ffi` is a static subset of **cffi's API mode**
 under its own name (D4): a build file, which CPython runs with the real cffi and the compiler
 only reads, declares the C functions (`cdef`) and the C code that reaches them (`set_source`,
 the real header included); the program imports the module it generates. Under CPython that
@@ -425,8 +426,9 @@ print(lib.tiny_add(1, 2))
   ...`, `static const int NAME;` and the enumerators of an `enum` (named, anonymous, or a
   typedef's; `NAME = ...` and a last `...` leave values to the header). A `struct` or a `union`
   gives its members, of any type read here but a flexible array, a bit field or an anonymous
-  struct; `...;` as its last line leaves the others to the header. Everything else is an error
-  that says what brings it: `extern "Python"` (later in step 2), global variables,
+  struct; `...;` as its last line leaves the others to the header. `extern "Python"` (and
+  `"Python+C"`), alone or with a block, declares the functions of the program that C calls.
+  Everything else is an error that says what brings it: global variables,
   variadic functions (open point 7), `wchar_t`, `long double`, `ssize_t` (not standard C:
   Windows has none; use `ptrdiff_t`), storage classes, and `f()` (write `f(void)`). Errors are
   reported at their line in the build file.
@@ -447,7 +449,7 @@ print(lib.tiny_add(1, 2))
 - **Typing** (SPEC.md 3.1): the compiler types each call from the cdef, so a
   wrong argument or a result used as the wrong type is a compile error. mypy sees cffi's
   module as untyped; the binding generator (step 4) will write typed stubs (`.pyi`) for
-  the modules cffi generates. The tests' stubs are written by hand (`tests/ffi/typing/`).
+  the modules cffi generates. The tests' stubs are written by hand (`tests/ffi/stubs/`).
 - **The checker** (`Front.load` calls `Ffi.scan`; `Check.import_cffi`): a generated module is
   imported at a module's top level as `from _mod import ffi, lib` (aliases are fine). `lib` is a
   module whose attributes are the cdef's functions, each a host function of the importing
@@ -595,6 +597,26 @@ print(lib.tiny_add(1, 2))
     temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
     `ffi.from_buffer`, `ffi.new_handle` and a function pointer called from Python are errors that
     say so; a float to an integer type past 64 bits, which C leaves undefined, is 0.
+- **Callbacks** (`extern "Python"`). `@ffi.def_extern()` on a function of a module's top makes it
+  the C function of its name (or of `name=`); `lib.NAME` is a pointer to that C function, which
+  C takes where a pointer to a function goes, and `set_source`'s code calls it by name.
+  - *Hints*: the cdef types the parameters and the result. A number's hint may be written, and is
+    compared with the cdef; a cdata's is `Any` (what mypy sees of a cdata) or left out.
+  - *An exception* the function leaves is printed, as cffi prints it, and C is given `error=` (a
+    literal; 0 without one), also when the result does not fit its C type. A function nothing
+    defines prints cffi's message and gives 0. `onerror=` is not supported.
+  - *How*: the C translation unit defines the C function, which calls the program's through a
+    pointer that the generated C++ sets before `main` (`ffi_python_..._`): under cffi C may call
+    it once the module ran the `def`. It runs as script code a host entered
+    (`snakehead::ffi::callback`, `enter`), so an exception never crosses C's frames, and a
+    program that calls a function of a module with callbacks is analysed as one that such a call
+    may re-enter (`Effects`). A fatal error there goes on outward after the C function returned
+    (`called_back`).
+  - *The collector* takes no step while C's frames are on the stack, since they may hold
+    references it does not see: a program that spends its life inside one C call (a C library's
+    event loop) frees nothing until it returns.
+  - A callback comes on the thread that called C; one from another thread of C's is not
+    supported.
 - **Rejected, each with what is missing**: in a program (`tests/rejects/ffi/`), `import
   ctypes` and `from ctypes import ...` (`Stdmods`: they point here; `ctypes` itself waits for
   the register VM), `from cffi import ...` and `import cffi` (a build file's; ABI mode,
@@ -603,8 +625,9 @@ print(lib.tiny_add(1, 2))
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
-- **Planned** (order): the rest of step 2
-  (`extern "Python"` callbacks); how a library opened by
+- **Planned** (order): an annotation for a cdata (an open question); global variables,
+  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, `ffi.from_buffer`, slices of a cdata, calls of a
+  function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
   (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
@@ -617,11 +640,12 @@ print(lib.tiny_add(1, 2))
   library; `args.py` (ten arguments that do and do not fit) gives CPython's error line at
   CPython's line; `helper.py` (a looked-up module's `static` function of `set_source` and the
   C runtime's `abs`) prints the same as CPython; `pointers.py` and `pointer_errors.py` (cdata,
-  and what it raises), `constants.py` and `structs.py` too, the first and the last again with a collection at every safe point and freed
+  and what it raises), `constants.py`, `structs.py` and `callbacks.py` (with what its exceptions print) too, all but
+  the errors and the constants again with a collection at every safe point and freed
   memory poisoned; `missing.py` (a weak symbol; on the web, a link
   error) and `overflow.py`; `drift.py` (a typedef, a function's result, a constant and structs
   that the header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
   looked-up function only a static archive of the project defines) is linked from it.
   `tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
   programs' errors, `tests/mypy_test.py` the programs under mypy --strict against
-  `tests/ffi/typing/`.
+  `tests/ffi/stubs/`.

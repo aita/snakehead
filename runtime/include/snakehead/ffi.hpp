@@ -273,6 +273,36 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int constant()
     return negative != 0 ? Int(static_cast<std::int64_t>(v)) : to_python(static_cast<std::uint64_t>(v));
 }
 
+// lib.NAME of a function extern "Python" declares: a pointer to the C function
+template <const CType& T, const void* const* A>
+SNAKEHEAD_INLINE CData* function()
+{
+    return make_cdata(T, const_cast<void*>(*A), -1, nullptr);
+}
+
+// Runs a function of the program's that C called: f(converting) under a host entry, so that an
+// exception it leaves stops here and is printed, as cffi prints it (converting: while the
+// result was made a C value). The collector takes no step while it runs: C's frames hold
+// references it does not see.
+SNAKEHEAD_COLD void callback_failed(const char* name, bool converting, BaseException* e);
+template <class F>
+void callback(const char* name, F&& f)
+{
+    bool converting = false;
+    const Outcome r = enter([&] { f(converting); });
+    if (r.failed && r.stopped == Fatal::none) [[unlikely]]
+        callback_failed(name, converting, r.raised);
+}
+// After a C function that may have called back: a fatal error that stopped the program's code
+// there goes on outward from here.
+SNAKEHEAD_INLINE void called_back()
+{
+    if (stopped() != Fatal::none) [[unlikely]]
+        snakehead::detail::stop_again(stopped());
+}
+// A struct argument of a callback: a copy, as C's own ends with the call
+SNAKEHEAD_RAISES CData* copied_record(const CType& type, const void* from);
+
 // Whether v fits the C integer type T, without an error.
 template <class T>
 SNAKEHEAD_INLINE bool in_range(Int v)

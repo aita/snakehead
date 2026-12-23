@@ -80,6 +80,8 @@ let is_descriptor_definition t = String.starts_with ~prefix:"const snakehead::De
    there beside the wrappers that use them. *)
 let is_ffi_definition t =
   String.starts_with ~prefix:"void* const ffi_" t
+  (* what points an extern "Python" function's C at the program's, before main *)
+  || String.starts_with ~prefix:"static const bool ffi_python_" t
   || (String.starts_with ~prefix:"extern \"C\" " t && contains t "(*const snakehead_ffi_")
 
 (* What else the C translation unit gives (snakehead_ffi_const_..., _layout_..., _by_value_...:

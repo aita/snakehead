@@ -1710,6 +1710,14 @@ void close_ignored(const char* generator, BaseException* e)
     std::fprintf(stderr, "%sRuntimeError: generator ignored GeneratorExit\n", heading.c_str());
 }
 
+void report_unraisable(const char* heading, BaseException* e)
+{
+    if (e != nullptr)
+        return write_unraisable(heading, e);
+    std::fflush(stdout);
+    std::fputs(heading, stderr);
+}
+
 // A dropped generator's close left by a fault (an operation's error in its cleanups, which the
 // runtime raises by a jump to the close's host entry): reported as ignored, as CPython reports
 // it.

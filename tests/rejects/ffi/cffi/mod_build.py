@@ -14,5 +14,6 @@ ffibuilder.cdef("""
     typedef struct point { int x, y; char name[8]; } point;
     struct part { int id; ...; };
     int norm(point p);
+    extern "Python" int visit(int value, void *data);
 """)
 ffibuilder.set_source("_mod", '#include "mod.h"', libraries=["mod"])

@@ -112,6 +112,18 @@ let () =
   check "by value" (Cdef.show f.ret = "list_t" && List.map Cdef.show f.args = [ "union word" ] && not (Cdef.unsized f.ret));
   check "sizes known" (Cdef.unsized (Cdef.parse_type env ~at "FILE") && not (Cdef.unsized (Cdef.parse_type env ~at "struct part")))
 
+(* extern "Python" *)
+let () =
+  let d = parse {|
+    extern "Python" int one(int, void *);
+    extern "Python" { void two(void); char three(char c); }
+    extern "Python+C" int four(void);
+    int after(int x);
+  |} in
+  check "callbacks" (List.map (fun (c : Cdef.callback) -> (c.cfn.name, List.map Cdef.show c.cfn.args, c.exported)) d.callbacks
+      = [ ("one", [ "int"; "void *" ], false); ("two", [], false); ("three", [ "char" ], false); ("four", [], true) ]);
+  check "a function after them" (List.map (fun (f : Cdef.fn) -> f.name) d.fns = [ "after" ])
+
 (* constants and enums *)
 let () =
   let env = Cdef.new_env () in
@@ -162,7 +174,9 @@ let () =
   rejects "function typedef" "typedef int cb(int);" "a typedef of a function type";
   rejects "array of functions" "int (*f[2])(int); int g[2](int);" "global variables";
   rejects "array of unknown lengths" "void f(int a[][]);" "only an array's first length";
-  rejects "extern Python" "extern \"Python\" int cb(int);" "extern \"Python\" callbacks";
+  rejects "extern C" "extern \"C\" int cb(int);" "extern \"C\" is not read";
+  rejects "extern Python of a variable" "extern \"Python\" int cb;" "declares functions, not int";
+  rejects "extern Python not closed" "extern \"Python\" { int cb(int);" "not finished";
   rejects "variadic" "int printf(int, ...);" "variadic functions";
   rejects "global" "int counter;" "global variables";
   rejects "long double" "long double f(void);" "long double";

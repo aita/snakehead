@@ -1081,7 +1081,7 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (cm, attr) ->
       error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
     | Some (GModule (MCffi (cm, true))) -> (
-      match Cdata_check.constant (Ffi.find cm) loc attr with
+      match Cdata_check.lib_value (Ffi.find cm) loc attr with
       | Some x -> x
       | None -> cffi_unknown loc cm m attr)
     | Some (GModule (MCffi (cm, false))) -> Cdata_check.ffi_attribute (Ffi.find cm) loc m attr
@@ -8879,7 +8879,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
           | _ -> failwith "internal error: Ffi.signature_text" in
         let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in
         let fsig = Cdata_check.signature m f fsig in
-        let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f } in
+        let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f || Ffi.calls_back m } in
         Hashtbl.replace cffi_funcs (modname, f.name)
           (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
   List.iter (fun (a : A.alias) ->

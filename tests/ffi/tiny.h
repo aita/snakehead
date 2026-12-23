@@ -91,4 +91,9 @@ TINY_API void tiny_rect_init(tiny_rect *r);
 TINY_API tiny_rect *tiny_rect_shared(void);
 TINY_API int tiny_stat_get(const char *path, struct tiny_stat *out);
 
+/* callbacks (callbacks_build.py) */
+typedef int (*tiny_visit)(int value, void *data);
+TINY_API int tiny_each(int n, tiny_visit visit, void *data);
+TINY_API void tiny_sort(int *xs, size_t n, int (*compare)(const int *, const int *));
+
 #endif

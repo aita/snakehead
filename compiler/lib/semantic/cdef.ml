@@ -205,7 +205,11 @@ type const = { cname : string; value : int64 option; cloc : A.loc }
    says, which the C translation unit checks) *)
 type enum_ = { ename : string; signed : bool; eloc : A.loc }
 
-type decls = { fns : fn list; tdefs : tdef list; consts : const list; enums : enum_ list }
+(* A function `extern "Python"` declares: C code calls it, the program defines it with
+   @ffi.def_extern(). [exported]: "Python+C", which other C units may call (not static). *)
+type callback = { cfn : fn; exported : bool }
+
+type decls = { fns : fn list; callbacks : callback list; tdefs : tdef list; consts : const list; enums : enum_ list }
 
 (* Whether the C compiler, and so a program, cannot make a value of [t]: its size is not known. *)
 let unsized t = match t.d with Void | Fn _ -> true | Rec r -> r.members = None | Scalar _ | Ptr _ | Arr _ -> false
@@ -583,13 +587,16 @@ and params st at fname =
 let parse ?env (src : source) : decls =
   let env = match env with Some e -> e | None -> new_env () in
   let st = { toks = tokens src; at = src.at; env; what = "cdef" } in
-  let fns = ref [] and tdefs = ref [] in
+  let fns = ref [] and tdefs = ref [] and callbacks = ref [] in
   let declare = declare env in
   env.found_consts <- [];
   env.found_enums <- [];
-  let rec decls () =
+  (* [python]: inside extern "Python" { ... }, whether its functions are exported *)
+  let rec decls ?python () =
+    let decls () = decls ?python () in
     match st.toks with
-    | [] -> ()
+    | [] -> if python <> None then ignore (next st)
+    | (Punct "}", _) :: rest when python <> None -> st.toks <- rest
     | (Punct ";", _) :: rest -> st.toks <- rest; decls ()
     | (Hash, l) :: rest ->
       (match rest with
@@ -651,12 +658,23 @@ let parse ?env (src : source) : decls =
       names ();
       expect st ";" "; after the typedef";
       decls ()
-    | (Id "extern", l) :: (Str "Python", _) :: _ -> error l "cdef: extern \"Python\" callbacks %s" later
+    | (Id "extern", l) :: (Str which, _) :: rest ->
+      let exported = match String.concat "" (String.split_on_char ' ' which) with
+        | "Python" -> false
+        | "Python+C" | "C+Python" -> true
+        | _ -> error l "cdef: extern \"%s\" is not read: extern \"Python\" or extern \"Python+C\"" which in
+      if python <> None then error l "cdef: extern \"Python\" inside another";
+      st.toks <- rest;
+      if accept st "{" then decls_in exported else one ~python:exported ();
+      decls ()
     (* static const int NAME; *)
     | (Id "static", _) :: ((Id "const", _) :: _ as rest) -> st.toks <- rest; decls ()
     | (Id ("static" | "extern" | "inline"), l) :: _ -> error l "cdef: storage classes are not read in a cdef (declare the function as the header does, without them)"
-    | (Punct "...", l) :: _ -> error l "cdef: ... %s" later
-    | _ ->
+    | (Punct "...", l) :: _ -> error l "cdef: ... is not read here"
+    | _ -> one ?python (); decls ()
+  and decls_in exported = decls ~python:exported ()
+  (* one declaration: functions, constants, a struct, an enum *)
+  and one ?python () =
       let dl = loc st in
       let base = base_type st in
       (match base.d with
@@ -671,7 +689,13 @@ let parse ?env (src : source) : decls =
             | Some x -> x
             | None -> (match st.toks with [] -> ignore (next st); assert false | (t, l) :: _ -> error l "cdef: expected a name, not %s" (show_tok t)) in
           (match t.d with
-           | Fn (ret, args) -> declare n nl; fns := { name = n; ret = { ret with const = false }; args; floc = dl } :: !fns
+           | Fn (ret, args) ->
+             declare n nl;
+             let f = { name = n; ret = { ret with const = false }; args; floc = dl } in
+             (match python with
+              | Some exported -> callbacks := { cfn = f; exported } :: !callbacks
+              | None -> fns := f :: !fns)
+           | _ when python <> None -> error nl "cdef: extern \"Python\" declares functions, not %s" (show t)
            | Scalar (_, _, KInt) when t.const && (match st.toks with (Punct (";" | ","), _) :: _ -> true | _ -> false) -> add_const env n None nl
            | _ -> (match st.toks with
                | (Punct (";" | "=" | ","), _) :: _ | [] -> error nl "cdef: global variables are not supported yet"
@@ -681,10 +705,9 @@ let parse ?env (src : source) : decls =
       end;
       (match next st with
        | Punct ";", _ -> ()
-       | t, l -> error l "cdef: expected ; after a declaration, not %s" (show_tok t));
-      decls () in
+       | t, l -> error l "cdef: expected ; after a declaration, not %s" (show_tok t)) in
   decls ();
-  { fns = List.rev !fns; tdefs = List.rev !tdefs; consts = List.rev env.found_consts; enums = List.rev env.found_enums }
+  { fns = List.rev !fns; callbacks = List.rev !callbacks; tdefs = List.rev !tdefs; consts = List.rev env.found_consts; enums = List.rev env.found_enums }
 
 (* A C type the program names in a string (ffi.new("int[4]")), at [at]: cffi's grammar for one,
    with the cdef's names. *)

@@ -1194,7 +1194,7 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call ((Func f | Generic (f, _)), xs, _) -> (
        match f.extern with
        | None -> add (F f)
-       | Some ext -> if ext.reenters then add (S host_reentry))
+       | Some ext -> if ext.reenters || Ffi.wrapper_calls_back ext.cpp then add (S host_reentry))
      | Call ((Method m | GenericMethod (m, _)), _, _) -> add (V m)
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
@@ -1366,6 +1366,9 @@ let raises_and_fails (p : program) =
             | Some bm when bm.mcls.chost <> None -> Some (Callgraph.V o)
             | _ -> None) meths
         @ List.map value (List.rev !host_fns)
+        (* what C calls: the functions of extern "Python" (snakehead.ffi) *)
+        @ List.filter_map (fun (f : func) ->
+            if List.exists (fun (d : Ffi.defined) -> d.in_module = f.fmod && d.pyname = f.name) !Ffi.defined then Some (Callgraph.F f) else None) funcs
       | S k ->
         let t = Hashtbl.find value_types k in
         List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in

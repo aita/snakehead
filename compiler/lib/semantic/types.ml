@@ -277,6 +277,10 @@ let is_reflect_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "
 (* The class of a cdata's C type by its name (Cdata_check's classes, which come later) *)
 let cdata_class : (string -> cls option) ref = ref (fun _ -> None)
 
+(* A cdata where another C type is expected, converted as C converts it: a `void *` (ffi.NULL)
+   to another pointer type, or the other way round (Cdata_check) *)
+let cdata_converted : (ty -> expr -> expr option) ref = ref (fun _ _ -> None)
+
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
@@ -855,6 +859,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
       (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+  | TClass { chost = Some _; _ }, _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty target e.ty) && !cdata_converted target e <> None | _ -> false) ->
+    Option.get (!cdata_converted target e)
   | (TClass p | TOptional (TClass p)), _
     when is_protocol p && (match e.ty with TClass c -> c != p | TVar _ -> class_of_value e.ty <> None | _ -> false) -> (
     (* a value of a class (or a type parameter of one) that conforms, stored as the Protocol *)

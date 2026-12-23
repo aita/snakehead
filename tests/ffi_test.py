@@ -34,6 +34,8 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   (desktop);
 - structs.py, structs and unions: their members, arrays of them, by value: the same as
   CPython, and with a collection at every safe point too;
+- callbacks.py, functions of the program that C calls (extern "Python"), and what their
+  exceptions print: the same as CPython, and with a collection at every safe point too;
 - drift.py, a cdef that the header declares otherwise (a typedef, a function's result, a
   constant's value, a struct's members): the
   build fails, naming each line of the build file.
@@ -64,12 +66,13 @@ CPYTHON = ROOT / "build" / "ffi-cpython"
 EXPECTED = FFI / "expected.json"
 
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
-CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs")
+CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
+                       "callbacks_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "callbacks")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "structs")
+STRESSED = ("pointers", "structs", "callbacks")
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1"
 
 # args.py's cases: (what, n)
@@ -207,7 +210,13 @@ def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, obje
     lines = [l for l in r.stderr.splitlines() if l.strip()]
     error = lines[-1].strip() if r.returncode != 0 and lines else ""
     at = re.findall(rf'File "[^"]*{re.escape(program)}\.py", line (\d+)', r.stderr)
-    return {"stdout": r.stdout, "status": r.returncode, "error": error, "line": int(at[-1]) if at else 0}
+    out: dict[str, object] = {"stdout": r.stdout, "status": r.returncode, "error": error, "line": int(at[-1]) if at and r.returncode != 0 else 0}
+    if program == "callbacks":
+        # what a callback's exceptions print: each heading (without the function's address, which
+        # compiled code leaves out) and the exception
+        kept = re.findall(r'^(?:Exception ignored .*|extern "Python": .*|\w+: .*)$', re.sub(r" at 0x[0-9a-fA-F]+", "", r.stderr), re.M)
+        out["printed"] = kept
+    return out
 
 
 def cpython_outcomes() -> dict[str, dict[str, object]]:

@@ -341,6 +341,21 @@ CData* new_record(const CType& type)
     return c;
 }
 
+CData* copied_record(const CType& type, const void* from)
+{
+    CData* c = new_record(type);
+    if (c != nullptr)
+        std::memcpy(c->data, from, type.size());
+    return c;
+}
+
+void callback_failed(const char* name, bool converting, BaseException* e)
+{
+    std::string heading = std::string("Exception ignored from cffi callback <function ") + name + ">";
+    heading += converting ? ", trying to convert the result back to C:\n" : ":\n";
+    snakehead::detail::report_unraisable(heading.c_str(), e);
+}
+
 CData* new_cdata(const CType& type, Int length)
 {
     const std::size_t each = type.item->size();
@@ -612,3 +627,11 @@ void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
 }
 
 }  // namespace snakehead::ffi
+
+// The C of a generated module calls it for a function extern "Python" declares and nothing in
+// the program defines, as cffi reports it.
+extern "C" void snakehead_ffi_no_python(const char* mod, const char* name)
+{
+    std::fflush(stdout);
+    std::fprintf(stderr, "extern \"Python\": function %s.%s() called, but no code was attached to it yet with @ffi.def_extern().  Returning 0.\n", mod, name);
+}

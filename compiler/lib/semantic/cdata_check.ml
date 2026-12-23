@@ -115,13 +115,21 @@ let same_type (a : Cdef.ctype) (b : Cdef.ctype) = Cdef.show a = Cdef.show b && F
 (* a char, a signed char or an unsigned char: what a bytes initializes *)
 let is_byte (t : Cdef.ctype) = match t.d with Cdef.Scalar (("char" | "signed char" | "unsigned char" | "int8_t" | "uint8_t"), _, _) -> true | _ -> false
 
-(* lib.NAME, an integer constant of the cdef: the value it gives, or the header's *)
-let constant (m : Ffi.cmod) loc attr : expr option =
+(* lib.NAME as a value: an integer constant of the cdef, the value it gives or the header's; or
+   a pointer to a function of extern "Python" *)
+let lib_value (m : Ffi.cmod) loc attr : expr option =
   Option.map (fun (c : Cdef.const) ->
       match c.value with
       | Some v -> mk (Int v) TInt loc
       | None -> rt ~fails:(not !Syntax.Int_mode.bigint) "constant" [ Ffi.const_c m c ] TInt loc [] [])
     (List.find_opt (fun (c : Cdef.const) -> c.cname = attr) m.consts)
+  |> function
+  | Some x -> Some x
+  | None ->
+    Option.map (fun (c : Cdef.callback) ->
+        let t = Ffi.fn_ptr c.cfn in
+        rt ~allocates "function" [ type_arg t; "&" ^ Ffi.python_address_c m c.cfn ] (TClass (class_of m t)) loc [] [])
+      (List.find_opt (fun (c : Cdef.callback) -> c.cfn.name = attr) m.callbacks)
 
 (* A cdata where a C pointer of type [target] is wanted: one of the same type, an array of its
    items, or a `void *` either way, as cffi takes them ([bytes]: a C function's argument, which
@@ -137,6 +145,12 @@ let to_pointer ?(bytes = false) (m : Ffi.cmod) (target : Cdef.ctype) (x : expr) 
     else error x.loc "initializer for ctype '%s' must be a pointer to same type, not %s (write ffi.cast(\"%s\", x) if it is meant)" name (describe x.ty) name
   | TList _, _ -> error x.loc "a list for a '%s' argument is not supported: pass ffi.new(\"%s[]\", xs)" name (Cdef.show item)
   | t, _ -> error x.loc "initializer for ctype '%s' must be a cdata pointer, not %s" name (describe t)
+
+let () = Types.cdata_converted := (fun target x ->
+    match (data_of target, data_of x.ty) with
+    | Some (Data (m, ({ d = Cdef.Ptr b; _ } as t))), Some (Data (_, { d = Cdef.Ptr b' | Cdef.Arr (b', _); _ })) when is_void b || is_void b' || same_type b b' ->
+      Some (rt ~allocates "cast_pointer" [ type_arg t ] (TClass (class_of m t)) x.loc [ x ] [ 0 ])
+    | _ -> None)
 
 (* -- calls of a C function ------------------------------------------------------------- *)
 
@@ -752,3 +766,84 @@ let builtin loc n (x : expr) : expr option =
   | ("int" | "float"), Some _ -> error loc "%s() not supported on %s" n (describe x.ty)
   | "bool", Some _ -> Some (truth loc x)
   | _ -> None
+
+(* -- extern "Python" ----------------------------------------------------------------------- *)
+
+(* The module's body with each function under @ffi.def_extern() made an ordinary one: the
+   decorator taken off and noted (Ffi.defined), the hints the cdef gives filled in where the
+   function leaves them out (a cdata's has no other way to be written), and those it has
+   compared with the cdef. The decorator's time does not matter here: C may call the function
+   from the program's start (under cffi, once the module ran the def). *)
+let callbacks ~cname (body : A.stmt list) : A.stmt list =
+  let ffis = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some m, names, 0) when Ffi.is_module m ->
+        List.filter_map (fun (a : A.alias) -> if a.aname = "ffi" then Some (Option.value a.asname ~default:"ffi", Ffi.find m) else None) names
+      | _ -> []) body in
+  let def_extern (d : A.expr) = match d.desc with
+    | A.Call ({ desc = A.Attribute ({ desc = A.Name n; _ }, "def_extern"); _ }, args, kws) ->
+      Option.map (fun m -> (m, n, args, kws, d.loc)) (List.assoc_opt n ffis)
+    | A.Attribute ({ desc = A.Name n; _ }, "def_extern") when List.mem_assoc n ffis ->
+      error d.loc "write @%s.def_extern(), with the parentheses" n
+    | _ -> None in
+  let one (s : A.stmt) (f : A.funcdef) =
+    match List.partition_map (fun d -> match def_extern d with Some x -> Left x | None -> Right d) f.decorators with
+    | [], _ -> s
+    | _ :: (_, _, _, _, l) :: _, _ -> error l "a function takes one def_extern()"
+    | [ (m, ffi, args, kws, dl) ], decorators ->
+      let name = ref f.fname and on_error = ref None in
+      let what = ffi ^ ".def_extern()" in
+      let literal (e : A.expr) = match e.desc with
+        | A.Constant (A.Str n) -> n
+        | _ -> error e.loc "%s takes the C function's name as a literal string" what in
+      List.iteri (fun i (a : A.expr) -> if i = 0 then name := literal a else error a.loc "%s takes name=, error= and onerror= by keyword" what) args;
+      List.iter (fun (k : A.keyword) -> match k.arg with
+          | Some "name" -> name := literal k.value
+          | Some "error" -> on_error := Some k.value
+          | Some "onerror" -> error k.kloc "%s: onerror= is not supported yet: catch the exception in the function" what
+          | _ -> error k.kloc "%s takes name= and error=" what) kws;
+      let cb = match List.find_opt (fun (c : Cdef.callback) -> c.cfn.name = !name) m.callbacks with
+        | Some c -> c
+        | None -> error dl "%s.def_extern('%s'): no 'extern \"Python\"' function with this name in the cdef of %s" ffi !name m.mname in
+      (match List.find_opt (fun (d : Ffi.defined) -> d.cmod == m && d.cb == cb) !Ffi.defined with
+       | Some _ -> error dl "%s.def_extern('%s'): the function is defined twice (cffi keeps the last)" ffi !name
+       | None -> ());
+      (match !on_error with
+       | None -> ()
+       | Some e ->
+         let bad () = error e.loc "%s: error= is a literal of the C result's type, '%s'" what (Cdef.show cb.cfn.ret) in
+         let e' = match e.desc with A.UnaryOp (A.USub, x) -> x | _ -> e in
+         (match (e'.desc, cb.cfn.ret.d) with
+          | A.Constant (A.Int _), Cdef.Scalar (_, _, (Cdef.KInt | Cdef.KFloat)) | A.Constant (A.Float _), Cdef.Scalar (_, _, Cdef.KFloat) -> ()
+          | A.Constant (A.Bool _), Cdef.Scalar (_, _, Cdef.KBool) when e' == e -> ()
+          | _ -> bad ()));
+      if f.is_async || f.type_params <> [] || Syntax.Ast_walk.contains_yield f.body then
+        error s.sloc "%s: C calls a plain function (not async, generic or a generator)" what;
+      let a = f.fargs in
+      if a.kwonlyargs <> [] || a.vararg <> None || a.kwarg <> None || a.defaults <> [] then
+        error s.sloc "%s: C passes its arguments by position: plain parameters without defaults" what;
+      let params = a.posonlyargs @ a.args in
+      if List.length params <> List.length cb.cfn.args then
+        error s.sloc "%s takes %d argument%s: %s" !name (List.length cb.cfn.args) (if List.length cb.cfn.args = 1 then "" else "s")
+          (Cdef.declare_as ~cpp:false (Cdef.plain (Cdef.Fn (cb.cfn.ret, cb.cfn.args))) !name);
+      let hint what (t : Cdef.ctype) (given : A.expr option) l =
+        let ty = ty_of m t in
+        let text = match ty with TNone -> "None" | TClass c -> c.cname | t -> ty_name t in
+        (match given with
+         | None -> ()
+         | Some ({ desc = A.Name n; _ } | { desc = A.Constant (A.Str n); _ }) when n = text && not (is_cdata ty) -> ()
+         | Some { desc = A.Constant A.None_; _ } when ty = TNone -> ()
+         (* a cdata, an Any to mypy: the cdef gives its C type *)
+         | Some { desc = A.Name "Any"; _ } when is_cdata ty -> ()
+         | Some g when is_cdata ty -> error g.loc "write Any as the hint of %s (or none): the cdef says it is a cdata '%s'" what (Cdef.show t)
+         | Some g -> error g.loc "the cdef says %s is '%s', which is %s in Python" what (Cdef.show t) text);
+        let e = if ty = TNone then A.mk (A.Constant A.None_) l else A.mk (A.Name text) { l with line = 1; end_line = 1 } in
+        Some e in
+      let typed = List.map2 (fun (p : A.arg) t -> { p with annotation = hint p.name t p.annotation p.aloc }) params cb.cfn.args in
+      let k = List.length a.posonlyargs in
+      let fargs = { a with posonlyargs = List.filteri (fun i _ -> i < k) typed; args = List.filteri (fun i _ -> i >= k) typed } in
+      let returns = hint "the result" cb.cfn.ret f.returns s.sloc in
+      Ffi.defined := { Ffi.in_module = cname; pyname = f.fname; cmod = m; cb; on_error = !on_error } :: !Ffi.defined;
+      { s with s = A.FunctionDef { f with decorators; fargs; returns } } in
+  if List.for_all (fun (_, m) -> not (Ffi.calls_back m)) ffis && not (List.exists (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f -> List.exists (fun d -> def_extern d <> None) f.decorators | _ -> false) body) then body
+  else List.map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> one s f | _ -> s) body

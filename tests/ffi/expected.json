@@ -65,6 +65,25 @@
   "status": 1,
   "stdout": "calling u8 256\n"
  },
+ "callbacks": {
+  "error": "",
+  "line": 0,
+  "printed": [
+   "Exception ignored from cffi callback <function event>:",
+   "ValueError: a bad event",
+   "Exception ignored from cffi callback <function event>:",
+   "IndexError: list index out of range",
+   "Exception ignored from cffi callback <function event>:",
+   "ValueError: a bad event",
+   "extern \"Python\": function _tiny_callbacks.on_undefined() called, but no code was attached to it yet with @ffi.def_extern().  Returning 0.",
+   "Exception ignored from cffi callback <function on_small>:",
+   "KeyError: -1",
+   "Exception ignored from cffi callback <function on_small>, trying to convert the result back to C:",
+   "OverflowError: integer 200 does not fit 'signed char'"
+  ],
+  "status": 0,
+  "stdout": "10\n10 [20, 25]\n[31, 12, 3, 24, 55]\n-1\n0.75 [\"mix 0.5 0.25 True b'c' 9223372036854775808\"]\nthe caller's own: list index out of range\n[\"mix 0.5 0.25 True b'c' 9223372036854775808\", 'ping', 'ping', 'bad', 'index', 'bad'] 7 42013\n0\n100 -7 -7\n16 46\nTrue True\n6\n"
+ },
  "constants": {
   "error": "",
   "line": 0,

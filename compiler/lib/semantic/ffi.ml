@@ -45,6 +45,7 @@ type cmod = {
   mname : string;  (** set_source's module name, which the program imports *)
   build_file : string;  (** absolute *)
   fns : Cdef.fn list;
+  callbacks : Cdef.callback list;  (** the functions extern "Python" declares: the program's *)
   tdefs : Cdef.tdef list;  (** the cdef's typedefs, which the C translation unit checks *)
   records : Cdef.record list;  (** the structs and unions whose members the cdef gives, a member's before its holder's *)
   consts : Cdef.const list;  (** its integer constants: #define's, enumerators *)
@@ -167,17 +168,18 @@ let read_build_file path : cmod =
     | None -> error A.no_loc "the build file calls no set_source(\"module\", \"C source\", ...)" in
   let fns = List.concat_map (fun (d : Cdef.decls) -> d.fns) !cdefs in
   let tdefs = List.concat_map (fun (d : Cdef.decls) -> d.tdefs) !cdefs in
+  let callbacks = List.concat_map (fun (d : Cdef.decls) -> d.callbacks) !cdefs in
   let consts = List.concat_map (fun (d : Cdef.decls) -> d.consts) !cdefs in
   let enums = List.concat_map (fun (d : Cdef.decls) -> d.enums) !cdefs in
   List.iter (fun (f : Cdef.fn) ->
       List.iter (fun (t : Cdef.ctype) -> match t.d with
           | Cdef.Rec r when Cdef.unsized t -> error f.floc "cdef: %s passes or returns %s by value, whose members the cdef does not declare" f.name r.rname
-          | _ -> ()) (f.ret :: f.args)) fns;
+          | _ -> ()) (f.ret :: f.args)) (fns @ List.map (fun (c : Cdef.callback) -> c.cfn) callbacks);
   let owned (r : Cdef.record) = r.rmod <- mname in
   Hashtbl.iter (fun _ r -> owned r) env.records;
   Hashtbl.iter (fun _ (t : Cdef.ctype) -> match t.d with Cdef.Rec r -> owned r | _ -> ()) env.typedefs;
   Syntax.Diag.file := saved;
-  { mname; build_file = path; fns; tdefs; records = List.rev env.defined; consts; enums; env; csource; keys; include_dirs; sloc }
+  { mname; build_file = path; fns; callbacks; tdefs; records = List.rev env.defined; consts; enums; env; csource; keys; include_dirs; sloc }
 
 (* -- the program's modules ------------------------------------------------------------ *)
 
@@ -195,11 +197,18 @@ let imports : (string, string list) Hashtbl.t = Hashtbl.create 4
    program. *)
 let types_made : (string, Cdef.ctype list) Hashtbl.t = Hashtbl.create 4
 
+(* The program's functions that @ffi.def_extern() makes an extern "Python" function's
+   (Cdata_check.callbacks): the module (its C++ name) and the function's name, the generated
+   module and the C function, and what C is given when the function raises (def_extern(error=)).
+   Lifetime: one program. *)
+type defined = { in_module : string; pyname : string; cmod : cmod; cb : Cdef.callback; on_error : Syntax.Ast.expr option }
+let defined : defined list ref = ref []
+
 (* A list that lives as long as they do (Cdata_check's classes): emptied with them *)
 let resets : (unit -> unit) list ref = ref []
 let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 
-let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; List.iter (fun f -> f ()) !resets
+let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; List.iter (fun f -> f ()) !resets
 
 let is_module n = Hashtbl.mem modules n
 let find n = Hashtbl.find modules n
@@ -300,6 +309,11 @@ let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangl
 (* Whether a host function's C++ name is a wrapper's (wrapper_cpp): it takes an int argument as
    the snakehead::Int *)
 let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s
+
+(* Whether a wrapper's C function may call back into the program ([calls_back]) *)
+let wrapper_calls_back cpp =
+  is_wrapper_cpp cpp
+  && Hashtbl.fold (fun _ m found -> found || (m.callbacks <> [] && List.exists (fun f -> wrapper_cpp m f = cpp) m.fns)) modules false
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
 (* The C function that gives a constant's value, where the cdef leaves it to the header *)
@@ -328,6 +342,21 @@ let type_cpp t =
 
 (* The C array of a struct's size and its members' offsets, in the cdef's order *)
 let layout_c (r : Cdef.record) = Printf.sprintf "snakehead_ffi_layout_%s_%s" (mangle_name r.rmod) (mangle_type r.rname)
+
+(* A function extern "Python" declares: the C variable that points to the program's function (the
+   generated C++ sets it before main; null when nothing defines it), which takes what
+   [by_value_decl]'s does (a struct by its address, a struct result's address first), and the
+   address of the C function that calls it, which lib.NAME is. *)
+let python_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_python_%s_%s" (mangle m) f.name
+let python_address_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_address_%s_%s" (mangle m) f.name
+let is_record (t : Cdef.ctype) = match t.d with Cdef.Rec _ -> true | _ -> false
+let python_decl ~cpp (f : Cdef.fn) name =
+  let params = (if is_record f.ret then [ "void* result" ] else [])
+               @ List.mapi (fun i t -> if is_record t then Printf.sprintf "const void* a%d" i else Cdef.declare_as ~cpp t (Printf.sprintf "a%d" i)) f.args in
+  Printf.sprintf "%s(%s)" (Cdef.declare_as ~cpp (if is_record f.ret then Cdef.void else f.ret) name) (if params = [] then "void" else String.concat ", " params)
+
+(* Whether a call of a function of [m] may run the program's code: C may call back *)
+let calls_back (m : cmod) = m.callbacks <> []
 
 (* Whether [f] passes or returns a struct by value: its call goes through a C function of the
    module's unit ([by_value_c]), since the generated C++ does not know the struct. That function
@@ -487,6 +516,39 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
 " (by_value_decl ~cpp:false m f)
           (match f.ret.d with Cdef.Rec _ -> Printf.sprintf "*(%s*)result = " (spell f.ret) | Cdef.Void -> "" | _ -> "return ") call
       end) m.fns;
+  if calls_back m then begin
+    p "
+/* the functions of extern \"Python\": each calls the program's */
+void snakehead_ffi_no_python(const char* mod, const char* name);
+";
+    List.iter (fun (c : Cdef.callback) ->
+        let f = c.cfn in
+        p "%s = 0;
+" (python_decl ~cpp:false f (Printf.sprintf "(*%s)" (python_c m f)));
+        let args = List.mapi (fun i t -> if is_record t then Printf.sprintf "&a%d" i else Printf.sprintf "a%d" i) f.args in
+        let ps = List.mapi (fun i t -> Cdef.declare_as ~cpp:false t (Printf.sprintf "a%d" i)) f.args in
+        let returns = f.ret.d <> Cdef.Void in
+        let call extra = Printf.sprintf "%s(%s);" (python_c m f) (String.concat ", " (extra @ args)) in
+        p "%s%s(%s)
+{
+" (if c.exported then "" else "static ") (Cdef.declare_as ~cpp:false f.ret f.name) (if ps = [] then "void" else String.concat ", " ps);
+        if returns then p "    static %s;
+" (Cdef.declare_as ~cpp:false f.ret "none");
+        p "    if (%s == 0) {
+        snakehead_ffi_no_python(\"%s\", \"%s\");
+        return%s;
+    }
+" (python_c m f) m.mname f.name (if returns then " none" else "");
+        if is_record f.ret then p "    %s = none;
+    %s
+    return result;
+" (Cdef.declare_as ~cpp:false f.ret "result") (call [ "&result" ])
+        else p "    %s%s
+" (if returns then "return " else "") (call []);
+        p "}
+const void* const %s = (const void*)&%s;
+" (python_address_c m f) f.name) m.callbacks
+  end;
   if not (looked_up m) then begin
     p "
 /* the functions, linked */

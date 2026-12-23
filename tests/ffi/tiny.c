@@ -136,3 +136,20 @@ int tiny_stat_get(const char *path, struct tiny_stat *out)
     out->size = (long long)strlen(path) * 1000;
     return path[0] == '/' ? 0 : -1;
 }
+
+int tiny_each(int n, tiny_visit visit, void *data)
+{
+    int total = 0;
+    for (int i = 0; i < n; i++)
+        total += visit(i, data);
+    return total;
+}
+void tiny_sort(int *xs, size_t n, int (*compare)(const int *, const int *))
+{
+    for (size_t i = 1; i < n; i++)
+        for (size_t j = i; j > 0 && compare(&xs[j - 1], &xs[j]) > 0; j--) {
+            int t = xs[j];
+            xs[j] = xs[j - 1];
+            xs[j - 1] = t;
+        }
+}
