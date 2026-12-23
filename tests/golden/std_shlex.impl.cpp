@@ -116,9 +116,9 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"open 'quote", "end \\"};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_1);
-        for (snakehead::str bad : snk_held_1) {
+        auto&& snk_held_2 = snakehead::list<snakehead::str>{"open 'quote", "end \\"};
+        snakehead::shadow::root<7>(snk_roots_, snk_held_2);
+        for (snakehead::str bad : snk_held_2) {
             snakehead::shadow::root<8>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);

@@ -43,9 +43,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = snakehead::len(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::len(::snk::str_find_periodic::s.replace(::snk::str_find_periodic::n,
                                                                                 "x"));
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);

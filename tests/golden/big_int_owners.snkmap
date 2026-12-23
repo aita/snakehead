@@ -18,32 +18,32 @@ f 24 68 6 twice
 f 71 76 19 <lambda>
 85 17 def shared(n: int) -> Callable[[], int]:
 99 18 a, b = 3**200 + n, 5**200 + n
-110 19 get: Callable[[], int] = lambda: a + b
-112 20 for i in range(6):
-119 21 a, b = a * 3 + i, b * 5 + a
-130 22 print(get() % 1000003)
-136 23 keep = [a, b]
-139 24 a, b = 7**200 + n, 11**200 + n
-153 25 x = 13**190 + n
-158 26 y = 17**190 + n
-167 27 print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003)
-170 28 return get
-f 86 171 17 shared
-174 31 def rotated(n: int) -> None:
-182 32 a = 3**99 + n
-187 33 b = 5**99 + n
-192 34 c = 7**99 + n
-198 35 for i in range(5):
-201 36 a, b, c = b, c, a
-212 37 if i == 2:
-213 38 continue
-215 39 a = a + b
-216 40 t = c
-217 41 c = t * 2
-219 42 print(a, b, c)
-f 175 224 31 rotated
-227 45 def main() -> None:
-233 46 twice(1)
-237 47 print(shared(1)() % 1000003)
-247 48 rotated(1)
-f 228 249 45 main
+106 19 get: Callable[[], int] = lambda: a + b
+108 20 for i in range(6):
+115 21 a, b = a * 3 + i, b * 5 + a
+124 22 print(get() % 1000003)
+130 23 keep = [a, b]
+133 24 a, b = 7**200 + n, 11**200 + n
+143 25 x = 13**190 + n
+148 26 y = 17**190 + n
+157 27 print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003)
+160 28 return get
+f 86 161 17 shared
+164 31 def rotated(n: int) -> None:
+172 32 a = 3**99 + n
+177 33 b = 5**99 + n
+182 34 c = 7**99 + n
+188 35 for i in range(5):
+191 36 a, b, c = b, c, a
+202 37 if i == 2:
+203 38 continue
+205 39 a = a + b
+206 40 t = c
+207 41 c = t * 2
+209 42 print(a, b, c)
+f 165 214 31 rotated
+217 45 def main() -> None:
+223 46 twice(1)
+227 47 print(shared(1)() % 1000003)
+237 48 rotated(1)
+f 218 239 45 main

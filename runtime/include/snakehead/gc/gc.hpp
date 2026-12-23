@@ -462,6 +462,9 @@ struct State {
     Object **log_limit = nullptr;
 };
 
+/* The allocation at which the next step is due (step_wanted()): written here alone. */
+inline void set_step_at(State &s, std::uint64_t at) noexcept { s.step_at = at; }
+
 /* The rest of a heap: its pages, roots, grey stack and sweep (gc.cpp). */
 struct Records;
 
@@ -890,6 +893,20 @@ inline void shade(const Object *o) noexcept
  * mark's end; a deletion barrier (decision 2 (a2)) must revisit them. The
  * object must be of the current heap (S1: a heap's objects are used by the
  * thread whose current heap it is). */
+inline void before_move(const Object *o) noexcept;
+
+/* The same for p, an address inside an object of the current heap (the table that is a dict's
+ * member): the rest of that object's trace, if it is partway traced. */
+inline void before_move_inside(const void *p) noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    (void)p;
+#else
+    const Object *o = detail::current->state.partial;
+    if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
+        detail::finish_partial(*detail::current);
+#endif
+}
 inline void before_move(const Object *o) noexcept
 {
 #if defined(SNAKEHEAD_GC_MINI)
@@ -952,14 +969,28 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
  * step until the heap is swept. Called between frames. */
 [[nodiscard]] Status collect_step() noexcept;
 
+/* A step of about `ns` of the clock at most, in the slices of a time box (collect_until()) but finer: for
+ * a host that has so much time to give. It keeps to that whatever the program allocates, so the heap
+ * grows for as long as the host gives too little (collect_paced() does not let it). What runs uncut
+ * in it is the time box's: the scan of the roots, and the end of a mark. */
+[[nodiscard]] Status collect_within(std::int64_t ns) noexcept;
+
+/* The same for a program that collects at its own safe points (step_wanted()), with a bound on the heap:
+ * a mark, and then its sweep, ends before the program has allocated half of what was live
+ * beside it. A mark that falls behind is stepped more often; a step after a large allocation is
+ * longer than `ns` in proportion to that; and once the room is used up, the step ends the mark
+ * or the sweep, however long that is. */
+[[nodiscard]] Status collect_paced(std::int64_t ns) noexcept;
+
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
 
 /* Whether collect_step() has work to do: a mark is due, or one or a sweep is
- * under way and enough was allocated since the last step (64 KiB); always in
+ * under way and enough was allocated since the last step (64 KiB; 16 KiB or less
+ * after collect_paced()); always in
  * test mode. Two loads and a compare, for a safe point in compiled code
- * (Snakehead SPEC.md 10, 0.2), which calls collect_step() when it answers true
- * and its frames are rooted. collect_step() sets what it compares against. */
+ * (Snakehead SPEC.md 10, 0.2), which calls collect_paced() when it answers true
+ * and its frames are rooted. Each step sets what it compares against. */
 inline bool step_wanted() noexcept
 {
     const detail::State &s = detail::current->state;
@@ -973,7 +1004,7 @@ inline void request_mark() noexcept
 {
     detail::State &s = detail::current->state;
     s.mark_asked = !s.marking;
-    s.step_at = 0;
+    detail::set_step_at(s, 0);
 }
 
 /* -- objects kept for their user (Type::keep) ----------------------------------

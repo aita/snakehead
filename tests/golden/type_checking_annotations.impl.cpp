@@ -43,7 +43,7 @@ const snakehead::Descriptor Page::descriptor{"Page", nullptr, &Page::gc_type, "_
                                              snakehead::object_offset_of<Page>};
 
 // L27: def shifted(math: int) -> int:
-snakehead::Int shifted(snakehead::Int math)
+SNK_SMALL snakehead::Int shifted(snakehead::Int math)
 {
     static constexpr snakehead::Function fn_{"shifted", "type_checking_annotations.py", 27};
     SNK_FRAME(snakehead::Int);
@@ -62,13 +62,13 @@ snakehead::list<snakehead::Int> squares()
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_32_11);
     for (std::int64_t snk_h_v_math_32_11 = 0; snk_h_v_math_32_11 < 4; snk_h_v_math_32_11++) {
         snakehead::shadow::safe_point();
-        snk_h_comp_32_11.append(snk_h_v_math_32_11 * snk_h_v_math_32_11);
+        snk_h_comp_32_11.append(snakehead::small(snk_h_v_math_32_11 * snk_h_v_math_32_11));
     }
     return snk_h_comp_32_11;
 }
 
 // L35: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "type_checking_annotations.py", 35};
     SNK_FRAME(void);

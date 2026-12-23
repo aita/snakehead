@@ -63,7 +63,7 @@ struct Output_ : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L48: def write(self, text):
-    void write(snakehead::Any text);
+    SNK_SMALL void write(snakehead::Any text);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,13 +77,13 @@ struct Text_ : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L55: def __init__(self):
-    void init_();
+    SNK_SMALL void init_();
 
     // L58: def write(self, text):
-    void write(snakehead::Any text);
+    SNK_SMALL void write(snakehead::Any text);
 
     // L61: def getvalue(self):
-    snakehead::Any getvalue();
+    SNK_SMALL snakehead::Any getvalue();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -102,7 +102,7 @@ struct _safe_key : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L115: def __init__(self, obj):
-    void init_(snakehead::Any obj);
+    SNK_SMALL void init_(snakehead::Any obj);
 
     // L118: def __lt__(self, other):
     bool snk_u_ZuZult_Zu(snakehead::Any other);
@@ -161,13 +161,13 @@ struct PrettyPrinter : snakehead::Object {
                bool compact = false, bool sort_dicts = true, bool underscore_numbers = false);
 
     // L192: def pprint(self, object: Any) -> None:
-    void pprint(snakehead::Any object);
+    SNK_SMALL void pprint(snakehead::Any object);
 
     // L196: def pformat(self, object: Any) -> str:
     snakehead::str pformat(snakehead::Any object);
 
     // L201: def isrecursive(self, object: Any) -> bool:
-    bool isrecursive(snakehead::Any object);
+    SNK_SMALL bool isrecursive(snakehead::Any object);
 
     // L204: def isreadable(self, object: Any) -> bool:
     bool isreadable(snakehead::Any object);
@@ -224,19 +224,20 @@ struct PrettyPrinter : snakehead::Object {
 inline snakehead::Any snk_u_ZuZuall_Zu{};
 
 // L65: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> None:
-void pprint(snakehead::Any object, snakehead::Any stream = snakehead::Any(),
-            snakehead::Int indent = 1, snakehead::Int width = 80, std::variant<snakehead::Int,
-            std::monostate> depth = std::variant<snakehead::Int,
-            std::monostate>{std::in_place_index<1>}, bool compact = false, bool sort_dicts = true,
-            bool underscore_numbers = false);
+SNK_SMALL void pprint(snakehead::Any object, snakehead::Any stream = snakehead::Any(),
+                      snakehead::Int indent = 1, snakehead::Int width = 80,
+                      std::variant<snakehead::Int,
+                      std::monostate> depth = std::variant<snakehead::Int,
+                      std::monostate>{std::in_place_index<1>}, bool compact = false,
+                      bool sort_dicts = true, bool underscore_numbers = false);
 
 // L75: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> str:
 // Format a Python object into a pretty-printed representation.
-snakehead::str pformat(snakehead::Any object, snakehead::Int indent = 1, snakehead::Int width = 80,
-                       std::variant<snakehead::Int,
-                       std::monostate> depth = std::variant<snakehead::Int,
-                       std::monostate>{std::in_place_index<1>}, bool compact = false,
-                       bool sort_dicts = true, bool underscore_numbers = false);
+SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent = 1,
+                                 snakehead::Int width = 80, std::variant<snakehead::Int,
+                                 std::monostate> depth = std::variant<snakehead::Int,
+                                 std::monostate>{std::in_place_index<1>}, bool compact = false,
+                                 bool sort_dicts = true, bool underscore_numbers = false);
 
 // L83: def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *, compact: bool = False, sort_dicts: bool = False, underscore_numbers: bool = False) -> None:
 // Pretty-print a Python object
@@ -270,7 +271,7 @@ snakehead::Any _words(snakehead::Any line);
 snakehead::Any _safe_tuple(snakehead::Any t);
 
 // L469: def _recursion(object):
-snakehead::Any _recursion(snakehead::Any object);
+SNK_SMALL snakehead::Any _recursion(snakehead::Any object);
 
 }  // namespace snk::pprint
 

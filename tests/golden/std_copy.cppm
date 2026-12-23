@@ -125,7 +125,7 @@ struct Node : snakehead::Object {
     std::pair<snakehead::Int, double> at{};
 
     // L15: def __init__(self, name: str, tags: list[str]) -> None:
-    void init_(snakehead::str name, snakehead::list<snakehead::str> tags);
+    SNK_SMALL void init_(snakehead::str name, snakehead::list<snakehead::str> tags);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -137,7 +137,7 @@ struct Leaf : Node {
     double weight{};
 
     // L24: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -149,13 +149,13 @@ struct Counted : snakehead::Object {
     snakehead::Int n{};
 
     // L30: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L33: def __copy__(self) -> "Counted":
-    Counted* snk_u_ZuZucopy_Zu();
+    SNK_SMALL Counted* snk_u_ZuZucopy_Zu();
 
     // L36: def __deepcopy__(self, memo: object) -> "Counted":
-    Counted* snk_u_ZuZudeepcopy_Zu(snakehead::Any memo);
+    SNK_SMALL Counted* snk_u_ZuZudeepcopy_Zu(snakehead::Any memo);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

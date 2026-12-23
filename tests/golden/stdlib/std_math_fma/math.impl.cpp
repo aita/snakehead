@@ -42,7 +42,7 @@ namespace snk::math {
 // Fused multiply-add operation.
 //
 // Compute (x * y) + z with a single round.
-double fma(double x, double y, double z)
+SNK_SMALL double fma(double x, double y, double z)
 {
     SNK_LIB_FRAME(double);
     // L474: def fma(x: float, y: float, z: float, /) -> float:
@@ -58,7 +58,7 @@ double fma(double x, double y, double z)
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-bool isnan(double x)
+SNK_SMALL bool isnan(double x)
 {
     return snakehead::math::isnan(x);
 }

@@ -32,8 +32,8 @@ type menv = { globals : (string, global) Hashtbl.t }
 let builtin_class name base =
   { cname = name; cloc = Syntax.Ast.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
-    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None;
-    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None; dnoinit = false;
+    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None; cself = false; selfty = None;
+    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; moved = []; finals = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false;
     ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false }
 
@@ -114,6 +114,23 @@ module Hidden = struct
   let aug_target (loc : A.loc) = h (Printf.sprintf "aug_%d_%d" loc.line loc.col)
 
   let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
+
+  (* what a method of a base class gives whose Self is a subclass here, before and after it is
+     read as one (Check.self_result) *)
+  let self_result (loc : A.loc) = h (Printf.sprintf "self_result_%d_%d" loc.line loc.col)
+
+  let self_narrowed (loc : A.loc) = h (Printf.sprintf "self_narrowed_%d_%d" loc.line loc.col)
+
+  (* the read of an attribute both a class and its objects have (Check.instance_attribute): its
+     object and its value, [k] of the scope *)
+  let attribute_of k = h (Printf.sprintf "attribute_of_%d" k)
+  let attribute_value k = h (Printf.sprintf "attribute_value_%d" k)
+
+  (* the object a generator class method's function runs on *)
+  let class_object = h "class_object"
+
+  (* argument [k] of a class's maker (Decl.add_makers) *)
+  let maker_arg k = h (Printf.sprintf "maker_arg%d" k)
 
   (* a call of a type object, t(args) (Check.type_call): the type, argument [k] and the object *)
   let tcall_type (loc : A.loc) = h (Printf.sprintf "tcall_type_%d_%d" loc.line loc.col)
@@ -286,6 +303,8 @@ type fscope = {
   mutable scoped : (string * var) list;  (** handler variables *)
   mutable unbound : string list;  (** names an except clause bound, unbound at its end (for the error) *)
   mutable narrowed : (int * ty) list;  (** var id -> narrowed type *)
+  mutable seen : (int * ty) list list option;
+      (** in a with whose __exit__ may swallow an exception: [narrowed] around each statement of its body *)
   mutable loops : int;
   mutable in_finally : int option;
       (** inside a finally clause: the loops around it then (a break or continue of a loop inside the clause stays in it) *)
@@ -309,6 +328,13 @@ type tbound = TBound of ty | TConstraints of ty list | TOrdered
 (* The body being declared or checked: a function's or a method's, or a class's
    declarations. Set when it begins; with_body_context and check_method restore what they
    change when it ends (ensure_fields checks an __init__ in the middle of another body). *)
+type binding =
+  | Instance  (** self, an object *)
+  | Static  (** neither *)
+  | Class of string option
+      (** cls, the class of the object the method runs on: self's, or, in a generator method's
+          function, that of the parameter of this (hidden) name *)
+
 type fn_ctx = {
   mutable type_vars : string list;  (** the type parameters in scope *)
   mutable type_bounds : (string * tbound) list;  (** their bounds and constraints *)
@@ -320,10 +346,30 @@ type fn_ctx = {
   mutable narrowed_reads : (expr * ty) list;
       (** reads of a union local narrowed to some of its members, with the union of those: where
           such a union is expected the value converts to it *)
+  mutable binding : binding;  (** how the method being checked is bound: what `self` and `cls` name in it *)
+  mutable self_type : bool;  (** the method being checked names Self in its signature: `self` is one *)
+  mutable self_of : cls option;  (** the class Self names in a generator method's function, where [cls] is not set *)
+  mutable self_ann : [ `Yes | `Static ];  (** whether an annotation may name Self (not a static method's) *)
   mutable eq_other : cls option;  (** while __eq__'s signature is read: `other: object` is this class *)
 }
 
-let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; eq_other = None }
+let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; self_type = false; self_of = None; self_ann = `Yes; eq_other = None }
+
+(* [k] run while a method bound as [b] is checked. *)
+let with_binding b k =
+  let saved = fctx.binding in
+  fctx.binding <- b;
+  Fun.protect ~finally:(fun () -> fctx.binding <- saved) k
+
+(* [k] run while a method's or a function's body is checked whose `self` is a Self, or not. *)
+let with_self_type b k =
+  let saved = fctx.self_type in
+  fctx.self_type <- b;
+  Fun.protect ~finally:(fun () -> fctx.self_type <- saved) k
+
+let signature_names_self (s : signature) = mentions_self s.ret || List.exists (fun p -> mentions_self p.pty) s.params
+
+let method_binding (m : meth) = if is_static_method m then Static else if is_class_method m then Class None else Instance
 
 (* The module being checked: reset when check_module begins. *)
 type module_ctx = {

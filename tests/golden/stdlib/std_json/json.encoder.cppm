@@ -78,15 +78,16 @@ struct JSONEncoder : snakehead::Object {
 
     snakehead::Any default_(snakehead::Any o);
 
-    snakehead::Any _indent_text();
+    SNK_SMALL snakehead::Any _indent_text();
 
     snakehead::Any _plain(snakehead::Any o);
 
     snakehead::str encode(snakehead::Any o);
 
-    snakehead::Iterator<snakehead::str>* iterencode(snakehead::Any o, bool _one_shot = false);
+    SNK_SMALL snakehead::Iterator<snakehead::str>* iterencode(snakehead::Any o,
+                                                              bool _one_shot = false);
 
-    snakehead::Any _chunks(snakehead::Any o);
+    SNK_SMALL snakehead::Any _chunks(snakehead::Any o);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -107,19 +108,19 @@ struct Writer_ : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L190: def __init__(self, encoder):
-    void init_(snakehead::Any encoder);
+    SNK_SMALL void init_(snakehead::Any encoder);
 
     // L196: def string(self, s):
-    snakehead::Any string(snakehead::Any s);
+    SNK_SMALL snakehead::Any string(snakehead::Any s);
 
     // L199: def floatstr(self, o):
-    snakehead::Any floatstr(snakehead::Any o);
+    SNK_SMALL snakehead::Any floatstr(snakehead::Any o);
 
     // L202: def mark(self, o):
     snakehead::Any mark(snakehead::Any o);
 
     // L211: def unmark(self, markerid):
-    void unmark(snakehead::Any markerid);
+    SNK_SMALL void unmark(snakehead::Any markerid);
 
     // L215: def array(self, lst, level):
     void array(snakehead::Any lst, snakehead::Any level);

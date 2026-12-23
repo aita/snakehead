@@ -33,7 +33,7 @@ struct A : Base {
     static const snakehead::Descriptor descriptor;
 
     // L40: def hi(self) -> str:
-    snakehead::str hi() override;
+    SNK_SMALL snakehead::str hi() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -101,7 +101,7 @@ struct deco_closure_0 {
 snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged(snakehead::str tag);
 
 // L32: def plain(cls: type[Base]) -> type[Base]:
-const snakehead::Descriptor* plain(const snakehead::Descriptor* cls);
+SNK_SMALL const snakehead::Descriptor* plain(const snakehead::Descriptor* cls);
 
 // L49: def named[T](cls: type[T]) -> type[T]:
 template <class T> const snakehead::Descriptor* named(const snakehead::Descriptor* cls)

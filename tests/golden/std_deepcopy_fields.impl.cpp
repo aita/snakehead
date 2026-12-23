@@ -60,78 +60,52 @@ void Tree::init_(snakehead::str name, Tree* up)
     static constexpr snakehead::Function fn_{"__init__", "std_deepcopy_fields.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->up = up;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(name), decltype(up));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::shadow::root<2>(snk_roots_, up);
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
-    this->up = up;
     kids = snakehead::stored<snakehead::list<Tree*>>(this, snakehead::list<Tree*>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     c = Color::RED;
     t = snakehead::stored<std::tuple<snakehead::Int, snakehead::str, double>>(this,
                                                                               std::tuple<snakehead::Int,
                                                                               snakehead::str,
                                                                               double>{1, "a", 2.5});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     tp = snakehead::stored<std::pair<P*, snakehead::Int>>(this, std::pair<P*,
                                                           snakehead::Int>{snakehead::init_rooted(snakehead::make<P>(), 3), 4});
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     tt = snakehead::stored<snakehead::tuple_of<snakehead::Int>>(this,
                                                                 snakehead::tuple_of<snakehead::Int>{1, 2, 3});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     o = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     u = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
                                                                         std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<1>, "u"});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("ab", 2)));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     f = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, ::snk::std_deepcopy_fields::hello);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     any = snakehead::stored<snakehead::Any>(this,
                                             snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"k", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})}}));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     ps = snakehead::stored<snakehead::list<P*>>(this,
                                                 snakehead::list<P*>{snakehead::init_rooted(snakehead::make<P>(), 1), snakehead::init_rooted(snakehead::make<P>(), 2)});
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     pairs = snakehead::stored<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(this,
                                                                                           snakehead::list<std::pair<snakehead::Int,
                                                                                           snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "x"}, std::pair<snakehead::Int, snakehead::str>{2, "y"}});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     big = snakehead::stored<snakehead::Int>(this,
                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     fl = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>{1.5});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     bs = snakehead::stored<snakehead::list<bool>>(this, snakehead::list<bool>{true});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(this,
                                                                            snakehead::dict<snakehead::str,
                                                                            snakehead::Any>{{"p", snakehead::box(snakehead::Int(1))}});
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -165,7 +139,7 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
                                              snakehead::object_offset_of<Tree>};
 
 // L15: def hello() -> int:
-snakehead::Int hello()
+SNK_SMALL snakehead::Int hello()
 {
     static constexpr snakehead::Function fn_{"hello", "std_deepcopy_fields.py", 15};
     SNK_FRAME(snakehead::Int);
@@ -193,13 +167,9 @@ void main()
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     r->kids.append(k);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::safe_point();
     k->o = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(k,
                                                                            std::variant<snakehead::Int,
                                                                            std::monostate>{std::in_place_index<0>, 4});
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::safe_point();
     // L51: s = copy.deepcopy(r)
     snakehead::Any deepcopy_1 = ::snk::copy::deepcopy(snakehead::box(r), snakehead::Any());
     snakehead::shadow::root<2>(snk_roots_, deepcopy_1);
@@ -211,8 +181,6 @@ void main()
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     k->name = snakehead::stored<snakehead::str>(k, "changed");
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::safe_point();
     r->ps[0]->x = 9;
     std::get<0>(r->tp)->x = 8;
     snakehead::shadow::safe_point();
@@ -222,8 +190,6 @@ void main()
     snakehead::str snk_u_1 = s->kids[0]->name;
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     bool snk_u_2 = snakehead::same_object(s->kids[0]->up, s);
-    snakehead::shadow::root<3>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     bool snk_u_3 = s->c == Color::RED;
     std::tuple<snakehead::Int, snakehead::str, double> snk_u_4 = s->t;
     snakehead::shadow::root<6>(snk_roots_, snk_u_4);
@@ -275,7 +241,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(s2->name, snakehead::py_eq(s2->ps, r->ps),
                      snakehead::same_object(s2->kids[0], k));
-    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
@@ -289,9 +254,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::copy::snk_h_init();
-    snakehead::shadow::safe_point();
     ::snk::std_deepcopy_fields::main();
     SNK_CHECK(60);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (std_deepcopy_fields.py's top): it runs once, at the first import of the module (again after one that raised).

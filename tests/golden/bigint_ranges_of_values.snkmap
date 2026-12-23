@@ -11,20 +11,20 @@ file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
 59 10 elif what == 2:
 60 11 b = bytearray(b"ab")
 63 12 b[0] = big
-66 13 elif what == 3:
-68 14 print(int("12", big))
-76 15 elif what == 4:
-78 16 print(int("12", -big))
-85 17 elif what == 5:
-87 18 print(big in b"ab")
-94 20 b = bytearray()
-96 21 b.append(big)
-l 33 102
-104 23 print(what, e)
-l 103 107
-108 5 try:
-f 20 109 3 show
-112 26 for i in range(7):
-125 27 show(i)
-f 113 129 1 <module>
-132 26 for i in range(7):
+64 13 elif what == 3:
+66 14 print(int("12", big))
+74 15 elif what == 4:
+76 16 print(int("12", -big))
+83 17 elif what == 5:
+85 18 print(big in b"ab")
+92 20 b = bytearray()
+94 21 b.append(big)
+l 33 98
+100 23 print(what, e)
+l 99 103
+104 5 try:
+f 20 105 3 show
+108 26 for i in range(7):
+121 27 show(i)
+f 109 125 1 <module>
+128 26 for i in range(7):

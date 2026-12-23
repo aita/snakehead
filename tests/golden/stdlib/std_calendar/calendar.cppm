@@ -210,10 +210,10 @@ struct IllegalMonthError : snakehead::ValueError {
     snakehead::Int month{};
 
     // L43: def __init__(self, month: int) -> None:
-    void init_(snakehead::Int month);
+    SNK_SMALL void init_(snakehead::Int month);
 
     // L46: def __str__(self):
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -225,10 +225,10 @@ struct IllegalWeekdayError : snakehead::ValueError {
     snakehead::Int weekday{};
 
     // L51: def __init__(self, weekday: int) -> None:
-    void init_(snakehead::Int weekday);
+    SNK_SMALL void init_(snakehead::Int weekday);
 
     // L54: def __str__(self):
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -246,16 +246,16 @@ struct Names_ : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L114: def __init__(self, names):
-    void init_(snakehead::Any names);
+    SNK_SMALL void init_(snakehead::Any names);
 
     // L117: def __getitem__(self, i: Any) -> Any:
-    snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
+    SNK_SMALL snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
 
     // L120: def __len__(self):
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     // L123: def __iter__(self):
-    snakehead::Any snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Any snk_u_ZuZuiter_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -273,21 +273,25 @@ struct Calendar : snakehead::Object {
     snakehead::Int firstweekday{};
     snakehead::Any dyn_attrs_{};
 
-    void init_(snakehead::Int firstweekday = 0);
+    SNK_SMALL void init_(snakehead::Int firstweekday = 0);
 
-    snakehead::Int getfirstweekday();
+    SNK_SMALL snakehead::Int getfirstweekday();
 
-    void setfirstweekday(snakehead::Int firstweekday);
+    SNK_SMALL void setfirstweekday(snakehead::Int firstweekday);
 
-    snakehead::Iterator<snakehead::Int>* iterweekdays();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* iterweekdays();
 
-    snakehead::Iterator<snakehead::Any>* itermonthdays(snakehead::Int year, snakehead::Int month);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays(snakehead::Int year,
+                                                                 snakehead::Int month);
 
-    snakehead::Iterator<snakehead::Any>* itermonthdays2(snakehead::Int year, snakehead::Int month);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays2(snakehead::Int year,
+                                                                  snakehead::Int month);
 
-    snakehead::Iterator<snakehead::Any>* itermonthdays3(snakehead::Int year, snakehead::Int month);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays3(snakehead::Int year,
+                                                                  snakehead::Int month);
 
-    snakehead::Iterator<snakehead::Any>* itermonthdays4(snakehead::Int year, snakehead::Int month);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays4(snakehead::Int year,
+                                                                  snakehead::Int month);
 
     snakehead::list<snakehead::Any> monthdays2calendar(snakehead::Int year, snakehead::Int month);
 
@@ -326,7 +330,7 @@ struct TextCalendar : Calendar {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void prweek(snakehead::Any theweek, snakehead::Int width);
+    SNK_SMALL void prweek(snakehead::Any theweek, snakehead::Int width);
 
     snakehead::str formatday(snakehead::Int day, snakehead::Int weekday, snakehead::Int width);
 
@@ -339,8 +343,8 @@ struct TextCalendar : Calendar {
     snakehead::str formatmonthname(snakehead::Int theyear, snakehead::Int themonth,
                                    snakehead::Int width, bool withyear = true);
 
-    void prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w = 0,
-                 snakehead::Int l = 0);
+    SNK_SMALL void prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w = 0,
+                           snakehead::Int l = 0);
 
     snakehead::str formatmonth(snakehead::Int theyear, snakehead::Int themonth,
                                snakehead::Int w = 0, snakehead::Int l = 0);
@@ -348,8 +352,8 @@ struct TextCalendar : Calendar {
     snakehead::str formatyear(snakehead::Int theyear, snakehead::Int w = 2, snakehead::Int l = 1,
                               snakehead::Int c = 6, snakehead::Int m = 3);
 
-    void pryear(snakehead::Int theyear, snakehead::Int w = 0, snakehead::Int l = 0,
-                snakehead::Int c = 6, snakehead::Int m = 3);
+    SNK_SMALL void pryear(snakehead::Int theyear, snakehead::Int w = 0, snakehead::Int l = 0,
+                          snakehead::Int c = 6, snakehead::Int m = 3);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -765,12 +769,12 @@ export namespace snk::calendar {
 
 // L137: def isleap(year: int) -> bool:
 // Return True for leap years, False for non-leap years.
-bool isleap(snakehead::Int year);
+SNK_SMALL bool isleap(snakehead::Int year);
 
 // L142: def leapdays(y1: int, y2: int) -> int:
 // Return number of leap years in range [y1, y2).
 // Assume y1 <= y2.
-snakehead::Int leapdays(snakehead::Int y1, snakehead::Int y2);
+SNK_SMALL snakehead::Int leapdays(snakehead::Int y1, snakehead::Int y2);
 
 }  // namespace snk::calendar
 
@@ -819,45 +823,45 @@ snakehead::Any _nextmonth(snakehead::Any year, snakehead::Any month);
 export namespace snk::calendar {
 
 // L572: def firstweekday() -> int:
-snakehead::Int firstweekday();
+SNK_SMALL snakehead::Int firstweekday();
 
 // L576: def setfirstweekday(firstweekday: int) -> None:
 void setfirstweekday(snakehead::Int firstweekday);
 
 // L582: def monthcalendar(year: int, month: int) -> list[Any]:
-snakehead::list<snakehead::Any> monthcalendar(snakehead::Int year, snakehead::Int month);
+SNK_SMALL snakehead::list<snakehead::Any> monthcalendar(snakehead::Int year, snakehead::Int month);
 
 // L586: def prweek(theweek: Any, width: int) -> None:
-void prweek(snakehead::Any theweek, snakehead::Int width);
+SNK_SMALL void prweek(snakehead::Any theweek, snakehead::Int width);
 
 // L590: def week(theweek: Any, width: int) -> str:
-snakehead::str week(snakehead::Any theweek, snakehead::Int width);
+SNK_SMALL snakehead::str week(snakehead::Any theweek, snakehead::Int width);
 
 // L594: def weekheader(width: int) -> str:
-snakehead::str weekheader(snakehead::Int width);
+SNK_SMALL snakehead::str weekheader(snakehead::Int width);
 
 // L598: def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
-void prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w = 0,
-             snakehead::Int l = 0);
+SNK_SMALL void prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w = 0,
+                       snakehead::Int l = 0);
 
 // L602: def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
-snakehead::str month(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w = 0,
-                     snakehead::Int l = 0);
+SNK_SMALL snakehead::str month(snakehead::Int theyear, snakehead::Int themonth,
+                               snakehead::Int w = 0, snakehead::Int l = 0);
 
 // L606: def calendar(theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
-snakehead::str calendar(snakehead::Int theyear, snakehead::Int w = 2, snakehead::Int l = 1,
-                        snakehead::Int c = 6, snakehead::Int m = 3);
+SNK_SMALL snakehead::str calendar(snakehead::Int theyear, snakehead::Int w = 2,
+                                  snakehead::Int l = 1, snakehead::Int c = 6, snakehead::Int m = 3);
 
 // L610: def prcal(theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
-void prcal(snakehead::Int theyear, snakehead::Int w = 0, snakehead::Int l = 0, snakehead::Int c = 6,
-           snakehead::Int m = 3);
+SNK_SMALL void prcal(snakehead::Int theyear, snakehead::Int w = 0, snakehead::Int l = 0,
+                     snakehead::Int c = 6, snakehead::Int m = 3);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
 // L614: def _text_calendar():
-snakehead::Any _text_calendar();
+SNK_SMALL snakehead::Any _text_calendar();
 
 }  // namespace snk::calendar
 
@@ -865,8 +869,8 @@ export namespace snk::calendar {
 
 // L623: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
 // Prints multi-column formatting for year calendars
-void format(snakehead::Any cols, snakehead::Int colwidth = _colwidth,
-            snakehead::Int spacing = _spacing);
+SNK_SMALL void format(snakehead::Any cols, snakehead::Int colwidth = _colwidth,
+                      snakehead::Int spacing = _spacing);
 
 // L628: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
 // Returns a string formatted from n strings, centered within n columns.

@@ -69,19 +69,17 @@ snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead:
             snk_h_comp_16_27.append(tmp_1);
         }
         {
-            auto&& snk_held_1 = snakehead::sorted(snk_h_comp_16_27, false);
-            snakehead::shadow::root<6>(snk_roots_, snk_held_1);
+            auto&& snk_held_3 = snakehead::sorted(snk_h_comp_16_27, false);
+            snakehead::shadow::root<6>(snk_roots_, snk_held_3);
             snakehead::shadow::root<4>(snk_roots_, snk_h_comp_16_27);
-            for (snakehead::str node : snk_held_1) {
+            for (snakehead::str node : snk_held_3) {
                 snakehead::shadow::root<7>(snk_roots_, node);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(16);
                 out_.append(node);
-                snakehead::shadow::root<7>(snk_roots_, node);
             }
         }
         ts->done(ready);
-        snakehead::shadow::root<3>(snk_roots_, ready);
         snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(18);
     }
@@ -146,7 +144,6 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, n);
     ::snk::graphlib::TopologicalSorter_static_order* TopologicalSorter_static_order_1 = snakehead::make<::snk::graphlib::TopologicalSorter_static_order>(ts);
     snakehead::shadow::root<5>(snk_roots_, TopologicalSorter_static_order_1);
-    snakehead::shadow::root<3>(snk_roots_, ts);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

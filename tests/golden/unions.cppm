@@ -136,10 +136,10 @@ struct Circle : snakehead::Object {
     double r{};
 
     // L22: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     // L25: def area(self) -> float:
-    double area();
+    SNK_SMALL double area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -151,25 +151,25 @@ struct Slot : snakehead::Object {
     std::variant<double, snakehead::Int, std::monostate> held{};
 
     // L57: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L60: def put(self, v: int | float) -> None:
-    void put(std::variant<double, snakehead::Int> v);
+    SNK_SMALL void put(std::variant<double, snakehead::Int> v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L29: def describe(v: int | str | None) -> str:
-snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
 
 // L37: def size(s: Point | Circle) -> float:
-double size(std::variant<Circle*, Point*> s);
+SNK_SMALL double size(std::variant<Circle*, Point*> s);
 
 // L44: def parse(text: str) -> int | str:
-std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text);
 
 // L50: def first_word(words: list[str]) -> str | None:
-std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehead::str> words);
+SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehead::str> words);
 
 // L64: def main() -> None:
 void main();

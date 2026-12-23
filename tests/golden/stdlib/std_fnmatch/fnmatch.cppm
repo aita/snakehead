@@ -56,8 +56,8 @@ struct Piece_ : snakehead::Object {
     snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges{};
 
     // L73: def __init__(self, kind: str, text: str, negated: bool, ranges: list[tuple[str, str]]) -> None:
-    void init_(snakehead::str kind, snakehead::str text, bool negated,
-               snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
+    SNK_SMALL void init_(snakehead::str kind, snakehead::str text, bool negated,
+                         snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
 
     // L79: def takes(self, c: str) -> bool:
     bool takes(snakehead::str c);
@@ -100,7 +100,7 @@ inline snakehead::str SPECIAL_{};
 // Both FILENAME and PATTERN are first case-normalized
 // if the operating system requires it.
 // If you don't want this, use fnmatchcase(FILENAME, PATTERN).
-bool fnmatch(snakehead::str name, snakehead::str pat);
+SNK_SMALL bool fnmatch(snakehead::str name, snakehead::str pat);
 
 // L48: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
@@ -117,7 +117,7 @@ snakehead::list<snakehead::str> filterfalse(snakehead::Iterator<snakehead::str>*
 //
 // This is a version of fnmatch() which doesn't case-normalize
 // its arguments.
-bool fnmatchcase(snakehead::str name, snakehead::str pat);
+SNK_SMALL bool fnmatchcase(snakehead::str name, snakehead::str pat);
 
 }  // namespace snk::fnmatch
 
@@ -143,7 +143,7 @@ export namespace snk::fnmatch {
 // Translate a shell PATTERN to a regular expression.
 //
 // There is no way to quote meta-characters.
-snakehead::str translate(snakehead::str pat);
+SNK_SMALL snakehead::str translate(snakehead::str pat);
 
 }  // namespace snk::fnmatch
 

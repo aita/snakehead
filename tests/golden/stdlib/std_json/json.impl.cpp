@@ -146,12 +146,10 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
     snakehead::shadow::root<8>(snk_roots_, chunk);
     SNK_CHECK(130);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() && indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys && snakehead::len(kw) == 0) {
-        snakehead::shadow::root<6>(snk_roots_, kw);
         snakehead::shadow::root<7>(snk_roots_,
                                    iterable = snakehead::dyn::eval(snakehead::dyn::Op(36), "iterencode", {::snk::json::_default_encoder, obj}));
         SNK_CHECK(178);
     } else {
-        snakehead::shadow::root<6>(snk_roots_, kw);
         if (cls.is_none()) {
             snakehead::shadow::root<2>(snk_roots_,
                                        cls = snakehead::box(&::snk::json::encoder::JSONEncoder::descriptor));
@@ -257,7 +255,6 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
     snakehead::shadow::root<4>(snk_roots_, default_);
     snakehead::shadow::root<5>(snk_roots_, kw);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() && indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys && snakehead::len(kw) == 0) {
-        snakehead::shadow::root<5>(snk_roots_, kw);
         // L242: return _default_encoder.encode(obj)
         snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode",
                                                     {::snk::json::_default_encoder, obj});
@@ -265,8 +262,6 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
         snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);
         SNK_CHECK(242);
         return tmp_2;
-    } else {
-        snakehead::shadow::root<5>(snk_roots_, kw);
     }
     if (cls.is_none()) {
         snakehead::shadow::root<1>(snk_roots_,
@@ -429,15 +424,12 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
                   315);
     }
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() && parse_constant.is_none() && object_pairs_hook.is_none() && snakehead::len(kw) == 0) {
-        snakehead::shadow::root<7>(snk_roots_, kw);
         // L321: return _default_decoder.decode(s)
         snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(36), "decode",
                                                     {::snk::json::_default_decoder, snakehead::box(s)});
         snakehead::shadow::root<0>(snk_roots_, s);
         SNK_CHECK(321);
         return tmp_1;
-    } else {
-        snakehead::shadow::root<7>(snk_roots_, kw);
     }
     if (cls.is_none()) {
         snakehead::shadow::root<1>(snk_roots_,
@@ -445,23 +437,18 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
     }
     if (!object_hook.is_none()) {
         kw.set("object_hook", object_hook);
-        snakehead::shadow::root<2>(snk_roots_, object_hook);
     }
     if (!object_pairs_hook.is_none()) {
         kw.set("object_pairs_hook", object_pairs_hook);
-        snakehead::shadow::root<6>(snk_roots_, object_pairs_hook);
     }
     if (!parse_float.is_none()) {
         kw.set("parse_float", parse_float);
-        snakehead::shadow::root<3>(snk_roots_, parse_float);
     }
     if (!parse_int.is_none()) {
         kw.set("parse_int", parse_int);
-        snakehead::shadow::root<4>(snk_roots_, parse_int);
     }
     if (!parse_constant.is_none()) {
         kw.set("parse_constant", parse_constant);
-        snakehead::shadow::root<5>(snk_roots_, parse_constant);
     }
     // L334: return cls(**kw).decode(s)
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*", {});

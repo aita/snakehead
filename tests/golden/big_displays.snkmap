@@ -11,8 +11,8 @@ file big_displays.impl.cpp big_displays.py
 384 95 strs: list[str] = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11',
 433 120 print(len(NAMES), NAMES[149], len(ints), sum(ints), codes['k139'], list(codes)[70:73])
 440 121 print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
-f 21 450 25 main
-453 4 NAMES: dict[int, str] = {0: 'v0', 1: 'v1', 2: 'v2', 3: 'v3', 4: 'v4', 5: 'v5', 6: 'v6', 7: 'v7', 8:
-f 454 461 1 <module>
-483 25 def main() -> None:
-488 125 main()
+f 21 447 25 main
+450 4 NAMES: dict[int, str] = {0: 'v0', 1: 'v1', 2: 'v2', 3: 'v3', 4: 'v4', 5: 'v5', 6: 'v6', 7: 'v7', 8:
+f 451 457 1 <module>
+479 25 def main() -> None:
+484 125 main()

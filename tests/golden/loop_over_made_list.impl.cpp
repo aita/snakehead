@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::loop_over_made_list {
 
 // L7: def __init__(self, n: int) -> None:
-void Item::init_(snakehead::Int n)
+SNK_SMALL void Item::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "loop_over_made_list.py", 7};
     SNK_FRAME(void);
@@ -38,7 +38,7 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
                                              snakehead::object_offset_of<Item>};
 
 // L11: def show(item: Item) -> str:
-snakehead::str show(Item* item)
+SNK_SMALL snakehead::str show(Item* item)
 {
     static constexpr snakehead::Function fn_{"show", "loop_over_made_list.py", 11};
     SNK_FRAME(snakehead::str);
@@ -75,6 +75,7 @@ void main()
     {
         auto&& snk_held_1 = xs + ys;
         snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
         for (Item* item_item_1 : snk_held_1) {
             snakehead::shadow::root<4>(snk_roots_, item_item_1);
             snakehead::shadow::safe_point();
@@ -89,6 +90,7 @@ void main()
     {
         auto&& snk_held_2 = xs * 2;
         snakehead::shadow::root<5>(snk_roots_, snk_held_2);
+        snakehead::shadow::safe_point();
         for (Item* item_item_2 : snk_held_2) {
             snakehead::shadow::root<6>(snk_roots_, item_item_2);
             snakehead::shadow::safe_point();
@@ -103,7 +105,6 @@ void main()
     {
         auto&& snk_held_3 = snakehead::len(ys) > 5 ? xs : ys + xs;
         snakehead::shadow::root<7>(snk_roots_, snk_held_3);
-        snakehead::shadow::root<1>(snk_roots_, ys);
         snakehead::shadow::safe_point();
         for (Item* item_item_3 : snk_held_3) {
             snakehead::shadow::root<8>(snk_roots_, item_item_3);

@@ -1,3 +1,5 @@
 _build/
 build/
 __pycache__/
+# an image snakehead vm writes beside its program
+tests/**/*.shbc

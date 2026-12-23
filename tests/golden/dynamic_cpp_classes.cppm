@@ -24,31 +24,32 @@ struct Money : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L11: def __init__(self, cents, cur="EUR"):
-    void init_(snakehead::Any cents, snakehead::Any cur = snakehead::box(snakehead::str("EUR")));
+    SNK_SMALL void init_(snakehead::Any cents,
+                         snakehead::Any cur = snakehead::box(snakehead::str("EUR")));
 
     // L15: def __add__(self, other):
     snakehead::Any operator+(snakehead::Any other);
 
     // L20: def __radd__(self, other):
-    snakehead::Any snk_u_ZuZuradd_Zu(snakehead::Any other);
+    SNK_SMALL snakehead::Any snk_u_ZuZuradd_Zu(snakehead::Any other);
 
     // L23: def __sub__(self, other):
-    snakehead::Any operator-(snakehead::Any other);
+    SNK_SMALL snakehead::Any operator-(snakehead::Any other);
 
     // L26: def __neg__(self):
-    snakehead::Any snk_u_ZuZuneg_Zu();
+    SNK_SMALL snakehead::Any snk_u_ZuZuneg_Zu();
 
     // L29: def __eq__(self, other):
-    bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(snakehead::Any other);
 
     // L32: def __lt__(self, other):
-    bool snk_u_ZuZult_Zu(snakehead::Any other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(snakehead::Any other);
 
     // L35: def __hash__(self):
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L38: def __repr__(self):
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L41: def __str__(self):
     snakehead::str str_();
@@ -70,28 +71,28 @@ struct Bag : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L50: def __init__(self):
-    void init_();
+    SNK_SMALL void init_();
 
     // L53: def add(self, x, times=1):
     snakehead::Any add(snakehead::Any x, snakehead::Any times = snakehead::box(snakehead::Int(1)));
 
     // L59: def __len__(self):
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     // L62: def __contains__(self, x):
-    bool snk_u_ZuZucontains_Zu(snakehead::Any x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Any x);
 
     // L65: def __getitem__(self, i):
-    snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
+    SNK_SMALL snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
 
     // L68: def __setitem__(self, i, v):
-    void snk_u_ZuZusetitem_Zu(snakehead::Any i, snakehead::Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Any i, snakehead::Any v);
 
     // L71: def __delitem__(self, i):
-    void snk_u_ZuZudelitem_Zu(snakehead::Any i);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(snakehead::Any i);
 
     // L74: def __call__(self, x):
-    snakehead::Any snk_u_ZuZucall_Zu(snakehead::Any x);
+    SNK_SMALL snakehead::Any snk_u_ZuZucall_Zu(snakehead::Any x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -103,7 +104,7 @@ struct Empty : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L79: def __bool__(self):
-    bool snk_u_ZuZubool_Zu();
+    SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -116,7 +117,7 @@ struct Shape : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L87: def __init__(self, size):
-    void init_(snakehead::Any size);
+    SNK_SMALL void init_(snakehead::Any size);
 
     // L90: def describe(self):
     snakehead::Any describe();
@@ -125,7 +126,7 @@ struct Shape : snakehead::Object {
     virtual snakehead::Any area();
 
     // L96: def __repr__(self):
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -136,7 +137,7 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L104: def area(self):
-    snakehead::Any area() override;
+    SNK_SMALL snakehead::Any area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

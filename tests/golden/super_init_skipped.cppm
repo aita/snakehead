@@ -29,7 +29,7 @@ struct Base : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L14: def describe(self) -> str:
     virtual snakehead::str describe();
@@ -44,10 +44,10 @@ struct Maybe : Base {
     bool ready{};
 
     // L19: def __init__(self, n: int, ready: bool) -> None:
-    void init_(snakehead::Int n, bool ready);
+    SNK_SMALL void init_(snakehead::Int n, bool ready);
 
     // L24: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -62,7 +62,7 @@ struct Retry : Base {
     void init_(snakehead::Int tries);
 
     // L34: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -73,7 +73,7 @@ struct Bare : Base {
     static const snakehead::Descriptor descriptor;
 
     // L39: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -85,13 +85,13 @@ struct Never : Base {
     snakehead::Int extra{};
 
     // L44: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L48: def show(b: Base) -> str:
-snakehead::str show(Base* b);
+SNK_SMALL snakehead::str show(Base* b);
 
 // L52: def main() -> None:
 void main();

@@ -57,13 +57,13 @@ inline H* h{};
 inline H* hh{};
 
 // L19: def mk() -> A:
-A* mk();
+SNK_SMALL A* mk();
 
 // L28: def ch(h: H) -> H:
-H* ch(H* h);
+SNK_SMALL H* ch(H* h);
 
 // L33: def later(h: H) -> int:
-snakehead::Int later(H* h);
+SNK_SMALL snakehead::Int later(H* h);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -30,11 +30,11 @@ void main()
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, names);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"*.py", "?.py", "[!a-m]*", "*.*.*",
+        auto&& snk_held_4 = snakehead::list<snakehead::str>{"*.py", "?.py", "[!a-m]*", "*.*.*",
                                                             "[[]*", "x[[]1].py", "[]-a]*", "*", "",
                                                             "**.t?t", "[z-a]*", "m[a"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (snakehead::str pattern : snk_held_1) {
+        snakehead::shadow::root<1>(snk_roots_, snk_held_4);
+        for (snakehead::str pattern : snk_held_4) {
             snakehead::shadow::root<2>(snk_roots_, pattern);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(9);
@@ -53,7 +53,6 @@ void main()
                 SNK_CHECK(10);
                 if (fnmatchcase_1) {
                     snk_h_comp_10_29.append(snk_h_v_n_10_29);
-                    snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_10_29);
                 }
             }
             snakehead::str translate_1 = ::snk::fnmatch::translate(pattern);

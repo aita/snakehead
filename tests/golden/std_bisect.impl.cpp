@@ -19,7 +19,7 @@ import bisect;
 namespace snk::std_bisect {
 
 // L7: def grade(score: int) -> str:
-snakehead::str grade(snakehead::Int score)
+SNK_SMALL snakehead::str grade(snakehead::Int score)
 {
     static constexpr snakehead::Function fn_{"grade", "std_bisect.py", 7};
     SNK_FRAME(snakehead::str);
@@ -159,9 +159,7 @@ void main()
     SNK_CHECK(24);
     ::snk::bisect::insort_right<snakehead::Int>(ys, 4, 0, std::variant<snakehead::Int,
                                                 std::monostate>{std::in_place_index<0>, snakehead::len(ys)});
-    snakehead::shadow::root<12>(snk_roots_, ys);
     SNK_CHECK(25);
-    snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<12>(snk_roots_, ys);
     snakehead::shadow::unroot<12>(snk_roots_);

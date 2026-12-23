@@ -24,7 +24,7 @@ import copy;
 namespace snk::std_copy {
 
 // L15: def __init__(self, name: str, tags: list[str]) -> None:
-void Node::init_(snakehead::str name, snakehead::list<snakehead::str> tags)
+SNK_SMALL void Node::init_(snakehead::str name, snakehead::list<snakehead::str> tags)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 15};
     SNK_FRAME(void);
@@ -54,7 +54,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::object_offset_of<Node>};
 
 // L24: def __init__(self, name: str) -> None:
-void Leaf::init_(snakehead::str name)
+SNK_SMALL void Leaf::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 24};
     SNK_FRAME(void);
@@ -84,7 +84,7 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::g
                                              snakehead::ancestors<Node>};
 
 // L30: def __init__(self, n: int) -> None:
-void Counted::init_(snakehead::Int n)
+SNK_SMALL void Counted::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 30};
     SNK_FRAME(void);
@@ -93,7 +93,7 @@ void Counted::init_(snakehead::Int n)
 }
 
 // L33: def __copy__(self) -> "Counted":
-Counted* Counted::snk_u_ZuZucopy_Zu()
+SNK_SMALL Counted* Counted::snk_u_ZuZucopy_Zu()
 {
     static constexpr snakehead::Function fn_{"__copy__", "std_copy.py", 33};
     SNK_FRAME(Counted*);
@@ -105,7 +105,7 @@ Counted* Counted::snk_u_ZuZucopy_Zu()
 }
 
 // L36: def __deepcopy__(self, memo: object) -> "Counted":
-Counted* Counted::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
+SNK_SMALL Counted* Counted::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
 {
     static constexpr snakehead::Function fn_{"__deepcopy__", "std_copy.py", 36};
     SNK_FRAME(Counted*);
@@ -194,10 +194,7 @@ void main()
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     s->tags.append("shared");
-    snakehead::shadow::safe_point();
     s->name = snakehead::stored<snakehead::str>(s, "s");
-    snakehead::shadow::root<3>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     // L54: print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
     snakehead::str snk_u = a->name;
     snakehead::shadow::root<4>(snk_roots_, snk_u);
@@ -211,10 +208,8 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, value_1);
     if (s->next != nullptr) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(s->next, "name"), 54);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<8>(snk_roots_, value_1 = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, snakehead::not_none(s->next)->name});
-        snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<8>(snk_roots_, value_1 = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<1>});
@@ -237,35 +232,27 @@ void main()
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     d->tags.append("own");
-    snakehead::shadow::safe_point();
     if (d->next != nullptr) {
         // L58: d.next.name = "b2"
         SNK_REQUIRE(snakehead::not_none_store_ok(d->next, "name"), 58);
         snakehead::shadow::safe_point();
         snakehead::not_none(d->next)->name = snakehead::stored<snakehead::str>(snakehead::not_none(d->next),
                                                                                "b2");
-        snakehead::shadow::safe_point();
         // L59: if d.next.next is not None:
         //          d.next.next.name = "the copy itself"
         SNK_REQUIRE(snakehead::not_none_attr_ok(d->next, "next"), 59);
-        snakehead::shadow::safe_point();
         if (snakehead::not_none(d->next)->next != nullptr) {
             // L60: d.next.next.name = "the copy itself"
             SNK_REQUIRE(snakehead::not_none_attr_ok(d->next, "next"), 60);
-            snakehead::shadow::safe_point();
             Node* value_2 = snakehead::not_none(d->next)->next;
             snakehead::shadow::root<11>(snk_roots_, value_2);
             SNK_REQUIRE(snakehead::not_none_store_ok(value_2, "name"), 60);
             snakehead::shadow::root<11>(snk_roots_, value_2);
             snakehead::shadow::safe_point();
-            snakehead::shadow::safe_point();
             snakehead::not_none(value_2)->name = snakehead::stored<snakehead::str>(snakehead::not_none(value_2),
                                                                                    "the copy itself");
-            snakehead::shadow::root<11>(snk_roots_, value_2);
             snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::shadow::safe_point();
         }
-        snakehead::shadow::safe_point();
     }
     snakehead::print(a->tags, d->tags, b->name, d->name, d->color, d->at);
     snakehead::shadow::safe_point();
@@ -285,7 +272,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(leaf->name, leaf->weight, leaf->tags,
                      snakehead::type_attr_name(snakehead::type_of(leaf)));
-    snakehead::shadow::root<14>(snk_roots_, leaf);
     snakehead::shadow::safe_point();
     // L64: print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
     Counted* counted_1 = snakehead::init(snakehead::make<Counted>(), 1);
@@ -335,7 +321,6 @@ void main()
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     g->names.append("y");
-    snakehead::shadow::safe_point();
     // L68: print(f, g, f == copy.copy(f))
     snakehead::Any copy_3 = ::snk::copy::copy(snakehead::box(f));
     snakehead::shadow::root<26>(snk_roots_, copy_3);

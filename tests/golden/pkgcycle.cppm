@@ -19,7 +19,7 @@ import snakehead;
 export namespace snk::pkgcycle {
 
 // L9: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // pkgcycle.py's top, which the initialisation runs.
 void snk_h_top();

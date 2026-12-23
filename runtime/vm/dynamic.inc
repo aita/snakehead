@@ -53,7 +53,7 @@ void call_native(Image::Native fn, Word* args, std::uint32_t n, Word* out)
 
 // a typed register of type t (of image im) as an Any word
 Object* any_list_of(Object* o);
-Word box_as(Word v, const Image* im, std::uint32_t t)
+Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
 {
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
@@ -61,32 +61,32 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
     case T_FLOAT: return box_float(v.f);
     case T_BOOL: return box_bool(v.i != 0);
     case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v)) : box_enum(im, t, iv(v).value());   // (a Flag's value, as the C++ path's int)
-    case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a);
+    case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a, member);
     case T_TUPLE: {   // a typed tuple: a tuple of Anys, field by field
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
         Object* o = new_tuple(n, TREF_ANY);
         for (std::uint32_t i = 0; i < n; i++)
-            fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i]);
+            fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i], member);
         return wp(o);
     }
     case T_TUPOF: {   // a tuple[T, ...]: a tuple of Anys, item by item
         const std::int64_t n = list_size(v.p);
         Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++) {
-            const Word x = box_as(list_get(v.p, i), im, d.a);
+            const Word x = box_as(list_get(v.p, i), im, d.a, member);
             fields_of(o)[i] = x;
         }
         return wp(o);
     }
     case T_TYPE: return box_type(tdesc_of(v));
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
-        if (v.p != nullptr && im->types[d.a].tag == T_TUPLE) {   // of typed tuples: each boxed
+        if (!member && v.p != nullptr && im->types[d.a].tag == T_TUPLE) {   // of typed tuples: each boxed
             list<Word> out;
             for (std::int64_t i = 0; i < list_size(v.p); i++)
                 out.append(box_as(list_get(v.p, i), im, d.a));
             return wp(out.object());
         }
-        return v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
+        return !member && v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
     default: return v;
     }
 }
@@ -283,8 +283,7 @@ Word dict_a_list(Word d, int what)
 // -- sets of dynamic code: CPython's table (Objects/setobject.c) -----------------------------
 // A set keeps CPython's open-addressed table of (key, hash) slots, probed, resized and merged
 // as setobject.c does, with CPython's hashes of None, bool, int, float and tuple: so a set of
-// them iterates and prints in CPython's order (a str's hash is a random one in CPython, so its
-// order is not fixed there either). A set is an object of five words (its table, fill, used,
+// them iterates and prints in CPython's order (a str's hash is PYTHONHASHSEED=0's). A set is an object of five words (its table, fill, used,
 // mask and pop's finger), its table an object of two words a slot (the key, then its hash).
 
 constexpr std::uint64_t SLOT_EMPTY = 2, SLOT_DUMMY = 3;
@@ -530,12 +529,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
                 throw_text<TypeError>("__hash__ method should return an integer");
             // (one of 64 bits as it is, a longer one hashed: typeobject.c, slot_tp_hash)
             const Int v = any_kind(r) == A_BOOL ? Int(r.u == anyw::true_ ? 1 : 0) : any_Int(r);
-#if SNAKEHEAD_BIGINT
-            std::int64_t small = 0;
-            *out = hash_fix(v.is_small() ? v.value() : snakehead::bigint::to_i64(v.word(), small) ? small : hash_int(v).value());
-#else
-            *out = hash_fix(v.value());
-#endif
+            *out = hash_fix(Int(v.clamped()) == v ? v.clamped() : hash_int(v).value());
             return true;
         }
         if (find_method(c, "__eq__") != nullptr || c->dataclass_eq) {   // (a dataclass's eq without its hash)
@@ -553,7 +547,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     return true;
 }
 
-// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// A nan, alone or in a tuple: stored as no key or element (as the typed containers': str.hpp, check_key).
 // CPython finds one only as the same float object, which a float here does not tell
 bool has_nan(Word w)
 {
@@ -575,8 +569,25 @@ std::int64_t py_hash(Word w, const char* as)
     const char* bad = nullptr;
     if (!hash_of(w, &h, &bad))
         throw_text<TypeError>(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + any_type_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    return h;
+}
+
+void refuse_nan(Word w)
+{
     if (has_nan(w)) [[unlikely]]
         throw_text<ValueError>("cannot use a nan as a dict key or a set element");
+}
+void check_key(const AnyKey& k) { refuse_nan(k.w); }
+
+// the built-in hash()
+std::int64_t hash_builtin(Word w)
+{
+    std::int64_t h;
+    const char* bad = nullptr;
+    if (!hash_of(w, &h, &bad))
+        throw_text<TypeError>(std::string("unhashable type: '") + bad + "'");
+    if (has_nan(w))
+        throw_text<ValueError>("cannot hash a nan");
     return h;
 }
 
@@ -698,7 +709,12 @@ void set_add_h(Object* s, Word key, std::int64_t h)
     set_resize(s, f[SF_USED].i > 50000 ? f[SF_USED].i * 2 : f[SF_USED].i * 4);
 }
 
-void set_add(Object* s, Word key) { set_add_h(s, key, py_hash(key, "set element")); }
+void set_add(Object* s, Word key)
+{
+    const std::int64_t h = py_hash(key, "set element");
+    refuse_nan(key);
+    set_add_h(s, key, h);
+}
 
 bool set_discard_h(Object* s, Word key, std::int64_t h)
 {
@@ -1696,10 +1712,12 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
         const AnyKind kk = any_kind(k);
         if (kk == A_INT || kk == A_BOOL) {
             list<Word> out_l;
-            const std::int64_t times = snakehead::dyn::index_sized(to_any(k), false);
             Object* src = any_list_of(l.p);
-            if (times > 0 && list_size(src) > INT64_MAX / times)
+            const std::int64_t given = snakehead::dyn::index_sized(to_any(k), false), times = list_size(src) == 0 ? 0 : given;
+            if (times > 0 && list_size(src) > INT64_MAX / static_cast<std::int64_t>(sizeof(Word)) / times)
                 snakehead::fault(snakehead::FaultKind::MemoryError, "");
+            if (times > 0)   // (all of it asked for at once: what memory does not hold is a MemoryError now)
+                static_cast<ListObject<Word>*>(out_l.object())->items.reserve(static_cast<std::size_t>(list_size(src) * times));
             for (std::int64_t t = 0; t < times; t++)
                 list_each(src, [&](Word w) { out_l.append(w); });
             return wp(out_l.object());
@@ -1754,6 +1772,14 @@ Word dyn_inplace(DOp op, Word a, Word b)
     return dyn_binary(op, a, b, true);
 }
 
+// a == b of two ranges, or of dict views (one may be a set): 1 or 0; -1 for others
+int ranges_or_views_equal(Word a, Word b)
+{
+    if (is_range(a) && is_range(b))
+        return ranges_equal(a.p, b.p) ? 1 : 0;
+    return views(a, b) ? view_compare(DOp::Eq, a, b) : -1;
+}
+
 bool dyn_compare(DOp op, Word a, Word b)
 {
     if (op == DOp::Is || op == DOp::IsNot)
@@ -1764,10 +1790,8 @@ bool dyn_compare(DOp op, Word a, Word b)
     bool r = false;
     if (snakehead::dyn::compare(op, x, y, r))
         return r;
-    if (views(a, b))
+    if (op != DOp::Eq && op != DOp::Ne && views(a, b))   // (== is any_equal's, below)
         return view_compare(op, a, b);
-    if (is_range(a) && is_range(b) && (op == DOp::Eq || op == DOp::Ne))
-        return ranges_equal(a.p, b.p) == (op == DOp::Eq);
     static const char* const names[] = {"__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__"};
     static const char* const swapped[] = {"__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__"};
     const int i = static_cast<int>(op) - static_cast<int>(DOp::Eq);
@@ -1788,8 +1812,12 @@ bool dyn_compare(DOp op, Word a, Word b)
     if (any_kind(a) == A_OBJ && any_kind(b) == A_OBJ
         && ((is_list_object(a.p) && is_list_object(b.p)) || (is_tuple_object(a.p) && is_tuple_object(b.p))))
         return seq_compare(op, a.p, b.p);
-    if (ca != nullptr && ca == cb && ca->dataclass_order) {   // two of one class, their fields as tuples
-        for (const std::uint32_t f : ca->eq_fields) {
+    const VClass* ordered = ca != nullptr && ca == cb ? ca : nullptr;   // the class whose generated __lt__ it is, a base's too
+    while (ordered != nullptr && !ordered->dataclass_order)
+        ordered = ordered->base_vc;
+    if (ordered != nullptr) {   // two of one class, its fields as tuples
+        const snakehead::recursion_guard depth;
+        for (const std::uint32_t f : ordered->eq_fields) {
             const Word x1 = box_as(field_value(a.p, f), ca->image, ca->field_types[f]), y1 = box_as(field_value(b.p, f), cb->image, cb->field_types[f]);
             if (!any_equal(x1, y1))
                 return dyn_compare(op, x1, y1);
@@ -2123,6 +2151,25 @@ bool is_property(const VClass* c, std::string_view name)
     return false;
 }
 
+// the hidden class method that gives the class attribute `name` for objects of c (Check.const_getter:
+// "$get", a depth, "_" and the name): the nearest class's that binds it, or null
+const Func* class_value(const VClass* c, std::string_view name)
+{
+    while (c != nullptr) {
+        for (const auto& [n, f] : c->methods) {
+            const std::string_view m(n);
+            if (!m.starts_with("$get"))
+                continue;
+            const std::size_t k = m.find_first_not_of("0123456789", 4);
+            if (k != std::string_view::npos && k > 4 && m[k] == '_' && m.substr(k + 1) == name)
+                return f;
+        }
+        const Descriptor* b = c->descp->base;
+        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+    }
+    return nullptr;
+}
+
 // v.name where it exists (getattr with a default, hasattr): an object's field, method or class
 // attribute, or a method of a str, list or dict
 // a type object's attribute (T.__name__ of a type in an Any)
@@ -2175,8 +2222,15 @@ bool try_getattr(Word v, std::string_view name, Word* out)
         return type_getattr(v, name, out);
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
-        if (i >= 0) {
-            *out = box_field(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        // (a field not set: the class's attribute of that name, if it has one)
+        if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w)) {
+            *out = box_field(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
+            return true;
+        }
+        if (const Func* f = class_value(c, name)) {
+            Word self = v;
+            const Word r = call_function(f, &self, 1);
+            *out = f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
             return true;
         }
         if (Word* x = extra_attr(c, v.p, name)) {
@@ -2230,8 +2284,13 @@ Word dyn_getattr(Word v, std::string_view name)
     }
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
-        if (i >= 0)
-            return box_field(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))
+            return box_field(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
+        if (const Func* f = class_value(c, name)) {
+            Word self = v;
+            const Word r = call_function(f, &self, 1);
+            return f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+        }
         if (Word* x = extra_attr(c, v.p, name))
             return *x;
         if (const Func* f = find_method(c, name)) {
@@ -2265,6 +2324,7 @@ void dyn_setattr(Word v, std::string_view name, Word x)
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
             fields_of(v.p)[i] = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str());
+            record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
         if (is_property(c, name))
@@ -2346,7 +2406,7 @@ template <class E>
 SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out)
 {
     const VClass* c = script_class(x[0]);
-    if (c == nullptr)
+    if (c == nullptr || c->set_slot >= 0)   // (a field that may not be set: read_field, record_set)
         return false;
     int i;
     if (e != nullptr && e->c == c) {
@@ -2906,13 +2966,28 @@ Word dyn_call_any(Word* x, std::uint32_t n, const std::vector<std::string_view>&
 Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const std::vector<std::string_view>& kws)
 {
     const Word v = args[0];
+    // the commonest calls, the number of their arguments right, before the checks of the others
+    if (any_kind(v) == A_OBJ && kws.empty()) {
+        if (v.p->type == &ListObject<Word>::gc_type) {
+            auto l = list_at<Word>(v.p);
+            if (n == 2 && name == "append") {
+                l.append(args[1]);
+                return wp(nullptr);
+            }
+            if (n == 1 && name == "pop" && l.size() != 0)
+                return l.pop();
+        } else if (v.p->type == &VDictA::gc_type && (n == 2 || n == 3) && name == "get") {
+            const Word* x = dict_a(v).find(AnyKey{args[1]});
+            return x != nullptr ? *x : n == 3 ? args[2] : wp(nullptr);
+        }
+    }
     if (const VClass* c = script_class(v)) {
         if (const Func* f = find_method(c, name))
             return dyn_call(f, args, n, 1, kws);
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
-        if (i >= 0)   // a field holding a function
-            fn = box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))   // a field holding a function
+            fn = box_as(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
         else if (Word* x = extra_attr(c, v.p, name))
             fn = *x;
         else if (Word* slot = class_attr(c, name))
@@ -3178,6 +3253,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
         if (name == "copy" && n == 1)
             return wp(d.copy().object());
+        if (name == "drop_first" && n == 1) {   // functools.lru_cache's lookup
+            d.drop_first();
+            return wp(nullptr);
+        }
         if (name == "popitem" && n == 1) {
             if (d.size().value() == 0)
                 throw_text<KeyError>("popitem(): dictionary is empty");
@@ -3233,7 +3312,7 @@ bool gen_next(GenObj* g, Word* out)
         snakehead::raise_onward();
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         snakehead::raise_onward();
     }
@@ -3350,10 +3429,20 @@ bool dyn_step(DynIter* it, Word* out)
         if (it->index < 0)
             return false;
         const Word f = fields_of(it->src.p)[0];
-        if (any_kind(f) == A_OBJ && f.p->type == &fn_class_gctype())
-            *out = dyn_call_value(f, nullptr, 0);
-        else if (!dunder(f, "__call__", nullptr, 0, out))
-            snakehead::dyn::not_callable(to_any(f));
+        auto call = [&] {
+            if (any_kind(f) == A_OBJ && f.p->type == &fn_class_gctype())
+                *out = dyn_call_value(f, nullptr, 0);
+            else if (!dunder(f, "__call__", nullptr, 0, out))
+                snakehead::dyn::not_callable(to_any(f));
+        };
+        snakehead::detail::catching_faults(call, nullptr);
+        if (raised()) {   // (f's StopIteration ends the iterator)
+            if (!snakehead::raised_is<StopIteration>())
+                snakehead::raise_onward();
+            snakehead::take_raised();
+            it->index = -1;
+            return false;
+        }
         if (dyn_compare(DOp::Eq, *out, fields_of(it->src.p)[1]))
             it->index = -1;
         return it->index >= 0;
@@ -3964,6 +4053,12 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
                                           + "' where it is not associated with a value");
         return x[0];
     }
+    if (name == "free") {   // the same read in a closure
+        if (x[0].u == UNBOUND)
+            throw_text<NameError>("cannot access free variable '" + std::string(as_str(x[1]).view())
+                                  + "' where it is not associated with a value in enclosing scope");
+        return x[0];
+    }
     if (name == "set_of" || name == "set_ofc") {   // {a, b, ...}: each added in turn
         Object* s = new_set();
         for (std::uint32_t i = 0; i < n; i++)
@@ -4078,13 +4173,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         (void)hash_of(x[0], &h, &bad);
         return box_int((std::int64_t{1} << 60) + (h & ((std::int64_t{1} << 56) - 1)) * 8 + static_cast<int>(any_kind(x[0])));
     }
-    if (name == "hash") {
-        std::int64_t h;
-        const char* bad = nullptr;
-        if (!hash_of(x[0], &h, &bad))
-            throw_text<TypeError>(std::string("unhashable type: '") + bad + "'");
-        return box_int(h);
-    }
+    if (name == "hash")
+        return box_int(hash_builtin(x[0]));
     if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
         dict<AnyKey, Word> d;
         for (std::uint32_t i = 0; i + 1 < n; i += 2)

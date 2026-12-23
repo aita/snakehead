@@ -7,4 +7,4 @@ class Player: heap
 def log(what: str) -> int: may raise RecursionError; may allocate; escapes what
 def bump() -> None: may raise IndexError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 3042f7b51c03ce6fb88dbf4ec70ca65e
+cpp-interface fcfba1717dcc21b1bdd7525da980e03a

@@ -4,17 +4,17 @@ file fixed_abs_int.impl.cpp fixed_abs_int.py
 22 7 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
 31 8 print(abs(i64(-9223372036854775807 - 1)))
 33 9 big = u64(0) - u64(1)
-36 10 try:
-38 11 print(int(big))
-l 37 40
-42 13 print("int", str(e))
-l 41 44
-45 10 try:
-47 14 try:
-49 15 print(abs(big))
-l 48 51
-53 17 print("abs", str(e))
-l 52 55
-56 14 try:
-f 23 58 1 <module>
-61 7 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
+35 10 try:
+37 11 print(int(big))
+l 36 39
+41 13 print("int", str(e))
+l 40 43
+44 10 try:
+46 14 try:
+48 15 print(abs(big))
+l 47 50
+52 17 print("abs", str(e))
+l 51 54
+55 14 try:
+f 23 57 1 <module>
+60 7 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))

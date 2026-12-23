@@ -100,7 +100,7 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L17: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -111,7 +111,7 @@ struct Circle : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L22: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -130,13 +130,14 @@ inline double x{};
 inline double y{};
 
 // L26: def scaled(k: int = 3) -> int:
-snakehead::Int scaled(snakehead::Int k = 3);
+SNK_SMALL snakehead::Int scaled(snakehead::Int k = 3);
 
 // L30: def add(a: int, b: int = 10) -> int:
-snakehead::Int add(snakehead::Int a, snakehead::Int b = 10);
+SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b = 10);
 
 // L38: def bump(x: int | None) -> int | None:
-std::variant<snakehead::Int, std::monostate> bump(std::variant<snakehead::Int, std::monostate> x);
+SNK_SMALL std::variant<snakehead::Int, std::monostate> bump(std::variant<snakehead::Int,
+                                                            std::monostate> x);
 
 // L49: def parse(s: str) -> int:
 snakehead::Int parse(snakehead::str s);

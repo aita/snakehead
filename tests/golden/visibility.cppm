@@ -32,23 +32,23 @@ struct Helper_ : snakehead::Object {
     snakehead::Int base{};
 
     // L10: def __init__(self, base: int) -> None:
-    void init_(snakehead::Int base);
+    SNK_SMALL void init_(snakehead::Int base);
 
     // L13: def apply(self, x: int) -> int:
-    snakehead::Int apply(snakehead::Int x);
+    SNK_SMALL snakehead::Int apply(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def _shifted(x: int) -> int:
-snakehead::Int _shifted(snakehead::Int x);
+SNK_SMALL snakehead::Int _shifted(snakehead::Int x);
 
 }  // namespace snk::visibility
 
 export namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
-snakehead::Int compute(snakehead::Int x);
+SNK_SMALL snakehead::Int compute(snakehead::Int x);
 
 // L25: def main() -> None:
 void main();

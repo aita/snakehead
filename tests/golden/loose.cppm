@@ -23,7 +23,7 @@ void use(snakehead::Any cm, snakehead::Any fail);
 snakehead::Any make(snakehead::Any cls);
 
 // L19: def show(x: Any) -> None:
-void show(snakehead::Any x);
+SNK_SMALL void show(snakehead::Any x);
 
 // L23: def reads(o: Any) -> None:
 void reads(snakehead::Any o);

@@ -10,11 +10,11 @@ f 19 24 6 <lambda>
 75 7 print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
 109 8 ks = list(d)
 112 9 d["z"] = 9
-114 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
-119 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
-123 12 print(sorted(e), max(e), list(e))
-136 13 empty: dict[int, int] = {}
-138 14 print(list(empty), sorted(empty))
-f 33 141 4 main
-144 17 main()
-f 145 152 1 <module>
+113 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
+118 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
+122 12 print(sorted(e), max(e), list(e))
+135 13 empty: dict[int, int] = {}
+137 14 print(list(empty), sorted(empty))
+f 33 140 4 main
+143 17 main()
+f 144 151 1 <module>

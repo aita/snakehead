@@ -41,7 +41,7 @@ struct NodeInfo_ : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L26: def __init__(self, node):
-    void init_(snakehead::Any node);
+    SNK_SMALL void init_(snakehead::Any node);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -90,13 +90,13 @@ struct TopologicalSorter : snakehead::Object {
 
     bool is_active();
 
-    bool snk_u_ZuZubool_Zu();
+    SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     void done(snakehead::tuple_of<snakehead::Any> nodes);
 
     snakehead::Any _find_cycle();
 
-    snakehead::Iterator<snakehead::Any>* static_order();
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* static_order();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

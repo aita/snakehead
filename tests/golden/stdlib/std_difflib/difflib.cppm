@@ -114,25 +114,25 @@ struct Match : snakehead::Object {
     snakehead::str str_();
 
     // L53: def __init__(self, a: int, b: int, size: int) -> None:
-    void init_(snakehead::Int a, snakehead::Int b, snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int a, snakehead::Int b, snakehead::Int size);
 
     // L58: def __iter__(self):
-    snakehead::Any snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Any snk_u_ZuZuiter_Zu();
 
     // L61: def __len__(self):
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     // L64: def __getitem__(self, i):
-    snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
+    SNK_SMALL snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
 
     // L67: def __eq__(self, other):
-    bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(snakehead::Any other);
 
     // L70: def __hash__(self):
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L73: def __repr__(self):
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -224,7 +224,7 @@ struct SequenceMatcher : snakehead::Object {
                snakehead::Any a = snakehead::box(snakehead::str("")),
                snakehead::Any b = snakehead::box(snakehead::str("")), bool autojunk = true);
 
-    void set_seqs(snakehead::Any a, snakehead::Any b);
+    SNK_SMALL void set_seqs(snakehead::Any a, snakehead::Any b);
 
     void set_seq1(snakehead::Any a);
 
@@ -244,11 +244,11 @@ struct SequenceMatcher : snakehead::Object {
 
     snakehead::list<Match*> get_matching_blocks();
 
-    snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>> get_opcodes();
+    SNK_SMALL snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>> get_opcodes();
 
     snakehead::Any _opcodes();
 
-    snakehead::Iterator<snakehead::Any>* get_grouped_opcodes(snakehead::Int n = 3);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* get_grouped_opcodes(snakehead::Int n = 3);
 
     double ratio();
 
@@ -349,28 +349,39 @@ struct Differ : snakehead::Object {
     snakehead::Any charjunk{};
     snakehead::Any dyn_attrs_{};
 
-    void init_(snakehead::Any linejunk = snakehead::Any(),
-               snakehead::Any charjunk = snakehead::Any());
+    SNK_SMALL void init_(snakehead::Any linejunk = snakehead::Any(),
+                         snakehead::Any charjunk = snakehead::Any());
 
-    snakehead::Iterator<snakehead::str>* compare(snakehead::Any a, snakehead::Any b);
+    SNK_SMALL snakehead::Iterator<snakehead::str>* compare(snakehead::Any a, snakehead::Any b);
 
-    snakehead::Iterator<snakehead::Any>* _dump(snakehead::Any tag, snakehead::Any x,
-                                               snakehead::Any lo, snakehead::Any hi);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* _dump(snakehead::Any tag, snakehead::Any x,
+                                                         snakehead::Any lo, snakehead::Any hi);
 
-    snakehead::Iterator<snakehead::Any>* _plain_replace(snakehead::Any a, snakehead::Any alo,
-                                                        snakehead::Any ahi, snakehead::Any b,
-                                                        snakehead::Any blo, snakehead::Any bhi);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* _plain_replace(snakehead::Any a,
+                                                                  snakehead::Any alo,
+                                                                  snakehead::Any ahi,
+                                                                  snakehead::Any b,
+                                                                  snakehead::Any blo,
+                                                                  snakehead::Any bhi);
 
-    snakehead::Iterator<snakehead::Any>* _fancy_replace(snakehead::Any a, snakehead::Any alo,
-                                                        snakehead::Any ahi, snakehead::Any b,
-                                                        snakehead::Any blo, snakehead::Any bhi);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* _fancy_replace(snakehead::Any a,
+                                                                  snakehead::Any alo,
+                                                                  snakehead::Any ahi,
+                                                                  snakehead::Any b,
+                                                                  snakehead::Any blo,
+                                                                  snakehead::Any bhi);
 
-    snakehead::Iterator<snakehead::Any>* _fancy_helper(snakehead::Any a, snakehead::Any alo,
-                                                       snakehead::Any ahi, snakehead::Any b,
-                                                       snakehead::Any blo, snakehead::Any bhi);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* _fancy_helper(snakehead::Any a,
+                                                                 snakehead::Any alo,
+                                                                 snakehead::Any ahi,
+                                                                 snakehead::Any b,
+                                                                 snakehead::Any blo,
+                                                                 snakehead::Any bhi);
 
-    snakehead::Iterator<snakehead::Any>* _qformat(snakehead::Any aline, snakehead::Any bline,
-                                                  snakehead::Any atags, snakehead::Any btags);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* _qformat(snakehead::Any aline,
+                                                            snakehead::Any bline,
+                                                            snakehead::Any atags,
+                                                            snakehead::Any btags);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -407,10 +418,11 @@ struct HtmlDiff : snakehead::Object {
     snakehead::Any _charjunk{};
     snakehead::Any dyn_attrs_{};
 
-    void init_(snakehead::Int tabsize = 8, std::variant<snakehead::Int,
-               std::monostate> wrapcolumn = std::variant<snakehead::Int,
-               std::monostate>{std::in_place_index<1>}, snakehead::Any linejunk = snakehead::Any(),
-               snakehead::Any charjunk = snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
+    SNK_SMALL void init_(snakehead::Int tabsize = 8, std::variant<snakehead::Int,
+                         std::monostate> wrapcolumn = std::variant<snakehead::Int,
+                         std::monostate>{std::in_place_index<1>},
+                         snakehead::Any linejunk = snakehead::Any(),
+                         snakehead::Any charjunk = snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
 
     snakehead::str make_file(snakehead::Any fromlines, snakehead::Any tolines,
                              snakehead::str fromdesc = "", snakehead::str todesc = "",
@@ -421,7 +433,7 @@ struct HtmlDiff : snakehead::Object {
 
     void _split_line(snakehead::Any data_list, snakehead::Any line_num, snakehead::Any text);
 
-    snakehead::Iterator<snakehead::Any>* _line_wrapper(snakehead::Any diffs);
+    SNK_SMALL snakehead::Iterator<snakehead::Any>* _line_wrapper(snakehead::Any diffs);
 
     snakehead::Any _collect_lines(snakehead::Any diffs);
 
@@ -1669,7 +1681,7 @@ struct HtmlDiff_Zuline_wrapper final : snakehead::Generator<snakehead::Any, snak
 namespace snk::difflib {
 
 // L77: def _calculate_ratio(matches, length):
-snakehead::Any _calculate_ratio(snakehead::Any matches, snakehead::Any length);
+SNK_SMALL snakehead::Any _calculate_ratio(snakehead::Any matches, snakehead::Any length);
 
 }  // namespace snk::difflib
 
@@ -1702,7 +1714,7 @@ export namespace snk::difflib {
 // True
 // >>> IS_LINE_JUNK('hello\n')
 // False
-bool IS_LINE_JUNK(snakehead::str line, snakehead::Any pat = snakehead::Any());
+SNK_SMALL bool IS_LINE_JUNK(snakehead::str line, snakehead::Any pat = snakehead::Any());
 
 // L1102: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
 // Return True for ignorable character: iff `ch` is a space or tab.
@@ -1717,7 +1729,7 @@ bool IS_LINE_JUNK(snakehead::str line, snakehead::Any pat = snakehead::Any());
 // False
 // >>> IS_CHARACTER_JUNK('x')
 // False
-bool IS_CHARACTER_JUNK(snakehead::str ch, snakehead::str ws = " \t");
+SNK_SMALL bool IS_CHARACTER_JUNK(snakehead::str ch, snakehead::str ws = " \t");
 
 }  // namespace snk::difflib
 
@@ -1770,11 +1782,11 @@ export namespace snk::difflib {
 // ?  -
 // + tree
 // + emu
-snakehead::Iterator<snakehead::str>* ndiff(snakehead::Any a, snakehead::Any b,
-                                           snakehead::Any linejunk = snakehead::Any(),
-                                           snakehead::Any charjunk = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::difflib::IS_CHARACTER_JUNK),
-                                           &::snk::difflib::IS_CHARACTER_JUNK>,
-                                           snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
+SNK_SMALL snakehead::Iterator<snakehead::str>* ndiff(snakehead::Any a, snakehead::Any b,
+                                                     snakehead::Any linejunk = snakehead::Any(),
+                                                     snakehead::Any charjunk = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::difflib::IS_CHARACTER_JUNK),
+                                                     &::snk::difflib::IS_CHARACTER_JUNK>,
+                                                     snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }));
 
 }  // namespace snk::difflib
 

@@ -118,7 +118,7 @@ export namespace snk::copy {
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
-snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo = snakehead::Any());
+SNK_SMALL snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo = snakehead::Any());
 
 }  // namespace snk::copy
 

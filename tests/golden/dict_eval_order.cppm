@@ -20,10 +20,10 @@ inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_
 inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> f = snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
 
 // L3: def k(n: int) -> int:
-snakehead::Int k(snakehead::Int n);
+SNK_SMALL snakehead::Int k(snakehead::Int n);
 
 // L6: def v(n: int) -> int:
-snakehead::Int v(snakehead::Int n);
+SNK_SMALL snakehead::Int v(snakehead::Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

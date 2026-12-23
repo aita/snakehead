@@ -64,10 +64,10 @@ g 763
 g 796
 g 803
 824 130 def same(a: Node, b: Node) -> bool:
-831 131 return a == b
-f 827 832 130 same
-835 134 def main() -> None:
-844 135 a: Node = N3(N7(None, None), None)
-848 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
-854 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
-f 836 873 134 main
+832 131 return a == b
+f 828 833 130 same
+836 134 def main() -> None:
+845 135 a: Node = N3(N7(None, None), None)
+849 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
+855 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
+f 837 874 134 main

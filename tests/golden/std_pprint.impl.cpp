@@ -108,7 +108,6 @@ void main()
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     printer->pprint(tmp_3);
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
     SNK_CHECK(20);
     // L21: print(printer.pformat(numbers) == pformat(numbers, width=20))
     snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
@@ -119,7 +118,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str pformat_3 = printer->pformat(tmp_4);
     snakehead::shadow::root<10>(snk_roots_, pformat_3);
-    snakehead::shadow::root<9>(snk_roots_, tmp_4);
     SNK_CHECK(21);
     snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::box(numbers)});
@@ -148,9 +146,9 @@ void main()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"", "short", "two\nlines\nhere"};
-        snakehead::shadow::root<13>(snk_roots_, snk_held_4);
-        for (snakehead::str word : snk_held_4) {
+        auto&& snk_held_7 = snakehead::list<snakehead::str>{"", "short", "two\nlines\nhere"};
+        snakehead::shadow::root<13>(snk_roots_, snk_held_7);
+        for (snakehead::str word : snk_held_7) {
             snakehead::shadow::root<14>(snk_roots_, word);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(22);

@@ -115,9 +115,9 @@ struct Shape_ : snakehead::Object {
     // (object.__str__: its __repr__)
     snakehead::str str_();
 
-    snakehead::Int _area();
+    SNK_SMALL snakehead::Int _area();
 
-    snakehead::Iterator<snakehead::Int>* _corners();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* _corners();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -170,24 +170,24 @@ struct inner_closure_0 {
 void nested();
 
 // L55: def params(__a: int, a__: int) -> int:
-snakehead::Int params(snakehead::Int snk_u_ZuZua, snakehead::Int snk_u_a_Zu);
+SNK_SMALL snakehead::Int params(snakehead::Int snk_u_ZuZua, snakehead::Int snk_u_a_Zu);
 
 }  // namespace snk::name_spellings
 
 namespace snk::name_spellings {
 
 // L59: def _Foo() -> int:
-snakehead::Int Foo_();
+SNK_SMALL snakehead::Int Foo_();
 
 }  // namespace snk::name_spellings
 
 export namespace snk::name_spellings {
 
 // L63: def Foo_() -> int:
-snakehead::Int snk_u_Foo_();
+SNK_SMALL snakehead::Int snk_u_Foo_();
 
 // L67: def escapes() -> None:
-void escapes();
+SNK_SMALL void escapes();
 
 // L100: def classes() -> None:
 void classes();

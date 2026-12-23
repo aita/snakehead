@@ -40,7 +40,6 @@ bool counter::snk_h_step(snakehead::Any& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         n = tmp_1;
         n = start;
         while (true) {
@@ -138,7 +137,6 @@ bool evens::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         i = tmp_1;
         i = snakehead::box(snakehead::Int(0));
         snakehead::shadow::safe_point();
@@ -233,7 +231,7 @@ const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type,
                                               snakehead::object_offset_of<evens>};
 
 // L10: def power(base, exp=2, *, scale=1):
-snakehead::Any power(snakehead::Any base, snakehead::Any exp, snakehead::Any scale)
+SNK_SMALL snakehead::Any power(snakehead::Any base, snakehead::Any exp, snakehead::Any scale)
 {
     static constexpr snakehead::Function fn_{"power", "dynamic_cpp_functions.py", 10};
     SNK_FRAME(snakehead::Any);
@@ -538,20 +536,14 @@ void values()
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     p->value = snakehead::stored<snakehead::Any>(p, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     // L43: p = power
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     inc->value = snakehead::stored<snakehead::Any>(inc, tmp_2);
-    snakehead::shadow::root<1>(snk_roots_, inc);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::Any twice = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<4>(snk_roots_, twice);
     SNK_CHECK(43);
@@ -572,7 +564,6 @@ void values()
                                                  snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::dynamic_cpp_functions::power),
                                                  &::snk::dynamic_cpp_functions::power>,
                                                  snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>>(::snk::dynamic_cpp_functions::power, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"base", 0, false}, {"exp", 0, true}, {"scale", 2, true}}; static constexpr snakehead::dyn::FuncInfo info{"power", ps, 3}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(2))) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[2])); }));
-    snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::safe_point();
     // L44: print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))
     snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
@@ -615,7 +606,6 @@ void values()
     snakehead::shadow::safe_point();
     inc->value = snakehead::stored<snakehead::Any>(inc,
                                                    snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>(lambda_closure_1{}), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"v", 0, false}, {"by", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"values.<locals>.<lambda>", ps, 2}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[1])); }));
-    snakehead::shadow::root<1>(snk_roots_, inc);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<4>(snk_roots_,
                                twice = ::snk::dynamic_cpp_functions::compose(inc->value, inc->value));

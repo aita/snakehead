@@ -56,22 +56,22 @@ constexpr double e = 2.718281828459045;
 namespace snk::math {
 
 // L87: def _log(x: float, /) -> float:
-double _log(double x);
+SNK_SMALL double _log(double x);
 
 // L90: def _ln(x: int | float) -> float:
 // The natural logarithm of x; an int not above zero is CPython's domain error, whose message
 // (for an int) does not name the value, where a float's does.
-double _ln(std::variant<double, snakehead::Int> x);
+SNK_SMALL double _ln(std::variant<double, snakehead::Int> x);
 
 // L99: def _log2(x: float, /) -> float:
-double _log2(double x);
+SNK_SMALL double _log2(double x);
 
 // L103: def _log10(x: float, /) -> float:
-double _log10(double x);
+SNK_SMALL double _log10(double x);
 
 // L106: def _log_by(x: float, which: int) -> float:
 // The natural logarithm of x (which 0), its base 2 (1) or base 10 one (2).
-double _log_by(double x, snakehead::Int which);
+SNK_SMALL double _log_by(double x, snakehead::Int which);
 
 // L111: def _log_int(x: int, which: int) -> float:
 // The logarithm of an int of any size (mathmodule.c's loghelper): of one no float holds, that
@@ -93,11 +93,11 @@ double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehea
 
 // L153: def log2(x: int | float, /) -> float:
 // Return the base 2 logarithm of x.
-double log2(std::variant<double, snakehead::Int> x);
+SNK_SMALL double log2(std::variant<double, snakehead::Int> x);
 
 // L164: def log10(x: int | float, /) -> float:
 // Return the base 10 logarithm of x.
-double log10(std::variant<double, snakehead::Int> x);
+SNK_SMALL double log10(std::variant<double, snakehead::Int> x);
 
 }  // namespace snk::math
 
@@ -105,7 +105,7 @@ namespace snk::math {
 
 // L710: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-snakehead::Int _bit_length(snakehead::Int n);
+SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
 }  // namespace snk::math
 

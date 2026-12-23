@@ -52,7 +52,7 @@ import snakehead;
 namespace snk::pprint {
 
 // L48: def write(self, text):
-void Output_::write(snakehead::Any text)
+SNK_SMALL void Output_::write(snakehead::Any text)
 {
     snakehead::print_with(" ", "", text);
 }
@@ -70,7 +70,7 @@ const snakehead::Descriptor Output_::descriptor{"pprint._Output", nullptr, &Outp
                                                 snakehead::object_offset_of<Output_>};
 
 // L55: def __init__(self):
-void Text_::init_()
+SNK_SMALL void Text_::init_()
 {
     SNK_LIB_FRAME(void);
     // L56: self._parts = []
@@ -80,11 +80,10 @@ void Text_::init_()
                                                 {snakehead::box(snakehead::list<snakehead::Any>())});
     SNK_CHECK(56);
     _parts = snakehead::stored<snakehead::Any>(this, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
 }
 
 // L58: def write(self, text):
-void Text_::write(snakehead::Any text)
+SNK_SMALL void Text_::write(snakehead::Any text)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(text));
@@ -95,7 +94,7 @@ void Text_::write(snakehead::Any text)
 }
 
 // L61: def getvalue(self):
-snakehead::Any Text_::getvalue()
+SNK_SMALL snakehead::Any Text_::getvalue()
 {
     SNK_LIB_FRAME(snakehead::Any);
     // L62: return "".join(self._parts)
@@ -122,7 +121,7 @@ const snakehead::Descriptor Text_::descriptor{"pprint._Text", nullptr, &Text_::g
                                               snakehead::object_offset_of<Text_>};
 
 // L115: def __init__(self, obj):
-void _safe_key::init_(snakehead::Any obj)
+SNK_SMALL void _safe_key::init_(snakehead::Any obj)
 {
     this->obj = snakehead::stored<snakehead::Any>(this, obj);
 }
@@ -301,35 +300,24 @@ void PrettyPrinter::init_(snakehead::Any indent, snakehead::Any width, std::vari
     _depth = snakehead::stored<snakehead::Any>(this,
                                                std::visit([](const auto& v) { return snakehead::box(v); }, depth));
     snakehead::shadow::root<3>(snk_roots_, depth);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<3>(snk_roots_);
     _indent_per_level = snakehead::stored<snakehead::Any>(this, indent);
-    snakehead::shadow::root<1>(snk_roots_, indent);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<1>(snk_roots_);
     _width = snakehead::stored<snakehead::Any>(this, width);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<2>(snk_roots_, width);
     snakehead::shadow::unroot<2>(snk_roots_);
     _stream = snakehead::stored<snakehead::Any>(this,
                                                 stream.is_none() ? snakehead::box(snakehead::make<Output_>()) : stream);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<4>(snk_roots_);
     _readable = snakehead::stored<snakehead::Any>(this, snakehead::box(true));
-    snakehead::shadow::root<0>(snk_roots_, this);
     _recursive = snakehead::stored<snakehead::Any>(this, snakehead::box(false));
-    snakehead::shadow::root<0>(snk_roots_, this);
     _compact = snakehead::stored<snakehead::Any>(this, snakehead::box(compact));
-    snakehead::shadow::root<0>(snk_roots_, this);
     _sort_dicts = snakehead::stored<snakehead::Any>(this, snakehead::box(sort_dicts));
-    snakehead::shadow::root<0>(snk_roots_, this);
     _underscore_numbers = snakehead::stored<snakehead::Any>(this,
                                                             snakehead::box(underscore_numbers));
-    snakehead::shadow::root<0>(snk_roots_, this);
 }
 
 // L192: def pprint(self, object: Any) -> None:
-void PrettyPrinter::pprint(snakehead::Any object)
+SNK_SMALL void PrettyPrinter::pprint(snakehead::Any object)
 {
     SNK_LIB_FRAME(void);
     // L193: self._format(object, self._stream, 0, 0, {}, 0)
@@ -347,11 +335,6 @@ void PrettyPrinter::pprint(snakehead::Any object)
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     SNK_CHECK(193);
     _format(object, stream, indent, allowance, tmp_1, snakehead::box(snakehead::Int(0)));
-    snakehead::shadow::root<4>(snk_roots_, allowance);
-    snakehead::shadow::root<3>(snk_roots_, indent);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<2>(snk_roots_, stream);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
     SNK_CHECK(193);
     snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
                          {_stream, snakehead::box(snakehead::str("\n"))});
@@ -384,11 +367,6 @@ snakehead::str PrettyPrinter::pformat(snakehead::Any object)
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(198);
     _format(object, sio, indent, allowance, tmp_1, snakehead::box(snakehead::Int(0)));
-    snakehead::shadow::root<5>(snk_roots_, allowance);
-    snakehead::shadow::root<4>(snk_roots_, indent);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<2>(snk_roots_, sio);
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(198);
     // L199: return sio.getvalue()
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "getvalue", {sio});
@@ -405,7 +383,7 @@ snakehead::str PrettyPrinter::pformat(snakehead::Any object)
 }
 
 // L201: def isrecursive(self, object: Any) -> bool:
-bool PrettyPrinter::isrecursive(snakehead::Any object)
+SNK_SMALL bool PrettyPrinter::isrecursive(snakehead::Any object)
 {
     SNK_LIB_FRAME(bool);
     // L202: return self.format(object, {}, 0, 0)[2]
@@ -418,8 +396,6 @@ bool PrettyPrinter::isrecursive(snakehead::Any object)
     snakehead::Any format_1 = format(object, tmp_1, snakehead::box(snakehead::Int(0)),
                                      snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<3>(snk_roots_, format_1);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(202);
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                 {format_1, snakehead::box(snakehead::Int(2))});
@@ -457,8 +433,6 @@ bool PrettyPrinter::isreadable(snakehead::Any object)
     snakehead::Any format_1 = format(object, tmp_1, snakehead::box(snakehead::Int(0)),
                                      snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<6>(snk_roots_, format_1);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
     SNK_CHECK(205);
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                        snakehead::Any,
@@ -560,19 +534,13 @@ void PrettyPrinter::_format(snakehead::Any object, snakehead::Any stream, snakeh
         SNK_CHECK(211);
         snakehead::shadow::safe_point();
         _recursive = snakehead::stored<snakehead::Any>(this, snakehead::box(true));
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         _readable = snakehead::stored<snakehead::Any>(this, snakehead::box(false));
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         return;
     }
     snakehead::shadow::root<8>(snk_roots_, rep = _repr(object, context, level));
-    snakehead::shadow::root<5>(snk_roots_, context);
-    snakehead::shadow::root<6>(snk_roots_, level);
-    snakehead::shadow::root<1>(snk_roots_, object);
     SNK_CHECK(215);
-    snakehead::shadow::safe_point();
     // L216: max_width = self._width - indent - allowance
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(1), "", {_width, indent});
     snakehead::shadow::root<13>(snk_roots_, tmp_2);
@@ -873,15 +841,8 @@ void PrettyPrinter::_pprint_dict(snakehead::Any object, snakehead::Any stream,
         SNK_CHECK(240);
         snakehead::shadow::safe_point();
         _format_dict_items(items, stream, indent, tmp_8, context, level);
-        snakehead::shadow::root<5>(snk_roots_, context);
-        snakehead::shadow::root<3>(snk_roots_, indent);
-        snakehead::shadow::root<9>(snk_roots_, items);
-        snakehead::shadow::root<6>(snk_roots_, level);
-        snakehead::shadow::root<2>(snk_roots_, stream);
-        snakehead::shadow::root<14>(snk_roots_, tmp_8);
         snakehead::shadow::unroot<14>(snk_roots_);
         SNK_CHECK(240);
-        snakehead::shadow::safe_point();
     }
     snakehead::dyn::eval(snakehead::dyn::Op(37), "", {write, snakehead::box(snakehead::str("}"))});
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -926,14 +887,7 @@ void PrettyPrinter::_pprint_list(snakehead::Any object, snakehead::Any stream,
     SNK_CHECK(246);
     snakehead::shadow::safe_point();
     _format_items(object, stream, indent, tmp_1, context, level);
-    snakehead::shadow::root<5>(snk_roots_, context);
-    snakehead::shadow::root<3>(snk_roots_, indent);
-    snakehead::shadow::root<6>(snk_roots_, level);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<2>(snk_roots_, stream);
-    snakehead::shadow::root<7>(snk_roots_, tmp_1);
     SNK_CHECK(246);
-    snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
                          {stream, snakehead::box(snakehead::str("]"))});
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -995,14 +949,7 @@ void PrettyPrinter::_pprint_tuple(snakehead::Any object, snakehead::Any stream,
     SNK_CHECK(253);
     snakehead::shadow::safe_point();
     _format_items(object, stream, indent, tmp_3, context, level);
-    snakehead::shadow::root<5>(snk_roots_, context);
-    snakehead::shadow::root<3>(snk_roots_, indent);
-    snakehead::shadow::root<6>(snk_roots_, level);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<2>(snk_roots_, stream);
-    snakehead::shadow::root<10>(snk_roots_, tmp_3);
     SNK_CHECK(253);
-    snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "write", {stream, endchar});
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -1144,14 +1091,7 @@ void PrettyPrinter::_pprint_set(snakehead::Any object, snakehead::Any stream, sn
     SNK_CHECK(270);
     snakehead::shadow::safe_point();
     _format_items(object, stream, indent, tmp_10, context, level);
-    snakehead::shadow::root<5>(snk_roots_, context);
-    snakehead::shadow::root<3>(snk_roots_, indent);
-    snakehead::shadow::root<6>(snk_roots_, level);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<2>(snk_roots_, stream);
-    snakehead::shadow::root<17>(snk_roots_, tmp_10);
     SNK_CHECK(270);
-    snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "write", {stream, endchar});
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -1180,12 +1120,13 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
               snakehead::str, snakehead::Any, snakehead::Int, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::Any, snakehead::Int, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Any, snakehead::Int, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, object);
     snakehead::shadow::root<2>(snk_roots_, stream);
@@ -1318,24 +1259,26 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
     snakehead::shadow::root<27>(snk_roots_, generator_1);
     while (generator_1->next(snk_h_counted285_23)) {
         snakehead::shadow::root<25>(snk_roots_, snk_h_counted285_23);
-        auto [_dyn_i_285_8, _dyn_line_285_8] = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count285_23),
-                                                                                         snk_h_counted285_23};
+        auto snk_held_1 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count285_23),
+                                                                    snk_h_counted285_23};
+        snakehead::shadow::root<28>(snk_roots_, snk_held_1);
         snakehead::shadow::root<24>(snk_roots_, snk_h_count285_23);
+        auto& [_dyn_i_285_8, _dyn_line_285_8] = snk_held_1;
         snakehead::shadow::root<24>(snk_roots_, snk_h_count285_23 += 1);
         snakehead::shadow::root<12>(snk_roots_, i = _dyn_i_285_8);
         snakehead::shadow::root<13>(snk_roots_, line = _dyn_line_285_8);
         // L286: rep = repr(line)
         snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
                                                                            "", {line}));
-        snakehead::shadow::root<28>(snk_roots_, tmp_5);
+        snakehead::shadow::root<29>(snk_roots_, tmp_5);
         SNK_CHECK(286);
         snakehead::shadow::root<14>(snk_roots_, rep = snakehead::box(tmp_5));
-        snakehead::shadow::root<28>(snk_roots_, tmp_5);
+        snakehead::shadow::root<29>(snk_roots_, tmp_5);
         // L287: if i == len(lines) - 1:
         //           max_width1 -= allowance
         snakehead::Int tmp_6 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
                                                                            "", {lines}));
-        snakehead::shadow::root<29>(snk_roots_, tmp_6);
+        snakehead::shadow::root<30>(snk_roots_, tmp_6);
         SNK_CHECK(287);
         bool tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
                                                                   {i, snakehead::box(tmp_6 - 1)}));
@@ -1365,11 +1308,11 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
         //               chunks.append(repr(current))
         snakehead::Int tmp_8 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
                                                                            "", {rep}));
-        snakehead::shadow::root<30>(snk_roots_, tmp_8);
+        snakehead::shadow::root<31>(snk_roots_, tmp_8);
         SNK_CHECK(289);
         bool tmp_9 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(16), "",
                                                                   {snakehead::box(tmp_8), max_width1}));
-        snakehead::shadow::root<30>(snk_roots_, tmp_8);
+        snakehead::shadow::root<31>(snk_roots_, tmp_8);
         SNK_CHECK(289);
         if (tmp_9) {
             snakehead::dyn::eval(snakehead::dyn::Op(36), "append", {chunks, rep});
@@ -1380,9 +1323,9 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
             snakehead::shadow::root<16>(snk_roots_, max_width2 = max_width);
             snakehead::shadow::root<17>(snk_roots_, current = snakehead::box(snakehead::str("")));
             snakehead::Int snk_h_count295_31 = 0;
-            snakehead::shadow::root<31>(snk_roots_, snk_h_count295_31);
+            snakehead::shadow::root<32>(snk_roots_, snk_h_count295_31);
             snakehead::Any snk_h_counted295_31;
-            snakehead::shadow::root<32>(snk_roots_, snk_h_counted295_31);
+            snakehead::shadow::root<33>(snk_roots_, snk_h_counted295_31);
             // L295: for j, part in enumerate(parts):
             //           candidate = current + part
             //           if j == len(parts) - 1 and i == len(lines) - 1:
@@ -1396,16 +1339,18 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
             snakehead::Iterator<snakehead::Any>* tmp_10 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                                        "",
                                                                                                        {parts}));
-            snakehead::shadow::root<33>(snk_roots_, tmp_10);
+            snakehead::shadow::root<34>(snk_roots_, tmp_10);
             SNK_CHECK(295);
             snakehead::Iterator<snakehead::Any>* generator_2 = tmp_10;
-            snakehead::shadow::root<34>(snk_roots_, generator_2);
+            snakehead::shadow::root<35>(snk_roots_, generator_2);
             while (generator_2->next(snk_h_counted295_31)) {
-                snakehead::shadow::root<32>(snk_roots_, snk_h_counted295_31);
-                auto [_dyn_j_295_16, _dyn_part_295_16] = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count295_31),
-                                                                                                   snk_h_counted295_31};
-                snakehead::shadow::root<31>(snk_roots_, snk_h_count295_31);
-                snakehead::shadow::root<31>(snk_roots_, snk_h_count295_31 += 1);
+                snakehead::shadow::root<33>(snk_roots_, snk_h_counted295_31);
+                auto snk_held_2 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count295_31),
+                                                                            snk_h_counted295_31};
+                snakehead::shadow::root<36>(snk_roots_, snk_held_2);
+                snakehead::shadow::root<32>(snk_roots_, snk_h_count295_31);
+                auto& [_dyn_j_295_16, _dyn_part_295_16] = snk_held_2;
+                snakehead::shadow::root<32>(snk_roots_, snk_h_count295_31 += 1);
                 snakehead::shadow::root<18>(snk_roots_, j = _dyn_j_295_16);
                 snakehead::shadow::root<19>(snk_roots_, part = _dyn_part_295_16);
                 snakehead::shadow::root<20>(snk_roots_,
@@ -1415,7 +1360,7 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
                 //           max_width2 -= allowance
                 snakehead::Int tmp_11 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
                                                                                     "", {parts}));
-                snakehead::shadow::root<35>(snk_roots_, tmp_11);
+                snakehead::shadow::root<37>(snk_roots_, tmp_11);
                 SNK_CHECK(297);
                 bool tmp_12 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
                                                                            "",
@@ -1426,7 +1371,7 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
                     snakehead::Int tmp_13 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
                                                                                         "",
                                                                                         {lines}));
-                    snakehead::shadow::root<36>(snk_roots_, tmp_13);
+                    snakehead::shadow::root<38>(snk_roots_, tmp_13);
                     SNK_CHECK(297);
                     bool tmp_14 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
                                                                                "",
@@ -1448,12 +1393,11 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
                 snakehead::str tmp_15 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
                                                                                     "",
                                                                                     {candidate}));
-                snakehead::shadow::root<37>(snk_roots_, tmp_15);
+                snakehead::shadow::root<39>(snk_roots_, tmp_15);
                 SNK_CHECK(299);
                 bool tmp_16 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(17),
                                                                            "",
                                                                            {snakehead::box(snakehead::len(tmp_15)), max_width2}));
-                snakehead::shadow::root<37>(snk_roots_, tmp_15);
                 SNK_CHECK(299);
                 if (tmp_16) {
                     // L300: if current:
@@ -1466,21 +1410,21 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
                         snakehead::str tmp_18 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
                                                                                             "",
                                                                                             {current}));
-                        snakehead::shadow::root<38>(snk_roots_, tmp_18);
+                        snakehead::shadow::root<40>(snk_roots_, tmp_18);
                         SNK_CHECK(301);
                         snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
                                              {chunks, snakehead::box(tmp_18)});
-                        snakehead::shadow::root<38>(snk_roots_, tmp_18);
-                        snakehead::shadow::unroot<38>(snk_roots_);
+                        snakehead::shadow::root<40>(snk_roots_, tmp_18);
+                        snakehead::shadow::unroot<40>(snk_roots_);
                         SNK_CHECK(301);
                     }
                     snakehead::shadow::root<17>(snk_roots_, current = part);
                 } else {
                     snakehead::shadow::root<17>(snk_roots_, current = candidate);
                 }
-                snakehead::shadow::unroot<37>(snk_roots_);
+                snakehead::shadow::unroot<39>(snk_roots_);
             }
-            snakehead::shadow::root<32>(snk_roots_, snk_h_counted295_31);
+            snakehead::shadow::root<33>(snk_roots_, snk_h_counted295_31);
             SNK_CHECK(295);
             // L305: if current:
             //           chunks.append(repr(current))
@@ -1491,19 +1435,19 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
                 // L306: chunks.append(repr(current))
                 snakehead::str tmp_20 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
                                                                                     "", {current}));
-                snakehead::shadow::root<39>(snk_roots_, tmp_20);
+                snakehead::shadow::root<41>(snk_roots_, tmp_20);
                 SNK_CHECK(306);
                 snakehead::dyn::eval(snakehead::dyn::Op(36), "append",
                                      {chunks, snakehead::box(tmp_20)});
-                snakehead::shadow::root<39>(snk_roots_, tmp_20);
-                snakehead::shadow::unroot<39>(snk_roots_);
+                snakehead::shadow::root<41>(snk_roots_, tmp_20);
+                snakehead::shadow::unroot<41>(snk_roots_);
                 SNK_CHECK(306);
             }
-            snakehead::shadow::unroot<34>(snk_roots_);
-            snakehead::shadow::unroot<32>(snk_roots_);
+            snakehead::shadow::unroot<35>(snk_roots_);
             snakehead::shadow::unroot<33>(snk_roots_);
+            snakehead::shadow::unroot<34>(snk_roots_);
         }
-        snakehead::shadow::unroot<28>(snk_roots_);
+        snakehead::shadow::unroot<29>(snk_roots_);
     }
     snakehead::shadow::root<25>(snk_roots_, snk_h_counted285_23);
     SNK_CHECK(285);
@@ -1512,16 +1456,16 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
     //           return
     snakehead::Int tmp_21 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
                                                                         {chunks}));
-    snakehead::shadow::root<40>(snk_roots_, tmp_21);
+    snakehead::shadow::root<42>(snk_roots_, tmp_21);
     SNK_CHECK(307);
     if (tmp_21 == 1) {
         // L308: write(rep)
         snakehead::Any tmp_22 = snakehead::dyn::eval(snakehead::dyn::Op(49), "bound",
                                                      {rep, snakehead::box(snakehead::str("rep"))});
-        snakehead::shadow::root<41>(snk_roots_, tmp_22);
+        snakehead::shadow::root<43>(snk_roots_, tmp_22);
         SNK_CHECK(308);
         snakehead::dyn::eval(snakehead::dyn::Op(37), "", {write, tmp_22});
-        snakehead::shadow::unroot<41>(snk_roots_);
+        snakehead::shadow::unroot<43>(snk_roots_);
         SNK_CHECK(308);
         return;
     }
@@ -1536,9 +1480,9 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
         SNK_CHECK(311);
     }
     snakehead::Int snk_h_count312_22 = 0;
-    snakehead::shadow::root<42>(snk_roots_, snk_h_count312_22);
+    snakehead::shadow::root<44>(snk_roots_, snk_h_count312_22);
     snakehead::Any snk_h_counted312_22;
-    snakehead::shadow::root<43>(snk_roots_, snk_h_counted312_22);
+    snakehead::shadow::root<45>(snk_roots_, snk_h_counted312_22);
     // L312: for i, rep in enumerate(chunks):
     //           if i > 0:
     //               write('\n' + ' '*indent)
@@ -1546,16 +1490,18 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
     snakehead::Iterator<snakehead::Any>* tmp_24 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                                "",
                                                                                                {chunks}));
-    snakehead::shadow::root<44>(snk_roots_, tmp_24);
+    snakehead::shadow::root<46>(snk_roots_, tmp_24);
     SNK_CHECK(312);
     snakehead::Iterator<snakehead::Any>* generator_3 = tmp_24;
-    snakehead::shadow::root<45>(snk_roots_, generator_3);
+    snakehead::shadow::root<47>(snk_roots_, generator_3);
     while (generator_3->next(snk_h_counted312_22)) {
-        snakehead::shadow::root<43>(snk_roots_, snk_h_counted312_22);
-        auto [_dyn_i_312_8, _dyn_rep_312_8] = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count312_22),
-                                                                                        snk_h_counted312_22};
-        snakehead::shadow::root<42>(snk_roots_, snk_h_count312_22);
-        snakehead::shadow::root<42>(snk_roots_, snk_h_count312_22 += 1);
+        snakehead::shadow::root<45>(snk_roots_, snk_h_counted312_22);
+        auto snk_held_3 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count312_22),
+                                                                    snk_h_counted312_22};
+        snakehead::shadow::root<48>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<44>(snk_roots_, snk_h_count312_22);
+        auto& [_dyn_i_312_8, _dyn_rep_312_8] = snk_held_3;
+        snakehead::shadow::root<44>(snk_roots_, snk_h_count312_22 += 1);
         snakehead::shadow::root<12>(snk_roots_, i = _dyn_i_312_8);
         snakehead::shadow::root<14>(snk_roots_, rep = _dyn_rep_312_8);
         // L313: if i > 0:
@@ -1566,25 +1512,25 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
         if (tmp_25) {
             // L314: write('\n' + ' '*indent)
             snakehead::Any snk_u = snakehead::box(snakehead::str("\n"));
-            snakehead::shadow::root<46>(snk_roots_, snk_u);
+            snakehead::shadow::root<49>(snk_roots_, snk_u);
             snakehead::Any tmp_26 = snakehead::dyn::eval(snakehead::dyn::Op(2), "",
                                                          {snakehead::box(snakehead::str(" ")), indent});
-            snakehead::shadow::root<47>(snk_roots_, tmp_26);
+            snakehead::shadow::root<50>(snk_roots_, tmp_26);
             SNK_CHECK(314);
             snakehead::Any tmp_27 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                          {snk_u, tmp_26});
-            snakehead::shadow::root<48>(snk_roots_, tmp_27);
+            snakehead::shadow::root<51>(snk_roots_, tmp_27);
             SNK_CHECK(314);
             snakehead::dyn::eval(snakehead::dyn::Op(37), "", {write, tmp_27});
-            snakehead::shadow::unroot<46>(snk_roots_);
-            snakehead::shadow::unroot<47>(snk_roots_);
-            snakehead::shadow::unroot<48>(snk_roots_);
+            snakehead::shadow::unroot<49>(snk_roots_);
+            snakehead::shadow::unroot<50>(snk_roots_);
+            snakehead::shadow::unroot<51>(snk_roots_);
             SNK_CHECK(314);
         }
         snakehead::dyn::eval(snakehead::dyn::Op(37), "", {write, rep});
         SNK_CHECK(315);
     }
-    snakehead::shadow::root<43>(snk_roots_, snk_h_counted312_22);
+    snakehead::shadow::root<45>(snk_roots_, snk_h_counted312_22);
     SNK_CHECK(312);
     // L316: if level == 1:
     //           write(')')
@@ -1706,17 +1652,17 @@ void PrettyPrinter::_format_dict_items(snakehead::Any items, snakehead::Any stre
         snakehead::shadow::root<19>(snk_roots_, snk_h_counted325_29);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(325);
-        auto snk_held_1 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count325_29),
+        auto snk_held_4 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count325_29),
                                                                     snk_h_counted325_29};
-        snakehead::shadow::root<22>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<22>(snk_roots_, snk_held_4);
         snakehead::shadow::root<18>(snk_roots_, snk_h_count325_29);
-        auto& [snk_h_unpacked325_12_0, snk_h_unpacked325_15_1] = snk_held_1;
+        auto& [snk_h_unpacked325_12_0, snk_h_unpacked325_15_1] = snk_held_4;
         snakehead::Any _dyn_i_325_8 = snk_h_unpacked325_12_0;
         snakehead::shadow::root<23>(snk_roots_, _dyn_i_325_8);
-        auto snk_held_2 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
+        auto snk_held_5 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
                                                                        {snk_h_unpacked325_15_1}));
-        snakehead::shadow::root<24>(snk_roots_, snk_held_2);
-        auto& [_dyn_key_325_8, _dyn_ent_325_8] = snk_held_2;
+        snakehead::shadow::root<24>(snk_roots_, snk_held_5);
+        auto& [_dyn_key_325_8, _dyn_ent_325_8] = snk_held_5;
         SNK_CHECK(325);
         snakehead::shadow::root<18>(snk_roots_, snk_h_count325_29 += 1);
         snakehead::shadow::root<10>(snk_roots_, i = _dyn_i_325_8);
@@ -1728,9 +1674,6 @@ void PrettyPrinter::_format_dict_items(snakehead::Any items, snakehead::Any stre
         SNK_CHECK(326);
         snakehead::shadow::root<13>(snk_roots_, last = snakehead::box(tmp_4));
         snakehead::shadow::root<14>(snk_roots_, rep = _repr(key, context, level));
-        snakehead::shadow::root<5>(snk_roots_, context);
-        snakehead::shadow::root<11>(snk_roots_, key);
-        snakehead::shadow::root<6>(snk_roots_, level);
         SNK_CHECK(327);
         snakehead::dyn::eval(snakehead::dyn::Op(37), "", {write, rep});
         SNK_CHECK(328);
@@ -1758,11 +1701,6 @@ void PrettyPrinter::_format_dict_items(snakehead::Any items, snakehead::Any stre
         SNK_CHECK(331);
         _format(ent, stream, tmp_7,
                 tmp_8 ? allowance : snakehead::box(snakehead::Int(1)), context, level);
-        snakehead::shadow::root<5>(snk_roots_, context);
-        snakehead::shadow::root<12>(snk_roots_, ent);
-        snakehead::shadow::root<6>(snk_roots_, level);
-        snakehead::shadow::root<2>(snk_roots_, stream);
-        snakehead::shadow::root<27>(snk_roots_, tmp_7);
         SNK_CHECK(331);
         // L333: if not last:
         //           write(delimnl)
@@ -2006,9 +1944,6 @@ void PrettyPrinter::_format_items(snakehead::Any items, snakehead::Any stream,
         SNK_CHECK(358);
         if (tmp_11) {
             snakehead::shadow::root<16>(snk_roots_, rep = _repr(ent, context, level));
-            snakehead::shadow::root<5>(snk_roots_, context);
-            snakehead::shadow::root<15>(snk_roots_, ent);
-            snakehead::shadow::root<6>(snk_roots_, level);
             SNK_CHECK(359);
             // L360: w = len(rep) + 2
             snakehead::Int tmp_12 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
@@ -2067,11 +2002,6 @@ void PrettyPrinter::_format_items(snakehead::Any items, snakehead::Any stream,
         SNK_CHECK(374);
         _format(ent, stream, indent,
                 tmp_16 ? allowance : snakehead::box(snakehead::Int(1)), context, level);
-        snakehead::shadow::root<5>(snk_roots_, context);
-        snakehead::shadow::root<15>(snk_roots_, ent);
-        snakehead::shadow::root<3>(snk_roots_, indent);
-        snakehead::shadow::root<6>(snk_roots_, level);
-        snakehead::shadow::root<2>(snk_roots_, stream);
         SNK_CHECK(374);
     }
 }
@@ -2105,9 +2035,6 @@ snakehead::Any PrettyPrinter::_repr(snakehead::Any object, snakehead::Any contex
     snakehead::Any format_1 = format(object, tmp_1,
             snakehead::line_arg(_depth), level);
     snakehead::shadow::root<8>(snk_roots_, format_1);
-    snakehead::shadow::root<1>(snk_roots_, object);
-    snakehead::shadow::root<7>(snk_roots_, tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, level);
     SNK_CHECK(379);
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                        snakehead::Any,
@@ -2127,7 +2054,6 @@ snakehead::Any PrettyPrinter::_repr(snakehead::Any object, snakehead::Any contex
     SNK_CHECK(380);
     if (!tmp_2) {
         _readable = snakehead::stored<snakehead::Any>(this, snakehead::box(false));
-        snakehead::shadow::root<0>(snk_roots_, this);
     }
     // L382: if recursive:
     //           self._recursive = True
@@ -2144,7 +2070,6 @@ snakehead::Any PrettyPrinter::_repr(snakehead::Any object, snakehead::Any contex
     SNK_CHECK(382);
     if (tmp_3) {
         _recursive = snakehead::stored<snakehead::Any>(this, snakehead::box(true));
-        snakehead::shadow::root<0>(snk_roots_, this);
     }
     return repr;
 }
@@ -2499,11 +2424,11 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
             snakehead::shadow::root<36>(snk_roots_, snk_h_item420_16);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(420);
-            auto snk_held_3 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+            auto snk_held_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                            "2",
                                                                            {snk_h_item420_16}));
-            snakehead::shadow::root<39>(snk_roots_, snk_held_3);
-            auto& [_dyn_k_420_12, _dyn_v_420_12] = snk_held_3;
+            snakehead::shadow::root<39>(snk_roots_, snk_held_6);
+            auto& [_dyn_k_420_12, _dyn_v_420_12] = snk_held_6;
             SNK_CHECK(420);
             snakehead::shadow::root<12>(snk_roots_, k = _dyn_k_420_12);
             snakehead::shadow::root<13>(snk_roots_, v = _dyn_v_420_12);
@@ -2511,10 +2436,6 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
             //           k, context, maxlevels, level)
             snakehead::Any format_1 = this->format(k, context, maxlevels, level);
             snakehead::shadow::root<40>(snk_roots_, format_1);
-            snakehead::shadow::root<12>(snk_roots_, k);
-            snakehead::shadow::root<2>(snk_roots_, context);
-            snakehead::shadow::root<3>(snk_roots_, maxlevels);
-            snakehead::shadow::root<4>(snk_roots_, level);
             SNK_CHECK(421);
             std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                                snakehead::Any,
@@ -2531,10 +2452,6 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
             //           v, context, maxlevels, level)
             snakehead::Any format_2 = this->format(v, context, maxlevels, level);
             snakehead::shadow::root<42>(snk_roots_, format_2);
-            snakehead::shadow::root<13>(snk_roots_, v);
-            snakehead::shadow::root<2>(snk_roots_, context);
-            snakehead::shadow::root<3>(snk_roots_, maxlevels);
-            snakehead::shadow::root<4>(snk_roots_, level);
             SNK_CHECK(423);
             std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                                snakehead::Any,
@@ -2847,10 +2764,6 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
             //           o, context, maxlevels, level)
             snakehead::Any format_3 = this->format(o, context, maxlevels, level);
             snakehead::shadow::root<61>(snk_roots_, format_3);
-            snakehead::shadow::root<21>(snk_roots_, o);
-            snakehead::shadow::root<2>(snk_roots_, context);
-            snakehead::shadow::root<3>(snk_roots_, maxlevels);
-            snakehead::shadow::root<4>(snk_roots_, level);
             SNK_CHECK(455);
             std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                                snakehead::Any,
@@ -2996,9 +2909,9 @@ const snakehead::Descriptor PrettyPrinter::descriptor{"pprint.PrettyPrinter", nu
                                                       snakehead::object_offset_of<PrettyPrinter>};
 
 // L65: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> None:
-void pprint(snakehead::Any object, snakehead::Any stream, snakehead::Int indent,
-            snakehead::Int width, std::variant<snakehead::Int, std::monostate> depth, bool compact,
-            bool sort_dicts, bool underscore_numbers)
+SNK_SMALL void pprint(snakehead::Any object, snakehead::Any stream, snakehead::Int indent,
+                      snakehead::Int width, std::variant<snakehead::Int, std::monostate> depth,
+                      bool compact, bool sort_dicts, bool underscore_numbers)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(object), decltype(stream), decltype(indent),
@@ -3032,9 +2945,9 @@ void pprint(snakehead::Any object, snakehead::Any stream, snakehead::Int indent,
 
 // L75: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> str:
 // Format a Python object into a pretty-printed representation.
-snakehead::str pformat(snakehead::Any object, snakehead::Int indent, snakehead::Int width,
-                       std::variant<snakehead::Int, std::monostate> depth, bool compact,
-                       bool sort_dicts, bool underscore_numbers)
+SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent, snakehead::Int width,
+                                 std::variant<snakehead::Int, std::monostate> depth, bool compact,
+                                 bool sort_dicts, bool underscore_numbers)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L78: return PrettyPrinter(indent=indent, width=width, depth=depth,
@@ -3059,7 +2972,6 @@ snakehead::str pformat(snakehead::Any object, snakehead::Int indent, snakehead::
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(78);
     snakehead::str pformat_1 = prettyprinter_1->pformat(object);
-    snakehead::shadow::root<0>(snk_roots_, object);
     SNK_CHECK(78);
     return pformat_1;
 }
@@ -3103,8 +3015,6 @@ snakehead::str saferepr(snakehead::Any object)
     snakehead::Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, snakehead::Any(),
                                                      snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<5>(snk_roots_, _safe_repr_1);
-    snakehead::shadow::root<0>(snk_roots_, object);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(92);
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                 {_safe_repr_1, snakehead::box(snakehead::Int(0))});
@@ -3146,8 +3056,6 @@ bool isreadable(snakehead::Any object)
     snakehead::Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, snakehead::Any(),
                                                      snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<5>(snk_roots_, _safe_repr_1);
-    snakehead::shadow::root<0>(snk_roots_, object);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(97);
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                 {_safe_repr_1, snakehead::box(snakehead::Int(1))});
@@ -3189,8 +3097,6 @@ bool isrecursive(snakehead::Any object)
     snakehead::Any _safe_repr_1 = self_1->_safe_repr(object, tmp_1, snakehead::Any(),
                                                      snakehead::box(snakehead::Int(0)));
     snakehead::shadow::root<5>(snk_roots_, _safe_repr_1);
-    snakehead::shadow::root<0>(snk_roots_, object);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(102);
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                 {_safe_repr_1, snakehead::box(snakehead::Int(2))});
@@ -3356,7 +3262,7 @@ snakehead::Any _safe_tuple(snakehead::Any t)
 }
 
 // L469: def _recursion(object):
-snakehead::Any _recursion(snakehead::Any object)
+SNK_SMALL snakehead::Any _recursion(snakehead::Any object)
 {
     SNK_LIB_FRAME(snakehead::Any);
     // L470: return ("<Recursion on %s with id=%s>"

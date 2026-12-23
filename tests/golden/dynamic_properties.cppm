@@ -21,10 +21,10 @@ struct P : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L3: def __init__(self, x):
-    void init_(snakehead::Any x);
+    SNK_SMALL void init_(snakehead::Any x);
 
     // L7: def double(self):
-    snakehead::Any double_();
+    SNK_SMALL snakehead::Any double_();
 
     // L11: def bad(self):
     void bad();
@@ -38,10 +38,10 @@ struct Q : P {
     static const snakehead::Descriptor descriptor;
 
     // L40: def __init__(self, x):
-    void init_(snakehead::Any x);
+    SNK_SMALL void init_(snakehead::Any x);
 
     // L44: def triple(self):
-    snakehead::Any triple();
+    SNK_SMALL snakehead::Any triple();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -50,7 +50,7 @@ inline snakehead::Any p{};
 inline snakehead::Any q{};
 
 // L15: def f(o):
-snakehead::Any f(snakehead::Any o);
+SNK_SMALL snakehead::Any f(snakehead::Any o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

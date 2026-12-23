@@ -100,10 +100,10 @@ double total(snakehead::Any x)
         SNK_CHECK(19);
         snakehead::shadow::safe_point();
         {
-            auto&& snk_held_7 = tmp_4.values();
-            snakehead::shadow::root<7>(snk_roots_, snk_held_7);
+            auto&& snk_held_13 = tmp_4.values();
+            snakehead::shadow::root<7>(snk_roots_, snk_held_13);
             snakehead::shadow::safe_point();
-            for (snakehead::Any snk_h_v_y_19_19 : snk_held_7) {
+            for (snakehead::Any snk_h_v_y_19_19 : snk_held_13) {
                 snakehead::shadow::root<8>(snk_roots_, snk_h_v_y_19_19);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(19);
@@ -199,10 +199,8 @@ void main()
         SNK_CHECK(31);
         snakehead::shadow::safe_point();
         tmp_1.set("extra", snk_u);
-        snakehead::shadow::root<5>(snk_roots_, snk_u);
         snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::unroot<6>(snk_roots_);
-        snakehead::shadow::safe_point();
         // L32: print(json.dumps(v["extra"]), json.dumps(v, indent="\t") == json.dumps(json.loads(json.dumps(v)), indent="\t"))
         snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::unbox_dict(v, nullptr);
         snakehead::shadow::root<7>(snk_roots_, tmp_2);
@@ -264,13 +262,13 @@ void main()
     }
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_8 = snakehead::list<snakehead::str>{"", "[1, 2", "[1,]", "{\"a\" 1}",
-                                                            "{\"é\": tru}", "\"\\x\"", "\"a\nb\"",
-                                                            "1 2", "\"\\u00\"", "\"\\u0041",
-                                                            "\"\\ud800\\u12\"", "[1\n, x]",
-                                                            "{\"a\": 1,}", "﻿1"};
-        snakehead::shadow::root<13>(snk_roots_, snk_held_8);
-        for (snakehead::str bad : snk_held_8) {
+        auto&& snk_held_14 = snakehead::list<snakehead::str>{"", "[1, 2", "[1,]", "{\"a\" 1}",
+                                                             "{\"é\": tru}", "\"\\x\"", "\"a\nb\"",
+                                                             "1 2", "\"\\u00\"", "\"\\u0041",
+                                                             "\"\\ud800\\u12\"", "[1\n, x]",
+                                                             "{\"a\": 1,}", "﻿1"};
+        snakehead::shadow::root<13>(snk_roots_, snk_held_14);
+        for (snakehead::str bad : snk_held_14) {
             snakehead::shadow::root<14>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(33);

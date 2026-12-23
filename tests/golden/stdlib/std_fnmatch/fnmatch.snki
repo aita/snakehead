@@ -23,4 +23,4 @@ def translate(pat: str) -> str: may raise IndexError, KeyError, ValueError; may 
 def _translate(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]: may raise IndexError, KeyError, ValueError; may allocate; escapes pat, star, question_mark
 def _join_translated_parts(parts: list[str], star_indices: list[int]) -> str: may raise IndexError; may allocate; escapes parts, star_indices
 def $init() -> None: noalloc
-cpp-interface 762a3504503039680bdee948d82c9c91
+cpp-interface 64030cc64a64f000644e95eefc48c587

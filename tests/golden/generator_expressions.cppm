@@ -30,7 +30,7 @@ struct Box : snakehead::Object {
     snakehead::str label{};
 
     // L11: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -42,7 +42,7 @@ struct Shout : snakehead::Exception {
     snakehead::str text{};
 
     // L18: def __init__(self, text: str) -> None:
-    void init_(snakehead::str text);
+    SNK_SMALL void init_(snakehead::str text);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -54,13 +54,13 @@ struct Manager : snakehead::Object {
     snakehead::str name{};
 
     // L24: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L27: def __enter__(self) -> str:
-    snakehead::str enter_();
+    SNK_SMALL snakehead::str enter_();
 
     // L31: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -231,7 +231,7 @@ struct calls final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
 };
 
 // L36: def show(a: int, b: int, c: int) -> str:
-snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
+SNK_SMALL snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 
 // L102: def main() -> None:
 void main();

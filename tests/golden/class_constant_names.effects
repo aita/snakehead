@@ -1,0 +1,8 @@
+A.__init__: noraise; noalloc
+B.get: noraise; noalloc
+Box.__init__: noraise; noalloc
+IB.get: noraise; noalloc
+Tag.__init__: noraise; may allocate: line 56 calls Tag.next_id, which makes an int that has no range (`$class_Tag_made` is a module variable), which may be a big int, which allocates (line 60)
+Tag.next_id: noraise; may allocate: line 60 makes an int that has no range (`$class_Tag_made` is a module variable), which may be a big int, which allocates
+$init: noraise; may allocate: line 31 allocates a B object (it escapes: stored in a module variable at line 31)
+$start: noraise; may allocate: line 31 calls $init, which allocates a B object (it escapes: stored in a module variable at line 31) (line 31)

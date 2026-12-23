@@ -29,10 +29,10 @@ struct Base : snakehead::Object {
     virtual bool ne_(snakehead::Any other);
 
     // L10: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L13: def __eq__(self, other: object) -> bool:
-    bool eq_(Base* other);
+    SNK_SMALL bool eq_(Base* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -43,7 +43,7 @@ struct Sub : Base {
     static const snakehead::Descriptor descriptor;
 
     // L20: def __ne__(self, other: Any) -> bool:
-    bool ne_(snakehead::Any other) override;
+    SNK_SMALL bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -67,10 +67,10 @@ struct AnyBase : snakehead::Object {
     virtual bool ne_(snakehead::Any other);
 
     // L32: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L35: def __eq__(self, other: Any) -> bool:
-    bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -92,13 +92,13 @@ struct Deeper : Typed {
     static const snakehead::Descriptor descriptor;
 
     // L48: def __ne__(self, other: object) -> bool:
-    bool ne_(snakehead::Any other) override;
+    SNK_SMALL bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L53: def differ(x: Base, y: Base) -> bool:
-bool differ(Base* x, Base* y);
+SNK_SMALL bool differ(Base* x, Base* y);
 
 // L57: def main() -> None:
 void main();

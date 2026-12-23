@@ -24,7 +24,7 @@ void g_closure_1::trace_fields(snakehead::Tracer& t) const
 }
 
 // L7: def __init__(self, n: int) -> None:
-void Box::init_(snakehead::Int n)
+SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_in_method.py", 7};
     SNK_FRAME(void);
@@ -64,7 +64,6 @@ snakehead::list<snakehead::Int> Box::items()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(13);
                 snk_h_comp_13_15.append(snk_h_v_x_13_15);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_13_15);
             }
             snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_13_15);
         },
@@ -111,7 +110,6 @@ snakehead::list<snakehead::Int> Box::below()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(20);
                 snk_h_comp_20_15.append(snk_h_v_x_20_15);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_20_15);
             }
             snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_20_15);
         },
@@ -143,7 +141,6 @@ snakehead::list<snakehead::Int> Box::below()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(20);
                 snk_h_comp_20_35.append(snk_h_v_x_20_35);
-                snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_20_35);
             }
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_20_35);
         },
@@ -152,6 +149,7 @@ snakehead::list<snakehead::Int> Box::below()
             snakehead::shadow::root<8>(snk_roots_, generator_2);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(20);
     return snk_h_comp_20_15 + snk_h_comp_20_35;
 }
@@ -343,7 +341,7 @@ const snakehead::Descriptor g_gen2::descriptor{"g_gen2", nullptr, &g_gen2::gc_ty
 namespace snk::generator_in_method {
 
 // L23: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_in_method.py", 23};
     SNK_FRAME(void);

@@ -39,10 +39,10 @@ inline snakehead::Int CFG{};
 snakehead::Int parse(snakehead::str s);
 
 // L32: def report() -> str:
-snakehead::str report();
+SNK_SMALL snakehead::str report();
 
 // L36: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -64,8 +64,9 @@ struct PlainEncoder : snakehead::Object {
     snakehead::str key_separator{};
     snakehead::list<snakehead::str> out_{};
 
-    void init_(bool ensure_ascii, bool allow_nan, bool sort_keys, std::variant<snakehead::str,
-               std::monostate> indent, snakehead::str item_separator, snakehead::str key_separator);
+    SNK_SMALL void init_(bool ensure_ascii, bool allow_nan, bool sort_keys,
+                         std::variant<snakehead::str, std::monostate> indent,
+                         snakehead::str item_separator, snakehead::str key_separator);
 
     std::variant<snakehead::str, std::monostate> encode(snakehead::Any o);
 
@@ -93,10 +94,10 @@ snakehead::str _escape(snakehead::Int c);
 // L44: def _plain(s: str) -> bool:
 // Whether no character of s needs an escape (False may be wrong: a character that is not
 // printable and needs none).
-bool _plain(snakehead::str s);
+SNK_SMALL bool _plain(snakehead::str s);
 
 // L50: def _plain_ascii(s: str) -> bool:
-bool _plain_ascii(snakehead::str s);
+SNK_SMALL bool _plain_ascii(snakehead::str s);
 
 }  // namespace snk::json::_encode
 

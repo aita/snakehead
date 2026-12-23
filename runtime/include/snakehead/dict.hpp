@@ -37,6 +37,39 @@ struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
 
+// The trace in pieces of a table (ListObject::trace_from): its blocks, then its entries from `from`, as
+// many as max_marks. The program runs between two pieces, and changes the table. The rule for each
+// operation of a table:
+// - one that moves an entry without the write barrier (drops the dead ones, closes a gap, sorts, makes
+//   the table anew, takes another's storage) calls snakehead::gc::before_move_inside(this) before it
+//   writes anything: the rest of the table is traced then, as it stands. An entry moved from the part
+//   not traced yet to the part that is would be freed while the table holds it;
+//   A table that takes another's storage also shades that block and what its entries refer to, unless
+//   they were all built under the barrier in the same operation: this one may be traced already;
+// - one that adds an entry or replaces a key or a value, anywhere, stores it through the barrier
+//   (shaded, stored), and one that marks an entry dead or drops the last ones does nothing more.
+// `from` counts places of the array that is traced, never live entries, and may be past the end of an
+// array that became shorter. A table with no trace_from is traced whole, in one piece that no step
+// can cut: 10 to 20 ns an entry.
+template <class Entries, class Index>
+std::size_t trace_entries(const Entries& entries, const Index& index, Tracer& t, std::size_t from, std::uint64_t max_marks)
+{
+    if (from == 0) {
+        entries.trace_buffer(t);
+        index.trace_buffer(t);
+    }
+    std::size_t i = from;
+    for (std::uint64_t n = 0; i < entries.size() && n < max_marks; ++i, ++n) {
+        const auto& e = entries[i];
+        if (!e.live)
+            continue;
+        trace(t, e.key);
+        if constexpr (requires { trace(t, e.value); })
+            trace(t, e.value);
+    }
+    return i < entries.size() ? i : snakehead::gc::trace_done;
+}
+
 // The table under dict and set, laid out as CPython's dict: the entries in
 // insertion order, and an open-addressed index of their positions. A removed
 // entry stays where it is, marked dead (and as a tombstone in the index), until
@@ -52,6 +85,7 @@ struct Table {
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
     std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
+    std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
@@ -96,6 +130,13 @@ struct Table {
     {
         entries[static_cast<std::size_t>(at)].live = false;
         used -= 1;
+        if (static_cast<std::size_t>(at) == front)
+            skip_dead();
+    }
+    void skip_dead()
+    {
+        while (front < entries.size() && !entries[front].live)
+            ++front;
     }
 
     // Remove the last live entry and the dead ones after it, and give it (used > 0). Their
@@ -109,6 +150,7 @@ struct Table {
         Entry e = entries[entries.size() - 1];
         entries.pop_back();
         used -= 1;
+        front = std::min(front, entries.size());
         return e;
     }
 
@@ -118,6 +160,7 @@ struct Table {
         index.clear();
         used = 0;
         filled = 0;
+        front = 0;
     }
 
 private:
@@ -134,7 +177,9 @@ private:
     // Drop the dead entries and size the index for `need` keys at most a third full.
     void rebuild(std::int64_t need)
     {
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
+        front = 0;
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need) * 3)
             size *= 2;
@@ -498,6 +543,7 @@ private:
         std::int64_t kept = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             moved[i] = entries[i].live ? kept++ : -1;
+        snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         for (Slot& s : slots)
             if (s.at >= 0)
@@ -524,6 +570,7 @@ struct DictObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::Table<K, V> table;
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.index, t, from, max_marks); }
     void trace_fields(Tracer& t) const
     {
         for (const auto& e : table.entries)
@@ -586,13 +633,13 @@ public:
         }
     }
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
 
     // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
     SNAKEHEAD_INLINE V operator[](const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -613,7 +660,7 @@ public:
     template <class Op, class X>
     SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -622,7 +669,7 @@ public:
     }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         return o_->table.find(key) >= 0;
     }
 
@@ -637,7 +684,7 @@ public:
 
     SNAKEHEAD_INLINE V get(const K& key, V otherwise) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
     }
@@ -647,7 +694,7 @@ public:
     SNAKEHEAD_INLINE auto get_or_none(const K& key) const
         -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if constexpr (std::is_pointer_v<V>)
             return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -692,7 +739,7 @@ public:
     // d.pop(key): a KeyError fault when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -700,15 +747,28 @@ public:
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         return at < 0 ? otherwise : take(at);
+    }
+    // d.pop(key, None) where V has no None of its own: get_or_none()'s result
+    SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
+    {
+        check_key(key);
+        const std::int64_t at = o_->table.find(key);
+        if constexpr (std::is_pointer_v<V>)
+            return at < 0 ? V{} : take(at);
+        else {
+            if (at < 0)
+                return std::monostate{};
+            return take(at);
+        }
     }
 
     // del d[key]: a KeyError fault when absent
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
@@ -724,6 +784,13 @@ public:
             detail::fault_key(str("popitem(): dictionary is empty"));
         const auto e = o_->table.pop_last();
         return {e.key, e.value};
+    }
+
+    // the first item removed (functools.lru_cache's oldest); O(1) amortised
+    void drop_first() const
+    {
+        if (o_->table.used > 0)
+            o_->table.remove_at(static_cast<std::int64_t>(o_->table.front));
     }
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
@@ -744,7 +811,7 @@ public:
     class iterator {
     public:
         iterator() = default;  // a generator's field, set before it is used
-        iterator(DictObject<K, V>* o) : o_(o), used_(o->table.used), left_(o->table.used) {}
+        iterator(DictObject<K, V>* o) : o_(o), i_(o->table.front), used_(o->table.used), left_(o->table.used) {}
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
             const auto& table = o_->table;
@@ -868,10 +935,10 @@ public:
     explicit dict_keys(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         return o_->table.find(key) >= 0;
     }
     dict<K, V> mapping() const { return dict<K, V>::of_object(o_); }
@@ -909,7 +976,7 @@ public:
     explicit dict_values(DictObject<K, V>* o) : o_(o), serial_(detail::next_view_serial()) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     std::uint64_t serial() const { return serial_; }
     ::snakehead::list<V> list() const
     {
@@ -937,7 +1004,7 @@ public:
     explicit dict_items(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     // (k, v) in d.items(): the key's entry, its value equal (CPython compares the value by ==)
     bool contains(const std::pair<K, V>& kv) const;   // after py_eq, below
     ::snakehead::list<std::pair<K, V>> list() const
@@ -1081,6 +1148,7 @@ struct SetObject : Object {
     static const Descriptor descriptor;
     detail::SetTable<T> table;
     void trace_fields(Tracer& t) const { table.trace_table(t); }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.slots, t, from, max_marks); }
 };
 
 // A dict display's unpack ({**d}): other's entries merged into `into` in order, a key already
@@ -1107,7 +1175,7 @@ public:
             add(item);
     }
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
         check_key(item);
@@ -1385,7 +1453,7 @@ bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class K, class V>
 bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
 {
-    check_key(kv.first);
+    check_lookup(kv.first);
     const std::int64_t at = o_->table.find(kv.first);
     return at >= 0 && py_eq(o_->table.entries[static_cast<std::size_t>(at)].value, kv.second);
 }

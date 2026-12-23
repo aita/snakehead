@@ -79,7 +79,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> ordered(snakehead::fn<snakehead::I
 namespace snk::decorators_closures {
 
 // L51: @wrap def one(x: int) -> int:
-snakehead::Int _decorated_one(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -101,7 +101,7 @@ snakehead::Int one(snakehead::Int x);
 namespace snk::decorators_closures {
 
 // L56: @wrap def two(s: str, k: int = 3) -> str:
-snakehead::str _decorated_two(snakehead::str s, snakehead::Int k = 3);
+SNK_SMALL snakehead::str _decorated_two(snakehead::str s, snakehead::Int k = 3);
 
 }  // namespace snk::decorators_closures
 
@@ -146,7 +146,7 @@ double bad(double x);
 namespace snk::decorators_closures {
 
 // L68: @kept def three(x: int) -> int:
-snakehead::Int _decorated_three(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_three(snakehead::Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -169,7 +169,7 @@ snakehead::Int three(snakehead::Int x);
 namespace snk::decorators_closures {
 
 // L73: @kept def four(s: str) -> str:
-snakehead::str _decorated_four(snakehead::str s);
+SNK_SMALL snakehead::str _decorated_four(snakehead::str s);
 
 }  // namespace snk::decorators_closures
 
@@ -192,7 +192,7 @@ snakehead::str four(snakehead::str s);
 namespace snk::decorators_closures {
 
 // L78: @scaled(1) def a(x: int) -> int:
-snakehead::Int _decorated_a(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -220,7 +220,7 @@ snakehead::Int a(snakehead::Int x);
 namespace snk::decorators_closures {
 
 // L83: @scaled(100) def b(x: int) -> int:
-snakehead::Int _decorated_b(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -248,7 +248,7 @@ snakehead::Int b(snakehead::Int x);
 namespace snk::decorators_closures {
 
 // L88: @ordered def up(x: int) -> int:
-snakehead::Int _decorated_up(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_up(snakehead::Int x);
 
 }  // namespace snk::decorators_closures
 
@@ -269,7 +269,7 @@ snakehead::Int up(snakehead::Int x);
 namespace snk::decorators_closures {
 
 // L93: @ordered def down(x: int) -> int:
-snakehead::Int _decorated_down(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_down(snakehead::Int x);
 
 }  // namespace snk::decorators_closures
 

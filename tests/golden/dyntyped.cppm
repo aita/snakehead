@@ -24,13 +24,13 @@ struct Guard : snakehead::Object {
     snakehead::Int n{};
 
     // L14: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L17: def __enter__(self) -> Guard:
-    Guard* enter_();
+    SNK_SMALL Guard* enter_();
 
     // L20: def __exit__(self, t: object, e: object, tb: object) -> bool:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -62,7 +62,7 @@ struct Box : snakehead::Object {
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> ps{};
 
     // L34: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -78,7 +78,7 @@ struct Node : snakehead::Object {
     snakehead::list<Node*> other{};
 
     // L42: def __init__(self, name: str, first: Node | None = None) -> None:
-    void init_(snakehead::str name, Node* first = nullptr);
+    SNK_SMALL void init_(snakehead::str name, Node* first = nullptr);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -156,10 +156,10 @@ struct Square : snakehead::Object {
     double s{};
 
     // L62: def __init__(self, s: float) -> None:
-    void init_(double s);
+    SNK_SMALL void init_(double s);
 
     // L65: def area(self) -> float:
-    double area();
+    SNK_SMALL double area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -171,10 +171,10 @@ struct Holder : snakehead::Object {
     snakehead::member<Shape> shape{};
 
     // L70: def __init__(self, shape: Shape) -> None:
-    void init_(Shape* shape);
+    SNK_SMALL void init_(Shape* shape);
 
     // L73: def swap(self, shape: Shape) -> None:
-    void swap(Shape* shape);
+    SNK_SMALL void swap(Shape* shape);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

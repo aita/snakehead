@@ -109,17 +109,17 @@ def clone(n: object) -> object:
 SUPPORT_DEFS = {
     "verbose": "verbose = False",
     "gc_collect": "def gc_collect():\n    pass",
-    "ALWAYS_EQ": "class _ALWAYS_EQ:\n    def __eq__(self, other):\n        return True\n"
-                 "    def __ne__(self, other):\n        return False\nALWAYS_EQ = _ALWAYS_EQ()",
-    "NEVER_EQ": "class _NEVER_EQ:\n    def __eq__(self, other):\n        return False\n"
-                "    def __ne__(self, other):\n        return True\n    def __hash__(self):\n        return 1\n"
-                "NEVER_EQ = _NEVER_EQ()",
+    "ALWAYS_EQ": "class EqualToAll:\n    def __eq__(self, x):\n        return True\n"
+                 "    def __ne__(self, x):\n        return False\nALWAYS_EQ = EqualToAll()",
+    "NEVER_EQ": "class EqualToNone:\n    def __hash__(self):\n        return 0\n    def __eq__(self, x):\n        return False\n"
+                "    def __ne__(self, x):\n        return True\nNEVER_EQ = EqualToNone()",
+    # an iterator that divides by zero in the methods it is told to
     "BrokenIter": "class BrokenIter:\n"
                   "    def __init__(self, init_raises=False, next_raises=False, iter_raises=False):\n"
-                  "        if init_raises:\n            1 / 0\n"
-                  "        self.next_raises = next_raises\n        self.iter_raises = iter_raises\n"
-                  "    def __next__(self):\n        if self.next_raises:\n            1 / 0\n"
-                  "    def __iter__(self):\n        if self.iter_raises:\n            1 / 0\n        return self",
+                  "        self.at_iter = iter_raises\n        self.at_next = next_raises\n        self.check(init_raises)\n"
+                  "    def check(self, fail):\n        return 1 // (0 if fail else 1)\n"
+                  "    def __iter__(self):\n        self.check(self.at_iter)\n        return self\n"
+                  "    def __next__(self):\n        self.check(self.at_next)",
 }
 
 
@@ -977,26 +977,23 @@ REASONS: list[tuple[str, str, str]] = [
 ]
 
 
+# An error at run time that says itself that Snakehead has not built what was asked. Any other one,
+# where CPython goes on or raises another, is a wrong result, whatever words are in its text.
+NOT_BUILT = re.compile(r"is not supported in dynamic code yet|not supported by Snakehead|does not run on the C\+\+ path|, which Snakehead passes")
+
+
 def classify(x: dict[str, object]) -> tuple[str, str]:
     why = str(x["why"])
     if x["kind"] in ("result", "typed"):
-        for kind, label, pattern in RESULTS:
-            if re.search(pattern, why):
-                return kind, label
+        if NOT_BUILT.search(why):
+            return "b", "a TypeError that says what is not built, where the test expects another"
         return "a", ("another text of an error" if x.get("text_only") else "another result")
     for kind, label, pattern in REASONS:
         if re.search(pattern, why):
+            if x["kind"] == "run" and kind == "b" and not NOT_BUILT.search(why):
+                return "a", f"an error where CPython goes on: {label}"
             return kind, label
     return ("a", "an error where CPython goes on") if x["kind"] == "run" else ("b", "unclassified")
-
-
-# The results that are no bug: what a decision or a missing feature gives.
-RESULTS: list[tuple[str, str, str]] = [
-    ("b", "a TypeError that says what is not built, where the test expects another", r"does not run on the C\+\+ path|not supported"),
-    ("b", "`slots=True`'s texts and `metadata`'s read-only mapping in dynamic code", r"no __dict__ for setting|mappingproxy"),
-    ("b", CODECS, r"unknown encoding"),
-    ("b", "ranges, counts and sizes past 64 bits", r"exit \S+: OverflowError: Python int too large"),
-]
 
 
 def tables(results: list[dict[str, object]], engines: list[str]) -> str:
@@ -1059,8 +1056,11 @@ def main() -> int:
         return 0
     i, n = map(int, args.shard.split("/"))
     todo = todo[i - 1::n]
-    if not SHVM.exists():
-        subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
+    built = SNAKEHEAD.stat().st_mtime
+    if any(f.stat().st_mtime > built for f in (ROOT / "compiler").rglob("*.ml")):
+        raise SystemExit(f"{SNAKEHEAD} is older than the compiler's sources: run dune build first")
+    # (only what changed is compiled)
+    subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
     engines = [Engine(x) for x in args.engine.split(",")]
     cpython = Engine("cpython")
     import queue

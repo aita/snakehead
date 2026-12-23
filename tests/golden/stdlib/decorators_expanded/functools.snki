@@ -1,4 +1,4 @@
 snakehead-interface 1
 module functools (../../stdlib/functools.py)
 imports 
-cpp-interface 0a42bb32181528d0536f521bb3b6c4be
+cpp-interface acfec6b16025b4a85d983b3f3c00eca1

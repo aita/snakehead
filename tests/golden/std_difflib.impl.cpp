@@ -28,7 +28,7 @@ void main()
     SNK_ROOTS(depth_.context(), ::snk::difflib::SequenceMatcher*,
               snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int>>, snakehead::list<::snk::difflib::Match*>,
-              ::snk::difflib::Match*, snakehead::Int, ::snk::difflib::Match*, snakehead::Any,
+              ::snk::difflib::Match*, ::snk::difflib::Match*, snakehead::Any,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -84,141 +84,136 @@ void main()
         SNK_SAFEPOINT(12);
         // L13: print(block, block.a + block.size)
         snakehead::Int snk_h_print_arg1_13_8 = block->a + block->size;
-        snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_13_8);
         snakehead::str snk_h_print_text0_13_8 = block->str_();
         snakehead::print(snk_h_print_text0_13_8, snk_h_print_arg1_13_8);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_13_8);
     }
     ::snk::difflib::Match* longest = s->find_longest_match(0, std::variant<snakehead::Int,
                                                            std::monostate>{std::in_place_index<0>, 5},
                                                            0, std::variant<snakehead::Int,
                                                            std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<5>(snk_roots_, longest);
+    snakehead::shadow::root<4>(snk_roots_, longest);
     SNK_CHECK(14);
     snakehead::print(longest->size, longest->str_());
     snakehead::shadow::safe_point();
     // L16: print(difflib.get_close_matches("appel", ["ape", "apple", "peach", "puppy"]))
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("ape")), snakehead::box(snakehead::str("apple")), snakehead::box(snakehead::str("peach")), snakehead::box(snakehead::str("puppy"))})});
-    snakehead::shadow::root<6>(snk_roots_, tmp_2);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> get_close_matches_1 = ::snk::difflib::get_close_matches("appel",
                                                                                             tmp_2,
                                                                                             3, 0.6);
-    snakehead::shadow::root<7>(snk_roots_, get_close_matches_1);
+    snakehead::shadow::root<6>(snk_roots_, get_close_matches_1);
     SNK_CHECK(16);
     snakehead::print(get_close_matches_1);
-    snakehead::shadow::root<7>(snk_roots_, get_close_matches_1);
+    snakehead::shadow::root<6>(snk_roots_, get_close_matches_1);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> a = snakehead::str("one\ntwo\nthree\n").splitlines(true);
-    snakehead::shadow::root<8>(snk_roots_, a);
+    snakehead::shadow::root<7>(snk_roots_, a);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> b = snakehead::str("ore\ntree\nemu\n").splitlines(true);
-    snakehead::shadow::root<9>(snk_roots_, b);
+    snakehead::shadow::root<8>(snk_roots_, b);
     snakehead::shadow::safe_point();
     // L19: delta: list[str] = list(difflib.ndiff(a, b))
     snakehead::list<snakehead::str> snk_h_comp_19_28;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_19_28);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_19_28);
     snakehead::str snk_h_elt_19_28;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_elt_19_28);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_elt_19_28);
     // L19: difflib.ndiff(a, b))
     snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::dyn::box_copy(a)});
-    snakehead::shadow::root<12>(snk_roots_, tmp_3);
-    snakehead::shadow::root<8>(snk_roots_, a);
+    snakehead::shadow::root<11>(snk_roots_, tmp_3);
+    snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::dyn::box_copy(b)});
-    snakehead::shadow::root<13>(snk_roots_, tmp_4);
-    snakehead::shadow::root<9>(snk_roots_, b);
+    snakehead::shadow::root<12>(snk_roots_, tmp_4);
+    snakehead::shadow::root<8>(snk_roots_, b);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::Any linejunk = snakehead::Any();
-    snakehead::shadow::root<14>(snk_roots_, linejunk);
+    snakehead::shadow::root<13>(snk_roots_, linejunk);
     snakehead::shadow::safe_point();
     snakehead::Any charjunk = snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::difflib::IS_CHARACTER_JUNK), &::snk::difflib::IS_CHARACTER_JUNK>, snakehead::fn<bool(snakehead::str,
                                                                                                                                                                                            snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); });
-    snakehead::shadow::root<15>(snk_roots_, charjunk);
+    snakehead::shadow::root<14>(snk_roots_, charjunk);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::str>* generator_1 = ::snk::difflib::ndiff(tmp_3, tmp_4, linejunk,
                                                                              charjunk);
-    snakehead::shadow::root<16>(snk_roots_, generator_1);
+    snakehead::shadow::root<15>(snk_roots_, generator_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_1->next(snk_h_elt_19_28)) {
-                snakehead::shadow::root<11>(snk_roots_, snk_h_elt_19_28);
+                snakehead::shadow::root<10>(snk_roots_, snk_h_elt_19_28);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(19);
                 snk_h_comp_19_28.append(snk_h_elt_19_28);
-                snakehead::shadow::root<11>(snk_roots_, snk_h_elt_19_28);
             }
-            snakehead::shadow::root<11>(snk_roots_, snk_h_elt_19_28);
+            snakehead::shadow::root<10>(snk_roots_, snk_h_elt_19_28);
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
-            snakehead::shadow::root<16>(snk_roots_, generator_1);
+            snakehead::shadow::root<15>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
     SNK_CHECK(19);
     snakehead::list<snakehead::str> delta = snk_h_comp_19_28;
-    snakehead::shadow::root<17>(snk_roots_, delta);
+    snakehead::shadow::root<16>(snk_roots_, delta);
     snakehead::print_with(" ", "", snakehead::str("").join(delta));
-    snakehead::shadow::root<17>(snk_roots_, delta);
+    snakehead::shadow::root<16>(snk_roots_, delta);
     snakehead::shadow::safe_point();
     // L21: print("".join(difflib.restore(delta, 1)), end="")
     snakehead::list<snakehead::str> snk_h_comp_21_18;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_21_18);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_21_18);
     snakehead::str snk_h_elt_21_18;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_elt_21_18);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_elt_21_18);
     // L21: difflib.restore(delta, 1)), end="")
     snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::dyn::box_copy(delta)});
-    snakehead::shadow::root<20>(snk_roots_, tmp_5);
-    snakehead::shadow::root<17>(snk_roots_, delta);
+    snakehead::shadow::root<19>(snk_roots_, tmp_5);
+    snakehead::shadow::root<16>(snk_roots_, delta);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     ::snk::difflib::restore* restore_1 = snakehead::make<::snk::difflib::restore>(tmp_5, 1);
-    snakehead::shadow::root<21>(snk_roots_, restore_1);
-    snakehead::shadow::root<20>(snk_roots_, tmp_5);
+    snakehead::shadow::root<20>(snk_roots_, restore_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (restore_1->snk_h_next(snk_h_elt_21_18)) {
-                snakehead::shadow::root<19>(snk_roots_, snk_h_elt_21_18);
+                snakehead::shadow::root<18>(snk_roots_, snk_h_elt_21_18);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(21);
                 snk_h_comp_21_18.append(snk_h_elt_21_18);
-                snakehead::shadow::root<19>(snk_roots_, snk_h_elt_21_18);
             }
-            snakehead::shadow::root<19>(snk_roots_, snk_h_elt_21_18);
+            snakehead::shadow::root<18>(snk_roots_, snk_h_elt_21_18);
             SNK_CHECK(21);
         },
         snakehead::finally([&] {
             snakehead::close_generator(restore_1);
-            snakehead::shadow::root<21>(snk_roots_, restore_1);
+            snakehead::shadow::root<20>(snk_roots_, restore_1);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print_with(" ", "", snakehead::str("").join(snk_h_comp_21_18));
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_21_18);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_21_18);
     snakehead::shadow::safe_point();
     snakehead::str line;
-    snakehead::shadow::root<22>(snk_roots_, line);
+    snakehead::shadow::root<21>(snk_roots_, line);
     // L22: for line in difflib.unified_diff(a, b, "before", "after", n=1):
     //          print(line, end="")
     snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::dyn::box_copy(a)});
-    snakehead::shadow::root<23>(snk_roots_, tmp_6);
-    snakehead::shadow::root<8>(snk_roots_, a);
+    snakehead::shadow::root<22>(snk_roots_, tmp_6);
+    snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::dyn::box_copy(b)});
-    snakehead::shadow::root<24>(snk_roots_, tmp_7);
-    snakehead::shadow::root<9>(snk_roots_, b);
+    snakehead::shadow::root<23>(snk_roots_, tmp_7);
+    snakehead::shadow::root<8>(snk_roots_, b);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     ::snk::difflib::unified_diff* unified_diff_1 = snakehead::make<::snk::difflib::unified_diff>(tmp_6,
@@ -229,44 +224,42 @@ void main()
                                                                                                  "",
                                                                                                  1,
                                                                                                  "\n");
-    snakehead::shadow::root<25>(snk_roots_, unified_diff_1);
-    snakehead::shadow::root<23>(snk_roots_, tmp_6);
-    snakehead::shadow::root<24>(snk_roots_, tmp_7);
+    snakehead::shadow::root<24>(snk_roots_, unified_diff_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (unified_diff_1->snk_h_next(line)) {
-                snakehead::shadow::root<22>(snk_roots_, line);
+                snakehead::shadow::root<21>(snk_roots_, line);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(22);
                 snakehead::print_with(" ", "", line);
-                snakehead::shadow::root<22>(snk_roots_, line);
+                snakehead::shadow::root<21>(snk_roots_, line);
             }
-            snakehead::shadow::root<22>(snk_roots_, line);
+            snakehead::shadow::root<21>(snk_roots_, line);
             SNK_CHECK(22);
         },
         snakehead::finally([&] {
             snakehead::close_generator(unified_diff_1);
-            snakehead::shadow::root<25>(snk_roots_, unified_diff_1);
+            snakehead::shadow::root<24>(snk_roots_, unified_diff_1);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L24: print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
     snakehead::list<snakehead::str> snk_h_comp_24_23;
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_24_23);
+    snakehead::shadow::root<25>(snk_roots_, snk_h_comp_24_23);
     snakehead::str snk_h_elt_24_23;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_elt_24_23);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_elt_24_23);
     // L24: difflib.context_diff(a, b, "x", "y"))), end="")
     snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::dyn::box_copy(a)});
-    snakehead::shadow::root<28>(snk_roots_, tmp_8);
-    snakehead::shadow::root<8>(snk_roots_, a);
+    snakehead::shadow::root<27>(snk_roots_, tmp_8);
+    snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::dyn::box_copy(b)});
-    snakehead::shadow::root<29>(snk_roots_, tmp_9);
-    snakehead::shadow::root<9>(snk_roots_, b);
+    snakehead::shadow::root<28>(snk_roots_, tmp_9);
+    snakehead::shadow::root<8>(snk_roots_, b);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     ::snk::difflib::context_diff* context_diff_1 = snakehead::make<::snk::difflib::context_diff>(tmp_8,
@@ -277,30 +270,27 @@ void main()
                                                                                                  "",
                                                                                                  3,
                                                                                                  "\n");
-    snakehead::shadow::root<30>(snk_roots_, context_diff_1);
-    snakehead::shadow::root<28>(snk_roots_, tmp_8);
-    snakehead::shadow::root<29>(snk_roots_, tmp_9);
+    snakehead::shadow::root<29>(snk_roots_, context_diff_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (context_diff_1->snk_h_next(snk_h_elt_24_23)) {
-                snakehead::shadow::root<27>(snk_roots_, snk_h_elt_24_23);
+                snakehead::shadow::root<26>(snk_roots_, snk_h_elt_24_23);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(24);
                 snk_h_comp_24_23.append(snk_h_elt_24_23);
-                snakehead::shadow::root<27>(snk_roots_, snk_h_elt_24_23);
             }
-            snakehead::shadow::root<27>(snk_roots_, snk_h_elt_24_23);
+            snakehead::shadow::root<26>(snk_roots_, snk_h_elt_24_23);
             SNK_CHECK(24);
         },
         snakehead::finally([&] {
             snakehead::close_generator(context_diff_1);
-            snakehead::shadow::root<30>(snk_roots_, context_diff_1);
+            snakehead::shadow::root<29>(snk_roots_, context_diff_1);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print_with(" ", "", snakehead::str("").join(snk_h_comp_24_23));
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_24_23);
+    snakehead::shadow::root<25>(snk_roots_, snk_h_comp_24_23);
     snakehead::shadow::safe_point();
     // L25: print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
     ::snk::difflib::HtmlDiff* self_1 = snakehead::init_rooted(snakehead::make<::snk::difflib::HtmlDiff>(),
@@ -308,27 +298,25 @@ void main()
                                                               std::monostate>{std::in_place_index<0>, 20},
                                                               snakehead::Any(),
                                                               snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
-    snakehead::shadow::root<31>(snk_roots_, self_1);
+    snakehead::shadow::root<30>(snk_roots_, self_1);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                  {snakehead::dyn::box_copy(a)});
-    snakehead::shadow::root<32>(snk_roots_, tmp_10);
-    snakehead::shadow::root<8>(snk_roots_, a);
+    snakehead::shadow::root<31>(snk_roots_, tmp_10);
+    snakehead::shadow::root<7>(snk_roots_, a);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_11 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                  {snakehead::dyn::box_copy(b)});
-    snakehead::shadow::root<33>(snk_roots_, tmp_11);
-    snakehead::shadow::root<9>(snk_roots_, b);
+    snakehead::shadow::root<32>(snk_roots_, tmp_11);
+    snakehead::shadow::root<8>(snk_roots_, b);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::str make_table_1 = self_1->make_table(tmp_10, tmp_11, "x", "y", true, 1);
-    snakehead::shadow::root<34>(snk_roots_, make_table_1);
-    snakehead::shadow::root<32>(snk_roots_, tmp_10);
-    snakehead::shadow::root<33>(snk_roots_, tmp_11);
+    snakehead::shadow::root<33>(snk_roots_, make_table_1);
     SNK_CHECK(25);
     snakehead::print(make_table_1);
-    snakehead::shadow::root<34>(snk_roots_, make_table_1);
+    snakehead::shadow::root<33>(snk_roots_, make_table_1);
     snakehead::shadow::safe_point();
     // L26: print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
     ::snk::difflib::HtmlDiff* self_2 = snakehead::init_rooted(snakehead::make<::snk::difflib::HtmlDiff>(),
@@ -336,62 +324,59 @@ void main()
                                                               std::monostate>{std::in_place_index<1>},
                                                               snakehead::Any(),
                                                               snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
-    snakehead::shadow::root<35>(snk_roots_, self_2);
+    snakehead::shadow::root<34>(snk_roots_, self_2);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                  {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("é\n"))})});
-    snakehead::shadow::root<36>(snk_roots_, tmp_12);
+    snakehead::shadow::root<35>(snk_roots_, tmp_12);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_13 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                  {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("e\n"))})});
-    snakehead::shadow::root<37>(snk_roots_, tmp_13);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<36>(snk_roots_, tmp_13);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::str make_file_1 = self_2->make_file(tmp_12, tmp_13, "", "", false, 5, "us-ascii");
-    snakehead::shadow::root<38>(snk_roots_, make_file_1);
-    snakehead::shadow::root<36>(snk_roots_, tmp_12);
-    snakehead::shadow::root<37>(snk_roots_, tmp_13);
+    snakehead::shadow::root<37>(snk_roots_, make_file_1);
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
     SNK_CHECK(26);
     snakehead::print(snakehead::len(make_file_1));
-    snakehead::shadow::root<38>(snk_roots_, make_file_1);
-    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

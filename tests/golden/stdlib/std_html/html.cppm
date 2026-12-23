@@ -40,7 +40,7 @@ namespace snk::html {
 
 // L98: def _number(num: int) -> str:
 // The character of the reference &#num;
-snakehead::str _number(snakehead::Int num);
+SNK_SMALL snakehead::str _number(snakehead::Int num);
 
 // L109: def _name(s: str) -> str:
 // What &s stands for

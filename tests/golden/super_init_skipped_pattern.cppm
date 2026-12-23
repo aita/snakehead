@@ -41,7 +41,7 @@ struct Say : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L22: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -53,7 +53,7 @@ struct Quiet : Say {
     snakehead::Int k{};
 
     // L27: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -66,7 +66,7 @@ struct Base : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L71: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -78,7 +78,7 @@ struct Child : Base {
     snakehead::Int extra{};
 
     // L76: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -90,7 +90,7 @@ struct Shown : snakehead::Object {
     bool ready{};
 
     // L83: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L87: def show(self) -> None:
     virtual void show();
@@ -106,25 +106,25 @@ struct Later : Shown {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L92: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L96: def show(self) -> None:
-    void show() override;
+    SNK_SMALL void show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L33: def first(v: Say | int) -> str:
-snakehead::str first(std::variant<Say*, snakehead::Int> v);
+SNK_SMALL snakehead::str first(std::variant<Say*, snakehead::Int> v);
 
 // L43: def last(v: Say | None) -> str:
-snakehead::str last(Say* v);
+SNK_SMALL snakehead::str last(Say* v);
 
 // L52: def again(v: Say) -> str:
-snakehead::str again(Say* v);
+SNK_SMALL snakehead::str again(Say* v);
 
 // L62: def of_any(v: Any) -> str:
-snakehead::str of_any(snakehead::Any v);
+SNK_SMALL snakehead::str of_any(snakehead::Any v);
 
 // L106: def main() -> None:
 void main();

@@ -229,7 +229,8 @@ snakehead::Any _reduced(snakehead::Any x, snakehead::Any how)
 {
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(how), snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, how);
     snakehead::Any reductor = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
@@ -257,41 +258,44 @@ snakehead::Any _reduced(snakehead::Any x, snakehead::Any how)
         SNK_CHECK(106);
         return tmp_2;
     }
-    for (snakehead::str _dyn_name_107_4 : snakehead::list<snakehead::str>{"__getstate__",
-                                                                          "__setstate__",
-                                                                          "__getnewargs__",
-                                                                          "__getnewargs_ex__",
-                                                                          "__getinitargs__"}) {
-        snakehead::shadow::root<4>(snk_roots_, _dyn_name_107_4);
-        snakehead::shadow::root<3>(snk_roots_, name = snakehead::box(_dyn_name_107_4));
-        snakehead::shadow::root<4>(snk_roots_, _dyn_name_107_4);
-        // L108: if hasattr(x, name):
-        //           raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-        snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hasattr", {x, name});
-        snakehead::shadow::root<5>(snk_roots_, tmp_3);
-        SNK_CHECK(108);
-        bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                  {tmp_3}));
-        SNK_CHECK(108);
-        if (tmp_4) {
-            // L109: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-            snakehead::Any snk_u = snakehead::box(snakehead::str("un(%s)copyable object of type %s: it defines %s()"));
-            snakehead::shadow::root<6>(snk_roots_, snk_u);
-            snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "type", {x});
-            snakehead::shadow::root<7>(snk_roots_, tmp_5);
-            SNK_CHECK(109);
-            snakehead::Any snk_u_1 = snakehead::box(std::tuple<snakehead::Any, snakehead::Any,
-                                                    snakehead::Any>{how, tmp_5, name});
-            snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-            snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
-                                                        {snk_u, snk_u_1});
+    {
+        auto&& snk_held_1 = snakehead::list<snakehead::str>{"__getstate__", "__setstate__",
+                                                            "__getnewargs__", "__getnewargs_ex__",
+                                                            "__getinitargs__"};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        for (snakehead::str _dyn_name_107_4 : snk_held_1) {
+            snakehead::shadow::root<5>(snk_roots_, _dyn_name_107_4);
+            snakehead::shadow::root<3>(snk_roots_, name = snakehead::box(_dyn_name_107_4));
+            snakehead::shadow::root<5>(snk_roots_, _dyn_name_107_4);
+            // L108: if hasattr(x, name):
+            //           raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+            snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hasattr",
+                                                        {x, name});
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            SNK_CHECK(108);
+            bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+                                                                      {tmp_3}));
+            SNK_CHECK(108);
+            if (tmp_4) {
+                // L109: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+                snakehead::Any snk_u = snakehead::box(snakehead::str("un(%s)copyable object of type %s: it defines %s()"));
+                snakehead::shadow::root<7>(snk_roots_, snk_u);
+                snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "type", {x});
+                snakehead::shadow::root<8>(snk_roots_, tmp_5);
+                SNK_CHECK(109);
+                snakehead::Any snk_u_1 = snakehead::box(std::tuple<snakehead::Any, snakehead::Any,
+                                                        snakehead::Any>{how, tmp_5, name});
+                snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+                snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
+                                                            {snk_u, snk_u_1});
+                snakehead::shadow::unroot<7>(snk_roots_);
+                snakehead::shadow::unroot<9>(snk_roots_);
+                snakehead::shadow::unroot<8>(snk_roots_);
+                SNK_CHECK(109);
+                SNK_RAISE(snakehead::exception_with<Error>(tmp_6), 109);
+            }
             snakehead::shadow::unroot<6>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(109);
-            SNK_RAISE(snakehead::exception_with<Error>(tmp_6), 109);
         }
-        snakehead::shadow::unroot<5>(snk_roots_);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -308,7 +312,7 @@ namespace snk::copy {
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
-snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo)
+SNK_SMALL snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo)
 {
     SNK_LIB_FRAME(snakehead::Any);
     // L118: return _deepcopy(x, {} if memo is None else memo)
@@ -983,10 +987,10 @@ snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo)
         snakehead::shadow::root<12>(snk_roots_, snk_h_item180_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(180);
-        auto snk_held_1 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
+        auto snk_held_2 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
                                                                        {snk_h_item180_8}));
-        snakehead::shadow::root<16>(snk_roots_, snk_held_1);
-        auto& [_dyn_k_180_4, _dyn_j_180_4] = snk_held_1;
+        snakehead::shadow::root<16>(snk_roots_, snk_held_2);
+        auto& [_dyn_k_180_4, _dyn_j_180_4] = snk_held_2;
         SNK_CHECK(180);
         snakehead::shadow::root<3>(snk_roots_, k = _dyn_k_180_4);
         snakehead::shadow::root<4>(snk_roots_, j = _dyn_j_180_4);
@@ -1062,10 +1066,10 @@ snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo)
         snakehead::shadow::root<6>(snk_roots_, snk_h_item189_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(189);
-        auto snk_held_2 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
+        auto snk_held_3 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
                                                                        {snk_h_item189_8}));
-        snakehead::shadow::root<10>(snk_roots_, snk_held_2);
-        auto& [_dyn_key_189_4, _dyn_value_189_4] = snk_held_2;
+        snakehead::shadow::root<10>(snk_roots_, snk_held_3);
+        auto& [_dyn_key_189_4, _dyn_value_189_4] = snk_held_3;
         SNK_CHECK(189);
         snakehead::shadow::root<3>(snk_roots_, key = _dyn_key_189_4);
         snakehead::shadow::root<4>(snk_roots_, value = _dyn_value_189_4);
@@ -1588,11 +1592,11 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                     snakehead::shadow::root<23>(snk_roots_, snk_h_item253_20);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(253);
-                    auto snk_held_3 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                    auto snk_held_4 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                    "2",
                                                                                    {snk_h_item253_20}));
-                    snakehead::shadow::root<27>(snk_roots_, snk_held_3);
-                    auto& [_dyn_key_253_16, _dyn_value_253_16] = snk_held_3;
+                    snakehead::shadow::root<27>(snk_roots_, snk_held_4);
+                    auto& [_dyn_key_253_16, _dyn_value_253_16] = snk_held_4;
                     SNK_CHECK(253);
                     snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_253_16);
                     snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_253_16);
@@ -1629,11 +1633,11 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                     snakehead::shadow::root<28>(snk_roots_, snk_h_item256_20);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(256);
-                    auto snk_held_4 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                    auto snk_held_5 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                    "2",
                                                                                    {snk_h_item256_20}));
-                    snakehead::shadow::root<32>(snk_roots_, snk_held_4);
-                    auto& [_dyn_key_256_16, _dyn_value_256_16] = snk_held_4;
+                    snakehead::shadow::root<32>(snk_roots_, snk_held_5);
+                    auto& [_dyn_key_256_16, _dyn_value_256_16] = snk_held_5;
                     SNK_CHECK(256);
                     snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_256_16);
                     snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_256_16);
@@ -1754,11 +1758,11 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::shadow::root<39>(snk_roots_, snk_h_item269_16);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(269);
-                auto snk_held_5 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                auto snk_held_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                "2",
                                                                                {snk_h_item269_16}));
-                snakehead::shadow::root<42>(snk_roots_, snk_held_5);
-                auto& [_dyn_key_269_12, _dyn_value_269_12] = snk_held_5;
+                snakehead::shadow::root<42>(snk_roots_, snk_held_6);
+                auto& [_dyn_key_269_12, _dyn_value_269_12] = snk_held_6;
                 SNK_CHECK(269);
                 snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_269_12);
                 snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_269_12);
@@ -1792,11 +1796,11 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::shadow::root<43>(snk_roots_, snk_h_item274_16);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(274);
-                auto snk_held_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                auto snk_held_7 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                "2",
                                                                                {snk_h_item274_16}));
-                snakehead::shadow::root<46>(snk_roots_, snk_held_6);
-                auto& [_dyn_key_274_12, _dyn_value_274_12] = snk_held_6;
+                snakehead::shadow::root<46>(snk_roots_, snk_held_7);
+                auto& [_dyn_key_274_12, _dyn_value_274_12] = snk_held_7;
                 SNK_CHECK(274);
                 snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_274_12);
                 snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_274_12);

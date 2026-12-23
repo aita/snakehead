@@ -61,8 +61,6 @@ void show(snakehead::Int what)
                                                b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab", 2))));
                     snakehead::shadow::safe_point();
                     b.set(0, big);
-                    snakehead::shadow::root<1>(snk_roots_, big);
-                    snakehead::shadow::safe_point();
                 } else if (what == 3) {
                     // L14: print(int("12", big))
                     snakehead::Int tmp_3 = snakehead::parse_int_base("12", big);
@@ -94,9 +92,7 @@ void show(snakehead::Int what)
                     snakehead::shadow::root<4>(snk_roots_, b = snakehead::bytearray());
                     snakehead::shadow::safe_point();
                     b.append(big);
-                    snakehead::shadow::root<1>(snk_roots_, big);
                     SNK_CHECK(21);
-                    snakehead::shadow::safe_point();
                 }
             }
         },

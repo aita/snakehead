@@ -49,7 +49,7 @@ struct Text_ : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L30: def __init__(self, text):
-    void init_(snakehead::Any text);
+    SNK_SMALL void init_(snakehead::Any text);
 
     // L34: def read(self, size):
     snakehead::Any read(snakehead::Any size);
@@ -58,7 +58,7 @@ struct Text_ : snakehead::Object {
     snakehead::Any readline();
 
     // L46: def close(self):
-    void close();
+    SNK_SMALL void close();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -74,10 +74,10 @@ struct NoInput_ : snakehead::Object {
     void read(snakehead::Any size);
 
     // L56: def readline(self):
-    void readline();
+    SNK_SMALL void readline();
 
     // L59: def close(self):
-    void close();
+    SNK_SMALL void close();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -117,11 +117,11 @@ struct shlex : snakehead::Object {
                bool posix = false, snakehead::Any punctuation_chars = snakehead::box(false));
 
     // L112: def punctuation_chars(self):
-    snakehead::Any punctuation_chars();
+    SNK_SMALL snakehead::Any punctuation_chars();
 
     // L115: def push_token(self, tok: str) -> None:
     // Push a token onto the stack popped by the get_token method
-    void push_token(snakehead::str tok);
+    SNK_SMALL void push_token(snakehead::str tok);
 
     // L121: def push_source(self, newstream: Any, newfile: str | None = None) -> None:
     // Push an input source onto the lexer's input source stack.
@@ -153,7 +153,7 @@ struct shlex : snakehead::Object {
                                 std::monostate>{std::in_place_index<1>});
 
     // L334: def __iter__(self):
-    snakehead::Any snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Any snk_u_ZuZuiter_Zu();
 
     // L337: def __next__(self) -> str:
     snakehead::str snk_u_ZuZunext_Zu();

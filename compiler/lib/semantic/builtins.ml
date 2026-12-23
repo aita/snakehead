@@ -58,7 +58,12 @@ and printable_now (loc : A.loc) (t : ty) =
       (* a fixed-width field is read as an int or a float in its repr *)
       List.for_all (fun (k : cls) ->
           (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
-          || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t)
+          || List.for_all (fun f -> match member_ty c f.fty with
+              | TFixed _ -> true
+              (* a type parameter of the class itself: printed as each instance's type (repr_text) *)
+              | TVar n when bound_of n = None -> ignore (Type_args.show ()); true
+              | t when mentions_any t -> true   (* Passes says which field, at the class *)
+              | t -> ok t)
                (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
     | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TTuple ts -> List.for_all ok ts
@@ -88,10 +93,12 @@ and printable_now (loc : A.loc) (t : ty) =
     | TOptional (TClass c) when find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
+  (* asked once: a class it has seen counts as printable the second time *)
+  let printable = t = TAny || ok_top t in
   if t = TAny then any_use loc "printing it"
-  else if not (ok_top t) && mentions_any t then
+  else if not printable && mentions_any t then
     error loc "printing a %s is not supported: its Any values must be narrowed before they are printed" (ty_name t)
-  else if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
+  else if not printable then error loc "printing a %s is not supported yet" (ty_name t)
 
 (* Each built-in's facts (info_of), and the calls of built-ins that carry them *)
 include Builtin_facts
@@ -295,7 +302,7 @@ let eq_comparable t =
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
-    | TClass c when c.dataclass && c.deq && c.origin <> None ->
+    | TClass c when c.dataclass && c.deq && is_instance_cls c ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
       once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
     | TClass c when c.dataclass && c.deq ->
@@ -320,7 +327,7 @@ let eq_comparable t =
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =
   match t with
-  | TClass k when gen_eq k && k.origin <> None && not k.compared ->
+  | TClass k when gen_eq k && is_instance_cls k && not k.compared ->
     (* an instance of a generic dataclass: the template's eq_, and what its fields hold at
        the instance's type arguments *)
     Implicit.touch ();
@@ -411,18 +418,18 @@ let rec pointer_reference = function
   | TOptional t -> pointer_reference t
   | _ -> false
 
-(* The result of d.get(k): the value's type with None. An object type is the same pointer
+(* The result of d.get(k) and d.pop(k, None): the value's type with None. An object type is the same pointer
    (TOptional); a value is a union with None (a std::variant in C++). Only the value types
    Types.union_ty admits, and objects, have a representation the runtime can return. *)
-let get_optional loc (v : ty) =
+let get_optional ?(what = "get() with one argument") loc (v : ty) =
   if pointer_reference v then union_ty loc [ (loc, v); (loc, TNone) ]
   else
     match v with
     | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
       union_ty loc [ (loc, v); (loc, TNone) ]
     | _ ->
-      error loc "get() with one argument of a dict whose values are %s is not supported yet: pass a default (d.get(k, default))"
-        (ty_name v)
+      error loc "%s of a dict whose values are %s is not supported yet: pass a default of the values' type"
+        what (ty_name v)
 
 (* The methods of dict, set and str Snakehead supports: by receiver, name and number of
    arguments, their parameter types, result, whether they write the receiver and
@@ -444,11 +451,13 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "copy", 0 -> Some ([], TDict (k, v), false, false)
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, v), "pop_or_none", 1 -> Some ([ k ], get_optional ~what:"pop() with None as the default" loc v, true, false)   (* d.pop(k, None) *)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "popitem", 0 -> Some ([], TTuple [ k; v ], true, true)
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
   | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
   | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)
+  | TDict _, "drop_first", 0 -> Some ([], TNone, true, false)   (* Syntax.Memo's alone (Check.call_attribute) *)
   | TDict _, "clear", 0 -> Some ([], TNone, true, false)
   | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
   | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)
@@ -491,7 +500,7 @@ let container_method ~loc t name nargs =
 let container_arg_read t name nargs i =
   match (t, name, nargs, i) with
   | TList _, ("pop" | "remove" | "index" | "count"), 1, 0 | TList _, "insert", 2, 0 -> true
-  | TDict _, ("get" | "pop"), _, 0 -> true
+  | TDict _, ("get" | "pop" | "pop_or_none"), _, 0 -> true
   | TSet _, ("remove" | "discard"), 1, 0 -> true
   | TStr, ("zfill" | "center" | "ljust" | "rjust"), _, 0 -> true
   | _ -> false

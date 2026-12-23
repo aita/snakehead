@@ -170,7 +170,7 @@ struct Tree : snakehead::Object {
 };
 
 // L15: def hello() -> int:
-snakehead::Int hello();
+SNK_SMALL snakehead::Int hello();
 
 // L46: def main() -> None:
 void main();

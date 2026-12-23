@@ -39,7 +39,7 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def items(self) -> list[int]:
     snakehead::list<snakehead::Int> items();
@@ -109,6 +109,6 @@ struct g_gen2 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 export namespace snk::generator_in_method {
 
 // L23: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::generator_in_method

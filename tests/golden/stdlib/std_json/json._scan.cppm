@@ -44,7 +44,7 @@ struct ScanError : snakehead::Exception {
     snakehead::Int pos{};
 
     // L26: def __init__(self, msg: str, pos: int) -> None:
-    void init_(snakehead::str msg, snakehead::Int pos);
+    SNK_SMALL void init_(snakehead::str msg, snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -74,7 +74,7 @@ struct Scanner : snakehead::Object {
 
     // L76: def slice(self, start: int, stop: int) -> str:
     // The characters of the bytes from start to stop.
-    snakehead::str slice(snakehead::Int start, snakehead::Int stop);
+    SNK_SMALL snakehead::str slice(snakehead::Int start, snakehead::Int stop);
 
     // L82: def space(self, pos: int) -> int:
     // The first place from pos on that holds no white space.
@@ -120,7 +120,7 @@ struct Scanner : snakehead::Object {
 namespace snk::json::_scan {
 
 // L32: def _hex_digit(c: int) -> int:
-snakehead::Int _hex_digit(snakehead::Int c);
+SNK_SMALL snakehead::Int _hex_digit(snakehead::Int c);
 
 }  // namespace snk::json::_scan
 
