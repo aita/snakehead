@@ -203,7 +203,11 @@ template <class N> void Tally<N>::add(N n)
     static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
     total = snakehead::stored<N>(this, total + n);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L54: def over(self, limit: N) -> bool:

@@ -128,9 +128,9 @@ snakehead::list<snakehead::str> bfs(snakehead::dict<snakehead::str,
         out_.append(n);
         snakehead::shadow::root<6>(snk_roots_, n);
         {
-            auto&& snk_held_1 = g[n];
-            snakehead::shadow::root<7>(snk_roots_, snk_held_1);
-            for (snakehead::str m : snk_held_1) {
+            auto&& snk_held_3 = g[n];
+            snakehead::shadow::root<7>(snk_roots_, snk_held_3);
+            for (snakehead::str m : snk_held_3) {
                 snakehead::shadow::root<8>(snk_roots_, m);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(25);
@@ -209,9 +209,9 @@ void drain(::snk::collections::deque<std::pair<snakehead::Int, snakehead::str>>*
         if (!(_len_1 > 0))
             break;
         SNK_SAFEPOINT(37);
-        auto snk_held_2 = q->popleft();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
-        auto& [i, s] = snk_held_2;
+        auto snk_held_4 = q->popleft();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_4);
+        auto& [i, s] = snk_held_4;
         SNK_CHECK(38);
         snakehead::print(i, s);
     }
@@ -308,10 +308,10 @@ void snk_h_top()
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_3 = snakehead::str("one two three four").split();
-        snakehead::shadow::root<6>(snk_roots_, snk_held_3);
+        auto&& snk_held_5 = snakehead::str("one two three four").split();
+        snakehead::shadow::root<6>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
-        for (snakehead::str w_item_1 : snk_held_3) {
+        for (snakehead::str w_item_1 : snk_held_5) {
             snakehead::shadow::root<7>(snk_roots_, w_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_collections::w = w_item_1;
@@ -558,9 +558,9 @@ void snk_h_top()
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"ab", "ac", "ad", "bb"};
-        snakehead::shadow::root<32>(snk_roots_, snk_held_4);
-        for (snakehead::str w_item_2 : snk_held_4) {
+        auto&& snk_held_6 = snakehead::list<snakehead::str>{"ab", "ac", "ad", "bb"};
+        snakehead::shadow::root<32>(snk_roots_, snk_held_6);
+        for (snakehead::str w_item_2 : snk_held_6) {
             snakehead::shadow::root<33>(snk_roots_, w_item_2);
             snakehead::shadow::safe_point();
             ::snk::std_collections::w = w_item_2;

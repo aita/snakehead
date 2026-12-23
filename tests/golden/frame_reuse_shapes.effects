@@ -1,0 +1,25 @@
+Acc.__init__: noraise; noalloc
+Sub.__init__: may raise ValueError; may allocate: line 14 allocates a list
+peek: noraise; may allocate: line 32 makes an int that has no range (`a.n` is a field of plain int), which may be a big int, which allocates
+fresh: noraise; may allocate: line 36 allocates a list
+through_call: may raise IndexError; may allocate: line 40 allocates a list
+through_field: may raise IndexError; may allocate: line 47 allocates a list
+in_finally: may raise ValueError; may allocate: line 54 calls Sub.__init__, which allocates a list (line 14)
+Guard.__enter__: noraise; noalloc
+Guard.__exit__: noraise; noalloc
+in_with: may raise ValueError, IndexError; may allocate: line 74 calls Sub.__init__, which allocates a list (line 14)
+nested: may raise IndexError; may allocate: line 84 allocates a list
+in_while: may raise IndexError; may allocate: line 94 allocates a list
+conditional: may raise IndexError; may allocate: line 102 allocates a list
+two_locals: noraise; may allocate: line 109 allocates a list
+values: noraise; may allocate: line 119 makes an int that has no range (`v.x` is a field of plain int), which may be a big int, which allocates
+nested_objects: may raise IndexError; may allocate: line 127 allocates a list
+containers: may raise IndexError, KeyError; may allocate: line 134 allocates a list
+targets: may raise IndexError; may allocate: line 150 allocates a list
+gen: may raise IndexError; may allocate: line 158 is a generator, whose call allocates its frame
+closure: noraise; may allocate: line 167 allocates a list
+main: may raise IndexError, ValueError, KeyError; may allocate: line 183 calls through_call, which allocates a list (line 40)
+$init: may raise IndexError, ValueError, KeyError; may allocate: line 188 calls main, which calls through_call, which allocates a list (line 40)
+$start: may raise IndexError, ValueError, KeyError; may allocate: line 188 calls $init, which calls main, which calls through_call, which allocates a list (line 40)
+step (line 169): noraise; may allocate: line 170 allocates a list
+lambda (line 174): noraise; noalloc
