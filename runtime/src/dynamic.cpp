@@ -1056,8 +1056,9 @@ bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any&
     const ClassMember c = find_member(v, name);
     if (c.method == nullptr)
         return false;
+    declined = false;
     out = call_bound(v, c.method, rest, n, nullptr, 0);
-    return true;
+    return !said_no(out);
 }
 
 const char* binary_dunder(Op op, bool reflected)
@@ -1142,6 +1143,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (!has_table(v)) {
+        if (number_attr(v, name, out))
+            return true;
         if (!has_builtin_method(type_name(v), name))
             return false;
         NativeBound* b = make<NativeBound>();
@@ -2734,6 +2737,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
         // `x in xs` takes its operands the other way round
         return op == Op::Contains ? eval(op, "", {args[0], self}) : n == 1 ? eval(op, "", {self, args[0]}) : eval(op, "", {self, args[0], args[1]});
     }
+    if (NumberResult r; n == 0 && number_method(self, name, r))
+        return r.pair ? tuple_any(list<Any>{r.value, r.second}) : r.value;
     if (Any r; self.kind() == Kind::Str && str_call(str_of(self), s, args, r))
         return r;
     if (s.nkw != 0 && name == "update" && is_dict(self)) {   // d.update(other, k=v)
@@ -2819,6 +2824,12 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             type_error(std::string(name) + "() takes " + (lo == hi ? std::to_string(lo) : "from " + std::to_string(lo) + " to " + std::to_string(hi))
                        + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given");
     };
+    if (name == "notimplemented")
+        return Any::of_type(&not_implemented);
+    if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool
+        declined = true;
+        return Any::of_bool(false);
+    }
     if (name == "unbound")   // a local before its first assignment: a value no script makes
         return Any::of_object(&unbound_desc, nullptr);
     if (name == "bound") {   // a read that may come before the assignment
@@ -3154,43 +3165,17 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         only({});
         arity(2, 3);
         Any r;
-        if (npos == 2 || x[2].is_none()) {
-            if (binary(Op::Pow, x[0], x[1], r))
-                return r;
-            binary_error(Op::Pow, x[0], x[1]);
-        }
-        const std::int64_t b = need_int(x[0]), m = need_int(x[2]);
-        std::int64_t e = need_int(x[1]);
-        if (m == 0)
-            fault(FaultKind::ValueError, "pow() 3rd argument cannot be 0");
-        if (e < 0)
-            fault(FaultKind::ValueError, "pow() 2nd argument cannot be negative when 3rd argument specified");
-        // a * c mod mm without a 128-bit type (32-bit targets): by doubling
-        const std::uint64_t mm = m < 0 ? 0 - static_cast<std::uint64_t>(m) : static_cast<std::uint64_t>(m);
-        auto mulmod = [mm](std::uint64_t a, std::uint64_t c) {
-            std::uint64_t acc = 0;
-            for (a %= mm; c > 0; c >>= 1) {
-                if (c & 1)
-                    acc = acc >= mm - a ? acc - (mm - a) : acc + a;
-                a = a >= mm - a ? a - (mm - a) : a + a;
-            }
-            return acc;
-        };
-        const std::int64_t bm = mm > static_cast<std::uint64_t>(INT64_MAX) ? b : b % static_cast<std::int64_t>(mm);
-        std::uint64_t acc = 1 % mm, base = static_cast<std::uint64_t>(bm < 0 ? bm + static_cast<std::int64_t>(mm) : bm);
-        for (; e > 0; e >>= 1) {
-            if (e & 1)
-                acc = mulmod(acc, base);
-            base = mulmod(base, base);
-        }
-        std::int64_t out = static_cast<std::int64_t>(acc);
-        if (m < 0 && out != 0)
-            out += m;   // the sign of the modulus, as CPython's
-        return Any::of_int(out);
+        if (npos == 2 || x[2].is_none())
+            return eval(Op::Pow, "", {x[0], x[1]});
+        if (dunder(x[0], "__pow__", x + 1, 2, r))
+            return r;
+        return pow_mod(x[0], x[1], x[2]);
     }
     if (name == "divmod") {
         only({});
         arity(2, 2);
+        if (Any r; dunder(x[0], "__divmod__", x + 1, 1, r) || dunder(x[1], "__rdivmod__", x, 1, r))
+            return r;
         return tuple_any(list<Any>{eval(Op::FloorDiv, "", {x[0], x[1]}), eval(Op::Mod, "", {x[0], x[1]})});
     }
     if (name == "round") {
@@ -3204,7 +3189,24 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[0].kind() == Kind::Float)
             return digits ? Any::of_float(round_float_digits(x[0].float_value(), Int(need_int(nd))))
                           : Any::of_int(round_float(x[0].float_value()).value());
+        if (Any r; dunder(x[0], "__round__", &nd, given ? 1 : 0, r))
+            return r;
         type_error(std::string("type ") + type_name(x[0]) + " doesn't define __round__ method");
+    }
+    if (name == "format") {
+        only({});
+        arity(1, 2);
+        if (npos == 2 && x[1].kind() != Kind::Str)
+            type_error(std::string("format() argument 2 must be str, not ") + type_name(x[1]));
+        return eval(Op::Format, npos == 2 ? std::string(str_of(x[1]).view()) : std::string(), {x[0]});
+    }
+    if (name == "floor" || name == "ceil" || name == "trunc") {   // math's
+        Any r;
+        if (number_whole(x[0], name, r) || dunder(x[0], ("__" + std::string(name) + "__").c_str(), nullptr, 0, r))
+            return r;
+        if (name == "trunc")
+            type_error(std::string("type ") + type_name(x[0]) + " doesn't define __trunc__ method");
+        return builtin(s, std::initializer_list<Any>{eval(Op::Float, "", {x[0]})}.begin(), 1);
     }
     if (name == "ord") {
         only({});
@@ -3253,6 +3255,9 @@ bool has_builtin_method(std::string_view type, std::string_view name)
         "removesuffix replace rfind rindex rjust rpartition rsplit rstrip split splitlines "
         "startswith strip swapcase title translate upper zfill "},
     {"list", " append clear copy count extend index insert pop remove reverse sort "},
+    {"int", " as_integer_ratio bit_count bit_length conjugate is_integer "},
+    {"bool", " as_integer_ratio bit_count bit_length conjugate is_integer "},
+    {"float", " as_integer_ratio conjugate is_integer "},
     {"dict", " clear copy fromkeys get items keys pop popitem setdefault update values "},
     {"set", " add clear copy difference difference_update discard intersection intersection_update "
         "isdisjoint issubset issuperset pop remove symmetric_difference "
@@ -3282,6 +3287,91 @@ bool has_builtin_method(std::string_view type, std::string_view name)
 
 const GcType PlainObject::gc_type = heap_type<PlainObject>();
 const Descriptor PlainObject::descriptor = detail::runtime_descriptor<PlainObject>("object");
+
+const Descriptor not_implemented{"NotImplementedType", nullptr, nullptr, "builtins", type_id("builtins", "NotImplementedType"), Kind::Class};
+bool declined = false;
+
+Any pow_mod(const Any& b, const Any& e, const Any& m)
+{
+    for (const Any* v : {&b, &e, &m})
+        if (!is_intlike(*v))
+            type_error("pow() 3rd argument not allowed unless all arguments are integers");
+    return Any::of_int(snakehead::pow_mod(int_val(b), int_val(e), int_val(m)));
+}
+
+bool number_attr(const Any& x, std::string_view name, Any& out)
+{
+    const bool whole = is_intlike(x);
+    if (!whole && x.kind() != Kind::Float)
+        return false;
+    if (name == "real" || (whole && name == "numerator"))
+        out = whole ? Any::of_int(int_val(x)) : x;
+    else if (name == "imag")
+        out = whole ? Any::of_int(0) : Any::of_float(0.0);
+    else if (whole && name == "denominator")
+        out = Any::of_int(1);
+    else
+        return false;
+    return true;
+}
+
+bool number_method(const Any& x, std::string_view name, NumberResult& out)
+{
+    const bool whole = is_intlike(x);
+    if (!whole && x.kind() != Kind::Float)
+        return false;
+    const double f = whole ? 0.0 : x.float_value();
+    if (name == "is_integer")
+        out.value = Any::of_bool(whole || (std::isfinite(f) && std::floor(f) == f));
+    else if (name == "conjugate")
+        out.value = whole ? Any::of_int(int_val(x)) : x;
+    else if (name == "as_integer_ratio") {
+        out.pair = true;
+        out.second = Any::of_int(1);
+        if (whole) {
+            out.value = Any::of_int(int_val(x));
+            return true;
+        }
+        if (std::isinf(f))
+            fault(FaultKind::OverflowError, "cannot convert Infinity to integer ratio");
+        if (std::isnan(f))
+            fault(FaultKind::ValueError, "cannot convert NaN to integer ratio");
+        int exponent = 0;
+        double mantissa = std::frexp(f, &exponent);
+        for (int i = 0; i < 300 && mantissa != std::floor(mantissa); i++) {
+            mantissa *= 2.0;
+            exponent--;
+        }
+        const Any scale = Any::of_int(exponent < 0 ? -exponent : exponent);
+        out.value = Any::of_int(snakehead::to_int(mantissa));
+        if (exponent > 0)
+            (void)binary(Op::LShift, out.value, scale, out.value);
+        else
+            (void)binary(Op::LShift, out.second, scale, out.second);
+    } else if (whole && name == "bit_length")
+        out.value = Any::of_int(int_bit_length(int_val(x)));
+    else if (whole && name == "bit_count") {
+        std::int64_t ones = 0;
+        const std::string digits = format_int(abs_int(int_val(x)), "b").text();
+        for (const char c : digits)
+            ones += c == '1';
+        out.value = Any::of_int(ones);
+    } else
+        return false;
+    return true;
+}
+
+bool number_whole(const Any& x, std::string_view name, Any& out)
+{
+    if (is_intlike(x))
+        out = Any::of_int(int_val(x));
+    else if (x.kind() == Kind::Float) {
+        const double f = x.float_value();
+        out = Any::of_int(snakehead::to_int(name == "floor" ? std::floor(f) : name == "ceil" ? std::ceil(f) : std::trunc(f)));
+    } else
+        return false;
+    return true;
+}
 
 const Descriptor* builtin_type(std::string_view name)
 {
@@ -3498,13 +3588,25 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::Int:
         if (unary(op, x[0], r))
             return r;
+        if (dunder(x[0], "__int__", nullptr, 0, r) || dunder(x[0], "__index__", nullptr, 0, r)) {
+            if (!raised() && !is_intlike(r))
+                type_error(std::string(type_name(x[0])) + ".__int__() returned non-int (type " + type_name(r) + ")");
+            return r;
+        }
         type_error(std::string("int() argument must be a string, a bytes-like object or a real number, not '") + type_name(x[0]) + "'");
     case Op::Float:
         if (unary(op, x[0], r))
             return r;
+        if (dunder(x[0], "__float__", nullptr, 0, r)) {
+            if (!raised() && r.kind() != Kind::Float)
+                type_error(std::string(type_name(x[0])) + ".__float__() returned non-float (type " + type_name(r) + ")");
+            return r;
+        }
         type_error(std::string("float() argument must be a string or a real number, not '") + type_name(x[0]) + "'");
     case Op::Format:
         if (format(x[0], name, r))
+            return r;
+        if (const Any spec = of_str(str(name)); dunder(x[0], "__format__", &spec, 1, r))
             return r;
         if (name.empty())
             return of_str(str(std::string_view(text(x[0], true))));

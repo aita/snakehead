@@ -368,6 +368,30 @@ Iterator<Any>* iterate(const Any& it);
 const Descriptor* builtin_type(std::string_view name);
 // type(a): a class's own type object, a built-in type's by its name
 const Descriptor* type_of_value(const Any& a);
+// NotImplemented: a type object of its own, which the operators' dispatch looks for in what a
+// dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
+// `declined`, which the dispatch clears before a call and reads after it.
+extern const Descriptor not_implemented;
+extern bool declined;
+// Whether a dunder method's result says that it does not take these operands
+inline bool said_no(const Any& result)
+{
+    const bool no = declined || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
+    declined = false;
+    return no;
+}
+// pow(b, e, m) of ints, as CPython's: the inverse for a negative e
+Any pow_mod(const Any& b, const Any& e, const Any& m);
+// A number's attribute (numerator, real), or the call of its method that takes no arguments; a
+// pair for as_integer_ratio(). False where it has none of that name
+bool number_attr(const Any& x, std::string_view name, Any& out);
+struct NumberResult {
+    Any value, second;
+    bool pair = false;
+};
+bool number_method(const Any& x, std::string_view name, NumberResult& out);
+// math.floor(x), ceil and trunc of a number
+bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
 // object(): an object of its own, which a module compares with `is`

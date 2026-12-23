@@ -1021,7 +1021,7 @@ bool unified_diff::body_1(snakehead::str& out)
                 todate = snakehead::box(snakehead::len(tofiledate) != 0 ? snakehead::format("\t",
                                                                                             tofiledate) : "");
                 // L1184: yield '--- {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_16 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+                tmp_16 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                      {fromdate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
@@ -1036,7 +1036,7 @@ bool unified_diff::body_1(snakehead::str& out)
                     return false;
                 }
                 // L1185: yield '+++ {}{}{}'.format(tofile, todate, lineterm)
-                tmp_17 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+                tmp_17 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                      {todate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
@@ -1106,13 +1106,13 @@ bool unified_diff::body_1(snakehead::str& out)
             }
             file2_range = _format_range_unified_2;
             // L1190: yield '@@ -{} +{} @@{}'.format(file1_range, file2_range, lineterm)
-            tmp_24 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+            tmp_24 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                  {file1_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_25 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+            tmp_25 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                  {file2_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
@@ -2259,7 +2259,7 @@ bool context_diff::body_1(snakehead::str& out)
                 todate = snakehead::box(snakehead::len(tofiledate) != 0 ? snakehead::format("\t",
                                                                                             tofiledate) : "");
                 // L1273: yield '*** {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_20 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+                tmp_20 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                      {fromdate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
@@ -2274,7 +2274,7 @@ bool context_diff::body_1(snakehead::str& out)
                     return false;
                 }
                 // L1274: yield '--- {}{}{}'.format(tofile, todate, lineterm)
-                tmp_21 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+                tmp_21 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                      {todate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
@@ -2334,7 +2334,7 @@ bool context_diff::body_1(snakehead::str& out)
             }
             file1_range = _format_range_context_1;
             // L1280: yield '*** {} ****{}'.format(file1_range, lineterm)
-            tmp_26 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+            tmp_26 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                  {file1_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
@@ -2439,7 +2439,7 @@ bool context_diff::body_1(snakehead::str& out)
             }
             file2_range = _format_range_context_2;
             // L1289: yield '--- {} ----{}'.format(file2_range, lineterm)
-            tmp_39 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+            tmp_39 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                  {file2_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
@@ -6983,7 +6983,7 @@ bool Differ_Zuqformat::snk_h_step(snakehead::Any& out)
         }
         if (tmp_4) {
             // L1058: yield f"? {atags}\n"
-            tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+            tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                 {atags}));
             if (snakehead::raised()) {
                 state = -1;
@@ -7023,7 +7023,7 @@ bool Differ_Zuqformat::snk_h_step(snakehead::Any& out)
         }
         if (tmp_7) {
             // L1062: yield f"? {btags}\n"
-            tmp_8 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+            tmp_8 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                 {btags}));
             if (snakehead::raised()) {
                 state = -1;
@@ -13121,7 +13121,7 @@ snakehead::Any _format_range_unified(snakehead::Any start, snakehead::Any stop)
     SNK_CHECK(1130);
     if (tmp_1) {
         // L1131: return '{}'.format(beginning)
-        snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+        snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33),
                                                                            "", {beginning}));
         snakehead::shadow::root<4>(snk_roots_, tmp_2);
         SNK_CHECK(1131);
@@ -13138,11 +13138,11 @@ snakehead::Any _format_range_unified(snakehead::Any start, snakehead::Any stop)
         SNK_CHECK(1133);
     }
     // L1134: return '{},{}'.format(beginning, length)
-    snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                        {beginning}));
     snakehead::shadow::root<5>(snk_roots_, tmp_4);
     SNK_CHECK(1134);
-    snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                        {length}));
     snakehead::shadow::root<6>(snk_roots_, tmp_5);
     SNK_CHECK(1134);
@@ -13186,7 +13186,7 @@ snakehead::Any _format_range_context(snakehead::Any start, snakehead::Any stop)
     SNK_CHECK(1216);
     if (tmp_2) {
         // L1217: return '{}'.format(beginning)
-        snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+        snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33),
                                                                            "", {beginning}));
         snakehead::shadow::root<4>(snk_roots_, tmp_3);
         SNK_CHECK(1217);
@@ -13202,11 +13202,11 @@ snakehead::Any _format_range_context(snakehead::Any start, snakehead::Any stop)
     snakehead::shadow::root<6>(snk_roots_, snk_h_arg1_1218_11);
     SNK_CHECK(1218);
     // L1218: '{},{}'.format(beginning, beginning + length - 1)
-    snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                        {beginning}));
     snakehead::shadow::root<7>(snk_roots_, tmp_5);
     SNK_CHECK(1218);
-    snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                        {snk_h_arg1_1218_11}));
     SNK_CHECK(1218);
     snakehead::str snk_h_formatted_1218_11 = snakehead::format(tmp_5, ",", tmp_6);
@@ -13818,7 +13818,7 @@ snakehead::Any _charrefs(snakehead::Any text, snakehead::Any charset)
             snakehead::shadow::root<3>(snk_roots_, limit = snakehead::box(snakehead::Int(256)));
         } else {
             // L1696: raise LookupError(f"unknown encoding: {charset}")
-            snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+            snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33),
                                                                                 "", {charset}));
             snakehead::shadow::root<5>(snk_roots_, tmp_10);
             SNK_CHECK(1696);
@@ -13858,7 +13858,7 @@ snakehead::Any _charrefs(snakehead::Any text, snakehead::Any charset)
                                                          {snk_h_v_c_1697_19});
             snakehead::shadow::root<12>(snk_roots_, tmp_14);
             SNK_CHECK(1697);
-            snakehead::str tmp_15 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+            snakehead::str tmp_15 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33),
                                                                                 "", {tmp_14}));
             snakehead::shadow::root<13>(snk_roots_, tmp_15);
             SNK_CHECK(1697);

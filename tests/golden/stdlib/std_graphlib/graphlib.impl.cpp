@@ -766,7 +766,7 @@ void TopologicalSorter::done(snakehead::tuple_of<snakehead::Any> nodes)
                                                                                        "", {node}));
                     snakehead::shadow::root<14>(snk_roots_, tmp_8);
                     SNK_CHECK(202);
-                    snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+                    snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33),
                                                                                        "", {stat}));
                     snakehead::shadow::root<15>(snk_roots_, tmp_9);
                     SNK_CHECK(202);

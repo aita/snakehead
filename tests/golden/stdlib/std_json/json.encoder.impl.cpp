@@ -349,7 +349,7 @@ void Writer_::array(snakehead::Any lst, snakehead::Any level)
                                                                                    {lst}));
                 snakehead::shadow::root<18>(snk_roots_, tmp_7);
                 SNK_CHECK(233);
-                snakehead::str tmp_8 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+                snakehead::str tmp_8 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33),
                                                                                    "", {i}));
                 snakehead::shadow::root<19>(snk_roots_, tmp_8);
                 SNK_CHECK(233);

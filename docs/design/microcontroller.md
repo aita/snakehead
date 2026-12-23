@@ -1156,6 +1156,16 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 - **`"%(name)s" % d`**, `self.x = x = {}` (one new container for several targets), `a, _, _, b = v`,
   `range()` of a step known when it runs, typed strs, lists and tuples sliced by Anys, objects
   with `__iter__` unpacked, generator functions as values, and defaults of `int | None`.
+- **`NotImplemented`**: a method that gives it leaves the operator to the other operand's
+  (reflected) method. A method whose result is typed bool (`__eq__`, `__lt__`) gives false and
+  tells the operators' dispatch by a flag (`snakehead::dyn::declined`).
+- **The dunder methods behind built-ins**: `__int__`, `__float__`, `__round__`, `__divmod__`,
+  `__pow__` of three arguments, `__format__` (with a spec made when it runs too), and `__floor__`,
+  `__ceil__` and `__trunc__` for `math`'s functions; `-x` and `abs(x)` of a typed object.
+- **The methods and attributes of numbers** (`as_integer_ratio()`, `is_integer()`,
+  `bit_length()`, `numerator`, ...), and ints past 64 bits in `round()` and `pow()`.
+- **Operators on a dynamic module's objects in typed code** (`Fraction(1, 3) + 1`): run as
+  dynamic code's, the result an Any.
 - **Typed lists of objects and of tuples** passed to typed code (`-> list[tuple[str, int]]`):
   copies, each item converted, on the C++ path too.
 - **Dynamic values for the `Iterable` parameters of a typed standard module** (`itertools`): a list
@@ -1170,7 +1180,7 @@ inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slice
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
 as CPython 3.14 runs them), `dynamic_spread.py` and `dynamic_values.py` (what library code asked
-for, above), `dynamic_frozenset.py`, `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
+for, above), `dynamic_frozenset.py`, `dynamic_numbers.py` (operators, numbers), `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
 added later, `UnboundLocalError`), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,

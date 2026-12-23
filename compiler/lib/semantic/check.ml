@@ -404,7 +404,8 @@ and check_unary fs loc op (a : A.expr) =
   match op with
   | A.USub -> (
     let a = enum_as_value (as_bound (check_expr fs a)) in
-    if dyn_any [ a ] then dyn "neg" TAny loc [ a ] else
+    if of_dynamic_class a then for_dynamic (fun () -> dyn "neg" TAny loc [ a ]) else
+    if dyn_any [ a ] || dyn_object a then dyn "neg" TAny loc [ a ] else
     match a.ty with
     | _ when fixed_int_of a <> None -> mk (Neg (unwiden a)) (unwiden a).ty loc   (* wraps *)
     | TInt ->
@@ -418,7 +419,7 @@ and check_unary fs loc op (a : A.expr) =
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
   | A.UAdd ->
     let a = enum_as_value (as_bound (check_expr fs a)) in
-    if dyn_any [ a ] then dyn "pos" TAny loc [ a ] else
+    if dyn_any [ a ] || dyn_object a then dyn "pos" TAny loc [ a ] else
     if fixed_int_of a <> None then unwiden a   (* +x keeps the type *)
     else if a.ty = TInt || a.ty = TFloat then a
     else if a.ty = TBool then bool_int a   (* +True is the int 1 *)
@@ -992,6 +993,9 @@ and check_name fs loc n =
       | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc   (* its type object (step 2) *)
       | None -> (
         match n with
+        | "NotImplemented" when dynamic_now () ->
+          (* the operators' dispatch goes on to the other operand's method *)
+          if fs.ret = TBool then dyn "builtin:declined" TBool loc [] else dyn "builtin:notimplemented" TAny loc []
         | "NotImplemented" when fs.ret = TBool ->
           (* __eq__'s answer for another type: never reached, `other` is of this class *)
           mk (Bool false) TBool loc
@@ -1423,8 +1427,11 @@ and tuple_of_operand loc target (x : expr) =
   | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
 
 and check_binop fs loc op (a : expr) (b : expr) =
+  if (of_dynamic_class a || of_dynamic_class b) && a.ty <> TAny && b.ty <> TAny && for_dynamic (fun () -> dyn_boxable [ a; b ]) then
+    for_dynamic (fun () -> dyn (dyn_binop op) TAny loc [ a; b ])
+  else
   let is_tuple (x : expr) = match x.ty with TTuple _ -> true | _ -> false in
-  if dyn_any [ a; b ] || ((is_tuple a || is_tuple b) && dyn_boxable [ a; b ]) then dyn (dyn_binop op) TAny loc [ a; b ] else begin
+  if dyn_any [ a; b ] || ((is_tuple a || is_tuple b || dyn_object a || dyn_object b) && dyn_boxable [ a; b ]) then dyn (dyn_binop op) TAny loc [ a; b ] else begin
   no_any a "arithmetic";
   no_any b "arithmetic";
   match fixed_binop loc op a b with
@@ -1645,7 +1652,7 @@ and check_compare_ fs loc (a : A.expr) ops cs =
 (* x in c, x not in c *)
 and check_in fs loc op (a : A.expr) (c : A.expr) =
   match c.desc with
-  | A.Tuple (_ :: _ as elts) -> in_tuple fs loc op a elts
+  | A.Tuple (_ :: _ as elts) when not (dynamic_now ()) || (match a.desc with A.Name _ | A.Attribute _ -> true | _ -> false) -> in_tuple fs loc op a elts
   | _ when (match a.desc with A.Constant (A.Str _) -> true | _ -> false)
            && (match (check_expr fs c).ty with TClass k -> is_typeddict k | _ -> false) ->
     (* "k" in d of a TypedDict: always true for a required key *)
@@ -1663,7 +1670,10 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   let x = check_expr fs a in
   let c' = check_expr fs c in
   (* dynamic code compares the Anys of a list or a tuple *)
-  let c' = match c'.ty with (TList TAny | TTupleOf TAny) when dynamic_now () -> to_any c.loc c' | _ -> c' in
+  let c' = match c'.ty with
+    | TList TAny | TTupleOf TAny when dynamic_now () -> to_any c.loc c'
+    | TTuple (_ :: _) when dyn_boxable [ x; c' ] -> to_any c.loc c'
+    | _ -> c' in
   if dyn_any [ c' ] then dyn (if op = A.NotIn then "notcontains" else "contains") TBool loc [ as_bound x; c' ] else
   let () = no_any c' "testing membership in it" in
   (match c'.ty with
@@ -1782,6 +1792,10 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let same = call_rt (runtime (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same end
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
+  | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ]
+    when (of_dynamic_class x || of_dynamic_class y) && x.ty <> TAny && y.ty <> TAny
+         && not ((op = A.Eq || op = A.NotEq) && equal_ty x.ty y.ty) && for_dynamic (fun () -> dyn_boxable xs) ->
+    for_dynamic (fun () -> dyn (dyn_cmpop op) TBool loc [ x; y ])
   (* lists and tuples of Anys in dynamic code ([1] < [2], (a, b) == t): compared as Anys *)
   | _ when dynamic_now () && dyn_boxable xs
            && List.exists (fun (x : expr) -> match x.ty with TList TAny | TDict (TStr, TAny) | TTuple _ -> true | _ -> false) xs ->
@@ -2557,9 +2571,13 @@ and call_builtin_fn fs loc n args kws =
     | _ -> None in
   (* of one Any of dynamic code: a dynamic operation *)
   let dyn_one = match (n, args, kws) with
+    | ("int" | "float" | "abs"), [ a ], [] when not (dynamic_now ()) && Hashtbl.length dynamic_mods > 0
+                                                 && (match a.desc with A.Starred _ -> false | _ -> of_dynamic_class (check_expr fs a)) ->
+      Some (for_dynamic (fun () -> dyn n (match n with "int" -> TInt | "float" -> TFloat | _ -> TAny) loc [ check_expr fs a ]))
     | ("len" | "int" | "float" | "str" | "repr" | "abs" | "bool"), [ a ], [] when dynamic_now () && (match a.desc with A.Starred _ -> false | _ -> true) ->
       let x = as_bound (check_expr fs a) in
-      let x = if n = "str" || n = "repr" then boxed_anys x else x in
+      let x = if n = "str" || n = "repr" then boxed_anys x
+        else match x.ty with TClass c when find_method c ("__" ^ n ^ "__") <> None && dyn_boxable [ x ] -> to_any loc x | _ -> x in
       if x.ty <> TAny then None
       else Some (match n with
         | "len" -> dyn "len" TInt loc [ x ]
@@ -3019,6 +3037,8 @@ and builtin_radix fs loc which args kws =
 and builtin_format fs loc args kws =
   if kws <> [] then error loc "format() takes its arguments by position here";
   match args with
+  | [ a; ({ desc; _ } as spec) ] when dynamic_now () && (match desc with A.Constant (A.Str _) -> false | _ -> true) ->
+    dyn_to loc ~target:TStr (dyn "builtin:format" TAny loc (List.map (fun e -> as_bound (check_expr fs e)) [ a; spec ]))
   | [ a ] -> mk (Format [ format_field loc (as_bound (check_expr fs a)) 0 `None ]) TStr loc
   | [ a; { desc = A.Constant (A.Str s); _ } ] ->
     let x = as_bound (check_expr fs a) in
@@ -4052,6 +4072,11 @@ and call_global fs ?expected loc n args kws =
     | _ -> assert false)
   | Some (GFunc fn) when implicit_func fn -> implicit_call fs loc fn args kws
   | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
+  | Some (GFunc { fmod = "math"; name = ("floor" | "ceil" | "trunc") as name; _ })
+    when dynamic_now () && Stdmods.is_std_module "math" && kws = []
+         && (match args with [ { desc = A.Starred _; _ } ] -> false | [ a ] -> dyn_any [ check_expr fs a ] | _ -> false) ->
+    (* of an Any: its __floor__, __ceil__ or __trunc__, or the number's *)
+    dyn ("builtin:" ^ name) TAny loc [ check_expr fs (List.hd args) ]
   | Some (GFunc fn) when Hashtbl.mem overloads (func_key fn) -> overload_call fs loc fn args kws
   | Some (GFunc fn) -> (
     traceback_call loc fn args kws;
@@ -4234,6 +4259,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     | TEnum en when not (List.mem_assoc attr en.emethods) -> enum_as_value b
     (* dynamic code's tables of str.translate are dicts of Anys *)
     | TStr when dynamic_now () && (attr = "translate" || attr = "maketrans") -> to_any loc b
+    (* a number's methods beside those typed code has *)
+    | (TInt | TFloat | TBool) when dynamic_now () && attr <> "bit_length" -> to_any loc b
     (* and it compares the Anys of a list *)
     | TList TAny when dynamic_now () && List.mem attr [ "index"; "count"; "remove" ] -> to_any loc b
     | _ -> b in
@@ -4971,7 +4998,10 @@ and sort_reverse fs loc (kws : A.keyword list) =
 and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   match spec with
   | `Lit s when dyn_any [ v' ] && conv <> 114 && conv <> 115 -> FValue (dyn ("format:" ^ s) TStr v'.loc [ v' ])
-  | `Dyn _ when dyn_any [ v' ] -> error loc "a computed format spec on an Any is not supported yet"
+  | `None when dyn_any [ v' ] && conv <> 114 && conv <> 115 -> FValue (dyn "format:" TStr v'.loc [ v' ])
+  | `Dyn parts when dyn_any [ v' ] ->
+    let v' = if conv = 114 || conv = 115 then dyn (if conv = 114 then "repr" else "str") TStr v'.loc [ v' ] else v' in
+    FValue (dyn_to loc ~target:TStr (dyn "builtin:format" TAny loc [ v'; mk (Format parts) TStr loc ]))
   | _ ->
   (* an Any of dynamic code: its str() or repr(), formatted as a str *)
   let v', conv = if dyn_any [ v' ] then (dyn (if conv = 114 then "repr" else "str") TStr v'.loc [ v' ], 0) else (v', conv) in

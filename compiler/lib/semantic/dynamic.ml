@@ -267,7 +267,10 @@ and stmt_returns ~only_yield (s : A.stmt) =
 let packed_name n = "_dyn_" ^ n
 
 let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
-  let ann (x : A.arg) = match x.annotation with Some _ -> x | None -> { x with annotation = Some (any_ann x.aloc) } in
+  let ann (x : A.arg) = match x.annotation with
+    | Some _ -> x
+    | None when is_method && f.fname = "__format__" -> { x with annotation = Some (A.mk (A.Name "str") x.aloc) }
+    | None -> { x with annotation = Some (any_ann x.aloc) } in
   let a = f.fargs in
   let posonly, args =
     match (is_method, a.posonlyargs, a.args) with

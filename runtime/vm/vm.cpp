@@ -3370,6 +3370,8 @@ bool any_equal(Word a, Word b)
             return false;
         return any_equal(ea != nullptr ? va : a, eb != nullptr ? vb : b);
     }
+    if (is_typebox(a) || is_typebox(b))   // type objects: the same class
+        return same_typebox(a, b);
     const AnyKind ka = any_kind(a), kb = any_kind(b);
     // (ints as Int: a big one compared as it is)
     auto number = [](Word w, AnyKind k, double* f, Int* i) {
@@ -3391,8 +3393,8 @@ bool any_equal(Word a, Word b)
     Int ia, ib;
     const int na = number(a, ka, &fa, &ia), nb = number(b, kb, &fb, &ib);
     if (na != 0 || nb != 0) {
-        if (na == 0 || nb == 0)
-            return false;
+        if (na == 0 || nb == 0)   // a number and an object: the object's class's __eq__
+            return (na == 0 ? ka : kb) == A_OBJ && dunder_equal(a, b) > 0;
         if (na == 1 && nb == 1)
             return ia == ib;
         if (na == 2 && nb == 2)
@@ -3400,7 +3402,7 @@ bool any_equal(Word a, Word b)
         return na == 1 ? ia == fb : ib == fa;
     }
     if (ka == A_NONE || kb == A_NONE)
-        return ka == kb;
+        return ka == kb || ((ka == A_OBJ || kb == A_OBJ) && dunder_equal(a, b) > 0);
     if (a.p == b.p)
         return true;
     if (a.p->type == &StrObject::gc_type)

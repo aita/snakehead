@@ -1320,8 +1320,9 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     args[0] = self;
     for (std::uint32_t i = 0; i < n; i++)
         args[1 + i] = rest[i];
+    snakehead::dyn::declined = false;
     *out = dyn_call(f, args, n + 1, 1);
-    return true;
+    return !snakehead::dyn::said_no(is_typebox(*out) ? to_any(*out) : snakehead::Any());
 }
 
 // a == b of objects where either's class has __eq__ (CPython's: a's, then b's reflected): 1 or
@@ -1935,6 +1936,10 @@ bool try_getattr(Word v, std::string_view name, Word* out)
     }
     if (function_attr(v, name, out))
         return true;
+    if (snakehead::Any r; snakehead::dyn::number_attr(to_any(v), name, r)) {
+        *out = from_any(r);
+        return true;
+    }
     if (script_class(v) == nullptr && snakehead::dyn::has_builtin_method(any_type_name(v), name)) {
         *out = new_native_bound(v, name);
         return true;
@@ -1970,6 +1975,8 @@ Word dyn_getattr(Word v, std::string_view name)
     }
     if (Word w; function_attr(v, name, &w))
         return w;
+    if (snakehead::Any r; snakehead::dyn::number_attr(to_any(v), name, r))
+        return from_any(r);
     if (snakehead::dyn::has_builtin_method(any_type_name(v), name))
         return new_native_bound(v, name);
     snakehead::dyn::attribute_error(to_any(v), name);
@@ -2531,6 +2538,14 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
         throw_text<TypeError>(std::string(any_type_name(v)) + "." + std::string(name)
                               + "() with keyword arguments is not supported by Snakehead's dynamic code yet");
+    }
+    if (snakehead::dyn::NumberResult r; n == 1 && snakehead::dyn::number_method(to_any(v), name, r)) {
+        if (!r.pair)
+            return from_any(r.value);
+        Object* t = new_tuple(2, TREF_ANY);
+        fields_of(t)[0] = from_any(r.value);
+        fields_of(t)[1] = from_any(r.second);
+        return wp(t);
     }
     if (any_kind(v) != A_OBJ)
         no_method(v, name);
@@ -3266,20 +3281,43 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         const bool digits = given && any_kind(nd) != A_NONE;
         const AnyKind k = any_kind(x[0]);
         if (k == A_INT || k == A_BOOL) {
-            const std::int64_t v = index_of(x[0]);
-            return box_int(digits ? snakehead::round_int_digits(Int(v), Int(need_int(nd))).value() : v);
+            const Int v = any_Int(x[0]);
+            return from_any(snakehead::Any::of_int(digits ? snakehead::round_int_digits(v, Int(need_int(nd))) : v));
         }
         if (k == A_FLOAT) {
             const double f = any_float(x[0]);
             if (!digits)
-                return box_int(snakehead::round_float(f).value());
+                return from_any(snakehead::Any::of_int(snakehead::round_float(f)));
             return box_float(snakehead::round_float_digits(f, Int(need_int(nd))));
         }
+        if (Word r, spec = nd; dunder(x[0], "__round__", &spec, given ? 1 : 0, &r))
+            return r;
         throw_text<TypeError>(std::string("type ") + any_type_name(x[0]) + " doesn't define __round__ method");
+    }
+    if (name == "format") {
+        only({});
+        arity(1, 2);
+        if (npos == 2 && (any_kind(x[1]) != A_OBJ || x[1].p->type != &StrObject::gc_type))
+            throw_text<TypeError>(std::string("format() argument 2 must be str, not ") + any_type_name(x[1]));
+        const std::string spec = npos == 2 ? std::string(as_str(x[1]).view()) : std::string();
+        return dyn_exec(DOp::Format, spec, x, 1);
+    }
+    if (name == "floor" || name == "ceil" || name == "trunc") {   // math's
+        snakehead::Any r;
+        if (snakehead::dyn::number_whole(to_any(x[0]), name, r))
+            return from_any(r);
+        if (Word w; dunder(x[0], ("__" + std::string(name) + "__").c_str(), nullptr, 0, &w))
+            return w;
+        if (name == "trunc")
+            throw_text<TypeError>(std::string("type ") + any_type_name(x[0]) + " doesn't define __trunc__ method");
+        Word f = box_float(dyn_exec(DOp::Float, "", x, 1).f);
+        return dyn_builtin(name, &f, 1);
     }
     if (name == "divmod") {
         only({});
         arity(2, 2);
+        if (Word r; dunder(x[0], "__divmod__", x + 1, 1, &r) || dunder(x[1], "__rdivmod__", x, 1, &r))
+            return r;
         Object* t = new_tuple(2, TREF_ANY);
         fields_of(t)[0] = dyn_binary(DOp::FloorDiv, x[0], x[1]);
         fields_of(t)[1] = dyn_binary(DOp::Mod, x[0], x[1]);
@@ -3290,33 +3328,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         arity(2, 3);
         if (npos == 2 || any_kind(x[2]) == A_NONE)
             return dyn_binary(DOp::Pow, x[0], x[1]);
-        std::int64_t b = need_int(x[0]), e = need_int(x[1]), m = need_int(x[2]);
-        if (m == 0)
-            throw_text<ValueError>("pow() 3rd argument cannot be 0");
-        if (e < 0)
-            throw_text<ValueError>("pow() 2nd argument cannot be negative when 3rd argument specified");
-        // a * b mod mm without a 128-bit type (32-bit targets): by doubling
-        const std::uint64_t mm = m < 0 ? 0 - static_cast<std::uint64_t>(m) : static_cast<std::uint64_t>(m);
-        auto mulmod = [mm](std::uint64_t a, std::uint64_t c) {
-            std::uint64_t r = 0;
-            for (a %= mm; c > 0; c >>= 1) {
-                if (c & 1)
-                    r = r >= mm - a ? r - (mm - a) : r + a;
-                a = a >= mm - a ? a - (mm - a) : a + a;
-            }
+        if (Word r; dunder(x[0], "__pow__", x + 1, 2, &r))
             return r;
-        };
-        const std::int64_t bm = b % static_cast<std::int64_t>(mm == 0 ? 1 : mm);
-        std::uint64_t r = 1 % mm, base = static_cast<std::uint64_t>(bm < 0 ? bm + static_cast<std::int64_t>(mm) : bm);
-        for (; e > 0; e >>= 1) {
-            if (e & 1)
-                r = mulmod(r, base);
-            base = mulmod(base, base);
-        }
-        std::int64_t out = static_cast<std::int64_t>(r);
-        if (m < 0 && out != 0)
-            out += m;   // the sign of the modulus, as CPython's
-        return box_int(out);
+        return from_any(snakehead::dyn::pow_mod(to_any(x[0]), to_any(x[1]), to_any(x[2])));
     }
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});
@@ -3422,6 +3436,12 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
                         || (c != nullptr && find_method(c, "__call__") != nullptr));
     }
     // a local of dynamic code before its first assignment: a word no Any is (Dynamic.local_declaration)
+    if (name == "notimplemented")
+        return box_type(&snakehead::dyn::not_implemented);
+    if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool
+        snakehead::dyn::declined = true;
+        return wi(0);
+    }
     if (name == "unbound") {
         Word w;
         w.u = UNBOUND;
@@ -3585,6 +3605,11 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         snakehead::Any r;
         if (snakehead::dyn::unary(DOp::Int, to_any(x[0]), r))
             return wI(r.int_value());
+        if (Word w; dunder(x[0], "__int__", nullptr, 0, &w) || dunder(x[0], "__index__", nullptr, 0, &w)) {
+            if (any_kind(w) != A_INT && any_kind(w) != A_BOOL)
+                throw_text<TypeError>(std::string(any_type_name(x[0])) + ".__int__() returned non-int (type " + any_type_name(w) + ")");
+            return wI(any_Int(w));
+        }
         throw_text<TypeError>(std::string("int() argument must be a string, a bytes-like object or a real number, not '")
                               + any_type_name(x[0]) + "'");
     }
@@ -3592,12 +3617,19 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         snakehead::Any r;
         if (snakehead::dyn::unary(DOp::Float, to_any(x[0]), r))
             return wf(r.float_value());
+        if (Word w; dunder(x[0], "__float__", nullptr, 0, &w)) {
+            if (any_kind(w) != A_FLOAT)
+                throw_text<TypeError>(std::string(any_type_name(x[0])) + ".__float__() returned non-float (type " + any_type_name(w) + ")");
+            return wf(any_float(w));
+        }
         throw_text<TypeError>(std::string("float() argument must be a string or a real number, not '") + any_type_name(x[0]) + "'");
     }
     case DOp::Format: {
         snakehead::Any r;
         if (snakehead::dyn::format(to_any(x[0]), name, r))
             return from_any(r);
+        if (Word w, spec = of_str(str(name)); dunder(x[0], "__format__", &spec, 1, &w))
+            return w;
         if (name.empty())
             return of_str(str(any_text(x[0], true)));
         throw_text<TypeError>(std::string("unsupported format string passed to ") + any_type_name(x[0]) + ".__format__");

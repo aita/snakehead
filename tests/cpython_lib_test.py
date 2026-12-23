@@ -54,6 +54,12 @@ COLLECTIONS = "needs collections"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"
 
+# the operator module's functions as values, which its generic functions are not yet
+OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".join(
+    f"operator.{name} = lambda a, b: a {op} b\n" for name, op in (
+        ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
+        ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
+
 SUITES: dict[str, Suite] = {
     "graphlib": Suite(["test_graphlib.py"], {
         "TestTopologicalSort.test_static_order_does_not_change_with_the_hash_seed": "starts CPython as a process",
@@ -96,6 +102,28 @@ SUITES: dict[str, Suite] = {
         "TestSFpatches.test_html_diff": "reads a file", "TestSFpatches.test_recursion_limit": "reads sys.getrecursionlimit()",
         "TestBytes.*": BYTES, "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
         "TestInputTypes.test_mixed_types_dates": BYTES,
+    }),
+    "fractions": Suite(["test_fractions.py"], changes=[
+        (r"(?m)^(from decimal|from test\.support|import numbers|import functools|import typing|import operator|import pickle|from pickle|import fractions).*$", ""),
+        (r"(?m)^from copy import .*$", "from copy import copy, deepcopy\nfrom fractions import Fraction"), (r"\bfractions\.Fraction\b", "Fraction"),
+        # (the numeric types of its own, registered as numbers.Rational and the like, and complex numbers)
+        (r"(?m)^#locate file.*$|^test_dir = .*$|^format_testfile = .*$", ""),
+        (r"(?ms)^class DummyFloat.*?(?=^class Ratio:)", "def _components(r):\n    return (r.numerator, r.denominator)\n\n" + OPERATORS),
+        (r"\bexcept exc_type as e:", "except Exception as e:\n            self.assertTrue(isinstance(e, exc_type))"),
+        (r"\bsys\.hash_info\.modulus", "(2**61 - 1)"), (r"\bsys\.hash_info\.inf", "314159"), (r"(?m)^    @requires_IEEE_754$", ""),
+        (r"(?m)^ +self\.assert\w+\(.*\d\.?j\b.*$", "")], not_run={
+        **{f"FractionTest.{t}": "needs decimal" for t in ("testInitFromDecimal", "testFromDecimal", "testMixingWithDecimal")},
+        **{f"FractionTest.{t}": "uses the numbers module's classes" for t in (
+            "testMixedMultiplication", "testMixedDivision", "testMixedIntegerDivision", "testMixedPower", "testComparisonsDummyRational",
+            "testComparisonsDummyFloat")},
+        **{f"FractionTest.{t}": "needs complex" for t in ("testArithmetic", "testBigComplexComparisons", "test_complex_handling")},
+        **{f"FractionTest.{t}": "derives a class from int, or a Fraction with class methods" for t in (
+            "test_int_subclass", "testIntGuaranteesIntReturn", "testBoolGuarateesBoolReturn", "test_copy_deepcopy_pickle", "testFromNumber",
+            "testFromNumber_subclass")},
+        **{f"FractionTest.{t}": "setattr as a value (and no __slots__)" for t in ("testImmutable", "test_slots")},
+        "FractionTest.test_three_argument_pow": "pow as a value", "FractionTest.testInitFromIntegerRatio": "a metaclass",
+        "FractionTest.testSupportsInt": "isinstance() with typing.SupportsInt", "FractionTest.test_float_format_testfile": "reads a file",
+        "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
     "shlex": Suite(["test_shlex.py"], changes=[(r"\bio\.StringIO\b", "unittest.StringIO"),

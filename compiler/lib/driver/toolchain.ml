@@ -341,8 +341,10 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     ?(generated = false) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
      wrote whose C++ is a tautology (x == x of an object or an Enum value); before
-     SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror) *)
-  let gen_flags = if generated then [ "-Wno-tautological-compare" ] else [] in
+     SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
+     clang allows a fold: a function's frame (Roots) folds over its locals, of which one of
+     dynamic code may have more than the default, 256 *)
+  let gen_flags = if generated then [ "-Wno-tautological-compare"; "-fbracket-depth=4096" ] else [] in
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   (* [bmi] is where a module interface's BMI is written; [bmi_dirs] are the directories the
      compiler looks for the BMIs it imports (default: [bmi]'s). A build's modules are in its
