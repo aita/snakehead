@@ -36,8 +36,9 @@ let classes : (string * cls * data) list ref = Ffi.on_reset (ref [])
 
 let () = Types.cdata_class := (fun n -> Option.map (fun (_, c, _) -> c) (List.find_opt (fun (_, (c : cls), _) -> c.cname = n) !classes))
 
-(* Whether the program has any cdata: what the checker's hooks ask first. *)
-let any () = !classes <> []
+(* Whether the program may have any cdata (it imports a generated module): what the checker's
+   hooks ask first. *)
+let any () = Hashtbl.length Ffi.imports > 0
 
 let data_of (t : ty) =
   match t with

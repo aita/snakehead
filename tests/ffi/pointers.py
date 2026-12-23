@@ -3,6 +3,13 @@ and ffi.buffer, compiled and under CPython's cffi (tests/ffi_test.py compares th
 from _tiny_pointers import ffi, lib
 
 
+def displays() -> None:
+    """The program's first cdata, used where they are made."""
+    print([x for x in ffi.new("short[2]", [4, 5])], len(ffi.new("long[3]")))
+    for x in ffi.new("int[2]", [1, 2]):
+        print(x)
+
+
 def chars() -> None:
     print(lib.tiny_upper(b"q"), lib.tiny_upper(b"!"))
     print(lib.strlen(b""), lib.strlen(b"four"), lib.strlen(b"nul\x00after"))
@@ -196,6 +203,7 @@ def garbage() -> None:
 
 
 def main() -> None:
+    displays()
     chars()
     kept_bytes()
     nulls()
