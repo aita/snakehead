@@ -29,7 +29,7 @@ NOTICES = (ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt", ROOT / "formal" / "THIR
 
 # what is covered: these trees, and the test drivers themselves (tests/ and tests/parser/
 # only, not the directories of inputs below them)
-TREES = ("backend", "bench", "compiler", "cpython-compat", "formal", "runtime", "stdlib", "tools")
+TREES = ("backend", "bench", "compiler", "cpython-compat", "demos", "formal", "runtime", "stdlib", "tools")
 DRIVERS = (":(glob)tests/*.py", ":(glob)tests/parser/*.py")
 SKIP = ("tools/bench_drafts/",)
 
@@ -37,6 +37,7 @@ COMMENT = {
     ".py": ("# ", ""), ".pyi": ("# ", ""), ".sh": ("# ", ""),
     ".c": ("// ", ""), ".h": ("// ", ""), ".cpp": ("// ", ""), ".hpp": ("// ", ""),
     ".cppm": ("// ", ""), ".inc": ("// ", ""),
+    ".glsl": ("// ", ""), ".vert": ("// ", ""), ".frag": ("// ", ""), ".comp": ("// ", ""),
     ".ml": ("(* ", " *)"), ".mli": ("(* ", " *)"), ".mly": ("(* ", " *)"), ".mll": ("(* ", " *)"),
     ".v": ("(* ", " *)"),
 }

@@ -477,7 +477,7 @@ public:
     friend SNAKEHEAD_INLINE list operator*(const list& a, Int n)
     {
         const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
-        return repeated(a, n.value(), count);
+        return repeated(a, n.repeat_count(), count);
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -506,7 +506,7 @@ public:
     friend SNAKEHEAD_INLINE const list& operator*=(const list& a, Int n)
     {
         const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
-        return repeat_in_place(a, n.value(), count);
+        return repeat_in_place(a, n.repeat_count(), count);
     }
     static const list& repeat_in_place(const list& a, std::int64_t n, std::uint64_t count)
     {

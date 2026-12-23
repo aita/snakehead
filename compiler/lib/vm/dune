@@ -1,3 +1,9 @@
 (library
  (name vmgen)
+ (modules vmgen chunk host_glue)
  (libraries syntax hir semantic lowering cppgen))
+
+(library
+ (name repl_chunk)
+ (modules repl_chunk)
+ (libraries syntax hir semantic vmgen))

@@ -65,6 +65,7 @@ struct Leaf {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Leaf& o) { return snakehead::hash_fields(o.value); }
+inline std::int64_t tuple_hash(const Leaf& o) { return snakehead::detail::hash_of_fields(o.value); }
 inline bool key_equal(const Leaf& a, const Leaf& b) { return snakehead::py_eq(a, b); }
 
 // L15: @dataclass(frozen=True)
@@ -89,6 +90,8 @@ struct Sum : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(Sum* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(Sum* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(Sum* a, Sum* b) { return snakehead::py_eq(a, b); }
 
 // L36: def count(n: int) -> Iterator[int]:

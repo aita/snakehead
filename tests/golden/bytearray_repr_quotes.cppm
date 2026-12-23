@@ -29,7 +29,7 @@ void snk_h_top();
 // The module's initialisation (bytearray_repr_quotes.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: for b in [b"a'b", b"a\"b", b"a'\"b", b"'\\\n\xff", b""]: print(b, bytearray(b), repr(bytearray(b)), [bytearray(b)])
+// L3: for b in [b"'", b'"', b"'\"", b"it's", b"a'b", b"a\"b", b"a'\"b", b"'\\\n\xff", b""]: print(b, bytearray(b), repr(bytearray(b)), f"{bytearray(b)}", [bytearray(b)])
 void snk_h_start();
 
 }  // namespace snk::bytearray_repr_quotes

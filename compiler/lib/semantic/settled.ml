@@ -38,10 +38,13 @@ let ask t (e : expr) (f : unit -> 'a) : 'a =
       t.next <- (t.next + 1) mod size;
       v
 
+(* To call where the lowering itself changes what the answers depend on: a loop's body lowered a
+   second time, its counter no longer a machine integer (var.raw). *)
+let forget () = List.iter (fun c -> c ()) !clears
+
 (* [f ()], the lowering of a module or of a part of one. *)
 let during f =
   let was = !lowering in
-  let clear () = List.iter (fun c -> c ()) !clears in
-  if not was then clear ();
+  if not was then forget ();
   lowering := true;
-  Fun.protect ~finally:(fun () -> lowering := was; if not was then clear ()) f
+  Fun.protect ~finally:(fun () -> lowering := was; if not was then forget ()) f

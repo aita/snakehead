@@ -2,14 +2,14 @@ snakehead-sourcemap 1
 file dataclass_compare.cppm dataclass_compare.py
 0 109 main()
 87 15 class Card:
-106 21 class Cell:
-126 28 class Move:
-145 34 class Tag:
-169 41 class Version:
-199 48 class Release:
-228 54 class Stamp:
-253 60 class Handle:
-266 65 class Group:
+108 21 class Cell:
+130 28 class Move:
+151 34 class Tag:
+176 41 class Version:
+206 48 class Release:
+235 54 class Stamp:
+260 60 class Handle:
+273 65 class Group:
 file dataclass_compare.impl.cpp dataclass_compare.py
 0 109 main()
 g 26

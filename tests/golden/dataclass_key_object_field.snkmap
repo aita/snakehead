@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file dataclass_key_object_field.cppm dataclass_key_object_field.py
 19 9 class K:
 37 23 class F:
-56 28 class G:
+57 28 class G:
 file dataclass_key_object_field.impl.cpp dataclass_key_object_field.py
 g 37
 g 62

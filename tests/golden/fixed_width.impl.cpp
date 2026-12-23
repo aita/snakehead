@@ -216,7 +216,7 @@ void main()
     snakehead::list<std::int32_t> xs{static_cast<std::int32_t>(1), static_cast<std::int32_t>(-2),
                                      static_cast<std::int32_t>(30000)};
     snakehead::shadow::root<5>(snk_roots_, xs);
-    xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snakehead::len(xs).value())));
+    xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(snakehead::len(xs).low_bits()))));
     xs.set(0, snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100)));
     // L75: print(xs, total(xs), len(xs))
     snakehead::Int total_1 = ::snk::fixed_width::total(xs);

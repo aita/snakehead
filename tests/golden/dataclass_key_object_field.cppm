@@ -49,6 +49,7 @@ struct F : snakehead::Object {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(F* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->k); }
+inline std::int64_t tuple_hash(F* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->k); }
 inline bool key_equal(F* a, F* b) { return snakehead::py_eq(a, b); }
 
 // L27: @dataclass(frozen=True)
@@ -70,6 +71,8 @@ struct G : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(G* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->n,
                                                                                                                                     o->f); }
+inline std::int64_t tuple_hash(G* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->n,
+                                                                                                                                          o->f); }
 inline bool key_equal(G* a, G* b) { return snakehead::py_eq(a, b); }
 
 inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);

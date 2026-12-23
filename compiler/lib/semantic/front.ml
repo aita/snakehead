@@ -429,6 +429,11 @@ let submodules_of_loading st (u : unit_) absolute (names : A.alias list) =
    location, (the local name, the name bound for the checker) *)
 let fn_copies : (string * A.loc, (string * string) list) Hashtbl.t = Hashtbl.create 8
 
+(* The program's first module as a tool made it, instead of a file's text parsed: its source and
+   its tree (the REPL's, whose tree is what is still defined of all that was typed) *)
+let given : (string * (string * A.module_)) option ref = ref None
+let given_for path = match !given with Some (p, m) when p = path -> Some m | _ -> None
+
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
   if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
@@ -539,8 +544,9 @@ and load_unit ?(again = false) st (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack;
       Hashtbl.replace st.provisional u.pyname ();
-      let src = Syntax.Parse.read_file u.path in
-      let parsed = Syntax.Parse.module_ src in
+      let src, parsed = match given_for u.path with
+        | Some m -> m
+        | None -> let src = Syntax.Parse.read_file u.path in (src, Syntax.Parse.module_ src) in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       Syntax.Walrus.check parsed;
@@ -550,7 +556,8 @@ and load_unit ?(again = false) st (u : unit_) =
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
-      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      let forced = List.mem u.path !Dynamic.forced in
+      let dynamic = Dynamic.is_dynamic_source src || forced in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -560,7 +567,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
-          Dynamic.module_ ast
+          Dynamic.module_ ~known:(if forced then !Dynamic.known else []) ast
         end
         else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
@@ -2363,7 +2370,9 @@ and load_program_once ~again ~project source : program =
   let source_of (u : unit_) =
     match Hashtbl.find_opt sources u.path with
     | Some s -> s
-    | None -> let s = Syntax.Parse.read_file u.path in Hashtbl.replace sources u.path s; s in
+    | None ->
+      let s = match given_for u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
+      Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
     Syntax.Diag.reset_warnings ();
