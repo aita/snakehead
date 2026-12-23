@@ -1,0 +1,193 @@
+# Game consoles without an operating system (experiment)
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+Snakehead programs on a Game Boy Advance and on a PlayStation: the runtime and the mini collector
+of [microcontroller.md](microcontroller.md) without FreeRTOS. Both run compiled programs and the
+register VM, with CPython's output, and a game or a demo with pictures and buttons. Neither is a
+supported target; section 7 says what that would take.
+
+Every number here is an emulator's. The GBA's are mGBA 0.10's, whose cycle counts are close to
+the console's. The PlayStation's are those of the 2015 Beetle PSX core, which models the
+instruction cache and the memory's wait states less exactly: read them as an order of magnitude.
+Nothing has run on a console.
+
+## 1. The machines
+
+| | Game Boy Advance | PlayStation |
+|---|---|---|
+| CPU | ARM7TDMI (ARMv4T), 16.78 MHz | R3000A (MIPS I), 33.87 MHz, 4 KiB of instruction cache |
+| Lacks | floats, a divide instruction, atomic instructions | floats, atomic instructions |
+| RAM | 32 KiB fast (32 bits wide), 256 KiB slow (16 bits, 2 wait states) | 2 MiB |
+| Program | in the cartridge, read in place (16 bits, 1 to 3 wait states) | in RAM |
+| Toolchain | Ubuntu's `gcc-arm-none-eabi`, newlib | GCC for `mipsel-none-elf`, built by boards/ps1/toolchain.sh |
+| Emulator | libmgba, headless | a libretro core under OpenBIOS, headless |
+
+## 2. What is built
+
+In `runtime/mcu/`:
+
+- **`bare/`**: what `freertos/` gives, for one thread and no scheduler: the collector's port (root
+  ranges, clock), newlib's system calls, the atomic operations as plain ones (`atomic.c`). The
+  build defines `thread_local` as nothing: there is one thread.
+- **`boards/gba`, `boards/ps1`**: startup, linker script, interrupts (the vertical blank, a
+  timer), a 64-bit cycle count, output, and a runner for this machine that gives the program's
+  output and exit status, holds buttons and takes pictures. The READMEs there say how to build
+  and run.
+- **`host/`**: host APIs for typed Python. `console` (frame, buttons, cycles, collect), `gba`
+  (bitmap modes, sprites), `psx` (two pages, flat and shaded triangles). Each has a CPython twin.
+- **`games/`, `bench/`**: the programs measured below.
+- **`check.py`**: programs on a board against CPython. **`cycles.py`**: the cycles by function on
+  the GBA.
+
+**Memory on the GBA.** The fast RAM holds the runtime's data (5 KiB), the stack (12 KiB) and 14
+KiB of code: the collector in ARM code, `memcpy` and `memset`, and the compiler's helpers for
+64-bit multiplication, 32-bit division, floats and bit scans. The slow RAM holds the arena (208
+KiB, `--arena`) and the C heap. The VM's tables and registers are in the slow RAM too, with an
+arena of 160 KiB, since its loader takes some 35 KiB of C heap. Its dispatch loop stays in the
+cartridge (`--hot-sram off`): it is larger than the fast RAM left.
+
+**What the emulators need.** No console's ROM is used. mGBA has a replacement of its own. OpenBIOS
+is built outside the repository with one change (boards/ps1/README.md). The GBA header's logo and
+the PlayStation header's region text are blank, so a console would refuse both files as they are.
+
+## 3. Compatibility
+
+`check.py` against CPython 3.14; the sample is every fifth program of `tests/cases` that has an
+entry point.
+
+| | GBA | PlayStation |
+|---|---|---|
+| `tests/cases`, the sample, C++ | 55 of 58 | 55 of 58 |
+| `tests/vm/cases`, C++ | 73 of 87 | 78 of 87 |
+| `tests/vm/cases`, the VM | 80 of 87 | 82 of 87 |
+
+What differs:
+
+- **Memory:** programs that keep hundreds of thousands of objects or fill the arena on purpose.
+- **The GBA's 12 KiB of stack:** deep recursion (section 6), and a test whose one function has a
+  frame of 20 KB. The program crashes or hangs.
+- **The machine:** no jobs; stdout and stderr are one device, so an error's report stands among the
+  output; a traceback has no line numbers; mGBA's log ends a message at a NUL character.
+- **newlib's `pow` and `exp`**: a result may differ from CPython's in the last digit.
+- **The VM's own cases:** four of `tests/vm/cases` do not run on the C++ path on any machine
+  (`attribute_reader`, `class_attributes_by_name`, `typed_reads_dynamic`, `yield_into_globals`).
+
+## 4. Size and speed
+
+| | GBA | PlayStation |
+|---|---|---|
+| `print("hi")`, code and constants | 266 KB | 356 KB |
+| the measurements' program (`bench/ops.py`) | 292 KB | 406 KB |
+| the same on the VM: firmware with its image | 804 KB | 1,256 KB |
+| data and bss beside the arena | 5 KB | 11 KB, 4 of them the output's ring |
+| stack used by `bench/ops.py` | 1.9 KB | 1.5 KB |
+
+119 KB of the smallest program are the tables with which libstdc++ writes a float's digits
+(`std::to_chars`), and 35 KB the Unicode tables. Code that never formats a float carries them all
+the same.
+
+Microseconds an operation, a loop's own cost (the first row, which also makes an int of the
+counter) taken off; the smallest are within what that hides:
+
+| | GBA, C++ | GBA, VM | PlayStation, C++ | PlayStation, VM |
+|---|---|---|---|---|
+| an iteration with an int `^` | 10.1 | 35.4 | 3.6 | 11.5 |
+| `list[int]` write | 2.1 | 34.8 | 1.2 | 13.7 |
+| two list reads and an int `*` | 12.4 | 114 | 0.1 | 39.6 |
+| list read and `// 7` | 69.4 | 144 | 8.0 | 36.7 |
+| function call with an int `+` | 7.4 | 96.1 | 1.0 | 31.0 |
+| method call, `self.x += n` | 8.9 | 122 | 1.8 | 43.9 |
+| object of two fields made | 23.7 | 189 | 10.2 | 79.8 |
+| `dict[int, int]` read | 35.2 | 74.9 | 11.2 | 24.3 |
+| `dict[str, int]` read | 141 | 203 | 28.1 | 65.3 |
+| float `+` | 7.9 | 22.5 | 3.7 | 10.0 |
+| float `*` | 8.7 | 22.7 | 7.6 | 12.8 |
+| float `/` | 37.2 | 67.7 | 17.2 | 23.3 |
+| `str(int)` | 577 | 662 | 145 | 195 |
+| f-string of two ints | 611 | 900 | 174 | 333 |
+
+- **Floats cost less than feared:** in software, an addition or a multiplication is 130 to 150
+  cycles on the GBA with the helpers in the fast RAM. From the cartridge they took 19 and 15 µs,
+  and a division 136.
+- **64-bit ints are felt in division,** some 1,100 cycles on the GBA, and in `str()`, which
+  divides for each digit. Additions and comparisons are pairs of instructions.
+- **The bus is most of the GBA's cost.** An instruction from the cartridge waits; what is worth
+  the fast RAM has to be chosen, and 14 KiB is about what is left of it.
+- **On the GBA the VM is 2 to 17 times slower than C++** on calls, objects, lists and ints, and 1.1 to 2.9
+  times on dicts, strings and floats, where most of the time is the runtime's in both.
+
+## 5. Does a collection fit in a frame?
+
+A frame is 16.7 ms. A whole collection with a chain of small objects kept (`bench/pauses.py`), in
+milliseconds:
+
+| live objects | GBA, 208 KiB arena | GBA, 64 KiB | PlayStation, 1 MiB | PlayStation, 128 KiB |
+|---|---|---|---|---|
+| none | 5.4 | 4.4 | 24.3 | 7.3 |
+| 100 | 10.5 | 9.5 | 27.1 | 10.1 |
+| 500 | 26.7 | 25.7 | 36.4 | 19.4 |
+| 1000 | 46.9 | 46.0 | 47.9 | 30.8 |
+| 4000 | 168.3 | does not fit | 116.5 | 100.6 |
+
+**Only when little is live:** some 300 small objects on the GBA and 400 on the PlayStation fill a
+whole frame, with nothing left for the program. 40 µs an object on the GBA is 680 cycles, 23 µs on the
+PlayStation 780.
+
+In a game the garbage counts as well, and so the arena's size: a larger one collects less often
+and longer. The GBA game (`games/gba/shooter.py`: 24 invaders, an object for each shot and spark,
+1,800 frames) and the PlayStation's demo (`games/ps1/spinner.py`: 28 shaded triangles a frame, 48
+new points a frame and more, 900 frames):
+
+| | arena | work, of a frame | collections | longest | frames late |
+|---|---|---|---|---|---|
+| shooter | 208 KiB | 11% | 2 | 25.4 ms | 2 |
+| shooter | 64 KiB | 11% | 7 | 11.5 ms | 0 |
+| shooter | 32 KiB | 11% | 14 | 8.9 ms | 0 |
+| spinner | 1 MiB | 57% | 8 | 60.0 ms | 8 |
+| spinner | 256 KiB | 58% | 33 | 20.4 ms | 33 |
+| spinner | 64 KiB | 63% | 137 | 10.6 ms | 137 |
+
+So a small game with a small arena runs at 60 frames a second and drops none. A program that fills
+half a frame and allocates in each one drops a frame at every collection, whatever the arena. One
+that knows its quiet moments can choose them (`console.collect()`).
+
+## 6. What the runtime needs
+
+1. **A cheaper mark, or one in steps.** Marking is most of a pause: about 540 of the GBA's 680
+   cycles an object, in small functions that each find the arena and the block again.
+   Steps of a few milliseconds would need a write barrier, which the mini collector does not have.
+2. **Finding a block's start in a large free block.** On the PlayStation the pause grows by 19 µs
+   for each KiB of arena with the same objects live, in one program and not in another. The likely
+   cause, not proved: a stale word that points into the free block makes `prev_start` walk the
+   bitmap back to its start. A second bitmap with a bit for each word would bound it.
+3. **A stack check on the C++ path.** The recursion limit counts calls. `bare/` lowers it to the
+   stack's size over 192 bytes, 65 on the GBA, which ordinary recursion stays within; recursion
+   through the key function of `sorted()` takes more a level and overwrites the runtime's data.
+   The VM asks `snakehead_stack_left()`; `enter()` could under `SNAKEHEAD_MCU`.
+4. **Float text without 119 KB of tables,** for a program that prints few floats.
+5. **Out of C heap** ends in a C++ exception nobody catches: a silent exit with status 1 on the GBA, a
+   breakpoint fault on the PlayStation. It should be the fatal error the arena gives.
+
+Python's exceptions are no difficulty: they are jumps of the runtime's own, and work on both.
+
+Two changes of the shared runtime came out of this:
+
+- A `list[i32]` had no text of its items where `int32_t` is a `long`, which is every 32-bit newlib
+  target (`str.hpp`).
+- With `SNAKEHEAD_MCU` the mini collector keeps the count that a safe point tests. Before, each
+  iteration of a loop called the collector to learn that nothing was due: 21.8 µs an iteration on the
+  GBA against 10.1. When it collects is unchanged.
+
+## 7. Worth supporting?
+
+**The GBA: not as a target to promise, but worth keeping as a board.** It needs only packages of
+the distribution, runs headless, and counts cycles, which QEMU does not: it shows what a change of the
+collector or the runtime costs on a small core. Point 1 above decides whether it can be more than
+that. For games compiled code is what fits: at a
+tenth of its speed (an estimate from the table, no game was run on the VM) the shooter would fill its frame.
+
+**The PlayStation: an experiment to leave as it is.** The machine suits the runtime better (2 MiB,
+three to four times the speed), but its toolchain has to be built, its emulator needs a changed
+OpenBIOS, and its timings are the least certain. It showed that the runtime builds and runs on a
+second 32-bit architecture without a change of its own.
