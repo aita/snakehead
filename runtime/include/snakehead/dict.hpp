@@ -581,7 +581,9 @@ template <class K>
 [[noreturn]] SNAKEHEAD_INLINE void fault_key(const K& key)
 {
     {   // the report's message, destroyed before the fault's longjmp (5.2 I1)
-        const auto message = repr_text(key);
+        // (a repr that raises, an int's past 4300 digits or a __repr__'s, is no KeyError's business)
+        std::string message;
+        report_text([](const void* k, std::string& out) { out = repr_text(*static_cast<const K*>(k)); }, &key, message);
         fault_stage(message.data(), message.size());
     }
     // the KeyError's args: (key,), the key itself (any.hpp; a key Any cannot box gives the text)
@@ -1862,6 +1864,22 @@ bool py_eq(T* a, T* b)
         if (reflected_first(a, b))
             return eq(b, a);
     return eq(a, b);
+}
+
+// the same of two operands held differently (a local's pointer and a field's member<T>), or of a
+// class and one it derives from: both as pointers to the base
+template <class A, class B>
+    requires (!std::is_same_v<A, B>)
+             && (std::is_convertible_v<decltype(detail::raw_object(std::declval<const A&>())), decltype(detail::raw_object(std::declval<const B&>()))>
+                 || std::is_convertible_v<decltype(detail::raw_object(std::declval<const B&>())), decltype(detail::raw_object(std::declval<const A&>()))>)
+bool py_eq(const A& a, const B& b)
+{
+    using X = decltype(detail::raw_object(a));
+    using Y = decltype(detail::raw_object(b));
+    if constexpr (std::is_convertible_v<X, Y>)
+        return py_eq(static_cast<Y>(detail::raw_object(a)), detail::raw_object(b));
+    else
+        return py_eq(detail::raw_object(a), static_cast<X>(detail::raw_object(b)));
 }
 
 template <class T>

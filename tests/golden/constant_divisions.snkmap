@@ -1,0 +1,13 @@
+snakehead-sourcemap 1
+file constant_divisions.cppm constant_divisions.py
+42 24 class K:
+file constant_divisions.impl.cpp constant_divisions.py
+g 27
+g 33
+52 19 def f(a: float = Y, b: float = _Z, c: float = W) -> float:
+57 20 return a + b + c
+f 53 58 19 f
+61 15 H: Final = 1 / 3 < 0.5
+69 29 print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
+f 62 73 1 <module>
+76 15 H: Final = 1 / 3 < 0.5

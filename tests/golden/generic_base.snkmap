@@ -70,19 +70,19 @@ f 471 476 35 kind
 f 480 495 38 show
 498 42 def info(cls) -> str:
 506 43 return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-f 499 516 42 info
-519 45 def is_int(self) -> bool:
-524 46 return type(self) is IntBox
-f 520 525 45 is_int
-528 48 def same(self) -> "Box[T]":
-533 49 return self
-f 529 534 48 same
-537 6 class Box[T]:
-f 538 543 6 $get0_cap
-f 547 552 6 $get0_tags
-558 145 def first[T](b: Box[T]) -> T:
-566 146 return b.get()
-f 559 572 145 first
+f 499 519 42 info
+522 45 def is_int(self) -> bool:
+527 46 return type(self) is IntBox
+f 523 528 45 is_int
+531 48 def same(self) -> "Box[T]":
+536 49 return self
+f 532 537 48 same
+540 6 class Box[T]:
+f 541 546 6 $get0_cap
+f 550 555 6 $get0_tags
+561 145 def first[T](b: Box[T]) -> T:
+569 146 return b.get()
+f 562 575 145 first
 file generic_base.impl.cpp generic_base.py
 0 182 main()
 37 70 def __init__(self, name: str, n: int) -> None:

@@ -960,6 +960,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* a ClassVar: a static constant of the struct *)
     ([], C.Id (cls_cpp c ^ "::" ^ const_member c kname), if e.ty = TInt then KRaw else KNone)
   | Const { kvalue = { e = BigInt b; _ }; _ } -> ([], C.Id (big_literal b), KInt)   (* past 64 bits: the literal again *)
+  | Const k when Semantic.Cpp_shape.constant_by_value k ->
+    lexpr_k fx sx (match k.kint with Some n -> { e with e = Int n } | None -> { k.kvalue with loc = e.loc })
   | Const k -> ([], C.Id (const_cpp k), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
@@ -1249,7 +1251,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let m = match op with Lt -> "lt_" | LtE -> "le_" | Gt -> "gt_" | _ -> "ge_" in
     (pre, C.Call ((if c.value then C.Dot (ca, m) else C.Arrow (ca, m)), [ cb ]), KNone)
   | Compare (op, ({ ty = TClass c; _ } as a), b)
-    when (c.dataclass && c.deq) || find_method c "__eq__" <> None || (op = NotEq && find_method c "__ne__" <> None) ->
+    when Semantic.Types.has_gen_eq c || find_method c "__eq__" <> None || (op = NotEq && find_method c "__ne__" <> None) ->
     (* the __eq__ @dataclass makes (eq_, field by field) or the class's own; != calls the class's
        __ne__ where it has one, as CPython does, or the default one a __ne__ below overrides
        (Hir.ne_defaults: virtual), and otherwise negates eq_. A method whose other is Any takes
@@ -1259,6 +1261,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, (cb, kb) = match xs with [ (x, _); y ] -> (x, y) | _ -> assert false in
     let compare ca cb =
+      if (match b.ty with TOptional _ -> true | _ -> false) then
+        (* b may be None, which no eq_ takes *)
+        let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+        if op = NotEq then C.Un ("!", eq) else eq
+      else
       let call name (m : meth option) =
         let arg = match m with
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
@@ -1303,7 +1310,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* containers, and unions that hold objects: as Python compares them (snakehead::py_eq) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+    (* (a None beside an object that may be one: its pointer, for the template's one type) *)
+    let typed (x : expr) (other : expr) c = match (x.e, other.ty) with
+      | None_, TOptional (TClass k) when not k.value -> C.Call (C.Id ("static_cast<" ^ cls_cpp k ^ "*>"), [ c ])
+      | _ -> c in
+    let eq = C.Call (C.Id "snakehead::py_eq", [ typed a b ca; typed b a cb ]) in
     (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
   | Compare (op, a, b) when is_u64_read a || is_u64_read b ->
     (* a u64 compared by value over its whole range: std::cmp_less and the rest *)
@@ -1785,12 +1796,13 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
+  | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ } when machine64 fx.place (List.hd args) -> lexpr_k fx sx (List.hd args)
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
   let args = match callee, args with
-    | Super m, self :: xs when m.mname = "__exit__" ->
+    | Super m, self :: xs when m.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_anys m) ->
       self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
           | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
           | _ -> x) xs
@@ -1881,7 +1893,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
       let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m in
-      let cargs = if m.mname <> "__exit__" then cargs else
+      let cargs = if m.mname <> "__exit__" || Semantic.Cpp_shape.exit_takes_anys m then cargs else
           List.hd cargs :: List.mapi (fun i ((x : expr), c) -> match Semantic.Cpp_shape.exit_argument i x with
               | Some (Given v) when (List.nth m.msig.params i).pty = TAny -> C.Id (Semantic.Cpp_shape.exit_given v)
               | _ -> c) (List.combine (List.tl args) (List.tl cargs)) in

@@ -176,6 +176,10 @@ SNAKEHEAD_COLD std::int64_t big_to_i64(bigint::word w);
 SNAKEHEAD_COLD std::int64_t big_to_index(bigint::word w);   // as index() and repeat_count() below
 SNAKEHEAD_COLD std::int64_t big_to_count(bigint::word w);
 double big_to_float(bigint::word w);         // as to_float() below
+// a << n, n not negative, and a / b, b not 0: their OverflowErrors as faults too (no code tests
+// after those).
+bigint::word big_lshift(bigint::word a, bigint::word n);
+SNAKEHEAD_COLD double big_truediv(bigint::word a, bigint::word b);
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -761,7 +765,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift(Int a, Int n, Int& o
             }
         }
     }
-    out = Int::of_word(bigint::lshift(a.word(), n.word()));
+    out = Int::of_word(detail::big_lshift(a.word(), n.word()));
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift(Int a, Int n)
@@ -1314,7 +1318,11 @@ SNAKEHEAD_INLINE double to_float(Int i)
         return static_cast<double>(i.value());
     return detail::big_to_float(i.word());
 }
+// The same with the OverflowError left pending: for code of the host's side, which no fault may
+// leave.
+SNAKEHEAD_RAISES inline double to_float_pending(Int i) { return bigint::to_double(i.word()); }
 #else
+inline double to_float_pending(Int i) { return static_cast<double>(i.value()); }
 inline double to_float(Int i) { return static_cast<double>(i.value()); }
 #endif
 
@@ -1337,8 +1345,8 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool truediv(Int a, Int b, doubl
         return raise_zero_division(), false;
 #if SNAKEHEAD_BIGINT
     if (!a.is_small() || !b.is_small()) [[unlikely]] {
-        out = bigint::truediv(a.word(), b.word());   // OverflowError past a float's range
-        return !raised();
+        out = detail::big_truediv(a.word(), b.word());   // OverflowError past a float's range
+        return true;
     }
 #endif
     if (detail::exact(a.value()) && detail::exact(b.value()))
@@ -1363,7 +1371,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_u64_int(std::uint64_t a, Int b)
         return raise_zero_division(), 0.0;
 #if SNAKEHEAD_BIGINT
     if (!b.is_small()) [[unlikely]]
-        return bigint::truediv(bigint::from_u64(a), b.word());
+        return detail::big_truediv(bigint::from_u64(a), b.word());
 #endif
     return detail::truediv_magnitudes(a, detail::magnitude_(b.value()), b.value() < 0);
 }
@@ -1373,7 +1381,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_int_u64(Int a, std::uint64_t b)
         return raise_zero_division(), 0.0;
 #if SNAKEHEAD_BIGINT
     if (!a.is_small()) [[unlikely]]
-        return bigint::truediv(a.word(), bigint::from_u64(b));
+        return detail::big_truediv(a.word(), bigint::from_u64(b));
 #endif
     return detail::truediv_magnitudes(detail::magnitude_(a.value()), b, a.value() < 0);
 }

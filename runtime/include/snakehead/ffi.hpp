@@ -688,7 +688,7 @@ template <const CType& T, class N>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* cast_int(Int v)
 {
     if constexpr (std::is_floating_point_v<N>) {
-        const double x = to_float(v);
+        const double x = to_float_pending(v);
         if (raised()) [[unlikely]]
             return nullptr;
         const double d = static_cast<double>(static_cast<N>(x));
