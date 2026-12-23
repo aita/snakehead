@@ -33,6 +33,13 @@ def show(p: PurePath) -> None:
     print("  ", repr(p.parent), [str(q) for q in p.parents])
 
 
+def flavours() -> None:
+    w = PureWindowsPath("c:\\a\\b")
+    p = PurePosixPath("x", "y")
+    print(repr(PurePosixPath(w)), repr(PureWindowsPath(p)), repr(p / w), repr(w / p), repr(PurePosixPath("z", w, "a\\b")), p.joinpath(w), w.joinpath(p, "q/r"))
+    print(PurePosixPath("c:/a/b/c").is_relative_to(w), PurePosixPath(PureWindowsPath("a/b")).parts, w.match("A/B"))
+
+
 def pure() -> None:
     for text in ["", ".", "a", "a/b", "/", "//", "///a", "//a/b", "a//b/./c/", "../x", "a/..", ".x", "x.", "a.tar.gz", "..a", "a/.b.c", "/a/b.txt"]:
         show(PurePosixPath(text))
@@ -126,4 +133,5 @@ def files() -> None:
 
 
 pure()
+flavours()
 files()

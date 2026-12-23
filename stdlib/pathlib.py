@@ -43,6 +43,16 @@ class UnsupportedOperation(NotImplementedError):
     """
 
 
+def _text_of(arg: "str | PurePath | os.PathLike[str]", windows: bool) -> str:
+    """An argument's text, for a path of Windows' or of POSIX's."""
+    if isinstance(arg, str):
+        return arg
+    if isinstance(arg, PurePath):
+        # GH-103631: Convert separators for backwards compatibility.
+        return arg.as_posix() if arg._windows and not windows else arg._str
+    return arg.__fspath__()
+
+
 def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
     sep = "\\" if windows else "/"
     joined = sep.join(tail)
@@ -63,7 +73,7 @@ class PurePath:
     directly, regardless of your system.
     """
 
-    def __init__(self, *args: StrPath) -> None:
+    def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
         self._windows = False
         self._drv = ""
         self._root = ""
@@ -74,7 +84,7 @@ class PurePath:
         path = ""
         first = True
         for arg in args:
-            piece = arg if isinstance(arg, str) else arg.__fspath__()
+            piece = _text_of(arg, windows)
             if first:
                 path = piece
                 first = False
@@ -114,35 +124,35 @@ class PurePath:
     def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
         return self._made(_format(self._windows, drv, root, tail))
 
-    def _joined(self, others: list[StrPath]) -> str:
+    def _joined(self, others: "list[str | PurePath | os.PathLike[str]]") -> str:
         path = self._str
         for other in others:
-            piece = other if isinstance(other, str) else other.__fspath__()
+            piece = _text_of(other, self._windows)
             path = ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
         return path
 
-    def with_segments(self, *pathsegments: StrPath) -> Self:
+    def with_segments(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
         """Construct a new path object from any number of path-like objects.
         Subclasses may override this method to customize how new path objects
         are created from methods like `iterdir()`."""
         path = ""
         for i, segment in enumerate(pathsegments):
-            piece = segment if isinstance(segment, str) else segment.__fspath__()
+            piece = _text_of(segment, self._windows)
             path = piece if i == 0 else ntpath.join(path, piece) if self._windows else posixpath.join(path, piece)
         return self._made(path)
 
-    def joinpath(self, *pathsegments: StrPath) -> Self:
+    def joinpath(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
         """Combine this path with one or several arguments, and return a
         new path representing either a subpath (if all arguments are relative
         paths) or a totally different path (if one of the arguments is
         anchored)."""
         return self._made(self._joined(list(pathsegments)))
 
-    def __truediv__(self, key: StrPath) -> Self:
+    def __truediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
         return self._made(self._joined([key]))
 
-    def __rtruediv__(self, key: StrPath) -> Self:
-        piece = key if isinstance(key, str) else key.__fspath__()
+    def __rtruediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
+        piece = _text_of(key, self._windows)
         return self._made(ntpath.join(piece, self._str) if self._windows else posixpath.join(piece, self._str))
 
     def _kind(self) -> str:
