@@ -371,3 +371,11 @@ Needs Rocq 9 (`opam install rocq-prover`) and dune 3.21 or later:
 ```
 dune build --root formal
 ```
+
+There is no `Admitted` and no axiom but Rocq's primitive floats and integers (`Print
+Assumptions` on the theorems of `Soundness.v`, `Checker.v`, `Raises.v`, `Escape.v` and
+`Inference.v`). Another Rocq 9 release may wrap the extracted OCaml's lines elsewhere; the code
+is the same but for white space.
+
+`tests/formal_test.py --corpus --reasons` runs the gate on every test program, as many at a time
+as the machine has cores, and lists why functions are outside the slice.

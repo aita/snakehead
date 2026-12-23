@@ -341,6 +341,14 @@ let () =
        | Formal.Interp.Raised (text, status) ->
          if text <> "" then prerr_endline text;
          exit status
+       | Formal.Interp.Interrupted text ->
+         prerr_endline text;
+         if Sys.win32 then exit 0xC000013A   (* STATUS_CONTROL_C_EXIT *)
+         else begin
+           Sys.set_signal Sys.sigint Sys.Signal_default;
+           Unix.kill (Unix.getpid ()) Sys.sigint;
+           exit 130
+         end
        | Formal.Interp.Not_run why -> prerr_endline ("snakehead interp: " ^ why); exit 2)
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does

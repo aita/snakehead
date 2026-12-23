@@ -6325,7 +6325,9 @@ let contains s sub =
   let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
   go 0
 
-type outcome = Finished | Raised of string * int  (* the exception's text (stderr) and the exit status *) | Not_run of string
+type outcome = Finished | Raised of string * int  (* the exception's text (stderr) and the exit status *)
+  | Interrupted of string  (* an uncaught KeyboardInterrupt's text: the process ends as Ctrl+C ends it *)
+  | Not_run of string
 
 let run (p : program) : string * outcome =
   let buf = Buffer.create 256 in
@@ -6514,9 +6516,7 @@ let run (p : program) : string * outcome =
            let text = match[@warning "-4"] F.show fp F.no_opq max_int false v h with F.Ok (s, _) -> Runtime.utf_8 s | _ -> "" in
            let mro = F.exc_mro x in
            if List.exists (fun e -> e = xb "KeyboardInterrupt") mro then
-             Raised ("Traceback (most recent call last):
-" ^ name ^ (if text = "" then "" else ": " ^ text),
-                     if Sys.win32 then 0xC000013A else 130)
+             Interrupted ("Traceback (most recent call last):\n" ^ name ^ (if text = "" then "" else ": " ^ text))
            else if name = "SystemExit" then
              let args = match F.exc_args h v with Some a -> a | None -> [] in
              (match[@warning "-4"] args with

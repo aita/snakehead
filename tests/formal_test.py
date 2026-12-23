@@ -2,7 +2,7 @@
 
 tests/formal/*.py against their *.txt, the expected `snakehead check --formal` output, and each
 of them that `snakehead interp` runs against CPython (stdout and exit status). With --corpus,
-also every program of tests/cases, tests/expect and tests/infer: none of its functions may be
+also every program of tests/cases, tests/expect, tests/infer and tests/corpus (the last not run): none of its functions may be
 rejected by the verified checker, none typed otherwise by the inference proved sound (its
 unannotated locals, parameters and return types inferred again, --formal-infer), no compiler raise set may miss a class the verified analysis finds, no object
 the compiler places in a frame may escape by the verified escape analysis, and each
@@ -15,7 +15,7 @@ output and exit status (built with `snakehead build`).
 Then `snakehead check --verified-infer` on each program of tests/infer, its note or its error
 against tests/formal/verified_infer.txt; with --corpus, on every program, none may fail.
 
-    python tests/formal_test.py [--update] [--corpus] [--snakehead PATH] [--python PATH]
+    python tests/formal_test.py [--update] [--corpus [--reasons] [--jobs N]] [--snakehead PATH] [--python PATH]
 """
 import argparse
 import os
@@ -23,6 +23,8 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -165,12 +167,64 @@ def verified_infer(snakehead: Path, update: bool) -> int:
     return 0
 
 
+def corpus_program(snakehead: Path, python: str, f: Path) -> tuple[Counter[str], Counter[str], str]:
+    """The gate on one program: its counts ("failed" among them), why its functions are outside the
+    slice, and what to print."""
+    n: Counter[str] = Counter()
+    why: Counter[str] = Counter()
+    out = ""
+    r = check(snakehead, f)
+    # an opaque part's verdicts: verified alone, or given the compiler's summaries of it
+    given = "verified given the compiler's"
+    n["accepted"] = r.stdout.count(": accepted")
+    n["opaque"] = len(re.findall(r": accepted with \d+ opaque part", r.stdout))
+    n["rejected"] = r.stdout.count(": REJECTED")
+    for m in re.finditer(r": outside the slice \((.*)\)$", r.stdout, re.M):
+        n["outside"] += 1
+        why[m.group(1)] += 1
+    n["trusted_r"] = r.stdout.count("raise set " + given)
+    n["trusted_f"] = r.stdout.count("frame placement " + given)
+    n["verified"] = r.stdout.count("raise set verified") - r.stdout.count("raise set " + given)
+    n["frames"] = (r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE") - r.stdout.count("placement not checked")
+                   - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
+    if "Fatal error: exception" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
+        n["failed"] += 1
+        return n, why, f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}"
+    if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
+        return n, why, out
+    i = infer_check(snakehead, f)
+    if "Fatal error: exception" in i.stderr or "DIFFERENT" in i.stdout:
+        out += f"FAIL {f.relative_to(ROOT)}: the verified inference and the compiler's types differ\n{i.stderr}{i.stdout}"
+        n["failed"] += 1
+    # --verified-infer would stop where the verified inference finds no type (tests/infer's
+    # are held to tests/formal/verified_infer.txt instead)
+    elif ": not inferred" in i.stdout and f.parent != ROOT / "tests" / "infer":
+        out += f"FAIL {f.relative_to(ROOT)}: the verified inference finds no type (--verified-infer stops)\n{i.stdout}"
+        n["failed"] += 1
+    # what the compiler's (unverified) inference still fills, outside the verified slice
+    n["left"] = len(re.findall(r"^left to the compiler's inference", i.stdout, re.M))
+    n["same"], n["holes"] = inferred_counts(i)
+    if f.parent == ROOT / "tests" / "corpus":  # demos: checked and typed, not run (they are long)
+        return n, why, out
+    i = interp(snakehead, f)
+    if i.returncode != 2:
+        n["runs"] += 1
+        how, d = oracle(i, python, f, snakehead)
+        n["by_expect"] += how == "expect"
+        if d is not None:
+            out += f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}"
+            n["failed"] += 1
+    return n, why, out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--corpus", action="store_true")
+    ap.add_argument("--reasons", action="store_true", help="with --corpus, why functions are outside the slice")
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="programs of the corpus checked at a time")
     args = ap.parse_args()
     failed = 0
     files = sorted((ROOT / "tests" / "formal").glob("*.py"))
@@ -196,52 +250,24 @@ def main() -> int:
     failed += verified_infer(args.snakehead, args.update)
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
-        corpus += sorted((ROOT / "tests" / "infer").glob("*.py"))
-        accepted = verified = frames = runs = trusted_r = trusted_f = by_expect = same = holes = left = 0
-        for f in corpus:
-            r = check(args.snakehead, f)
-            accepted += r.stdout.count(": accepted")
-            # an opaque part's verdicts: verified alone, or given the compiler's summaries of it
-            given = "verified given the compiler's"
-            trusted_r += r.stdout.count("raise set " + given)
-            trusted_f += r.stdout.count("frame placement " + given)
-            verified += r.stdout.count("raise set verified") - r.stdout.count("raise set " + given)
-            frames += (r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE") - r.stdout.count("placement not checked")
-                       - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
-            if "Fatal error: exception" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
-                print(f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}")
-                failed += 1
-                continue
-            if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
-                continue
-            n = infer_check(args.snakehead, f)
-            if "Fatal error: exception" in n.stderr or "DIFFERENT" in n.stdout:
-                print(f"FAIL {f.relative_to(ROOT)}: the verified inference and the compiler's types differ\n{n.stderr}{n.stdout}")
-                failed += 1
-            # --verified-infer would stop where the verified inference finds no type (tests/infer's
-            # are held to tests/formal/verified_infer.txt instead)
-            elif ": not inferred" in n.stdout and f.parent != ROOT / "tests" / "infer":
-                print(f"FAIL {f.relative_to(ROOT)}: the verified inference finds no type (--verified-infer stops)\n{n.stdout}")
-                failed += 1
-            # what the compiler's (unverified) inference still fills, outside the verified slice
-            left += len(re.findall(r"^left to the compiler's inference", n.stdout, re.M))
-            a, b = inferred_counts(n)
-            same += a
-            holes += b
-            i = interp(args.snakehead, f)
-            if i.returncode == 2:
-                continue
-            runs += 1
-            how, d = oracle(i, args.python, f, args.snakehead)
-            by_expect += how == "expect"
-            if d is not None:
-                print(f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}")
-                failed += 1
-        print(f"corpus: {len(corpus)} programs, {accepted} functions accepted by the verified checker, "
-              f"{verified} raise sets verified (and {trusted_r} given the compiler's for opaque parts), "
-              f"{frames} frame placements verified (and {trusted_f} given the compiler's), {runs} programs run by the verified interpreter "
-              f"({by_expect} of them held to their `# expect:` line), {same} functions typed the same by the verified "
-              f"inference ({holes} with something to infer), {left} definitions with types left to the compiler's inference")
+        corpus += sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+        n: Counter[str] = Counter()
+        reasons: Counter[str] = Counter()
+        with ThreadPoolExecutor(args.jobs) as pool:
+            for c, why, out in pool.map(lambda f: corpus_program(args.snakehead, args.python, f), corpus):
+                n += c
+                reasons += why
+                print(out, end="")
+        failed += n["failed"]
+        print(f"corpus: {len(corpus)} programs, {n['accepted']} functions accepted by the verified checker "
+              f"({n['opaque']} of them with opaque parts), {n['rejected']} rejected, {n['outside']} outside the slice, "
+              f"{n['verified']} raise sets verified (and {n['trusted_r']} given the compiler's for opaque parts), "
+              f"{n['frames']} frame placements verified (and {n['trusted_f']} given the compiler's), {n['runs']} programs run by the verified interpreter "
+              f"({n['by_expect']} of them held to their `# expect:` line), {n['same']} functions typed the same by the verified "
+              f"inference ({n['holes']} with something to infer), {n['left']} definitions with types left to the compiler's inference")
+        if args.reasons:
+            for why, k in reasons.most_common():
+                print(f"{k:5} {why}")
     return 1 if failed else 0
 
 
