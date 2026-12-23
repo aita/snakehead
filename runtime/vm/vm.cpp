@@ -240,6 +240,7 @@ Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
 // member: into a union of typed code, where a tuple's list stays the same list
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member = false);
+Word box_dynamic(Word v, const Image* im, std::uint32_t t);
 Word box_field(Word v, const Image* im, std::uint32_t t);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
@@ -5966,7 +5967,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             im = fr->fn->image;
             VM_JIT_HERE();
             if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
-                R[ret] = mode == M_BOXRET ? box_as(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
+                R[ret] = mode == M_BOXRET ? box_dynamic(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (g != nullptr)
                     R[ret + 1] = wi(1);
                 // between frames, as the C++ path (every 64th return, to keep calls cheap): a
@@ -6051,7 +6052,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 R[ret].u = 0;
                 break;
             }
-            R[ret] = mode == M_FORANY && g->fn->ytype != 0 ? box_as(v, g->fn->image, g->fn->ytype - 1) : v;
+            R[ret] = mode == M_FORANY && g->fn->ytype != 0 ? box_dynamic(v, g->fn->image, g->fn->ytype - 1) : v;
             if (mode == M_FOR || mode == M_FORANY)
                 R[ret + 1] = wi(0);
             break;

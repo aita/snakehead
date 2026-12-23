@@ -27,9 +27,8 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::Any> snk_h_comp_9_25;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
-              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::Any, snakehead::str,
-              snakehead::str, snakehead::Any, ::snk::pprint::PrettyPrinter*, snakehead::Any,
-              snakehead::Any, snakehead::str, snakehead::Any, snakehead::str,
+              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::str, snakehead::str,
+              ::snk::pprint::PrettyPrinter*, snakehead::str, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_25);
     for (std::int64_t snk_h_v_x_9_25 = 0; snk_h_v_x_9_25 < 20; snk_h_v_x_9_25++) {
@@ -38,6 +37,7 @@ void main()
     }
     snakehead::list<snakehead::Any> numbers = snk_h_comp_9_25;
     snakehead::shadow::root<1>(snk_roots_, numbers);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::Any> data = snakehead::dict<snakehead::str, snakehead::Any>{{"numbers", snakehead::box(numbers)},
                                                                                                            {"text", snakehead::box(snakehead::str("the quick brown fox jumped over the lazy dog ") * 4)},
                                                                                                            {"a", snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"nested", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(2.5), snakehead::Any(), snakehead::box(true)})}, {"empty", snakehead::box(snakehead::list<snakehead::Any>())}, {"long", snakehead::box(snakehead::str("x") * 90)}})}};
@@ -59,37 +59,33 @@ void main()
                           std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
                           false, true, false);
     snakehead::shadow::root<2>(snk_roots_, data);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: print(pformat([1, "a", None]), pformat(1234567, underscore_numbers=True), isreadable(numbers))
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("a")), snakehead::Any()})});
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::str pformat_1 = ::snk::pprint::pformat(tmp_1, 1, 80, std::variant<snakehead::Int,
+    snakehead::str pformat_1 = ::snk::pprint::pformat(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("a")), snakehead::Any()}),
+                                                      1, 80, std::variant<snakehead::Int,
                                                       std::monostate>{std::in_place_index<1>},
                                                       false, true, false);
-    snakehead::shadow::root<4>(snk_roots_, pformat_1);
+    snakehead::shadow::root<3>(snk_roots_, pformat_1);
     SNK_CHECK(18);
+    snakehead::shadow::safe_point();
     snakehead::str pformat_2 = ::snk::pprint::pformat(snakehead::box(snakehead::Int(1234567)), 1,
                                                       80, std::variant<snakehead::Int,
                                                       std::monostate>{std::in_place_index<1>},
                                                       false, true, true);
-    snakehead::shadow::root<5>(snk_roots_, pformat_2);
+    snakehead::shadow::root<4>(snk_roots_, pformat_2);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(numbers)});
-    snakehead::shadow::root<6>(snk_roots_, tmp_2);
+    bool isreadable_1 = ::snk::pprint::isreadable(snakehead::box(numbers));
     snakehead::shadow::root<1>(snk_roots_, numbers);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    bool isreadable_1 = ::snk::pprint::isreadable(tmp_2);
-    SNK_CHECK(18);
     snakehead::print(pformat_1, pformat_2, isreadable_1);
-    snakehead::shadow::root<4>(snk_roots_, pformat_1);
-    snakehead::shadow::root<5>(snk_roots_, pformat_2);
+    snakehead::shadow::root<3>(snk_roots_, pformat_1);
+    snakehead::shadow::root<4>(snk_roots_, pformat_2);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::pprint::PrettyPrinter* printer = snakehead::init_rooted(snakehead::make<::snk::pprint::PrettyPrinter>(),
                                                                    snakehead::box(snakehead::Int(1)),
@@ -98,58 +94,40 @@ void main()
                                                                    std::monostate>{std::in_place_index<1>},
                                                                    snakehead::Any(), false, true,
                                                                    false);
-    snakehead::shadow::root<7>(snk_roots_, printer);
+    snakehead::shadow::root<5>(snk_roots_, printer);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    // L20: printer.pprint(["one", "two", "three", "four"])
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("one")), snakehead::box(snakehead::str("two")), snakehead::box(snakehead::str("three")), snakehead::box(snakehead::str("four"))})});
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    printer->pprint(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("one")),
+                                                                   snakehead::box(snakehead::str("two")),
+                                                                   snakehead::box(snakehead::str("three")),
+                                                                   snakehead::box(snakehead::str("four"))}));
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    printer->pprint(tmp_3);
-    SNK_CHECK(20);
     // L21: print(printer.pformat(numbers) == pformat(numbers, width=20))
-    snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(numbers)});
-    snakehead::shadow::root<9>(snk_roots_, tmp_4);
+    snakehead::str pformat_3 = printer->pformat(snakehead::box(numbers));
+    snakehead::shadow::root<6>(snk_roots_, pformat_3);
     snakehead::shadow::root<1>(snk_roots_, numbers);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::str pformat_3 = printer->pformat(tmp_4);
-    snakehead::shadow::root<10>(snk_roots_, pformat_3);
-    SNK_CHECK(21);
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(numbers)});
-    snakehead::shadow::root<11>(snk_roots_, tmp_5);
-    snakehead::shadow::root<1>(snk_roots_, numbers);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::str pformat_4 = ::snk::pprint::pformat(tmp_5, 1, 20, std::variant<snakehead::Int,
+    snakehead::str pformat_4 = ::snk::pprint::pformat(snakehead::box(numbers), 1, 20,
+                                                      std::variant<snakehead::Int,
                                                       std::monostate>{std::in_place_index<1>},
                                                       false, true, false);
-    snakehead::shadow::root<12>(snk_roots_, pformat_4);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, pformat_4);
+    snakehead::shadow::root<1>(snk_roots_, numbers);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     snakehead::print(pformat_3 == pformat_4);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_7 = snakehead::list<snakehead::str>{"", "short", "two\nlines\nhere"};
-        snakehead::shadow::root<13>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_7);
         for (snakehead::str word : snk_held_7) {
-            snakehead::shadow::root<14>(snk_roots_, word);
+            snakehead::shadow::root<9>(snk_roots_, word);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(22);
             // L23: print(pformat(word, width=10))
@@ -157,7 +135,7 @@ void main()
                                                               std::variant<snakehead::Int,
                                                               std::monostate>{std::in_place_index<1>},
                                                               false, true, false);
-            snakehead::shadow::root<14>(snk_roots_, word);
+            snakehead::shadow::root<9>(snk_roots_, word);
             SNK_CHECK(23);
             snakehead::print(pformat_5);
         }

@@ -44,157 +44,157 @@ f 275 324 41 __str__
 357 46 return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
 f 328 397 44 scaled
 414 50 def __init__(self):
-422 51 self.items = []
-f 415 428 50 __init__
-431 53 def add(self, x, times=1):
-443 54 while times > 0:
-451 55 self.items.append(x)
-453 56 times -= 1
-459 57 return self
-f 432 460 53 add
-463 59 def __len__(self):
-471 60 return len(self.items)
-f 464 477 59 __len__
-480 62 def __contains__(self, x):
-489 63 return x in self.items
-f 481 495 62 __contains__
-498 65 def __getitem__(self, i):
-507 66 return self.items[i]
-f 499 513 65 __getitem__
-516 68 def __setitem__(self, i, v):
-525 69 self.items[i] = v
-f 517 530 68 __setitem__
-533 71 def __delitem__(self, i):
-541 72 del self.items[i]
-f 534 545 71 __delitem__
-548 74 def __call__(self, x):
-557 75 return self.items.count(x)
-f 549 563 74 __call__
-579 79 def __bool__(self):
-584 80 return False
-f 580 585 79 __bool__
-600 87 def __init__(self, size):
-605 88 self.size = size
-f 601 606 87 __init__
-609 90 def describe(self):
-618 91 return self.name + " of " + str(self.sides) + " sides, size " + str(self.size)
-f 610 668 90 describe
-671 93 def area(self):
-676 94 return 0
-f 672 677 93 area
-680 96 def __repr__(self):
-690 97 return type(self).__name__ + "(" + str(self.size) + ")"
-f 681 699 96 __repr__
-715 104 def area(self):
-723 105 return self.size * self.size
-f 716 728 104 area
-744 108 def money():
-756 109 a = Money(150)
-778 110 b = Money(275, "EUR")
-787 111 print(a + b, a + 5, 5 + a, b - a, -a)
-817 112 print(repr(a + b), [a, b], str(a), f"{a}")
-848 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
-887 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
-920 115 seen = {a: "a", b: "b"}
-925 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
-967 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
+421 51 self.items = []
+f 415 424 50 __init__
+427 53 def add(self, x, times=1):
+439 54 while times > 0:
+447 55 self.items.append(x)
+449 56 times -= 1
+455 57 return self
+f 428 456 53 add
+459 59 def __len__(self):
+467 60 return len(self.items)
+f 460 473 59 __len__
+476 62 def __contains__(self, x):
+485 63 return x in self.items
+f 477 491 62 __contains__
+494 65 def __getitem__(self, i):
+503 66 return self.items[i]
+f 495 509 65 __getitem__
+512 68 def __setitem__(self, i, v):
+521 69 self.items[i] = v
+f 513 526 68 __setitem__
+529 71 def __delitem__(self, i):
+537 72 del self.items[i]
+f 530 541 71 __delitem__
+544 74 def __call__(self, x):
+553 75 return self.items.count(x)
+f 545 559 74 __call__
+575 79 def __bool__(self):
+580 80 return False
+f 576 581 79 __bool__
+596 87 def __init__(self, size):
+601 88 self.size = size
+f 597 602 87 __init__
+605 90 def describe(self):
+614 91 return self.name + " of " + str(self.sides) + " sides, size " + str(self.size)
+f 606 664 90 describe
+667 93 def area(self):
+672 94 return 0
+f 668 673 93 area
+676 96 def __repr__(self):
+686 97 return type(self).__name__ + "(" + str(self.size) + ")"
+f 677 695 96 __repr__
+711 104 def area(self):
+719 105 return self.size * self.size
+f 712 724 104 area
+740 108 def money():
+751 109 a = Money(150)
+773 110 b = Money(275, "EUR")
+782 111 print(a + b, a + 5, 5 + a, b - a, -a)
+812 112 print(repr(a + b), [a, b], str(a), f"{a}")
+845 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
+884 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
+909 115 seen = {a: "a", b: "b"}
+914 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
+956 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
+982 118 try:
+985 119 a.scaled()
+l 983 988
+990 121 print("TE", e)
+l 989 992
 993 118 try:
-996 119 a.scaled()
-l 994 999
-1001 121 print("TE", e)
-l 1000 1003
-1004 118 try:
-1005 122 try:
-1008 123 a.scaled(1, 2)
-l 1006 1012
-1014 125 print("TE", e)
-l 1013 1016
-1017 122 try:
-1018 126 try:
-1021 127 a.scaled(1, mode="x")
-l 1019 1025
-1027 129 print("TE", e)
-l 1026 1029
-1030 126 try:
-1031 130 try:
-1034 131 a.scaled(1, k=2)
-l 1032 1038
-1040 133 print("TE", e)
-l 1039 1042
-1043 130 try:
-1044 134 try:
-1048 135 print(a < 3)
-l 1045 1054
-1056 137 print("AE", e)
-l 1055 1058
-1059 134 try:
-f 745 1060 108 money
-1063 140 def bags():
-1071 141 g = Bag()
-1092 142 g.add("x").add("y", times=2).add("z", 1)
-1107 143 h = Bag()
-1115 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
-1155 145 g[1] = "w"
-1159 146 del g[0]
-1163 147 print(g.items, len(g))
-1176 148 e = Empty()
-1182 149 if e:
-1186 150 print("empty is true")
-1189 152 print("empty is false")
-1193 153 print(not e, not g)
-f 1064 1212 140 bags
-1215 156 def shapes():
-1226 157 for s in [Shape(1), Square(3)]:
-1264 158 print(s.describe(), s.area(), s.sides, s.name)
-1285 159 sq = Square(2)
-1293 160 m = sq.area
-1298 161 print(m(), m)
-1306 162 sq.size = 5
-1310 163 print(m(), sq.describe())
-1322 164 sq.color = "red"
-1327 165 sq.size = sq.size + 1
-1340 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
-1376 167 setattr(sq, "weight", 9)
-1381 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
-1400 169 try:
-1404 170 print(Shape(1).color)
-l 1401 1420
-1422 172 print("AE", e)
-l 1421 1424
-1425 169 try:
+994 122 try:
+997 123 a.scaled(1, 2)
+l 995 1001
+1003 125 print("TE", e)
+l 1002 1005
+1006 122 try:
+1007 126 try:
+1010 127 a.scaled(1, mode="x")
+l 1008 1014
+1016 129 print("TE", e)
+l 1015 1018
+1019 126 try:
+1020 130 try:
+1023 131 a.scaled(1, k=2)
+l 1021 1027
+1029 133 print("TE", e)
+l 1028 1031
+1032 130 try:
+1033 134 try:
+1037 135 print(a < 3)
+l 1034 1043
+1045 137 print("AE", e)
+l 1044 1047
+1048 134 try:
+f 741 1049 108 money
+1052 140 def bags():
+1060 141 g = Bag()
+1081 142 g.add("x").add("y", times=2).add("z", 1)
+1096 143 h = Bag()
+1104 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
+1144 145 g[1] = "w"
+1148 146 del g[0]
+1152 147 print(g.items, len(g))
+1165 148 e = Empty()
+1171 149 if e:
+1175 150 print("empty is true")
+1178 152 print("empty is false")
+1182 153 print(not e, not g)
+f 1053 1201 140 bags
+1204 156 def shapes():
+1215 157 for s in [Shape(1), Square(3)]:
+1253 158 print(s.describe(), s.area(), s.sides, s.name)
+1274 159 sq = Square(2)
+1282 160 m = sq.area
+1287 161 print(m(), m)
+1295 162 sq.size = 5
+1299 163 print(m(), sq.describe())
+1311 164 sq.color = "red"
+1316 165 sq.size = sq.size + 1
+1329 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
+1365 167 setattr(sq, "weight", 9)
+1370 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
+1389 169 try:
+1393 170 print(Shape(1).color)
+l 1390 1409
+1411 172 print("AE", e)
+l 1410 1413
+1414 169 try:
+1415 173 try:
+1418 174 sq.missing()
+l 1416 1421
+1423 176 print("AE", e)
+l 1422 1425
 1426 173 try:
-1429 174 sq.missing()
-l 1427 1432
-1434 176 print("AE", e)
-l 1433 1436
-1437 173 try:
-1438 177 try:
-1441 178 sq.area(1)
-l 1439 1445
-1447 180 print("TE", e)
-l 1446 1449
-1450 177 try:
+1427 177 try:
+1430 178 sq.area(1)
+l 1428 1434
+1436 180 print("TE", e)
+l 1435 1438
+1439 177 try:
+1440 181 try:
+1443 182 sq()
+l 1441 1446
+1448 184 print("TE", e)
+l 1447 1450
 1451 181 try:
-1454 182 sq()
-l 1452 1457
-1459 184 print("TE", e)
-l 1458 1461
-1462 181 try:
+1452 185 try:
+1455 186 len(sq)
+l 1453 1458
+1460 188 print("TE", e)
+l 1459 1462
 1463 185 try:
-1466 186 len(sq)
-l 1464 1469
-1471 188 print("TE", e)
-l 1470 1473
-1474 185 try:
-f 1216 1475 156 shapes
-1478 0 
-1493 9 rate = 1
-1495 84 sides = 0
-1497 85 name = "shape"
-1499 101 sides = 4
-1501 102 name = "square"
-1503 192 money()
-1505 193 bags()
-1507 194 shapes()
-f 1479 1509 1 <module>
-1512 0 
+f 1205 1464 156 shapes
+1467 0 
+1482 9 rate = 1
+1484 84 sides = 0
+1486 85 name = "shape"
+1488 101 sides = 4
+1490 102 name = "square"
+1492 192 money()
+1494 193 bags()
+1496 194 shapes()
+f 1468 1498 1 <module>
+1501 0 

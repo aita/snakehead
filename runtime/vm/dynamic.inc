@@ -51,8 +51,64 @@ void call_native(Image::Native fn, Word* args, std::uint32_t n, Word* out)
         snakehead::raise_onward();
 }
 
+// Whether a value of type t in a typed container is not the Any it would be there (a word without
+// a tag, a tuple of such words): a list's elements (a dict's values: in_dict) of it are not
+// dynamic code's as they stand.
+bool typed_inside(const Image* im, std::uint32_t t, bool in_dict)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_INT: case T_FLOAT: case T_BOOL: return in_dict;   // (a list of them knows its kind)
+    case T_ENUM: case T_TUPOF: return true;
+    case T_TUPLE:
+        for (const std::uint32_t x : d.items)
+            if (typed_inside(im, x, true))
+                return true;
+        return false;
+    case T_LIST: return typed_inside(im, d.a, false);
+    case T_OPT: {
+        const TypeTag x = im->types[d.a].tag;
+        return x != T_INT && x != T_FLOAT && x != T_BOOL && typed_inside(im, d.a, in_dict);   // (an int | None is tagged)
+    }
+    case T_DICT: {
+        const TypeTag k = im->types[d.a].tag;
+        if (k == T_INT || k == T_BOOL || k == T_ENUM)
+            return true;
+        if (k == T_STR)
+            return typed_inside(im, d.b, true);
+        // (a dict of another key boxes its values, a list in one as it is)
+        const TypeTag v = im->types[d.b].tag;
+        return (v == T_LIST || v == T_DICT || v == T_OPT || v == T_ANY) && typed_inside(im, d.b, true);
+    }
+    case T_ANY:   // (its members with something typed inside)
+        for (const std::uint32_t x : d.items)
+            if (typed_inside(im, x, false))
+                return true;
+        return false;
+    default: return false;
+    }
+}
+
+// Whether dynamic code would read a typed dict of ints, floats, bools... in a value of type t:
+// the first such dict type, or -1
+std::int64_t typed_dict_in(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_DICT: return typed_inside(im, t, false) ? static_cast<std::int64_t>(t) : -1;
+    case T_LIST: case T_OPT: case T_TUPOF: return typed_dict_in(im, d.a);
+    case T_TUPLE: case T_ANY:
+        for (const std::uint32_t x : d.items)
+            if (const std::int64_t f = typed_dict_in(im, x); f >= 0)
+                return f;
+        return -1;
+    default: return -1;
+    }
+}
+
 // a typed register of type t (of image im) as an Any word
 Object* any_list_of(Object* o);
+std::string type_text(const Image* im, std::uint32_t t);
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
 {
     const TypeDesc& d = im->types[t];
@@ -80,15 +136,38 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
     }
     case T_TYPE: return box_type(tdesc_of(v));
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
-        if (!member && v.p != nullptr && im->types[d.a].tag == T_TUPLE) {   // of typed tuples: each boxed
+        if (member || v.p == nullptr || v.p->type == &ListObject<Word>::gc_type)
+            return v;
+        if (typed_inside(im, d.a, false)) {   // (tuples, enums' members: each by its type)
             list<Word> out;
             for (std::int64_t i = 0; i < list_size(v.p); i++)
-                out.append(box_as(list_get(v.p, i), im, d.a));
+                out.append(box_as(list_get(v.p, i), im, d.a, member));
             return wp(out.object());
         }
-        return !member && v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
+        return wp(any_list_of(v.p));
+    case T_ANY: {   // a union's list of tuples or enums' members
+        const std::int64_t m = member ? -1 : any_member(v, im, d);
+        return m >= 0 && im->types[static_cast<std::size_t>(m)].tag == T_LIST ? box_as(v, im, static_cast<std::uint32_t>(m), member) : v;
+    }
     default: return v;
     }
+}
+
+// A typed value read by dynamic code (a field, a result, what a generator yields) as an Any. A
+// typed dict of ints, floats or bools holds them without their tags, which nothing in the dict
+// says: a TypeError, as storing one as an Any is an error where the checker sees it.
+Word box_dynamic(Word v, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& type = im->types[t];
+    const TypeTag tag = type.tag;
+    if (tag == T_ANY && !type.items.empty()) {   // (a union's member of its own type)
+        const std::int64_t m = any_member(v, im, type);
+        return m < 0 ? v : im->types[static_cast<std::size_t>(m)].tag == T_TUPLE ? box_as(v, im, t) : box_dynamic(v, im, static_cast<std::uint32_t>(m));
+    }
+    if ((tag == T_DICT || tag == T_LIST || tag == T_OPT || tag == T_TUPLE || tag == T_TUPOF) && v.p != nullptr)
+        if (const std::int64_t d = typed_dict_in(im, t); d >= 0)
+            throw_text<TypeError>("a " + type_text(im, static_cast<std::uint32_t>(d)) + " read by dynamic code is not supported yet: make it a dict[str, Any]");
+    return box_as(v, im, t);
 }
 
 bool is_field_list(Word w) { return any_kind(w) == A_OBJ && w.p != nullptr && w.p->type == &FieldListW::gc_type; }
@@ -99,7 +178,10 @@ Word box_field(Word v, const Image* im, std::uint32_t t)
     const TypeDesc& d = im->types[t];
     if (d.tag == T_OPT)
         return v.p == nullptr ? v : box_field(v, im, d.a);
-    const Word x = box_as(v, im, t);
+    if (d.tag == T_ANY && !d.items.empty())   // (a union's list)
+        if (const std::int64_t m = any_member(v, im, d); m >= 0 && im->types[static_cast<std::size_t>(m)].tag == T_LIST)
+            return box_field(v, im, static_cast<std::uint32_t>(m));
+    const Word x = box_dynamic(v, im, t);
     if (d.tag != T_LIST || im->types[d.a].tag == T_ANY || x.p == nullptr || x.p == v.p)
         return x;
     FieldListW* out = snakehead::make<FieldListW>();
@@ -1091,7 +1173,8 @@ std::string type_text(const Image* im, std::uint32_t t)
     case T_DICT: return "dict[" + type_text(im, d.a) + ", " + type_text(im, d.b) + "]";
     case T_CLASS: return type_short_name(im->classrefs[d.a].desc);
     case T_OPT: return type_text(im, d.a) + " | None";
-    case T_ANY: return "Any";
+    case T_ANY: return d.items.size() == 1 ? type_text(im, d.items[0]) : "Any";
+    case T_ENUM: return as_str_text(im->consts[d.a]);
     default: return "this type";
     }
 }
@@ -1391,7 +1474,7 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
             for (std::uint32_t i = 0; i < n; i++)
                 all[i] = i < skip ? args[i] : dyn_convert(args[i], f->image, f->ptypes[i] - 1, nullptr);
             const Word r = call_function(f, all, n);
-            return f->rtype == 0 ? r : box_as(r, f->image, f->rtype - 1);
+            return f->rtype == 0 ? r : box_dynamic(r, f->image, f->rtype - 1);
         }
     }
     std::vector<Word> bound = bind_args(f, skip, args + skip, n - skip - static_cast<std::uint32_t>(kws.size()), kws);
@@ -1404,7 +1487,7 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
         all[i] = dyn_convert(all[i], f->image, t - 1, nullptr);
     }
     const Word r = call_function(f, all.data(), f->nparams);
-    return f->rtype == 0 ? r : box_as(r, f->image, f->rtype - 1);
+    return f->rtype == 0 ? r : box_dynamic(r, f->image, f->rtype - 1);
 }
 
 // a function value (a FnObj) called from dynamic code
@@ -1423,7 +1506,7 @@ Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const std::vector<std:
             bound[i] = dyn_convert(bound[i], f->image, t - 1, nullptr);
         }
         const Word r = call_value(fn, bound.data(), static_cast<std::uint32_t>(bound.size()));
-        return f->rtype == 0 ? r : box_as(r, f->image, f->rtype - 1);
+        return f->rtype == 0 ? r : box_dynamic(r, f->image, f->rtype - 1);
     }
     return dyn_call(f, args, n, 0, kws);
 }
@@ -1818,7 +1901,7 @@ bool dyn_compare(DOp op, Word a, Word b)
     if (ordered != nullptr) {   // two of one class, its fields as tuples
         const snakehead::recursion_guard depth;
         for (const std::uint32_t f : ordered->eq_fields) {
-            const Word x1 = box_as(field_value(a.p, f), ca->image, ca->field_types[f]), y1 = box_as(field_value(b.p, f), cb->image, cb->field_types[f]);
+            const Word x1 = box_dynamic(field_value(a.p, f), ca->image, ca->field_types[f]), y1 = box_dynamic(field_value(b.p, f), cb->image, cb->field_types[f]);
             if (!any_equal(x1, y1))
                 return dyn_compare(op, x1, y1);
         }
@@ -2240,7 +2323,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
         if (const Func* f = class_value(c, name)) {
             Word self = v;
             const Word r = call_function(f, &self, 1);
-            *out = f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+            *out = f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
             return true;
         }
         if (Word* x = extra_attr(c, v.p, name)) {
@@ -2258,7 +2341,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
                     snakehead::take_raised();
                     return false;
                 }
-                *out = f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+                *out = f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
                 return true;
             }
             *out = wp(new_fn(f, v.p, 0));
@@ -2299,7 +2382,7 @@ Word dyn_getattr(Word v, std::string_view name)
         if (const Func* f = class_value(c, name)) {
             Word self = v;
             const Word r = call_function(f, &self, 1);
-            return f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+            return f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
         }
         if (Word* x = extra_attr(c, v.p, name))
             return *x;
@@ -2307,7 +2390,7 @@ Word dyn_getattr(Word v, std::string_view name)
             if (is_property(c, name)) {   // a property: its getter's value
                 Word self = v;
                 const Word r = call_function(f, &self, 1);
-                return f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+                return f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
             }
             return wp(new_fn(f, v.p, 0));
         }
@@ -2517,7 +2600,7 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
     }
     if (n < f->nparams)
         flags |= D_FILL;
-    if (f->rtype != 0 && f->image->types[f->rtype - 1].tag != T_ANY)
+    if (f->rtype != 0 && (f->image->types[f->rtype - 1].tag != T_ANY || !f->image->types[f->rtype - 1].items.empty()))
         flags |= D_BOX;
     return flags;
 }
@@ -2997,7 +3080,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
         if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))   // a field holding a function
-            fn = box_as(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
+            fn = box_dynamic(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
         else if (Word* x = extra_attr(c, v.p, name))
             fn = *x;
         else if (Word* slot = class_attr(c, name))
@@ -3340,7 +3423,7 @@ bool gen_next(GenObj* g, Word* out)
         snakehead::raise_onward();
     if (g->state == G_FINISHED)
         return false;
-    *out = g->fn->ytype == 0 ? v : box_as(v, g->fn->image, g->fn->ytype - 1);
+    *out = g->fn->ytype == 0 ? v : box_dynamic(v, g->fn->image, g->fn->ytype - 1);
     return true;
 }
 
@@ -3425,7 +3508,7 @@ bool dyn_step(DynIter* it, Word* out)
         const Word r = call_function_pending(f, args, it->kind == DI_NEXT ? 1 : 2);
         if (!raised()) {
             it->index += it->kind == DI_GETITEM ? 1 : 0;
-            *out = f->rtype == 0 ? r : box_as(r, f->image, f->rtype - 1);
+            *out = f->rtype == 0 ? r : box_dynamic(r, f->image, f->rtype - 1);
             return true;
         }
         if (!snakehead::raised_is<StopIteration>() && !(it->kind == DI_GETITEM && snakehead::raised_is<IndexError>()))
