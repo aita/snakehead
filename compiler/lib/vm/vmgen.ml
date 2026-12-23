@@ -1893,6 +1893,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let dyn name rt xs = into fc (Semantic.Builtin_facts.call (Dyn name) rt loc xs) d in
   match b.bk with
   | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
+  | DictSet when is_adict (arg 0).ty && List.nth_opt order 0 = Some 0 -> dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box (arg 2) ]
   | DictSet when is_adict (arg 0).ty ->
     (* the value first, as CPython evaluates d[k] = v *)
     let rv = expr fc (arg 2) in
@@ -2089,6 +2090,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
+  | DictSet when List.nth_opt order 0 = Some 0 ->   (* a comprehension's: the key first *)
+    let rd = expr fc (arg 0) in
+    let k = reg_local fc (expr fc (arg 1)) (arg 1).ty loc in
+    let rk = expr fc k in
+    let rv = expr fc (arg 2) in
+    abc fc "DSET" rd rk rv
   | DictSet -> let rv = expr fc (arg 2) in let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in abc fc "DSET" rd rk rv
   | DelItem when base_ty (arg 0).ty = TByteArray -> bytes_native fc loc "b.erase" [ arg 0; arg 1 ] [ 0; 1 ] d
   | DelItem -> (

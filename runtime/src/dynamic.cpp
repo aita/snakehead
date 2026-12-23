@@ -91,10 +91,17 @@ int num_cmp(const Any& a, const Any& b)
         const Int x = int_val(a), y = int_val(b);
         return x < y ? -1 : (x > y ? 1 : 0);
     }
-    if (is_intlike(a))
-        return cmp3_(int_val(a), b.float_value());
-    if (is_intlike(b))
-        return cmp3_(a.float_value(), int_val(b));
+    // (by int.hpp's comparisons of an Int with a double, exact for any int; a nan answers no to all)
+    if (is_intlike(a)) {
+        const Int x = int_val(a);
+        const double y = b.float_value();
+        return x == y ? 0 : x < y ? -1 : x > y ? 1 : 2;
+    }
+    if (is_intlike(b)) {
+        const double x = a.float_value();
+        const Int y = int_val(b);
+        return x == y ? 0 : x < y ? -1 : x > y ? 1 : 2;
+    }
     const double x = a.float_value(), y = b.float_value();
     if (x != x || y != y)
         return 2;
