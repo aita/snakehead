@@ -210,12 +210,16 @@ let const (k : const) =
    class it makes, derives from or catches, a method it takes as a value, a constant or an
    Enum member it reads. *)
 let private_names (m : module_) =
+  let at = ref Syntax.Ast.no_loc in   (* the expression whose names are looked at *)
+  let shown md = match Hashtbl.find_opt mod_pynames md with
+    | Some n -> n
+    | None -> if md = m.mod_name then Filename.remove_extension (Filename.basename m.file) else md in
   let name md n =
     let n = Names.cpp n in
     if md <> "" && md <> m.mod_name && Cpp_shape.private_in md n then
-      error Syntax.Ast.no_loc
+      error !at
         "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
-        m.mod_name n md in
+        (shown m.mod_name) n (shown md) in
   let cls_ (c : cls) = let g = generic_of c in name g.cmod g.cname in
   let rec ty = function
     | TClass c -> cls_ c; List.iter ty c.targs
@@ -231,6 +235,7 @@ let private_names (m : module_) =
   in
   let func_ (f : func) = if f.extern = None then name f.fmod f.name in
   let expr_ (x : expr) =
+    at := x.loc;
     ty x.ty;
     match x.e with
     | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) -> func_ f
@@ -238,28 +243,33 @@ let private_names (m : module_) =
     | BoundMethod (_, me) -> cls_ me.mcls
     | Const { kruntime = None; kmod; kname; _ } -> name kmod kname
     | EnumMember (en, _) -> name en.emod en.ename
+    | Local { vglobal = Some md; vname; _ } -> name md vname
     | _ -> ()
   in
   let stmt_ (s : stmt) =
+    at := s.sloc;
     match s.s with
     | Try (_, hs, _, _) -> List.iter (fun h -> List.iter cls_ h.hclasses) hs
     | With (_, _, enter, _, _) -> ty enter.msig.ret
     | BaseInit (bm, _, _) -> cls_ bm.mcls
     | _ -> ()
   in
-  let sig_ (s : signature) = List.iter (fun p -> ty p.pty; Option.iter (iter_expr expr_) p.pdefault) s.params; ty s.ret in
+  let sig_ loc (s : signature) =
+    at := loc;
+    List.iter (fun p -> ty p.pty; Option.iter (iter_expr expr_) p.pdefault) s.params; ty s.ret in
   let body_ (b : stmt list) =
     List.iter (iter_stmt stmt_) b;
     List.iter (iter_expr expr_) (block_exprs b);
     List.iter (fun (v : var) -> ty v.vty) (Cpp_shape.collect_vars [] b)
   in
-  let fn (f : func) = sig_ f.fsig; body_ f.body; List.iter (fun (v : var) -> ty v.vty) f.captures in
+  let fn (f : func) = sig_ f.floc_ f.fsig; body_ f.body; List.iter (fun (v : var) -> ty v.vty) f.captures in
   List.iter (function
       | IFunc f -> fn f
       | IClass c ->
+        at := c.cloc;
         Option.iter cls_ c.base;
         List.iter (fun f -> ty f.fty; Option.iter (iter_expr expr_) f.fdefault) c.fields;
-        List.iter (fun me -> sig_ me.msig; body_ me.mbody) c.methods
+        List.iter (fun me -> sig_ me.mloc me.msig; body_ me.mbody) c.methods
       | IConst k -> iter_expr expr_ k.kvalue
       | IEnum _ -> ()) m.items;
   List.iter (fun (f, _) -> fn f) m.closures;

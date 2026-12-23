@@ -1,4 +1,4 @@
-# error: module private_type uses Hidden_ of module lib.hidden, which is private there
+# error: 6:9: module private_type uses Hidden_ of module lib.hidden, which is private there
 from lib.hidden import make
 
 
