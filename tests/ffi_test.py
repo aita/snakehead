@@ -75,6 +75,25 @@ BUILD = ROOT / "build" / "ffi"
 CPYTHON = ROOT / "build" / "ffi-cpython"
 EXPECTED = FFI / "expected.json"
 
+# What a pointer of 4 bytes changes in the output of a CPython of 64 bits (WebAssembly): the sizes
+# of what holds pointers, and the values of the types as wide as one. (text there, text here, how often)
+POINTERS_OF_32_BITS: dict[str, list[tuple[str, str, int]]] = {
+    "pointers": [("<cdata 'char *[4]' owning 32 bytes>", "<cdata 'char *[4]' owning 16 bytes>", 1), ("\n4 8 40 8\n", "\n4 4 40 4\n", 1)],
+    "structs": [("owning 80 bytes", "owning 72 bytes", 3), ("owning 240 bytes", "owning 216 bytes", 1)],
+    "hints": [("<cdata 'struct tiny_point *' owning 80 bytes>", "<cdata 'struct tiny_point *' owning 72 bytes>", 1)],
+    "edges": [("<cdata 'uintptr_t' 18446744073709551615>", "<cdata 'uintptr_t' 4294967295>", 1),
+              ("<cdata 'size_t' 18446744073709551615>", "<cdata 'size_t' 4294967295>", 1)],
+}
+
+
+def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
+    text = str(want["stdout"])
+    for there, here, times in POINTERS_OF_32_BITS.get(program, []):
+        if text.count(there) != times:
+            raise SystemExit(f"tests/ffi_test.py: {program}: {there!r} is {text.count(there)} times in CPython's output, not {times}")
+        text = text.replace(there, here)
+    return {**want, "stdout": text}
+
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py")
@@ -349,7 +368,7 @@ def main() -> int:
             exe = b.stdout.strip().splitlines()[-1]
             if program in COMPARED:
                 got = outcome(run_exe(exe, src), program)
-                want = reference[program]
+                want = with_32_bits(program, reference[program]) if wasm else reference[program]
                 same = got == want and got["status"] == (1 if program in FAILING else 0)
                 row(program, cc, same, "same as CPython" if same else "DIFFERENT", f"--- CPython\n{want}\n--- compiled\n{got}\n")
                 if program == "tiny" and same and not wasm:
