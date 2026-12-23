@@ -99,8 +99,11 @@ of the best of five runs with other work on the machine:
 | time, ms: CPython (its scanner is C) | 24 | 32 | 16 |
 
 - `text()` is nearly all of what shows in the time. The other two save instructions, but not time beyond the spread of the runs.
-- What is left to CPython is not in reading bytes: ASCII objects take over twice its time with every check gone. I expect it in
-  making the objects, dicts and strs, and have not measured it.
+- What is left to CPython is not in reading bytes: ASCII objects take over twice its time with every check gone. An object of 142
+  characters takes 24,900 instructions, CPython's scanner 13,200. Of ours the scanner's own code is 43%, allocation and
+  the collector 28%, dicts and the memo of keys (CPython has the same one) 12%, making strs 10%, floats 4%. Making the
+  scanner's code cheaper hardly showed in the time; an allocation less for each string did: a list made only at the first
+  escape gave 55 to 46 ms with 1% fewer instructions. So most of what is left is allocation, which a view does not change.
 - The copy that `encode()` makes hardly shows as time; it doubles the memory of the document while it is scanned.
 
 **`re`** reads the `str` in place already, by C++ helpers without checks, and has `text()` as one of them (`part_of`). Its readers
@@ -119,7 +122,8 @@ written in Snakehead cost 3% (clang) and 6% (gcc) more instructions without chec
 
 ## 8. Recommendation
 
-1. **Now, for 0.3:** give `json` the operation `re` has, and consider `i64` places there. No new type, no new word of the language.
+1. **Now, for 0.3:** give `json` the operation `re` has, and take out the allocations its scanner does not need. No new type, no
+   new word of the language.
 2. **The type: not in 0.3.** Its one use today would be the standard library, which does not need it. Its reads would be checked,
    and the proofs reach few of them.
 3. **Build it when** a program outside the standard library scans text and `encode()` shows in its time or memory, or when
