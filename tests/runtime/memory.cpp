@@ -159,8 +159,9 @@ void low_memory()
     set_low_memory(0, 0.5, nullptr, nullptr);
     (void)collect();
     const std::uint64_t before = memory_figures().in_use;
+    const str text("some text to allocate");
     for (int i = 0; i < 1000; ++i)
-        (void)str("some text to allocate");
+        (void)(text + text);   // (a literal's own object is made once)
     (void)memory_figures();
     expect(memory_figures().in_use > before, "in_use grows with what was allocated since the mark");
 }

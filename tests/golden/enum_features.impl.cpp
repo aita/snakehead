@@ -29,7 +29,7 @@ snakehead::str describe(Perm p)
     static constexpr snakehead::Function fn_{"describe", "enum_features.py", 61};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::size_t out_room = 0;
+    std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::shadow::ErasedWide, Perm,

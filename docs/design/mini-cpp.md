@@ -1,4 +1,4 @@
-# The extent of mini-C++ (proposed)
+# The extent of mini-C++ (the core decided, the rest proposed)
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 

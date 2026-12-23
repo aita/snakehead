@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module super_view_methods;
@@ -390,7 +391,7 @@ snakehead::str B::names()
     static constexpr snakehead::Function fn_{"names", "super_view_methods.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::size_t out_room = 0;
+    std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>, snakehead::str);

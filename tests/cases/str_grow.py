@@ -2,6 +2,9 @@
 or after, keeps its text; and indexing a long str that is not all ASCII."""
 
 
+from collections.abc import Callable
+
+
 class Box:
     def __init__(self, text: str) -> None:
         self.text = text
@@ -17,7 +20,9 @@ def keep(s: str) -> str:
 
 def fail(s: str) -> str:
     kept.append(s)
-    raise ValueError("no")
+    if len(s) > 0:
+        raise ValueError("no")
+    return s
 
 
 def aliases() -> None:
@@ -126,12 +131,12 @@ def loops() -> None:
 def closures() -> None:
     s = "c"
     s += "d"
-    early = lambda: s
+    early: Callable[[], str] = lambda: s
     s += "e"
     print(early(), s)
     fixed = "g"
     fixed += "h"
-    later = lambda: fixed
+    later: Callable[[], str] = lambda: fixed
     print(later() + "i", fixed)
 
 
@@ -174,7 +179,7 @@ def small() -> None:
     print("".join([]) == "", ",".join(["a"]), "".join(["", "b", ""]), "--".join(["", ""]))
     print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
     print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
-    print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab", "" == "abc"[3:])
+    print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
 
 
 aliases()

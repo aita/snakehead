@@ -18,13 +18,13 @@ import snakehead;
 
 export namespace snk::str_grow {
 
-// L5: class Box:
+// L8: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str text{};
 
-    // L6: def __init__(self, text: str) -> None:
+    // L9: def __init__(self, text: str) -> None:
     void init_(snakehead::str text);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -32,31 +32,31 @@ struct Box : snakehead::Object {
 
 inline snakehead::list<snakehead::str> kept = snakehead::list<snakehead::str>::of_object(nullptr);
 
-// L13: def keep(s: str) -> str:
+// L16: def keep(s: str) -> str:
 snakehead::str keep(snakehead::str s);
 
-// L18: def fail(s: str) -> str:
+// L21: def fail(s: str) -> str:
 snakehead::str fail(snakehead::str s);
 
-// L23: def aliases() -> None:
+// L28: def aliases() -> None:
 void aliases();
 
-// L52: def itself() -> None:
+// L57: def itself() -> None:
 void itself();
 
-// L62: def calls() -> None:
+// L67: def calls() -> None:
 void calls();
 
-// L84: def final(n: int) -> str:
+// L89: def final(n: int) -> str:
 snakehead::str final(snakehead::Int n);
 
-// L97: def grow_param(s: str, n: int) -> str:
+// L102: def grow_param(s: str, n: int) -> str:
 snakehead::str grow_param(snakehead::str s, snakehead::Int n);
 
-// L103: def loops() -> None:
+// L108: def loops() -> None:
 void loops();
 
-// L129: lambda:
+// L134: lambda:
 struct lambda_closure_0 {
     snakehead::Cell<snakehead::str>* s;
     snakehead::str operator()();
@@ -64,7 +64,7 @@ struct lambda_closure_0 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L134: lambda:
+// L139: lambda:
 struct lambda_closure_1 {
     snakehead::Cell<snakehead::str>* fixed;
     snakehead::str operator()();
@@ -72,16 +72,16 @@ struct lambda_closure_1 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L126: def closures() -> None:
+// L131: def closures() -> None:
 void closures();
 
-// L138: def matched(s: str) -> None:
+// L143: def matched(s: str) -> None:
 void matched(snakehead::str s);
 
-// L149: def wide() -> None:
+// L154: def wide() -> None:
 void wide();
 
-// L173: def small() -> None:
+// L178: def small() -> None:
 void small();
 
 // The module variables that hold references: roots of the collector.
@@ -96,7 +96,7 @@ void snk_h_top();
 // The module's initialisation (str_grow.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L10: kept:
+// L13: kept:
 void snk_h_start();
 
 }  // namespace snk::str_grow

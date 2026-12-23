@@ -172,6 +172,18 @@ constexpr bool wants_index(std::size_t size, std::int64_t length)
     return length != static_cast<std::int64_t>(size) && length >= 2 * index_step && size <= UINT32_MAX;
 }
 
+// An offset of the index, which other threads may read and write too.
+#if defined(__cpp_lib_atomic_ref)
+inline std::atomic_ref<std::uint32_t> index_entry(std::uint32_t& entry) { return std::atomic_ref<std::uint32_t>(entry); }
+#else   // (a standard library without std::atomic_ref: read as the atomic it is laid out as)
+static_assert(sizeof(std::atomic<std::uint32_t>) == sizeof(std::uint32_t) &&
+              alignof(std::atomic<std::uint32_t>) == alignof(std::uint32_t));
+inline std::atomic<std::uint32_t>& index_entry(std::uint32_t& entry)
+{
+    return reinterpret_cast<std::atomic<std::uint32_t>&>(entry);
+}
+#endif
+
 // The byte offset of code point k * index_step (k >= 1) of an indexed str, counted on from the
 // last offset known before it where it is not known yet. Another thread may do the same: each
 // writes the same numbers.
@@ -179,7 +191,7 @@ std::size_t indexed_offset(StrObject* o, std::int64_t k)
 {
     auto* const index = reinterpret_cast<std::uint32_t*>(o->data() + index_at(o->size)) - 1;
     const auto known = [index](std::int64_t j) {
-        return std::atomic_ref<std::uint32_t>(index[j]).load(std::memory_order_relaxed);
+        return index_entry(index[j]).load(std::memory_order_relaxed);
     };
     if (const std::uint32_t at = known(k); at != 0)
         return at;
@@ -190,7 +202,7 @@ std::size_t indexed_offset(StrObject* o, std::int64_t k)
     const std::string_view t(o->data(), o->size);
     while (j < k) {
         at = forward(t, at, index_step);
-        std::atomic_ref<std::uint32_t>(index[++j]).store(static_cast<std::uint32_t>(at), std::memory_order_relaxed);
+        index_entry(index[++j]).store(static_cast<std::uint32_t>(at), std::memory_order_relaxed);
     }
     return at;
 }
@@ -451,7 +463,7 @@ inline std::size_t find_next(std::string_view t, std::string_view s, std::size_t
     if (s.size() != 1)
         return t.find(s, from);
     const char c = s[0];
-    for (const std::size_t near = std::min(t.size(), from + 12); from < near; ++from)
+    for (const std::size_t close = (std::min)(t.size(), from + 12); from < close; ++from)
         if (t[from] == c)
             return from;
     return t.find(c, from);
@@ -465,12 +477,12 @@ str replaced(const str& whole, const str& old, const str& replacement, std::int6
     std::size_t at = count > 0 ? find_next(t, o, 0) : std::string_view::npos;
     if (at == std::string_view::npos)
         return str::of_object(new_str(t, whole.size().value()));
-    std::size_t near[32];
+    std::size_t first[32];
     std::vector<std::size_t> more;   // the places after the first 32
     std::int64_t n = 0;
     do {
         if (n < 32)
-            near[n] = at;
+            first[n] = at;
         else
             more.push_back(at);
         ++n;
@@ -486,7 +498,7 @@ str replaced(const str& whole, const str& old, const str& replacement, std::int6
     const std::int64_t length = whole.size().value() + n * (replacement.size().value() - old.size().value());
     if (size <= 1) {   // (an object of static storage)
         std::size_t kept = 0;   // the byte of t that is in no match, where r is empty
-        for (std::int64_t k = 0; k < n && kept == (k < 32 ? near[k] : more[static_cast<std::size_t>(k - 32)]); ++k)
+        for (std::int64_t k = 0; k < n && kept == (k < 32 ? first[k] : more[static_cast<std::size_t>(k - 32)]); ++k)
             kept += o.size();
         return str::of_object(new_str(size == 0 ? std::string_view() : rest == 0 ? r : t.substr(kept, 1)));
     }
@@ -495,7 +507,7 @@ str replaced(const str& whole, const str& old, const str& replacement, std::int6
     char* to = made->data();
     std::size_t from = 0;
     for (std::int64_t k = 0; k < n; ++k) {
-        const std::size_t place = k < 32 ? near[k] : more[static_cast<std::size_t>(k - 32)];
+        const std::size_t place = k < 32 ? first[k] : more[static_cast<std::size_t>(k - 32)];
         copy_text(to, t.data() + from, place - from);
         to += place - from;
         copy_text(to, r.data(), r.size());
@@ -508,7 +520,7 @@ str replaced(const str& whole, const str& old, const str& replacement, std::int6
 
 }  // namespace
 
-str own::append_pieces(const str& s, std::size_t& room, const Piece* pieces, std::size_t n)
+str own::append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, std::size_t n)
 {
     std::size_t more = 0;
     std::int64_t longer = 0;
@@ -522,7 +534,7 @@ str own::append_pieces(const str& s, std::size_t& room, const Piece* pieces, std
     const std::size_t had = old != nullptr ? old->size : 0, size = had + more;
     const bool in_place = size < room;
     StrObject* o = old;
-    std::size_t held = room;
+    auto held = static_cast<std::size_t>(room);
     if (!in_place) {
         // room to spare: twice the text where it grew here before (half as much again when it
         // is long), a quarter more where it may not grow again
@@ -712,9 +724,13 @@ list<str> str::split_on(const str& separator) const
 
 str str::join(const list<str>& parts) const
 {
+    // (one part may stand in the list many times: the sum can pass what a size holds)
+    constexpr auto most = static_cast<std::size_t>(PTRDIFF_MAX);
     std::size_t size = 0;
     std::int64_t length = 0, n = 0;
     for (const str& part : parts) {
+        if (part.view().size() > most - size)
+            detail::request_refused(UINT64_MAX);
         size += part.view().size();
         length += part.size().value();
         ++n;
@@ -722,6 +738,8 @@ str str::join(const list<str>& parts) const
     if (n == 0)
         return str(std::string_view());
     const std::string_view between = view();
+    if (between.size() != 0 && static_cast<std::size_t>(n - 1) > (most - size) / between.size())
+        detail::request_refused(UINT64_MAX);
     size += between.size() * static_cast<std::size_t>(n - 1);
     length += this->size().value() * (n - 1);
     StrObject* const o = blank(cell_bytes(size, length), size, length);

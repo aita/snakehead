@@ -189,7 +189,7 @@ snakehead::str zero(snakehead::Int n)
     static constexpr snakehead::Function fn_{"zero", "int_machine_ops.py", 61};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::size_t out_room = 0;
+    std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,
@@ -311,7 +311,7 @@ snakehead::str negative_count(snakehead::Int n)
     static constexpr snakehead::Function fn_{"negative_count", "int_machine_ops.py", 72};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::size_t out_room = 0;
+    std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,
@@ -435,7 +435,7 @@ snakehead::str updates(snakehead::Int n)
     static constexpr snakehead::Function fn_{"updates", "int_machine_ops.py", 83};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::size_t out_room = 0;
+    std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int, snakehead::Int,

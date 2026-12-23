@@ -72,7 +72,7 @@ int main()
     // grown a piece at a time, and shared at each length once
     for (std::int64_t stop = 0; stop <= 420; stop += 7) {
         str s;
-        std::size_t room = 0;
+        std::uint64_t room = 0;
         for (std::int64_t i = 0; i < stop; ++i)
             s = own::append(s, room, units[mixed(i)]);
         expect(room > s.view().size() || stop == 0, "room to spare");
@@ -88,7 +88,7 @@ int main()
     // in place, and with itself as a piece
     {
         str s = "ab";
-        std::size_t room = 0;
+        std::uint64_t room = 0;
         s = own::append(s, room, "c");
         const void* const o = s.object();
         s = own::append(s, room, "d", s, "e");

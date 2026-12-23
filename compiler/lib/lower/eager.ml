@@ -255,7 +255,7 @@ let without_move (s : stmt) f =
    `s += t` and `s = s + a + b` of a str local make no new str where the local's object is held
    by nothing else: the text goes into the object, which snakehead::own::append makes with room
    to spare, so a loop of appends is linear (CPython does the same where the local holds the only
-   reference). Beside the local the function keeps its room (a std::size_t, 0 at first): the bytes
+   reference). Beside the local the function keeps its room (a std::uint64_t, 0 at first): the bytes
    its object may hold, or 0 where the object is not its alone.
 
    Whether it is, is seen from the reads. A read that lends the object only while its own

@@ -706,7 +706,7 @@ snakehead::str called_in_loop()
     static constexpr snakehead::Function fn_{"called_in_loop", "closure_forward_reference.py", 99};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    std::size_t out_room = 0;
+    std::uint64_t out_room = 0;
     snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
               snakehead::Cell<bool>*, snakehead::list<snakehead::fn<snakehead::Int()>>,

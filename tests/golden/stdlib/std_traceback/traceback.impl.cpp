@@ -245,7 +245,7 @@ namespace snk::traceback {
 // StackSummary.format_frame_summary, without colours or carets.
 snakehead::str _format_frame(FrameSummary* frame)
 {
-    std::size_t row_room = 0;
+    std::uint64_t row_room = 0;
     row_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(frame), snakehead::str, std::variant<snakehead::str,
               std::monostate>);

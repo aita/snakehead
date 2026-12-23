@@ -329,11 +329,11 @@ struct Piece {
     inline Piece(const str& s) : text(s.view()), length(s.size().value()) {}
     inline Piece(const char* s) : text(s), length(-1) {}
 };
-str append_pieces(const str& s, std::size_t& room, const Piece* pieces, std::size_t n);
+str append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, std::size_t n);
 
 // s + a + b ..., the operands evaluated before s changes; a piece may be s itself
 template <class... T>
-inline str append(const str& s, std::size_t& room, const T&... pieces)
+inline str append(const str& s, std::uint64_t& room, const T&... pieces)
 {
     const Piece all[] = {Piece(pieces)...};
     return append_pieces(s, room, all, sizeof...(pieces));
@@ -342,7 +342,7 @@ inline str append(const str& s, std::size_t& room, const T&... pieces)
 // The local's value where it may be kept (stored, returned, passed): its object is then as
 // immutable as any other.
 void settle(const str& s);
-inline const str& share(const str& s, std::size_t& room)
+inline const str& share(const str& s, std::uint64_t& room)
 {
     if (room != 0) {
         room = 0;

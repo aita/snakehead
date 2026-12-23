@@ -93,7 +93,8 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   (* the strs that grow in place, each with its room *)
   Eager.grow ~generator:(gen <> None) body ~name:(fun v ->
       let room = fresh_plain fx (v.cname_ ^ "_room") in
-      fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.Decl ("std::size_t", room, C.Eq (C.Id "0"))) ];
+      need "cstdint";
+      fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.Decl ("std::uint64_t", room, C.Eq (C.Id "0"))) ];
       room);
   (* the cells of its locals a closure shares, made first: one per call, as CPython's *)
   List.iter (fun (v : var) ->

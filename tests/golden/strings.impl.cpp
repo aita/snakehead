@@ -8,6 +8,7 @@
 // repetition, membership, methods, conversions, repr in f-strings.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -61,7 +62,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "strings.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
-    std::size_t acc_room = 0;
+    std::uint64_t acc_room = 0;
     snakehead::stack<Named> named_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Named>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::str, snakehead::str,
