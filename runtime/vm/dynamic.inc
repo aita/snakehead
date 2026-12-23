@@ -1676,10 +1676,8 @@ bool dyn_compare(DOp op, Word a, Word b)
     bool r = false;
     if (snakehead::dyn::compare(op, x, y, r))
         return r;
-    if (views(a, b))
+    if (op != DOp::Eq && op != DOp::Ne && views(a, b))   // (== is any_equal's, below)
         return view_compare(op, a, b);
-    if (is_range(a) && is_range(b) && (op == DOp::Eq || op == DOp::Ne))
-        return ranges_equal(a.p, b.p) == (op == DOp::Eq);
     static const char* const names[] = {"__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__"};
     static const char* const swapped[] = {"__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__"};
     const int i = static_cast<int>(op) - static_cast<int>(DOp::Eq);

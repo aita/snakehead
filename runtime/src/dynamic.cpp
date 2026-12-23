@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <optional>
 #include <string>
 
 #include "snakehead/builtins.hpp"
@@ -2492,6 +2493,7 @@ bool views(const Any& a, const Any& b)   // keys or items, with one another or a
     return (va && (vb || is_set(b))) || (vb && is_set(a));
 }
 
+
 bool equal(const Any& a, const Any& b)
 {
     bool r = false;
@@ -2604,16 +2606,21 @@ void items_into(std::string& out, const list<Any>& items, const ReprOf* up)
 
 void repr_into(std::string& out, const Any& a, const ReprOf* up)
 {
+    if (known(a)) {
+        out += any_repr_text(a);
+        return;
+    }
     const ReprOf here{a.object(), up};
     const ClassTable* const dataclass = has_table(a) ? generated_by(a, "__repr__", data_repr) : nullptr;
-    if (is_seq(a) || is_dict(a) || dataclass != nullptr)
+    std::optional<recursion_guard> depth;   // (past the recursion limit CPython raises too, its limit being the stack's)
+    if (up != nullptr)   // inside another container
+        depth.emplace();
+    if (up != nullptr && (is_seq(a) || is_dict(a) || dataclass != nullptr))
         for (const ReprOf* r = up; r != nullptr; r = r->up)
             if (r->o == a.object()) {
                 out += dataclass != nullptr ? "..." : is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
                 return;
             }
-    // (past the recursion limit CPython raises too, its limit being the stack's)
-    const recursion_guard depth;
     if (a.kind() == Kind::Type) {
         out += snakehead::type_repr(a.type_value()).view();
         return;
