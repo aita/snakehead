@@ -1161,6 +1161,15 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   `dynamic_str.cpp`), and `list.index` with bounds, `dict.update(k=v)`,
   `dict.fromkeys`, `reversed()` of a dict, `d | e`, `id()`.
 - **An Any where a union is expected** (`str | None`): checked to be one of its members.
+- **bytes and bytearray** as `Any`s: their operators, indexing, slices and assignment, methods,
+  constructors, `int.from_bytes`, `to_bytes`, `fromhex`, `str.encode` and `str(b, encoding)`, with
+  CPython's results and errors, in one place for both engines (`runtime/src/dynamic_bytes.cpp`; what
+  walks an iterable or calls `__index__` asks the engine through `BytesHost`). A bytes is a key as
+  CPython's; a loop over a bytearray reads it as it is at each step. Not yet: `b % args`,
+  `bytes.maketrans`, `bytearray.resize`, `__bytes__`, memoryview. In the VM a typed bytes is an Any
+  word whose type says which of the two it is (type tag 20; image version 24), so that an Any is
+  checked where one is expected; both may be members of a union (`bytes | None`, what
+  `dict[bytes, bytes].get(k)` gives).
 - **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
   every plain class a table of its names, not dynamic modules' classes alone.
 - **`Base.m(self, ...)`** in a method, as `super().m(...)`.

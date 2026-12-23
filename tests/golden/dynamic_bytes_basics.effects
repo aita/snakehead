@@ -1,0 +1,4 @@
+f: noraise; noalloc
+g: may raise ValueError; may allocate: line 27 grows a bytearray, which can allocate
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate: line 6 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate: line 0 calls $init, which runs a dynamic operation, which may do anything (line 6)
