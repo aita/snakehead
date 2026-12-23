@@ -386,10 +386,13 @@ let find_runtime ?runtime () =
     | Some r -> r
     | None -> failwith "the snakehead runtime was not found: pass --runtime DIR"
 
+(* (not __pycache__: Python writes there when a debugger loads runtime/debug's views, or the VM is
+   built, and no build reads it) *)
 let rec newest_mtime dir =
   Array.fold_left (fun acc name ->
       let p = Filename.concat dir name in
-      if Sys.is_directory p then max acc (newest_mtime p) else max acc (Unix.stat p).Unix.st_mtime) 0.0 (Sys.readdir dir)
+      if name = "__pycache__" then acc
+      else if Sys.is_directory p then max acc (newest_mtime p) else max acc (Unix.stat p).Unix.st_mtime) 0.0 (Sys.readdir dir)
 
 (* The collector the runtime is built on: snakehead::gc (plain C++ on the standard library), part
    of the runtime's tree: its headers are in the runtime's include directory (snakehead/gc/gc.hpp,
@@ -710,9 +713,13 @@ let write_deps t obj =
   let norm p =
     let p = if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p in
     String.lowercase_ascii (String.map (fun c -> if c = Char.chr 92 then '/' else c) p) in
-  let build_dir = norm (Filename.dirname obj) ^ "/" in
+  (* the directory as given and by its real path: cl prints long names where the build was given
+     a short one (C:\Users\RUNNER~1\...) *)
+  let given = Filename.dirname obj in
+  let real = try Unix.realpath given with Unix.Unix_error _ -> given in
+  let build_dirs = List.map (fun d -> norm d ^ "/") [ given; real ] in
   let files = List.sort_uniq compare
-      (List.filter (fun f -> not (String.starts_with ~prefix:build_dir (norm f)))
+      (List.filter (fun f -> let f = norm f in not (List.exists (fun d -> String.starts_with ~prefix:d f) build_dirs))
          (Toolchain.read_deps t (obj ^ ".d"))) in
   Toolchain.write_file (deps_file obj) (String.concat "\n" (List.map (fun f -> file_digest f ^ " " ^ f) files))
 
