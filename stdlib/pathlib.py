@@ -326,14 +326,14 @@ class PurePath:
             return False
         return self._of_parts(self._drv, self._root, self._tail[:n]) == other
 
-    def relative_to(self, other: StrPath, *, walk_up: bool = False) -> Self:
+    def relative_to(self, other: "str | PurePath | os.PathLike[str]", *, walk_up: bool = False) -> Self:
         """Return the relative path to another path identified by the passed
         arguments.  If the operation is not possible (because this is not
         related to the other path), raise ValueError.
 
         The *walk_up* parameter controls whether `..` may be used to resolve
         the path."""
-        top = self.with_segments(other)
+        top: PurePath = other if isinstance(other, PurePath) else self.with_segments(other)
         above = top
         step = 0
         while not self._starts_with(above):
@@ -347,9 +347,9 @@ class PurePath:
             step += 1
         return self._of_parts("", "", [".."] * step + self._tail[len(above._tail):])
 
-    def is_relative_to(self, other: StrPath) -> bool:
+    def is_relative_to(self, other: "str | PurePath | os.PathLike[str]") -> bool:
         """Return True if the path is relative to another path or False."""
-        return self._starts_with(self.with_segments(other))
+        return self._starts_with(other if isinstance(other, PurePath) else self.with_segments(other))
 
     def is_absolute(self) -> bool:
         """True if the path is absolute (has both a root and, if applicable,
@@ -373,22 +373,22 @@ class PurePath:
     def _folds(self, case_sensitive: bool | None) -> bool:
         return self._windows if case_sensitive is None else not case_sensitive
 
-    def full_match(self, pattern: StrPath, *, case_sensitive: bool | None = None) -> bool:
+    def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool | None = None) -> bool:
         """Return True if this path matches the given glob-style pattern. The
         pattern is matched against the entire path."""
-        given = self.with_segments(pattern)
+        given: PurePath = pattern if isinstance(pattern, PurePath) else self.with_segments(pattern)
         # The string representation of an empty path is a single dot ('.'). Empty
         # paths shouldn't match wildcards, so we change it to the empty string.
         path = "" if self._str == "." else self._str
         whole = "" if given._str == "." else given._str
         return match_parts(path, whole, "\\" if self._windows else "/", self._folds(case_sensitive), True)
 
-    def match(self, path_pattern: StrPath, *, case_sensitive: bool | None = None) -> bool:
+    def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive: bool | None = None) -> bool:
         """Return True if this path matches the given pattern. If the pattern is
         relative, matching is done from the right; otherwise, the entire path
         is matched. The recursive wildcard '**' is *not* supported by this
         method."""
-        given = self.with_segments(path_pattern)
+        given: PurePath = path_pattern if isinstance(path_pattern, PurePath) else self.with_segments(path_pattern)
         fold = self._folds(case_sensitive)
         path_parts = list(self.parts)
         pattern_parts = list(given.parts)
