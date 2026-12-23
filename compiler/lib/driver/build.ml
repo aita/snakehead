@@ -605,26 +605,28 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
     let kf = pch ^ ".key" in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = key in
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
     (* the header the PCH is compiled from stays where the PCH is cached: a PCH records the path of its
        source and clang refuses it once that file is gone, which a build directory (or a temporary one)
-       does not survive *)
+       does not survive (nor one that was written again since: its key holds the file's time) *)
     let src = match cache with
       | Some c -> Toolchain.mkdir_p c; Filename.concat c "snakehead-pch.hpp"
       | None -> Filename.concat dir "snakehead-pch.hpp" in
     write_if_changed src preamble;
+    let made = (Unix.stat src).Unix.st_mtime in
+    let stamp = Printf.sprintf "%s\nheader %.6f" key made in
+    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp in
     let publish () =
       match cache with Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch") | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
          let cf = Filename.concat c "snakehead-pch.pch" in
-         if Sys.file_exists cf then begin
+         if Sys.file_exists cf && (Unix.stat cf).Unix.st_mtime >= made then begin
            copy_file_atomic cf pch;
-           if Sys.file_exists pch then Toolchain.write_file_atomic kf key
+           if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());
       if not (usable ()) && Sys.file_exists kf then Sys.remove kf
@@ -637,7 +639,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
       (match steps with
        | step :: _ ->
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
-                        ~on_success:(fun () -> Toolchain.write_file_atomic kf key; publish ()) step ])
+                        ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp; publish ()) step ])
        | [] -> (None, []))
   | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
 

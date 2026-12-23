@@ -537,6 +537,22 @@ def main() -> int:
                 failed += 1
                 print(f"FAIL {what}: output {run_exe(exe)!r}, expected {expected!r}")
             rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # the shared cache deleted: a program built before is built again after an edit, though the
+    # header its copy of the precompiled one was made from is another file now
+    cleared, one = work / "cleared_cache", work / "one.py"
+    cleared_env = {**env, "SNAKEHEAD_CACHE_DIR": str(cleared)}
+    one.write_text("print('a')\n", encoding="utf-8")
+    build(args.snakehead, args.cc, one, work / "one_build", cleared_env, form)
+    shutil.rmtree(cleared)
+    for what, text, expected in [("no change", "a", set()), ("an edit", "b", {"one.cpp"} if headers else {"one.cppm", "one.impl.cpp"})]:
+        what = f"the shared cache deleted: {what}"
+        one.write_text(f"print('{text}')\n", encoding="utf-8")
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, one, work / "one_build", cleared_env, form)
+        got = run_exe(exe)
+        if compiled - {"(runtime)"} != expected or got != text + "\n":
+            failed += 1
+            print(f"FAIL {what}: compiled {sorted(compiled)}, output {got!r}")
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
     # a deep import chain: mod_i imports mod_{i-1}, and the program imports the last (B6:
     # a unit's whole import closure and each interface digest are computed once per build, the
     # plan's O(N^2) part). Every object is keyed by its whole closure, not only its direct
