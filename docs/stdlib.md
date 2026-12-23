@@ -113,7 +113,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   carries under another licence (MT19937, csiphash, unicodeobject.c's Secret Labs notice) keeps
   that notice verbatim. The canonical texts are in the repository's `licenses/`;
   `tests/licenses` checks the copies. Today: bisect, collections, functools (reduce), heapq, itertools,
-  math and textwrap, contextlib, string and traceback, and in the runtime math's C++
+  math and textwrap, contextlib, string, re and traceback, and in the runtime math's C++
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
   the text says), so abc, operator, statistics and time carry the notice for those alone.
@@ -297,6 +297,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
     `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
+  - `re` (being built: [design/re.md](design/re.md)): the parser and the compiler of patterns, CPython
+    3.14's ported (`re/_parser.py`, `re/_compiler.py`), whose code is CPython's word for word
+    (`tests/re_test.py`). The module has no functions yet.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error

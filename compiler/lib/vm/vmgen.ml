@@ -149,7 +149,7 @@ let natives_known =
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "math.ceil"; "math.trunc";
     "list.sort_t"; "sorted_t"; "min_t"; "max_t"; "min2_t"; "max2_t"; "sorted_by_t"; "list.sort_by_t"; "min_by_t"; "max_by_t";
     "enum.name_t"; "enum.value_t"; "enum.of_t"; "enum.named_t"; "enum.all_t"; "narrowed"; "object.format";
-    "math.exp"; "math.exp2"; "math.expm1"; "math.log"; "math.log2"; "math.log10"; "math.log1p"; "math.sin"; "math.cos"; "math.tan"; "math.asin"; "math.acos"; "math.atan"; "math.sinh"; "math.cosh"; "math.tanh"; "math.asinh"; "math.acosh"; "math.atanh"; "math.cbrt"; "math.gamma"; "math.lgamma"; "math.fmod"; "math.remainder"; "math.pow"; "str.isdecimal"; "str.isnumeric"; "str.isalnum"; "str.istitle"; "str.isprintable"; "str.isidentifier"; "str.isascii"; "str.casefold"
+    "math.exp"; "math.exp2"; "math.expm1"; "math.log"; "math.log2"; "math.log10"; "math.log1p"; "math.sin"; "math.cos"; "math.tan"; "math.asin"; "math.acos"; "math.atan"; "math.sinh"; "math.cosh"; "math.tanh"; "math.asinh"; "math.acosh"; "math.atanh"; "math.cbrt"; "math.gamma"; "math.lgamma"; "re.lower"; "re.iscased"; "math.fmod"; "math.remainder"; "math.pow"; "str.isdecimal"; "str.isnumeric"; "str.isalnum"; "str.istitle"; "str.isprintable"; "str.isidentifier"; "str.isascii"; "str.casefold"
   ]
 
 let funcref name = intern !img.funcrefs name (fun () -> name)
@@ -2333,6 +2333,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
                        && List.for_all2 (fun c (x : expr) -> (c = 'f' && base_ty x.ty = TFloat) || (c = 'i' && base_ty x.ty = TInt))
                             (List.init (String.length sg) (String.get sg)) args) ->
       native_call ("math." ^ String.sub n 17 (String.length n - 17))
+    | CFunc n when String.starts_with ~prefix:"snakehead::re::" n -> native_call ("re." ^ String.sub n 15 (String.length n - 15))
     | CFunc "snakehead::format_int" -> native_call "format_int"
     | CFunc "snakehead::format_float" -> native_call "format_float"
     | CFunc "snakehead::format_str" -> native_call "format_str"

@@ -99,6 +99,7 @@ extern "C++" {
 #include "../src/jobs.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
+#include "../src/re.cpp"
 #include "../src/reflect.cpp"
 #include "../src/report.cpp"
 #include "../src/str.cpp"

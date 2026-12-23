@@ -130,6 +130,11 @@ JOBS = [
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
     ]),
+    # stdlib/re against CPython's re, compiled and on the register VM
+    Job("re", FAST, LLVM, [
+        py("tests/re_test.py", "--random", "50000"),
+        py("tests/re_test.py", "--vm", "--build", "build/re_test_vm", "--random", "20000", "--seed", "2"),
+    ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
     ]),
