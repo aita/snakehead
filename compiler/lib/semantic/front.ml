@@ -548,6 +548,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
+      let ast = { A.body = Cdata_check.callbacks ~cname:u.cname ast.body } in
       (* as parsed: a module of an import cycle may be read (its __all__, its `global`s) before
          it is loaded. An `if TYPE_CHECKING:` block's imports of the program's modules are not
          run-time imports: they are left out here too, so the import-cycle simulation below does
@@ -1279,6 +1280,9 @@ let reach st (root : unit_) =
     || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
   let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
   if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
+  (* the functions C calls (snakehead.ffi's extern "Python") *)
+  List.iter (fun (d : Ffi.defined) ->
+      List.iter (fun (u : unit_) -> if u.cname = d.in_module then visit u d.pyname) st.order) !Ffi.defined;
   (* each module's top: its initialisation runs it all (its variables, its statements), as
      CPython does *)
   List.iter (fun (u : unit_) ->
@@ -2260,6 +2264,7 @@ and load_program_once ~again ~project source : program =
       Option.map (Option.map (fun path -> { Ffi.key; path; beside = Ffi.is_file path })) entry);
   all_classes := [];
   attr_checks := [];
+  Check.reflect_checks := [];
   program_reflects := false;
   ne_defaults := [];
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
@@ -2315,7 +2320,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; attr_checks := []; program_reflects := false; Hashtbl.reset exception_sites
+      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)

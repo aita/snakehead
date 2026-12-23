@@ -354,34 +354,28 @@ Tree* Tree::copy()
     static constexpr snakehead::Function fn_{"copy", "typing_self.py", 134};
     SNK_FRAME(Tree*);
     SNK_ENTER();
-    Tree* snk_h_tcall_value_135_15;
     // L135: return type(self)(self.value, self.left, self.right)
-    SNK_ROOTS(depth_.context(), decltype(this), Tree*, const snakehead::Descriptor*, snakehead::Int,
-              Tree*, Tree*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    const snakehead::Descriptor* snk_h_tcall_type_135_15 = snakehead::type_of(this);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_tcall_type_135_15);
-    snakehead::shadow::root<0>(snk_roots_, this);
+    Tree* snk_h_new_0_Tree_3_1 = snk_h_new_0_Tree_3(value, left, right);
+    SNK_ROOTS(depth_.context(), Tree*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_Tree_3_1);
+    SNK_CHECK(135);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_h_tcall_arg0_135_15 = value;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_135_15);
-    Tree* snk_h_tcall_arg1_135_15 = left;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_tcall_arg1_135_15);
-    Tree* snk_h_tcall_arg2_135_15 = right;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_tcall_arg2_135_15);
-    if (snk_h_tcall_type_135_15 == &Tree::descriptor) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_tcall_value_135_15 = snakehead::init_rooted(snakehead::make<Tree>(), snk_h_tcall_arg0_135_15, snk_h_tcall_arg1_135_15, snk_h_tcall_arg2_135_15));
-        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_135_15);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_tcall_arg1_135_15);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_tcall_arg2_135_15);
-        snakehead::shadow::safe_point();
-    } else {
-        // L135: type(self)(self.value, self.left, self.right)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Tree that this call does not know (calling a type[Tree] makes the program's classes known where it is checked)"))),
-                  135);
-    }
-    return snk_h_tcall_value_135_15;
+    return snk_h_new_0_Tree_3_1;
+}
+
+// L134: def copy(self) -> Self:
+Tree* Tree::snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
+                               Tree* snk_h_maker_arg2)
+{
+    SNK_LIB_FRAME(Tree*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(snk_h_maker_arg0), decltype(snk_h_maker_arg1),
+              decltype(snk_h_maker_arg2));
+    snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_maker_arg1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_maker_arg2);
+    return snakehead::init_rooted(snakehead::make<Tree>(), snk_h_maker_arg0, snk_h_maker_arg1,
+                                  snk_h_maker_arg2);
 }
 
 void Tree::trace_fields(snakehead::Tracer& t) const

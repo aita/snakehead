@@ -11,7 +11,6 @@
 // infinities, NaN) in all twelve comparisons.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module number_sweeps;

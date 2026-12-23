@@ -44,6 +44,9 @@ let is_base_init (s : stmt) =
   | ExprStmt { e = Call (Method { mname = "__init__"; _ }, { e = Self; _ } :: _, _); _ } -> true
   | _ -> false
 
+(* Whether a statement may call the base's __init__, at any depth. *)
+let rec runs_base_init (s : stmt) = is_base_init s || List.exists (List.exists runs_base_init) (stmt_blocks s)
+
 (* Whether expression [x] lets `self` be seen: anything but reading or writing a field of it. *)
 let rec sees_self (x : expr) =
   match x.e with
@@ -78,7 +81,7 @@ let rec has_return (s : stmt) = (match s.s with Return _ -> true | _ -> false) |
 
 (* The fields of [c]'s own that may be read before they are set:
 
-   - late fields: assigned after super().__init__(), whose construction lets `self` be seen, or
+   - late fields: assigned after super().__init__() (or a statement that may run it), whose construction lets `self` be seen, or
      after a `return`;
    - fields whose own __init__ never assigns them at all. CPython's @dataclass(init=False) class
      writes its own __init__, and a field it leaves out is not in the object's __dict__ (CPython
@@ -99,7 +102,8 @@ let late_fields (c : cls) =
            seen := f.fname :: !seen;
            if (!after_super && base_sees) || !returned then unset := f.fname :: !unset
          | _ -> ());
-        if is_base_init s then after_super := true;
+        (* under an if, a loop or a try too: it may have run *)
+        if runs_base_init s then after_super := true;
         if has_return s then returned := true) m.mbody;
     (* a field the body assigns anywhere (an if's or a loop's block included) is not lost *)
     let assigned = Hashtbl.create 8 in

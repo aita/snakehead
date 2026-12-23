@@ -88,28 +88,13 @@ Low* Low::copy()
     static constexpr snakehead::Function fn_{"copy", "class_level_final.py", 44};
     SNK_FRAME(Low*);
     SNK_ENTER();
-    Low* snk_h_tcall_value_45_15;
     // L45: return type(self)(self.x + 1)
-    SNK_ROOTS(depth_.context(), decltype(this), Low*, const snakehead::Descriptor*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    const snakehead::Descriptor* snk_h_tcall_type_45_15 = snakehead::type_of(this);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_tcall_type_45_15);
-    snakehead::shadow::root<0>(snk_roots_, this);
+    Low* low_1 = snakehead::init(snakehead::make<Low>(), x + 1);
+    SNK_ROOTS(depth_.context(), Low*);
+    snakehead::shadow::root<0>(snk_roots_, low_1);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_h_tcall_arg0_45_15 = x + 1;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_45_15);
-    if (snk_h_tcall_type_45_15 == &Low::descriptor) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_tcall_value_45_15 = snakehead::init(snakehead::make<Low>(), snk_h_tcall_arg0_45_15));
-        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_45_15);
-        SNK_CHECK(45);
-        snakehead::shadow::safe_point();
-    } else {
-        // L45: type(self)(self.x + 1)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Low that this call does not know (calling a type[Low] makes the program's classes known where it is checked)"))),
-                  45);
-    }
-    return snk_h_tcall_value_45_15;
+    return low_1;
 }
 
 // L48: def low(cls) -> Self:
@@ -161,6 +146,57 @@ const snakehead::Descriptor Low::descriptor{"Low", &Mid::descriptor, &Low::gc_ty
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<Low>, 2,
                                             snakehead::ancestors<A, Mid>};
+
+// L54: def unit(cls) -> Self:
+Shape* Shape::unit()
+{
+    static constexpr snakehead::Function fn_{"unit", "class_level_final.py", 54};
+    SNK_FRAME(Shape*);
+    SNK_ENTER();
+    // L55: return cls()
+    Shape* snk_h_new_1_Shape_0_1 = snk_h_new_1_Shape_0();
+    SNK_ROOTS(depth_.context(), Shape*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_new_1_Shape_0_1);
+    SNK_CHECK(55);
+    snakehead::shadow::safe_point();
+    return snk_h_new_1_Shape_0_1;
+}
+
+// L57: def another(self) -> Self:
+Shape* Shape::another()
+{
+    static constexpr snakehead::Function fn_{"another", "class_level_final.py", 57};
+    SNK_FRAME(Shape*);
+    SNK_ENTER();
+    // L58: return type(self)()
+    Shape* snk_h_new_1_Shape_0_1 = snk_h_new_1_Shape_0();
+    SNK_ROOTS(depth_.context(), Shape*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_new_1_Shape_0_1);
+    SNK_CHECK(58);
+    snakehead::shadow::safe_point();
+    return snk_h_new_1_Shape_0_1;
+}
+
+// L61: def sides(self) -> int:
+snakehead::Int Shape::sides()
+{
+    static constexpr snakehead::Function fn_{"sides", "class_level_final.py", 61};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L61: def sides(self) -> int: ...
+    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 61);
+}
+
+// L54: def unit(cls) -> Self:
+Shape* Shape::snk_h_new_1_Shape_0()
+{
+    SNK_LIB_FRAME(Shape*);
+    SNK_ENTER();
+    // L54: def unit(cls) -> Self:
+    //          return cls()
+    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("Can't instantiate abstract class Shape without an implementation for abstract method 'sides'"))),
+              54);
+}
 
 void Shape::trace_fields(snakehead::Tracer& t) const
 {
@@ -264,46 +300,13 @@ A* A::copy()
     static constexpr snakehead::Function fn_{"copy", "class_level_final.py", 25};
     SNK_FRAME(A*);
     SNK_ENTER();
-    A* snk_h_tcall_value_26_15;
     // L26: return type(self)(self.x)
-    SNK_ROOTS(depth_.context(), decltype(this), A*, const snakehead::Descriptor*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    const snakehead::Descriptor* snk_h_tcall_type_26_15 = snakehead::type_of(this);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_tcall_type_26_15);
-    snakehead::shadow::root<0>(snk_roots_, this);
+    A* snk_h_new_0_A_1_1 = snk_h_new_0_A_1(x);
+    SNK_ROOTS(depth_.context(), A*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_new_0_A_1_1);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_h_tcall_arg0_26_15 = x;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_26_15);
-    if (snk_h_tcall_type_26_15 == &Last::descriptor) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_tcall_value_26_15 = snakehead::init(snakehead::make<Last>(), snk_h_tcall_arg0_26_15));
-        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_26_15);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
-    } else if (snk_h_tcall_type_26_15 == &Mid::descriptor) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_tcall_value_26_15 = snakehead::init(snakehead::make<Mid>(), snk_h_tcall_arg0_26_15));
-        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_26_15);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
-    } else if (snk_h_tcall_type_26_15 == &Low::descriptor) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_tcall_value_26_15 = snakehead::init(snakehead::make<Low>(), snk_h_tcall_arg0_26_15));
-        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_26_15);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
-    } else if (snk_h_tcall_type_26_15 == &A::descriptor) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   snk_h_tcall_value_26_15 = snakehead::init(snakehead::make<A>(), snk_h_tcall_arg0_26_15));
-        snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_arg0_26_15);
-        SNK_CHECK(26);
-        snakehead::shadow::safe_point();
-    } else {
-        // L26: type(self)(self.x)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from A that this call does not know (calling a type[A] makes the program's classes known where it is checked)"))),
-                  26);
-    }
-    return snk_h_tcall_value_26_15;
+    return snk_h_new_0_A_1_1;
 }
 
 // L14: def make(cls, x: int) -> "A":
@@ -356,71 +359,6 @@ snakehead::list<snakehead::str> Last::snk_h_get0_names()
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     return ::snk::class_level_final::snk_h_class_Last_names;
-}
-
-// L54: def unit(cls) -> Self:
-Shape* Shape::unit()
-{
-    static constexpr snakehead::Function fn_{"unit", "class_level_final.py", 54};
-    SNK_FRAME(Shape*);
-    SNK_ENTER();
-    // L55: return cls()
-    Shape* snk_h_new_1_Shape_0_1 = snk_h_new_1_Shape_0();
-    SNK_ROOTS(depth_.context(), Shape*);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_new_1_Shape_0_1);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
-    return snk_h_new_1_Shape_0_1;
-}
-
-// L57: def another(self) -> Self:
-Shape* Shape::another()
-{
-    static constexpr snakehead::Function fn_{"another", "class_level_final.py", 57};
-    SNK_FRAME(Shape*);
-    SNK_ENTER();
-    Shape* snk_h_tcall_value_58_15;
-    // L58: return type(self)()
-    SNK_ROOTS(depth_.context(), decltype(this), Shape*, const snakehead::Descriptor*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    const snakehead::Descriptor* snk_h_tcall_type_58_15 = snakehead::type_of(this);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_tcall_type_58_15);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
-    if (snk_h_tcall_type_58_15 == &Square::descriptor) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_tcall_value_58_15 = snakehead::make<Square>());
-        snakehead::shadow::safe_point();
-    } else if (snk_h_tcall_type_58_15 == &Shape::descriptor) {
-        // L58: type(self)()
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("Can't instantiate abstract class Shape without an implementation for abstract method 'sides'"))),
-                  58);
-    } else {
-        // L58: type(self)()
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from Shape that this call does not know (calling a type[Shape] makes the program's classes known where it is checked)"))),
-                  58);
-    }
-    return snk_h_tcall_value_58_15;
-}
-
-// L61: def sides(self) -> int:
-snakehead::Int Shape::sides()
-{
-    static constexpr snakehead::Function fn_{"sides", "class_level_final.py", 61};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L61: def sides(self) -> int: ...
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 61);
-}
-
-// L54: def unit(cls) -> Self:
-Shape* Shape::snk_h_new_1_Shape_0()
-{
-    SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
-    // L54: def unit(cls) -> Self:
-    //          return cls()
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("Can't instantiate abstract class Shape without an implementation for abstract method 'sides'"))),
-              54);
 }
 
 // class_level_final.py's top, which the initialisation runs.

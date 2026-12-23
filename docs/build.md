@@ -431,6 +431,9 @@ python runtime/vm/build.py --profile mcu --caches on
 python runtime/mcu/build.py --vm prog.py --board qemu-mps2 --profile mcu-fast --run
 ```
 
+`runtime/vm/build.py --jit` adds a baseline JIT to shvm, an experiment for x86-64 Linux that is off
+by default: [design/jit.md](design/jit.md).
+
 With a PROGRAM, `runtime/mcu/build.py --vm` links the program's image into the firmware as a
 constant (in flash), and the VM runs it: in place with `--image flash`, from a copy in RAM with
 `--image ram`.

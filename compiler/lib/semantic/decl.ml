@@ -862,13 +862,18 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__del__" then
     error s.sloc "__del__ is not supported: compiled objects are freed without running user code; release resources in __exit__ (a with statement)"
 
-(* The shapes of the calls of cls in a class method. *)
-let cls_calls (f : A.funcdef) =
+(* Whether [e] is `type(self)` *)
+let type_self (e : A.expr) = match e.desc with
+  | A.Call ({ desc = A.Name "type"; _ }, [ { desc = A.Name "self"; _ } ], []) -> true
+  | _ -> false
+
+(* The shapes of the calls of cls in a class method, or of `type(self)` ([of_self]). *)
+let cls_calls ?(of_self = false) (f : A.funcdef) =
   let found = ref [] in
   let rec expr (e : A.expr) =
     (match e.desc with
-     | A.Call ({ desc = A.Name "cls"; _ }, args, kws)
-       when List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
+     | A.Call (callee, args, kws)
+       when (if of_self then type_self callee else callee.desc = A.Name "cls") && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
          && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
        let shape = (List.length args, List.map (fun (k : A.keyword) -> Option.get k.arg) kws) in
        if not (List.mem shape !found) then found := !found @ [ shape ]
@@ -909,7 +914,7 @@ let sure_cls_calls (f : A.funcdef) =
   if not (f.is_async || W.contains_yield f.body) then body f.body;
   !found
 
-(* Those of each class method, by Hir.meth_key (a generator's body moves to its function).
+(* Those of each class method, and of each method whose signature names Self, by Hir.meth_key (a generator's body moves to its function).
    Lifetime: the process; a program's classes set theirs as they are declared. *)
 let class_method_calls : (string, (int * string list) list) Hashtbl.t = Hashtbl.create 8
 
@@ -953,7 +958,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
       | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> c
       | _ -> cls);
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
-  let calls = cls_calls f in
+  let whole = f in
   let mdoc = W.docstring f.body in
   let gen = ref None in
   let msig, f =
@@ -985,7 +990,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
             mast = f; mraises = []; mfails = false; mvirtual = false; moverrides = [];
             mnoalloc = claims.c_noalloc; mnoraise = claims.c_noraise; munsafe = None; mhost = None; mmono = [] } in
-  if is_class_method m then Hashtbl.replace class_method_calls (meth_key m) calls;
+  let of_self = not (is_class_level m) && signature_names_self msig in
+  if is_class_method m || of_self then Hashtbl.replace class_method_calls (meth_key m) (cls_calls ~of_self whole);
   cls.methods <- cls.methods @ [ m ];
   !gen
 
@@ -1859,7 +1865,7 @@ let add_makers menv classes =
         (* its own *)
         if cls.tparams = [] && not (makes_itself cls) then
           List.iter (fun (m : meth) ->
-              if is_class_method m && not (String.starts_with ~prefix:maker_prefix m.mname) then
+              if not (String.starts_with ~prefix:maker_prefix m.mname) then
                 List.iter (fun (npos, kws) ->
                     let name = maker_name cls npos kws in
                     let params = ctor_params cls in

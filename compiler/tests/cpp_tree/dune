@@ -1,0 +1,4 @@
+; the OCaml side of tests/selfhost_test.py: reads the trees of `snakehead cpp --dump-cpp-tree` back and prints them
+(executable
+ (name replay)
+ (libraries cppgen yojson unix))

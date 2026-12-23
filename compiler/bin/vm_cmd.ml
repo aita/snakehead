@@ -45,9 +45,10 @@ let shvm ?runtime ?(project = Semantic.Project.empty) () =
 let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
 
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
-   imports the runtime as a C++ module (none where it calls none: the plain shvm runs it). *)
-let compile_file ~(project : Semantic.Project.t) file =
-  let p = Semantic.Front.load_program ~project file in
+   imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
+   [program]: [file]'s program, read back from its HIR's JSON. *)
+let compile_file ?program ~(project : Semantic.Project.t) file =
+  let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
@@ -95,8 +96,8 @@ let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : H
 let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))
 
-let vm ~project ?runtime ~out ~run ~args file =
-  match compile_file ~project file with
+let vm ?program ~project ?runtime ~out ~run ~args file =
+  match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | image, glue ->
     let out = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc" in

@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file class_attributes.cppm class_attributes.py
-22 7 class Counter:
-41 32 class Sub(Counter):
-49 36 class Own(Counter):
-61 62 class Cell[T]:
-88 70 class Low(Counter):
-117 65 def __init__(self, v: T) -> None:
-122 66 self.v = v
-124 67 Cell.made += 1
-f 118 127 65 __init__
+21 7 class Counter:
+40 32 class Sub(Counter):
+48 36 class Own(Counter):
+60 62 class Cell[T]:
+87 70 class Low(Counter):
+116 65 def __init__(self, v: T) -> None:
+121 66 self.v = v
+123 67 Cell.made += 1
+f 117 126 65 __init__
 file class_attributes.impl.cpp class_attributes.py
 73 15 def __init__(self, n: int) -> None:
 81 16 self.n = n

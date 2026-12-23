@@ -9,7 +9,6 @@
 // bools. The last line pops from an empty list (IndexError).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module lists;

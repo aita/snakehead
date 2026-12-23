@@ -8,8 +8,8 @@ file typing_self.cppm typing_self.py
 111 92 class File(Resource):
 124 105 class Vec:
 146 121 class Tree:
-173 45 def chain(self) -> Iterator[Self]:
-197 93 def lines(self) -> Iterator[str]:
+177 45 def chain(self) -> Iterator[Self]:
+201 93 def lines(self) -> Iterator[str]:
 file typing_self.impl.cpp typing_self.py
 0 164 main()
 34 59 def __init__(self, name: str = "circle") -> None:
@@ -61,96 +61,97 @@ g 314
 348 132 return n
 f 321 349 126 total
 352 134 def copy(self) -> Self:
-362 135 return type(self)(self.value, self.left, self.right)
-f 353 385 134 copy
-413 46 node: Self | None = self
-414 47 while node is not None:
-420 48 yield node
-429 49 node = node.parent
-c 405 434 45 Shape_chain
-483 94 with File() as inner:
-490 95 inner.write("in")
-497 96 yield inner.log[-1]
-507 97 yield str(len(inner.log))
-c 478 519 93 File_lines
-535 94 with File() as inner:
-c 523 572 93 File_lines
-627 10 def __init__(self, name: str = "shape") -> None:
-632 11 self.name = name
-633 12 self.scale = 1.0
-634 13 self.parent: Self | None = None
-f 628 635 10 __init__
-638 15 def set_scale(self, scale: float) -> Self:
-643 16 self.scale = scale
-644 17 return self
-f 639 645 15 set_scale
-648 19 def renamed(self, name: str) -> Self:
-653 20 self.name = name
-656 21 return self.set_scale(self.scale * 2)
-f 649 662 19 renamed
-665 24 def make(cls, name: str) -> Self:
-670 25 made = cls(name)
-675 26 made.scale = 0.5
-676 27 return made
-f 666 677 24 make
-680 29 def bigger(self, other: Self) -> Self:
-685 30 if other.scale > self.scale:
-686 31 return other
-688 32 return self
-f 681 689 29 bigger
-692 34 def find(self, name: str) -> Self | None:
-697 35 return self if self.name == name else None
-f 693 698 34 find
-701 38 def me(self) -> Self:
-706 39 return self
-f 702 707 38 me
-710 41 def under(self, parent: Self) -> Self:
-715 42 self.parent = parent
-716 43 return self
-f 711 717 41 under
-720 45 def chain(self) -> Iterator[Self]:
-f 721 726 45 chain
-729 51 def twins(self) -> list[Self]:
-734 52 return [self, self]
-f 730 735 51 twins
-738 54 def show(self) -> str:
-745 55 return f"{type(self).__name__}({self.name}, {self.scale})"
-f 739 747 54 show
-750 24 def make(cls, name: str) -> Self:
-769 93 def lines(self) -> Iterator[str]:
-f 770 775 93 lines
-778 99 def write(self, s: str) -> int:
-785 100 self.log.append(s)
-788 101 return len(s)
-f 779 789 99 write
-792 138 def main() -> None:
-812 139 c = Circle().set_scale(2.0).set_radius(5)
-825 140 print(c.show(), c.radius, c.grow().radius, c.show())
-848 141 d = Dot.make("dot").set_radius(9)
-867 142 print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
-904 143 found = d.find("x")
-921 144 if found is not None:
-923 145 print(found.radius, found.show())
-935 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
-977 147 s: Shape = d
-980 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
-1014 149 a = Shape("a").under(Shape("b").under(Shape("c")))
-1041 150 print([n.name for n in a.chain()], len(a.twins()))
-1068 151 with File() as f:
-1082 152 print(f.write("hello"))
-l 1072 1089
-1090 151 with File() as f:
-1091 153 print(f.log)
-1098 154 with File() as g, Resource() as h:
-1122 155 g.write("x")
-1125 156 h.log.append("y")
-l 1118 1127
-1128 154 with File() as g, Resource() as h:
-l 1102 1129
-1132 157 print(g.log, h.log, [x for x in g.lines()])
-l 1145 1157
-l 1158 1162
-1170 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
-1184 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
-1190 160 print(t.total(), t.copy())
-f 793 1201 138 main
+358 135 return type(self)(self.value, self.left, self.right)
+f 353 364 134 copy
+367 134 def copy(self) -> Self:
+407 46 node: Self | None = self
+408 47 while node is not None:
+414 48 yield node
+423 49 node = node.parent
+c 399 428 45 Shape_chain
+477 94 with File() as inner:
+484 95 inner.write("in")
+491 96 yield inner.log[-1]
+501 97 yield str(len(inner.log))
+c 472 513 93 File_lines
+529 94 with File() as inner:
+c 517 566 93 File_lines
+621 10 def __init__(self, name: str = "shape") -> None:
+626 11 self.name = name
+627 12 self.scale = 1.0
+628 13 self.parent: Self | None = None
+f 622 629 10 __init__
+632 15 def set_scale(self, scale: float) -> Self:
+637 16 self.scale = scale
+638 17 return self
+f 633 639 15 set_scale
+642 19 def renamed(self, name: str) -> Self:
+647 20 self.name = name
+650 21 return self.set_scale(self.scale * 2)
+f 643 656 19 renamed
+659 24 def make(cls, name: str) -> Self:
+664 25 made = cls(name)
+669 26 made.scale = 0.5
+670 27 return made
+f 660 671 24 make
+674 29 def bigger(self, other: Self) -> Self:
+679 30 if other.scale > self.scale:
+680 31 return other
+682 32 return self
+f 675 683 29 bigger
+686 34 def find(self, name: str) -> Self | None:
+691 35 return self if self.name == name else None
+f 687 692 34 find
+695 38 def me(self) -> Self:
+700 39 return self
+f 696 701 38 me
+704 41 def under(self, parent: Self) -> Self:
+709 42 self.parent = parent
+710 43 return self
+f 705 711 41 under
+714 45 def chain(self) -> Iterator[Self]:
+f 715 720 45 chain
+723 51 def twins(self) -> list[Self]:
+728 52 return [self, self]
+f 724 729 51 twins
+732 54 def show(self) -> str:
+739 55 return f"{type(self).__name__}({self.name}, {self.scale})"
+f 733 741 54 show
+744 24 def make(cls, name: str) -> Self:
+763 93 def lines(self) -> Iterator[str]:
+f 764 769 93 lines
+772 99 def write(self, s: str) -> int:
+779 100 self.log.append(s)
+782 101 return len(s)
+f 773 783 99 write
+786 138 def main() -> None:
+806 139 c = Circle().set_scale(2.0).set_radius(5)
+819 140 print(c.show(), c.radius, c.grow().radius, c.show())
+842 141 d = Dot.make("dot").set_radius(9)
+861 142 print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
+898 143 found = d.find("x")
+915 144 if found is not None:
+917 145 print(found.radius, found.show())
+929 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
+971 147 s: Shape = d
+974 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
+1008 149 a = Shape("a").under(Shape("b").under(Shape("c")))
+1035 150 print([n.name for n in a.chain()], len(a.twins()))
+1062 151 with File() as f:
+1076 152 print(f.write("hello"))
+l 1066 1083
+1084 151 with File() as f:
+1085 153 print(f.log)
+1092 154 with File() as g, Resource() as h:
+1116 155 g.write("x")
+1119 156 h.log.append("y")
+l 1112 1121
+1122 154 with File() as g, Resource() as h:
+l 1096 1123
+1126 157 print(g.log, h.log, [x for x in g.lines()])
+l 1139 1151
+l 1152 1156
+1164 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
+1178 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
+1184 160 print(t.total(), t.copy())
+f 787 1195 138 main

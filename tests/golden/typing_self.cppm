@@ -165,6 +165,10 @@ struct Tree : snakehead::Object {
     // L134: def copy(self) -> Self:
     Tree* copy();
 
+    // L134: def copy(self) -> Self:
+    Tree* snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
+                             Tree* snk_h_maker_arg2);
+
     void trace_fields(snakehead::Tracer& t) const;
 };
 

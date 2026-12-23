@@ -25,6 +25,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
+| `compiler/lib/hirjson/` | the checked program as JSON and back (`snakehead hir`, `--from-hir`): `write.ml`, `read.ml` (strict; it restores the checker's tables the analyses and the lowering read), `format.ml` (the version). [design/hir-json.md](design/hir-json.md) specifies the format; a constructor or a field added to `Hir` fails the build of `write.ml` until the format has it |
 | `compiler/lib/lower/` | HIR to the C++ tree, one module per concern (below) |
 | `compiler/lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
 | `compiler/lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |
@@ -41,6 +42,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
 | `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `bin/` | the `snakehead` command |
+| `selfhost/` | `compiler/lib/cpp` ported to Snakehead, a pilot no part of the compiler uses (docs/design/self-hosting.md); its input is what `snakehead cpp --dump-cpp-tree FILE` writes (`compiler/lib/driver/tree_dump.ml`) |
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
@@ -95,10 +97,12 @@ compiles one program, or `snakehead build` one program per run):
 | `Hir.mod_files`, `mod_private`, `mod_pynames` | each module's file, private names, Python name | one program: reset by `Front.load_program` |
 | `Hir.next_id`, `Hir.next_site` | statement ids (the source map) and allocation site ids | the process: unique across programs |
 | `Context.fctx`, `mctx`, `pctx` | the checker's body, module and program state | as `context.ml` says: a body, a module (`reset_module`), the program |
-| `Context.cffi_funcs` | the C functions of the generated modules a module imports (snakehead.ffi) | one module: `reset_module` |
+| `Context.cffi_funcs` | the C functions of the generated modules each module imports (snakehead.ffi) | a module's: until its next check starts (`Check.module_phases`) |
 | `Narrow.path_ids`, `path_info` | field narrowings' ids | the program, as variable ids |
 | `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
+| `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
+| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
@@ -115,6 +119,7 @@ dune test                                           # tests/hir: Hir.children re
                                                     # tests/cdef: snakehead.ffi's cdef grammar and build files;
                                                     # tests/bigint: Syntax.Bigint against CPython's results
                                                     # (cases.txt; python3 gen_cases.py there writes it);
+                                                    # tests/hirjson: each HIR constructor (taken from hir.ml) written as JSON and read back;
                                                     # tests/ranges: Semantic.Ranges' operations against every pair of
                                                     # values of small ranges (exact, or sound where the rule is a formula)
 python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
@@ -137,6 +142,8 @@ python tests/corpus_test.py                         # corpus, tests/cases and te
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
 python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
                                                     # (snakehead build --assert-ranges): the range rules' soundness test
+python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
+                                                    # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
                                                     # freeing's test: a value read after it was given back shows)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
@@ -155,6 +162,9 @@ python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
+python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every corpus program written, read back in another process and written
+                                                    # again (the same bytes), and its C++ (both forms) and VM image the same from
+                                                    # the JSON as from the source; the names in docs/design/hir-json.md
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
@@ -163,7 +173,39 @@ python tests/reuse_test.py                          # inference reusing instance
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
+python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```
+
+## The CI
+
+`.github/workflows/ci.yml` (GitHub Actions) builds the compiler once per system with OCaml 5.3, runs
+`dune test`, and gives the executable to the jobs that run the tests above: on Linux with clang 18
+(the header form and the module form) and GCC (the header form), on Windows with MSVC (both forms),
+and as WebAssembly under node. What each job runs is `JOBS` in `.github/ci/ci.py`, the one list: a
+new suite, toolchain or option is one more entry there. The same script runs a job on this machine:
+
+```
+python .github/ci/ci.py list                        # every job, its set, its commands
+python .github/ci/ci.py run corpus-gcc --shard 1/3  # what the CI's job "corpus-gcc 1/3" runs
+python .github/ci/ci.py run runtime-clang --repeat 20
+```
+
+- **When it runs.** A push to `main` or `0.2`, and the nightly schedule, run the full set. A push to
+  another branch runs nothing unless its last commit asks (below): `CI-Jobs: fast` for the front end,
+  the runtime's tests, the corpus and the expected stops with clang in the header form, the build
+  cache and `snakehead.ffi`. GitHub schedules only the default branch's workflow, and offers a run by
+  hand only for a workflow the default branch has.
+- **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
+  (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
+  does a line of the pushed commit's message, on any branch but `main` and `0.2`:
+  `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
+  summary says how many did.
+- **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
+  machines, and each machine among its processors.
+- **What is cached**: the opam switch and Emscripten's SDK, each keyed on its version. Snakehead's
+  own build cache is not kept from one job to another: a stale entry would hide a fault.
+- **The oracle** on Linux is a pinned CPython 3.14 with `math` built in (`CPYTHON_VERSION`):
+  `tests/modules/shadow_math` fails under one that has it as an extension module.

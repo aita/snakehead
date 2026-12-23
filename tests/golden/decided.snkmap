@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file decided.cppm decided.py
 0 189 main()
-60 7 class Leaf:
-72 11 class Oops(Exception):
-80 21 class Box:
-110 111 class Tree:
-133 117 class Pair:
-153 123 class Named:
-169 132 class Holder:
-200 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
+59 7 class Leaf:
+71 11 class Oops(Exception):
+79 21 class Box:
+109 111 class Tree:
+132 117 class Pair:
+152 123 class Named:
+168 132 class Holder:
+199 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
 file decided.impl.cpp decided.py
 0 189 main()
 55 22 def __init__(self) -> None:

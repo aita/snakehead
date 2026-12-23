@@ -5,4 +5,4 @@ def load(name: str) -> None: may raise TypeError, RecursionError; may allocate; 
 def main() -> None: may raise TypeError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, TypeError, KeyboardInterrupt; may allocate
-cpp-interface 6ac37b8e74bc8615a38ed54f467a0c6e
+cpp-interface 68a25a997ada9cc82cde3f43e182be72

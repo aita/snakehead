@@ -7,7 +7,7 @@ class A: heap
   def make(x: int) -> A: may raise RecursionError; may allocate; escapes x
   def own(x: int) -> Self: may raise RecursionError; may allocate; escapes x
   def count() -> int: may raise RecursionError; noalloc
-  def copy() -> Self: virtual; may raise RecursionError, TypeError; may allocate; overridden in class_level_final.Low
+  def copy() -> Self: virtual; may raise RecursionError; may allocate; overridden in class_level_final.Low
   def $new_0_A_1($maker_arg0: int) -> A: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in class_level_final.Last, class_level_final.Mid
   def $get0_names() -> list[str]: virtual; may raise RecursionError; noalloc; overridden in class_level_final.Last
 class Last(A): heap
@@ -17,7 +17,7 @@ class Mid(A): heap
   def twice() -> int: may raise RecursionError; may allocate
   def $new_0_A_1($maker_arg0: int) -> A: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in class_level_final.Low
 class Low(Mid): heap
-  def copy() -> Self: may raise RecursionError, TypeError; may allocate
+  def copy() -> Self: may raise RecursionError; may allocate
   def low() -> Self: may raise RecursionError; may allocate
   def $new_0_A_1($maker_arg0: int) -> A: may raise RecursionError; may allocate; escapes $maker_arg0
 class Shape(abc.ABC): heap
@@ -30,4 +30,4 @@ class Square(Shape): heap
   def $new_1_Shape_0() -> Shape: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError, TypeError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, TypeError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 02b1157d14197b8a35eefee33cb21799
+cpp-interface 2c691edbbd0cdbc2bc117401faec033b

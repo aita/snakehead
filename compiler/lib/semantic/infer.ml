@@ -275,7 +275,8 @@ let rec relocate (l : A.loc) (e : A.expr) : A.expr =
 
 let ann_expr (l : A.loc) text = relocate l (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
 
-let abc_names = [ "Callable"; "Iterator"; "Generator" ]
+(* The names hints use, by the module they are imported from *)
+let hint_names = [ ("collections.abc", [ "Callable"; "Iterator"; "Generator" ]); ("typing", [ "Annotated" ]) ]
 
 let mentions text n =
   let k = String.length n and m = String.length text in
@@ -298,7 +299,11 @@ let imported (body : A.stmt list) n =
 
 let missing_imports (r : result) (u : unit_in) (body : A.stmt list) =
   let texts = texts_of r u in
-  List.filter (fun n -> List.exists (fun t -> mentions t n) texts && not (imported body n)) abc_names
+  List.filter_map (fun (md, ns) ->
+      match List.filter (fun n -> List.exists (fun t -> mentions t n) texts && not (imported body n)) ns with
+      | [] -> None
+      | ns -> Some { A.s = A.ImportFrom (Some md, List.map (fun n -> { A.aname = n; asname = None; alias_loc = A.no_loc }) ns, 0); sloc = A.no_loc })
+    hint_names
 
 (* Whether a hint written into [u] is a forward reference: a parameter's, a result's or a type
    parameter bound's hint naming a class of the module's top [body] before that class
@@ -377,10 +382,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
       | A.Match (x, cases) -> blocks (A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = stmts c.mbody }) cases))
       | _ -> Some s in
     let body = stmts u.ast.body in
-    let imports = match missing_imports r u u.ast.body with
-      | [] -> []
-      | ns -> [ { A.s = A.ImportFrom (Some "collections.abc", List.map (fun n -> { A.aname = n; asname = None; alias_loc = A.no_loc }) ns, 0);
-                  sloc = A.no_loc } ] in
+    let imports = missing_imports r u u.ast.body in
     let rec split acc (b : A.stmt list) =
       match b with
       | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest when acc = [] -> split [ d ] rest
@@ -431,11 +433,22 @@ let rec hint (u : unit_in) (t : ty) : string =
   | Some (n, _) -> n
   | None -> hint_spelled u t
 
+(* A cdata's, by the name of an `ffi` of the module's that knows its C type *)
+and cdata_hint (u : unit_in) (c : cls) : string =
+  if c.cname = "ffi_buffer" then raise (Unwritable "it is an ffi.buffer, which no hint can say yet (pass the cdata, or bytes(buffer))");
+  let ffis = match Hashtbl.find_opt Context.pctx.module_globals u.cname with
+    | None -> []
+    | Some g -> Hashtbl.fold (fun n x acc -> match x with Context.GModule (Context.MCffi (cm, false)) -> (n, cm) :: acc | _ -> acc) g [] in
+  match List.find_map (fun (n, cm) -> Option.map (fun t -> (n, t)) (!Types.cdata_c_type cm c)) (List.sort compare ffis) with
+  | Some (n, t) -> Printf.sprintf "Annotated[%s.CData, \"%s\"]" n t
+  | None -> raise (Unwritable (Printf.sprintf "it is a cdata of a C type that no ffi %s imports declares (import the generated module's ffi there, or write the hint)" u.display))
+
 and hint_spelled (u : unit_in) (t : ty) : string =
   let h = hint u in
   let cls_name (c : cls) =
     let c = generic_of c in
-    if c.cmod = u.cname || c.cbuiltin || c.chost <> None && List.mem_assoc c.cname u.imports = false && true then begin
+    if (match c.chost with Some h -> String.starts_with ~prefix:"snakehead::ffi::" h | None -> false) then cdata_hint u c
+    else if c.cmod = u.cname || c.cbuiltin || c.chost <> None && List.mem_assoc c.cname u.imports = false && true then begin
       if c.cmod = u.cname || c.cbuiltin then c.cname
       else
         match List.find_opt (fun (n, (_, x)) -> x = c.cname && not (String.contains n '.')) u.imports with
@@ -1083,9 +1096,9 @@ let annotated_source (r : result) (u : unit_in) =
   let orig = Syntax.Parse.module_ src in
   let doc, after = import_lines orig.body in
   let future = if needs_future r u orig.body then future_import ^ "\n" else "" in
-  let abc = match missing_imports r u orig.body with
-    | [] -> ""
-    | ns -> "from collections.abc import " ^ String.concat ", " ns ^ "\n" in
+  let abc = String.concat "" (List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some md, ns, _) -> Some ("from " ^ md ^ " import " ^ String.concat ", " (List.map (fun (a : A.alias) -> a.aname) ns) ^ "\n")
+      | _ -> None) (missing_imports r u orig.body)) in
   (* one insertion where both go on one line's place, the __future__ import first *)
   if doc = after then (if future ^ abc <> "" then insert starts.(doc) (future ^ abc))
   else begin

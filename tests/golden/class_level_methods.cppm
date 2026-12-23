@@ -8,7 +8,6 @@
 // `cls`, on type(x) and through super(); overridden; inherited; as values; generators.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module class_level_methods;

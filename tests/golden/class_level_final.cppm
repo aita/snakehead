@@ -90,12 +90,16 @@ struct Shape : ::snk::abc::ABC {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
+    // L54: def unit(cls) -> Self:
     Shape* unit();
 
+    // L57: def another(self) -> Self:
     Shape* another();
 
+    // L61: def sides(self) -> int:
     virtual snakehead::Int sides();
 
+    // L54: def unit(cls) -> Self:
     virtual Shape* snk_h_new_1_Shape_0();
 
     void trace_fields(snakehead::Tracer& t) const;

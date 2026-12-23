@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file sequences.cppm sequences.py
 0 81 main()
-25 10 class Unit:
-45 48 words.sort(key=len)
-52 50 words.sort(key=lambda w: w[-1], reverse=True)
-59 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
-66 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
-73 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-80 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-87 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-101 60 best = max(empty, key=lambda u: u.hp, default=None)
-108 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-122 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-136 74 zs.sort(key=lambda z: len(zs))
+24 10 class Unit:
+44 48 words.sort(key=len)
+51 50 words.sort(key=lambda w: w[-1], reverse=True)
+58 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
+65 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
+72 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
+79 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
+86 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
+100 60 best = max(empty, key=lambda u: u.hp, default=None)
+107 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
+121 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
+135 74 zs.sort(key=lambda z: len(zs))
 file sequences.impl.cpp sequences.py
 0 81 main()
 46 16 def score(u: Unit) -> int:

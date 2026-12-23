@@ -9,7 +9,6 @@
 // (exact results, or ones far from a rounding boundary); math's errors are in tests/expect/stdlib.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

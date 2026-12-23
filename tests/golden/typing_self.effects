@@ -25,7 +25,8 @@ Vec.__add__: noraise; may allocate: line 110 makes an int that has no range (`se
 Vec.unit: noraise; noalloc
 Vec.times: noraise; may allocate: line 117 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Tree.total: may raise AttributeError; may allocate: line 129 calls Tree.total, which makes an int that has no range (`n` has no range), which may be a big int, which allocates (line 129)
-Tree.copy: may raise TypeError; may allocate: line 135 allocates a Tree object (it escapes: returned at line 135)
+Tree.copy: noraise; may allocate: line 135 calls Tree.$new_0_Tree_3, which allocates a Tree object (it escapes: returned at line 134) (line 134)
+Tree.$new_0_Tree_3: noraise; may allocate: line 134 allocates a Tree object (it escapes: returned at line 134)
 main: may raise TypeError, IndexError, ValueError, AttributeError; may allocate: line 139 allocates a Circle object (it escapes: passed to Circle.set_scale, which keeps it at line 139)
 Shape_chain: noraise; may allocate: line 45 is a generator, whose call allocates its frame
 File_lines: may raise TypeError, IndexError; may allocate: line 93 is a generator, whose call allocates its frame

@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file class_level_methods.cppm class_level_methods.py
 0 225 main()
-23 7 class Temperature:
-62 42 class Reading(Temperature):
-85 52 class Strict(Temperature):
-104 60 class NoKeyword(Temperature):
-122 65 class Shape:
-145 82 class Square(Shape):
-159 88 class Unit(Square):
-171 93 class Point:
-208 114 class Point3(Point):
-232 119 class Vec:
-253 135 class Counter:
-275 160 class Sub(Counter):
-286 164 class ParseError(Exception):
-303 174 class EmptyInput(ParseError):
-315 149 def upto(n: int) -> Iterator[int]:
-342 154 def named(cls, n: int) -> Iterator[str]:
-376 197 attempt(lambda: Strict.from_fahrenheit(1.0))
-383 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+22 7 class Temperature:
+61 42 class Reading(Temperature):
+84 52 class Strict(Temperature):
+103 60 class NoKeyword(Temperature):
+121 65 class Shape:
+144 82 class Square(Shape):
+158 88 class Unit(Square):
+170 93 class Point:
+207 114 class Point3(Point):
+231 119 class Vec:
+252 135 class Counter:
+274 160 class Sub(Counter):
+285 164 class ParseError(Exception):
+302 174 class EmptyInput(ParseError):
+314 149 def upto(n: int) -> Iterator[int]:
+341 154 def named(cls, n: int) -> Iterator[str]:
+375 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+382 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
 file class_level_methods.impl.cpp class_level_methods.py
 0 225 main()
 21 8 def __init__(self, degrees: float, label: str = "t") -> None:
