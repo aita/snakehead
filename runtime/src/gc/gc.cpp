@@ -1957,11 +1957,11 @@ void plan_step(Heap &h, const Records &r) noexcept
 {
     detail::State &s = h.state;
     if (r.test_mode)
-        s.step_at = s.allocated_bytes;
+        detail::set_step_at(s, s.allocated_bytes);
     else if (s.marking || s.sweeping || walk_pending(h, r) || owes_mark(h))
-        s.step_at = s.allocated_bytes + step_quantum;
+        detail::set_step_at(s, s.allocated_bytes + step_quantum);
     else
-        s.step_at = r.allocated_at_cycle + live_floor(r);
+        detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
 }
 
 Status step_once() noexcept;
@@ -1976,7 +1976,7 @@ void plan_within(Heap &h, const Records &r) noexcept
 {
     detail::State &s = h.state;
     if (!s.marking && !s.sweeping && !walk_pending(h, r) && !owes_mark(h)) {
-        s.step_at = r.allocated_at_cycle + live_floor(r);
+        detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
         return;
     }
     /* (a mark is due at one live_floor() of allocation; a sweep starts at none) */
@@ -1985,7 +1985,7 @@ void plan_within(Heap &h, const Records &r) noexcept
     std::uint64_t quantum = within_quantum;
     for (std::uint64_t late = live_floor(r) / 8; quantum > least_quantum && since > due + late; late *= 2)
         quantum /= 2;
-    s.step_at = s.allocated_bytes + quantum;
+    detail::set_step_at(s, s.allocated_bytes + quantum);
 }
 
 }  // namespace
