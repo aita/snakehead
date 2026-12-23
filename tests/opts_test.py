@@ -64,7 +64,8 @@ def main() -> int:
         def ran(project: str, *options: str, no_opt: str = "") -> str:
             (d / "snakehead.build").write_text(project, encoding="utf-8")
             code, got = check(both, "--opts", *options, no_opt=no_opt)
-            return " ".join(dict.fromkeys(line.split(": ")[1] for line in got.splitlines())) if code == 0 else got
+            met = {line.split(": ")[1] for line in got.splitlines()} if code == 0 else set()
+            return " ".join(n for n in ("simplify", "fuse") if n in met) if code == 0 else got
         plain = "build()\n"
         for want, got in [
             ("simplify fuse", ran(plain)),

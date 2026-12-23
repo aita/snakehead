@@ -1,0 +1,66 @@
+snakehead-sourcemap 1
+file opt_probe.cppm opt_probe.py
+0 75 main()
+21 7 class Tally:
+47 47 def turn(k: int) -> int:
+file opt_probe.impl.cpp opt_probe.py
+0 75 main()
+g 30
+g 36
+42 11 def add(self, w: str, x: float) -> None:
+49 12 self.counts[w] = self.counts.get(w, 0) + 1
+52 13 self.sums[(len(w), x > 0)] = self.sums.get((len(w), x > 0), -0.0) + x
+f 43 57 11 add
+73 16 def counted(ws: list[str]) -> None:
+78 17 a: dict[str, int] = {}
+79 18 b: dict[str, int] = {}
+80 19 c: dict[str, str] = {}
+81 20 e: dict[str, int] = {}
+82 21 f: dict[str, float] = {}
+96 22 for w in ws:
+101 23 a[w] = a.get(w, 10) + len(w)
+103 24 b[w] = 1 + b.get(w, 0)
+105 25 c[w] = c.get(w, "<") + w
+107 26 if w in e:
+109 30 if w not in f:
+111 31 f[w] = -0.0
+115 33 f[w] += -0.0
+119 34 for w in ws[:2]:
+128 35 a[w] = a.get("fig", 0) + 1
+130 36 b[w + "s"] = b.get(w, 0) + 1
+134 37 print(a, b, c, e, f)
+141 38 del a["fig"]
+144 39 a["fig"] = a.get("fig", 0) + (1 << 70)
+152 40 a["fig"] = a.get("fig", 0) + 1
+154 41 print(a, list(a))
+f 74 158 16 counted
+160 47 def turn(k: int) -> int:
+167 48 d[k] = 100
+170 49 return k
+f 161 171 47 turn
+179 44 def stepped() -> None:
+184 45 d: dict[int, int] = {}
+185 47 def turn(k: int) -> int:
+193 51 for k in range(3):
+201 52 d[k] = d.get(k, 0) + turn(k)
+211 53 d[turn(k)] = d.get(k, 0) + 1
+222 54 print(d)
+225 55 for k in d:
+230 56 d[k] = d.get(k, 0) + 1
+233 57 print(d)
+236 58 try:
+239 59 for k in d:
+244 60 d[k + 10] = d.get(k + 10, 0) + 1
+l 237 246
+248 62 print(e)
+l 247 250
+251 58 try:
+f 180 252 44 stepped
+255 65 def main() -> None:
+263 66 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
+267 67 tally = Tally()
+273 68 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
+286 69 tally.add(w, x)
+290 70 print(tally)
+293 71 stepped()
+f 256 295 65 main

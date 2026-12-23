@@ -2307,6 +2307,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         ord_elt := Some v;
         native_call "dict.get_t"
       | TDict _, ("get_or_none" | "get") -> native_call "dict.get"
+      | TDict (_, v), "add_or" ->
+        (* (Opt's probe: one lookup in C++; here the store it stands for) *)
+        let k = arg 1 in
+        let got = Semantic.Builtins.(call_rt (method_fact ~writes:false ~fails:false "get") v loc [ arg 0; k; arg 2 ]) in
+        into fc (Semantic.Builtins.call DictSet TNone loc [ arg 0; k; mk (Arith (Syntax.Ast.Add, got, arg 3)) v loc ]) d
       | TDict _, ("keys" | "keys_view") -> let r = expr fc (arg 0) in abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
       | TDict _, ("values" | "values_view") -> let r = expr fc (arg 0) in abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
       | TDict _, ("items" | "items_view") -> let r = expr fc (arg 0) in abc fc "DITEMS" d r 0; word fc (items_type loc (arg 0).ty)

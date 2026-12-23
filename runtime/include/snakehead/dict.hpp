@@ -83,6 +83,12 @@ struct Table {
             entries[static_cast<std::size_t>(at)].value = std::move(value);
             return at;
         }
+        return add(key, std::move(value));
+    }
+
+    // Insert a key find() did not find, both stored() already; the entry's position.
+    std::int64_t add(const K& key, V value)
+    {
         if (static_cast<std::size_t>(filled + 1) * 3 > index.size() * 2)
             rebuild(used + 1);
         entries.push_back(Entry{key, std::move(value), true});
@@ -619,6 +625,19 @@ public:
             detail::fault_key(key);
         V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
         slot = stored(o_, op(static_cast<const V&>(slot), x));
+    }
+    // d[key] = d.get(key, otherwise) + x in one lookup, for an int's, a float's or a str's + (as
+    // update()'s operators)
+    SNAKEHEAD_INLINE void add_or(const K& key, const V& otherwise, const V& x) const
+    {
+        check_key(key);
+        auto& table = o_->table;
+        const std::int64_t at = table.find(key);
+        if (at >= 0) {
+            V& slot = table.entries[static_cast<std::size_t>(at)].value;
+            slot = stored(o_, V(static_cast<const V&>(slot) + x));
+        } else
+            table.add(stored(o_, key), stored(o_, V(otherwise + x)));
     }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {

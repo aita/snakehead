@@ -117,7 +117,7 @@ Which of them hold something to rewrite, and how much of their instructions it i
   HIR gains nothing. `if k in d: d[k]` as `get` gains nothing.
 - **A builder for `+=`** is not planned: the runtime grows a `str` in place.
 
-Order: the stage with `simplify` and `fuse`; `bytes` literals; `concat`; `presize`; one probe.
+Order: the stage with `simplify` and `fuse`; `bytes` literals; `concat`; `presize` (dropped); one probe.
 
 ## The rewrites, and their lemmas
 
@@ -233,3 +233,48 @@ Instructions, each step on top of the one before:
 
 A chain of five pieces: 1174 instructions to 494 (-58%). `len(b"some bytes")` 200 times 200 times in the
 VM, start included: 59.5 M to 18.3 M.
+
+### probe (built)
+
+- **One lookup.** `d[k] = d.get(k, c) + x` becomes `d.add_or(k, c, x)`, an operation of the runtime's dict, and so
+  does `if k in d: d[k] += x` with `else: d[k] = x` (and `not in`, the other way round), with `c` 0. Between
+  the lookup of the read and that of the store nothing changes the dict, so both find one entry, or both
+  none. *Preconditions*: `d` and `k` are the same expressions both times (locals, `self`, fields, constants, tuples of
+  those); looking the key up runs none of the program's code (`int`, `str`, `bool`, Enums, tuples of those); the
+  values are `int`, `float` or `str`, and in the second form `int`, for which 0 + x is x; `d`, `k`, `c` and `x` do
+  nothing but give their values.
+- The VM writes the store it stands for.
+
+| | without | with | |
+|---|---|---|---|
+| `counts[w] = counts.get(w, 0) + 1`, a new dict for each 200 words | 543 | 372 | -31% |
+| `if w in d: d[w] += 1`, `else: d[w] = 1` | 552 | 372 | -33% |
+| `bench/shadow_stack/words.py` | 84.6 M | 76.0 M | -10.2% |
+| `bench/vm_jit/typed.py` | 678.9 M | 677.4 M | -0.2% |
+
+### presize (tried, dropped)
+
+A list comprehension with one `for` and no `if` over something of a known length asked for its room before
+its loop. Correct everywhere it was tried, and no gain where it counts:
+
+| | without | with | |
+|---|---|---|---|
+| a list of 200 `x * 2`, a new one each round, set-up included | 5.2 M | 4.3 M | -18% |
+| the same, of 8 | 5.0 M | 4.7 M | -7% |
+| `selfhost/print_cpp.py --trees`, the collector's instructions apart | 657.2 M | 659.1 M | +0.3% |
+| `selfhost/check_effects.py`, the same | 220.4 M | 220.3 M | -0.05% |
+
+The lists programs make this way are short: up to four elements take one block either way, and the
+request costs what a longer one's second block does. For a dict, room for a key a round costs up to 68%
+more where the keys are few; a set's order is CPython's, which comes from the size of its table, so a set
+may not be given room at all.
+
+The collector's instructions are apart because what a collection marks depends on when it runs: a change of
+a few allocations moves the total of `check_effects.py` by 1.7% with no change in the program's own work.
+
+## Left
+
+- The text of an `int` past 4300 digits (`str(n)`, `f"{n}"`) is CPython's ValueError, which the analyses do not
+  know: the code after it runs on with the exception pending, with the rewrites and without. `concat` keeps
+  the order of what runs, and does not mend it.
+- `str` literals of more than 64 bytes are made at each evaluation.

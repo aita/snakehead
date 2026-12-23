@@ -7,7 +7,7 @@
 open Hir
 module Rewrite = Rewrite
 
-let rewrites : Rewrite.t list = [ Simplify.rewrite; Fuse.rewrite; Concat.rewrite ]
+let rewrites : Rewrite.t list = [ Simplify.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite ]
 
 (* -- the switches ------------------------------------------------------------------ *)
 
