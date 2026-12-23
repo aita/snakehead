@@ -55,9 +55,6 @@ struct Vec : snakehead::Object {
   `xs == ys` and a dict's keys compare inside the runtime), clang gives it in its AST dump, and GCC has no
   warning for it. It joins `gc_type`, `descriptor` and `trace_fields`, which a class declares already. A class
   derived from a marked one is marked.
-- **Not by attributes.** `[[clang::annotate("snakehead::allocates")]]`, which docs/hosts.md names, does not work
-  with clang 18: its JSON dump has the attribute without its text, and stubgen passes over it in silence. That
-  is a fault of its own, to be fixed apart from this design.
 - A marked class whose method has a table's name and another shape (`double len()`, a virtual `add`, a static
   one, one not `noexcept`, two overloads of `mul`) stops stubgen with an error that names the method.
 
@@ -243,11 +240,13 @@ Each has its rejects, its golden files, mypy on its stub, and the corpus with `-
 Later, if they fall out of it: `std::optional<std::pair<...>>` as `tuple[A, B] | None`, `tuple[T, ...]` beside `list[T]`
 for a span, `/` and `<` as rows of the table, `__iter__` of a host's own, `o[k]` by a str.
 
-## 9. Open questions
+## 9. Decided in the review
 
-1. The marker: `snakehead_operators` as a static member, or a list `operators=[...]` in the `.snkstub`? The list leaves
-   the header alone, but the runtime's templates do not see it, so `v in xs` and keys would need another way.
-2. The text of the `IndexError`: a list's (proposed), or the class's name ("Pads index out of range")?
-3. The JSON's version number, for this branch.
-4. The attribute's fault with clang 18: a fix for 0.2 (read the text from the source at the attribute's place, or say in
-   the stub that an annotation was not read), or a change of docs/hosts.md?
+- The marker is a static member. A method of the table in a marked class is the operator only (docs/hosts.md says
+  so when it is built), and one of another shape is an error.
+- The `IndexError` has a list's text.
+- The first version may refuse `eq` in a dict's search on the VM, with a message.
+- Tests besides those above, with `--stress`: a loop whose `at` makes a new wrapper at each step while the body
+  allocates; `a + b * c` in a condition, in an argument and in a comprehension. And a script class deriving from a marked
+  host class with no operators of its own.
+- `node.pos += v` stores through the setter only, whose C++ field has the write barrier; the caller stores nothing itself.
