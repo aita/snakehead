@@ -1,0 +1,17 @@
+E.tagged: noraise; may allocate: line 8 allocates the list of notes
+E.of: noraise; may allocate: line 13 calls E.$new_2_E_2, which allocates a E object (an exception) (line 12)
+E.$new_2_E_2: noraise; may allocate: line 12 allocates a E object (an exception)
+F.$new_2_E_2: noraise; may allocate: line 16 allocates a F object (an exception)
+P.swap: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.put: noraise; may allocate: line 35 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Box.both: noraise; may allocate: line 39 allocates a list
+A.__init__: noraise; noalloc
+A.each: noraise; may allocate: line 47 makes a function value, which allocates
+A.pick: noraise; noalloc
+A.pair: noraise; noalloc
+B.go: may raise TypeError; may allocate: line 69 calls A.each, which makes a function value, which allocates (line 47)
+B.$get1_w: noraise; noalloc
+main: may raise TypeError; may allocate: line 76 allocates a str
+add (line 47): noraise; may allocate: line 48 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+lambda (line 49): noraise; noalloc

@@ -1,0 +1,6 @@
+t: noraise; noalloc
+f: noraise; may allocate: line 22 allocates the tuple of *args
+values: may raise KeyError, ValueError; may allocate: line 27 allocates a list
+tuples: may raise KeyError; may allocate: line 50 allocates a dict
+$init: may raise KeyError, ValueError; may allocate: line 70 calls values, which allocates a list (line 27)
+$start: may raise KeyError, ValueError; may allocate: line 70 calls $init, which calls values, which allocates a list (line 27)

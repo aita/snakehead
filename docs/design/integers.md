@@ -495,6 +495,11 @@ a missing bound, except that 0 times anything is 0.
 <= P - 1`. A division or shift that would raise (`ZeroDivisionError`, a negative count) has
 the range of the cases that do not.
 
+Without big integers (`--no-bigint`) an int wraps modulo 2**64, so a result of `+ - * // << **`, unary
+minus, `abs` or rule 3's sum that is not proven inside 64 bits has no range there, nor one bound of one:
+`x + 1` of an `x` that is at least 0 may be -2**63. Nothing the compiler does hangs on a range in that
+mode; `--ranges` prints them.
+
 ### 2.4 Facts: a comparison on the branch taken
 
 A *fact* is `v op e`: a local `v` of type `int` that no closure assigns, one of `<`, `<=`,
@@ -1536,6 +1541,18 @@ products to a total no longer grows the heap inside a call; other dropped big in
 until the next collection (SPEC.md 8.1 item 2). The host boundary's message is one, the
 64-bit conversion's (point 9, section 6), and a host class's virtual method taking or giving
 `std::int64_t` is in its stub with `i64` (section 6).
+
+## After 0.2: one integer type in the compiler
+
+Decided for 0.3. The compiler holds an integer constant as an `Int64` or, past 64 bits, as a
+`Bigint` (two constructors of the HIR, `Int` and `BigInt`, and two folding functions,
+`const_value` and `const_big`), left from the time when `int` was 64 bits. One abstract type
+takes their place: a native OCaml `int` where the value fits (63 bits, exactly the small
+integers of the runtime's tagged word), limbs otherwise, one form per value, with Python's
+operations. Folding, ranges and the HIR then have one path, and the port of the compiler to
+Snakehead writes plain `int`. A width is applied only where a type has one: `i64`, `u64` and the
+others, and `--no-bigint`, wrap by a function that names the width; `Int64` stays inside the
+code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does not change.
 
 ## Not measured, not verified
 

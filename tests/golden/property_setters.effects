@@ -1,0 +1,15 @@
+Thermostat.__init__: may raise ValueError; may allocate: line 10 calls Thermostat.$set_celsius, which makes an int that has no range (`self.writes` is a field of plain int), which may be a big int, which allocates (line 22)
+Thermostat.celsius: noraise; noalloc
+Thermostat.$set_celsius: may raise ValueError; may allocate: line 22 makes an int that has no range (`self.writes` is a field of plain int), which may be a big int, which allocates
+Thermostat.fahrenheit: noraise; noalloc
+Thermostat.$set_fahrenheit: may raise ValueError; may allocate: line 30 calls Thermostat.$set_celsius, which makes an int that has no range (`self.writes` is a field of plain int), which may be a big int, which allocates (line 22)
+Limited.celsius: noraise; noalloc
+Limited.$set_celsius: noraise; noalloc
+Limited.raw: noraise; noalloc
+Account.tags: may raise ValueError; may allocate: line 55 allocates a list
+Account.$set_tags: noraise; may allocate: line 59 allocates a str
+Account.euros: noraise; may allocate: line 63 makes an int that has no range (`self.cents` is a field of plain int), which may be a big int, which allocates
+Account.$set_euros: noraise; may allocate: line 67 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+note: noraise; noalloc
+five: noraise; noalloc
+main: may raise ValueError; may allocate: line 81 calls Thermostat.__init__, which calls Thermostat.$set_celsius, which makes an int that has no range (`self.writes` is a field of plain int), which may be a big int, which allocates (line 22)

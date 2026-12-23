@@ -1,0 +1,8 @@
+Level.__init__: may raise ValueError; noalloc
+Level.n: noraise; noalloc
+Level.$set_n: may raise ValueError; noalloc
+Level.text: noraise; may allocate: line 22 allocates a str
+Level.parse: may raise ValueError; may allocate: line 26 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Level.$new_0_Level_1: may raise ValueError; may allocate: line 25 allocates a Level object (it escapes: returned at line 25)
+Deep.$new_0_Level_1: may raise ValueError; may allocate: line 29 allocates a Deep object (it escapes: returned at line 29)
+main: may raise ValueError; may allocate: line 34 calls Level.parse, which makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)

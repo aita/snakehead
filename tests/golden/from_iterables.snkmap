@@ -72,13 +72,13 @@ f 244 249 60 <lambda>
 755 58 print(
 758 62 tuple(zip([1], ["a"])),
 773 58 print(
-791 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
-834 65 print([list(range(i)) for i in range(3)])
-866 66 n = 4
-868 67 xs = list(range(n))
-883 68 n = 7
-884 69 xs.append(n)
-887 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
-f 255 907 35 main
-910 73 main()
-f 911 918 1 <module>
+789 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
+829 65 print([list(range(i)) for i in range(3)])
+861 66 n = 4
+863 67 xs = list(range(n))
+878 68 n = 7
+879 69 xs.append(n)
+882 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
+f 255 902 35 main
+905 73 main()
+f 906 913 1 <module>

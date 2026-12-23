@@ -1,0 +1,5 @@
+count: noraise; may allocate: line 11 is a generator, whose call allocates its frame
+clear: noraise; noalloc
+go: may raise TypeError, StopIteration, ValueError, AttributeError, IndexError; may allocate: line 34 creates a generator, which allocates its frame
+$init: may raise StopIteration, ValueError, IndexError; may allocate: line 58 allocates a list
+$start: may raise StopIteration, ValueError, IndexError; may allocate: line 16 calls $init, which allocates a list (line 58)

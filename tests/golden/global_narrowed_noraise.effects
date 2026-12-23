@@ -1,0 +1,5 @@
+N.__init__: noraise; noalloc
+set_cur: noraise; may allocate: line 16 allocates a N object (it escapes: stored in a module variable at line 16)
+f: noraise; noalloc
+$init: noraise; may allocate: line 27 calls set_cur, which allocates a N object (it escapes: stored in a module variable at line 16) (line 16)
+$start: noraise; may allocate: line 11 calls $init, which calls set_cur, which allocates a N object (it escapes: stored in a module variable at line 16) (line 16)

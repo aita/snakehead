@@ -1,0 +1,14 @@
+a: noraise; may allocate: line 23 allocates a list
+b: noraise; may allocate: line 27 allocates a list
+c: noraise; may allocate: line 31 allocates a dict
+d: noraise; may allocate: line 35 allocates a dict
+e: noraise; may allocate: line 39 allocates a dict
+g: noraise; may allocate: line 43 allocates a list
+h: noraise; may allocate: line 47 allocates a list
+i: noraise; may allocate: line 51 allocates a list
+j: noraise; may allocate: line 55 allocates a set
+k: noraise; may allocate: line 59 allocates a list
+m: noraise; may allocate: line 63 allocates a list
+o: noraise; may allocate: line 67 allocates a list
+$init: may raise IndexError; may allocate: line 70 calls a, which allocates a list (line 23)
+$start: may raise IndexError; may allocate: line 70 calls $init, which calls a, which allocates a list (line 23)

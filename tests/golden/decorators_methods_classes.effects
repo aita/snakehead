@@ -1,0 +1,32 @@
+Box.__init__: noraise; noalloc
+Box._decorated_decorators_methods_classes_3_Box_get: noraise; noalloc
+Box.get: noraise; noalloc
+Box._decorated_decorators_methods_classes_3_Box_put: noraise; noalloc
+Box.put: noraise; noalloc
+Box._decorated_decorators_methods_classes_3_Box_val: noraise; noalloc
+Box.val: noraise; noalloc
+swap: noraise; may allocate: line 36 makes a function value, which allocates
+P2._decorated_decorators_methods_classes_2_P2_dist: noraise; may allocate: line 50 makes an int that has no range (`o.x` is a field of plain int), which may be a big int, which allocates
+P2.dist: noraise; may allocate: line 38 calls P2._decorated_decorators_methods_classes_2_P2_dist, which makes an int that has no range (`o.x` is a field of plain int), which may be a big int, which allocates (line 50)
+P2._decorated_decorators_methods_classes_2_P2_plus: noraise; may allocate: line 54 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+P2.plus: noraise; may allocate: line 12 calls P2._decorated_decorators_methods_classes_2_P2_plus, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 54)
+P2._decorated_decorators_methods_classes_2_P2___eq__: may raise TypeError, AttributeError; noalloc
+P2.__eq__: may raise TypeError, AttributeError; noalloc
+P2._decorated_decorators_methods_classes_2_P2_size: noraise; noalloc
+P2.size: noraise; noalloc
+HasDist.dist: noraise; noalloc
+Base._decorated_decorators_methods_classes_4_Base_go: noraise; noalloc
+Base.go: noraise; noalloc
+Base.run: noraise; may allocate: line 84 calls Kid.go, which makes an int that has no range (`super().go(x)` is a call's result of plain int), which may be a big int, which allocates (line 89)
+Kid.go: noraise; may allocate: line 89 calls Kid.go, which makes an int that has no range (`super().go(x)` is a call's result of plain int), which may be a big int, which allocates (line 89)
+Grand._decorated_decorators_methods_classes_5_Grand_go: noraise; may allocate: line 95 calls Kid.go, which makes an int that has no range (`super().go(x)` is a call's result of plain int), which may be a big int, which allocates (line 89)
+Grand.go: noraise; may allocate: line 12 calls Grand._decorated_decorators_methods_classes_5_Grand_go, which calls Kid.go, which makes an int that has no range (`super().go(x)` is a call's result of plain int), which may be a big int, which allocates (line 89)
+Grand._decorated_decorators_methods_classes_5_Grand_fail: may raise ValueError; noalloc
+Grand.fail: may raise ValueError; noalloc
+main: may raise TypeError, AttributeError, ValueError; may allocate: line 106 allocates a P2 object (it escapes: stored in a literal at line 106)
+E__decorated_decorators_methods_classes_1_E_twice: noraise; may allocate: line 75 makes an int that has no range (`self.value` is the value of an IntEnum, not of a member named), which may be a big int, which allocates
+E_twice: noraise; may allocate: line 12 calls E__decorated_decorators_methods_classes_1_E_twice, which makes an int that has no range (`self.value` is the value of an IntEnum, not of a member named), which may be a big int, which allocates (line 75)
+$init: may raise TypeError, AttributeError, ValueError; may allocate: line 118 calls main, which allocates a P2 object (it escapes: stored in a literal at line 106) (line 106)
+$start: may raise TypeError, AttributeError, ValueError; may allocate: line 48 calls $init, which calls main, which allocates a P2 object (it escapes: stored in a literal at line 106) (line 106)
+lambda (line 48): noraise; may allocate: line 48 calls P2._decorated_decorators_methods_classes_2_P2_dist, which makes an int that has no range (`o.x` is a field of plain int), which may be a big int, which allocates (line 50)
+inner (line 36): noraise; may allocate: line 38 calls a function value, which may do anything

@@ -1,0 +1,9 @@
+snakehead-interface 1
+module methmain (methmain.py)
+imports methlib
+class C(methlib.C): heap
+  def _decorated_methmain_1_C_m(x: int) -> int: may raise RecursionError; may allocate
+  def m(x: int) -> int: may raise RecursionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError; may allocate
+cpp-interface 35cee69d25373e0056fca04f40712922
