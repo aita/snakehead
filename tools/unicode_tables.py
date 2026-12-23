@@ -199,7 +199,7 @@ def generate() -> tuple[str, str]:
 // record of its full case mappings and its properties: {len(rows)} records of 20 bytes, {len(special)} code
 // points of special casings, and a three-level index up to U+{last:04X} (shifts {mid} and {low}; {len(level1)},
 // {len(level2)} and {len(level3)} entries, {index_size} bytes). {size} bytes in all. The packing of the case
-// mappings follows CPython's Objects/unicodectype.c (see runtime/src/str.cpp's notice).
+// mappings follows CPython's Objects/unicodectype.c (see runtime/src/core_text.cpp's notice).
 //
 // The tables are derived from the Unicode Character Database through CPython's str methods,
 // and so are used under the Unicode License v3 (snakehead/runtime/LICENSE-UNICODE):

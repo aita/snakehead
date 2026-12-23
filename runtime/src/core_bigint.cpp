@@ -244,14 +244,20 @@ static word make(int sign, const digit* d, size_t size)
 
 static word make_span(int sign, span m) { return make(sign, m.d, m.n); }
 
+// Whether a result of n digits is too small for the cell r it was written in: under half of r's
+// room. What keeps the value would keep the whole cell (a list of small differences of large ints),
+// so it is copied to a cell of its own size.
+static bool too_wide(const snk_big* r, size_t n) { return n < r->capacity / 2; }
+
 // sign * the n digits at d, in a's cell where it is big, of the current heap and holds them
-// (snk_int_add_into and the others: a is the caller's to overwrite); else as make().
+// without being too wide (snk_int_add_into and the others: a is the caller's to overwrite); else as
+// make().
 static word make_into(word a, int sign, const digit* d, size_t size)
 {
     const size_t n = trim(d, size);
     if (n > 3 && is_big(a)) {
         snk_big* b = big_of(a);
-        if (b->capacity >= n && snk_rt_big_owned(b)) {
+        if (b->capacity >= n && !too_wide(b, n) && snk_rt_big_owned(b)) {
             copy_digits(digits_of(b), d, n);
             set_size(b, sign, n);
             return a;
@@ -260,13 +266,13 @@ static word make_into(word a, int sign, const digit* d, size_t size)
     return make(sign, d, n);
 }
 
-// The n digits written in the new cell r (zeros on top allowed), of sign: r's word, or a small
-// one where the value is small, r given back.
+// The n digits written in the new cell r (zeros on top allowed), of sign: r's word, or one of the
+// value's own size, r given back, where that is small or much shorter than r.
 static word settle_cell(snk_big* r, int sign, size_t size)
 {
     const digit* z = digits_of(r);
     const size_t n = trim(z, size);
-    if (n <= 3) {   // small, perhaps
+    if (n <= 3 || too_wide(r, n)) {   // small, perhaps
         const word w = make(sign, z, n);
         snk_rt_big_release(r);
         return w;
@@ -905,8 +911,11 @@ static void combine(digit* c, digit* d, span a, span b, cofactors k)
     size_t i = 0;
     for (; i < b.n; ++i) {
         const stwodigits x = get(a.d, i), y = get(b.d, i);
-        c_carry += ca * x - cb * y;
-        d_carry += db * y - da * x;
+        // (a term at a time: clang 18 moves registers about for the two in one expression)
+        c_carry += ca * x;
+        c_carry -= cb * y;
+        d_carry += db * y;
+        d_carry -= da * x;
         put(c, i, static_cast<digit>(c_carry & digit_mask));
         put(d, i, static_cast<digit>(d_carry & digit_mask));
         c_carry >>= shift;
@@ -1164,7 +1173,7 @@ SNK_FORCE_INLINE word add_words_into(word a, word b, int sign_b)
         return sum_in_cell(x.sign, xm, y.sign * sign_b, ym);
     digit* z = digits_of(r);
     const written w = add_signed(z, x.sign, xm, y.sign * sign_b, ym);
-    if (w.n <= 3)
+    if (w.n <= 3 || too_wide(r, w.n))   // (the caller gives a's cell back)
         return make(w.sign, z, w.n);
     set_size(r, w.sign, w.n);
     return a;

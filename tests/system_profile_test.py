@@ -12,18 +12,26 @@ For each unit of the core (runtime/src/core_*.cpp), with each compiler (default:
 - a program of the units and tests/system/host.c, which is C, links with the C driver, without a C++
   library, and runs.
 
-And the words that have no place in the profile (REFUSED) are not in the units, nor in the headers
-of the core (runtime/include/snakehead/core/*.hpp), comments and texts left out. snakehead/low.hpp is
-where casts, pointer arithmetic and built-ins are, so it is not searched.
+The words that have no place in the profile (REFUSED) are not in the units, nor in the headers of the
+core (runtime/include/snakehead/core/*.hpp), comments and texts left out. What has no word of its own
+is found in clang's syntax tree of the same files (refused_nodes; left out where clang is not on
+PATH): references, overloads, default arguments, lambdas, member functions, bases, static locals, C-style
+casts, pointer arithmetic, a global that is initialised as the program starts. SAMPLES has a line
+for each, which the test finds first. snakehead/low.hpp is where casts, pointer arithmetic and built-ins
+are, so neither looks into it.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "runtime"
@@ -64,6 +72,129 @@ def refused_words() -> list[str]:
     return [f"{path.relative_to(ROOT)}:{n}: {m.group(0)!r} is not in the system profile"
             for path in UNITS + HEADERS for n, line in enumerate(code_of(path), 1)
             for word in REFUSED if (m := re.search(word, line))]
+
+
+Node = dict[str, Any]
+
+# what is refused by the kind of its node alone
+KINDS = {"LambdaExpr": "a lambda", "CXXConstructorDecl": "a constructor", "CXXDestructorDecl": "a destructor",
+         "CXXMethodDecl": "a member function", "CStyleCastExpr": "a C-style cast", "CXXFunctionalCastExpr": "a function-style cast",
+         "CXXForRangeStmt": "a range-based for",
+         "FunctionTemplateDecl": "a template", "ClassTemplateDecl": "a template"}
+# each found by the test before it reads the core: the finding, and a unit that has it
+SAMPLES = [("a reference", "void f(int& x);"), ("a reference", "int g; int& f() { return g; }"),
+           ("a reference", "int f(int x) { const int& y = x; return y; }"),
+           ("an overload", "int f(int x); int f(long x);"), ("a default argument", "int f(int x = 1);"),
+           ("a lambda", "int f(int x) { return [x]() { return x; }(); }"), ("a static local", "int f() { static int n; return ++n; }"),
+           ("a constructor", "struct S { S(); };"), ("a destructor", "struct S { ~S(); };"), ("a member function", "struct S { int f(); };"),
+           ("a base", "struct A {}; struct S : A {};"), ("a C-style cast", "int f(long x) { return (int)x; }"),
+           ("a function-style cast", "int f(long x) { return int(x); }"),
+           ("pointer arithmetic", "int* f(int* p) { return p + 1; }"), ("pointer arithmetic", "int* f(int* p) { return ++p; }"),
+           ("pointer arithmetic", "int* f(int* p) { p += 2; return p; }"), ("pointer arithmetic", "int f(int* p) { return p[1]; }"),
+           ("pointer arithmetic", "long f(int* p, int* q) { return p - q; }"),
+           ("an initialiser that runs", "int f(); int g = f();")]
+
+
+def nodes(tree: Node) -> Iterator[tuple[str, int, Node, Node]]:
+    """The tree's nodes that are written in a file, in order: the file, the line, the node and the one
+    around it. clang leaves a file or a line out where it is the last one it wrote."""
+    file, line = "", 0
+
+    def place(loc: Node) -> None:
+        nonlocal file, line
+        for part in (loc.get("spellingLoc"), loc.get("expansionLoc")):
+            if part:
+                place(part)
+        file, line = loc.get("file", file), loc.get("line", line)
+
+    def walk(node: Node, around: Node, written: bool) -> Iterator[tuple[str, int, Node, Node]]:
+        place(node.get("loc", {}))
+        at = (file, line)
+        extent = node.get("range", {})
+        place(extent.get("begin", {}))
+        if "loc" not in node:
+            at = (file, line)
+        place(extent.get("end", {}))
+        written = written and not node.get("isImplicit")   # (a struct's own copy, all of it)
+        if written:
+            yield (*at, node, around)
+        for child in node.get("inner", []):
+            if child:
+                yield from walk(child, node, written)
+
+    return walk(tree, {}, True)
+
+
+def type_of(node: Node) -> str:
+    t = node.get("type", {})
+    return str(t.get("desugaredQualType", t.get("qualType", ""))).removesuffix("const").rstrip()
+
+
+def is_pointer(node: Node) -> bool:
+    return type_of(node).endswith("*")
+
+
+def finding(node: Node, around: Node, names: dict[str, str]) -> str | None:
+    """What of the node has no place in the profile; names: the functions so far, by their names."""
+    kind = node.get("kind", "")
+    inner = node.get("inner", [])
+    if kind in KINDS:
+        return KINDS[kind]
+    if kind in ("VarDecl", "ParmVarDecl", "FieldDecl") and type_of(node).endswith("&"):
+        return "a reference"
+    if kind == "ParmVarDecl" and "init" in node:
+        return "a default argument"
+    if kind == "VarDecl" and node.get("storageClass") == "static" and around.get("kind") == "DeclStmt":
+        return "a static local"
+    if kind == "CXXRecordDecl" and node.get("bases"):
+        return "a base"
+    if kind == "FunctionDecl":
+        if type_of(node).split("(")[0].rstrip().endswith("&"):
+            return "a reference"
+        # (the mangled name has the parameters' types; a function with C linkage has one name)
+        mangled = str(node.get("mangledName", node["name"]))
+        if names.setdefault(f"{around.get('id')} {node['name']}", mangled) != mangled:
+            return "an overload"
+    if kind in ("BinaryOperator", "CompoundAssignOperator") and node.get("opcode") in ("+", "-", "+=", "-=") and any(map(is_pointer, inner)):
+        return "pointer arithmetic"
+    if kind == "UnaryOperator" and node.get("opcode") in ("++", "--") and is_pointer(node):
+        return "pointer arithmetic"
+    if kind == "ArraySubscriptExpr" and all(i.get("castKind") != "ArrayToPointerDecay" for i in inner):
+        return "pointer arithmetic"
+    return None
+
+
+def refused_nodes(unit: Path, files: list[Path]) -> list[tuple[str, int, str]] | str:
+    """What of files, as unit includes them, has no place in the profile: file, line and what it is; or
+    clang's message where it does not read the unit."""
+    cmd = ["clang++", *CXX_FLAGS, f"-I{RUNTIME / 'include'}", "-fsyntax-only", str(unit)]
+    r = run([*cmd, "-Xclang", "-ast-dump=json"])
+    if r.returncode != 0:
+        return r.stderr
+    wanted = {str(f.resolve()) for f in files}
+    names: dict[str, str] = {}
+    found = [(file, line, what) for file, line, node, around in nodes(json.loads(r.stdout))
+             if file and str(Path(file).resolve()) in wanted and (what := finding(node, around, names))]
+    r = run([*cmd, "-Wglobal-constructors"])
+    return found + [(m[1], int(m[2]), "an initialiser that runs") for m in re.finditer(r"^(.+?):(\d+):\d+: warning: .*\[-Wglobal-constructors\]", r.stderr, re.M)]
+
+
+def refused_syntax() -> list[str]:
+    fails = []
+    with tempfile.TemporaryDirectory() as d:
+        for n, (what, text) in enumerate(SAMPLES):
+            sample = Path(d) / f"sample{n}.cpp"
+            sample.write_text(text + "\n", encoding="utf-8")
+            got = refused_nodes(sample, [sample])
+            if isinstance(got, str) or what not in [w for _, _, w in got]:
+                fails.append(f"the test does not find {what} in: {text} ({got})")
+    for unit in UNITS:
+        got = refused_nodes(unit, [unit, *HEADERS])
+        if isinstance(got, str):
+            fails.append(f"clang does not read {unit.name}\n{got}")
+        else:
+            fails += [f"{Path(file).resolve().relative_to(ROOT)}:{line}: {what} is not in the system profile" for file, line, what in got]
+    return sorted(set(fails), key=fails.index)
 
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
@@ -109,6 +240,10 @@ def main() -> int:
         print("FAIL no units of the core found")
         return 1
     fails = refused_words()
+    if shutil.which("clang++") is not None:
+        fails += refused_syntax()
+    else:
+        print("skipped the syntax tree: clang++ is not on PATH")
     checked = []
     for cc in args.cc or ["clang", "gcc"]:
         if shutil.which(COMPILERS[cc][0]) is None:

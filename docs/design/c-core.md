@@ -24,13 +24,51 @@ parts was in C11; it is in the history (3a74480) and not maintained.
   runtime defines: a cell for a big integer, giving one back, the fatal error when memory runs out.
   An allocation never returns null. Scratch is on the stack up to 64 digits, one block above that,
   whose size is worked out first (`mul_scratch`, `divide_scratch`).
+- **A cell is of its result's size.** An operation writes its digits in a new cell when it knows how
+  many there can be. A result under half of that room is copied to a cell of its own size and the
+  first one given back (`settle_cell`), since what keeps the value keeps the cell.
 - **Text** goes into the caller's buffer: of a size asked first, or in pieces, where a call says how
   much it wrote and where the next one starts.
 - **The C++ layer** calls the core inline where nothing can raise (`int.hpp`), out of line where a
   status becomes an exception.
 
 `tests/system_profile_test.py` checks the profile's section 7: the flags, a program with a host in C
-linked by the C driver without a C++ library, the undefined symbols, and the refused words.
+linked by the C driver without a C++ library, the undefined symbols, and the refused words. What has
+no word (a reference, an overload, a lambda, a default argument, a static local, a C-style cast,
+pointer arithmetic, a global initialised as the program starts, member functions) it finds in
+clang's syntax tree of the units.
+
+## Where the core ends
+
+The core has what is a function of bytes, digits and numbers. What names an object, an exception or a
+type of the C++ layer stays above it, in `bigint.cpp`, `str.cpp` and `bytes.cpp`:
+
+| In the core | In the C++ layer |
+|---|---|
+| digits: every operation on words and cells | which exception a status is, and its text |
+| UTF-8 forward and backward, searches, stripping, case, `repr`, parsing, hexadecimal: of a pointer and a size | allocating a str or a bytes, its cached length and its hash |
+| the bounds of `s[start:end]` as numbers (`snk_adjust_range`) | an omitted bound as an argument (`Bound`), and the wrapper str and bytes share (`runtime/src/bounds.hpp`) |
+| | what needs a container or a growing buffer: `split`, `join`, `replace`, `expandtabs`, `format`, codecs |
+| | which methods give back the str they were given (`str.hpp`) |
+
+A line moves down when the thing it names does: the right column's third and fourth rows with the containers.
+
+## Collection
+
+Section 4 of mini-cpp.md marks a function that may collect `SNK_COLLECTS`, and wants every reference
+that lives across a call of it in a root. The core has no such mark: the one allocation it asks for
+(`snk_rt_big_new`) never makes a root necessary, with either collector.
+
+- The incremental collector never collects in an allocation. It runs at idle points and safe
+  points (`snakehead/gc/gc.hpp`, the contract's rule 2), and the core has neither.
+- The mini collector may collect inside one, but it scans the stacks and registers conservatively. A pointer
+  into a cell keeps that cell, and pins it where the collection compacts.
+
+The core relies on it in three places: `divide_large` holds the quotient's cell while it makes the
+remainder's, `settle_cell` holds the wide cell while it makes the exact one, and an operation's views
+point into its operands' cells while it makes the result's. A collector that collected inside an
+allocation and read only roots would need the mark on `snk_rt_big_new` and all that reaches it, and
+roots in those three places. Proposed for section 4: "may collect" means a collection that reads roots only.
 
 ## Where the profile was not enough
 
@@ -84,13 +122,14 @@ against them. Most of 77 workloads are equal or lower; the digits are of 30 bits
 | `s += t`, 50 times in place | 22,991 → 23,032 | 23,490 → 23,495 |
 | `split(" ")` into 13 | 3,700 → 3,691 | 3,982 → 4,091 |
 | `replace`, 7 matches | 1,366 → 1,358 | 1,344 → 1,402 |
-| gcd of 40 digits | 53,691 → 51,065 | 54,964 → 57,120 |
+| gcd of 40 digits | 53,691 → 49,964 | 54,964 → 51,600 |
+| gcd of 100 digits | 230,834 → 216,192 | 220,439 → 210,157 |
 | `find` in bytes | 140 → 150 | 153 → 160 |
 
-The last four are the largest increases left (the integers' rows are of the same code, measured
-against 7a1c012). Wall-clock times vary by 10 to 30% between runs on the machine used; in alternated
-runs gcd took the same time or less with both compilers, `find` in bytes 0.5 ns more with GCC and
-the same with clang.
+The largest increases left are `find` in bytes, and `replace` and `split` with clang (the integers'
+rows are of the same code, measured against 7a1c012). Wall-clock times vary by 10 to 30% between runs
+on the machine used; in alternated runs `find` in bytes took 0.5 ns more with GCC and the same with
+clang.
 
 ## Tested
 

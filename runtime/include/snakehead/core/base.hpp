@@ -36,6 +36,10 @@ enum snk_status : int32_t {
 // Functions named snk_rt_... are called by the core and defined by its host: the C++ runtime
 // (runtime/src/bigint.cpp), until the collector and the fatal errors are the core's own.
 
+// No function of the core is marked SNK_COLLECTS (docs/design/mini-cpp.md, section 4), and none has to
+// keep a root: an allocation asked of the host frees nothing the core still reads. docs/design/c-core.md
+// ("Collection") says why, and what changes if one ever does.
+
 // Memory ran out: the fatal error (SPEC.md 4.4). An allocation of the core never returns null.
 [[noreturn]] void snk_rt_out_of_memory();
 

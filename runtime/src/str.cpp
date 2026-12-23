@@ -67,6 +67,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #endif
+#include "bounds.hpp"
 
 namespace snakehead {
 
@@ -912,21 +913,11 @@ Int str::rfind(const str& part) const
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
-namespace {
-// The bounds of s[start:end] in code points (start may be past the end)
-void adjust(Bound start, Bound end, std::int64_t n, std::int64_t& a, std::int64_t& b)
-{
-    const snk_bounds r = snk_adjust_range(start.given, start.value, end.given, end.value, n);
-    a = r.begin;
-    b = r.end;
-}
-}  // namespace
-
 Int str::find(const str& part, Bound start, Bound end) const
 {
     const std::int64_t n = size().value();
     std::int64_t a, b;
-    adjust(start, end, n, a, b);
+    detail::adjust(start, end, n, a, b);
     if (a > n || b - a < part.size().value())
         return -1;
     const std::string_view t = view();
@@ -939,7 +930,7 @@ Int str::rfind(const str& part, Bound start, Bound end) const
 {
     const std::int64_t n = size().value();
     std::int64_t a, b;
-    adjust(start, end, n, a, b);
+    detail::adjust(start, end, n, a, b);
     if (a > n || b - a < part.size().value())
         return -1;
     const std::string_view t = view();
@@ -952,7 +943,7 @@ Int str::count(const str& part, Bound start, Bound end) const
 {
     const std::int64_t n = size().value();
     std::int64_t a, b;
-    adjust(start, end, n, a, b);
+    detail::adjust(start, end, n, a, b);
     if (a > n || b < a)
         return 0;
     if (part.view().empty())
@@ -966,7 +957,7 @@ bool str::startswith(const str& prefix, Bound start, Bound end) const
 {
     const std::int64_t n = size().value();
     std::int64_t a, b;
-    adjust(start, end, n, a, b);
+    detail::adjust(start, end, n, a, b);
     if (b - prefix.size().value() < a)
         return false;
     const std::string_view t = view();
@@ -978,7 +969,7 @@ bool str::endswith(const str& suffix, Bound start, Bound end) const
 {
     const std::int64_t n = size().value();
     std::int64_t a, b;
-    adjust(start, end, n, a, b);
+    detail::adjust(start, end, n, a, b);
     if (b - suffix.size().value() < a)
         return false;
     const std::string_view t = view();

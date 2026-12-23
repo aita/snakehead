@@ -16,6 +16,7 @@
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/text.hpp"
 #endif
+#include "bounds.hpp"
 
 namespace snakehead {
 
@@ -64,13 +65,6 @@ bool bytes_fit(std::uint64_t count, std::uint64_t limit, const char* overflow)
 }
 
 // The core's operations (snakehead/core/bytes.hpp, text.hpp) over views
-void byte_adjust(Bound start, Bound end, std::int64_t n, std::int64_t& s, std::int64_t& e)
-{
-    const snk_bounds r = snk_adjust_range(start.given, start.value, end.given, end.value, n);
-    s = r.begin;
-    e = r.end;
-}
-
 std::size_t byte_find_in(std::string_view s, std::string_view part, std::size_t from)
 {
     return snk_bytes_find(s.data(), s.size(), part.data(), part.size(), from);
@@ -391,7 +385,7 @@ bool take_deferred(FaultKind& kind)
 std::int64_t bytes_find(std::string_view s, std::string_view part, Bound start, Bound end)
 {
     std::int64_t a, b;
-    byte_adjust(start, end, static_cast<std::int64_t>(s.size()), a, b);
+    detail::adjust(start, end, static_cast<std::int64_t>(s.size()), a, b);
     if (b - a < static_cast<std::int64_t>(part.size()))
         return -1;
     const std::size_t at = byte_find_in(s.substr(0, static_cast<std::size_t>(b)), part, static_cast<std::size_t>(a));
@@ -401,7 +395,7 @@ std::int64_t bytes_find(std::string_view s, std::string_view part, Bound start, 
 std::int64_t bytes_count(std::string_view s, std::string_view part, Bound start, Bound end)
 {
     std::int64_t a, b;
-    byte_adjust(start, end, static_cast<std::int64_t>(s.size()), a, b);
+    detail::adjust(start, end, static_cast<std::int64_t>(s.size()), a, b);
     if (b - a < 0)
         return 0;
     if (part.empty())
@@ -414,7 +408,7 @@ bool bytes_startswith(std::string_view s, std::string_view part, Bound start, Bo
 {
     const auto n = static_cast<std::int64_t>(s.size()), m = static_cast<std::int64_t>(part.size());
     std::int64_t a, b;
-    byte_adjust(start, end, n, a, b);
+    detail::adjust(start, end, n, a, b);
     if (a > n - m || b - a < m)
         return false;
     return s.substr(static_cast<std::size_t>(a), part.size()) == part;
@@ -424,7 +418,7 @@ bool bytes_endswith(std::string_view s, std::string_view part, Bound start, Boun
 {
     const auto n = static_cast<std::int64_t>(s.size()), m = static_cast<std::int64_t>(part.size());
     std::int64_t a, b;
-    byte_adjust(start, end, n, a, b);
+    detail::adjust(start, end, n, a, b);
     if (b - a < m || a > n)
         return false;
     if (b - m > a)

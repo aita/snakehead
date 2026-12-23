@@ -220,18 +220,6 @@ SNK_LOW Checked<int64_t> sub_overflow(int64_t a, int64_t b)
     return {r, ((a ^ b) & (a ^ r)) < 0};
 }
 SNK_LOW Checked<uint64_t> sub_overflow(uint64_t a, uint64_t b) { return {a - b, a < b}; }
-SNK_LOW Checked<int64_t> mul_overflow(int64_t a, int64_t b)
-{
-    int64_t hi = 0;
-    const int64_t r = _mul128(a, b, &hi);
-    return {r, hi != (r >> 63)};
-}
-SNK_LOW Checked<uint64_t> mul_overflow(uint64_t a, uint64_t b)
-{
-    uint64_t hi = 0;
-    const uint64_t r = _umul128(a, b, &hi);
-    return {r, hi != 0};
-}
 #endif
 
 // The 128-bit product.
@@ -255,6 +243,23 @@ SNK_LOW Wide mul_wide(uint64_t a, uint64_t b)
     return {(mid << 32) | (p00 & 0xFFFFFFFFu), a1 * b1 + (p01 >> 32) + (p10 >> 32) + (mid >> 32)};
 #endif
 }
+
+#if !defined(__GNUC__) && !defined(__clang__)
+// (by the 128-bit product, whose own forms are chosen above: _mul128 is x64's alone)
+SNK_LOW Checked<uint64_t> mul_overflow(uint64_t a, uint64_t b)
+{
+    const Wide w = mul_wide(a, b);
+    return {w.lo, w.hi != 0};
+}
+SNK_LOW Checked<int64_t> mul_overflow(int64_t a, int64_t b)
+{
+    const uint64_t ua = static_cast<uint64_t>(a), ub = static_cast<uint64_t>(b);
+    const Wide w = mul_wide(ua, ub);
+    // the signed product's upper half: each negative factor counted 2**64 too much
+    const uint64_t hi = w.hi - (a < 0 ? ub : 0) - (b < 0 ? ua : 0);
+    return {static_cast<int64_t>(w.lo), hi != (w.lo >> 63 != 0 ? ~uint64_t{0} : 0)};
+}
+#endif
 
 // The zeros above the highest bit set, the type's width for 0.
 SNK_LOW int count_zeros(uint32_t x)

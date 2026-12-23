@@ -51,7 +51,8 @@ struct snk_int_float {
 // -- what it asks of the runtime (base.hpp) ----------------------------------------------------
 
 // A new cell of the current heap with room for `digits` digits, its size 0. It does not return
-// when the heap cannot hold it.
+// when the heap cannot hold it. It frees and moves no cell that a local of the caller names or points
+// into: the core holds such cells across it (base.hpp).
 snk_big* snk_rt_big_new(size_t digits);
 // b, which nothing holds any more, given back.
 void snk_rt_big_release(snk_big* b);
