@@ -19,24 +19,16 @@ import snakehead;
 namespace snk::global_narrowed_silent {
 
 // L8: def __init__(self, n: int) -> None:
-void N::init_(snakehead::Int n)
+SNK_SMALL void N::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_silent.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     this->n = snakehead::stored<snakehead::Int>(this, n);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     hits = 0;
     name = snakehead::stored<snakehead::str>(this, "nm");
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     xs = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                             snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 void N::trace_fields(snakehead::Tracer& t) const
@@ -55,7 +47,7 @@ const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::object_offset_of<N>};
 
 // L18: def set_cur() -> None:
-void set_cur()
+SNK_SMALL void set_cur()
 {
     static constexpr snakehead::Function fn_{"set_cur", "global_narrowed_silent.py", 18};
     SNK_FRAME(void);
@@ -67,10 +59,7 @@ void set_cur()
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::global_narrowed_silent::cur = snakehead::stored_global<N*>(n_1);
-    snakehead::shadow::root<0>(snk_roots_, n_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
 }
 
 // L23: @noraise
@@ -81,19 +70,16 @@ snakehead::Int f1(N* a)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::list<snakehead::Int>,
-              std::pair<snakehead::Int, snakehead::Int>, snakehead::str, snakehead::Int);
+              std::pair<snakehead::Int, snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (::snk::global_narrowed_silent::cur != nullptr) {
         a->hits += 1;
         std::int64_t k = (a->hits > 0 ? snakehead::Int(1) : snakehead::Int(2)).value();
-        snakehead::shadow::safe_point();
-        snakehead::Int t = snakehead::len(a->xs).value() + snakehead::len(a->name).value();
+        snakehead::Int t = snakehead::small(snakehead::len(a->xs).value() + snakehead::len(a->name).value());
         snakehead::shadow::root<1>(snk_roots_, t);
-        snakehead::shadow::safe_point();
         if (snakehead::len(a->xs) != 0) {
             snakehead::shadow::root<1>(snk_roots_, t += 1);
         }
-        snakehead::shadow::safe_point();
         snakehead::list<snakehead::Int> ys{1, k};
         snakehead::shadow::root<2>(snk_roots_, ys);
         std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{k,
@@ -105,16 +91,12 @@ snakehead::Int f1(N* a)
         snakehead::shadow::safe_point();
         snakehead::Int m = snakehead::min_of<snakehead::Int>(k,
                                                              t) + snakehead::max_of<snakehead::Int>(snakehead::max_of<snakehead::Int>(1, k), 3);
-        snakehead::shadow::root<5>(snk_roots_, m);
-        snakehead::shadow::root<1>(snk_roots_, t);
-        snakehead::shadow::safe_point();
         if (0 < k && k < 10) {
             snakehead::shadow::root<1>(snk_roots_, t += m);
         }
         snakehead::print(k, s, snakehead::len(ys), std::get<0>(p) > 0);
         snakehead::shadow::root<3>(snk_roots_, p);
         snakehead::shadow::root<4>(snk_roots_, s);
-        snakehead::shadow::root<2>(snk_roots_, ys);
         snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::unroot<2>(snk_roots_);
@@ -140,8 +122,7 @@ snakehead::Int f2(N* a)
         for (std::int64_t i = 0; i < 3; i++) {
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_,
-                                       t = snakehead::own::add<3>(t, snakehead::Int(i) * ::snk::global_narrowed_silent::cur->n));
-            snakehead::shadow::root<1>(snk_roots_, t);
+                                       t = snakehead::own::add<3>(t, snakehead::small(i) * ::snk::global_narrowed_silent::cur->n));
         }
         {
             auto&& snk_held_1 = a->xs;
@@ -152,7 +133,6 @@ snakehead::Int f2(N* a)
                 SNK_SAFEPOINT(50);
                 snakehead::shadow::root<1>(snk_roots_,
                                            t = snakehead::own::add<3>(t, x + ::snk::global_narrowed_silent::cur->n));
-                snakehead::shadow::root<1>(snk_roots_, t);
             }
         }
         while (t < 100) {
@@ -160,7 +140,6 @@ snakehead::Int f2(N* a)
             SNK_SAFEPOINT(52);
             snakehead::shadow::root<1>(snk_roots_,
                                        t = snakehead::own::add<1>(t, ::snk::global_narrowed_silent::cur->n));
-            snakehead::shadow::root<1>(snk_roots_, t);
             a->hits += 1;
         }
         return ::snk::global_narrowed_silent::cur->n + t;
@@ -174,21 +153,19 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "global_narrowed_silent.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), N*, snakehead::Int);
     ::snk::global_narrowed_silent::cur = snakehead::stored_global<N*>(nullptr);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), N*, snakehead::Int);
     ::snk::global_narrowed_silent::set_cur();
     SNK_CHECK(59);
+    snakehead::shadow::safe_point();
     // L60: a = N(1)
     N* n_1 = snakehead::init_rooted(snakehead::make<N>(), 1);
     snakehead::shadow::root<0>(snk_roots_, n_1);
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
     ::snk::global_narrowed_silent::a = snakehead::stored_global<N*>(n_1);
-    snakehead::shadow::root<0>(snk_roots_, n_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
     // L61: print(f1(a), f2(a), a.hits)
     snakehead::Int f1_1 = ::snk::global_narrowed_silent::f1(::snk::global_narrowed_silent::a);
     snakehead::shadow::root<1>(snk_roots_, f1_1);

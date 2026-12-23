@@ -89,7 +89,7 @@ const snakehead::Descriptor I::descriptor{"I", nullptr, &I::gc_type, "__main__",
                                           snakehead::object_offset_of<I>};
 
 // L23: def same(a: A, b: A) -> bool:
-bool same(A* a, A* b)
+SNK_SMALL bool same(A* a, A* b)
 {
     static constexpr snakehead::Function fn_{"same", "dataclass_eq_false_below.py", 23};
     SNK_FRAME(bool);

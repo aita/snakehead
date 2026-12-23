@@ -71,7 +71,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> memo(snakehead::fn<snakehead::Int(
 namespace snk::decorators_values {
 
 // L42: @twice @repeat(3) def inc(x: int) -> int:
-snakehead::Int _decorated_inc(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x);
 
 // L48: @memo def fib(n: int) -> int:
 snakehead::Int _decorated_fib(snakehead::Int n);
@@ -129,14 +129,14 @@ template <class R> snakehead::fn<R(snakehead::Int)> log(snakehead::fn<R(snakehea
 namespace snk::decorators_values {
 
 // L61: @log def s(x: int) -> str:
-snakehead::str _decorated_s(snakehead::Int x);
+SNK_SMALL snakehead::str _decorated_s(snakehead::Int x);
 
 }  // namespace snk::decorators_values
 
 export namespace snk::decorators_values {
 
 // L66: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

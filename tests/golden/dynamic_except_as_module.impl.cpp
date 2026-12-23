@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::dynamic_except_as_module {
 
 // L5: def rd():
-snakehead::Any rd()
+SNK_SMALL snakehead::Any rd()
 {
     static constexpr snakehead::Function fn_{"rd", "dynamic_except_as_module.py", 5};
     SNK_FRAME(snakehead::Any);

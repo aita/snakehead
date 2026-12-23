@@ -300,7 +300,7 @@ public:
     // the bytes and a NUL, for a C API (snakehead.ffi's `char *`)
     inline const char* c_str() const { return o_ != nullptr ? reinterpret_cast<const char*>(o_->data()) : ""; }
 
-    inline Int size() const { return o_ != nullptr ? static_cast<std::int64_t>(o_->size) : 0; }
+    inline Int size() const { return Int::of_size(o_ != nullptr ? static_cast<std::size_t>(o_->size) : 0); }
 
     // b[i]: an int; negative indexes; IndexError past either end
     SNAKEHEAD_INLINE Int operator[](Int index) const
@@ -395,7 +395,7 @@ public:
     }
     inline operator ByteView() const { return ByteView{o_->items.begin(), o_->items.size()}; }
 
-    inline Int size() const { return static_cast<std::int64_t>(o_->items.size()); }
+    inline Int size() const { return Int::of_size(o_->items.size()); }
 
     SNAKEHEAD_INLINE Int operator[](Int index) const { return o_->items[position(index, "bytearray index out of range")]; }
     inline Int unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }

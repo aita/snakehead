@@ -49,7 +49,7 @@ const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
 
 // L12: @noraise
 // L13: def fixed(n: i64, b: bool, x: float) -> str:
-snakehead::str fixed(std::int64_t n, bool b, double x)
+SNK_SMALL snakehead::str fixed(std::int64_t n, bool b, double x)
 {
     static constexpr snakehead::Function fn_{"fixed", "int_text_noraise.py", 13};
     SNK_FRAME(snakehead::str);
@@ -59,7 +59,7 @@ snakehead::str fixed(std::int64_t n, bool b, double x)
 
 // L17: @noraise
 // L18: def ranged(n: int) -> str:
-snakehead::str ranged(snakehead::Int n)
+SNK_SMALL snakehead::str ranged(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"ranged", "int_text_noraise.py", 18};
     SNK_FRAME(snakehead::str);
@@ -110,8 +110,7 @@ snakehead::Int counted(std::int64_t k)
     static constexpr snakehead::Function fn_{"counted", "int_text_noraise.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<D>, snakehead::Int, D*,
-              snakehead::list<std::int64_t>);
+    SNK_ROOTS(depth_.context(), snakehead::stack<D>, snakehead::Int, D*);
     snakehead::stack<D> d_obj;
     snakehead::shadow::root<0>(snk_roots_, d_obj);
     snakehead::Int t = 0;
@@ -121,19 +120,15 @@ snakehead::Int counted(std::int64_t k)
         snakehead::print_with(" ", " ", i);
         snakehead::shadow::root<1>(snk_roots_,
                                    t = snakehead::own::add<1>(t, snakehead::len(snakehead::to_str(snakehead::Int(i)))));
-        snakehead::shadow::root<1>(snk_roots_, t);
     }
     // L38: print(D(k, "a"), [k])
     D* snk_h_print_arg0_38_4 = snakehead::init_rooted(d_obj.make(), k, "a");
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg0_38_4);
     snakehead::shadow::safe_point();
     snakehead::list<std::int64_t> snk_h_print_arg1_38_4{k};
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_38_4);
     snakehead::str snk_h_print_text0_38_4 = snk_h_print_arg0_38_4->str_();
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_38_4);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     return t;
 }
@@ -215,7 +210,6 @@ void snk_h_top()
     snakehead::Int counted_1 = ::snk::int_text_noraise::counted(static_cast<std::int64_t>(2));
     snakehead::shadow::root<5>(snk_roots_, counted_1);
     SNK_CHECK(48);
-    snakehead::shadow::safe_point();
     snakehead::print(
             snakehead::line_arg(fixed_1),
             snakehead::line_arg(ranged_1),

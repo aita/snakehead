@@ -3,47 +3,47 @@ file global_narrowed_silent.cppm global_narrowed_silent.py
 21 7 class N:
 file global_narrowed_silent.impl.cpp global_narrowed_silent.py
 22 8 def __init__(self, n: int) -> None:
-29 9 self.n = n
-32 10 self.hits = 0
-33 11 self.name = "nm"
-36 12 self.xs = [1, 2, 3]
-f 23 40 8 __init__
-58 18 def set_cur() -> None:
-65 20 cur = N(3)
-f 59 74 18 set_cur
-78 24 def f1(a: N) -> int:
-86 26 if cur is not None:
-87 27 a.hits += 1
-88 28 k = 1 if a.hits > 0 else 2
-90 29 t = len(a.xs) + len(a.name)
-93 30 if a.xs:
-94 31 t += 1
-97 32 ys = [1, k]
-99 33 p = (k, t)
-102 34 s = str(k) + f"{a.name}-{k:3}"
-106 35 m = min(k, t) + max(1, k, 3)
-111 36 if 0 < k < 10:
-112 37 t += m
-114 38 print(k, s, len(ys), p[0] > 0)
-122 39 return cur.n + t
-124 40 return 0
-f 79 125 24 f1
-129 44 def f2(a: N) -> int:
-137 46 if cur is not None:
-138 47 t = 0
-140 48 for i in range(3):
-142 49 t += i * cur.n
-146 50 for x in a.xs:
-153 51 t += x + cur.n
-158 52 while t < 100:
-161 53 t += cur.n
-164 54 a.hits += 1
-166 55 return cur.n + t
-168 56 return 0
-f 130 169 44 f2
-172 15 cur: N | None = None
-180 59 set_cur()
-183 60 a = N(1)
-193 61 print(f1(a), f2(a), a.hits)
-f 173 201 1 <module>
-204 15 cur: N | None = None
+27 9 self.n = n
+28 10 self.hits = 0
+29 11 self.name = "nm"
+30 12 self.xs = [1, 2, 3]
+f 23 32 8 __init__
+50 18 def set_cur() -> None:
+57 20 cur = N(3)
+f 51 63 18 set_cur
+67 24 def f1(a: N) -> int:
+75 26 if cur is not None:
+76 27 a.hits += 1
+77 28 k = 1 if a.hits > 0 else 2
+78 29 t = len(a.xs) + len(a.name)
+80 30 if a.xs:
+81 31 t += 1
+83 32 ys = [1, k]
+85 33 p = (k, t)
+88 34 s = str(k) + f"{a.name}-{k:3}"
+92 35 m = min(k, t) + max(1, k, 3)
+94 36 if 0 < k < 10:
+95 37 t += m
+97 38 print(k, s, len(ys), p[0] > 0)
+104 39 return cur.n + t
+106 40 return 0
+f 68 107 24 f1
+111 44 def f2(a: N) -> int:
+119 46 if cur is not None:
+120 47 t = 0
+122 48 for i in range(3):
+124 49 t += i * cur.n
+127 50 for x in a.xs:
+134 51 t += x + cur.n
+138 52 while t < 100:
+141 53 t += cur.n
+143 54 a.hits += 1
+145 55 return cur.n + t
+147 56 return 0
+f 112 148 44 f2
+151 15 cur: N | None = None
+158 59 set_cur()
+162 60 a = N(1)
+170 61 print(f1(a), f2(a), a.hits)
+f 152 178 1 <module>
+181 15 cur: N | None = None

@@ -3,12 +3,12 @@ file unpack_changed_twice.cppm unpack_changed_twice.py
 file unpack_changed_twice.impl.cpp unpack_changed_twice.py
 22 5 def main() -> None:
 27 6 sets = [{1, 2}, {3}]
-33 7 n = len(sets)
-36 8 for i in range(n * 3):
-43 9 a, b = sets[i % n], sets[(i + 1) % n]
-54 10 a |= b
-56 11 b -= {i}
-61 12 print([sorted(s) for s in sets])
-f 23 74 5 main
-77 15 main()
-f 78 85 1 <module>
+29 7 n = len(sets)
+34 8 for i in range(n * 3):
+41 9 a, b = sets[i % n], sets[(i + 1) % n]
+50 10 a |= b
+52 11 b -= {i}
+57 12 print([sorted(s) for s in sets])
+f 23 70 5 main
+73 15 main()
+f 74 81 1 <module>

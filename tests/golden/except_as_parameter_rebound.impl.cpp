@@ -95,7 +95,7 @@ snakehead::str first(snakehead::list<snakehead::str> words)
 }
 
 // L29: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "except_as_parameter_rebound.py", 29};
     SNK_FRAME(void);

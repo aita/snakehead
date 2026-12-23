@@ -42,9 +42,9 @@ struct W : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -92,7 +92,7 @@ struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, sna
 };
 
 // L22: def note(s: str) -> str:
-snakehead::str note(snakehead::str s);
+SNK_SMALL snakehead::str note(snakehead::str s);
 
 // L27: def direct(n: int) -> str:
 snakehead::str direct(snakehead::Int n);
@@ -101,7 +101,7 @@ snakehead::str direct(snakehead::Int n);
 snakehead::str through(snakehead::Int n);
 
 // L42: def order(n: int) -> None:
-void order(snakehead::Int n);
+SNK_SMALL void order(snakehead::Int n);
 
 // L46: def joined(xs: list[int]) -> str:
 snakehead::str joined(snakehead::list<snakehead::Int> xs);

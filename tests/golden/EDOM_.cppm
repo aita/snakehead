@@ -20,12 +20,12 @@ struct Err : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L1: def code() -> int:
-snakehead::Int code();
+SNK_SMALL snakehead::Int code();
 
 }  // namespace snk::EDOM_

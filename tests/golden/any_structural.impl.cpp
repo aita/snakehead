@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::any_structural {
 
 // L10: def __init__(self, name: str) -> None:
-void Shape::init_(snakehead::str name)
+SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 10};
     SNK_FRAME(void);
@@ -41,7 +41,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
                                               snakehead::object_offset_of<Shape>};
 
 // L15: def __init__(self, name: str, sides: int) -> None:
-void Polygon::init_(snakehead::str name, snakehead::Int sides)
+SNK_SMALL void Polygon::init_(snakehead::str name, snakehead::Int sides)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 15};
     SNK_FRAME(void);
@@ -67,7 +67,7 @@ const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &
                                                 snakehead::ancestors<Shape>};
 
 // L21: def __init__(self) -> None:
-void Square::init_()
+SNK_SMALL void Square::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 21};
     SNK_FRAME(void);
@@ -334,7 +334,7 @@ snakehead::str classify(snakehead::Any v)
 }
 
 // L70: def shape_name(v: Any) -> str:
-snakehead::str shape_name(snakehead::Any v)
+SNK_SMALL snakehead::str shape_name(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"shape_name", "any_structural.py", 70};
     SNK_FRAME(snakehead::str);
@@ -351,7 +351,6 @@ snakehead::str shape_name(snakehead::Any v)
         snakehead::shadow::safe_point();
         snakehead::str tmp_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1)) + " ";
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
         Shape* tmp_3 = snakehead::unbox_object<Shape>(v, nullptr);
@@ -369,27 +368,22 @@ snakehead::str shape_name(snakehead::Any v)
 }
 
 // L80: def parse(text: str, as_int: bool) -> Any:
-snakehead::Any parse(snakehead::str text, bool as_int)
+SNK_SMALL snakehead::Any parse(snakehead::str text, bool as_int)
 {
     static constexpr snakehead::Function fn_{"parse", "any_structural.py", 80};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(text), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, text);
     if (as_int) {
         // L82: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, text);
         SNK_CHECK(82);
-        snakehead::shadow::safe_point();
         return snakehead::box(tmp_1);
     }
     return snakehead::box(text);
 }
 
 // L86: def mode_of(m: Mode) -> Any:
-snakehead::Any mode_of(snakehead::str m)
+SNK_SMALL snakehead::Any mode_of(snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"mode_of", "any_structural.py", 86};
     SNK_FRAME(snakehead::Any);

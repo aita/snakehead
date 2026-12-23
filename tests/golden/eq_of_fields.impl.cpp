@@ -96,7 +96,7 @@ const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__m
                                           1, snakehead::ancestors<P>};
 
 // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
-void Own::init_(snakehead::Int k, Own* o)
+SNK_SMALL void Own::init_(snakehead::Int k, Own* o)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_of_fields.py", 23};
     SNK_FRAME(void);
@@ -130,7 +130,7 @@ const snakehead::Descriptor Own::descriptor{"Own", nullptr, &Own::gc_type, "__ma
                                             snakehead::object_offset_of<Own>};
 
 // L33: def __eq__(self, other: object) -> bool:
-bool Sub::eq_(Own* other)
+SNK_SMALL bool Sub::eq_(Own* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_of_fields.py", 33};
     SNK_FRAME(bool);
@@ -175,7 +175,6 @@ void L::init_()
     snakehead::shadow::safe_point();
     items = snakehead::stored<snakehead::list<Node*>>(this,
                                                       snakehead::list<Node*>{snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr), snakehead::init_rooted(snakehead::make<Node>(), 2, nullptr)});
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     // L46: self.own: Own | None = Sub(1)
     Sub* sub_1 = snakehead::init(snakehead::make<Sub>(), 1, nullptr);
@@ -294,10 +293,8 @@ void snk_h_top()
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
     ::snk::eq_of_fields::l = snakehead::stored_global<L*>(l_1);
-    snakehead::shadow::root<3>(snk_roots_, l_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(71);
-    snakehead::shadow::safe_point();
     ::snk::eq_of_fields::n = snakehead::stored_global<Node*>(snakehead::init_rooted(snakehead::make<Node>(),
                                                                                     1,
                                                                                     snakehead::init_rooted(snakehead::make<Node>(), 2, snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr))));
@@ -326,7 +323,6 @@ void snk_h_top()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::eq_of_fields::nn = snakehead::stored_global<Node*>(::snk::eq_of_fields::n->next);
-    snakehead::shadow::safe_point();
     if (!(::snk::eq_of_fields::nn != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(77);
@@ -356,7 +352,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::eq_of_fields::t = snakehead::stored_global<std::pair<Node*, P*>>(std::pair<Node*,
                                                                             P*>{::snk::eq_of_fields::n, ::snk::eq_of_fields::l->p});
-    snakehead::shadow::safe_point();
     // L82: print(
     //          t == (l.head, l.p),
     //          (l.p, 1) == (P(1), 1),

@@ -96,13 +96,11 @@ void snk_h_top()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::cachemain::info = snakehead::stored_global<::snk::functools::CacheInfo*>(::snk::cachelib::snk_h_info_square());
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::cachemain::info->hits, ::snk::cachemain::info->misses,
                      ::snk::cachemain::info->maxsize.index() == 1,
                      ::snk::cachemain::info->currsize);
     snakehead::shadow::safe_point();
     ::snk::cachemain::shape = snakehead::stored_global<::snk::cachelib::Shape>(::snk::cachelib::Shape{4});
-    snakehead::shadow::safe_point();
     // L15: print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
     snakehead::Int snk_h_cached_method_5_Shape_area_1 = ::snk::cachelib::snk_h_cached_method_5_Shape_area(2,
                                                                                                           ::snk::cachemain::shape,

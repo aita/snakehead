@@ -12,36 +12,36 @@ f 24 30 10 __init__
 55 16 print(name, "starts", end="; ")
 57 17 out: list[int] = []
 62 18 for i in range(n):
-87 19 print(i, end=" " if i < n - 1 else "\n")
-89 20 out.append(i * i)
-95 18 for i in range(n):
-99 19 print(i, end=" " if i < n - 1 else "\n")
-100 20 out.append(i * i)
-104 21 return out
-f 48 105 15 count
-108 24 def check(n: int) -> int:
-115 25 print("check", n)
-118 26 if n % 2 == 1:
-120 27 raise Odd(n)
-124 28 return n // 2
-f 109 125 24 check
-128 31 def main() -> None:
-142 32 ex = InterpreterPoolExecutor()
-146 33 print("main", end=": ")
-148 34 a = ex.submit(count, "a", 3)
-155 35 print("submitted a", a.done())
-157 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
-172 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
-196 38 print("all submitted")
-204 39 for c in reversed(cs):
-213 40 try:
-217 41 print("half", c.result())
-l 214 220
-222 43 print("odd", err.n)
-l 221 223
-224 40 try:
-229 39 for c in reversed(cs):
-230 44 for b in bs:
-235 45 print(sum(b.result()))
-244 46 print(a.result())
-f 129 249 31 main
+85 19 print(i, end=" " if i < n - 1 else "\n")
+87 20 out.append(i * i)
+93 18 for i in range(n):
+97 19 print(i, end=" " if i < n - 1 else "\n")
+98 20 out.append(i * i)
+102 21 return out
+f 48 103 15 count
+106 24 def check(n: int) -> int:
+111 25 print("check", n)
+112 26 if n % 2 == 1:
+114 27 raise Odd(n)
+118 28 return n // 2
+f 107 119 24 check
+122 31 def main() -> None:
+136 32 ex = InterpreterPoolExecutor()
+140 33 print("main", end=": ")
+142 34 a = ex.submit(count, "a", 3)
+149 35 print("submitted a", a.done())
+151 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
+166 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
+190 38 print("all submitted")
+198 39 for c in reversed(cs):
+207 40 try:
+211 41 print("half", c.result())
+l 208 214
+216 43 print("odd", err.n)
+l 215 217
+218 40 try:
+223 39 for c in reversed(cs):
+224 44 for b in bs:
+229 45 print(sum(b.result()))
+238 46 print(a.result())
+f 123 243 31 main

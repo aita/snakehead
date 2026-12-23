@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::exit_literal {
 
 // L7: def __enter__(self) -> None:
-void Quiet::enter_()
+SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_literal.py", 7};
     SNK_FRAME(void);
@@ -26,7 +26,7 @@ void Quiet::enter_()
 }
 
 // L10: def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-bool Quiet::exit_(snakehead::BaseException*)
+SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_literal.py", 10};
     SNK_FRAME(bool);
@@ -44,7 +44,7 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type,
                                               snakehead::object_offset_of<Quiet>};
 
 // L15: def __enter__(self) -> None:
-void Loud::enter_()
+SNK_SMALL void Loud::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_literal.py", 15};
     SNK_FRAME(void);
@@ -52,7 +52,7 @@ void Loud::enter_()
 }
 
 // L18: def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-bool Loud::exit_(snakehead::BaseException*)
+SNK_SMALL bool Loud::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_literal.py", 18};
     SNK_FRAME(bool);

@@ -36,9 +36,9 @@ struct Walker : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     Vec at{};
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::str where();
+    SNK_SMALL snakehead::str where();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -52,10 +52,10 @@ inline snakehead::list<snakehead::Int> _hidden = snakehead::list<snakehead::Int>
 inline snakehead::Int START{};
 
 // L37: def area() -> int:
-snakehead::Int area();
+SNK_SMALL snakehead::Int area();
 
 // L41: def counted() -> int:
-snakehead::Int counted();
+SNK_SMALL snakehead::Int counted();
 
 // L47: def main() -> None:
 void main();

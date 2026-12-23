@@ -821,9 +821,10 @@ const snakehead::Descriptor N19::descriptor{"N19", nullptr, &N19::gc_type, "__ma
                                             snakehead::object_offset_of<N19>};
 
 // L130: def same(a: Node, b: Node) -> bool:
-bool same(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
-          N3*, N4*, N5*, N6*, N7*, N8*, N9*> a, std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*,
-          N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*> b)
+SNK_SMALL bool same(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+                    N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*> a, std::variant<N0*, N1*, N10*,
+                    N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
+                    N7*, N8*, N9*> b)
 {
     static constexpr snakehead::Function fn_{"same", "union_many.py", 130};
     SNK_FRAME(bool);

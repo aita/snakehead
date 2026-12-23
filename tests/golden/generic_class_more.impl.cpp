@@ -82,7 +82,7 @@ const snakehead::Descriptor Branch::descriptor{"Branch", nullptr, &Branch::gc_ty
                                                snakehead::object_offset_of<Branch>};
 
 // L33: def __init__(self) -> None:
-void Holder::init_()
+SNK_SMALL void Holder::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_more.py", 33};
     SNK_FRAME(void);
@@ -252,8 +252,6 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, g);
     SNK_CHECK(79);
     b->item = snakehead::stored<snakehead::str>(b, "y");
-    snakehead::shadow::root<23>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     // L81: print(g(), b.pair_with(3)())
     snakehead::str result_2 = g();
     snakehead::shadow::root<25>(snk_roots_, result_2);

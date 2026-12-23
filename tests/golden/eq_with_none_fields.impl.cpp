@@ -80,7 +80,7 @@ const snakehead::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L21: def getv(k: int) -> V | None:
-std::variant<V, std::monostate> getv(snakehead::Int k)
+SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"getv", "eq_with_none_fields.py", 21};
     SNK_FRAME(std::variant<V, std::monostate>);
@@ -90,7 +90,7 @@ std::variant<V, std::monostate> getv(snakehead::Int k)
 }
 
 // L25: def gete(k: int) -> E | None:
-E* gete(snakehead::Int k)
+SNK_SMALL E* gete(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"gete", "eq_with_none_fields.py", 25};
     SNK_FRAME(E*);

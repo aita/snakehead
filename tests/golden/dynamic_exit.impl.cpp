@@ -43,7 +43,7 @@ const snakehead::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
                                           snakehead::object_offset_of<T>};
 
 // L11: def __init__(self, r):
-void W::init_(snakehead::Any r)
+SNK_SMALL void W::init_(snakehead::Any r)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_exit.py", 11};
     SNK_FRAME(void);
@@ -52,7 +52,7 @@ void W::init_(snakehead::Any r)
 }
 
 // L14: def __enter__(self):
-snakehead::Any W::enter_()
+SNK_SMALL snakehead::Any W::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 14};
     SNK_FRAME(snakehead::Any);
@@ -104,13 +104,13 @@ const snakehead::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
                                           snakehead::object_offset_of<W>};
 
 // L23: def __exit__(self, t, v, tb):
-snakehead::Any V::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
+SNK_SMALL snakehead::Any V::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
 {
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit.py", 23};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(t), decltype(v), decltype(tb), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(t), decltype(v), decltype(tb));
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::shadow::root<2>(snk_roots_, tb);
@@ -118,15 +118,7 @@ snakehead::Any V::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
     snakehead::shadow::safe_point();
     // L25: return super().__exit__(t, v, tb)
     snakehead::Any _exit_1 = W::exit_(t, v, tb);
-    snakehead::shadow::root<3>(snk_roots_, _exit_1);
-    snakehead::shadow::root<0>(snk_roots_, t);
-    snakehead::shadow::root<1>(snk_roots_, v);
-    snakehead::shadow::root<2>(snk_roots_, tb);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(25);
-    snakehead::shadow::safe_point();
     return _exit_1;
 }
 
@@ -143,7 +135,7 @@ const snakehead::Descriptor V::descriptor{"V", &W::descriptor, &V::gc_type, "__m
                                           1, snakehead::ancestors<W>};
 
 // L89: def __enter__(self):
-snakehead::Any Mixed::enter_()
+SNK_SMALL snakehead::Any Mixed::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 89};
     SNK_FRAME(snakehead::Any);
@@ -152,8 +144,8 @@ snakehead::Any Mixed::enter_()
 }
 
 // L92: def __exit__(self, t, v: BaseException | None, tb):
-snakehead::Any Mixed::exit_(const snakehead::Descriptor* t_given, snakehead::BaseException* v,
-                            snakehead::Traceback* tb_given)
+SNK_SMALL snakehead::Any Mixed::exit_(const snakehead::Descriptor* t_given,
+                                      snakehead::BaseException* v, snakehead::Traceback* tb_given)
 {
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit.py", 92};
     SNK_FRAME(snakehead::Any);
@@ -178,7 +170,7 @@ const snakehead::Descriptor Mixed::descriptor{"Mixed", nullptr, &Mixed::gc_type,
                                               snakehead::object_offset_of<Mixed>};
 
 // L99: def __enter__(self):
-snakehead::Any Bools::enter_()
+SNK_SMALL snakehead::Any Bools::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 99};
     SNK_FRAME(snakehead::Any);
@@ -187,7 +179,7 @@ snakehead::Any Bools::enter_()
 }
 
 // L102: def __exit__(self, t, v, tb) -> bool:
-bool Bools::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
+SNK_SMALL bool Bools::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
 {
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit.py", 102};
     SNK_FRAME(bool);
@@ -211,7 +203,7 @@ const snakehead::Descriptor Bools::descriptor{"Bools", nullptr, &Bools::gc_type,
                                               snakehead::object_offset_of<Bools>};
 
 // L109: def __enter__(self):
-snakehead::Any Nones::enter_()
+SNK_SMALL snakehead::Any Nones::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 109};
     SNK_FRAME(snakehead::Any);
@@ -220,7 +212,7 @@ snakehead::Any Nones::enter_()
 }
 
 // L112: def __exit__(self, t, v, tb):
-void Nones::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
+SNK_SMALL void Nones::exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb)
 {
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit.py", 112};
     SNK_FRAME(void);
@@ -241,7 +233,7 @@ const snakehead::Descriptor Nones::descriptor{"Nones", nullptr, &Nones::gc_type,
                                               snakehead::object_offset_of<Nones>};
 
 // L129: def __init__(self):
-void Keep::init_()
+SNK_SMALL void Keep::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_exit.py", 129};
     SNK_FRAME(void);
@@ -255,14 +247,10 @@ void Keep::init_()
     SNK_CHECK(130);
     snakehead::shadow::safe_point();
     seen = snakehead::stored<snakehead::Any>(this, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L132: def __enter__(self):
-snakehead::Any Keep::enter_()
+SNK_SMALL snakehead::Any Keep::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 132};
     SNK_FRAME(snakehead::Any);
@@ -393,15 +381,11 @@ bool gen::snk_h_step(snakehead::Any& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { with_1->exit_(snakehead::Any(), snakehead::Any(), snakehead::Any()); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::exit_with(with_1)) {
@@ -421,7 +405,6 @@ bool gen::snk_h_step(snakehead::Any& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -627,7 +610,7 @@ snakehead::Any fin(W* m)
 }
 
 // L81: def callit(o):
-snakehead::Any callit(snakehead::Any o)
+SNK_SMALL snakehead::Any callit(snakehead::Any o)
 {
     static constexpr snakehead::Function fn_{"callit", "dynamic_exit.py", 81};
     SNK_FRAME(snakehead::Any);
@@ -830,7 +813,6 @@ void snk_h_top()
     snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list",
                                                 {snakehead::dyn::from_iterator(snakehead::make<::snk::dynamic_exit::gen>(w_4))});
     snakehead::shadow::root<18>(snk_roots_, tmp_9);
-    snakehead::shadow::root<17>(snk_roots_, w_4);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_9);
@@ -847,7 +829,6 @@ void snk_h_top()
             snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list",
                                                          {snakehead::dyn::from_iterator(snakehead::make<::snk::dynamic_exit::gen>(w_5))});
             snakehead::shadow::root<20>(snk_roots_, tmp_10);
-            snakehead::shadow::root<19>(snk_roots_, w_5);
             snakehead::shadow::unroot<19>(snk_roots_);
             SNK_CHECK(74);
             snakehead::shadow::safe_point();
@@ -924,7 +905,6 @@ void snk_h_top()
             SNK_FRAME(void);
             snakehead::shadow::root<28>(snk_roots_, three_1);
             ::snk::dynamic_exit::three = snakehead::stored_global<snakehead::Any>(three_1);
-            snakehead::shadow::safe_point();
             snakehead::print(::snk::dynamic_exit::three);
             snakehead::shadow::safe_point();
             // L118: raise OSError(2, "no")

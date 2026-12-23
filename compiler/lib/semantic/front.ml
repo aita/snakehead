@@ -2347,6 +2347,7 @@ and load_program_once ~again ~project source : program =
       Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
+      Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars;   (* (keyed by variables' ids, which start again) *)
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Closed_world.reset (); Hashtbl.reset exception_sites

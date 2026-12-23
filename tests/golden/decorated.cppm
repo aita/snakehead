@@ -43,17 +43,17 @@ inline snakehead::fn<snakehead::Int(snakehead::Int)> b{};
 namespace snk::decorated {
 
 // L8: @twice def a(x: int) -> int:
-snakehead::Int _decorated_a(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x);
 
 // L13: @decolib.twice def b(x: int) -> int:
-snakehead::Int _decorated_b(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x);
 
 }  // namespace snk::decorated
 
 export namespace snk::decorated {
 
 // L28: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

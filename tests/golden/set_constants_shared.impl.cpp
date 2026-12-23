@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::set_constants_shared {
 
 // L27: def m(self) -> str:
-snakehead::str C::m()
+SNK_SMALL snakehead::str C::m()
 {
     static constexpr snakehead::Function fn_{"m", "set_constants_shared.py", 27};
     SNK_FRAME(snakehead::str);
@@ -38,7 +38,7 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
                                           snakehead::object_offset_of<C>};
 
 // L4: def f() -> None:
-void f()
+SNK_SMALL void f()
 {
     static constexpr snakehead::Function fn_{"f", "set_constants_shared.py", 4};
     SNK_FRAME(void);
@@ -101,8 +101,8 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
-    return snakehead::len(snakehead::set<snakehead::Int>{x,
-                                                         0}).value() + snakehead::len(snakehead::set_constant<snakehead::Int>({4, 68, 100})).value();
+    return snakehead::small(snakehead::len(snakehead::set<snakehead::Int>{x,
+                                                                          0}).value() + snakehead::len(snakehead::set_constant<snakehead::Int>({4, 68, 100})).value());
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -139,13 +139,10 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(17);
         snk_h_comp_17_20.append(snk_h_elt_17_20);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_17_20);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_elt_17_20);
     SNK_CHECK(17);
     ::snk::set_constants_shared::k = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_17_20);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_17_20);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::set_constants_shared::k,
                      snakehead::set_constant<snakehead::Int>({4, 68, 100}));
     snakehead::shadow::safe_point();

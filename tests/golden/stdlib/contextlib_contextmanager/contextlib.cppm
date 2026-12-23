@@ -132,7 +132,6 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* exc) {
             result = !snakehead::same_object(exc, value);
-            snakehead::shadow::safe_point();
             returning = true;
         }),
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* exc) {
@@ -144,7 +143,6 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
                 returning = true;
                 return;
             }
-            snakehead::shadow::safe_point();
             if (snakehead::is<snakehead::StopIteration>(value) && snakehead::same_object(snakehead::exception_cause(exc),
                                                                                          static_cast<snakehead::StopIteration*>(value))) {
                 snakehead::with_traceback(static_cast<snakehead::StopIteration*>(value), traceback);
@@ -167,7 +165,6 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
                 SNK_PASS
                 snakehead::shadow::safe_point();
             }
-            snakehead::shadow::safe_point();
             snakehead::with_traceback(exc, traceback);
             snakehead::shadow::safe_point();
             result = false;
@@ -259,8 +256,8 @@ struct GeneratorContextManagerNone_ : snakehead::Object {
     snakehead::Generator<snakehead::NoneType, snakehead::NoneType, snakehead::NoneType>* gen{};
 
     // L108: def __init__(self, gen: Generator[None, None, None]) -> None:
-    void init_(snakehead::Generator<snakehead::NoneType, snakehead::NoneType,
-               snakehead::NoneType>* gen);
+    SNK_SMALL void init_(snakehead::Generator<snakehead::NoneType, snakehead::NoneType,
+                         snakehead::NoneType>* gen);
 
     // L111: def __enter__(self) -> None:
     void enter_();

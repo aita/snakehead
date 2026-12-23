@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module generic_hashed;
@@ -114,7 +115,6 @@ template <class K, class V> void Repo<K, V>::init_()
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -125,7 +125,6 @@ template <class K, class V> snakehead::Int Repo<K, V>::put(K k, V v)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     d.set(k, v);
-    snakehead::shadow::safe_point();
     return snakehead::len(d);
 }
 
@@ -215,7 +214,6 @@ template <class E> void Bag<E>::init_()
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     xs = snakehead::stored<snakehead::list<E>>(this, snakehead::list<E>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -225,11 +223,10 @@ template <class E> snakehead::Int Bag<E>::add(E x)
     static constexpr snakehead::Function fn_{"add", "generic_hashed.py", 71};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::set<E>, E);
     xs.append(x);
-    snakehead::shadow::safe_point();
     // L73: return len({y for y in self.xs})
     snakehead::set<E> snk_h_comp_73_19;
+    SNK_ROOTS(depth_.context(), snakehead::set<E>, E);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_73_19);
     for (E snk_h_v_y_73_19 : xs) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_y_73_19);
@@ -277,7 +274,6 @@ template <class T> snakehead::Int uniq(snakehead::list<T> xs)
         s.add(x);
         snakehead::shadow::root<2>(snk_roots_, x);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::len(s);
 }
 

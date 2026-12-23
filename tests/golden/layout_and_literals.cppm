@@ -20,7 +20,7 @@ export namespace snk::layout_and_literals {
 inline snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 
 // L5: def tabs(x: bool) -> None:
-void tabs(bool x);
+SNK_SMALL void tabs(bool x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

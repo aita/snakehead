@@ -17,7 +17,7 @@ inline snakehead::Any s{};
 inline bool snk_h_set_s{};
 
 // L5: def rd():
-snakehead::Any rd();
+SNK_SMALL snakehead::Any rd();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

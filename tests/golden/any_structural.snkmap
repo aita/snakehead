@@ -44,34 +44,34 @@ f 189 334 49 classify
 337 70 def shape_name(v: Any) -> str:
 344 71 if isinstance(v, Shape):
 347 72 return type(v).__name__ + " " + v.name
-368 73 return "-"
-f 338 369 70 shape_name
-372 80 def parse(text: str, as_int: bool) -> Any:
-379 81 if as_int:
-381 82 return int(text)
-388 83 return text
-f 373 389 80 parse
-392 86 def mode_of(m: Mode) -> Any:
-397 87 return m
-f 393 398 86 mode_of
-401 90 def main() -> None:
-418 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
-444 93 for t in things:
-449 94 print(classify(t))
-454 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-468 97 keep: Any = None
-471 98 first = things[0]
-474 99 if isinstance(first, Polygon):
-477 100 print("a polygon of", first.sides)
-485 101 keep = first   # a narrowed Any stored as Any again: still a Square
-492 102 print(classify(keep))
-497 104 v: Any = Release(3, 1)
-502 105 if isinstance(v, Version):
-505 106 print(v.major, v.tags, v == Release(3, 1))
-538 108 m = mode_of("w")
-541 109 if isinstance(m, str):
-544 110 print("mode", m)
-559 112 n = parse("41", True)
-566 113 s = parse("41", False)
-572 114 print(n + 1, s + "!")
-f 402 575 90 main
+367 73 return "-"
+f 338 368 70 shape_name
+371 80 def parse(text: str, as_int: bool) -> Any:
+376 81 if as_int:
+378 82 return int(text)
+382 83 return text
+f 372 383 80 parse
+386 86 def mode_of(m: Mode) -> Any:
+391 87 return m
+f 387 392 86 mode_of
+395 90 def main() -> None:
+412 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+438 93 for t in things:
+443 94 print(classify(t))
+448 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
+462 97 keep: Any = None
+465 98 first = things[0]
+468 99 if isinstance(first, Polygon):
+471 100 print("a polygon of", first.sides)
+479 101 keep = first   # a narrowed Any stored as Any again: still a Square
+486 102 print(classify(keep))
+491 104 v: Any = Release(3, 1)
+496 105 if isinstance(v, Version):
+499 106 print(v.major, v.tags, v == Release(3, 1))
+532 108 m = mode_of("w")
+535 109 if isinstance(m, str):
+538 110 print("mode", m)
+553 112 n = parse("41", True)
+560 113 s = parse("41", False)
+566 114 print(n + 1, s + "!")
+f 396 569 90 main

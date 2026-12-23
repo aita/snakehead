@@ -13,93 +13,93 @@ file comprehension_in_closure.cppm comprehension_in_closure.py
 124 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
 file comprehension_in_closure.impl.cpp comprehension_in_closure.py
 18 5 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
-f 19 41 5 <lambda>
-49 4 def a(d: list[list[int]]) -> int:
-54 5 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
-55 6 t = 0
-60 7 for v in [1, 2]:
-67 8 t += v
-73 9 return f() + t
-f 50 79 4 a
-81 13 def g() -> int:
-87 14 return sum(v for e in d for v in e)
-f 82 104 13 g
-112 12 def b(d: list[list[int]]) -> int:
-117 13 def g() -> int:
-121 16 for v in [1, 2]:
-128 17 print(v)
-133 18 return g()
-f 113 139 12 b
-141 22 f: Callable[[], list[int]] = lambda: [v for e in d for v in e]
-f 142 164 22 <lambda>
-172 21 def c(d: list[list[int]]) -> list[int]:
-177 22 f: Callable[[], list[int]] = lambda: [v for e in d for v in e]
-181 23 for v in [1, 2]:
-188 24 print(v)
-193 25 return f()
-f 173 199 21 c
-201 31 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
-f 202 224 31 <lambda>
-232 28 def h(d: list[list[int]]) -> int:
-240 29 for v in [1, 2]:
-247 30 print(v)
-251 31 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
-255 32 return f()
-f 233 261 28 h
-263 36 def g() -> list[int]:
-268 37 return [v + e for e in range(2) for v in d[e]]
-f 264 292 36 g
-300 35 def k(d: list[list[int]]) -> int:
-305 36 def g() -> list[int]:
-307 39 x = sum(v for e in d for v in e)
-334 40 for v, e in [(1, 2)]:
-341 41 print(v, e)
-345 42 return x + len(g()) + max([v for v in [4, 5]])
-f 301 375 35 k
-377 46 f: Callable[[], int] = lambda: sum(v for v in d)
-f 378 394 46 <lambda>
-402 45 def one(d: list[int]) -> int:
-407 46 f: Callable[[], int] = lambda: sum(v for v in d)
-411 47 for v in [1, 2]:
-418 48 print(v)
-423 49 return f()
-f 403 429 45 one
-431 53 f: Callable[[], dict[int, int]] = lambda: {v: e for e in range(2) for v in d[e]}
-f 432 462 53 <lambda>
-469 54 g: Callable[[], set[int]] = lambda: {v for e in d for v in e}
-f 470 492 54 <lambda>
-500 52 def st(d: list[list[int]]) -> int:
-505 53 f: Callable[[], dict[int, int]] = lambda: {v: e for e in range(2) for v in d[e]}
-506 54 g: Callable[[], set[int]] = lambda: {v for e in d for v in e}
-513 55 for v in [1, 2]:
-520 56 print(v)
-525 57 return len(f()) + len(g())
-f 501 546 52 st
-548 64 def g() -> int:
-554 65 t = sum(v for e in d for v in e)
-580 66 t += len([v for e in d for v in e]) + len({v for e in d for v in e}) + len({v: e for e in range(2) for v in d[e]})
-649 67 for v in d[0]:
-651 68 t += v
-653 69 return t
-f 549 654 64 g
-661 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
-f 662 694 71 <lambda>
-702 60 def after(d: list[list[int]]) -> int:
-711 61 for v in [1, 2]:
-718 62 print(v)
-722 64 def g() -> int:
-724 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
-728 72 return g() + len(f())
-f 703 739 60 after
-741 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
-f 742 763 77 <lambda>
-772 75 def still(d: list[list[int]]) -> int:
-778 76 v = 10
-779 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
-780 78 v = 20
-788 79 return f() + sum(v for e in d for v in e) + v
-f 773 814 75 still
-817 82 m = [[1, 2], [3]]
-828 83 print(a(m), b(m), c(m), h(m), k(m), one([1, 2]), st(m), after(m), still(m))
-f 818 866 1 <module>
-869 82 m = [[1, 2], [3]]
+f 19 40 5 <lambda>
+48 4 def a(d: list[list[int]]) -> int:
+53 5 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
+54 6 t = 0
+59 7 for v in [1, 2]:
+66 8 t += v
+70 9 return f() + t
+f 49 76 4 a
+78 13 def g() -> int:
+84 14 return sum(v for e in d for v in e)
+f 79 100 13 g
+108 12 def b(d: list[list[int]]) -> int:
+113 13 def g() -> int:
+117 16 for v in [1, 2]:
+124 17 print(v)
+129 18 return g()
+f 109 135 12 b
+137 22 f: Callable[[], list[int]] = lambda: [v for e in d for v in e]
+f 138 159 22 <lambda>
+167 21 def c(d: list[list[int]]) -> list[int]:
+172 22 f: Callable[[], list[int]] = lambda: [v for e in d for v in e]
+176 23 for v in [1, 2]:
+183 24 print(v)
+188 25 return f()
+f 168 194 21 c
+196 31 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
+f 197 218 31 <lambda>
+226 28 def h(d: list[list[int]]) -> int:
+234 29 for v in [1, 2]:
+241 30 print(v)
+245 31 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
+249 32 return f()
+f 227 255 28 h
+257 36 def g() -> list[int]:
+262 37 return [v + e for e in range(2) for v in d[e]]
+f 258 286 36 g
+294 35 def k(d: list[list[int]]) -> int:
+299 36 def g() -> list[int]:
+301 39 x = sum(v for e in d for v in e)
+327 40 for v, e in [(1, 2)]:
+334 41 print(v, e)
+338 42 return x + len(g()) + max([v for v in [4, 5]])
+f 295 365 35 k
+367 46 f: Callable[[], int] = lambda: sum(v for v in d)
+f 368 383 46 <lambda>
+391 45 def one(d: list[int]) -> int:
+396 46 f: Callable[[], int] = lambda: sum(v for v in d)
+400 47 for v in [1, 2]:
+407 48 print(v)
+412 49 return f()
+f 392 418 45 one
+420 53 f: Callable[[], dict[int, int]] = lambda: {v: e for e in range(2) for v in d[e]}
+f 421 450 53 <lambda>
+457 54 g: Callable[[], set[int]] = lambda: {v for e in d for v in e}
+f 458 480 54 <lambda>
+488 52 def st(d: list[list[int]]) -> int:
+493 53 f: Callable[[], dict[int, int]] = lambda: {v: e for e in range(2) for v in d[e]}
+494 54 g: Callable[[], set[int]] = lambda: {v for e in d for v in e}
+501 55 for v in [1, 2]:
+508 56 print(v)
+513 57 return len(f()) + len(g())
+f 489 528 52 st
+530 64 def g() -> int:
+536 65 t = sum(v for e in d for v in e)
+561 66 t += len([v for e in d for v in e]) + len({v for e in d for v in e}) + len({v: e for e in range(2) for v in d[e]})
+618 67 for v in d[0]:
+625 68 t += v
+628 69 return t
+f 531 629 64 g
+636 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
+f 637 668 71 <lambda>
+676 60 def after(d: list[list[int]]) -> int:
+685 61 for v in [1, 2]:
+692 62 print(v)
+696 64 def g() -> int:
+698 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
+702 72 return g() + len(f())
+f 677 713 60 after
+715 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
+f 716 737 77 <lambda>
+746 75 def still(d: list[list[int]]) -> int:
+752 76 v = 10
+753 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
+754 78 v = 20
+762 79 return f() + sum(v for e in d for v in e) + v
+f 747 787 75 still
+790 82 m = [[1, 2], [3]]
+800 83 print(a(m), b(m), c(m), h(m), k(m), one([1, 2]), st(m), after(m), still(m))
+f 791 839 1 <module>
+842 82 m = [[1, 2], [3]]

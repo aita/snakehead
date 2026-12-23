@@ -27,7 +27,7 @@ Shape::Shape(snakehead::str& name) : name(name) {}
 Named::Named(snakehead::str& name) : name(name) {}
 
 // L24: def __init__(self, side: float) -> None:
-void Square::init_(double side)
+SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocols.py", 24};
     SNK_FRAME(void);
@@ -46,7 +46,7 @@ double Square::area()
 }
 
 // L31: def scale(self, k: float) -> None:
-void Square::scale(double k)
+SNK_SMALL void Square::scale(double k)
 {
     static constexpr snakehead::Function fn_{"scale", "protocols.py", 31};
     SNK_FRAME(void);
@@ -75,7 +75,7 @@ void Circle::init_(snakehead::str name, double r)
 }
 
 // L40: def area(self) -> float:
-double Circle::area()
+SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocols.py", 40};
     SNK_FRAME(double);
@@ -84,7 +84,7 @@ double Circle::area()
 }
 
 // L43: def scale(self, k: float) -> None:
-void Circle::scale(double k)
+SNK_SMALL void Circle::scale(double k)
 {
     static constexpr snakehead::Function fn_{"scale", "protocols.py", 43};
     SNK_FRAME(void);
@@ -106,7 +106,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
                                                snakehead::object_offset_of<Circle>};
 
 // L48: def area(self) -> float:
-double Ring::area()
+SNK_SMALL double Ring::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocols.py", 48};
     SNK_FRAME(double);
@@ -140,7 +140,7 @@ const snakehead::Descriptor TooBig::descriptor{"TooBig", &snakehead::Exception::
                                                snakehead::Exception>};
 
 // L57: def __init__(self) -> None:
-void Fragile::init_()
+SNK_SMALL void Fragile::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "protocols.py", 57};
     SNK_FRAME(void);
@@ -159,7 +159,7 @@ double Fragile::area()
 }
 
 // L63: def scale(self, k: float) -> None:
-void Fragile::scale(double k)
+SNK_SMALL void Fragile::scale(double k)
 {
     static constexpr snakehead::Function fn_{"scale", "protocols.py", 63};
     SNK_FRAME(void);
@@ -179,27 +179,22 @@ const snakehead::Descriptor Fragile::descriptor{"Fragile", nullptr, &Fragile::gc
                                                 snakehead::object_offset_of<Fragile>};
 
 // L68: def __init__(self, main: Shape) -> None:
-void Scene::init_(Shape* main)
+SNK_SMALL void Scene::init_(Shape* main)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocols.py", 68};
     SNK_FRAME(void);
     SNK_ENTER();
     this->main = main;
-    SNK_ROOTS(depth_.context(), decltype(main));
-    snakehead::shadow::root<0>(snk_roots_, main);
     all = snakehead::stored<snakehead::list<Shape*>>(this, snakehead::list<Shape*>{main});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L72: def add(self, s: Shape) -> None:
-void Scene::add(Shape* s)
+SNK_SMALL void Scene::add(Shape* s)
 {
     static constexpr snakehead::Function fn_{"add", "protocols.py", 72};
     SNK_FRAME(void);
     SNK_ENTER();
     all.append(s);
-    snakehead::shadow::safe_point();
 }
 
 void Scene::trace_fields(snakehead::Tracer& t) const
@@ -240,8 +235,7 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Scene>, snakehead::stack<Fragile>, Square*,
               Circle*, snakehead::str, snakehead::str, snakehead::str, Scene*, Ring*, Shape*,
-              snakehead::str, snakehead::str, Shape*, snakehead::str, Fragile*,
-              snakehead::list<Shape*>);
+              snakehead::str, Fragile*, snakehead::list<Shape*>);
     snakehead::stack<Scene> scene_obj;
     snakehead::shadow::root<0>(snk_roots_, scene_obj);
     snakehead::stack<Fragile> fragile_obj;
@@ -274,18 +268,15 @@ void main()
     snakehead::shadow::safe_point();
     Scene* scene = snakehead::init_rooted(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
     snakehead::shadow::root<7>(snk_roots_, scene);
-    snakehead::shadow::root<2>(snk_roots_, sq);
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
     scene->add(snakehead::make<Shape_of<Circle*>>(c));
-    snakehead::shadow::root<3>(snk_roots_, c);
     SNK_CHECK(109);
     // L110: scene.add(Ring(5.0))
     Ring* ring_1 = snakehead::init(snakehead::make<Ring>(), 5.0);
     snakehead::shadow::root<8>(snk_roots_, ring_1);
     SNK_CHECK(110);
     scene->add(snakehead::make<Shape_of<Ring*>>(ring_1));
-    snakehead::shadow::root<8>(snk_roots_, ring_1);
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(110);
     // L111: print(total(scene.all), describe(scene.main))
@@ -296,45 +287,37 @@ void main()
     snakehead::print(total_1, describe_3);
     snakehead::shadow::safe_point();
     Shape* g = ::snk::protocols::grow<Circle*>(c);
-    snakehead::shadow::root<9>(snk_roots_, g);
     SNK_CHECK(112);
     // L113: print(g.name, c.name, c.r, g.area())
     snakehead::str snk_u = g->name;
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
     snakehead::str snk_u_1 = c->name;
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
     double snk_u_2 = c->r;
     snakehead::shadow::unroot<3>(snk_roots_);
     double area_1 = g->area();
-    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(113);
     snakehead::print(snk_u, snk_u_1, snk_u_2, area_1);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     Shape* first = scene->all[0];
-    snakehead::shadow::root<12>(snk_roots_, first);
+    snakehead::shadow::root<9>(snk_roots_, first);
     snakehead::shadow::unroot<7>(snk_roots_);
     // L115: print(label(first), describe(first))
     snakehead::str label_3 = ::snk::protocols::label<Shape*>(first);
-    snakehead::shadow::root<13>(snk_roots_, label_3);
+    snakehead::shadow::root<10>(snk_roots_, label_3);
     SNK_CHECK(115);
     snakehead::str describe_4 = ::snk::protocols::describe<Shape*>(first);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(115);
     snakehead::print(label_3, describe_4);
-    snakehead::shadow::root<13>(snk_roots_, label_3);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, label_3);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     // L116: print(safe_area(Fragile()), safe_area(sq))
     Fragile* fragile_1 = snakehead::init(fragile_obj.make());
-    snakehead::shadow::root<14>(snk_roots_, fragile_1);
+    snakehead::shadow::root<11>(snk_roots_, fragile_1);
     SNK_CHECK(116);
     snakehead::shadow::safe_point();
     double safe_area_1 = ::snk::protocols::safe_area<Fragile*>(fragile_1);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(116);
     double safe_area_2 = ::snk::protocols::safe_area<Square*>(sq);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -348,13 +331,12 @@ void main()
     Fragile* fragile_2 = snakehead::init(snakehead::make<Fragile>());
     SNK_CHECK(117);
     snakehead::list<Shape*> shapes{shape_of_1, snakehead::make<Shape_of<Fragile*>>(fragile_2)};
-    snakehead::shadow::root<15>(snk_roots_, shapes);
+    snakehead::shadow::root<12>(snk_roots_, shapes);
     // L118: print(safe_area(shapes[1]), len(shapes))
     double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes[1]);
     SNK_CHECK(118);
     snakehead::print(safe_area_3, snakehead::len(shapes));
-    snakehead::shadow::root<15>(snk_roots_, shapes);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

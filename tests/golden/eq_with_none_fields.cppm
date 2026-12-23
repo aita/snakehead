@@ -66,10 +66,10 @@ inline E* e{};
 inline bool snk_h_set_e{};
 
 // L21: def getv(k: int) -> V | None:
-std::variant<V, std::monostate> getv(snakehead::Int k);
+SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k);
 
 // L25: def gete(k: int) -> E | None:
-E* gete(snakehead::Int k);
+SNK_SMALL E* gete(snakehead::Int k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

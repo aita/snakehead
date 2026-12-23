@@ -1365,7 +1365,9 @@ void fault_stage(const char* text, std::size_t size)
 
 void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out)
 {
-    SNAKEHEAD_HOLDER_FRAME();
+#if defined(__EMSCRIPTEN__)
+    HolderFrame snk_holder_frame_;   // (the macro's: as a module, the runtime's sources have none)
+#endif
     Recovery r;
     if (setjmp(r.jump) == 0) {
         r.role = RecoveryRole::handler;

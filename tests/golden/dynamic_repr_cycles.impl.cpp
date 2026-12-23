@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_repr_cycles {
 
 // L3: def __str__(self):
-snakehead::str X::str_()
+SNK_SMALL snakehead::str X::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "dynamic_repr_cycles.py", 3};
     SNK_FRAME(snakehead::str);
@@ -170,9 +170,7 @@ void snk_h_top()
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     ::snk::dynamic_repr_cycles::e = snakehead::stored_global<snakehead::Any>(f_1);
-    snakehead::shadow::root<0>(snk_roots_, f_1);
     SNK_CHECK(28);
-    snakehead::shadow::safe_point();
     ::snk::dynamic_repr_cycles::c = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("in")))));
     snakehead::shadow::safe_point();
     for (std::int64_t _dyn_i_30_0_i_1 = 0; _dyn_i_30_0_i_1 < 150; _dyn_i_30_0_i_1++) {

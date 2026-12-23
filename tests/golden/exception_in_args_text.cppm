@@ -19,10 +19,10 @@ struct Loud : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L5: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     // L8: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -45,7 +45,7 @@ struct Wrap : snakehead::Exception {
     snakehead::Int n{};
 
     // L18: def __init__(self, e: Exception, n: int) -> None:
-    void init_(snakehead::Exception* e, snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Exception* e, snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

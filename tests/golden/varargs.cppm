@@ -32,7 +32,7 @@ struct Part : snakehead::Object {
     snakehead::str text{};
 
     // L64: def __init__(self, text: str) -> None:
-    void init_(snakehead::str text);
+    SNK_SMALL void init_(snakehead::str text);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,11 +44,11 @@ struct Logger : snakehead::Object {
     snakehead::str prefix{};
     snakehead::tuple_of<snakehead::str> tags{};
 
-    void init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags);
+    SNK_SMALL void init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags);
 
     void log(snakehead::tuple_of<Part*> parts, snakehead::Int level = 0);
 
-    snakehead::Iterator<snakehead::str>* numbers(snakehead::tuple_of<snakehead::Int> ns);
+    SNK_SMALL snakehead::Iterator<snakehead::str>* numbers(snakehead::tuple_of<snakehead::Int> ns);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -70,7 +70,7 @@ struct Child : Base {
     static const snakehead::Descriptor descriptor;
 
     // L112: def area(self, *, scale: int = 1) -> int:
-    snakehead::Int area(snakehead::Int scale = 1) override;
+    SNK_SMALL snakehead::Int area(snakehead::Int scale = 1) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -139,28 +139,28 @@ snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values
 void show(snakehead::tuple_of<snakehead::str> args);
 
 // L30: def clamp(x: int, /, lo: int = 0, hi: int = 10) -> int:
-snakehead::Int clamp(snakehead::Int x, snakehead::Int lo = 0, snakehead::Int hi = 10);
+SNK_SMALL snakehead::Int clamp(snakehead::Int x, snakehead::Int lo = 0, snakehead::Int hi = 10);
 
 // L34: def window(*, width: int, height: int = 2) -> int:
-snakehead::Int window(snakehead::Int width, snakehead::Int height = 2);
+SNK_SMALL snakehead::Int window(snakehead::Int width, snakehead::Int height = 2);
 
 // L38: def stats(*xs: int) -> tuple[int, int, int]:
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(snakehead::tuple_of<snakehead::Int> xs);
+SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(snakehead::tuple_of<snakehead::Int> xs);
 
 // L42: def rest(*xs: int) -> tuple[int, ...]:
-snakehead::tuple_of<snakehead::Int> rest(snakehead::tuple_of<snakehead::Int> xs);
+SNK_SMALL snakehead::tuple_of<snakehead::Int> rest(snakehead::tuple_of<snakehead::Int> xs);
 
 // L46: def every_other(*xs: str) -> tuple[str, ...]:
-snakehead::tuple_of<snakehead::str> every_other(snakehead::tuple_of<snakehead::str> xs);
+SNK_SMALL snakehead::tuple_of<snakehead::str> every_other(snakehead::tuple_of<snakehead::str> xs);
 
 // L50: def forward(*xs: int) -> int:
-snakehead::Int forward(snakehead::tuple_of<snakehead::Int> xs);
+SNK_SMALL snakehead::Int forward(snakehead::tuple_of<snakehead::Int> xs);
 
 // L55: def counts(*words: str) -> list[str]:
 snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words);
 
 // L59: def pick(xs: tuple[int, ...], i: int) -> int:
-snakehead::Int pick(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int i);
+SNK_SMALL snakehead::Int pick(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int i);
 
 // L86: def biggest[T: (int, str)](first: T, *more: T) -> T:
 template <class T> T biggest(T first, snakehead::tuple_of<T> more)
@@ -188,13 +188,14 @@ template <class T> snakehead::Int count_all(snakehead::tuple_of<T> items)
 }
 
 // L98: def point(x: int, y: int, z: int = 0) -> str:
-snakehead::str point(snakehead::Int x, snakehead::Int y, snakehead::Int z = 0);
+SNK_SMALL snakehead::str point(snakehead::Int x, snakehead::Int y, snakehead::Int z = 0);
 
 // L102: def head_tail(first: int, *others: int) -> str:
-snakehead::str head_tail(snakehead::Int first, snakehead::tuple_of<snakehead::Int> others);
+SNK_SMALL snakehead::str head_tail(snakehead::Int first,
+                                   snakehead::tuple_of<snakehead::Int> others);
 
 // L116: def order(tag: str) -> int:
-snakehead::Int order(snakehead::str tag);
+SNK_SMALL snakehead::Int order(snakehead::str tag);
 
 // L124: def add(*xs: int, extra: int = 0) -> int:
 struct add_closure_0 {

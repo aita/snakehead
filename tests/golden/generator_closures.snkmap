@@ -13,27 +13,27 @@ f 22 27 10 add
 51 8 total = 0
 52 10 def add(k: int) -> None:
 53 14 for i in range(n):
-64 15 add(i)
-71 16 yield total
-c 38 85 7 counter
-129 21 peek: Callable[[], int] = lambda: seen * 10
-f 130 135 21 <lambda>
-159 20 seen = 1
-160 21 peek: Callable[[], int] = lambda: seen * 10
-162 22 yield peek
-173 23 seen = 2
-175 24 yield peek
-186 25 seen = 3
-c 146 190 19 watcher
-230 28 def main() -> None:
-236 29 for t in counter(4):
-246 30 print("total", t)
-251 29 for t in counter(4):
-253 31 peeks: list[Callable[[], int]] = []
-257 32 for p in watcher():
-264 33 print("peek now", p())
-267 34 peeks.append(p)
-272 32 for p in watcher():
-273 35 for p in peeks:
-279 36 print("peek after", p())
-f 231 283 28 main
+63 15 add(i)
+70 16 yield total
+c 38 84 7 counter
+128 21 peek: Callable[[], int] = lambda: seen * 10
+f 129 134 21 <lambda>
+158 20 seen = 1
+159 21 peek: Callable[[], int] = lambda: seen * 10
+161 22 yield peek
+171 23 seen = 2
+173 24 yield peek
+183 25 seen = 3
+c 145 187 19 watcher
+227 28 def main() -> None:
+233 29 for t in counter(4):
+243 30 print("total", t)
+248 29 for t in counter(4):
+250 31 peeks: list[Callable[[], int]] = []
+254 32 for p in watcher():
+261 33 print("peek now", p())
+264 34 peeks.append(p)
+268 32 for p in watcher():
+269 35 for p in peeks:
+275 36 print("peek after", p())
+f 228 279 28 main

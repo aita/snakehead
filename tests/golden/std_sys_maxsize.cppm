@@ -17,6 +17,6 @@ import snakehead;
 export namespace snk::std_sys_maxsize {
 
 // L7: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::std_sys_maxsize

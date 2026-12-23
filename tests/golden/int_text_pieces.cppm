@@ -80,8 +80,9 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
        snakehead::str> u, std::variant<double, snakehead::Int> m);
 
 // L37: def loc(a: int | None, b: int | str, xs: list[int]) -> str:
-snakehead::str loc(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::Int,
-                   snakehead::str> b, snakehead::list<snakehead::Int> xs);
+SNK_SMALL snakehead::str loc(std::variant<snakehead::Int, std::monostate> a,
+                             std::variant<snakehead::Int, snakehead::str> b,
+                             snakehead::list<snakehead::Int> xs);
 
 // L50: def h(d: D, e: D | None, w: D | str) -> None:
 void h(D* d, D* e, std::variant<D*, snakehead::str> w);

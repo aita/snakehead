@@ -209,28 +209,28 @@ struct P2 : snakehead::Object {
     void init_(snakehead::Int x);
 
     // L48: @swap def dist(self, o: "P2") -> int:
-    snakehead::Int _decorated_decorators_methods_classes_2_P2_dist(P2* o);
+    SNK_SMALL snakehead::Int _decorated_decorators_methods_classes_2_P2_dist(P2* o);
 
     // L48: swap def dist(self, o: "P2") -> int:
-    snakehead::Int dist(P2* b);
+    SNK_SMALL snakehead::Int dist(P2* b);
 
     // L52: @chk def plus(self, o: "P2") -> "P2":
-    P2* _decorated_decorators_methods_classes_2_P2_plus(P2* o);
+    SNK_SMALL P2* _decorated_decorators_methods_classes_2_P2_plus(P2* o);
 
     // L52: chk def plus(self, o: "P2") -> "P2":
-    P2* plus(P2* o);
+    SNK_SMALL P2* plus(P2* o);
 
     // L56: @chk def __eq__(self, o: object) -> bool:
-    bool snk_u_Zudecorated_decorators_methods_classes_2_P2_ZuZueq_Zu(snakehead::Any o);
+    SNK_SMALL bool snk_u_Zudecorated_decorators_methods_classes_2_P2_ZuZueq_Zu(snakehead::Any o);
 
     // L56: chk def __eq__(self, o: object) -> bool:
     bool eq_(P2* o);
 
     // L60: @chk def size(self) -> int:
-    snakehead::Int _decorated_decorators_methods_classes_2_P2_size();
+    SNK_SMALL snakehead::Int _decorated_decorators_methods_classes_2_P2_size();
 
     // L60: chk def size(self) -> int:
-    snakehead::Int size();
+    SNK_SMALL snakehead::Int size();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -288,13 +288,13 @@ struct Base : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L79: @chk def go(self, x: int) -> int:
-    snakehead::Int _decorated_decorators_methods_classes_4_Base_go(snakehead::Int x);
+    SNK_SMALL snakehead::Int _decorated_decorators_methods_classes_4_Base_go(snakehead::Int x);
 
     // L79: chk def go(self, x: int) -> int:
     virtual snakehead::Int go(snakehead::Int x);
 
     // L83: def run(self) -> int:
-    snakehead::Int run();
+    SNK_SMALL snakehead::Int run();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -316,16 +316,16 @@ struct Grand : Kid {
     static const snakehead::Descriptor descriptor;
 
     // L93: @chk def go(self, x: int) -> int:
-    snakehead::Int _decorated_decorators_methods_classes_5_Grand_go(snakehead::Int x);
+    SNK_SMALL snakehead::Int _decorated_decorators_methods_classes_5_Grand_go(snakehead::Int x);
 
     // L93: chk def go(self, x: int) -> int:
-    snakehead::Int go(snakehead::Int x) override;
+    SNK_SMALL snakehead::Int go(snakehead::Int x) override;
 
     // L97: @chk def fail(self) -> int:
     snakehead::Int _decorated_decorators_methods_classes_5_Grand_fail();
 
     // L97: chk def fail(self) -> int:
-    snakehead::Int fail();
+    SNK_SMALL snakehead::Int fail();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -345,10 +345,10 @@ snakehead::fn<snakehead::Int(P2*, P2*)> swap(snakehead::fn<snakehead::Int(P2*, P
 void main();
 
 // L73: @chk def twice(self) -> int:
-snakehead::Int E_Zudecorated_decorators_methods_classes_1_E_twice(E self);
+SNK_SMALL snakehead::Int E_Zudecorated_decorators_methods_classes_1_E_twice(E self);
 
 // L73: chk def twice(self) -> int:
-snakehead::Int E_twice(E self);
+SNK_SMALL snakehead::Int E_twice(E self);
 
 // L48: swap def dist(self, o: "P2") -> int:
 struct lambda_closure_0 {

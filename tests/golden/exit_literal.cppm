@@ -23,10 +23,10 @@ struct Quiet : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L7: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L10: def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -37,10 +37,10 @@ struct Loud : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L15: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L18: def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };

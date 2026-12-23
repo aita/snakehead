@@ -83,7 +83,7 @@ struct s final : snakehead::Generator<snakehead::str, snakehead::NoneType, snake
 };
 
 // L36: def one() -> list[int]:
-snakehead::list<snakehead::Int> one();
+SNK_SMALL snakehead::list<snakehead::Int> one();
 
 // L17: lambda x:
 struct lambda_closure_0 {

@@ -24,7 +24,7 @@ struct Box : snakehead::Object {
     snakehead::Int v{};
 
     // L8: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -33,7 +33,7 @@ struct Box : snakehead::Object {
 Box* biggest(snakehead::list<Box*> boxes);
 
 // L20: def describe(b: Box | None) -> str:
-snakehead::str describe(Box* b);
+SNK_SMALL snakehead::str describe(Box* b);
 
 // L26: def main() -> None:
 void main();

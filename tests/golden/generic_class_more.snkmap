@@ -44,12 +44,12 @@ f 357 362 37 same
 f 365 370 42 <lambda>
 372 45 def bump() -> None:
 377 46 self.n += len(xs)
-f 373 379 45 bump
-381 56 return lambda: self.item
-f 382 387 56 <lambda>
-389 59 def both() -> tuple[T, U]:
-394 60 return (self.item, other)
-f 390 395 59 both
+f 373 378 45 bump
+380 56 return lambda: self.item
+f 381 386 56 <lambda>
+388 59 def both() -> tuple[T, U]:
+393 60 return (self.item, other)
+f 389 394 59 both
 file generic_class_more.impl.cpp generic_class_more.py
 0 85 main()
 g 28
@@ -76,5 +76,5 @@ f 86 91 33 __init__
 248 78 b = Box("x")
 251 79 g = b.getter()
 254 80 b.item = "y"
-258 81 print(g(), b.pair_with(3)())
-f 107 278 64 main
+256 81 print(g(), b.pair_with(3)())
+f 107 276 64 main

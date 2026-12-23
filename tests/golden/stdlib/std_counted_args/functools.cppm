@@ -55,32 +55,24 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     snakehead::shadow::root<1>(snk_roots_, iterable);
     snakehead::shadow::root<2>(snk_roots_, args);
     if (snakehead::len(args) > 1) {
-        snakehead::shadow::root<2>(snk_roots_, args);
         // L48: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("reduce() takes at most 3 arguments (", snakehead::len(args).value() + 2, " given)"))),
                   48);
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, args);
     }
     snakehead::Iterator<T>* it = iterable;
     snakehead::shadow::root<3>(snk_roots_, it);
     T value;
     snakehead::shadow::root<4>(snk_roots_, value);
     if (snakehead::len(args) == 1) {
-        snakehead::shadow::root<2>(snk_roots_, args);
         snakehead::shadow::root<4>(snk_roots_, value = args[0]);
     } else {
-        snakehead::shadow::root<2>(snk_roots_, args);
         snakehead::list<T> first = ::snk::functools::_take<T>(it);
         snakehead::shadow::root<5>(snk_roots_, first);
         SNK_CHECK(53);
         if (snakehead::len(first) == 0) {
-            snakehead::shadow::root<5>(snk_roots_, first);
             // L55: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))),
                       55);
-        } else {
-            snakehead::shadow::root<5>(snk_roots_, first);
         }
         snakehead::shadow::root<4>(snk_roots_, value = first[0]);
         snakehead::shadow::unroot<5>(snk_roots_);

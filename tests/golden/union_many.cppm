@@ -613,9 +613,10 @@ inline std::uint64_t hash_key(N19* o) { if (o == nullptr) return snakehead::hash
 inline bool key_equal(N19* a, N19* b) { return snakehead::py_eq(a, b); }
 
 // L130: def same(a: Node, b: Node) -> bool:
-bool same(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
-          N3*, N4*, N5*, N6*, N7*, N8*, N9*> a, std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*,
-          N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*> b);
+SNK_SMALL bool same(std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+                    N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*> a, std::variant<N0*, N1*, N10*,
+                    N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*,
+                    N7*, N8*, N9*> b);
 
 // L134: def main() -> None:
 void main();

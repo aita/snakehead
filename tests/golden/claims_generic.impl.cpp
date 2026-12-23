@@ -23,10 +23,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L31: print(smaller("a", "b"), smaller(2, 1), squared(1.5), halved(3), halved(2.5))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
     bool smaller_1 = ::snk::claims_generic::smaller<snakehead::str>("a", "b");
     SNK_CHECK(31);
-    snakehead::shadow::safe_point();
     bool smaller_2 = ::snk::claims_generic::smaller<snakehead::Int>(2, 1);
     SNK_CHECK(31);
     double squared_1 = ::snk::claims_generic::squared<double>(1.5);
@@ -41,18 +39,13 @@ void main()
     snakehead::Int largest_1 = ::snk::claims_generic::largest<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                               3,
                                                                                                               2});
-    snakehead::shadow::root<0>(snk_roots_, largest_1);
     SNK_CHECK(32);
     snakehead::str largest_2 = ::snk::claims_generic::largest<snakehead::str>(snakehead::list<snakehead::str>{"b",
                                                                                                               "a"});
-    snakehead::shadow::root<1>(snk_roots_, largest_2);
     SNK_CHECK(32);
     double largest_3 = ::snk::claims_generic::largest<double>(snakehead::list<double>{0.5, 0.25});
     SNK_CHECK(32);
     snakehead::print(largest_1, largest_2, largest_3);
-    snakehead::shadow::root<0>(snk_roots_, largest_1);
-    snakehead::shadow::root<1>(snk_roots_, largest_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -66,7 +66,7 @@ snakehead::Int Grid::_cached_functools_cache_methods_4_Grid_ways(snakehead::Int 
 }
 
 // L13: cache def ways(self, x: int, y: int) -> int:
-snakehead::Int Grid::ways(snakehead::Int x, snakehead::Int y) const
+SNK_SMALL snakehead::Int Grid::ways(snakehead::Int x, snakehead::Int y) const
 {
     static constexpr snakehead::Function fn_{"ways", "functools_cache_methods.py", 13};
     SNK_FRAME(snakehead::Int);
@@ -84,8 +84,8 @@ snakehead::Int Grid::ways(snakehead::Int x, snakehead::Int y) const
 }
 
 // L21: @lru_cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-snakehead::str Grid::_cached_functools_cache_methods_4_Grid_name(snakehead::str p,
-                                                                 snakehead::Int n) const
+SNK_SMALL snakehead::str Grid::_cached_functools_cache_methods_4_Grid_name(snakehead::str p,
+                                                                           snakehead::Int n) const
 {
     static constexpr snakehead::Function fn_{"name", "functools_cache_methods.py", 21};
     SNK_FRAME(snakehead::str);
@@ -101,7 +101,7 @@ snakehead::str Grid::_cached_functools_cache_methods_4_Grid_name(snakehead::str 
 }
 
 // L21: lru_cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-snakehead::str Grid::name(snakehead::str p, snakehead::Int n) const
+SNK_SMALL snakehead::str Grid::name(snakehead::str p, snakehead::Int n) const
 {
     static constexpr snakehead::Function fn_{"name", "functools_cache_methods.py", 21};
     SNK_FRAME(snakehead::str);
@@ -119,7 +119,7 @@ snakehead::str Grid::name(snakehead::str p, snakehead::Int n) const
 }
 
 // L26: @cache def show(self) -> None:
-void Grid::_cached_functools_cache_methods_4_Grid_show() const
+SNK_SMALL void Grid::_cached_functools_cache_methods_4_Grid_show() const
 {
     static constexpr snakehead::Function fn_{"show", "functools_cache_methods.py", 26};
     SNK_FRAME(void);
@@ -128,7 +128,7 @@ void Grid::_cached_functools_cache_methods_4_Grid_show() const
 }
 
 // L26: cache def show(self) -> None:
-void Grid::show() const
+SNK_SMALL void Grid::show() const
 {
     static constexpr snakehead::Function fn_{"show", "functools_cache_methods.py", 26};
     SNK_FRAME(void);
@@ -148,7 +148,7 @@ const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, nullptr, "__main__
                                              snakehead::Kind::Value};
 
 // L32: def __init__(self, k: int) -> None:
-void Node::init_(snakehead::Int k)
+SNK_SMALL void Node::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "functools_cache_methods.py", 32};
     SNK_FRAME(void);
@@ -158,7 +158,7 @@ void Node::init_(snakehead::Int k)
 }
 
 // L36: def __hash__(self) -> int:
-snakehead::Int Node::hash_()
+SNK_SMALL snakehead::Int Node::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "functools_cache_methods.py", 36};
     SNK_FRAME(snakehead::Int);
@@ -168,7 +168,7 @@ snakehead::Int Node::hash_()
 }
 
 // L39: def __eq__(self, o: object) -> bool:
-bool Node::eq_(Node* o)
+SNK_SMALL bool Node::eq_(Node* o)
 {
     static constexpr snakehead::Function fn_{"__eq__", "functools_cache_methods.py", 39};
     SNK_FRAME(bool);
@@ -178,7 +178,7 @@ bool Node::eq_(Node* o)
 }
 
 // L42: @cache def total(self, n: int) -> int:
-snakehead::Int Node::_cached_functools_cache_methods_4_Node_total(snakehead::Int n)
+SNK_SMALL snakehead::Int Node::_cached_functools_cache_methods_4_Node_total(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"total", "functools_cache_methods.py", 42};
     SNK_FRAME(snakehead::Int);
@@ -188,7 +188,7 @@ snakehead::Int Node::_cached_functools_cache_methods_4_Node_total(snakehead::Int
 }
 
 // L42: cache def total(self, n: int) -> int:
-snakehead::Int Node::total(snakehead::Int n)
+SNK_SMALL snakehead::Int Node::total(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"total", "functools_cache_methods.py", 42};
     SNK_FRAME(snakehead::Int);
@@ -218,7 +218,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::object_offset_of<Node>};
 
 // L49: def go(self) -> int:
-snakehead::Int Leaf::go()
+SNK_SMALL snakehead::Int Leaf::go()
 {
     static constexpr snakehead::Function fn_{"go", "functools_cache_methods.py", 49};
     SNK_FRAME(snakehead::Int);
@@ -262,7 +262,7 @@ snakehead::Int snk_h_cached_method_4_Grid_ways(snakehead::Int snk_h_how, const G
                                                                                                                                                   x,
                                                                                                                                                   y};
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_self), decltype(x), decltype(y),
-              std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>, snakehead::Int);
+              std::tuple<snakehead::Int, Grid, snakehead::Int, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_self);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, y);
@@ -278,16 +278,8 @@ snakehead::Int snk_h_cached_method_4_Grid_ways(snakehead::Int snk_h_how, const G
     ::snk::functools_cache_methods::snk_h_misses_method_4_Grid_ways += 1;
     ::snk::functools_cache_methods::snk_h_misses_method_4_Grid_ways = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_methods::snk_h_misses_method_4_Grid_ways);
     snakehead::Int snk_h_result = snk_h_self._cached_functools_cache_methods_4_Grid_ways(x, y);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_result);
-    snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, y);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(13);
     ::snk::functools_cache_methods::snk_h_cache_method_4_Grid_ways.set(snk_h_key, snk_h_result);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_key);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_result);
     return snk_h_result;
 }
 
@@ -350,8 +342,6 @@ snakehead::str snk_h_cached_method_4_Grid_name(snakehead::Int snk_h_how, const G
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
         SNK_CHECK(21);
         ::snk::functools_cache_methods::snk_h_cache_method_4_Grid_name.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_result);
         return snk_h_result;
     } else {
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
@@ -360,8 +350,6 @@ snakehead::str snk_h_cached_method_4_Grid_name(snakehead::Int snk_h_how, const G
     ::snk::functools_cache_methods::snk_h_misses_method_4_Grid_name = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_methods::snk_h_misses_method_4_Grid_name);
     snakehead::shadow::root<4>(snk_roots_,
                                snk_h_result = snk_h_self._cached_functools_cache_methods_4_Grid_name(p, n));
-    snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -372,8 +360,6 @@ snakehead::str snk_h_cached_method_4_Grid_name(snakehead::Int snk_h_how, const G
             ::snk::functools_cache_methods::snk_h_cache_method_4_Grid_name.drop_first();
         }
         ::snk::functools_cache_methods::snk_h_cache_method_4_Grid_name.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_result);
     } else {
         snakehead::shadow::root<3>(snk_roots_, snk_h_key);
     }
@@ -433,11 +419,9 @@ void snk_h_cached_method_4_Grid_show(snakehead::Int snk_h_how, const Grid& snk_h
     ::snk::functools_cache_methods::snk_h_misses_method_4_Grid_show += 1;
     ::snk::functools_cache_methods::snk_h_misses_method_4_Grid_show = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_methods::snk_h_misses_method_4_Grid_show);
     snk_h_self._cached_functools_cache_methods_4_Grid_show();
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(26);
     bool snk_h_result = true;
     ::snk::functools_cache_methods::snk_h_cache_method_4_Grid_show.set(snk_h_key, snk_h_result);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_key);
 }
 
 // L26: def show(self) -> None:
@@ -476,7 +460,7 @@ snakehead::Int snk_h_cached_method_4_Node_total(snakehead::Int snk_h_how, Node* 
                                                                                                                     snk_h_self,
                                                                                                                     n};
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_self), decltype(n), std::tuple<snakehead::Int, Node*,
-              snakehead::Int>, snakehead::Int);
+              snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_self);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -491,14 +475,8 @@ snakehead::Int snk_h_cached_method_4_Node_total(snakehead::Int snk_h_how, Node* 
     ::snk::functools_cache_methods::snk_h_misses_method_4_Node_total += 1;
     ::snk::functools_cache_methods::snk_h_misses_method_4_Node_total = snakehead::stored_global<snakehead::Int>(::snk::functools_cache_methods::snk_h_misses_method_4_Node_total);
     snakehead::Int snk_h_result = snk_h_self->_cached_functools_cache_methods_4_Node_total(n);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_result);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(42);
     ::snk::functools_cache_methods::snk_h_cache_method_4_Node_total.set(snk_h_key, snk_h_result);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_key);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_result);
     return snk_h_result;
 }
 
@@ -534,7 +512,7 @@ void snk_h_clear_method_4_Node_total()
 }
 
 // L53: def apply(f: Callable[[int], int], n: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n)
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"apply", "functools_cache_methods.py", 53};
     SNK_FRAME(snakehead::Int);

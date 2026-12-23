@@ -28,7 +28,7 @@ struct Stop : snakehead::Exception {
     snakehead::Int code{};
 
     // L11: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,13 +49,13 @@ struct Scope : snakehead::Object {
     bool swallow{};
 
     // L21: def __init__(self, name: str, swallow: bool) -> None:
-    void init_(snakehead::str name, bool swallow);
+    SNK_SMALL void init_(snakehead::str name, bool swallow);
 
     // L25: def __enter__(self) -> "Scope":
-    Scope* enter_();
+    SNK_SMALL Scope* enter_();
 
     // L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
-    bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

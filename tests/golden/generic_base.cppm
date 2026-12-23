@@ -78,15 +78,15 @@ struct IntBox : Box<snakehead::Int> {
     static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t cap = 5;
 
-    snakehead::Int double_();
+    SNK_SMALL snakehead::Int double_();
 
-    void put(snakehead::Int item) override;
+    SNK_SMALL void put(snakehead::Int item) override;
 
-    snakehead::str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
-    snakehead::Int snk_h_get0_cap() override;
+    SNK_SMALL snakehead::Int snk_h_get0_cap() override;
 
-    snakehead::list<snakehead::str> snk_h_get0_tags() override;
+    SNK_SMALL snakehead::list<snakehead::str> snk_h_get0_tags() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -98,10 +98,10 @@ struct Named : Box<snakehead::str> {
     snakehead::Int n{};
 
     // L70: def __init__(self, name: str, n: int) -> None:
-    void init_(snakehead::str name, snakehead::Int n);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int n);
 
     // L74: def get(self) -> str:
-    snakehead::str get() override;
+    SNK_SMALL snakehead::str get() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -112,7 +112,7 @@ struct Deep : IntBox {
     static const snakehead::Descriptor descriptor;
 
     // L79: def get(self) -> int:
-    snakehead::Int get() override;
+    SNK_SMALL snakehead::Int get() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -150,10 +150,6 @@ template <class T> void Stack<T>::init_(T item, snakehead::Int limit)
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     this->limit = snakehead::stored<snakehead::Int>(this, limit);
-    snakehead::shadow::root<1>(snk_roots_, limit);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L90: def push(self, item: T) -> bool:
@@ -164,19 +160,16 @@ template <class T> bool Stack<T>::push(T item)
     SNK_ENTER();
     // L91: if self.size >= self.limit:
     //          return False
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(item), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, item);
     snakehead::Int size_1 = this->size();
-    snakehead::shadow::root<2>(snk_roots_, size_1);
     SNK_CHECK(91);
-    snakehead::shadow::safe_point();
     if (size_1 >= this->limit) {
         return false;
     }
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     this->put(item);
-    snakehead::shadow::root<1>(snk_roots_, item);
     SNK_CHECK(93);
+    snakehead::shadow::safe_point();
     return true;
 }
 
@@ -318,7 +311,7 @@ struct Words : Lists<snakehead::str> {
     static const snakehead::Descriptor descriptor;
 
     // L114: def join(self) -> str:
-    snakehead::str join();
+    SNK_SMALL snakehead::str join();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -330,7 +323,7 @@ struct Item : snakehead::Object {
     snakehead::Int w{};
 
     // L119: def __init__(self, w: int) -> None:
-    void init_(snakehead::Int w);
+    SNK_SMALL void init_(snakehead::Int w);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -405,17 +398,8 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, item);
     this->item = snakehead::stored<T>(this, item);
-    snakehead::shadow::root<1>(snk_roots_, item);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     log = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L14: def get(self) -> T:
@@ -433,15 +417,8 @@ template <class T> void Box<T>::put(T item)
     static constexpr snakehead::Function fn_{"put", "generic_base.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, item);
     this->item = snakehead::stored<T>(this, item);
-    snakehead::shadow::root<0>(snk_roots_, item);
-    snakehead::shadow::safe_point();
     log.append(item);
-    snakehead::shadow::root<0>(snk_roots_, item);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L21: def swap(self, other: "Box[T]") -> None:
@@ -460,12 +437,9 @@ template <class T> void Box<T>::swap(Box<T>* other)
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     put(get_1);
-    snakehead::shadow::root<2>(snk_roots_, get_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(23);
-    snakehead::shadow::safe_point();
     other->put(mine);
-    snakehead::shadow::root<1>(snk_roots_, mine);
     SNK_CHECK(24);
 }
 
@@ -508,20 +482,15 @@ template <class T> snakehead::str Box<T>::show()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L39: return f"{type(self).__name__}:{self.kind()}:{self.size}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::str kind_1 = kind();
-    snakehead::shadow::root<2>(snk_roots_, kind_1);
     SNK_CHECK(39);
-    snakehead::shadow::safe_point();
     snakehead::Int size_1 = size();
-    snakehead::shadow::root<3>(snk_roots_, size_1);
     SNK_CHECK(39);
-    snakehead::shadow::safe_point();
     return snakehead::format(tmp_1, ":", kind_1, ":", size_1);
 }
 
@@ -532,29 +501,20 @@ template <class T> snakehead::str Box<T>::info()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L43: return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::str>, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_get0_cap_1 = snk_h_get0_cap();
-    snakehead::shadow::root<2>(snk_roots_, snk_h_get0_cap_1);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_2 = snakehead::int_text(snk_h_get0_cap_1);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_get0_cap_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_get0_tags_1 = snk_h_get0_tags();
-    snakehead::shadow::root<4>(snk_roots_, snk_h_get0_tags_1);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::str kind_1 = kind();
-    snakehead::shadow::root<5>(snk_roots_, kind_1);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     return snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_get0_tags_1, " ", kind_1);
 }
 

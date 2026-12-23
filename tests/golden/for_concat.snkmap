@@ -15,7 +15,7 @@ f 27 35 5 next
 62 11 b = [Box(3)]
 65 12 total = 0
 71 13 for x in a + b:
-78 14 y = x.next()
-80 15 total += y.n + x.n
-83 16 print(total)
-f 51 86 9 main
+79 14 y = x.next()
+81 15 total += y.n + x.n
+84 16 print(total)
+f 51 87 9 main

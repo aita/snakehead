@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_exception_in_args {
 
 // L3: def __str__(self):
-snakehead::str L::str_()
+SNK_SMALL snakehead::str L::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "dynamic_exception_in_args.py", 3};
     SNK_FRAME(snakehead::str);
@@ -25,7 +25,7 @@ snakehead::str L::str_()
 }
 
 // L6: def __repr__(self):
-snakehead::str L::repr_()
+SNK_SMALL snakehead::str L::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_exception_in_args.py", 6};
     SNK_FRAME(snakehead::str);

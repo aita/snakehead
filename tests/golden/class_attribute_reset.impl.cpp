@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::class_attribute_reset {
 
 // L5: def __init__(self, k: int) -> None:
-void N::init_(snakehead::Int k)
+SNK_SMALL void N::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_attribute_reset.py", 5};
     SNK_FRAME(void);
@@ -49,7 +49,7 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
                                           snakehead::object_offset_of<C>};
 
 // L14: def show() -> None:
-void show()
+SNK_SMALL void show()
 {
     static constexpr snakehead::Function fn_{"show", "class_attribute_reset.py", 14};
     SNK_FRAME(void);
@@ -58,7 +58,7 @@ void show()
 }
 
 // L18: def a() -> int:
-snakehead::Int a()
+SNK_SMALL snakehead::Int a()
 {
     static constexpr snakehead::Function fn_{"a", "class_attribute_reset.py", 18};
     SNK_FRAME(snakehead::Int);
@@ -67,22 +67,18 @@ snakehead::Int a()
         // L20: C.lim += 1
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::class_attribute_reset::snk_h_class_C_lim, nullptr, "int", "int|NoneType"),
                     20);
-        snakehead::shadow::safe_point();
         ::snk::class_attribute_reset::snk_h_class_C_lim = snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int,
                                                                                                                                  std::monostate>{std::in_place_index<0>, *std::get_if<0>(&::snk::class_attribute_reset::snk_h_class_C_lim) + 1});
-        snakehead::shadow::safe_point();
         // L21: return C.lim
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::class_attribute_reset::snk_h_class_C_lim, nullptr, "int", "int|NoneType"),
                     21);
-        snakehead::shadow::safe_point();
         return *std::get_if<0>(&::snk::class_attribute_reset::snk_h_class_C_lim);
     }
-    snakehead::shadow::safe_point();
     return 0;
 }
 
 // L25: def b() -> None:
-void b()
+SNK_SMALL void b()
 {
     static constexpr snakehead::Function fn_{"b", "class_attribute_reset.py", 25};
     SNK_FRAME(void);
@@ -92,12 +88,10 @@ void b()
     SNK_CHECK(26);
     ::snk::class_attribute_reset::snk_h_class_C_cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     if (::snk::class_attribute_reset::snk_h_class_C_cur != nullptr) {
         ::snk::class_attribute_reset::show();
         SNK_CHECK(28);
         ::snk::class_attribute_reset::snk_h_class_C_cur = snakehead::stored_global<N*>(nullptr);
-        snakehead::shadow::safe_point();
     }
 }
 
@@ -107,20 +101,15 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "class_attribute_reset.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     ::snk::class_attribute_reset::snk_h_class_C_cur = snakehead::stored_global<N*>(nullptr);
-    snakehead::shadow::safe_point();
     ::snk::class_attribute_reset::snk_h_class_C_lim = snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int,
                                                                                                                              std::monostate>{std::in_place_index<0>, 3});
-    snakehead::shadow::safe_point();
     // L32: print(a(), a())
     snakehead::Int a_1 = ::snk::class_attribute_reset::a();
-    snakehead::shadow::root<0>(snk_roots_, a_1);
     SNK_CHECK(32);
     snakehead::Int a_2 = ::snk::class_attribute_reset::a();
     SNK_CHECK(32);
     snakehead::print(a_1, a_2);
-    snakehead::shadow::root<0>(snk_roots_, a_1);
     snakehead::shadow::safe_point();
     ::snk::class_attribute_reset::b();
     SNK_CHECK(33);
@@ -132,12 +121,10 @@ void snk_h_top()
     SNK_CHECK(35);
     ::snk::class_attribute_reset::snk_h_class_C_cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(35);
-    snakehead::shadow::safe_point();
     if (::snk::class_attribute_reset::snk_h_class_C_cur != nullptr) {
         snakehead::print(::snk::class_attribute_reset::snk_h_class_C_cur->k);
         snakehead::shadow::safe_point();
         ::snk::class_attribute_reset::snk_h_class_C_cur = snakehead::stored_global<N*>(nullptr);
-        snakehead::shadow::safe_point();
     }
     snakehead::print(::snk::class_attribute_reset::snk_h_class_C_cur == nullptr);
     snakehead::shadow::safe_point();

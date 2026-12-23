@@ -20,7 +20,7 @@ struct X : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
 
     // L3: def __str__(self):
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };

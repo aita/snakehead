@@ -68,7 +68,7 @@ inline E* e{};
 inline E* o{};
 
 // L23: def same(a: A, b: A) -> bool:
-bool same(A* a, A* b);
+SNK_SMALL bool same(A* a, A* b);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -27,9 +27,9 @@ f 42 149 7 f
 152 0 
 164 27 f(1)
 168 28 e = f(2)
-176 29 c = ValueError("in")
-178 30 for i in range(150):
-183 31 c = ValueError(c)
-186 32 print(repr(c), str(c))
-f 153 203 1 <module>
-206 0 
+174 29 c = ValueError("in")
+176 30 for i in range(150):
+181 31 c = ValueError(c)
+184 32 print(repr(c), str(c))
+f 153 201 1 <module>
+204 0 

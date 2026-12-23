@@ -48,12 +48,8 @@ void f()
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
     s->value = snakehead::stored<snakehead::Any>(s, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(3);
-    snakehead::shadow::safe_point();
     s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snakehead::Int(5)));
-    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Any()> rd = rd_closure_0{s};
     snakehead::shadow::root<2>(snk_roots_, rd);
@@ -70,7 +66,6 @@ void f()
                 [&] {
                     SNK_FRAME(void);
                     s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snk_h_v_s_10_4));
-                    snakehead::shadow::root<0>(snk_roots_, s);
                     snakehead::shadow::safe_point();
                     // L11: print(s, rd())
                     // L11: print(s, rd())
@@ -101,11 +96,8 @@ void f()
                     SNK_CHECK(10);
                     snakehead::shadow::safe_point();
                     s->value = snakehead::stored<snakehead::Any>(s, tmp_2);
-                    snakehead::shadow::root<0>(snk_roots_, s);
-                    snakehead::shadow::root<6>(snk_roots_, tmp_2);
                     snakehead::shadow::unroot<6>(snk_roots_);
                     SNK_CHECK(10);
-                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         }));
@@ -161,12 +153,8 @@ void k()
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     s->value = snakehead::stored<snakehead::Any>(s, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(19);
-    snakehead::shadow::safe_point();
     s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::fn<void()> up = up_closure_1{s};
     snakehead::shadow::root<2>(snk_roots_, up);
@@ -183,7 +171,6 @@ void k()
                 [&] {
                     SNK_FRAME(void);
                     s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snk_h_v_s_27_4));
-                    snakehead::shadow::root<0>(snk_roots_, s);
                     snakehead::shadow::safe_point();
                     up();
                     SNK_CHECK(28);
@@ -202,11 +189,8 @@ void k()
                     SNK_CHECK(27);
                     snakehead::shadow::safe_point();
                     s->value = snakehead::stored<snakehead::Any>(s, tmp_2);
-                    snakehead::shadow::root<0>(snk_roots_, s);
-                    snakehead::shadow::root<3>(snk_roots_, tmp_2);
                     snakehead::shadow::unroot<3>(snk_roots_);
                     SNK_CHECK(27);
-                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         }));
@@ -278,16 +262,12 @@ void m()
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     s->value = snakehead::stored<snakehead::Any>(s, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(41);
-    snakehead::shadow::safe_point();
     snakehead::Any i = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<2>(snk_roots_, i);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snakehead::Int(0)));
-    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Any()> rd = rd_closure_2{s};
     snakehead::shadow::root<3>(snk_roots_, rd);
@@ -304,8 +284,6 @@ void m()
             snakehead::shadow::root<4>(snk_roots_, tmp_2);
             SNK_CHECK(47);
             s->value = snakehead::stored<snakehead::Any>(s, tmp_2);
-            snakehead::shadow::root<0>(snk_roots_, s);
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
             SNK_CHECK(47);
             // L48: print(rd())
             snakehead::Any result_1 = rd();
@@ -326,7 +304,6 @@ void m()
                             SNK_FRAME(void);
                             s->value = snakehead::stored<snakehead::Any>(s,
                                                                          snakehead::box(snk_h_v_s_51_8));
-                            snakehead::shadow::root<0>(snk_roots_, s);
                             // L52: print(rd())
                             snakehead::Any result_2 = rd();
                             SNK_CHECK(52);
@@ -340,7 +317,6 @@ void m()
                                                                         "unbound", {});
                             SNK_CHECK(51);
                             s->value = snakehead::stored<snakehead::Any>(s, tmp_3);
-                            snakehead::shadow::root<0>(snk_roots_, s);
                             SNK_CHECK(51);
                         }));
                     SNK_PASS

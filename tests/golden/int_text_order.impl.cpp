@@ -16,16 +16,12 @@ import snakehead;
 namespace snk::int_text_order {
 
 // L4: def note(s: str) -> str:
-snakehead::str note(snakehead::str s)
+SNK_SMALL snakehead::str note(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"note", "int_text_order.py", 4};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     ::snk::int_text_order::log.append(s);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     return s;
 }
 
@@ -36,7 +32,6 @@ snakehead::Int bad()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     ::snk::int_text_order::log.append("bad");
-    snakehead::shadow::safe_point();
     // L11: raise KeyError("k")
     SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
               11);
@@ -49,8 +44,8 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(k), decltype(n), decltype(z), snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, z);
@@ -84,17 +79,13 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
         snakehead::shadow::root<1>(snk_roots_, n);
         snakehead::shadow::safe_point();
         snakehead::Int floordiv_1{};
-        snakehead::shadow::root<7>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), z, floordiv_1), 20);
-        snakehead::shadow::root<7>(snk_roots_, floordiv_1);
-        snakehead::shadow::root<2>(snk_roots_, z);
-        snakehead::shadow::safe_point();
         return snakehead::format(tmp_3, floordiv_1);
     }
     if (k == 3) {
         // L22: return f"{[n]}{bad()}"
         snakehead::str tmp_4 = snakehead::str(repr_text(snakehead::list<snakehead::Int>{n}));
-        snakehead::shadow::root<8>(snk_roots_, tmp_4);
+        snakehead::shadow::root<7>(snk_roots_, tmp_4);
         snakehead::shadow::safe_point();
         snakehead::Int bad_2 = ::snk::int_text_order::bad();
         SNK_CHECK(22);
@@ -103,30 +94,26 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
     if (k == 4) {
         // L24: return f"{1 // z}{n}"
         snakehead::Int floordiv_2{};
-        snakehead::shadow::root<9>(snk_roots_, floordiv_2);
         SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), z, floordiv_2), 24);
-        snakehead::shadow::root<9>(snk_roots_, floordiv_2);
-        snakehead::shadow::root<2>(snk_roots_, z);
-        snakehead::shadow::safe_point();
         return snakehead::format(floordiv_2, n);
     }
     if (k == 5) {
         // L26: return "{}{}".format(n, bad())
         snakehead::Int snk_h_arg1_26_15 = ::snk::int_text_order::bad();
-        snakehead::shadow::root<10>(snk_roots_, snk_h_arg1_26_15);
+        snakehead::shadow::root<8>(snk_roots_, snk_h_arg1_26_15);
         SNK_CHECK(26);
         snakehead::shadow::safe_point();
         snakehead::str snk_h_formatted_26_15 = snakehead::format(n, snk_h_arg1_26_15);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_formatted_26_15);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_formatted_26_15);
         snakehead::shadow::root<1>(snk_roots_, n);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_arg1_26_15);
+        snakehead::shadow::root<8>(snk_roots_, snk_h_arg1_26_15);
         snakehead::shadow::safe_point();
         return snk_h_formatted_26_15;
     }
     if (k == 6) {
         // L28: return f"{n:>5}{bad()}"
         snakehead::str tmp_5 = snakehead::format_int(n, ">5");
-        snakehead::shadow::root<12>(snk_roots_, tmp_5);
+        snakehead::shadow::root<10>(snk_roots_, tmp_5);
         snakehead::shadow::root<1>(snk_roots_, n);
         snakehead::shadow::safe_point();
         snakehead::Int bad_3 = ::snk::int_text_order::bad();
@@ -137,7 +124,7 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
         // L30: return f"{(n, 1)!r}{note('c')}{n}"
         snakehead::str tmp_6 = snakehead::str(snakehead::repr_text(std::pair<snakehead::Int,
                                                                    snakehead::Int>{n, 1}));
-        snakehead::shadow::root<13>(snk_roots_, tmp_6);
+        snakehead::shadow::root<11>(snk_roots_, tmp_6);
         snakehead::shadow::safe_point();
         snakehead::str note_3 = ::snk::int_text_order::note("c");
         SNK_CHECK(30);

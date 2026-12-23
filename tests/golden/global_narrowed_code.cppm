@@ -27,11 +27,11 @@ struct N : snakehead::Object {
     // (object.__format__: str(self), for an empty spec)
     snakehead::str format_(snakehead::str);
 
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
-    snakehead::Int p();
+    SNK_SMALL snakehead::Int p();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -65,13 +65,13 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 };
 
 // L36: def text() -> int:
-snakehead::Int text();
+SNK_SMALL snakehead::Int text();
 
 // L45: def prop() -> int:
-snakehead::Int prop();
+SNK_SMALL snakehead::Int prop();
 
 // L54: def same() -> int:
-snakehead::Int same();
+SNK_SMALL snakehead::Int same();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

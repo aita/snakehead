@@ -19,7 +19,7 @@ import launch.parts;
 namespace snk::launch::snk_u_main {
 
 // L6: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "launch/__main__.py", 6};
     SNK_FRAME(void);

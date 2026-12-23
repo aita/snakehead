@@ -37,10 +37,10 @@ struct W : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L11: def __init__(self, r):
-    void init_(snakehead::Any r);
+    SNK_SMALL void init_(snakehead::Any r);
 
     // L14: def __enter__(self):
-    snakehead::Any enter_();
+    SNK_SMALL snakehead::Any enter_();
 
     // L17: def __exit__(self, t, v, tb):
     virtual snakehead::Any exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb);
@@ -54,7 +54,7 @@ struct V : W {
     static const snakehead::Descriptor descriptor;
 
     // L23: def __exit__(self, t, v, tb):
-    snakehead::Any exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb) override;
+    SNK_SMALL snakehead::Any exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -66,11 +66,11 @@ struct Mixed : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L89: def __enter__(self):
-    snakehead::Any enter_();
+    SNK_SMALL snakehead::Any enter_();
 
     // L92: def __exit__(self, t, v: BaseException | None, tb):
-    snakehead::Any exit_(const snakehead::Descriptor* t_given, snakehead::BaseException* v,
-                         snakehead::Traceback* tb_given);
+    SNK_SMALL snakehead::Any exit_(const snakehead::Descriptor* t_given,
+                                   snakehead::BaseException* v, snakehead::Traceback* tb_given);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -82,10 +82,10 @@ struct Bools : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L99: def __enter__(self):
-    snakehead::Any enter_();
+    SNK_SMALL snakehead::Any enter_();
 
     // L102: def __exit__(self, t, v, tb) -> bool:
-    bool exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb);
+    SNK_SMALL bool exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -97,10 +97,10 @@ struct Nones : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L109: def __enter__(self):
-    snakehead::Any enter_();
+    SNK_SMALL snakehead::Any enter_();
 
     // L112: def __exit__(self, t, v, tb):
-    void exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb);
+    SNK_SMALL void exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -113,10 +113,10 @@ struct Keep : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L129: def __init__(self):
-    void init_();
+    SNK_SMALL void init_();
 
     // L132: def __enter__(self):
-    snakehead::Any enter_();
+    SNK_SMALL snakehead::Any enter_();
 
     // L135: def __exit__(self, t, v, tb):
     snakehead::Any exit_(snakehead::Any t, snakehead::Any v, snakehead::Any tb);
@@ -173,7 +173,7 @@ snakehead::Any noexc(W* m);
 snakehead::Any fin(W* m);
 
 // L81: def callit(o):
-snakehead::Any callit(snakehead::Any o);
+SNK_SMALL snakehead::Any callit(snakehead::Any o);
 
 // L142: def keep(k: Keep):
 void keep(Keep* k);

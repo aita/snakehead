@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::eq_none_container {
 
 // L10: def __init__(self, v: int) -> None:
-void K::init_(snakehead::Int v)
+SNK_SMALL void K::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_none_container.py", 10};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void K::init_(snakehead::Int v)
 }
 
 // L13: def __eq__(self, other: Any) -> bool:
-bool K::eq_(snakehead::Any other)
+SNK_SMALL bool K::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_none_container.py", 13};
     SNK_FRAME(bool);
@@ -168,7 +168,6 @@ void main()
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(zs), zs[0] == nullptr);
-    snakehead::shadow::root<12>(snk_roots_, zs);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
 }

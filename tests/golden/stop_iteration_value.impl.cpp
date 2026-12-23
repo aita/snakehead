@@ -34,7 +34,6 @@ bool counted::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -236,7 +235,7 @@ const snakehead::Descriptor plain::descriptor{"plain", nullptr, &plain::gc_type,
                                               snakehead::object_offset_of<plain>};
 
 // L21: def show(v: Any) -> str:
-snakehead::str show(snakehead::Any v)
+SNK_SMALL snakehead::str show(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"show", "stop_iteration_value.py", 21};
     SNK_FRAME(snakehead::str);

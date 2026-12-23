@@ -37,11 +37,11 @@ struct D : snakehead::Object {
 
 // L12: @noraise
 // L13: def fixed(n: i64, b: bool, x: float) -> str:
-snakehead::str fixed(std::int64_t n, bool b, double x);
+SNK_SMALL snakehead::str fixed(std::int64_t n, bool b, double x);
 
 // L17: @noraise
 // L18: def ranged(n: int) -> str:
-snakehead::str ranged(snakehead::Int n);
+SNK_SMALL snakehead::str ranged(snakehead::Int n);
 
 // L24: @noraise
 // L25: def caught(n: int) -> str:

@@ -57,7 +57,7 @@ let rec clarify op (x : expr) =
    keeps its line under GCC. *)
 let rec arg e =
   match e with
-  | Lined (id, a) -> String.make 1 mark_start ^ string_of_int id ^ String.make 1 mark_end
+  | Lined (id, a) when id >= 0 -> String.make 1 mark_start ^ string_of_int id ^ String.make 1 mark_end
                      ^ "snakehead::line_arg(" ^ expr a ^ ")"
   | e -> expr e
 
@@ -71,6 +71,7 @@ and expr e =
   | Index (b, i) -> postfix b ^ "[" ^ expr i ^ "]"
   | Braced (t, xs) -> Option.value t ~default:"" ^ "{" ^ String.concat ", " (List.map expr xs) ^ "}"
   | Post (op, a) -> postfix a ^ op
+  | Lined (id, a) when id < 0 -> expr a   (* Cpp's marks of a call *)
   | Lined (id, a) -> String.make 1 mark_start ^ string_of_int id ^ String.make 1 mark_end ^ expr a
   | Un (op, a) ->
     let inner = expr a in

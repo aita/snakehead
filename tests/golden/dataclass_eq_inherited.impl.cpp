@@ -70,7 +70,7 @@ const snakehead::Descriptor U::descriptor{"U", &Q::descriptor, &U::gc_type, "__m
                                           2, snakehead::ancestors<P, Q>};
 
 // L18: def same(a: P, b: P) -> None:
-void same(P* a, P* b)
+SNK_SMALL void same(P* a, P* b)
 {
     static constexpr snakehead::Function fn_{"same", "dataclass_eq_inherited.py", 18};
     SNK_FRAME(void);

@@ -20,7 +20,7 @@ import counter_b;
 namespace snk::copied {
 
 // L8: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "copied.py", 8};
     SNK_FRAME(void);

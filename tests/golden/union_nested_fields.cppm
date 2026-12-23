@@ -119,10 +119,10 @@ struct Half : snakehead::Object {
     snakehead::Int n{};
 
     // L33: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L37: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -168,13 +168,13 @@ snakehead::Int line(P* p);
 bool among(P* p);
 
 // L63: def make(n: int) -> X | Y:
-std::variant<X*, Y*> make(snakehead::Int n);
+SNK_SMALL std::variant<X*, Y*> make(snakehead::Int n);
 
 // L68: def twice(r: Half | Twice) -> int:
-snakehead::Int twice(std::variant<Half*, Twice*> r);
+SNK_SMALL snakehead::Int twice(std::variant<Half*, Twice*> r);
 
 // L72: def shown(r: Sub | Text) -> str:
-snakehead::str shown(std::variant<Sub*, Text*> r);
+SNK_SMALL snakehead::str shown(std::variant<Sub*, Text*> r);
 
 // L76: def main() -> None:
 void main();

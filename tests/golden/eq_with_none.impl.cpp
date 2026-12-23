@@ -48,7 +48,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L13: def get(k: int) -> A | None:
-A* get(snakehead::Int k)
+SNK_SMALL A* get(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"get", "eq_with_none.py", 13};
     SNK_FRAME(A*);
@@ -59,7 +59,7 @@ A* get(snakehead::Int k)
 }
 
 // L17: def getp(k: int) -> P | None:
-P* getp(snakehead::Int k)
+SNK_SMALL P* getp(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"getp", "eq_with_none.py", 17};
     SNK_FRAME(P*);
@@ -89,10 +89,10 @@ void main()
         const std::int64_t k_end_1 = snakehead::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {
             snakehead::shadow::safe_point();
-            A* o = ::snk::eq_with_none::get(k);
+            A* o = ::snk::eq_with_none::get(snakehead::small(k));
             snakehead::shadow::root<3>(snk_roots_, o);
             SNK_CHECK(25);
-            P* q = ::snk::eq_with_none::getp(k);
+            P* q = ::snk::eq_with_none::getp(snakehead::small(k));
             snakehead::shadow::root<4>(snk_roots_, q);
             SNK_CHECK(26);
             snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a),

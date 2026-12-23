@@ -20,7 +20,7 @@ export namespace snk::except_as_parameter {
 snakehead::Int parse(snakehead::str e);
 
 // L13: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // except_as_parameter.py's top, which the initialisation runs.
 void snk_h_top();

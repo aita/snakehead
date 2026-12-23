@@ -74,7 +74,7 @@ struct Own : snakehead::Object {
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
-    void init_(snakehead::Int k, Own* o = nullptr);
+    SNK_SMALL void init_(snakehead::Int k, Own* o = nullptr);
 
     // L27: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Own* other);
@@ -88,7 +88,7 @@ struct Sub : Own {
     static const snakehead::Descriptor descriptor;
 
     // L33: def __eq__(self, other: object) -> bool:
-    bool eq_(Own* other) override;
+    SNK_SMALL bool eq_(Own* other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

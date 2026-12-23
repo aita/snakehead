@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module generic_hashed;
@@ -161,12 +162,9 @@ void snk_h_top()
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     ::snk::generic_hashed::rows = snakehead::stored_global<Rows*>(rows_1);
-    snakehead::shadow::root<3>(snk_roots_, rows_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(77);
-    snakehead::shadow::safe_point();
     ::snk::generic_hashed::q = snakehead::stored_global<Q*>(snakehead::make<Q>());
-    snakehead::shadow::safe_point();
     // L79: print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
     snakehead::Int put_1 = ::snk::generic_hashed::rows->put(::snk::generic_hashed::q, 1);
     snakehead::shadow::root<4>(snk_roots_, put_1);
@@ -186,10 +184,8 @@ void snk_h_top()
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     ::snk::generic_hashed::keys = snakehead::stored_global<Keys*>(keys_1);
-    snakehead::shadow::root<6>(snk_roots_, keys_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(80);
-    snakehead::shadow::safe_point();
     // L81: print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
     snakehead::Int put_4 = ::snk::generic_hashed::keys->put(snakehead::init_rooted(snakehead::make<Other>(), "a", Key{1}),
                                                             "x");
@@ -217,10 +213,8 @@ void snk_h_top()
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
     ::snk::generic_hashed::bag = snakehead::stored_global<Bag<P*>*>(bag_1);
-    snakehead::shadow::root<10>(snk_roots_, bag_1);
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(82);
-    snakehead::shadow::safe_point();
     // L83: print(bag.add(P()), bag.add(P()))
     snakehead::Int add_1 = ::snk::generic_hashed::bag->add(snakehead::make<P>());
     snakehead::shadow::root<11>(snk_roots_, add_1);

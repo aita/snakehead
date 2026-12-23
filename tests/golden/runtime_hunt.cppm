@@ -29,10 +29,10 @@ struct Boom : snakehead::Object {
     snakehead::Int i{};
 
     // L103: def __init__(self, i: int) -> None:
-    void init_(snakehead::Int i);
+    SNK_SMALL void init_(snakehead::Int i);
 
     // L106: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

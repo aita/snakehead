@@ -38,10 +38,10 @@ struct P : snakehead::Object {
 };
 
 // L13: def get(k: int) -> A | None:
-A* get(snakehead::Int k);
+SNK_SMALL A* get(snakehead::Int k);
 
 // L17: def getp(k: int) -> P | None:
-P* getp(snakehead::Int k);
+SNK_SMALL P* getp(snakehead::Int k);
 
 // L21: def main() -> None:
 void main();

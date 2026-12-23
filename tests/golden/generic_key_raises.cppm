@@ -24,7 +24,7 @@ struct Key : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L9: def __hash__(self) -> int:
     snakehead::Int hash_();

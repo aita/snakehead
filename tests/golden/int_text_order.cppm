@@ -21,7 +21,7 @@ inline snakehead::Int k{};
 inline bool snk_h_set_k{};
 
 // L4: def note(s: str) -> str:
-snakehead::str note(snakehead::str s);
+SNK_SMALL snakehead::str note(snakehead::str s);
 
 // L9: def bad() -> int:
 snakehead::Int bad();

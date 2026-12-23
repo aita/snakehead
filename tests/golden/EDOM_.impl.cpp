@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::EDOM_ {
 
 // L6: def __init__(self, n: int) -> None:
-void Err::init_(snakehead::Int n)
+SNK_SMALL void Err::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "EDOM.py", 6};
     SNK_FRAME(void);
@@ -35,7 +35,7 @@ const snakehead::Descriptor Err::descriptor{"EDOM.Err", nullptr, &Err::gc_type, 
                                             snakehead::object_offset_of<Err>};
 
 // L1: def code() -> int:
-snakehead::Int code()
+SNK_SMALL snakehead::Int code()
 {
     static constexpr snakehead::Function fn_{"code", "EDOM.py", 1};
     SNK_FRAME(snakehead::Int);

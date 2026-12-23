@@ -79,7 +79,6 @@ bool W::exit_(snakehead::BaseException*)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     ::snk::int_text_limit::log.append("exit");
-    snakehead::shadow::safe_point();
     return false;
 }
 
@@ -150,22 +149,17 @@ bool gen::snk_h_step(snakehead::str& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -228,16 +222,12 @@ const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullp
                                             snakehead::object_offset_of<gen>};
 
 // L22: def note(s: str) -> str:
-snakehead::str note(snakehead::str s)
+SNK_SMALL snakehead::str note(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"note", "int_text_limit.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     ::snk::int_text_limit::log.append(s);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     return s;
 }
 
@@ -265,7 +255,6 @@ snakehead::str direct(snakehead::Int n)
         })),
         snakehead::finally([&] {
             ::snk::int_text_limit::log.append("fin");
-            snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
@@ -315,7 +304,7 @@ snakehead::str through(snakehead::Int n)
 }
 
 // L42: def order(n: int) -> None:
-void order(snakehead::Int n)
+SNK_SMALL void order(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"order", "int_text_limit.py", 42};
     SNK_FRAME(void);
@@ -406,35 +395,30 @@ void run(snakehead::Int k, snakehead::Int n)
             SNK_CHECK(65);
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         } else if (k == 3) {
             snakehead::shadow::root<4>(snk_roots_,
                                        s = snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, n})));
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         } else if (k == 4) {
             snakehead::shadow::root<4>(snk_roots_,
                                        s = snakehead::str(repr_text(snakehead::init_rooted(d_obj.make(), n, snakehead::list<snakehead::Int>()))));
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         } else if (k == 5) {
             snakehead::shadow::root<4>(snk_roots_,
                                        s = snakehead::format(snakehead::init_rooted(d_obj_1.make(), 1, snakehead::list<snakehead::Int>{n})->format_(""), " ", snakehead::str(snakehead::repr_text(std::pair<snakehead::Int, snakehead::Int>{n, 1})), " ", snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::dict<snakehead::str, snakehead::Int>{{"a", n}}}));
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         } else if (k == 6) {
             snakehead::shadow::root<4>(snk_roots_, s = ::snk::int_text_limit::through(n));
             SNK_CHECK(77);
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         } else if (k == 7) {
             ::snk::int_text_limit::order(n);
@@ -447,7 +431,6 @@ void run(snakehead::Int k, snakehead::Int n)
             snakehead::shadow::root<5>(snk_roots_, g);
             ::snk::int_text_limit::gen* gen_1 = snakehead::make<::snk::int_text_limit::gen>(n);
             snakehead::shadow::root<6>(snk_roots_, gen_1);
-            snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -456,7 +439,6 @@ void run(snakehead::Int k, snakehead::Int n)
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(83);
                         ::snk::int_text_limit::log.append(g);
-                        snakehead::shadow::root<5>(snk_roots_, g);
                     }
                     snakehead::shadow::root<5>(snk_roots_, g);
                     SNK_CHECK(83);
@@ -477,7 +459,6 @@ void run(snakehead::Int k, snakehead::Int n)
             snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         } else if (k == 10) {
             // L90: s = max([str(n), "a"], key=lambda x: len(x))
@@ -493,7 +474,6 @@ void run(snakehead::Int k, snakehead::Int n)
             SNK_CHECK(90);
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         } else if (k == 11) {
             snakehead::shadow::root<4>(snk_roots_,
@@ -501,7 +481,6 @@ void run(snakehead::Int k, snakehead::Int n)
             snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::safe_point();
             snakehead::print("after", snakehead::len(s));
-            snakehead::shadow::root<4>(snk_roots_, s);
             snakehead::shadow::safe_point();
         }
     }

@@ -554,7 +554,7 @@ struct Lazy : Wide {
     bool ready{};
 
     // L151: def __init__(self, ready: bool) -> None:
-    void init_(bool ready);
+    SNK_SMALL void init_(bool ready);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -612,7 +612,7 @@ struct Base : snakehead::Object {
     bool ok{};
 
     // L158: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L162: def hook(self) -> None:
     virtual void hook();
@@ -717,7 +717,7 @@ struct Late : Base {
     void init_();
 
     // L240: def hook(self) -> None:
-    void hook() override;
+    SNK_SMALL void hook() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -907,7 +907,7 @@ template <HasF100_protocol HasF100_x> snakehead::Int f100_of(HasF100_x x)
 }
 
 // L248: def describe(w: Wide) -> str:
-snakehead::str describe(Wide* w);
+SNK_SMALL snakehead::str describe(Wide* w);
 
 // L258: def main() -> None:
 void main();

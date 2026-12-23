@@ -24,7 +24,7 @@ import snakehead;
 namespace snk::runtime_hunt {
 
 // L103: def __init__(self, i: int) -> None:
-void Boom::init_(snakehead::Int i)
+SNK_SMALL void Boom::init_(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__init__", "runtime_hunt.py", 103};
     SNK_FRAME(void);
@@ -33,7 +33,7 @@ void Boom::init_(snakehead::Int i)
 }
 
 // L106: def __repr__(self) -> str:
-snakehead::str Boom::repr_()
+SNK_SMALL snakehead::str Boom::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "runtime_hunt.py", 106};
     SNK_FRAME(snakehead::str);
@@ -250,7 +250,6 @@ void dict_iteration()
         snakehead::shadow::root<2>(snk_roots_, k = k_item_1);
         SNK_SAFEPOINT(38);
         seen.append(k);
-        snakehead::shadow::root<2>(snk_roots_, k);
         if (k == 2) {
             d.erase(3);
             SNK_CHECK(41);
@@ -276,7 +275,6 @@ void dict_iteration()
                 snakehead::shadow::root<2>(snk_roots_, k = k_item_2);
                 SNK_SAFEPOINT(48);
                 got.append(k);
-                snakehead::shadow::root<2>(snk_roots_, k);
                 if (k == 2) {
                     e.erase(1);
                     SNK_CHECK(51);
@@ -327,7 +325,6 @@ void dict_iteration()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(63);
             vals.append(v);
-            snakehead::shadow::root<12>(snk_roots_, v);
             if (v == 1) {
                 g.erase("c");
                 SNK_CHECK(66);
@@ -366,7 +363,6 @@ void dict_iteration()
     snakehead::shadow::safe_point();
     h.set(3, 3);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -486,12 +482,8 @@ void dataclass_repr()
     snakehead::shadow::root<2>(snk_roots_, c);
     snakehead::shadow::safe_point();
     b->kids.append(c);
-    snakehead::shadow::root<2>(snk_roots_, c);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     b->kids.append(b);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::str(repr_text(b)));
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::safe_point();
@@ -640,6 +632,7 @@ void surrogates()
         auto&& snk_held_4 = snakehead::list<snakehead::str>{s, "xy" + tmp_1, tmp_2 * 3 + "z",
                                                             "\355\277\277\355\257\277"};
         snakehead::shadow::root<3>(snk_roots_, snk_held_4);
+        snakehead::shadow::safe_point();
         for (snakehead::str t : snk_held_4) {
             snakehead::shadow::root<4>(snk_roots_, t);
             snakehead::shadow::safe_point();

@@ -186,8 +186,9 @@ void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::I
 }
 
 // L37: def loc(a: int | None, b: int | str, xs: list[int]) -> str:
-snakehead::str loc(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::Int,
-                   snakehead::str> b, snakehead::list<snakehead::Int> xs)
+SNK_SMALL snakehead::str loc(std::variant<snakehead::Int, std::monostate> a,
+                             std::variant<snakehead::Int, snakehead::str> b,
+                             snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"loc", "int_text_pieces.py", 37};
     SNK_FRAME(snakehead::str);
