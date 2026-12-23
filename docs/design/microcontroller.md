@@ -1070,7 +1070,7 @@ a typed module instead). Other modules keep today's checks.
   containers. `hasattr` of a built-in value answers from CPython's `dir()` (`builtin_attribute`), and an
   attribute CPython has that is not built here is a TypeError that says so, never CPython's
   AttributeError.
-- **`x op= v`** has operations of its own (`iadd` ... `ixor`; image version 22), since a list, a set or
+- **`x op= v`** has operations of its own (`iadd` ... `ixor`; image version 23), since a list, a set or
   a dict changes in place and a class may have `__iadd__`. The checker evaluates the parts of the
   target once, in hidden variables where they are not names (`Check.once`).
 - **An untyped `__exit__`** that returns values is compiled as `-> bool`, `return e` as

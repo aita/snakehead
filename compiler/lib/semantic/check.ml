@@ -7120,12 +7120,19 @@ and inplace_call loc op (x : A.expr) (v : A.expr) =
   A.mk (A.Call (A.mk (A.Name (Dynamic.inplace_name (dyn_binop op))) loc, [ x; v ], [])) loc
 
 (* An expression of an augmented assignment's target, read twice (x[k] op= v reads and writes
-   x[k]): itself where reading it again does nothing, else a hidden variable and the statement
-   that sets it first *)
-and once fs (e : A.expr) : A.expr * stmt list =
-  match e.desc with
-  | A.Name _ | A.Constant _ | A.Attribute ({ desc = A.Name _; _ }, _) -> (e, [])
-  | _ ->
+   x[k]) and before [value]: itself where nothing that runs in between can give it another value (a
+   constant, a local that only this function's statements assign), else a hidden variable and the
+   statement that sets it first *)
+and once fs value (e : A.expr) : A.expr * stmt list =
+  let kept = match e.desc with
+    | A.Constant _ -> true
+    | A.Name n -> (
+      (not (Dunders.assigns_name value))
+      && match lookup_local fs n with
+      | Some v -> v.vglobal = None && not (Hashtbl.mem fs.cells v.vname) && not (List.mem n fs.nonlocals)
+      | None -> n = "self" && fs.self_cls <> None)
+    | _ -> false in
+  if kept then (e, []) else
     let v = as_bound (check_expr fs e) in
     let x = new_var (Hidden.aug_target e.loc) v.ty in
     Hashtbl.replace fs.vars x.vname x;
@@ -7182,13 +7189,22 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
   | A.Attribute (_, f) when dynamic_now () && (check_expr_ fs target).ty = TAny ->
     (* obj.f += v of an Any field: obj.f = obj.f op v, what it holds changed in place where += does
        that, and obj evaluated once *)
-    let obj, first = once fs (match target.desc with A.Attribute (b, _) -> b | _ -> target) in
+    let obj, first = once fs value (match target.desc with A.Attribute (b, _) -> b | _ -> target) in
     let target = { target with desc = A.Attribute (obj, f) } in
     first @ assign_field fs loc target f (inplace_call loc op target value)
   | A.Subscript (b, k) when dynamic_now () && (check_expr_ fs b).ty = TAny ->
     (* v[k] += x of an Any: v[k] = v[k] op x, likewise, v and k evaluated once *)
-    let b, first = once fs b in
-    let k, second = match k.desc with A.Slice _ -> (k, []) | _ -> once fs k in
+    let b, first = once fs value b in
+    let k, second = match k.desc with
+      | A.Slice (lo, hi, st) ->
+        let part = function
+          | None -> (None, [])
+          | Some e -> let e, s = once fs value e in (Some e, s) in
+        let lo, s1 = part lo in
+        let hi, s2 = part hi in
+        let st, s3 = part st in
+        ({ k with desc = A.Slice (lo, hi, st) }, s1 @ s2 @ s3)
+      | _ -> once fs value k in
     let target = { target with desc = A.Subscript (b, k) } in
     let assign = check_stmt fs { A.s = A.Assign ([ target ], inplace_call loc op target value); sloc = loc } in
     first @ second @ assign

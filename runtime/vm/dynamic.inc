@@ -1446,6 +1446,7 @@ bool dyn_compare(DOp op, Word a, Word b);
 // < <= > >= of two lists or two tuples: by their first unequal elements, else their lengths
 bool seq_compare(DOp op, Object* a, Object* b)
 {
+    const snakehead::recursion_guard depth;
     auto size = [](Object* o) { return is_tuple_object(o) ? tuple_size(o) : list_size(o); };
     auto at = [](Object* o, std::int64_t i) { return is_tuple_object(o) ? fields_of(o)[i] : any_of_element(o, i); };
     const std::int64_t n = size(a), m = size(b);
@@ -1601,10 +1602,12 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
         const AnyKind kk = any_kind(k);
         if (kk == A_INT || kk == A_BOOL) {
             list<Word> out_l;
-            const std::int64_t times = snakehead::dyn::index_sized(to_any(k), false);
             Object* src = any_list_of(l.p);
-            if (times > 0 && list_size(src) > INT64_MAX / times)
+            const std::int64_t given = snakehead::dyn::index_sized(to_any(k), false), times = list_size(src) == 0 ? 0 : given;
+            if (times > 0 && list_size(src) > INT64_MAX / static_cast<std::int64_t>(sizeof(Word)) / times)
                 snakehead::fault(snakehead::FaultKind::MemoryError, "");
+            if (times > 0)   // (all of it asked for at once: what memory does not hold is a MemoryError now)
+                static_cast<ListObject<Word>*>(out_l.object())->items.reserve(static_cast<std::size_t>(list_size(src) * times));
             for (std::int64_t t = 0; t < times; t++)
                 list_each(src, [&](Word w) { out_l.append(w); });
             return wp(out_l.object());
@@ -1657,6 +1660,14 @@ Word dyn_inplace(DOp op, Word a, Word b)
     return dyn_binary(op, a, b, true);
 }
 
+// a == b of two ranges, or of dict views (one may be a set): 1 or 0; -1 for others
+int ranges_or_views_equal(Word a, Word b)
+{
+    if (is_range(a) && is_range(b))
+        return ranges_equal(a.p, b.p) ? 1 : 0;
+    return views(a, b) ? view_compare(DOp::Eq, a, b) : -1;
+}
+
 bool dyn_compare(DOp op, Word a, Word b)
 {
     if (op == DOp::Is || op == DOp::IsNot)
@@ -1689,8 +1700,12 @@ bool dyn_compare(DOp op, Word a, Word b)
     if (any_kind(a) == A_OBJ && any_kind(b) == A_OBJ
         && ((is_list_object(a.p) && is_list_object(b.p)) || (is_tuple_object(a.p) && is_tuple_object(b.p))))
         return seq_compare(op, a.p, b.p);
-    if (ca != nullptr && ca == cb && ca->dataclass_order) {   // two of one class, their fields as tuples
-        for (const std::uint32_t f : ca->eq_fields) {
+    const VClass* ordered = ca != nullptr && ca == cb ? ca : nullptr;   // the class whose generated __lt__ it is, a base's too
+    while (ordered != nullptr && !ordered->dataclass_order)
+        ordered = ordered->base_vc;
+    if (ordered != nullptr) {   // two of one class, its fields as tuples
+        const snakehead::recursion_guard depth;
+        for (const std::uint32_t f : ordered->eq_fields) {
             const Word x1 = box_as(field_value(a.p, f), ca->image, ca->field_types[f]), y1 = box_as(field_value(b.p, f), cb->image, cb->field_types[f]);
             if (!any_equal(x1, y1))
                 return dyn_compare(op, x1, y1);
@@ -2553,6 +2568,21 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         kwtext = comma == std::string_view::npos ? std::string_view() : kwtext.substr(comma + 1);
     }
     const Word v = args[0];
+    // the commonest calls, the number of their arguments right, before the checks of the others
+    if (any_kind(v) == A_OBJ && kws.empty()) {
+        if (v.p->type == &ListObject<Word>::gc_type) {
+            auto l = list_at<Word>(v.p);
+            if (n == 2 && name == "append") {
+                l.append(args[1]);
+                return wp(nullptr);
+            }
+            if (n == 1 && name == "pop" && l.size() != 0)
+                return l.pop();
+        } else if (v.p->type == &VDictA::gc_type && (n == 2 || n == 3) && name == "get") {
+            const Word* x = dict_a(v).find(AnyKey{args[1]});
+            return x != nullptr ? *x : n == 3 ? args[2] : wp(nullptr);
+        }
+    }
     if (const VClass* c = script_class(v)) {
         if (const Func* f = find_method(c, name))
             return dyn_call(f, args, n, 1, kws);
@@ -2964,10 +2994,20 @@ bool dyn_step(DynIter* it, Word* out)
         if (it->index < 0)
             return false;
         const Word f = fields_of(it->src.p)[0];
-        if (any_kind(f) == A_OBJ && f.p->type == &fn_class_gctype())
-            *out = dyn_call_value(f, nullptr, 0);
-        else if (!dunder(f, "__call__", nullptr, 0, out))
-            snakehead::dyn::not_callable(to_any(f));
+        auto call = [&] {
+            if (any_kind(f) == A_OBJ && f.p->type == &fn_class_gctype())
+                *out = dyn_call_value(f, nullptr, 0);
+            else if (!dunder(f, "__call__", nullptr, 0, out))
+                snakehead::dyn::not_callable(to_any(f));
+        };
+        snakehead::detail::catching_faults(call, nullptr);
+        if (raised()) {   // (f's StopIteration ends the iterator)
+            if (!snakehead::raised_is<StopIteration>())
+                snakehead::raise_onward();
+            snakehead::take_raised();
+            it->index = -1;
+            return false;
+        }
         if (dyn_compare(DOp::Eq, *out, fields_of(it->src.p)[1]))
             it->index = -1;
         return it->index >= 0;

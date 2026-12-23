@@ -3279,6 +3279,7 @@ inline std::string enum_box_name(const EnumBox* e) { return as_str_text(e->im->c
 bool is_bound_method(const Object* o);
 bool same_method(const Object* a, const Object* b);
 bool takes_any_eq(Word w);
+int ranges_or_views_equal(Word a, Word b);
 
 const char* any_type_name(Word w)
 {
@@ -3425,6 +3426,7 @@ std::string any_text_in(Word w, bool as_str_, const TextOf* up)
     if (o->type == &ByteArrayObject::gc_type)
         return "bytearray(" + snakehead::detail::bytes_repr(bview(w).view()) + ")";
     const TextOf here{o, up};
+    const snakehead::recursion_guard depth;   // (past the recursion limit CPython raises too, its limit being the stack's)
     if (is_list_object(o) || is_tuple_object(o) || is_dict_object(o))
         for (const TextOf* t = up; t != nullptr; t = t->up)
             if (t->o == o)
@@ -3518,7 +3520,7 @@ bool any_equal(Word a, Word b)
     const AnyKind ka = any_kind(a), kb = any_kind(b);
     // an object and a value of another kind: its class's __eq__, where that takes any value (one
     // written `other: object` takes its own class: SPEC.md 8.1 item 28)
-    if (takes_any_eq(a) != takes_any_eq(b))
+    if ((ka == A_OBJ || kb == A_OBJ) && takes_any_eq(a) != takes_any_eq(b))
         if (const int r = dunder_equal(a, b); r >= 0)
             return r != 0;
     // (ints as Int: a big one compared as it is)
@@ -3557,6 +3559,9 @@ bool any_equal(Word a, Word b)
         return b.p->type == &StrObject::gc_type && as_str(a) == as_str(b);
     if (is_bytes_like(a.p) || is_bytes_like(b.p))   // (a bytes equals a bytearray of its bytes)
         return is_bytes_like(a.p) && is_bytes_like(b.p) && bview(a).view() == bview(b).view();
+    if (const int r = ranges_or_views_equal(a, b); r >= 0)
+        return r != 0;
+    const snakehead::recursion_guard depth;   // (of what holds other values)
     if (is_list_object(a.p) && is_list_object(b.p)) {
         const std::int64_t n = list_size(a.p);
         if (n != list_size(b.p))
@@ -4219,7 +4224,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 22)
+    if (r.u16() != 23)
         return "an image of another version";
     r.u16();
     auto* im = new Image;

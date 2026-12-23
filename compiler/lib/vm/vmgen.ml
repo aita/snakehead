@@ -3947,7 +3947,7 @@ let emit_class (c : cls) =
                       lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
                       lor (if facts_needed then 128 else 0));
   if repr_gen then (let l = gen_fields (fun f -> f.fopts.frepr) in u32 b (List.length l); List.iter (u32 b) l);
-  (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 22) *)
+  (* (the count's bit 30: @dataclass(order=True), for a comparison of dynamic code; image version 23) *)
   if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in
                   u32 b (List.length l lor (if (generic_of c).dorder then 1 lsl 30 else 0)); List.iter (u32 b) l);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
@@ -4039,7 +4039,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 22;
+  u16 b 23;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

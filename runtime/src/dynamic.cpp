@@ -592,7 +592,7 @@ namespace {
 enum class Takes : std::uint8_t { None, One, Positional, Keywords };
 struct MethodArgs {
     const char* type;
-    const char* name;
+    std::string_view name;
     Takes takes;
     std::uint8_t lo, hi;
 };
@@ -631,41 +631,67 @@ constexpr MethodArgs method_args[] = {
 };
 }  // namespace
 
+namespace {
+// The entries by a hash of the name: heads[h] is the first of its chain, next[i] the one after i
+// (the count, for none).
+constexpr std::size_t method_count = sizeof method_args / sizeof method_args[0];
+constexpr std::size_t method_hash(std::string_view n)
+{
+    return n.empty() ? 0 : (n.size() * 7 + static_cast<unsigned char>(n[0]) * 3u + static_cast<unsigned char>(n[n.size() - 1]) * 5u) & 127u;
+}
+struct MethodIndex {
+    std::uint8_t heads[128];
+    std::uint8_t next[method_count];
+};
+constexpr MethodIndex index_methods()
+{
+    MethodIndex t{};
+    for (std::uint8_t& h : t.heads)
+        h = method_count;
+    for (std::size_t i = method_count; i-- > 0;) {
+        std::uint8_t& h = t.heads[method_hash(method_args[i].name)];
+        t.next[i] = h;
+        h = static_cast<std::uint8_t>(i);
+    }
+    return t;
+}
+static_assert(method_count < 255);
+constexpr MethodIndex method_index = index_methods();
+
+[[noreturn]] SNAKEHEAD_COLD void method_args_error(const MethodArgs& m, std::string_view type, std::string_view name, std::size_t npos, std::size_t nkw)
+{
+    const std::string shown = std::string(type) + "." + std::string(name) + "()";
+    if (nkw != 0 && m.takes != Takes::Keywords)
+        type_error(shown + " takes no keyword arguments");
+    const std::string given = " (" + std::to_string(npos) + " given)";
+    if (m.takes == Takes::None)
+        type_error(shown + " takes no arguments" + given);
+    if (m.takes == Takes::One)
+        type_error(shown + " takes exactly one argument" + given);
+    if (m.takes == Takes::Positional) {
+        const std::size_t bound = npos < m.lo ? m.lo : m.hi;
+        type_error(std::string(name) + " expected " + (m.lo == m.hi ? "" : npos < m.lo ? "at least " : "at most ") + std::to_string(bound)
+                   + " argument" + (bound == 1 ? "" : "s") + ", got " + std::to_string(npos));
+    }
+    if (npos < m.lo)
+        type_error(std::string(name) + "() takes at least " + std::to_string(m.lo) + " positional arguments" + given);
+    type_error(std::string(name) + "() takes at most " + std::to_string(m.hi) + " argument" + (m.hi == 1 ? "" : "s")
+               + " (" + std::to_string(npos + nkw) + " given)");
+}
+}  // namespace
+
 bool check_method_args(const Any& self, std::string_view name, std::size_t npos, std::size_t nkw)
 {
-    const std::string_view type = type_name(self);
-    const bool any_set = type == "set" || type == "frozenset";
-    for (const MethodArgs& m : method_args) {
-        if (name != m.name || (m.type[0] == '\0' ? !any_set : type != m.type))
+    for (std::size_t i = method_index.heads[method_hash(name)]; i != method_count; i = method_index.next[i]) {
+        const MethodArgs& m = method_args[i];
+        if (name != m.name)
             continue;
-        const std::string shown = std::string(type) + "." + std::string(name) + "()";
-        if (nkw != 0 && m.takes != Takes::Keywords)
-            type_error(shown + " takes no keyword arguments");
-        const std::string given = " (" + std::to_string(npos) + " given)";
-        switch (m.takes) {
-        case Takes::None:
-            if (npos != 0)
-                type_error(shown + " takes no arguments" + given);
-            break;
-        case Takes::One:
-            if (npos != 1)
-                type_error(shown + " takes exactly one argument" + given);
-            break;
-        case Takes::Positional:
-            if (npos < m.lo || npos > m.hi) {
-                const std::size_t bound = npos < m.lo ? m.lo : m.hi;
-                type_error(std::string(name) + " expected " + (m.lo == m.hi ? "" : npos < m.lo ? "at least " : "at most ") + std::to_string(bound)
-                           + " argument" + (bound == 1 ? "" : "s") + ", got " + std::to_string(npos));
-            }
-            break;
-        case Takes::Keywords:
-            if (npos < m.lo)
-                type_error(std::string(name) + "() takes at least " + std::to_string(m.lo) + " positional arguments" + given);
-            if (npos + nkw > m.hi)
-                type_error(std::string(name) + "() takes at most " + std::to_string(m.hi) + " argument" + (m.hi == 1 ? "" : "s")
-                           + " (" + std::to_string(npos + nkw) + " given)");
-            break;
-        }
+        const char* const type = type_name(self);
+        if (m.type[0] == '\0' ? std::strcmp(type, "set") != 0 && std::strcmp(type, "frozenset") != 0 : std::strcmp(type, m.type) != 0)
+            continue;
+        const bool right = m.takes == Takes::Keywords ? npos >= m.lo && npos + nkw <= m.hi : nkw == 0 && npos >= m.lo && npos <= m.hi;
+        if (!right) [[unlikely]]
+            method_args_error(m, type, name, npos, nkw);
         return true;
     }
     return false;
@@ -2094,6 +2120,8 @@ void set_update(SetObj* s, const Any& other)
         return;
     }
     const list<Any> items = values_of(other);
+    if (raised())
+        return;
     if (is_dict(other) && (s->fill + items.size().value()) * 5 >= static_cast<std::int64_t>(s->mask) * 3)
         set_resize(s, (s->used + items.size().value()) * 2);
     for (const Any& x : items)
@@ -2475,6 +2503,7 @@ bool equal(const Any& a, const Any& b)
         const list<Any> x = list_of(a), y = list_of(b);
         if (x.size() != y.size())
             return false;
+        const recursion_guard depth;
         for (std::int64_t i = 0; i < x.size().value(); i++)
             if (!equal(x[Int(i)], y[Int(i)]))
                 return false;
@@ -2483,6 +2512,7 @@ bool equal(const Any& a, const Any& b)
     if (is_dict(a) && is_dict(b)) {
         if (dict_len(a) != dict_len(b))
             return false;
+        const recursion_guard depth;
         const list<Any> keys = dict_list(a, 0);
         for (const Any& k : keys) {
             const Any* v = dict_find(a, k);
@@ -2537,6 +2567,7 @@ bool order(Op op, const Any& a, const Any& b)
 
 bool seq_compare(Op op, const Any& a, const Any& b)
 {
+    const recursion_guard depth;
     const list<Any> x = list_of(a), y = list_of(b);
     const std::int64_t n = x.size().value(), m = y.size().value();
     for (std::int64_t i = 0; i < n && i < m; i++)
@@ -2581,6 +2612,8 @@ void repr_into(std::string& out, const Any& a, const ReprOf* up)
                 out += dataclass != nullptr ? "..." : is_list(a) ? "[...]" : is_tuple(a) ? "(...)" : "{...}";
                 return;
             }
+    // (past the recursion limit CPython raises too, its limit being the stack's)
+    const recursion_guard depth;
     if (a.kind() == Kind::Type) {
         out += snakehead::type_repr(a.type_value()).view();
         return;
@@ -2962,12 +2995,15 @@ Any str_method(const Any& self, const Spec& s, const Any* x)
         if ((known(it) && it.kind() != Kind::Str) || (has_table(it) && !has_method(it, "__iter__") && !has_method(it, "__getitem__")))
             type_error("can only join an iterable");
         list<str> parts;
-        for (const Any& v : values_of(it)) {
+        const list<Any> items = values_of(it);
+        if (raised())
+            return Any();
+        for (const Any& v : items) {
             if (v.kind() != Kind::Str)
                 type_error("sequence item " + std::to_string(parts.size().value()) + ": expected str instance, " + type_name(v) + " found");
             parts.append(str_of(v));
         }
-        return raised() ? Any() : of_str(text.join(parts));
+        return of_str(text.join(parts));
     }
     StrResult r;
     if ((name == "startswith" || name == "endswith") && is_tuple(args[0])) {   // any of them
@@ -3345,6 +3381,12 @@ Any call_method(const Any& self, std::string_view spec, const Any* args, std::si
             return call_spec(c.attr->get(self.object()), s, args);
         attribute_error(self, name);
     }
+    if (s.nkw == 0) {   // the commonest calls, the number of their arguments right, before the checks of the others
+        if (is_list(self) && ((n == 1 && name == "append") || (n == 0 && name == "pop")))
+            return list_method(self, name, args, n);
+        if ((n == 1 || n == 2) && name == "get" && is_dict(self))
+            return dict_method(self, name, args, n);
+    }
     if (name == "update" && is_dict(self)) {   // d.update(other, k=v, ...)
         if (s.npos > 1)
             type_error("update expected at most 1 argument, got " + std::to_string(s.npos));
@@ -3470,11 +3512,13 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
             type_error(std::string("can't multiply sequence by non-int of type '") + type_name(k) + "'");
         if (l.kind() == Kind::Str)
             return arithmetic(o, l, k, in);
-        const std::int64_t times = index_sized(k, false);
         const list<Any> items = list_of(l);
-        if (times > 0 && items.size().value() > INT64_MAX / times)
+        const std::int64_t given = index_sized(k, false), times = items.size() == 0 ? 0 : given;
+        if (times > 0 && items.size().value() > INT64_MAX / static_cast<std::int64_t>(sizeof(Any)) / times)
             fault(FaultKind::MemoryError, "");
         list<Any> out;
+        if (times > 0)   // (all of it asked for at once: what memory does not hold is a MemoryError now)
+            static_cast<ListObject<Any>*>(out.object())->items.reserve(static_cast<std::size_t>(items.size().value() * times));
         for (std::int64_t t = 0; t < times; t++)
             for (const Any& v : items)
                 out.append(v);
@@ -3696,6 +3740,8 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         if (npos != 1)
             type_error("sorted expected 1 argument, got " + std::to_string(npos));
         const list<Any> l = values_of(x[0]);
+        if (raised())
+            return Any();
         sort_list(l, truth(kw("reverse", Any::of_bool(false))), kw("key", Any()));
         return list_any(l);
     }
@@ -3705,9 +3751,13 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         Any acc = npos == 2 ? x[1] : kw("start", Any::of_int(0));
         if (acc.kind() == Kind::Str)
             type_error("sum() can't sum strings [use ''.join(seq) instead]");
-        for (const Any& v : values_of(x[0]))
+        const list<Any> items = values_of(x[0]);
+        for (const Any& v : items) {
+            if (raised())
+                return Any();
             acc = eval(Op::Add, "", {acc, v});
-        return acc;
+        }
+        return raised() ? Any() : acc;
     }
     if (name == "min" || name == "max") {
         only({"default", "key"});
@@ -3723,6 +3773,8 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         else
             for (std::size_t i = 0; i < npos; i++)
                 l.append(x[i]);
+        if (raised())
+            return Any();
         if (l.size() == 0) {
             if (has_default)
                 return dflt;
@@ -3730,6 +3782,8 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         }
         const Any key = kw("key", Any());
         Any best = l[Int(0)], best_key = key_of(key, best);
+        if (raised())
+            return Any();
         for (std::int64_t i = 1; i < l.size().value() && !raised(); i++) {
             const Any k = key_of(key, l[Int(i)]);
             if (!raised() && order(name == "min" ? Op::Lt : Op::Gt, k, best_key)) {
@@ -3743,10 +3797,15 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         only({});
         arity(1, 1);
         const bool want = name == "any";
-        for (const Any& v : values_of(x[0]))
-            if (truth(v) == want)
+        const Any it = make_iter(x[0]);
+        for (Any v; !raised() && next_of(it, v);) {   // (a step at a time: it stops at the first)
+            const bool t = truth(v);
+            if (raised())
+                break;
+            if (t == want)
                 return Any::of_bool(want);
-        return Any::of_bool(!want);
+        }
+        return raised() ? Any() : Any::of_bool(!want);
     }
     if (name == "range") {
         only({});
