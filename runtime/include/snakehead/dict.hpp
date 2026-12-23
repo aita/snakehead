@@ -1833,6 +1833,53 @@ bool py_eq(const set<T>& a, const set<T>& b);
 template <class... Ts>
 bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b);
 
+namespace detail {
+// A host class that declares snakehead_operators (docs/hosts.md): its eq() is its __eq__ and its
+// hash() its __hash__. Both run inside a list's or a dict's search, where nothing tests for an
+// exception: one that raises, or allocates, is the fatal error of a host that broke its contract.
+//
+// A script class deriving from one names it (snk_host_): the methods asked are that class's own, not
+// one of the script's that happens to be called eq or hash.
+template <class T>
+struct host_of {
+    using type = T;
+};
+template <class T>
+    requires requires { typename T::snk_host_; }
+struct host_of<T> {
+    using type = typename T::snk_host_;
+};
+template <class T>
+using host_of_t = typename host_of<T>::type;
+template <class T>
+concept host_operators = requires { requires host_of_t<T>::snakehead_operators; };
+template <class T>
+concept host_has_eq = host_operators<T> && requires(host_of_t<T>* o) { o->eq(o); };
+template <class T>
+concept host_has_hash = host_operators<T> && requires(host_of_t<T>* o) { o->hash(); };
+template <class T>
+SNAKEHEAD_INLINE bool host_eq(T* a, T* b)
+{
+    using H = host_of_t<T>;
+    return host_call(host_noraise([](H* x, H* y) { return x->eq(y); }), a, b);
+}
+}  // namespace detail
+
+template <class T>
+    requires detail::host_has_hash<T>
+std::uint64_t hash_key(T* o)
+{
+    if (o == nullptr)
+        return hash_key(std::monostate{});
+    return hash_key(Int(host_call(host_noraise([](detail::host_of_t<T>* x) { return x->hash(); }), o)));
+}
+template <class T>
+    requires detail::host_has_hash<T>
+bool key_equal(T* a, T* b)
+{
+    return py_eq(a, b);
+}
+
 template <class T>
 bool py_eq(T* a, T* b)
 {
@@ -1852,6 +1899,8 @@ bool py_eq(T* a, T* b)
     const auto eq = [](T* x, T* y) {
         if constexpr (requires { x->eq_(y); })
             return x->eq_(y);
+        else if constexpr (detail::host_has_eq<T>)
+            return detail::host_eq(x, y);
         else if constexpr (requires { x->eq_(box(y)); })
             return x->eq_(box(y));   // __eq__(self, other: Any): y boxed (any.hpp's box, found by ADL)
         else

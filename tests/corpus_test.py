@@ -135,6 +135,13 @@ PROGRAMS = [
     ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
     ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
     ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
+    # host classes as containers: len(), indexes, loops, `in` (tests/hosts/pads)
+    ("players", "tests/hosts/pads/players.py", "tests/hosts/pads/players.py", []),
+    # host classes with operators: + - * -v, ==, keys, unpacking (tests/hosts/vectors)
+    ("motion", "tests/hosts/vectors/motion.py", "tests/hosts/vectors/motion.py", []),
+    ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
+    # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
+    ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
@@ -308,7 +315,7 @@ MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
 # the header form, with a note, and runs them as any other
-RUNTIME_HEADER_HOSTS = {"meter", "host_values"}
+RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses"}
 RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 
 

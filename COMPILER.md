@@ -88,6 +88,7 @@ note and the sections above disagree about what is built, the sections above are
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation (experiment) | [docs/design/consoles.md](docs/design/consoles.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
+| The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |

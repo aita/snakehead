@@ -1,36 +1,36 @@
-functions accepted: 8843
-of them with opaque parts: 4969
+functions accepted: 8856
+of them with opaque parts: 4978
 outside the slice: 793
 of them rejected for what the checker cannot see: 40
-raise sets verified: 2939
-raise sets given the compiler's: 5904
+raise sets verified: 2942
+raise sets given the compiler's: 5914
 raise sets not verified: 0
-frame placements verified: 8014
-frame placements given the compiler's: 829
+frame placements verified: 8023
+frame placements given the compiler's: 833
 frame placements not verified: 0
 reuses in a loop verified: 26
 reuses in a loop not verified: 0
-side-effect levels verified: 1828
-side-effect levels given the compiler's: 1463
+side-effect levels verified: 1831
+side-effect levels given the compiler's: 1466
 side-effect levels not verified: 0
-allocating nothing verified: 992
+allocating nothing verified: 993
 allocating nothing given the compiler's: 1053
 allocating nothing not verified: 0
-classes whose fields are set before they are read: 1237
+classes whose fields are set before they are read: 1239
 functions giving integers back early: 303
 generic functions checked once: 1056
 generic functions checked per instance: 33
-functions with their int ranges verified: 5099
+functions with their int ranges verified: 5109
 functions with an assignment expression, their int ranges not checked: 94
-int expressions with a range: 49043
-functions with their int ranges verified, --no-bigint: 5060
-programs run by the interpreter: 736
+int expressions with a range: 49105
+functions with their int ranges verified, --no-bigint: 5070
+programs run by the interpreter: 737
 of them held to their expect line: 31
-functions inferred the same: 9499
-of them with something to infer: 3083
+functions inferred the same: 9512
+of them with something to infer: 3089
 definitions left to the compiler's inference: 1
-programs of tests/cases: 591
-of them with every function in the slice and every claim verified: 308
+programs of tests/cases: 592
+of them with every function in the slice and every claim verified: 309
 of these with none given the compiler's word: 17
 of these with no opaque part: 15
 tests/cases/assignment_expr_reread.py: g: outside the slice (rejected by the verified checker: a match or a while True with no way past it)

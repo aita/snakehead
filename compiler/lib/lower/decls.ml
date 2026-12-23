@@ -1297,6 +1297,11 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
           let last = match String.rindex_opt q ':' with Some k -> String.sub q (k + 1) (String.length q - k - 1) | None -> q in
           [ C.MText (Printf.sprintf "using %s::%s;   // the host class's constructors (its __init__)" q last) ]
         | _ -> [])
+    (* the host class it derives from: the runtime asks that one, by its own names, for eq() and
+       hash() (snakehead::detail::host_of), not a method of the script's that has such a name *)
+    @ (match c.base with
+        | Some { chost = Some q; cbuiltin = false; _ } -> [ C.MText (Printf.sprintf "using snk_host_ = %s;" q) ]
+        | _ -> [])
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
     @ reflects_marker c
     @ List.map generated_method

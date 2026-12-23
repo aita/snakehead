@@ -696,6 +696,20 @@ let host_setters : (string, meth) Hashtbl.t = Hashtbl.create 8
 let host_setter (m : meth) =
   match m.mhost with Some h -> Hashtbl.find_opt host_setters h.cpp | None -> None
 
+(* A special method of a host class that the language's operations call, `@cpp("ns::Pads::len") def
+   __len__`: the stub names its C++, whose name is another. (One a hand-written stub declares
+   without @cpp is a method like any other, which no operation calls.) *)
+let last_part q =
+  match String.rindex_opt q ':' with Some i -> String.sub q (i + 1) (String.length q - i - 1) | None -> q
+let is_host_special (m : meth) =
+  match m.mhost with
+  | Some h -> String.starts_with ~prefix:"__" m.mname && last_part h.cpp <> m.mname
+  | None -> false
+
+(* The C++ method behind a host container's __getitem__, by its C++ name: a loop calls it as it is,
+   with an index it knows to be in range; __getitem__ tests the index first. *)
+let host_unchecked : (string, meth) Hashtbl.t = Hashtbl.create 8
+
 (* The setter of a script class's property (`@x.setter`): a method of the same class of one
    argument, under a hidden name (which a traceback shows as the property's). *)
 let setter_prefix = "$set_"

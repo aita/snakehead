@@ -973,34 +973,17 @@ let rec no_object (t : ty) = match[@warning "-4"] t with
   | TOptional t -> no_object t
   | _ -> false
 
-(* The compiler's word on an operand [y] of [x], outside the slice: that [x] only reads it (as
-   Escape.analyse has it: what it marks as escaping, and what flows on with the value). *)
+(* The compiler's word on an operand [y] of [x], outside the slice: that [x] only reads it. It is none
+   of those [x] keeps, nor one it may give back (Escape's own lists), unless what [x] gives is no
+   object. What a closure captures is kept, though no operand. *)
 let lent_by (x : expr) (y : expr) =
   let open Semantic.Escape in
-  let others l = List.filter (fun z -> z != y) l in
-  match[@warning "-4"] x.e with
-  | Format _ -> not (printing_escapes y)
-  | Compare ((Eq | NotEq), a, b) -> not (List.exists (fun z -> comparing_escapes y z) (others [ a; b ]))
-  | Chain (xs, _) -> not (List.exists (comparing_escapes y) (others xs))
-  | Compare _ | Arith _ | Neg _ | Not _ | Truth _ | ToFloat _ | Widen _
-  | Field _ | IsNone _ | InstanceOf _ | IsInstance _ | TypeOf _ | HasField _ -> true
-  | Index (d, k) -> y == d && y != k || no_object y.ty || not (is_dict d)
-  | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | NotNone _ | NarrowedAs _
-  | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _ | AnyIs _; _ }, _, _) -> no_object x.ty
-  | Call (Builtin { bk = Contains _; _ }, args, _) -> not (searching_escapes y args)
-  | Call (Builtin { bk = Reflect _; _ }, _, _) -> false
-  | CallValue (f, args, _) -> f == y && not (List.memq y args)
-  | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, _, _) -> not (printing_escapes y)
-  | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, args, _) ->
-    (match x.ty with TClass c when subclass c Semantic.Exceptions.base_exc -> false
-     | _ -> (match args with a :: rest -> a == y && not (List.memq y rest) | [] -> false))
-  | _ -> false
+  not (List.exists (fun (z, _) -> z == y) (kept_operands x))
+  && (no_object x.ty || not (List.memq y (gives_back x)))
+  && (match[@warning "-4"] x.e with Closure _ -> false | _ -> true)
 
 (* Whether [x] gives back the value of its one operand, read as another type (Escape.flows) *)
-let passes_on (x : expr) = match[@warning "-4"] x.e with
-  | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | NotNone _ | NarrowedAs _
-  | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ _ ], _) -> true
-  | _ -> false
+let passes_on (x : expr) = match Semantic.Escape.gives_back x with [ _ ] -> true | [] | _ :: _ :: _ -> false
 
 let slice_raises cs =
   let cs = Semantic.Effects.claimed_raises cs in
@@ -1810,8 +1793,10 @@ and stmts env ls (s : stmt) : F.stmt list =
   | pre, s' -> block env ls pre @ stmts env ls s'
 
 and stmts_of env ls (s : stmt) : F.stmt list =
-  (* (a store's object is only written: [into]) *)
-  let act ?(into = []) t parts = F.ExprStmt (part ~lent:(fun y -> env.opq = 2 && List.memq y into) env ls t (part_raises env s) parts) in
+  (* (what the statement keeps is Escape's word too) *)
+  let act t parts =
+    let kept = Semantic.Escape.kept_by s in
+    F.ExprStmt (part ~lent:(fun y -> env.opq = 2 && not (List.exists (fun (z, _) -> z == y) kept)) env ls t (part_raises env s) parts) in
   (* [v = e] for a variable of any kind: a module variable's store is an opaque part taking a
      value of its declared type *)
   let set (v : var) (e : F.expr) =
@@ -1873,12 +1858,12 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     let t = sub_ty f.fty in
     stmts_of env ls { s with s = SetField (o, c, f, mk (Arith (op, mk (Field (o, c, f)) t x.loc, x)) t x.loc) }
   | SetField (o, _, _, x) when env.opq > 0 && (match target env ls o with _ -> not (has_ty env o.ty) | exception Outside _ -> true) ->
-    [ act ~into:[ o ] TNone [ o; x ] ]
+    [ act TNone [ o; x ] ]
   | AugIndex (l, i, op, x) when types_only && (match[@warning "-4"] l.ty with TList _ | TDict _ -> true | _ -> false) ->
     let t = match[@warning "-4"] l.ty with TList t | TDict (_, t) -> t | t -> t in
     stmts_of env ls { s with s = SetIndex (l, i, mk (Arith (op, mk (Index (l, i)) t x.loc, x)) t x.loc) }
   | (SetIndex (l, i, x) | AugIndex (l, i, _, x)) when env.opq > 0 && (match[@warning "-4"] s.s, l.ty with SetIndex _, TList _ -> i.ty <> TInt | _ -> true) ->
-    [ act ~into:(if Semantic.Escape.is_dict l then [ l ] else [ l; i ]) TNone [ l; i; x ] ]
+    [ act TNone [ l; i; x ] ]
   | Unpack (vs, x) when env.opq > 0 && not (match[@warning "-4"] x.ty with TTuple ts -> List.length vs = List.length ts && List.for_all (fun (v : var) -> v.vglobal = None && not v.boxed) vs | _ -> false) ->
     let e = expr env ls x in
     let tmp = fresh_local ls x.ty in
