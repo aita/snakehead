@@ -24,4 +24,4 @@ class Frozen: heap dataclass frozen
 def main() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
-cpp-interface 14fdeb63c1034f1652bc70a676fe6e02
+cpp-interface bd847e3bc036f368d5652dcd57cbb7d6

@@ -99,13 +99,13 @@ Any chr_any(const Any& x);
 // sum() of floats, as CPython 3.14 adds them (Neumaier's compensated sum)
 struct FloatSum {
     double high = 0, low = 0;
-    void add(double x)
+    inline void add(double x)
     {
         const double t = high + x;
         low += std::fabs(high) >= std::fabs(x) ? (high - t) + x : (x - t) + high;
         high = t;
     }
-    double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
+    inline double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
 };
 
 // s.translate(table): lookup gives what a code point maps to, false for one the table lacks
@@ -407,18 +407,12 @@ struct Method {
     Any (*call)(Object* self, const Any* args);
 };
 
-// What @dataclass generates for a class: which methods (flags), and the fields that its __repr__
-// shows and its __eq__, __lt__ and the rest, and __hash__ compare, by name.
-struct DataclassInfo {
-    enum : std::uint8_t { Repr = 1, Eq = 2, Order = 4, Hash = 8 };
-    std::uint8_t flags;
-    const char* const* repr_fields;
-    std::uint16_t nrepr;
-    const char* const* eq_fields;
-    std::uint16_t neq;
-    const char* const* hash_fields;
-    std::uint16_t nhash;
+// A dataclass's field, and the generated methods it takes part in; which of them the class has.
+struct DataField {
+    const char* name;
+    std::uint8_t in;   // DataMethod's: repr, eq, hash
 };
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
 
 struct ClassTable {
     const Descriptor* type;
@@ -435,7 +429,11 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
-    const DataclassInfo* dataclass = nullptr;
+    // the methods @dataclass generates for it (DataMethod's), which the runtime runs over these
+    // fields, its bases' among them
+    std::uint8_t generated = 0;
+    const DataField* data = nullptr;
+    std::uint16_t ndata = 0;
     // an object like o, its fields holding the same values (copy.copy); null: of no plain class
     Any (*clone)(const Object* o) = nullptr;
 };

@@ -528,7 +528,10 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
             const Word r = dyn_call(f, &self, 1, 1, {});
             if (any_kind(r) != A_INT && any_kind(r) != A_BOOL)
                 throw_text<TypeError>("__hash__ method should return an integer");
-            *out = hash_fix(any_kind(r) == A_BOOL ? (r.u == anyw::true_ ? 1 : 0) : any_int(r));
+            // (one of 64 bits as it is, a longer one hashed: typeobject.c, slot_tp_hash)
+            const Int v = any_kind(r) == A_BOOL ? Int(r.u == anyw::true_ ? 1 : 0) : any_Int(r);
+            std::int64_t small = 0;
+            *out = hash_fix(v.is_small() ? v.value() : snakehead::bigint::to_i64(v.word(), small) ? small : hash_int(v).value());
             return true;
         }
         if (find_method(c, "__eq__") != nullptr || c->dataclass_eq) {   // (a dataclass's eq without its hash)

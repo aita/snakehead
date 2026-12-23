@@ -134,12 +134,12 @@ struct FieldList final : ListObject<Any> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Object* of = nullptr;
-    void trace_fields(Tracer& t) const
+    inline void trace_fields(Tracer& t) const
     {
         ListObject<Any>::trace_fields(t);
         t.edge(of);
     }
-    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
         if (from == 0)
             t.edge(of);

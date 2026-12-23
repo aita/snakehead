@@ -197,7 +197,7 @@ inline const snakehead::dyn::Method snk_dyn_Text_p_methods_[] = {
     {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Text_*>(o)->close(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Text_p_init_[] = {{"text", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Text_p_{&Text_::descriptor, snk_dyn_Text_p_fields_, 2, snk_dyn_Text_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Text_*>(o)->dyn_attrs_; }, snk_dyn_Text_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Text_>(), a[0]))); }, nullptr, &snakehead::dyn::clone_object<Text_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Text_p_{&Text_::descriptor, snk_dyn_Text_p_fields_, 2, snk_dyn_Text_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Text_*>(o)->dyn_attrs_; }, snk_dyn_Text_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Text_>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Text_>};
 inline const bool snk_dyn_Text_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Text_p_);
 
 // the names of class _NoInput for dynamic code (snakehead::dyn::ClassTable)
@@ -207,7 +207,7 @@ inline const snakehead::dyn::Method snk_dyn_NoInput_p_methods_[] = {
     {"readline", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<NoInput_*>(o)->readline(); return snakehead::Any(); }},
     {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<NoInput_*>(o)->close(); return snakehead::Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_NoInput_p_{&NoInput_::descriptor, nullptr, 0, snk_dyn_NoInput_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NoInput_*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<NoInput_>())); }, nullptr, &snakehead::dyn::clone_object<NoInput_>};
+inline const snakehead::dyn::ClassTable snk_dyn_NoInput_p_{&NoInput_::descriptor, nullptr, 0, snk_dyn_NoInput_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<NoInput_*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<NoInput_>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<NoInput_>};
 inline const bool snk_dyn_NoInput_p_registered_ = snakehead::dyn::register_class(&snk_dyn_NoInput_p_);
 
 // the names of class shlex for dynamic code (snakehead::dyn::ClassTable)
@@ -251,7 +251,7 @@ inline const snakehead::dyn::Field snk_dyn_shlex_attrs_[] = {
     {"punctuation_chars", [](snakehead::Object* o) -> snakehead::Any { return static_cast<shlex*>(o)->punctuation_chars(); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_shlex_init_[] = {{"instream", 0, true}, {"infile", 0, true}, {"posix", 0, true}, {"punctuation_chars", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_shlex_{&shlex::descriptor, snk_dyn_shlex_fields_, 19, snk_dyn_shlex_methods_, 9, snk_dyn_shlex_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->dyn_attrs_; }, snk_dyn_shlex_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<shlex>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(false)) : a[3])))); }, nullptr, &snakehead::dyn::clone_object<shlex>};
+inline const snakehead::dyn::ClassTable snk_dyn_shlex_{&shlex::descriptor, snk_dyn_shlex_fields_, 19, snk_dyn_shlex_methods_, 9, snk_dyn_shlex_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<shlex*>(o)->dyn_attrs_; }, snk_dyn_shlex_init_, 4, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<shlex>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::box(false)) : a[3])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<shlex>};
 inline const bool snk_dyn_shlex_registered_ = snakehead::dyn::register_class(&snk_dyn_shlex_);
 
 }  // namespace snk::shlex
