@@ -5,43 +5,43 @@ file lists.impl.cpp lists.py
 0 51 main()
 22 7 def main() -> None:
 27 8 xs = [5, 3, 8, 1]
-34 9 xs.append(9)
-37 10 print(xs.pop(), xs.pop(0), xs)
-50 11 xs.insert(1, 7)
-52 12 xs.insert(-100, 0)
-54 13 xs.insert(100, 4)
-57 14 print(xs, xs.index(8), xs.count(3))
-65 15 xs.extend([2, 2])
-67 16 xs.extend(xs)
-70 17 xs.remove(2)
-73 18 print(xs, len(xs))
-76 19 ys = xs.copy()
-79 20 ys.sort()
-81 21 print(ys, xs[1:4], xs[:2], xs[-3:], xs[2:], xs[5:1], xs[:])
-87 22 ys.reverse()
-89 23 print(ys, sorted(xs), sorted(xs, reverse=True))
-93 24 del ys[0]
-96 25 del ys[-1]
-99 26 print(ys)
-103 27 words = ["pear", "fig", "apple", "fig"]
-105 28 words.sort()
-108 29 print(words, min(words), max(words), words.index("fig"))
-131 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
-133 31 fs.sort(reverse=True)
-136 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
-151 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
-160 34 flags = [True, False, True]
-162 35 flags[1] = True
-164 36 flags.append(False)
-166 37 print(flags, flags[0], flags.count(True), True in flags)
-170 38 grow = [1, 2]
-172 39 alias = grow
-174 40 grow += [3]
-175 41 grow += grow
-176 42 alias *= 2
+28 9 xs.append(9)
+36 10 print(xs.pop(), xs.pop(0), xs)
+49 11 xs.insert(1, 7)
+51 12 xs.insert(-100, 0)
+53 13 xs.insert(100, 4)
+56 14 print(xs, xs.index(8), xs.count(3))
+64 15 xs.extend([2, 2])
+66 16 xs.extend(xs)
+69 17 xs.remove(2)
+72 18 print(xs, len(xs))
+75 19 ys = xs.copy()
+78 20 ys.sort()
+80 21 print(ys, xs[1:4], xs[:2], xs[-3:], xs[2:], xs[5:1], xs[:])
+86 22 ys.reverse()
+88 23 print(ys, sorted(xs), sorted(xs, reverse=True))
+92 24 del ys[0]
+95 25 del ys[-1]
+98 26 print(ys)
+102 27 words = ["pear", "fig", "apple", "fig"]
+104 28 words.sort()
+107 29 print(words, min(words), max(words), words.index("fig"))
+130 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
+132 31 fs.sort(reverse=True)
+135 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
+150 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
+159 34 flags = [True, False, True]
+161 35 flags[1] = True
+162 36 flags.append(False)
+163 37 print(flags, flags[0], flags.count(True), True in flags)
+167 38 grow = [1, 2]
+169 39 alias = grow
+171 40 grow += [3]
+173 41 grow += grow
+175 42 alias *= 2
 177 43 print(grow, alias, len(alias))
 183 44 zs: list[int] = []
 185 45 zs.clear()
 187 46 if len(sys.argv) > 0:
 189 47 print(zs.pop())
-f 23 199 7 main
+f 23 197 7 main

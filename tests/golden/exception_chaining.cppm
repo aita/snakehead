@@ -23,7 +23,7 @@ struct Exit : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L16: def __enter__(self) -> "Exit":
-    Exit* enter_();
+    SNK_SMALL Exit* enter_();
 
     // L19: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
@@ -32,7 +32,7 @@ struct Exit : snakehead::Object {
 };
 
 // L7: def describe(e: BaseException) -> None:
-void describe(snakehead::BaseException* e);
+SNK_SMALL void describe(snakehead::BaseException* e);
 
 // L11: def fail_inside() -> None:
 void fail_inside();

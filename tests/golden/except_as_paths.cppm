@@ -23,10 +23,10 @@ struct Quiet : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L7: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L10: def __exit__(self, t: object, v: object, tb: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -37,10 +37,10 @@ struct Swallow : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L15: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L18: def __exit__(self, t: object, v: object, tb: object) -> bool:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -52,7 +52,7 @@ struct Node : snakehead::Object {
     snakehead::Int v{};
 
     // L23: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -6,4 +6,4 @@ class Shape: heap
   def __init__(sides: int) -> None: may raise RecursionError; noalloc; escapes sides
   def label() -> str: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface d9b25be4e77d95dbb14d2f58c3048c75
+cpp-interface f5a351135e9346a0279b26ab52de69c2

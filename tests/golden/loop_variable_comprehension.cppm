@@ -21,7 +21,7 @@ struct C : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L5: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };

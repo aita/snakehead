@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::except_as_paths {
 
 // L7: def __enter__(self) -> None:
-void Quiet::enter_()
+SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "except_as_paths.py", 7};
     SNK_FRAME(void);
@@ -26,7 +26,7 @@ void Quiet::enter_()
 }
 
 // L10: def __exit__(self, t: object, v: object, tb: object) -> None:
-bool Quiet::exit_(snakehead::BaseException*)
+SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "except_as_paths.py", 10};
     SNK_FRAME(bool);
@@ -45,7 +45,7 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type,
                                               snakehead::object_offset_of<Quiet>};
 
 // L15: def __enter__(self) -> None:
-void Swallow::enter_()
+SNK_SMALL void Swallow::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "except_as_paths.py", 15};
     SNK_FRAME(void);
@@ -53,7 +53,7 @@ void Swallow::enter_()
 }
 
 // L18: def __exit__(self, t: object, v: object, tb: object) -> bool:
-bool Swallow::exit_(snakehead::BaseException*)
+SNK_SMALL bool Swallow::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "except_as_paths.py", 18};
     SNK_FRAME(bool);
@@ -71,7 +71,7 @@ const snakehead::Descriptor Swallow::descriptor{"Swallow", nullptr, &Swallow::gc
                                                 snakehead::object_offset_of<Swallow>};
 
 // L23: def __init__(self, v: int) -> None:
-void Node::init_(snakehead::Int v)
+SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "except_as_paths.py", 23};
     SNK_FRAME(void);
@@ -130,14 +130,24 @@ snakehead::Int quiet(Node* n)
     static constexpr snakehead::Function fn_{"quiet", "except_as_paths.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Quiet>,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::stack<Quiet> quiet_obj;
-    snakehead::with_(snk_fn_, 38, quiet_obj.make(), [&](void) {
-        SNK_FRAME(void);
-        if (!(n != nullptr)) {
-            snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
-            SNK_CHECK(39);
-        }
-    });
+    snakehead::shadow::root<1>(snk_roots_, quiet_obj);
+    {
+        auto&& snk_held_1 = quiet_obj.make();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 38, snk_held_1, [&](void) {
+            SNK_FRAME(void);
+            if (!(n != nullptr)) {
+                snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
+                SNK_CHECK(39);
+                snakehead::shadow::safe_point();
+            }
+        });
+    }
     SNK_PASS
     return n->v;
 }
@@ -148,16 +158,25 @@ snakehead::Int swallowed(Node* n)
     static constexpr snakehead::Function fn_{"swallowed", "except_as_paths.py", 43};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Swallow>,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::stack<Swallow> swallow_obj;
+    snakehead::shadow::root<1>(snk_roots_, swallow_obj);
     if (n == nullptr) {
         return -1;
     }
-    snakehead::with_(snk_fn_, 46, swallow_obj.make(), [&](void) {
-        SNK_FRAME(void);
-        // L47: raise ValueError("lost")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lost"))),
-                  47);
-    });
+    {
+        auto&& snk_held_2 = swallow_obj.make();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 46, snk_held_2, [&](void) {
+            SNK_FRAME(void);
+            // L47: raise ValueError("lost")
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lost"))),
+                      47);
+        });
+    }
     SNK_PASS
     return n->v;
 }

@@ -22,47 +22,47 @@ f 22 38 11 wrapper
 56 14 return wrapper
 f 47 57 8 twice
 59 21 def wrapper(x: int) -> int:
-69 22 for _ in range(n):
-95 23 x = f(x)
-104 22 for _ in range(n):
-109 23 x = f(x)
-116 24 return x
-f 60 117 21 wrapper
-125 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-130 21 def wrapper(x: int) -> int:
-131 26 return wrapper
-f 126 132 20 deco
-140 17 def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-147 18 print("repeat", n)
-150 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-151 28 return deco
-f 141 152 17 repeat
-154 34 def wrapper(n: int) -> int:
-161 35 if n not in cache:
-164 36 cache[n] = f(n)
-177 37 return cache[n]
-f 155 178 34 wrapper
-187 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
-192 32 cache: dict[int, int] = {}
-193 34 def wrapper(n: int) -> int:
-194 39 return wrapper
-f 188 195 31 memo
-202 42 @twice
-207 45 return x + 1
-f 203 208 42 inc
-211 48 @memo
-217 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 212 233 48 fib
-240 61 @log
-245 63 return str(x) * 2
-f 241 246 61 s
-253 66 def main() -> None:
-260 67 print(inc(1), fib(40), s(4))
-f 254 278 66 main
-281 43 @repeat(3)
-309 42 @twice
-317 48 @memo
-325 61 @log
-337 70 main()
-f 282 339 1 <module>
-342 43 @repeat(3)
+66 22 for _ in range(n):
+91 23 x = f(x)
+100 22 for _ in range(n):
+105 23 x = f(x)
+112 24 return x
+f 60 113 21 wrapper
+121 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+126 21 def wrapper(x: int) -> int:
+127 26 return wrapper
+f 122 128 20 deco
+136 17 def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+143 18 print("repeat", n)
+146 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+147 28 return deco
+f 137 148 17 repeat
+150 34 def wrapper(n: int) -> int:
+157 35 if n not in cache:
+160 36 cache[n] = f(n)
+170 37 return cache[n]
+f 151 171 34 wrapper
+180 31 def memo(f: Callable[[int], int]) -> Callable[[int], int]:
+185 32 cache: dict[int, int] = {}
+186 34 def wrapper(n: int) -> int:
+187 39 return wrapper
+f 181 188 31 memo
+195 42 @twice
+200 45 return x + 1
+f 196 201 42 inc
+204 48 @memo
+210 50 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 205 226 48 fib
+233 61 @log
+238 63 return str(x) * 2
+f 234 239 61 s
+246 66 def main() -> None:
+253 67 print(inc(1), fib(40), s(4))
+f 247 266 66 main
+269 43 @repeat(3)
+292 42 @twice
+298 48 @memo
+304 61 @log
+312 70 main()
+f 270 314 1 <module>
+317 43 @repeat(3)

@@ -40,24 +40,19 @@ snakehead::Int outer(std::variant<snakehead::Int, std::monostate> x_arg)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
-              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, x);
     x->value = snakehead::shaded(x_arg);
-    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int()> f = f_closure_0{x};
-    snakehead::shadow::root<1>(snk_roots_, f);
     if (x->value.index() == 1) {
         x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                    std::variant<snakehead::Int,
                                                                                    std::monostate>{std::in_place_index<0>, 10});
-        snakehead::shadow::root<0>(snk_roots_, x);
-        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     // L13: y = x + f()
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 13);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::Int tmp_1 = *std::get_if<0>(&x->value);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -94,20 +89,17 @@ snakehead::Int two(std::variant<snakehead::Int, std::monostate> x_arg)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
-              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, x);
     x->value = snakehead::shaded(x_arg);
-    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int()> f = f_closure_1{x};
-    snakehead::shadow::root<1>(snk_roots_, f);
     if (x->value.index() == 1) {
         return 0;
     }
-    snakehead::shadow::safe_point();
     // L28: return x + f()
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 28);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::Int tmp_1 = *std::get_if<0>(&x->value);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -142,39 +134,31 @@ snakehead::Int f()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
-              snakehead::fn<void()>);
-    snakehead::shadow::root<0>(snk_roots_, x);
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::safe_point();
     snakehead::fn<void()> clear = clear_closure_2{x};
-    snakehead::shadow::root<1>(snk_roots_, clear);
     if (x->value.index() == 1) {
         x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                    std::variant<snakehead::Int,
                                                                                    std::monostate>{std::in_place_index<0>, 3});
-        snakehead::shadow::root<0>(snk_roots_, x);
-        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+              snakehead::fn<void()>);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, clear);
     clear();
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: x += 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 44);
-    snakehead::shadow::safe_point();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&x->value) + 1});
-    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
     // L45: return x
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 45);
-    snakehead::shadow::safe_point();
     return *std::get_if<0>(&x->value);
 }
 
@@ -200,31 +184,24 @@ snakehead::Int g()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
-              snakehead::fn<void()>);
-    snakehead::shadow::root<0>(snk_roots_, x);
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::safe_point();
     snakehead::fn<void()> clear = clear_closure_3{x};
-    snakehead::shadow::root<1>(snk_roots_, clear);
     if (x->value.index() == 1) {
         x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                    std::variant<snakehead::Int,
                                                                                    std::monostate>{std::in_place_index<0>, 3});
-        snakehead::shadow::root<0>(snk_roots_, x);
-        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     // L57: x += 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 57);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, std::monostate>>*,
+              snakehead::fn<void()>);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, clear);
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&x->value) + 1});
-    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
     clear();
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -232,7 +209,6 @@ snakehead::Int g()
     snakehead::shadow::safe_point();
     // L59: return x + 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 59);
-    snakehead::shadow::safe_point();
     return *std::get_if<0>(&x->value) + 1;
 }
 

@@ -42,15 +42,11 @@ void load(snakehead::str name)
             snakehead::str snk_h_ftype_attr_11_12 = snk_h_ftype_name_11_12.slice(snk_h_ftype_name_11_12.rfind(".") + 1,
                                                                                  snakehead::len(snk_h_ftype_name_11_12));
             snakehead::shadow::root<4>(snk_roots_, snk_h_ftype_attr_11_12);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_ftype_name_11_12);
             snakehead::shadow::safe_point();
             if (snakehead::len(snk_h_ftype_attr_11_12) > 4 && snk_h_ftype_attr_11_12.startswith("__") && snk_h_ftype_attr_11_12.endswith("__")) {
-                snakehead::shadow::root<4>(snk_roots_, snk_h_ftype_attr_11_12);
                 // L11: reflect.find_type(name, Plugin)
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
                           11);
-            } else {
-                snakehead::shadow::root<4>(snk_roots_, snk_h_ftype_attr_11_12);
             }
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
@@ -147,11 +143,11 @@ void load(snakehead::str name)
     std::int64_t snk_h_tcall_arg0_18_8 = 3;
     if (snk_h_tcall_type_18_8 == &::snk::addons::Upper::descriptor) {
         snakehead::shadow::root<5>(snk_roots_,
-                                   snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Upper>(), snk_h_tcall_arg0_18_8));
+                                   snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Upper>(), snakehead::small(snk_h_tcall_arg0_18_8)));
         SNK_CHECK(18);
     } else if (snk_h_tcall_type_18_8 == &::snk::addons::Plugin::descriptor) {
         snakehead::shadow::root<5>(snk_roots_,
-                                   snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Plugin>(), snk_h_tcall_arg0_18_8));
+                                   snk_h_tcall_value_18_8 = snakehead::init(snakehead::make<::snk::addons::Plugin>(), snakehead::small(snk_h_tcall_arg0_18_8)));
         SNK_CHECK(18);
     } else {
         // L18: t(3)
@@ -198,23 +194,17 @@ void load(snakehead::str name)
                           21);
             } else if (snk_h_rmeth_name_21_16 == "shout") {
                 if (snakehead::is<::snk::addons::Upper>(snk_h_rmeth_obj_21_16)) {
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_rmeth_obj_21_16);
                     // L21: reflect.method(p, "shout", str, str)
                     SNK_REQUIRE((snakehead::narrowed_ok<::snk::addons::Upper, ::snk::addons::Plugin>(snk_h_rmeth_obj_21_16, nullptr)),
                                 21);
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_rmeth_obj_21_16);
-                    snakehead::shadow::safe_point();
                     snakehead::shadow::root<11>(snk_roots_,
                                                 snk_h_rmeth_value_21_16 = snakehead::bind_method(snakehead::narrowed_cast<::snk::addons::Upper, ::snk::addons::Plugin>(snk_h_rmeth_obj_21_16), &::snk::addons::Upper::shout));
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_rmeth_obj_21_16);
                     snakehead::shadow::safe_point();
                 } else {
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_rmeth_obj_21_16);
                     // L21: reflect.method(p, "shout", str, str)
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)) + "' object has no attribute '" + snk_h_rmeth_name_21_16 + "'")),
                               21);
                 }
-                snakehead::shadow::safe_point();
             } else {
                 // L21: reflect.method(p, "shout", str, str)
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)) + "' object has no attribute '" + snk_h_rmeth_name_21_16 + "'")),

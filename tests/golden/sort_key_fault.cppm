@@ -29,7 +29,7 @@ struct E : snakehead::Exception {
 snakehead::Int k(snakehead::Int v);
 
 // L15: def k2(v: int) -> int:
-snakehead::Int k2(snakehead::Int v);
+SNK_SMALL snakehead::Int k2(snakehead::Int v);
 
 // L32: lambda v:
 struct lambda_closure_0 {

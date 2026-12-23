@@ -91,7 +91,6 @@ template <class T> snakehead::Int Node<T>::total()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(18);
         snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, snakehead::Int(1)));
-        snakehead::shadow::root<0>(snk_roots_, n);
         snakehead::shadow::root<1>(snk_roots_, cur = cur->nxt);
     }
     return n;

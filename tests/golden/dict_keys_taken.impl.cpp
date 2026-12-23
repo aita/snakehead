@@ -110,7 +110,6 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, ks);
     snakehead::shadow::safe_point();
     d.set("z", 9);
-    snakehead::shadow::safe_point();
     snakehead::print(ks, d.keys_view().list());
     snakehead::shadow::root<11>(snk_roots_, ks);
     snakehead::shadow::unroot<0>(snk_roots_);

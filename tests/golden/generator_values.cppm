@@ -33,7 +33,7 @@ struct Stop : snakehead::Exception {
     snakehead::Int code{};
 
     // L11: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,7 +45,7 @@ struct Tree : snakehead::Object {
     snakehead::Int value{};
     snakehead::list<Tree*> kids{};
 
-    void init_(snakehead::Int value, snakehead::list<Tree*> kids);
+    SNK_SMALL void init_(snakehead::Int value, snakehead::list<Tree*> kids);
 
     snakehead::Iterator<snakehead::Int>* walk();
 
@@ -69,7 +69,7 @@ struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Iterator<snakehead::Int>* corners() override;
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* corners() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

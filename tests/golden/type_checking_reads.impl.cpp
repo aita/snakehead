@@ -29,7 +29,7 @@ void Holder::init_(double pi)
 }
 
 // L67: def get(self) -> float:
-double Holder::get()
+SNK_SMALL double Holder::get()
 {
     static constexpr snakehead::Function fn_{"get", "type_checking_reads.py", 67};
     SNK_FRAME(double);
@@ -87,6 +87,7 @@ double half()
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::print("before");
+    snakehead::shadow::safe_point();
     // L25: return pi / 2.0
     if (true) {
         // L25: pi / 2.0
@@ -139,7 +140,7 @@ double cond(bool b)
 }
 
 // L74: def scale(pi: float) -> float:
-double scale(double pi)
+SNK_SMALL double scale(double pi)
 {
     static constexpr snakehead::Function fn_{"scale", "type_checking_reads.py", 74};
     SNK_FRAME(double);
@@ -205,7 +206,6 @@ void snk_h_top()
             bool is_template_1 = ::snk::type_checking_reads::is_template(std::variant<::snk::string::Template*,
                                                                          snakehead::Int>{std::in_place_index<1>, 1});
             SNK_CHECK(45);
-            snakehead::shadow::safe_point();
             snakehead::print(is_template_1);
             snakehead::shadow::safe_point();
         },

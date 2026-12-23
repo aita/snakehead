@@ -52,17 +52,8 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "generic_base_members.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, item);
     this->item = snakehead::stored<T>(this, item);
-    snakehead::shadow::root<1>(snk_roots_, item);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L13: def size(self) -> int:
@@ -132,10 +123,10 @@ struct IntBox : Box<snakehead::Int> {
     static const snakehead::Descriptor descriptor;
 
     // L30: def set(self, item: int) -> int:
-    snakehead::Int set(snakehead::Int item);
+    SNK_SMALL snakehead::Int set(snakehead::Int item);
 
     // L35: def add(self, x: int) -> int:
-    snakehead::Int add(snakehead::Int x);
+    SNK_SMALL snakehead::Int add(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -148,7 +139,7 @@ struct Late : Box<snakehead::Int> {
     snakehead::Int after{};
 
     // L42: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -259,10 +250,6 @@ template <class A, class B> void Pair<A, B>::init_(A a, B b)
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     this->a = snakehead::stored<A>(this, a);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 template <class A, class B> void Pair<A, B>::trace_fields(snakehead::Tracer& t) const

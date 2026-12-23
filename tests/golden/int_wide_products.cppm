@@ -22,7 +22,7 @@ export namespace snk::int_wide_products {
 constexpr std::int64_t GOLDEN = std::int64_t{2654435761};
 
 // L12: def mix(seed: int) -> int:
-snakehead::Int mix(snakehead::Int seed);
+SNK_SMALL snakehead::Int mix(snakehead::Int seed);
 
 // L16: def main() -> None:
 void main();

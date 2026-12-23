@@ -6,4 +6,4 @@ def label(n: int, s: str) -> str: may raise MemoryError, OverflowError, Recursio
 def main() -> None: may raise TypeError, IndexError, ValueError, KeyboardInterrupt, RecursionError, MemoryError, OverflowError, StopIteration; may allocate
 def $init() -> None: may raise TypeError, IndexError, ValueError, KeyboardInterrupt, RecursionError, MemoryError, OverflowError, StopIteration; may allocate
 def $start() -> None: may raise TypeError, IndexError, ValueError, KeyboardInterrupt, RecursionError, MemoryError, OverflowError, StopIteration; may allocate
-cpp-interface 950c842021334222b830a278a6aa996e
+cpp-interface c1e7bf2a4aec96baeda39f17846cf942

@@ -14,27 +14,21 @@ import snakehead;
 namespace snk::fault_constrained_generic_line {
 
 // L11: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_constrained_generic_line.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
     // L12: print(scaled(2, 3), scaled(1.5, 2))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int scaled_1 = ::snk::fault_constrained_generic_line::scaled<snakehead::Int>(2, 3);
-    snakehead::shadow::root<0>(snk_roots_, scaled_1);
     SNK_CHECK(12);
-    snakehead::shadow::safe_point();
     double scaled_2 = ::snk::fault_constrained_generic_line::scaled<double>(1.5, 2);
     SNK_CHECK(12);
     snakehead::print(scaled_1, scaled_2);
-    snakehead::shadow::root<0>(snk_roots_, scaled_1);
-    snakehead::shadow::safe_point();
     // L13: print(scaled(2.5, -1))
     double scaled_3 = ::snk::fault_constrained_generic_line::scaled<double>(2.5, -1);
     SNK_CHECK(13);
     snakehead::print(scaled_3);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::fault_constrained_generic_line

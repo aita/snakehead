@@ -103,25 +103,25 @@ struct Job : snakehead::Object {
 };
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
-snakehead::Int speed(snakehead::str m);
+SNK_SMALL snakehead::Int speed(snakehead::str m);
 
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
-snakehead::str pick(snakehead::Int n);
+SNK_SMALL snakehead::str pick(snakehead::Int n);
 
 // L35: def shade(c: Color) -> str:
-snakehead::str shade(Color c);
+SNK_SMALL snakehead::str shade(Color c);
 
 // L46: def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
-snakehead::str dice(snakehead::Int d);
+SNK_SMALL snakehead::str dice(snakehead::Int d);
 
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
-bool warm(Color c);
+SNK_SMALL bool warm(Color c);
 
 // L56: def flag(on: Literal[True]) -> str:
-snakehead::str flag(bool on);
+SNK_SMALL snakehead::str flag(bool on);
 
 // L60: def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
-snakehead::str first_word(snakehead::str w);
+SNK_SMALL snakehead::str first_word(snakehead::str w);
 
 // L73: def main() -> None:
 void main();

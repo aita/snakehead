@@ -24,22 +24,22 @@ struct Shape : snakehead::Object {
     snakehead::Int size{};
 
     // L9: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     // L12: def area(self) -> int:
     virtual snakehead::Int area();
 
     // L15: def scaled(self, k: int) -> int:
-    snakehead::Int scaled(snakehead::Int k);
+    SNK_SMALL snakehead::Int scaled(snakehead::Int k);
 
     // L18: def describe(self, prefix: str, n: int) -> str:
-    snakehead::str describe(snakehead::str prefix, snakehead::Int n);
+    SNK_SMALL snakehead::str describe(snakehead::str prefix, snakehead::Int n);
 
     // L21: def reset(self) -> None:
-    void reset();
+    SNK_SMALL void reset();
 
     // L25: def double(self) -> int:
-    snakehead::Int double_();
+    SNK_SMALL snakehead::Int double_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -50,10 +50,10 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L30: def area(self) -> int:
-    snakehead::Int area() override;
+    SNK_SMALL snakehead::Int area() override;
 
     // L33: def diagonal(self) -> float:
-    double diagonal();
+    SNK_SMALL double diagonal();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

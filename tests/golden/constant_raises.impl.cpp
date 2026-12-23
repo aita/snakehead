@@ -25,18 +25,14 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int x;
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L8: x = 1 // 0
             snakehead::Int floordiv_1{};
-            snakehead::shadow::root<1>(snk_roots_, floordiv_1);
             SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(0), floordiv_1), 8);
-            snakehead::shadow::root<1>(snk_roots_, floordiv_1);
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, x = floordiv_1);
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
@@ -54,8 +50,7 @@ void main()
             // L13: x = 1 % 0
             std::int64_t mod64_1{};
             SNK_REQUIRE(snakehead::mod64(1, 0, mod64_1), 13);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, x = mod64_1);
+            snakehead::shadow::root<0>(snk_roots_, x = snakehead::small(mod64_1));
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
             snakehead::shadow::safe_point();
@@ -71,10 +66,7 @@ void main()
             SNK_FRAME(void);
             // L18: x = 1 << -1
             snakehead::Int lshift_1{};
-            snakehead::shadow::root<2>(snk_roots_, lshift_1);
             SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(-1), lshift_1), 18);
-            snakehead::shadow::root<2>(snk_roots_, lshift_1);
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, x = lshift_1);
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
@@ -92,10 +84,7 @@ void main()
             SNK_FRAME(void);
             // L24: x = a >> -2
             snakehead::Int rshift_1{};
-            snakehead::shadow::root<3>(snk_roots_, rshift_1);
-            SNK_REQUIRE(snakehead::rshift(snakehead::Int(a), snakehead::Int(-2), rshift_1), 24);
-            snakehead::shadow::root<3>(snk_roots_, rshift_1);
-            snakehead::shadow::safe_point();
+            SNK_REQUIRE(snakehead::rshift(snakehead::small(a), snakehead::Int(-2), rshift_1), 24);
             snakehead::shadow::root<0>(snk_roots_, x = rshift_1);
             snakehead::print("no", x);
             snakehead::shadow::root<0>(snk_roots_, x);
@@ -112,11 +101,11 @@ void main()
             SNK_FRAME(void);
             // L29: print("no", int("10", 1))
             snakehead::Int tmp_1 = snakehead::parse_int_base("10", 1);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
             SNK_CHECK(29);
             snakehead::shadow::safe_point();
             snakehead::print("no", tmp_1);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -131,7 +120,6 @@ void main()
             // L33: print("no", 1.5 / 0.0)
             double div_1{};
             SNK_REQUIRE(snakehead::div(1.5, 0.0, div_1), 33);
-            snakehead::shadow::safe_point();
             snakehead::print("no", div_1);
             snakehead::shadow::safe_point();
         },

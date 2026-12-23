@@ -597,7 +597,7 @@ public:
         }
     }
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
 
     // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
     // insertion (another thread's too, SPEC.md 5.3 T7) may move.
@@ -886,7 +886,7 @@ public:
     explicit dict_keys(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
         check_lookup(key);
@@ -927,7 +927,7 @@ public:
     explicit dict_values(DictObject<K, V>* o) : o_(o), serial_(detail::next_view_serial()) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     std::uint64_t serial() const { return serial_; }
     ::snakehead::list<V> list() const
     {
@@ -955,7 +955,7 @@ public:
     explicit dict_items(DictObject<K, V>* o) : o_(o) {}
     iterator begin() const { return {o_}; }
     iterator end() const { return {o_}; }
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     // (k, v) in d.items(): the key's entry, its value equal (CPython compares the value by ==)
     bool contains(const std::pair<K, V>& kv) const;   // after py_eq, below
     ::snakehead::list<std::pair<K, V>> list() const
@@ -1125,7 +1125,7 @@ public:
             add(item);
     }
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
         check_key(item);

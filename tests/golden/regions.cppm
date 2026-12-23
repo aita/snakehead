@@ -37,7 +37,7 @@ struct Payload : snakehead::Object {
     void init_(snakehead::Int seed);
 
     // L22: def total(self) -> int:
-    snakehead::Int total();
+    SNK_SMALL snakehead::Int total();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,7 +49,7 @@ struct Boom : snakehead::Exception {
     snakehead::member<Payload> payload{};
 
     // L27: def __init__(self, payload: Payload) -> None:
-    void init_(Payload* payload);
+    SNK_SMALL void init_(Payload* payload);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -61,13 +61,13 @@ struct Scope : snakehead::Object {
     snakehead::member<Payload> payload{};
 
     // L33: def __init__(self, payload: Payload) -> None:
-    void init_(Payload* payload);
+    SNK_SMALL void init_(Payload* payload);
 
     // L36: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L39: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -80,7 +80,7 @@ struct Saved : snakehead::Object {
     snakehead::list<Payload*> payloads{};
 
     // L92: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -393,14 +393,14 @@ struct faulty final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 };
 
 // L96: def new_saved() -> Saved:
-Saved* new_saved();
+SNK_SMALL Saved* new_saved();
 
 // L134: def saved_total(sink: Saved) -> int:
 snakehead::Int saved_total(Saved* sink);
 
 // L141: def garbage(seed: int) -> Payload:
 // Heap garbage for the driver (churn's stays in its frame).
-Payload* garbage(snakehead::Int seed);
+SNK_SMALL Payload* garbage(snakehead::Int seed);
 
 // L146: def churn(r: int) -> int:
 // Garbage for the collector.

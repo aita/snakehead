@@ -17,9 +17,9 @@ import snakehead;
 export namespace snk::long_line_string_brackets {
 
 // L5: def show(a: str, b: str) -> None:
-void show(snakehead::str a, snakehead::str b);
+SNK_SMALL void show(snakehead::str a, snakehead::str b);
 
 // L9: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::long_line_string_brackets

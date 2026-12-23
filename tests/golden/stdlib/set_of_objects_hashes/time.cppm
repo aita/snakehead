@@ -30,6 +30,6 @@ export namespace snk::time {
 // perf_counter() -> float
 //
 // Performance counter for benchmarking.
-double perf_counter();
+SNK_SMALL double perf_counter();
 
 }  // namespace snk::time

@@ -30,7 +30,7 @@ struct Bad : snakehead::Exception {
     snakehead::Int code{};
 
     // L13: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,7 +44,7 @@ struct Base : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L19: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L24: def describe(self) -> str:
     virtual snakehead::str describe();
@@ -59,10 +59,10 @@ struct Half : Base {
     bool on{};
 
     // L29: def __init__(self, on: bool) -> None:
-    void init_(bool on);
+    SNK_SMALL void init_(bool on);
 
     // L36: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -74,7 +74,7 @@ struct Matched : Base {
     snakehead::str kind{};
 
     // L41: def __init__(self, kind: str) -> None:
-    void init_(snakehead::str kind);
+    SNK_SMALL void init_(snakehead::str kind);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -97,10 +97,10 @@ struct Quiet : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L63: def __enter__(self) -> "Quiet":
-    Quiet* enter_();
+    SNK_SMALL Quiet* enter_();
 
     // L66: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -136,11 +136,7 @@ template <class T> void Holder<T>::init_(T item, bool ready)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 79};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, item);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     if (ready) {
         Base::init_(snakehead::len(items));
         SNK_CHECK(82);
@@ -174,7 +170,7 @@ struct A : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L86: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -194,7 +190,7 @@ struct C : B {
     snakehead::Int c{};
 
     // L95: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -206,7 +202,7 @@ struct D : C {
     snakehead::Int d{};
 
     // L104: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -221,7 +217,7 @@ struct Checked : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L110: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L116: def check(self) -> None:
     virtual void check();
@@ -247,13 +243,13 @@ struct Lazy : Picky {
     snakehead::list<snakehead::str> mine{};
 
     // L128: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L134: def show(b: Base) -> str:
-snakehead::str show(Base* b);
+SNK_SMALL snakehead::str show(Base* b);
 
 // L138: def churn(count: int) -> None:
 void churn(snakehead::Int count);

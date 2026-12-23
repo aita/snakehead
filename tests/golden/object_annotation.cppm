@@ -22,10 +22,10 @@ struct N : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L7: def __enter__(self) -> int:
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     // L10: def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -34,13 +34,13 @@ inline snakehead::Any y{};
 inline snakehead::Int n{};
 
 // L14: def f(x: object) -> str:
-snakehead::str f(snakehead::Any x);
+SNK_SMALL snakehead::str f(snakehead::Any x);
 
 // L22: def g(xs: list[object]) -> int:
-snakehead::Int g(snakehead::list<snakehead::Any> xs);
+SNK_SMALL snakehead::Int g(snakehead::list<snakehead::Any> xs);
 
 // L26: def h(a: Any) -> object:
-snakehead::Any h(snakehead::Any a);
+SNK_SMALL snakehead::Any h(snakehead::Any a);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

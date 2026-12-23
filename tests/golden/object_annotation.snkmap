@@ -22,9 +22,9 @@ f 86 91 22 g
 f 95 100 26 h
 103 30 y: object = 3
 115 31 with N() as n:
-123 32 print(n)
-l 119 125
-127 31 with N() as n:
-129 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-f 104 167 1 <module>
-170 30 y: object = 3
+122 32 print(n)
+l 119 124
+126 31 with N() as n:
+128 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 104 166 1 <module>
+169 30 y: object = 3

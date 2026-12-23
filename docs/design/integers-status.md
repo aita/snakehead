@@ -47,6 +47,10 @@ built" and section 7. The last steps were:
 - A `u64` dict key at or above 2**63 hashes as the int it is, not as the negative `int64` its
   bits read as (`tests/runtime/int_release.cpp`).
 
+- What a program pays by default, on loads a host drives (integers.md section 9): masked arithmetic in 64 bits that
+  wrap, the slow paths out of line, small functions inlined; random programs against CPython
+  (`tests/int_fuzz_test.py`).
+
 ## Left, smallest first
 
 1. **Not measured**: MSVC (no Windows here), several heaps; the repository has no CI

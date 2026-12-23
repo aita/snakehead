@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::visibility {
 
 // L10: def __init__(self, base: int) -> None:
-void Helper_::init_(snakehead::Int base)
+SNK_SMALL void Helper_::init_(snakehead::Int base)
 {
     static constexpr snakehead::Function fn_{"__init__", "visibility.py", 10};
     SNK_FRAME(void);
@@ -27,13 +27,11 @@ void Helper_::init_(snakehead::Int base)
 }
 
 // L13: def apply(self, x: int) -> int:
-snakehead::Int Helper_::apply(snakehead::Int x)
+SNK_SMALL snakehead::Int Helper_::apply(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"apply", "visibility.py", 13};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return snakehead::own::add<2>(base, x * snakehead::Int(SCALE));
 }
 
@@ -50,7 +48,7 @@ const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, &Helper_::gc
                                                 snakehead::object_offset_of<Helper_>};
 
 // L17: def _shifted(x: int) -> int:
-snakehead::Int _shifted(snakehead::Int x)
+SNK_SMALL snakehead::Int _shifted(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"_shifted", "visibility.py", 17};
     SNK_FRAME(snakehead::Int);
@@ -63,26 +61,18 @@ snakehead::Int _shifted(snakehead::Int x)
 namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
-snakehead::Int compute(snakehead::Int x)
+SNK_SMALL snakehead::Int compute(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"compute", "visibility.py", 21};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::stack<Helper_>, snakehead::Int, Helper_*);
-    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::stack<Helper_> _helper_obj;
-    snakehead::shadow::root<1>(snk_roots_, _helper_obj);
     // L22: return _Helper(_shifted(x)).apply(x)
     snakehead::Int _shifted_1 = ::snk::visibility::_shifted(x);
-    snakehead::shadow::root<2>(snk_roots_, _shifted_1);
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
     Helper_* _helper_1 = snakehead::init(_helper_obj.make(), _shifted_1);
-    snakehead::shadow::root<3>(snk_roots_, _helper_1);
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
     snakehead::Int apply_1 = _helper_1->apply(x);
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(22);
     return apply_1;
 }
@@ -94,16 +84,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L26: print(compute(2), compute(-1))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int compute_1 = ::snk::visibility::compute(2);
-    snakehead::shadow::root<0>(snk_roots_, compute_1);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     snakehead::Int compute_2 = ::snk::visibility::compute(-1);
     SNK_CHECK(26);
     snakehead::print(compute_1, compute_2);
-    snakehead::shadow::root<0>(snk_roots_, compute_1);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::visibility

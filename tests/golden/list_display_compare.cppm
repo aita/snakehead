@@ -35,10 +35,10 @@ struct B : A {
 inline B* b{};
 
 // L11: def f(xs: list[A], b: B) -> bool:
-bool f(snakehead::list<A*> xs, B* b);
+SNK_SMALL bool f(snakehead::list<A*> xs, B* b);
 
 // L15: def g(xs: list[A], b: B) -> bool:
-bool g(snakehead::list<A*> xs, B* b);
+SNK_SMALL bool g(snakehead::list<A*> xs, B* b);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

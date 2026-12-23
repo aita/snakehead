@@ -173,7 +173,6 @@ void snk_h_top()
             snakehead::shadow::root<2>(snk_roots_, tmp_2);
             SNK_CHECK(7);
             ::snk::nan_elements_dynamic::d = snakehead::stored_global<snakehead::Any>(tmp_2);
-            snakehead::shadow::root<2>(snk_roots_, tmp_2);
             SNK_CHECK(7);
             // L8: s = {1.0, 2.0}
             snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
@@ -181,7 +180,6 @@ void snk_h_top()
             snakehead::shadow::root<3>(snk_roots_, tmp_3);
             SNK_CHECK(8);
             ::snk::nan_elements_dynamic::s = snakehead::stored_global<snakehead::Any>(tmp_3);
-            snakehead::shadow::root<3>(snk_roots_, tmp_3);
             SNK_CHECK(8);
             // L9: print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
             bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",

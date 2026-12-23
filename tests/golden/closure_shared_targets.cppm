@@ -24,13 +24,13 @@ struct Box : snakehead::Object {
     snakehead::str label{};
 
     // L60: def __init__(self, label: str) -> None:
-    void init_(snakehead::str label);
+    SNK_SMALL void init_(snakehead::str label);
 
     // L63: def __enter__(self) -> "Box":
-    Box* enter_();
+    SNK_SMALL Box* enter_();
 
     // L67: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -42,7 +42,7 @@ struct Oops : snakehead::Exception {
     snakehead::Int code{};
 
     // L81: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

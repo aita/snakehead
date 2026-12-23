@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::global_set_by_call {
 
 // L6: def setx() -> None:
-void setx()
+SNK_SMALL void setx()
 {
     static constexpr snakehead::Function fn_{"setx", "global_set_by_call.py", 6};
     SNK_FRAME(void);
@@ -28,7 +28,7 @@ void setx()
 }
 
 // L11: def show() -> None:
-void show()
+SNK_SMALL void show()
 {
     static constexpr snakehead::Function fn_{"show", "global_set_by_call.py", 11};
     SNK_FRAME(void);
@@ -38,7 +38,7 @@ void show()
 }
 
 // L20: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "global_set_by_call.py", 20};
     SNK_FRAME(void);

@@ -24,6 +24,6 @@ file std_time.impl.cpp std_time.py
 62 17 t = time.time()
 64 18 ns = time.time_ns()
 67 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
-71 20 clock = time.perf_counter
-73 21 print(clock() >= a)
-f 24 76 8 main
+70 20 clock = time.perf_counter
+72 21 print(clock() >= a)
+f 24 75 8 main

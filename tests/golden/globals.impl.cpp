@@ -18,13 +18,12 @@ import score;
 namespace snk::globals {
 
 // L9: def double() -> None:
-void double_()
+SNK_SMALL void double_()
 {
     static constexpr snakehead::Function fn_{"double", "globals.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::globals::LOCAL = snakehead::stored_global<snakehead::Int>(::snk::globals::LOCAL * 2);
-    snakehead::shadow::safe_point();
 }
 
 // L14: def main() -> None:
@@ -65,7 +64,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
         snk_h_comp_21_15.append(snk_h_elt_21_15);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_elt_21_15);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -97,11 +95,8 @@ void snk_h_top()
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
     ::snk::globals::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::score::HISTORY);
-    snakehead::shadow::safe_point();
     ::snk::globals::NAME = snakehead::stored_global<snakehead::str>(::snk::score::NAME);
-    snakehead::shadow::safe_point();
     ::snk::globals::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
-    snakehead::shadow::safe_point();
     ::snk::globals::LOCAL = 1;
 }
 

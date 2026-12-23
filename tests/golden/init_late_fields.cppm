@@ -59,13 +59,13 @@ struct Child : Base {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L31: def __init__(self, seen: list[Base], fail: bool) -> None:
-    void init_(snakehead::list<Base*> seen, bool fail);
+    SNK_SMALL void init_(snakehead::list<Base*> seen, bool fail);
 
     // L37: def describe(self) -> None:
     void describe() override;
 
     // L41: def grow(self, k: int) -> None:
-    void grow(snakehead::Int k);
+    SNK_SMALL void grow(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -78,10 +78,10 @@ struct Shortened : Base {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L47: def __init__(self, seen: list[Base], short: bool) -> None:
-    void init_(snakehead::list<Base*> seen, bool short_);
+    SNK_SMALL void init_(snakehead::list<Base*> seen, bool short_);
 
     // L53: def describe(self) -> None:
-    void describe() override;
+    SNK_SMALL void describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -94,10 +94,10 @@ struct Grand : Child {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L58: def __init__(self, seen: list[Base]) -> None:
-    void init_(snakehead::list<Base*> seen);
+    SNK_SMALL void init_(snakehead::list<Base*> seen);
 
     // L62: def describe(self) -> None:
-    void describe() override;
+    SNK_SMALL void describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

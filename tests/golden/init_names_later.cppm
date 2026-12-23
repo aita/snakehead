@@ -25,9 +25,9 @@ struct Bag : snakehead::Object {
     snakehead::Iterator<snakehead::Int>* items{};
     snakehead::member<Tag> tag{};
 
-    void init_(snakehead::Int n, snakehead::Int step = 10);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::Int step = 10);
 
-    snakehead::Int take();
+    SNK_SMALL snakehead::Int take();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -40,7 +40,7 @@ struct Shelf : snakehead::Object {
     snakehead::Int count{};
 
     // L16: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -52,7 +52,7 @@ struct Tag : snakehead::Object {
     snakehead::str name{};
 
     // L27: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

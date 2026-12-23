@@ -17,7 +17,7 @@ inline snakehead::Int count{};
 inline snakehead::Int first{};
 
 // L7: def current() -> int:
-snakehead::Int current();
+SNK_SMALL snakehead::Int current();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -20,7 +20,7 @@ import functools;
 namespace snk::functools_cache_full {
 
 // L6: @lru_cache(maxsize=10000) def f(x: int) -> int:
-snakehead::Int _decorated_f(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_full.py", 6};
     SNK_FRAME(snakehead::Int);
@@ -53,8 +53,6 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int x)
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         SNK_CHECK(6);
         ::snk::functools_cache_full::snk_h_cache_f.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_result);
         return snk_h_result;
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
@@ -71,8 +69,6 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int x)
             ::snk::functools_cache_full::snk_h_cache_f.drop_first();
         }
         ::snk::functools_cache_full::snk_h_cache_f.set(snk_h_key, snk_h_result);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_key);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_result);
     } else {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
     }
@@ -90,7 +86,7 @@ snakehead::Int snk_h_value_f(snakehead::Int x)
 }
 
 // L6: che(maxsize=10000) def f(x: int) -> int:
-snakehead::Int f(snakehead::Int x)
+SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_full.py", 6};
     SNK_FRAME(snakehead::Int);
@@ -149,7 +145,6 @@ void queue()
     snakehead::Int k = -1;
     snakehead::shadow::root<2>(snk_roots_, k);
     while (snakehead::len(d) > 10) {
-        snakehead::shadow::root<1>(snk_roots_, d);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
         for (snakehead::Int k_item_1 : d) {
@@ -161,11 +156,7 @@ void queue()
         snakehead::shadow::root<2>(snk_roots_, k);
         SNK_CHECK(23);
     }
-    snakehead::shadow::root<1>(snk_roots_, d);
-    snakehead::shadow::safe_point();
     d.set(k, -1);
-    snakehead::shadow::root<2>(snk_roots_, k);
-    snakehead::shadow::safe_point();
     snakehead::print(k, d);
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::root<2>(snk_roots_, k);
@@ -190,7 +181,6 @@ void queue()
     d.clear();
     snakehead::shadow::safe_point();
     d.set(1, 2);
-    snakehead::shadow::safe_point();
     snakehead::print(d);
     snakehead::shadow::root<1>(snk_roots_, d);
     snakehead::shadow::unroot<1>(snk_roots_);

@@ -25,10 +25,10 @@ struct P : snakehead::Object {
     snakehead::Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L11: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -37,7 +37,7 @@ inline P* p{};
 inline snakehead::Int n{};
 
 // L19: def bump() -> P:
-P* bump();
+SNK_SMALL P* bump();
 
 // L26: def main() -> None:
 void main();

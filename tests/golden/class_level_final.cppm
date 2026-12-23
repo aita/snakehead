@@ -23,13 +23,13 @@ struct A : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x{};
 
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
-    A* make(snakehead::Int x);
+    SNK_SMALL A* make(snakehead::Int x);
 
-    A* own(snakehead::Int x);
+    SNK_SMALL A* own(snakehead::Int x);
 
-    snakehead::Int count();
+    SNK_SMALL snakehead::Int count();
 
     virtual A* copy();
 
@@ -46,9 +46,9 @@ struct Last : A {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    A* snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0) override;
+    SNK_SMALL A* snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0) override;
 
-    snakehead::list<snakehead::str> snk_h_get0_names() override;
+    SNK_SMALL snakehead::list<snakehead::str> snk_h_get0_names() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -59,7 +59,7 @@ struct Mid : A {
     static const snakehead::Descriptor descriptor;
 
     // L38: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     // L37: class Mid(A):
     A* snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0) override;
@@ -74,13 +74,13 @@ struct Low : Mid {
     static const snakehead::Descriptor descriptor;
 
     // L44: def copy(self) -> Self:
-    Low* copy() override;
+    SNK_SMALL Low* copy() override;
 
     // L48: def low(cls) -> Self:
-    Low* low();
+    SNK_SMALL Low* low();
 
     // L43: class Low(Mid):
-    A* snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0) override;
+    SNK_SMALL A* snk_h_new_0_A_1(snakehead::Int snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -91,10 +91,10 @@ struct Shape : ::snk::abc::ABC {
     static const snakehead::Descriptor descriptor;
 
     // L54: def unit(cls) -> Self:
-    Shape* unit();
+    SNK_SMALL Shape* unit();
 
     // L57: def another(self) -> Self:
-    Shape* another();
+    SNK_SMALL Shape* another();
 
     // L61: def sides(self) -> int:
     virtual snakehead::Int sides();
@@ -112,10 +112,10 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L66: def sides(self) -> int:
-    snakehead::Int sides() override;
+    SNK_SMALL snakehead::Int sides() override;
 
     // L65: class Square(Shape):
-    Shape* snk_h_new_1_Shape_0() override;
+    SNK_SMALL Shape* snk_h_new_1_Shape_0() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
