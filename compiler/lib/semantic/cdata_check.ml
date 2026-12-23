@@ -68,7 +68,9 @@ let class_for key name cpp data =
 
 let class_of (m : Ffi.cmod) (t : Cdef.ctype) =
   let n = Cdef.show t in
-  class_for (Option.value (Ffi.record_module t) ~default:"" ^ ":" ^ n) ("cdata_" ^ Ffi.mangle_type n) "snakehead::ffi::CData" (Data (m, t))
+  let home = Ffi.record_module t in
+  class_for (Option.value home ~default:"" ^ ":" ^ n)
+    ("cdata_" ^ Ffi.mangle_type n ^ (match home with Some r -> "_M" ^ Ffi.mangle_name r | None -> "")) "snakehead::ffi::CData" (Data (m, t))
 
 let number_class (t : Cdef.ctype) =
   let n = Cdef.show t in
@@ -624,8 +626,9 @@ let cast (chk : chk) (m : Ffi.cmod) loc (a : A.expr) (v : A.expr) : expr =
   | Cdef.Scalar (_, cpp, k) -> (
     let targs = [ type_arg t; cpp ] and ty = TClass (number_class t) in
     match (x.ty, data_of x.ty) with
-    | TInt, _ -> rt ~allocates "cast_int" targs ty loc [ x ] [ 0 ]
-    | TFloat, _ -> rt ~allocates "cast_float" targs ty loc [ x ] [ 0 ]
+    (* an int past a float's range, an infinity or a nan as an integer *)
+    | TInt, _ -> rt ~fails:(k = Cdef.KFloat && !Syntax.Int_mode.bigint) ~allocates "cast_int" targs ty loc [ x ] [ 0 ]
+    | TFloat, _ -> rt ~fails:(k = Cdef.KInt || k = Cdef.KChar) ~allocates "cast_float" targs ty loc [ x ] [ 0 ]
     | _, Some (Data (_, { d = Cdef.Ptr _ | Cdef.Arr _; _ })) when k = Cdef.KInt -> rt ~allocates "cast_from_pointer" targs ty loc [ x ] [ 0 ]
     | ty, _ -> error v.loc "cannot cast to ctype '%s' from %s" (Cdef.show t) (describe ty))
   | _ -> error a.loc "cannot cast to ctype '%s'" (Cdef.show t)
@@ -923,6 +926,6 @@ let callbacks ~cname (body : A.stmt list) : A.stmt list =
       let returns = hint "the result" cb.cfn.ret f.returns s.sloc in
       Ffi.defined := { Ffi.in_module = cname; pyname = f.fname; cmod = m; cb; on_error = !on_error } :: !Ffi.defined;
       { s with s = A.FunctionDef { f with decorators; fargs; returns } } in
-  if List.for_all (fun (_, m) -> not (Ffi.calls_back m)) ffis && not (List.exists (fun (s : A.stmt) -> match s.s with
+  if List.for_all (fun (_, m) -> not (Ffi.defines_callbacks m)) ffis && not (List.exists (fun (s : A.stmt) -> match s.s with
       | A.FunctionDef f -> List.exists (fun d -> def_extern d <> None) f.decorators | _ -> false) body) then body
   else List.map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> one s f | _ -> s) body

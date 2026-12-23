@@ -65,7 +65,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   let args = List.mapi conv f.args in
   (* a struct passed or returned by value: through the C translation unit, which knows it; a
      result is written into the memory of a new cdata *)
-  let calls_back = F.calls_back m in
+  let calls_back = F.may_call_back () in
   let result_record = match f.ret.d with D.Rec _ -> true | _ -> false in
   let call =
     if not (F.by_value f) then Printf.sprintf "%s(%s)" target (String.concat ", " args)
@@ -110,7 +110,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
 
 (* The constants of the C types whose cdata the module [cname] makes (Ffi.types_made). *)
 let types cname : C.decl list =
-  List.map (fun (t : D.ctype) ->
+  List.concat_map (fun (t : D.ctype) ->
       let kind, bytes, item, length = match t.d with
         | D.Void -> ("void_", "0", None, -1)
         | D.Scalar (_, cpp, _) -> ("number", "sizeof(" ^ cpp ^ ")", None, -1)
@@ -119,9 +119,29 @@ let types cname : C.decl list =
         | D.Rec _ -> ("record", "0", None, -1)
         | D.Fn _ -> ("function", "0", None, -1) in
       let layout = match t.d with D.Rec ({ members = Some _; _ } as r) -> F.layout_c r | _ -> "nullptr" in
-      C.DText (Printf.sprintf "constexpr snakehead::ffi::CType %s{%s, snakehead::ffi::CKind::%s, %s, %s, %d, %s};" (F.type_cpp t)
+      (* an enum's enumerators, for the repr() of a number cast to it *)
+      let names = match t.d with
+        | D.Scalar (n, _, _) when D.is_enum t ->
+          List.find_map (fun (m : F.cmod) ->
+              Option.map (fun (e : D.enum_) -> List.filter_map (fun x -> Option.map (fun c -> (m, c)) (List.find_opt (fun (c : D.const) -> c.cname = x) m.consts)) e.enumerators)
+                (List.find_opt (fun (e : D.enum_) -> e.ename = n) m.enums))
+            (List.map F.find (F.imports_of cname) @ F.used ())
+        | _ -> None in
+      let table = F.type_cpp t ^ "names_" in
+      let names_decls = match names with
+        | None -> []
+        | Some cs ->
+          List.filter_map (fun ((m : F.cmod), (c : D.const)) ->
+              if c.value <> None then None else Some (C.DText (Printf.sprintf "extern \"C\" unsigned long long %s(int*);" (F.const_c m c)))) cs
+          @ [ C.DText (Printf.sprintf "constexpr snakehead::ffi::EnumName %s[] = {%s{nullptr, 0, nullptr}};" table
+                         (String.concat "" (List.map (fun ((m : F.cmod), (c : D.const)) ->
+                              match c.value with
+                              | Some v -> Printf.sprintf "{%s, %s, nullptr}, " (Cnames.c_string c.cname)
+                                            (if v = Int64.min_int then "INT64_MIN" else Printf.sprintf "%LdLL" v)
+                              | None -> Printf.sprintf "{%s, 0, &%s}, " (Cnames.c_string c.cname) (F.const_c m c)) cs))) ] in
+      names_decls @ [ C.DText (Printf.sprintf "constexpr snakehead::ffi::CType %s{%s, snakehead::ffi::CKind::%s, %s, %s, %d, %s%s};" (F.type_cpp t)
                  (Cnames.c_string (D.show t)) kind bytes
-                 (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length layout))
+                 (match item with Some b -> "&" ^ F.type_cpp b | None -> "nullptr") length layout (if names = None then "" else ", " ^ table)) ])
     (Option.value (Hashtbl.find_opt F.types_made cname) ~default:[])
 
 (* The pieces of one generated module [m]. *)

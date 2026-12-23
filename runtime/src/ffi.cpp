@@ -3,11 +3,13 @@
 // translation unit that sees <windows.h> or <dlfcn.h>, so that generated code never does; and
 // cdata's memory, texts and errors.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <string>
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -296,6 +298,16 @@ CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* ow
     return c;
 }
 
+std::uint64_t truncated_bits(double v)
+{
+    if (std::isnan(v))
+        return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), 0;
+    if (std::isinf(v))
+        return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), 0;
+    const double r = std::fmod(std::trunc(v), 18446744073709551616.0);   // exact
+    return r < 0 ? 0 - static_cast<std::uint64_t>(-r) : static_cast<std::uint64_t>(r);
+}
+
 CData* make_number(const CType& type, std::uint64_t bits)
 {
     CData* c = make<CData>();
@@ -396,8 +408,18 @@ str CData::repr_() const
         }
         else if (n.starts_with("u") || n == "size_t")
             out += std::to_string(number);
-        else
+        else {
             out += std::to_string(static_cast<std::int64_t>(number));
+            // an enum's: the first enumerator of that value
+            for (const EnumName* e = type->names; e != nullptr && e->name != nullptr; ++e) {
+                int negative = 0;
+                const std::int64_t v = e->header != nullptr ? static_cast<std::int64_t>(e->header(&negative)) : e->value;
+                if (v == static_cast<std::int64_t>(number)) {
+                    out += std::string(": ") + e->name;
+                    break;
+                }
+            }
+        }
     }
     else if (owns) {
         std::snprintf(text, sizeof text, "owning %zu bytes", target_size());
@@ -429,6 +451,11 @@ void raise_text(FaultKind kind, const std::string& text)
 }  // namespace
 
 namespace detail {
+
+void raise_bad_bool(unsigned value)
+{
+    raise_text(FaultKind::ValueError, "got a _Bool of value " + std::to_string(value) + ", expected 0 or 1");
+}
 
 void raise_null(const CData* c)
 {
@@ -563,6 +590,16 @@ Buffer* buffer(const CData* c, Int size)
 
 namespace {
 
+// a slice's bound: past 64 bits, the nearest
+std::int64_t bound(Int i)
+{
+#if SNAKEHEAD_BIGINT
+    if (!i.is_small())
+        return i.sign() < 0 ? std::numeric_limits<std::int64_t>::min() : std::numeric_limits<std::int64_t>::max();
+#endif
+    return i.value();
+}
+
 // a buffer's slice bounds, clamped as CPython clamps a sequence's
 void clamp(const Buffer* b, std::int64_t& start, std::int64_t& stop)
 {
@@ -595,7 +632,7 @@ unsigned char* buffer_at(const Buffer* b, Int i)
 
 bytes buffer_slice(const Buffer* b, Int start, Int stop)
 {
-    std::int64_t i = start.value(), j = stop.value();
+    std::int64_t i = bound(start), j = bound(stop);
     clamp(b, i, j);
     return bytes(std::string_view(reinterpret_cast<const char*>(b->data) + i, static_cast<std::size_t>(j - i)));
 }
@@ -618,7 +655,7 @@ void set_buffer_item(const Buffer* b, Int i, const bytes& v)
 
 void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
 {
-    std::int64_t i = start.value(), j = stop.value();
+    std::int64_t i = bound(start), j = bound(stop);
     clamp(b, i, j);
     if (static_cast<std::int64_t>(v.size) != j - i)
         return raise_kind(FaultKind::ValueError, "right operand length must match slice length");

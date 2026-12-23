@@ -6668,11 +6668,13 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | _ -> error loc "unsupported target")
   | _ -> error loc "unsupported target"
 
-(* p[i] op= v of a cdata: p[i] = p[i] op v, p and i each evaluated once, first *)
+(* p[i] op= v of a cdata: p[i] = p[i] op v, p and i each evaluated once, first (a variable is held
+   too where v is more than a name or a constant, which could assign it) *)
 and cdata_aug_assign fs loc (target : A.expr) op (value : A.expr) =
   let held name (e : A.expr) =
     match e.desc with
-    | A.Name _ | A.Constant _ -> (e, [])
+    | A.Constant _ -> (e, [])
+    | A.Name _ when (match value.desc with A.Name _ | A.Constant _ -> true | _ -> false) -> (e, [])
     | _ -> let s = check_stmt fs (a_assign name e loc) in (a_name name e.loc, s) in
   let target, stmts = match target.desc with
     | A.Subscript (b, i) ->
@@ -8879,7 +8881,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
           | _ -> failwith "internal error: Ffi.signature_text" in
         let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in
         let fsig = Cdata_check.signature m f fsig in
-        let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f || Ffi.calls_back m } in
+        let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f || Ffi.may_call_back () } in
         Hashtbl.replace cffi_funcs (modname, f.name)
           (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
   List.iter (fun (a : A.alias) ->

@@ -613,7 +613,9 @@ print(lib.tiny_add(1, 2))
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
     `ffi.from_buffer`, `ffi.new_handle` and a function pointer called from Python are errors that
-    say so; a float to an integer type past 64 bits, which C leaves undefined, is 0.
+    say so.
+    C that writes through a literal's `char *` changes what the program passes for that literal
+    from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
 - **Callbacks** (`extern "Python"`). `@ffi.def_extern()` on a function of a module's top makes it
   the C function of its name (or of `name=`); `lib.NAME` is a pointer to that C function, which
   C takes where a pointer to a function goes, and `set_source`'s code calls it by name.
@@ -627,8 +629,8 @@ print(lib.tiny_add(1, 2))
     pointer that the generated C++ sets before `main` (`ffi_python_..._`): under cffi C may call
     it once the module ran the `def`. It runs as script code a host entered
     (`snakehead::ffi::callback`, `enter`), so an exception never crosses C's frames, and a
-    program that calls a function of a module with callbacks is analysed as one that such a call
-    may re-enter (`Effects`). A fatal error there goes on outward after the C function returned
+    program that imports a module with callbacks is analysed as one that a call of any C function,
+    of its other generated modules too (they may be given the pointer), may re-enter (`Effects`). A fatal error there goes on outward after the C function returned
     (`called_back`).
   - *The collector* takes no step while C's frames are on the stack, since they may hold
     references it does not see: a program that spends its life inside one C call (a C library's

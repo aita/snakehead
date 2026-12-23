@@ -257,6 +257,13 @@ let () =
   build_rejects "cdef error at its line" ~line:7
     "from cffi import FFI\n\nffibuilder = FFI()\nffibuilder.cdef(\"\"\"\n    int add(int a, int b);\n\n    int p(int, ...);\n\"\"\")\n" "variadic"
 
+(* two C types never have one name in C++, and an integer past 63 bits is not a negative one *)
+let () =
+  let names = [ "int *"; "int_P"; "int_UP"; "int **"; "int *[2]"; "int(*)(int)"; "unsigned int"; "unsigned_int"; "unsigned_Sint"; "a"; "a_"; "a_ *"; "a__P"; "a[2]"; "a_A2" ] in
+  let mangled = List.map Semantic.Ffi.mangle_type names in
+  check "mangled names differ" (List.length (List.sort_uniq compare mangled) = List.length names);
+  check "0xFFFFFFFFFFFFFFFF" (Cdef.int_literal "0xFFFFFFFFFFFFFFFF" = None && Cdef.int_literal "0x7fffffffffffffffULL" = Some Int64.max_int)
+
 let () =
   if !failures > 0 then (Printf.printf "%d failure(s)\n" !failures; exit 1)
   else print_endline "cdef: ok"

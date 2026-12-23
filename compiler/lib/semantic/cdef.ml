@@ -203,7 +203,7 @@ type const = { cname : string; value : int64 option; cloc : A.loc }
 
 (* An enum of the cdef: its name in C, whether one of its values is negative (as far as the cdef
    says, which the C translation unit checks) *)
-type enum_ = { ename : string; signed : bool; eloc : A.loc }
+type enum_ = { ename : string; signed : bool; enumerators : string list; eloc : A.loc }
 
 (* A function `extern "Python"` declares: C code calls it, the program defines it with
    @ffi.def_extern(). [exported]: "Python+C", which other C units may call (not static). *)
@@ -224,6 +224,7 @@ type env = {
   enumerations : (string, ctype) Hashtbl.t;  (** the enums, by their names in C *)
   mutable found_consts : const list;  (** what base_type met inside declarations, last first *)
   mutable found_enums : enum_ list;
+  mutable last_enumerators : string list;  (** of the last enum without a tag, which its typedef names *)
   mutable defined : record list;  (** the records with members, last first: a member's before its holder's *)
 }
 
@@ -241,7 +242,7 @@ let new_env () =
   (* cffi knows FILE: an opaque struct *)
   Hashtbl.replace typedefs "FILE" { (plain (Rec (new_record "FILE"))) with alias = Some "FILE" };
   { typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16; values = Hashtbl.create 16;
-    enumerations = Hashtbl.create 4; found_consts = []; found_enums = []; defined = [] }
+    enumerations = Hashtbl.create 4; found_consts = []; found_enums = []; last_enumerators = []; defined = [] }
 
 let show_tok = function
   | Id s | Num s -> s
@@ -279,14 +280,16 @@ let record_of ?(union = false) env rname =
 let anonymous = "enum $anonymous"
 let anonymous_record = "$anonymous"
 
-(* An integer literal, a character's too ('A': its token is the punctuation and the word) *)
+(* An integer literal: None past 63 bits (0xFFFFFFFFFFFFFFFF is no -1), whose value the header
+   then gives *)
 let int_literal n =
   let n = String.lowercase_ascii n in
   let rec digits n = match String.length n with
     | 0 -> n
     | k -> (match n.[k - 1] with 'u' | 'l' when not (String.starts_with ~prefix:"0x" n && n.[k - 1] = 'x') -> digits (String.sub n 0 (k - 1)) | _ -> n) in
   let n = digits n in
-  Int64.of_string_opt (if String.length n > 1 && n.[0] = '0' && n.[1] >= '0' && n.[1] <= '7' then "0o" ^ n else n)
+  Option.bind (Int64.of_string_opt (if String.length n > 1 && n.[0] = '0' && n.[1] >= '0' && n.[1] <= '7' then "0o" ^ n else n))
+    (fun v -> if Int64.compare v 0L < 0 then None else Some v)
 
 (* A constant expression: None where it names a constant only the header knows, or a literal
    past 64 bits. *)
@@ -342,9 +345,10 @@ and unary st =
     | None -> error l "%s: %s is not a constant the cdef declares before it" st.what n)
   | t, l -> error l "%s: expected an integer constant, not %s" st.what (show_tok t)
 
-(* An enum's body after its {: each enumerator a constant. Gives whether one is negative. *)
+(* An enum's body after its {: each enumerator a constant. Gives whether one is negative, and
+   their names. *)
 let enumerators st =
-  let negative = ref false in
+  let negative = ref false and names = ref [] in
   let rec go next_value =
     match next st with
     | Punct "}", _ -> ()
@@ -356,6 +360,7 @@ let enumerators st =
         else const_expr st in
       (match value with Some v when Int64.compare v 0L < 0 -> negative := true | _ -> ());
       add_const st.env n value l;
+      names := n :: !names;
       (match st.toks with
        | (Punct ",", _) :: rest -> st.toks <- rest
        | (Punct "}", _) :: _ -> ()
@@ -364,7 +369,7 @@ let enumerators st =
       go (Option.map Int64.succ value)
     | t, l -> error l "%s: expected an enumerator, not %s" st.what (show_tok t) in
   go (Some 0L);
-  !negative
+  (!negative, List.rev !names)
 
 (* `enum tag`, `enum tag { ... }`, `enum { ... }`, after the word enum *)
 let enum_type st =
@@ -374,12 +379,13 @@ let enum_type st =
   if accept st "{" then begin
     if st.what <> "cdef" then error start "%s: an enum is declared in the cdef" st.what;
     if Hashtbl.mem st.env.enumerations name then error start "cdef: %s is declared twice" name;
-    let signed = enumerators st in
+    let signed, names = enumerators st in
     let t = enum name ~signed in
     if tag <> None then begin
       Hashtbl.replace st.env.enumerations name t;
-      st.env.found_enums <- { ename = name; signed; eloc = start } :: st.env.found_enums
-    end;
+      st.env.found_enums <- { ename = name; signed; enumerators = names; eloc = start } :: st.env.found_enums
+    end
+    else st.env.last_enumerators <- names;
     t
   end
   else match Hashtbl.find_opt st.env.enumerations name with
@@ -641,7 +647,7 @@ let parse ?env (src : source) : decls =
           let signed = match !base.d with Scalar (_, cpp, _) -> cpp = "int" | _ -> false in
           if (f !base).d <> !base.d then error nl "cdef: name the enum first: enum %s { ... };" n;
           base := { (enum n ~signed) with alias = Some n };
-          env.found_enums <- { ename = n; signed; eloc = nl } :: env.found_enums
+          env.found_enums <- { ename = n; signed; enumerators = env.last_enumerators; eloc = nl } :: env.found_enums
         end;
         let t = f !base in
         (match t.d with

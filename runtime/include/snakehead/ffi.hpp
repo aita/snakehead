@@ -154,6 +154,12 @@ SNAKEHEAD_INLINE Int int_result(std::uint64_t r) { return Int::from_u64(r); }
 // code defines one, a constant, for each type whose cdata it makes.
 enum class CKind : std::uint8_t { void_, number, pointer, array, record, function };
 
+// An enum's enumerator: its value, or the C function that gives the header's (constant())
+struct EnumName {
+    const char* name;
+    std::int64_t value;
+    unsigned long long (*header)(int*);
+};
 struct CType {
     const char* name;            // cffi's: "int *", "char[]", "struct point"
     CKind kind;
@@ -162,6 +168,7 @@ struct CType {
     std::int64_t length;         // T[n]: n; -1 otherwise
     const std::size_t* layout;   // a record: its size, then its fields' offsets, which the C
                                  // compiler computed (Ffi.c_unit); null for an opaque one
+    const EnumName* names = nullptr;   // an enum's, ended by a null name
     inline std::size_t size() const
     {
         if (kind == CKind::record)
@@ -235,6 +242,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_does_not_fit(Int v, bool is_unsigned,
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_not_one_byte(const char* name);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_too_many(const char* what, const CType* type, std::int64_t given);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_result_overflow();
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_bad_bool(unsigned value);
 }  // namespace detail
 
 // A C value as the Python value cffi gives: an int, a float, a bool, a bytes of length 1.
@@ -262,6 +270,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto to_python(T v)
 }
 template <class T>
 using python_t = decltype(to_python(std::declval<T>()));
+// The C value at p. A bool's byte may be any, and a C++ bool only 0 or 1: cffi's ValueError.
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> read_value(const unsigned char* p)
+{
+    if constexpr (std::is_same_v<T, bool>) {
+        if (*p > 1) [[unlikely]]
+            return detail::raise_bad_bool(*p), false;
+        return *p != 0;
+    }
+    else {
+        T v;
+        std::memcpy(&v, p, sizeof v);
+        return to_python(v);
+    }
+}
 
 // lib.NAME of a constant whose value is the header's: what the C translation unit's function
 // for it gives
@@ -373,9 +396,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> item(const CData* c, Int i)
     const unsigned char* p = at(c, i, sizeof(T));
     if (p == nullptr) [[unlikely]]
         return python_t<T>{};
-    T v;
-    std::memcpy(&v, p, sizeof v);
-    return to_python(v);
+    return read_value<T>(p);
 }
 // A cdata read from C memory at p: the pointer stored there, or the array or struct that is there
 CData* read_cdata(const CType& type, unsigned char* p, Object* owner);
@@ -409,9 +430,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE python_t<T> field(const CData* c)
     const unsigned char* p = member<L, K>(c);
     if (p == nullptr) [[unlikely]]
         return python_t<T>{};
-    T v;
-    std::memcpy(&v, p, sizeof v);
-    return to_python(v);
+    return read_value<T>(p);
 }
 template <const CType& T, const std::size_t* L, int K>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* field_cdata(const CData* c)
@@ -535,7 +554,8 @@ SNAKEHEAD_INLINE CData* of_bytes(const bytes& b)
 {
     return make_cdata(char_pointer_type, const_cast<char*>(b.c_str()), -1, b.object());
 }
-// a bytes literal's: a constant of the program, with its NUL
+// a bytes literal's: a constant of the program, with its NUL, which C may write to (cffi passes
+// the address of the bytes object's own bytes)
 template <std::size_t N>
 struct Literal {
     char text[N];
@@ -546,9 +566,11 @@ struct Literal {
     }
 };
 template <Literal S>
+inline constinit auto literal_bytes = S;
+template <Literal S>
 SNAKEHEAD_INLINE CData* of_literal()
 {
-    return make_cdata(char_pointer_type, const_cast<char*>(S.text), -1, nullptr);
+    return make_cdata(char_pointer_type, literal_bytes<S>.text, -1, nullptr);
 }
 // A C function's pointer result
 template <const CType& T>
@@ -645,10 +667,13 @@ SNAKEHEAD_INLINE CData* cast_address(Int v)
 }
 CData* make_number(const CType& type, std::uint64_t bits);
 template <const CType& T, class N>
-SNAKEHEAD_INLINE CData* cast_int(Int v)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* cast_int(Int v)
 {
     if constexpr (std::is_floating_point_v<N>) {
-        const double d = static_cast<double>(static_cast<N>(v.value()));
+        const double x = to_float(v);
+        if (raised()) [[unlikely]]
+            return nullptr;
+        const double d = static_cast<double>(static_cast<N>(x));
         std::uint64_t bits;
         std::memcpy(&bits, &d, sizeof bits);
         return make_number(T, bits);
@@ -660,8 +685,10 @@ SNAKEHEAD_INLINE CData* cast_int(Int v)
     else
         return make_number(T, static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<N>(v.low_bits()))));
 }
+// The low 64 bits of int(v)
+SNAKEHEAD_RAISES std::uint64_t truncated_bits(double v);
 template <const CType& T, class N>
-SNAKEHEAD_INLINE CData* cast_float(double v)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* cast_float(double v)
 {
     if constexpr (std::is_floating_point_v<N>) {
         const double d = static_cast<double>(static_cast<N>(v));
@@ -671,8 +698,15 @@ SNAKEHEAD_INLINE CData* cast_float(double v)
     }
     else if constexpr (std::is_same_v<N, bool>)
         return make_number(T, v != 0 ? 1 : 0);
-    else   // (past 64 bits C leaves the conversion undefined: 0 here)
-        return cast_int<T, N>(Int(v > -9223372036854775808.0 && v < 9223372036854775808.0 ? static_cast<std::int64_t>(v) : 0));
+    else {
+        const std::uint64_t bits = truncated_bits(v);
+        if (raised()) [[unlikely]]
+            return nullptr;
+        if constexpr (std::is_same_v<N, char>)
+            return make_number(T, static_cast<unsigned char>(bits));
+        else
+            return make_number(T, static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<N>(bits))));
+    }
 }
 template <const CType& T, class N>
 SNAKEHEAD_INLINE CData* cast_from_pointer(const CData* c)

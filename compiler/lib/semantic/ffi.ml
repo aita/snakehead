@@ -310,10 +310,13 @@ let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangl
    the snakehead::Int *)
 let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s
 
-(* Whether a wrapper's C function may call back into the program ([calls_back]) *)
-let wrapper_calls_back cpp =
-  is_wrapper_cpp cpp
-  && Hashtbl.fold (fun _ m found -> found || (m.callbacks <> [] && List.exists (fun f -> wrapper_cpp m f = cpp) m.fns)) modules false
+(* Whether the program defines functions that C calls (extern "Python"), in any generated module
+   it imports *)
+let defines_callbacks (m : cmod) = m.callbacks <> []
+(* Whether a call of a C function may run the program's code. Any may once there is one that C
+   calls: a pointer to it goes to a function of another generated module too. *)
+let may_call_back () = List.exists defines_callbacks (used ())
+let wrapper_calls_back cpp = is_wrapper_cpp cpp && may_call_back ()
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
 (* The C function that gives a constant's value, where the cdef leaves it to the header *)
@@ -325,11 +328,24 @@ let fn_type ~cpp (f : Cdef.fn) name =
   if cpp && List.exists (fun (t : Cdef.ctype) -> match t.d with Cdef.Rec _ -> true | _ -> false) (f.ret :: f.args) then "void (*" ^ name ^ ")()"
   else Cdef.declare_as ~cpp (fn_ptr f) name
 
-(* A name for a C type in C++ names: `int *` is int_P. *)
+(* A name for a C type in C++ names: `int *` is int_P. No two types have the same one: an
+   underscore and a letter of [marks] stand for punctuation, and what a C name has of that kind
+   (a_P) is written with a U between (a_UP). *)
+let marks = "PQSABLRCMU"
 let mangle_type name =
-  String.concat "" (List.map (function
-      | ' ' -> "_" | '*' -> "P" | '[' -> "A" | ']' -> "" | '(' -> "L" | ')' -> "R" | ',' -> "C"
-      | c -> String.make 1 c) (List.of_seq (String.to_seq name)))
+  let n = String.length name and b = Buffer.create 32 in
+  let at i = if i < n then name.[i] else ' ' in
+  let rec go i =
+    if i < n then
+      match name.[i] with
+      | ' ' when at (i + 1) = '*' -> Buffer.add_string b "_P"; go (i + 2)
+      | '_' when String.contains marks (at (i + 1)) -> Buffer.add_string b "_U"; go (i + 1)
+      | c ->
+        (match c with
+         | ' ' -> Buffer.add_string b "_S" | '*' -> Buffer.add_string b "_Q" | '[' -> Buffer.add_string b "_A" | ']' -> Buffer.add_string b "_B"
+         | '(' -> Buffer.add_string b "_L" | ')' -> Buffer.add_string b "_R" | ',' -> Buffer.add_string b "_C" | c -> Buffer.add_char b c);
+        go (i + 1) in
+  go 0; Buffer.contents b
 (* the generated module whose struct is in [t], if one is *)
 let rec record_module (t : Cdef.ctype) = match t.d with
   | Cdef.Rec r -> Some r.rmod
@@ -338,7 +354,7 @@ let rec record_module (t : Cdef.ctype) = match t.d with
   | Cdef.Void | Cdef.Scalar _ -> None
 let mangle_name = String.map (fun c -> if c = '.' then '_' else c)
 let type_cpp t =
-  "ffi_type_" ^ mangle_type (Cdef.show t) ^ "_" ^ (match record_module t with Some m -> mangle_name m ^ "_" | None -> "")
+  "ffi_type_" ^ mangle_type (Cdef.show t) ^ (match record_module t with Some m -> "_M" ^ mangle_name m | None -> "") ^ "_"
 
 (* The C array of a struct's size and its members' offsets, in the cdef's order *)
 let layout_c (r : Cdef.record) = Printf.sprintf "snakehead_ffi_layout_%s_%s" (mangle_name r.rmod) (mangle_type r.rname)
@@ -354,9 +370,6 @@ let python_decl ~cpp (f : Cdef.fn) name =
   let params = (if is_record f.ret then [ "void* result" ] else [])
                @ List.mapi (fun i t -> if is_record t then Printf.sprintf "const void* a%d" i else Cdef.declare_as ~cpp t (Printf.sprintf "a%d" i)) f.args in
   Printf.sprintf "%s(%s)" (Cdef.declare_as ~cpp (if is_record f.ret then Cdef.void else f.ret) name) (if params = [] then "void" else String.concat ", " params)
-
-(* Whether a call of a function of [m] may run the program's code: C may call back *)
-let calls_back (m : cmod) = m.callbacks <> []
 
 (* Whether [f] passes or returns a struct by value: its call goes through a C function of the
    module's unit ([by_value_c]), since the generated C++ does not know the struct. That function
@@ -516,7 +529,7 @@ _Static_assert(((%s)-1 < 0) == %d, \"%s:%d: %s\");
 " (by_value_decl ~cpp:false m f)
           (match f.ret.d with Cdef.Rec _ -> Printf.sprintf "*(%s*)result = " (spell f.ret) | Cdef.Void -> "" | _ -> "return ") call
       end) m.fns;
-  if calls_back m then begin
+  if defines_callbacks m then begin
     p "
 /* the functions of extern \"Python\": each calls the program's */
 void snakehead_ffi_no_python(const char* mod, const char* name);

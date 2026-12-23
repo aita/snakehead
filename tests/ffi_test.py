@@ -28,6 +28,9 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   with collections as above;
 - untyped/untyped.py, functions without hints that take and return cdata: the same as CPython, and
   inference writes the hints of untyped/annotated.py;
+- edges.py, two generated modules (one calls the other's callback), a literal C writes to, p[i] op=
+  v whose v assigns p or i, casts, constants and slices past 64 bits: the same as CPython, and with
+  collections as above;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
   and error line (cffi's OverflowError) at the same line as CPython;
 - missing.py, a function the library does not have: an AttributeError at the line of the call
@@ -71,12 +74,12 @@ EXPECTED = FFI / "expected.json"
 
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
-                       "callbacks_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "untyped")
+                       "callbacks_build.py", "edges_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "untyped")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "structs", "hints", "callbacks")
+STRESSED = ("pointers", "structs", "hints", "callbacks", "edges")
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1"
 
 # args.py's cases: (what, n)
