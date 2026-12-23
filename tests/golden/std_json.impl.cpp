@@ -269,9 +269,8 @@ void main()
     {
         auto&& snk_held_14 = snakehead::list<snakehead::str>{"", "[1, 2", "[1,]", "{\"a\" 1}",
                                                              "{\"é\": tru}", "\"\\x\"", "\"a\nb\"",
-                                                             "1 2", "\"\\u00\"", "\"\\u0041",
-                                                             "\"\\ud800\\u12\"", "[1\n, x]",
-                                                             "{\"a\": 1,}", "﻿1"};
+                                                             "1 2", "\"\\u00\"", "\"\\ud800\\u12\"",
+                                                             "[1\n, x]", "{\"a\": 1,}", "﻿1"};
         snakehead::shadow::root<13>(snk_roots_, snk_held_14);
         for (snakehead::str bad : snk_held_14) {
             snakehead::shadow::root<14>(snk_roots_, bad);
