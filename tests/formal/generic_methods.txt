@@ -1,64 +1,64 @@
 int ranges: 3 functions verified (0 locals with a range, 13 expressions)
-open_[int]: accepted, raise set verified, pure verified, allocating nothing verified
-open_[str]: accepted, raise set verified, pure verified, allocating nothing verified
-renew[int]: accepted, raise set verified, pure verified
-renew[str]: accepted, raise set verified, pure verified
-main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-$init: accepted, raise set verified
-$start: accepted, raise set verified
-Box[int].__init__: accepted, raise set verified, pure verified
-Box[int].swap: accepted, raise set verified
-Box[int].both: accepted, raise set verified
-Box[int].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[int].wrap: accepted, raise set verified, pure verified
-Box[int].of[str]: accepted, raise set verified, pure verified
-Box[str].__init__: accepted, raise set verified, pure verified
-Box[str].swap: accepted, raise set verified
-Box[str].both: accepted, raise set verified
-Box[str].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[str].wrap: accepted, raise set verified, pure verified
-Box[list[int]].__init__: accepted, raise set verified, pure verified
-Box[list[int]].swap: accepted, raise set verified
-Box[list[int]].both: accepted, raise set verified
-Box[list[int]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[int]].wrap: accepted, raise set verified, pure verified
-Node[int].__init__: accepted, raise set verified, pure verified
-Node[int].last: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[str]].__init__: accepted, raise set verified, pure verified
-Box[list[str]].swap: accepted, raise set verified
-Box[list[str]].both: accepted, raise set verified
-Box[list[str]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[str]].wrap: accepted, raise set verified, pure verified
-Box[list[list[int]]].__init__: accepted, raise set verified, pure verified
-Box[list[list[int]]].swap: accepted, raise set verified
-Box[list[list[int]]].both: accepted, raise set verified
-Box[list[list[int]]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[list[int]]].wrap: accepted, raise set verified, pure verified
-Box[list[list[str]]].__init__: accepted, raise set verified, pure verified
-Box[list[list[str]]].swap: accepted, raise set verified
-Box[list[list[str]]].both: accepted, raise set verified
-Box[list[list[str]]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[list[str]]].wrap: accepted, raise set verified, pure verified
-Box[list[list[list[int]]]].__init__: accepted, raise set verified, pure verified
-Box[list[list[list[int]]]].swap: accepted, raise set verified
-Box[list[list[list[int]]]].both: accepted, raise set verified
-Box[list[list[list[int]]]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[list[list[int]]]].wrap: accepted, raise set verified, pure verified
-Box[list[list[list[str]]]].__init__: accepted, raise set verified, pure verified
-Box[list[list[list[str]]]].swap: accepted, raise set verified
-Box[list[list[list[str]]]].both: accepted, raise set verified
-Box[list[list[list[str]]]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[list[list[str]]]].wrap: accepted, raise set verified, pure verified
-Box[list[list[list[list[int]]]]].__init__: accepted, raise set verified, pure verified
-Box[list[list[list[list[int]]]]].swap: accepted, raise set verified
-Box[list[list[list[list[int]]]]].both: accepted, raise set verified
-Box[list[list[list[list[int]]]]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[list[list[list[int]]]]].wrap: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
-Box[list[list[list[list[str]]]]].__init__: accepted, raise set verified, pure verified
-Box[list[list[list[list[str]]]]].swap: accepted, raise set verified
-Box[list[list[list[list[str]]]]].both: accepted, raise set verified
-Box[list[list[list[list[str]]]]].get: accepted, raise set verified, pure verified, allocating nothing verified
-Box[list[list[list[list[str]]]]].wrap: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
+open_[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+open_[str]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+renew[int]: accepted, raise set verified, frame placement verified, pure verified
+renew[str]: accepted, raise set verified, frame placement verified, pure verified
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+Box[int].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[int].swap: accepted, raise set verified, frame placement verified
+Box[int].both: accepted, raise set verified, frame placement verified
+Box[int].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[int].wrap: accepted, raise set verified, frame placement verified, pure verified
+Box[int].of[str]: accepted, raise set verified, frame placement verified, pure verified
+Box[str].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[str].swap: accepted, raise set verified, frame placement verified
+Box[str].both: accepted, raise set verified, frame placement verified
+Box[str].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[str].wrap: accepted, raise set verified, frame placement verified, pure verified
+Box[list[int]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[int]].swap: accepted, raise set verified, frame placement verified
+Box[list[int]].both: accepted, raise set verified, frame placement verified
+Box[list[int]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[int]].wrap: accepted, raise set verified, frame placement verified, pure verified
+Node[int].__init__: accepted, raise set verified, frame placement verified, pure verified
+Node[int].last: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[str]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[str]].swap: accepted, raise set verified, frame placement verified
+Box[list[str]].both: accepted, raise set verified, frame placement verified
+Box[list[str]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[str]].wrap: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[int]]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[int]]].swap: accepted, raise set verified, frame placement verified
+Box[list[list[int]]].both: accepted, raise set verified, frame placement verified
+Box[list[list[int]]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[list[int]]].wrap: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[str]]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[str]]].swap: accepted, raise set verified, frame placement verified
+Box[list[list[str]]].both: accepted, raise set verified, frame placement verified
+Box[list[list[str]]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[list[str]]].wrap: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[list[int]]]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[list[int]]]].swap: accepted, raise set verified, frame placement verified
+Box[list[list[list[int]]]].both: accepted, raise set verified, frame placement verified
+Box[list[list[list[int]]]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[list[list[int]]]].wrap: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[list[str]]]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[list[str]]]].swap: accepted, raise set verified, frame placement verified
+Box[list[list[list[str]]]].both: accepted, raise set verified, frame placement verified
+Box[list[list[list[str]]]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[list[list[str]]]].wrap: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[list[list[int]]]]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[list[list[int]]]]].swap: accepted, raise set verified, frame placement verified
+Box[list[list[list[list[int]]]]].both: accepted, raise set verified, frame placement verified
+Box[list[list[list[list[int]]]]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[list[list[list[int]]]]].wrap: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+Box[list[list[list[list[str]]]]].__init__: accepted, raise set verified, frame placement verified, pure verified
+Box[list[list[list[list[str]]]]].swap: accepted, raise set verified, frame placement verified
+Box[list[list[list[list[str]]]]].both: accepted, raise set verified, frame placement verified
+Box[list[list[list[list[str]]]]].get: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Box[list[list[list[list[str]]]]].wrap: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
 generic open_: checked once for every type, 2 instances
 generic renew: checked once for every type, 2 instances
 generic Box.__init__: checked once for every type, 10 instances
@@ -69,6 +69,7 @@ generic Box.wrap: checked per instance (an instance: the class Box)
 generic Box.of: checked once for every type, 1 instance
 generic Node.__init__: checked once for every type, 1 instance
 generic Node.last: checked once for every type, 1 instance
+beyond the limits of instances (calls of them are opaque parts): at least 2, Box[list[list[list[list[list[int]]]]]]
 class Box: every field set before it is read, verified
 class Node: every field set before it is read, verified
-formal: 60 accepted (57 raise sets, 60 frame placements verified), 0 rejected, 0 outside the slice; 3 of the accepted with opaque parts (raise sets: 0 verified, 3 given the compiler's; frame placements: 3 verified, 0 given the compiler's)
+formal: 60 accepted (3 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 55 verified, 5 given the compiler's for opaque parts; frame placements: 60 verified, 0 given the compiler's

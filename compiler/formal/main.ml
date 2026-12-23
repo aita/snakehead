@@ -6,6 +6,8 @@ let usage =
 
   check FILE     run the checks proved sound in Rocq on each function of FILE's program inside the
                  HIR slice, and on its classes; exit 1 where one fails on what the compiler accepted
+  narrow FILE    the control of the check of the ints' ranges: how many of them it refuses when they
+                 are taken narrower by one
   infer FILE     infer each function's unannotated locals, parameters and return types with the
                  inference proved sound, and compare with the compiler's; exit 1 if one differs
   types FILE     as a compiler that took its types from that inference would: an error where it finds
@@ -15,6 +17,10 @@ let usage =
   build FILE     build FILE's program with the host trace: it writes what crosses the host boundary
                  to the file SNAKEHEAD_HOST_TRACE names, for interp to replay
                  (SNAKEHEAD_INTERP_REPLAY)
+
+  check --forget-raise CLASS, --lend-all, --wrong-yield: controls: with the class left out of the
+                 compiler's raise sets, every parameter said to be lent, or each generator said to
+                 yield another type, check must fail where it matters
 
   --project FILE, --no-bigint, and for build -o DIR, --cc clang|gcc[=PATH], --modules: as snakehead's
 |}
@@ -35,6 +41,10 @@ let parse_opts args =
   let rec go = function
     | [] -> o
     | "--project" :: p :: rest -> o.project <- Some p; go rest
+    (* controls of check: the compiler's word made wrong (tests/formal_test.py) *)
+    | "--forget-raise" :: x :: rest -> Formal.Bridge.forget_raise := Some x; go rest
+    | "--lend-all" :: rest -> Formal.Bridge.lend_all := true; go rest
+    | "--wrong-yield" :: rest -> Formal.Bridge.wrong_yield := true; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
     | "-o" :: d :: rest -> o.out <- d; go rest
     | "--cc" :: c :: rest -> o.cc <- c; go rest
@@ -119,6 +129,7 @@ let () =
       let lines, ok = Formal.Bridge.report p in
       let ranges, ranges_ok = Formal.Range_bridge.report p in
       report (ranges @ lines, ok && ranges_ok)
+    | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (Semantic.Front.load_program ~project file))
     | "infer" -> report (Formal.Bridge.inference_report (Semantic.Front.load_program ~project file))
     | "types" ->
       let typed, left = Formal.Bridge.verified_inference (Semantic.Front.load_program ~project file) in

@@ -1,9 +1,9 @@
 int ranges: 4 functions verified (0 locals with a range, 30 expressions)
-red: accepted, raise set verified, pure verified
-half: accepted, raise set verified, pure verified
-rank_of: accepted, raise set verified
-main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-$init: accepted, raise set verified
-$start: accepted, raise set verified
+red: accepted, raise set verified, frame placement verified, pure verified
+half: accepted, raise set verified, frame placement verified, pure verified
+rank_of: accepted, raise set verified, frame placement verified
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
 class Card: every field set before it is read, verified
-formal: 6 accepted (5 raise sets, 6 frame placements verified), 0 rejected, 0 outside the slice; 1 of the accepted with opaque parts (raise sets: 0 verified, 1 given the compiler's; frame placements: 1 verified, 0 given the compiler's)
+formal: 6 accepted (1 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 3 verified, 3 given the compiler's for opaque parts; frame placements: 6 verified, 0 given the compiler's

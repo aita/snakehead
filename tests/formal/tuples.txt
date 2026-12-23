@@ -1,9 +1,9 @@
 int ranges: 6 functions verified (0 locals with a range, 15 expressions)
-pair: accepted, raise set verified, pure verified, allocating nothing verified
-swap: accepted, raise set verified, pure verified, allocating nothing verified
-first: accepted, raise set verified, pure verified
-boxed: accepted, raise set verified, pure verified
-main: accepted, raise set verified, changing no object verified
-Box.__init__: accepted, raise set verified, pure verified
+pair: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+swap: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+first: accepted, raise set verified, frame placement verified, pure verified
+boxed: accepted, raise set verified, frame placement verified, pure verified
+main: accepted, raise set verified, frame placement verified, changing no object verified
+Box.__init__: accepted, raise set verified, frame placement verified, pure verified
 class Box: every field set before it is read, verified
-formal: 6 accepted (6 raise sets, 6 frame placements verified), 0 rejected, 0 outside the slice
+formal: 6 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 6 verified, 0 given the compiler's for opaque parts; frame placements: 6 verified, 0 given the compiler's

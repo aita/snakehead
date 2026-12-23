@@ -1,0 +1,15 @@
+int ranges: 9 functions verified (0 locals with a range, 30 expressions)
+check: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
+caller: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
+shape: outside the slice (rejected by the verified checker with its opaque parts)
+sizes: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, changing no object verified given the compiler's for opaque parts
+held: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+lent: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+Circle.__init__: accepted, raise set verified, frame placement verified, pure verified
+Rect.__init__: accepted, raise set verified, frame placement verified, pure verified
+class Circle: every field set before it is read, verified
+class Rect: every field set before it is read, verified
+formal: 10 accepted (3 with opaque parts), 0 rejected, 1 outside the slice; raise sets: 4 verified, 6 given the compiler's for opaque parts; frame placements: 9 verified, 1 given the compiler's

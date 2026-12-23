@@ -111,7 +111,7 @@ the slice make of it are given as the compiler types them, and only guide the se
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
 Over 370 programs, 5624 functions are typed the same, 3385 of them with something to infer and
-1419 of those with no part typed by the compiler; 28 are not inferred; 53 definitions (103 types) are left to the
+1428 of those with no part typed by the compiler; 28 are not inferred; 53 definitions (103 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). Four functions
 are typed more narrowly: `typing.cast`, which the HIR does not keep. On the programs as they are
@@ -203,17 +203,17 @@ are kept, generated, in `compiler/lib/formal/extracted/`, so `snakehead-formal` 
 
 ```
 $ snakehead-formal check t.py
-total: accepted, raise set verified
-safe_div: accepted, raise set verified
-g: REJECTED by the verified checker
-half: outside the slice (a with statement)
-formal: 2 accepted (2 raise sets, 2 frame placements verified), 1 rejected, 1 outside the slice
+total: accepted, raise set verified, frame placement verified, pure verified
+safe_div: accepted, raise set verified, frame placement verified
+half: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, ...
+$init: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+...
+formal: 5 accepted (2 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 2 verified, 3 given ...
 ```
 
-A function wholly inside the slice is translated (one that calls a function outside it is left
-out too); the translated functions are checked as one program. "Rejected" names a function the
-compiler accepted that the proofs do not cover: either the compiler's checker is unsound there,
-or the verified checker is stricter.
+The functions the slice can translate are checked as one program; a call of one it leaves out is
+an opaque part of its caller (below). "Rejected" names a function the compiler accepted that the proofs do
+not cover: either the compiler's checker is unsound there, or the verified checker is stricter.
 
 What the slice has no rules for is taken abstractly rather than left out. A type (`bytes`,
 `set[int]`, an Enum, a class it leaves out: a hierarchy as one) is an abstract type, any value,
@@ -221,8 +221,32 @@ used only as itself. An expression that evaluates its operands once each, in ord
 something else is an opaque part over them (`XOpaque`): any value of its type, or any exception it
 may raise; so is a read of a module variable, and a store into one takes a value of its declared
 type. A `for` over something other than a list runs any number of times. Such a function is
-"accepted with N opaque parts", and its raise set and frame placement are each verified either with
-the parts' worst case or given the compiler's own word for them; the report says which.
+"accepted with N opaque parts".
+
+**What a verdict rests on.** The theorems are about a whole program, so the claims are settled over the
+whole program: a function whose raise set is not verified is taken to raise anything by those that
+call it, one whose frame placement is not verified to keep every argument (its own objects as placed on
+the heap), and a function the checker rejects is left out, its calls opaque parts; until nothing
+changes. Then:
+
+- `verified`: whatever the opaque parts do, in the function and in all it calls;
+- `verified given the compiler's for opaque parts`: with the compiler's own raise sets and escapes for the
+  opaque parts, in the function or in one it calls (`caller: accepted, raise set verified given ...` with
+  no opaque part of its own);
+- `not verified`: neither. This is no failure: the check does not follow why the claim holds.
+
+In each, the type of what an opaque part gives is the compiler's word.
+
+**What fails.** An opaque part must not hide what the function itself does. So each body is read once
+more with its opaque parts raising nothing and keeping nothing, and the functions it calls keeping to the
+compiler's word: what then breaks a claim is the function's own doing, and is reported (`RAISES`, `FRAME
+OBJECT MAY ESCAPE`, `REJECTED`). For the types, a statement with an opaque part counts as giving any
+value of the type it is used at, but the operands of the part are still checked (an argument, a
+yielded value against the type the generator is declared to give). Not told apart, and so left out
+rather than rejected: a statement that reads a local of a union in a function where a test or an assignment
+with an opaque part may have narrowed it, an end of the function that is not reached for a reason the
+typing rules do not see (a `match` that always returns), and two types the slice has no rules for (a
+`Generator` passed for an `Iterator`).
 
 An accepted function's raise set, the one the compiler's effects analysis gave it (`Hir.func.raises`,
 which decides where the C++ checks for an error and what `@noraise` is checked against), is
@@ -259,9 +283,9 @@ method that names an instance of a larger type (the slice takes every method of 
 called or not, so these would have no end). A union with a parameter in it (`T | None`, a `Callable[[],
 T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
 than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
-once more with the union a parameter of its own, and a member read from it is an opaque part. The program's functions the checker leaves out for
-their opaque parts are taken at their signatures. Of the test programs' 929 generic functions and methods
-of this kind, 887 are checked once. The instances' own checks stay: raise sets, frame
+once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 929 generic functions and methods
+of this kind, 889 are checked once. (Where the slice leaves out an instance by itself, its signature is
+compared with nothing; the report counts those, and names what is beyond the limits of 64 instances and four levels.) The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
 A generator's body, and an async function's, is a function that no call reaches (a call of the
@@ -269,7 +293,9 @@ generator makes an object, an opaque part): what runs from its first step to its
 that takes the value given out, gives the one sent in or raises, and lets anything happen to the
 heap in between. Its raise set is the compiler's for resuming the generator, in which a
 `StopIteration` that leaves the body is a `RuntimeError`; what `throw()` and `close()` raise at a
-`yield` is no part of it, so that it is verified given the compiler's.
+`yield` is no part of it, so that it is verified given the compiler's. The value given out is checked
+against the type the generator is declared to give; what a `yield from` gives out is not. That a
+generator's arguments outlive the call that makes it, so that none is lent, is the compiler's word.
 
 The compiler's frame placement is checked as well, by the analysis of `theories/Escape.v`: the
 allocation sites its escape analysis puts in their function's frame (`snakehead::stack<T>`), and
@@ -377,8 +403,9 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
 where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (3243 functions, 28791 expressions, and the same
-without big integers), and a range narrower by one fails wherever there is one to narrow. The mode was brought to light
+and runs the check: every function of the test programs passes (3243 functions, 28726 expressions; 3222 functions
+without big integers, where the literals of one program are errors), and a range narrower by one is refused
+(a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. Taken as given: the bridge; that
 a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
 container has at most 2^60 elements. A comprehension's loops are placed before the statement that
@@ -405,11 +432,14 @@ yet**: that it follows them is read from its code.
   nothing. It is a model of the generated C++, written by hand. Stating it brought out a call that
   the compiler's analysis would have missed: `super().__init__()`, which is a statement.
 
-The command exits 1 if a function is rejected, a raise set misses a class, a frame object may
-escape or be read after its storage is reused, a function changes an object, prints or
-allocates beyond the compiler's word, a class has a field that may be read before it is set
+The command exits 1 if a function is rejected for its own statements, if they raise a class its raise
+set misses, let a frame object escape or read one after its storage is reused, change an object,
+print or allocate beyond the compiler's word; or if a class has a field that may be read before it is set
 and that the compiler does not test, an integer may be given back while something else holds it, or
-an int's range does not hold by the rules.
+an int's range does not hold by the rules. It exits 0 where a claim is only not verified, or a function
+left out: those are counted. `tests/formal_test.py` also runs controls, in which the compiler's word is
+made wrong and the check must fail: each range narrower by one (`snakehead-formal narrow`), a class left
+out of the raise sets, every parameter said to be lent, each generator said to yield another type.
 
 `snakehead-formal interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
@@ -578,9 +608,9 @@ is extracted to OCaml and run on the compiler's own HIR. So a verdict of `snakeh
 - **The bridge** (`bridge.ml`): that the core HIR says what the compiler's HIR says. For the checks
   on a simpler model the same holds of the command it makes: of an `__init__` (`Unset.v`), and of
   what a function does with its integers and strs (`Owner.v`).
-- **The compiler's word on opaque parts**, where a verdict says `given the compiler's`: their
-  types, what they raise, what they keep, whether they change an object or allocate. A verdict
-  without those words takes the worst case of them.
+- **The compiler's word on opaque parts**, where a verdict says `given the compiler's`: what
+  they raise, what they keep, whether they change an object or allocate. A verdict
+  without those words takes the worst case of them. Their types are the compiler's word in every verdict.
 - **What the runtime does**: that a comparison or a built-in of plain values keeps none of its
   arguments, and that an int operation's result is a new object.
 
@@ -588,8 +618,12 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
-What the gate counts as not verified is no refusal: the function calls one that is outside the
-slice, or keeps a claim in a way the check does not follow.
+How much that is, in plain figures. Of the 356 programs of `tests/cases`, 144 have every function
+in the slice and every raise set and frame placement verified; for 14 of those no verdict is given the compiler's word for
+an opaque part (they have none). In the others the theorems speak of a part of the program,
+with the rest as opaque parts. Over all 624 test programs, 5796 functions are accepted, 3277 of them with
+opaque parts, and 634 are outside the slice; 1965 raise sets are verified, 3801 given the compiler's, 30
+not verified; 5159 frame placements are verified, 247 given the compiler's, 390 not verified.
 
 ## Plan
 

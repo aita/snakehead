@@ -30,8 +30,29 @@ type st = {
   ids : (int, int) Hashtbl.t;  (** the followed locals' numbers, by vid *)
   mutable ranges : F.range list;  (** theirs, last first *)
   mutable marked : int;
+  mutable said : F.range list;  (** the marked expressions' ranges, last first *)
   says : bool;  (** mark the expressions *)
 }
+
+(* For the check's own control: one of the compiler's ranges, a local's or a marked expression's, by
+   its number, taken narrower by one at one end. The check must then refuse the function where the
+   range was the rules' own. *)
+type at = Local_at of int | Marked_at of int
+let narrow : (at * [ `Lo | `Hi ]) option ref = ref None
+
+let narrower (r : F.range) fin : F.range = match fin, r with
+  | `Lo, { F.lo = F.Fin0 n; _ } -> { r with F.lo = F.Fin0 (Z.succ n) }
+  | `Hi, { F.hi = F.Fin0 n; _ } -> { r with F.hi = F.Fin0 (Z.pred n) }
+  | _, r -> r
+[@@warning "-4"]   (* an end with no bound stays *)
+
+let taken at r = match !narrow with Some (a, fin) when a = at -> narrower r fin | Some _ | None -> r
+
+(* The compiler's range [r] of an expression, marked *)
+let say st r =
+  st.marked <- st.marked + 1;
+  st.said <- range r :: st.said;
+  taken (Marked_at (st.marked - 1)) (range r)
 
 (* a local the rules follow (Ranges.factable); any other is read as its type says *)
 let followed (v : var) = Ranges.factable v && Ranges.type_range v.vty = None
@@ -42,7 +63,7 @@ let id st (v : var) =
   | None ->
     let i = Hashtbl.length st.ids in
     Hashtbl.replace st.ids v.vid i;
-    st.ranges <- (match Ranges.local st.found v with Some i -> range i.range | None -> none) :: st.ranges;
+    st.ranges <- taken (Local_at i) (match Ranges.local st.found v with Some i -> range i.range | None -> none) :: st.ranges;
     i
 
 let iop : A.binop -> F.iop option = function
@@ -71,11 +92,7 @@ let ruled (x : expr) =
 
 let rec exp st (x : expr) : F.exp =
   let e = exp_ st x in
-  if st.says && is_int x then begin
-    st.marked <- st.marked + 1;
-    F.ESay (range (Ranges.of_expr st.found x), e)
-  end
-  else e
+  if st.says && is_int x then F.ESay (say st (Ranges.of_expr st.found x), e) else e
 
 and exp_ st (x : expr) : F.exp =
   let within r = F.EFrom (parts st (children x), r) in
@@ -159,9 +176,15 @@ and cond st (c : expr) : F.cnd =
 [@@warning "-4"]   (* any other test says nothing of a local *)
 
 and compared st op a b =
-  match (cmp op, operand st a, operand st b) with
+  let x = operand st a in
+  let y = operand st b in
+  match (cmp op, x, y) with
   | Some o, Some x, Some y -> F.CCmp (o, x, y)
-  | _ -> F.CThen (use st a, use st b)
+  (* (an operand is translated once, so that it is marked once) *)
+  | _ ->
+    let alone e = function Some x -> F.CUse x | None -> use st e in
+    let a = alone a x in
+    F.CThen (a, alone b y)
 
 (* what a `for` over a container gives, where its type says it; and whether it is one *)
 let element = function
@@ -188,8 +211,7 @@ let rec stmt st (s : stmt) : F.stm =
   let aug op (e : expr) =
     match (Ranges.aug st.found s, iop op) with
     | Some r, Some o when st.says && is_int e ->
-      st.marked <- st.marked + 1;
-      F.SUse (F.CUse (F.ESay (range r, F.EOp (o, F.EVal none, exp st e))))
+      F.SUse (F.CUse (F.ESay (say st r, F.EOp (o, F.EVal none, exp st e))))
     | _ -> used e in
   let anys vs = List.map (fun v -> given st v none) vs in
   match s.s with
@@ -199,7 +221,7 @@ let rec stmt st (s : stmt) : F.stm =
     let i = id st v in
     let value = match iop op with
       | Some o when is_int e ->
-        let says = match Ranges.aug st.found s with Some r when st.says -> st.marked <- st.marked + 1; range r | _ -> none in
+        let says = match Ranges.aug st.found s with Some r when st.says -> say st r | _ -> none in
         F.SAug (i, o, exp st e, says)
       | _ -> (
         match (op, Ranges.const_exponent e) with
@@ -251,23 +273,28 @@ type verdict =
   | Narrower  (** the locals' ranges hold; an expression's is narrower than the rules give *)
   | Not_verified
 
+let run found body says =
+  let st = { found; ids = Hashtbl.create 16; ranges = []; marked = 0; said = []; says } in
+  let s = block st body in
+  (st, F.ranges_ok !Syntax.Int_mode.bigint (List.rev st.ranges) s)
+
+let analysed ~(params : param list) body = Ranges.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body
+
 let func ~(params : param list) (body : stmt list) =
-  let found = Ranges.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body in
-  let go says =
-    let st = { found; ids = Hashtbl.create 16; ranges = []; marked = 0; says } in
-    let s = block st body in
-    (st, F.ranges_ok !Syntax.Int_mode.bigint (List.rev st.ranges) s) in
+  let go = run (analysed ~params body) body in
   match go true with
   | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) st.ranges), st.marked))
   | _ -> Some (if snd (go false) then Narrower else Not_verified)
 
 (* Every function and method of the program with an int in it *)
-let check (p : program) : (string * verdict) list =
-  let go name params body = Option.map (fun v -> (name, v)) (func ~params body) in
+let each (f : params:param list -> stmt list -> 'a option) (p : program) : (string * 'a) list =
+  let go name params body = Option.map (fun v -> (name, v)) (f ~params body) in
   List.concat_map (fun (f : func) ->
       if f.extern <> None then []
       else List.filter_map (fun (g : func) -> go g.name g.fsig.params g.body) (f :: List.map snd f.mono)) (program_funcs p)
   @ List.filter_map (fun (m : meth) -> if m.mhost <> None then None else go (m.mcls.cname ^ "." ^ m.mname) m.msig.params m.mbody) (program_meths p)
+
+let check : program -> (string * verdict) list = each func
 
 let report p : string list * bool =
   let vs = check p in
@@ -282,3 +309,27 @@ let report p : string list * bool =
   ((if vs = [] then []
     else [ Printf.sprintf "int ranges: %d function%s verified (%d local%s with a range, %d expression%s)" funcs (s funcs) locals (s locals) exprs (s exprs) ])
    @ failed, failed = [])
+
+(* The control: how many of the program's ranges the check refuses taken narrower by one, at an end
+   that has a bound; the others are wider than the rules give *)
+let control p : string list =
+  let func ~params body =
+    let found = analysed ~params body in
+    let st, ok = run found body true in
+    if not ok then None
+    else begin
+      let tried at fin =
+        narrow := Some (at, fin);
+        let refused = not (snd (run found body true)) in
+        narrow := None;
+        refused in
+      let count at ranges =
+        fst (List.fold_left (fun (acc, k) (r : F.range) ->
+            (List.fold_left (fun (c, m) fin ->
+                 if narrower r fin = r then (c, m) else ((if tried (at k) fin then c + 1 else c), m + 1)) acc [ `Lo; `Hi ], k + 1)) ((0, 0), 0) ranges) in
+      Some (count (fun k -> Local_at k) (List.rev st.ranges), count (fun k -> Marked_at k) (List.rev st.said))
+    end in
+  let l = each func p in
+  let sum f = List.fold_left (fun (a, b) (_, v) -> let c, d = f v in (a + c, b + d)) (0, 0) l in
+  let lc, ln = sum fst and mc, mn = sum snd in
+  [ Printf.sprintf "ranges narrower by one: %d of %d ends of locals refused, %d of %d ends of expressions" lc ln mc mn ]

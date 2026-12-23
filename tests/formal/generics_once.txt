@@ -1,27 +1,27 @@
 int ranges: 4 functions verified (0 locals with a range, 28 expressions)
-pick[list[str]]: accepted, raise set verified, pure verified, allocating nothing verified
-wrap[int]: accepted, raise set verified, pure verified
-wrap[str]: accepted, raise set verified, pure verified
-both[int, str]: accepted, raise set verified, pure verified
-swap[str, int]: accepted, raise set verified, pure verified, allocating nothing verified
-swap[int, str]: accepted, raise set verified, pure verified, allocating nothing verified
-swap[P, P]: accepted, raise set verified, pure verified, allocating nothing verified
-back[int, str]: accepted, raise set verified, pure verified, allocating nothing verified
-back[P, P]: accepted, raise set verified, pure verified, allocating nothing verified
-head[int]: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts, pure verified given the compiler's for its opaque parts
-head[str]: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts, pure verified given the compiler's for its opaque parts
-head[float]: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts, pure verified given the compiler's for its opaque parts
-heads[int]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
-heads[str]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
-nth[float]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
-unused: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
-deep: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
-same[int]: accepted, raise set verified, pure verified, allocating nothing verified
-second: accepted, raise set verified, pure verified, allocating nothing verified
-main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, changing no object verified given the compiler's for its opaque parts
-$init: accepted, raise set verified, changing no object verified given the compiler's for its opaque parts
-$start: accepted, raise set verified, changing no object verified given the compiler's for its opaque parts
-P.__init__: accepted, raise set verified, pure verified
+pick[list[str]]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+wrap[int]: accepted, raise set verified, frame placement verified, pure verified
+wrap[str]: accepted, raise set verified, frame placement verified, pure verified
+both[int, str]: accepted, raise set verified, frame placement verified, pure verified
+swap[str, int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+swap[int, str]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+swap[P, P]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+back[int, str]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+back[P, P]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+head[int]: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts
+head[str]: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts
+head[float]: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts
+heads[int]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+heads[str]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+nth[float]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+unused: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+deep: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+same[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+second: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, changing no object verified given the compiler's for opaque parts
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, changing no object verified given the compiler's for opaque parts
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, changing no object verified given the compiler's for opaque parts
+P.__init__: accepted, raise set verified, frame placement verified, pure verified
 generic pick: checked once for every type, 1 instance
 generic wrap: checked once for every type, 2 instances
 generic both: checked once for every type, 1 instance
@@ -34,4 +34,4 @@ generic unused: checked once for every type, 0 instances
 generic deep: checked once for every type, 0 instances
 generic same: checked once for every type with 1 opaque part, 1 instance
 class P: every field set before it is read, verified
-formal: 23 accepted (14 raise sets, 20 frame placements verified), 0 rejected, 0 outside the slice; 9 of the accepted with opaque parts (raise sets: 0 verified, 9 given the compiler's; frame placements: 6 verified, 3 given the compiler's)
+formal: 23 accepted (9 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 12 verified, 11 given the compiler's for opaque parts; frame placements: 20 verified, 3 given the compiler's

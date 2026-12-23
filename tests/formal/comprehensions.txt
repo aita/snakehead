@@ -1,11 +1,11 @@
 int ranges: 6 functions verified (1 local with a range, 32 expressions)
-squares: accepted, raise set verified
-evens: accepted, raise set verified
-total: accepted, raise set verified
-noisy: accepted, raise set verified, changing no object verified, allocating nothing verified
+squares: accepted, raise set verified, frame placement verified
+evens: accepted, raise set verified, frame placement verified
+total: accepted, raise set verified, frame placement verified
+noisy: accepted, raise set verified, frame placement verified, changing no object verified, allocating nothing verified
 late: outside the slice (a comprehension)
-main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-$init: accepted, raise set verified
-$start: accepted, raise set verified
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
 total: integers given back early (1 local), verified
-formal: 7 accepted (6 raise sets, 7 frame placements verified), 0 rejected, 1 outside the slice; 1 of the accepted with opaque parts (raise sets: 0 verified, 1 given the compiler's; frame placements: 1 verified, 0 given the compiler's)
+formal: 7 accepted (1 with opaque parts), 0 rejected, 1 outside the slice; raise sets: 4 verified, 3 given the compiler's for opaque parts; frame placements: 7 verified, 0 given the compiler's

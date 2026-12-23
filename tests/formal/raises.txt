@@ -1,15 +1,15 @@
 int ranges: 9 functions verified (3 locals with a range, 57 expressions)
-div: accepted, raise set verified, pure verified
-halve: accepted, raise set verified, pure verified
-caught: accepted, raise set verified
-wrong_handler: accepted, raise set verified
-raises_value: accepted, raise set verified, allocating nothing verified
-assigned: accepted, raise set verified, pure verified, allocating nothing verified
-in_loop: accepted, raise set verified, pure verified
-after_try: accepted, raise set verified
-main: accepted, raise set verified
-$init: accepted, raise set verified
-$start: accepted, raise set verified
+div: accepted, raise set verified, frame placement verified, pure verified
+halve: accepted, raise set verified, frame placement verified, pure verified
+caught: accepted, raise set verified, frame placement verified
+wrong_handler: accepted, raise set verified, frame placement verified
+raises_value: accepted, raise set verified, frame placement verified, allocating nothing verified
+assigned: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+in_loop: accepted, raise set verified, frame placement verified, pure verified
+after_try: accepted, raise set verified, frame placement verified
+main: accepted, raise set verified, frame placement verified
+$init: accepted, raise set verified, frame placement verified
+$start: accepted, raise set verified, frame placement verified
 assigned: integers given back early (1 local), verified
 in_loop: integers given back early (2 locals), verified
-formal: 11 accepted (11 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice
+formal: 11 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 11 verified, 0 given the compiler's for opaque parts; frame placements: 11 verified, 0 given the compiler's

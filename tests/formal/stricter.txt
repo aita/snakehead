@@ -1,7 +1,7 @@
 int ranges: 2 functions verified (0 locals with a range, 5 expressions)
-g: accepted, raise set verified, allocating nothing verified
-main: accepted, raise set verified, allocating nothing verified
-$init: accepted, raise set verified, allocating nothing verified
-$start: accepted, raise set verified, allocating nothing verified
+g: accepted, raise set verified, frame placement verified, allocating nothing verified
+main: accepted, raise set verified, frame placement verified, allocating nothing verified
+$init: accepted, raise set verified, frame placement verified, allocating nothing verified
+$start: accepted, raise set verified, frame placement verified, allocating nothing verified
 class Node: every field set before it is read, verified
-formal: 4 accepted (4 raise sets, 4 frame placements verified), 0 rejected, 0 outside the slice
+formal: 4 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 4 verified, 0 given the compiler's for opaque parts; frame placements: 4 verified, 0 given the compiler's

@@ -1,10 +1,10 @@
 int ranges: 3 functions verified (3 locals with a range, 48 expressions)
-total: accepted, raise set verified, pure verified
-safe_div: accepted, raise set verified
-main: accepted, raise set verified
-$init: accepted, raise set verified
-$start: accepted, raise set verified
+total: accepted, raise set verified, frame placement verified, pure verified
+safe_div: accepted, raise set verified, frame placement verified
+main: accepted, raise set verified, frame placement verified
+$init: accepted, raise set verified, frame placement verified
+$start: accepted, raise set verified, frame placement verified
 class Node: every field set before it is read, verified
 total: integers given back early (1 local), verified
 main: integers given back early (2 locals), verified
-formal: 5 accepted (5 raise sets, 5 frame placements verified), 0 rejected, 0 outside the slice
+formal: 5 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 5 verified, 0 given the compiler's for opaque parts; frame placements: 5 verified, 0 given the compiler's

@@ -1,12 +1,12 @@
 int ranges: 6 functions verified (0 locals with a range, 34 expressions)
-main: accepted, raise set verified
-$init: accepted, raise set verified
-$start: accepted, raise set verified
-Counter.__init__: accepted, raise set verified
-Counter.bump: accepted, raise set verified
-Counter.label: accepted, raise set verified, pure verified
-P.norm1: accepted, raise set verified, pure verified
-P.scaled: accepted, raise set verified, pure verified
+main: accepted, raise set verified, frame placement verified
+$init: accepted, raise set verified, frame placement verified
+$start: accepted, raise set verified, frame placement verified
+Counter.__init__: accepted, raise set verified, frame placement verified
+Counter.bump: accepted, raise set verified, frame placement verified
+Counter.label: accepted, raise set verified, frame placement verified, pure verified
+P.norm1: accepted, raise set verified, frame placement verified, pure verified
+P.scaled: accepted, raise set verified, frame placement verified, pure verified
 class Counter: every field set before it is read, verified
 class P: every field set before it is read, verified
-formal: 8 accepted (8 raise sets, 8 frame placements verified), 0 rejected, 0 outside the slice
+formal: 8 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 8 verified, 0 given the compiler's for opaque parts; frame placements: 8 verified, 0 given the compiler's

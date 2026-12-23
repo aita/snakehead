@@ -1,18 +1,18 @@
 int ranges: 4 functions verified (0 locals with a range, 16 expressions)
-ident[int]: accepted, raise set verified, pure verified, allocating nothing verified
-pick[str]: accepted, raise set verified, pure verified, allocating nothing verified
-wrap[float]: accepted, raise set verified, pure verified
-double[int]: accepted, raise set verified, pure verified
-double[str]: accepted, raise set verified, pure verified
-total[Sq]: outside the slice (rejected by the verified checker with its opaque parts)
-keep[Sq]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
-main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-Sq.__init__: accepted, raise set verified, pure verified
-Sq.area: accepted, raise set verified, pure verified
+ident[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+pick[str]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+wrap[float]: accepted, raise set verified, frame placement verified, pure verified
+double[int]: accepted, raise set verified, frame placement verified, pure verified
+double[str]: accepted, raise set verified, frame placement verified, pure verified
+total[Sq]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts
+keep[Sq]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts
+Sq.__init__: accepted, raise set verified, frame placement verified, pure verified
+Sq.area: accepted, raise set verified, frame placement verified, pure verified
 generic ident: checked once for every type, 1 instance
 generic pick: checked once for every type, 1 instance
 generic wrap: checked once for every type, 1 instance
 generic total: checked once for every type with 2 opaque parts, 1 instance
 generic keep: checked once for every type with 1 opaque part, 1 instance
 class Sq: every field set before it is read, verified
-formal: 9 accepted (7 raise sets, 9 frame placements verified), 0 rejected, 1 outside the slice; 2 of the accepted with opaque parts (raise sets: 0 verified, 2 given the compiler's; frame placements: 2 verified, 0 given the compiler's)
+formal: 10 accepted (3 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 7 verified, 3 given the compiler's for opaque parts; frame placements: 8 verified, 2 given the compiler's
