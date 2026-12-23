@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file protocol_in_union.cppm protocol_in_union.py
+68 10 class A:
+79 15 class B:
+90 20 class Plain:
+105 34 def g(p: Named) -> str:
+111 35 return f(p)
+f 106 115 34 g
+file protocol_in_union.impl.cpp protocol_in_union.py
+21 11 def name(self) -> str:
+26 12 return "a"
+f 22 27 11 name
+39 16 def name(self) -> str:
+44 17 return "b"
+f 40 45 16 name
+66 24 def f(x: Named | Plain | int | None) -> str:
+71 25 if x is None:
+72 26 return "None"
+74 27 if isinstance(x, int):
+75 28 return "int"
+77 29 if isinstance(x, Plain):
+78 30 return "Plain"
+81 31 return x.name()
+f 67 84 24 f
+87 38 def h(x: Named | int) -> str:
+93 39 return f(x)
+f 88 97 38 h
+100 42 held: list[Named] = [A(), B()]
+111 43 for p in held:
+121 44 print(f(p), g(p), h(p))
+137 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
+f 101 166 1 <module>
+169 42 held: list[Named] = [A(), B()]

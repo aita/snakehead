@@ -2820,14 +2820,22 @@ bool is_script_object(const Object* o) { return o->type->trace == trace_vobj && 
 // first where b's class is a proper subclass of a's (CPython's reflected order, which asks the
 // subclass first whether it overrides the method or inherits it), or b's where a's class has
 // none. 1 or 0; -1 where neither class has the method.
+//
+// A typed __eq__'s `other: object` is the class (SPEC.md 8.1 item 28): it is not asked about an
+// object of another one, or None.
+bool eq_takes(const Func* f, Word other);
 int user_compare(Object* a, Object* b, const char* name)
 {
     if (!is_script_object(a))
         return -1;
     const VClass* ca = class_of(a);
     const Func* fa = find_method(ca, name);
+    if (fa != nullptr && !eq_takes(fa, wp(b)))
+        fa = nullptr;
     const bool b_obj = b != nullptr && is_script_object(b);
     const Func* fb = b_obj ? find_method(class_of(b), name) : nullptr;
+    if (fb != nullptr && !eq_takes(fb, wp(a)))
+        fb = nullptr;
     auto call = [](const Func* f, Object* self, Object* other) {
         Word args[2] = {wp(self), wp(other)};
         const Word r = call_function(f, args, 2);
@@ -3161,6 +3169,14 @@ inline AnyKind any_kind(Word w)
     if (anyw::is_ref(w))
         return w.p->type == &intbox_class.gctype ? A_INT : A_OBJ;
     return A_FLOAT;
+}
+
+bool eq_takes(const Func* f, Word other)
+{
+    if (f->ptypes.size() < 2 || f->ptypes[1] == 0)
+        return true;
+    const auto& d = f->image->types[f->ptypes[1] - 1];
+    return d.tag != T_CLASS || (any_kind(other) == A_OBJ && is_instance(other.p, f->image->classrefs[d.a].desc));
 }
 
 Word box_big_int(Int x);

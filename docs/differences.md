@@ -40,7 +40,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
   (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
-  `FileNotFoundError` of it, with `errno` and `strerror`, shown as `[Errno 2] nope`.
+  `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
+  code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
