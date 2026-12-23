@@ -102,42 +102,49 @@ void release(Word& w);
 bool wait_done(Word& done, double timeout);
 }  // namespace detail
 
+// The object of a reference generated code holds in a local or, under --threads=racy, reads in
+// place out of a field.
+template <class T>
+T* object_of(T* p) noexcept { return p; }
+template <class T>
+T* object_of(const snakehead::gc::Ref<T>& p) noexcept { return p.get(); }
+
 // threading.Lock's: its state is the field _state (0 free, 1 held, 2 held and waited for).
 // acquire: false when it was not taken (not blocking, or the time ran out), or with
 // KeyboardInterrupt pending. timeout < 0: none.
 template <class L>
-SNAKEHEAD_RAISES bool lock_acquire(L* lock, bool blocking, double timeout)
+SNAKEHEAD_RAISES bool lock_acquire(const L& lock, bool blocking, double timeout)
 {
-    return detail::acquire(word_of(lock->_state), blocking, timeout);
+    return detail::acquire(word_of(object_of(lock)->_state), blocking, timeout);
 }
 // release: RuntimeError pending when it is not held
 template <class L>
-SNAKEHEAD_RAISES void lock_release(L* lock)
+SNAKEHEAD_RAISES void lock_release(const L& lock)
 {
-    detail::release(word_of(lock->_state));
+    detail::release(word_of(object_of(lock)->_state));
 }
 template <class L>
-bool lock_locked(L* lock)
+bool lock_locked(const L& lock)
 {
-    return word_of(lock->_state).load(std::memory_order_acquire) != 0;
+    return word_of(object_of(lock)->_state).load(std::memory_order_acquire) != 0;
 }
 
 // threading.Thread's: run() on a new thread, whose end sets the field _done (1); its ident.
 template <class T>
-SNAKEHEAD_RAISES Int thread_start(T* thread, const str& name, fn<void()> run)
+SNAKEHEAD_RAISES Int thread_start(const T& thread, const str& name, fn<void()> run)
 {
-    return detail::start(thread, word_of(thread->_done), name, run);
+    return detail::start(object_of(thread), word_of(object_of(thread)->_done), name, run);
 }
 // Whether it ended (false: the time ran out, or KeyboardInterrupt is pending).
 template <class T>
-SNAKEHEAD_RAISES bool thread_join(T* thread, double timeout)
+SNAKEHEAD_RAISES bool thread_join(const T& thread, double timeout)
 {
-    return detail::wait_done(word_of(thread->_done), timeout);
+    return detail::wait_done(word_of(object_of(thread)->_done), timeout);
 }
 template <class T>
-bool thread_done(T* thread)
+bool thread_done(const T& thread)
 {
-    return word_of(thread->_done).load(std::memory_order_acquire) != 0;
+    return word_of(object_of(thread)->_done).load(std::memory_order_acquire) != 0;
 }
 // A number of the calling thread's own, never 0 (threading.get_ident()).
 Int get_ident();
