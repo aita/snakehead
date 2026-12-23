@@ -102,7 +102,7 @@ type unit_ = {
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
-let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
+let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
@@ -912,7 +912,7 @@ and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
     List.concat_map (fun (a : A.alias) ->
         if is_stub st a.aname then error a.alias_loc "import %s inside a function: import a host API at the top of the module" a.aname
         else if is_builtin st a.aname then begin
-          if String.contains a.aname '.' || not (List.mem a.aname [ "random"; "sys" ]) then
+          if String.contains a.aname '.' || a.aname <> "sys" then
             error a.alias_loc "import %s inside a function is not supported: import it at the top of the module" a.aname;
           let local = Option.value a.asname ~default:a.aname in
           let key = Printf.sprintf "%s@%s" local fname in

@@ -6611,7 +6611,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let pt = pt_of i how in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
       let x = match (a.desc, how) with
-        | _ when (ctor || method_) && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+        (* (and a standard module's function given a range or a tuple display: random.sample(range(100), 5)) *)
+        | _ when (ctor || method_ || (match a.desc with A.Call ({ desc = A.Name "range"; _ }, _, []) -> builtin_name fs "range" | A.Tuple _ -> true | _ -> false))
+                 && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           let t = Option.get (Dunders.iterable_param pt) in
           iterable_arg fs ~whole:ctor ~open_:(open_ t) t a
         | A.Lambda _, _ -> check_expr fs ~expected:pt a
@@ -6623,7 +6625,10 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let x = match (pt, x.ty) with
         | TIter TAny, (TList t | TTupleOf t) when dynamic_now () && how <> `Spread && t <> TAny -> any_items a.loc (to_any a.loc x)
         | TIter TAny, (TTuple _ | TStr) when dynamic_now () && how <> `Spread -> any_items a.loc (to_any a.loc x)
-        | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+        | TOptional (TIter TFloat), TList (TInt | TBool) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+          (* (random.choices' weights given as ints: a copy of them as floats) *)
+          fst (iter_source fs (call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
+        | (TIter _ | TOptional (TIter _)), (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
         | TIter _, TAny when dynamic_now () && how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           any_items a.loc x
@@ -11802,7 +11807,7 @@ let import_names menv modname (names : A.alias list) =
          are bound to, GTyping) *)
       let aliased = a.asname <> None && modname <> "concurrent.futures" in
       if not ok || aliased then begin
-        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
+        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
         if modname = "snakehead" then
           if a.aname = "cpp" then
             error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"
@@ -12195,8 +12200,11 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let building = match s.s with
         | Assign (v, _) -> Option.map fst (Hashtbl.find_opt Class_consts.constant_of v.vname)
         | _ -> None in
+      (* a standard module's class may give its attributes values of its own (`timedelta.min`,
+         `timezone.utc`), which CPython assigns after the class statement, as this assignment runs *)
+      let own_allowed = if Stdmods.is_std_module mod_name then building else None in
       let later_def name = match Hashtbl.find_opt defs_at name with
-        | Some l when l > line || (Some name = building && l <> line) -> Some l
+        | Some l when (l > line || (Some name = building && l <> line)) && Some name <> own_allowed -> Some l
         | _ -> None in
       let later_text who verb name l =
         let name = Syntax.Memo.shown name in
@@ -12207,7 +12215,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let uses who md (loc : loc) =
         if md = mod_name then
           List.iter (fun (u : W.top_use) ->
-              if u.tu_line > line || (who <> "" && Some u.tu_name = building) then begin
+              if (u.tu_line > line || (who <> "" && Some u.tu_name = building)) && Some u.tu_name <> own_allowed then begin
                 if u.tu_import then
                   note_use ~import:true
                     (Printf.sprintf "%s %s, which the import at line %d binds only later in the module's top: CPython raises NameError here (import it before this line)"
@@ -12665,10 +12673,13 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
   let finish () =
     let menv = menv () in
     let host_imports, all, main, _ = Option.get !top in
-    (* (the compiler calls the variants for objects from other modules) *)
     let public n =
+      (* (the compiler calls the variants for objects from other modules) *)
       (List.mem mod_name [ "bisect"; "heapq" ] && String.ends_with ~suffix:"_objects" n)
-      || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
+      ||
+      (* (a class's constant held in a variable of the module is as public as its class) *)
+      let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
+      match all with Some names -> List.mem n names | None -> not (W.is_private n) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in

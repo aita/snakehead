@@ -7,9 +7,8 @@
 // notice below. seed() follows that file's random_seed (the absolute value as 32-bit words for
 // init_by_array): Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under
 // the PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/
-// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, an unseeded generator
-// seeded with 5489, and seed() of a 64-bit int only. The original MT19937 notice, as CPython
-// keeps it:
+// LICENSE-CPYTHON). Changes: the state and functions as a C++ struct, and an unseeded generator
+// seeded from the clocks (CPython asks the OS). The original MT19937 notice, as CPython keeps it:
 /*
    A C-program for MT19937, with initialization improved 2002/1/26.
    Coded by Takuji Nishimura and Makoto Matsumoto.
@@ -56,7 +55,9 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <ctime>
 #include <thread>
+#include <vector>
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
@@ -141,7 +142,14 @@ MT& generator()
 {
     static MT mt = [] {
         MT m;
-        m.init_genrand(5489U);   // unseeded; CPython seeds from the OS, so unseeded runs never match anyway
+        // unseeded: seeded from the clocks and where the program was loaded, so that a run differs
+        // from the last, as CPython's (which asks the OS) does
+        const auto wall = static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
+        const auto tick = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
+        const auto here = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&m));
+        const std::uint32_t key[4] = {static_cast<std::uint32_t>(wall), static_cast<std::uint32_t>(wall >> 32),
+                                      static_cast<std::uint32_t>(tick), static_cast<std::uint32_t>(here >> 4)};
+        m.init_by_array(key, 4);
         return m;
     }();
     return mt;
@@ -151,16 +159,19 @@ MT& generator()
 
 void seed(Int seed_value)
 {
-    const std::int64_t n = seed_value.value();
-    // CPython: the absolute value, split into 32-bit words, least significant first.
-    std::uint64_t a = n < 0 ? static_cast<std::uint64_t>(-(n + 1)) + 1 : static_cast<std::uint64_t>(n);
-    std::uint32_t key[2];
-    std::size_t length = 0;
+    // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
+    Int a = seed_value < Int(0) ? -seed_value : seed_value;
+    std::vector<std::uint32_t> key;
     do {
-        key[length++] = static_cast<std::uint32_t>(a & 0xffffffffU);
-        a >>= 32;
-    } while (a != 0);
-    generator().init_by_array(key, length);
+        key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
+        a = rshift(a, Int(32));
+    } while (a != Int(0));
+    generator().init_by_array(key.data(), key.size());
+}
+
+Int word()
+{
+    return Int(static_cast<std::int64_t>(generator().next()));
 }
 
 double random()
@@ -197,6 +208,56 @@ Int time_ns()
 {
     using clock = std::chrono::system_clock;
     return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
+}
+
+#if !defined(SNAKEHEAD_MCU)
+static bool local_tm(std::int64_t t, std::tm& out)
+{
+    const std::time_t when = static_cast<std::time_t>(t);
+    if (static_cast<std::int64_t>(when) != t)
+        return false;
+#if defined(_WIN32)
+    return localtime_s(&out, &when) == 0;
+#else
+    return localtime_r(&when, &out) != nullptr;
+#endif
+}
+#endif
+
+bool local_offset_of(std::int64_t t, std::int64_t& offset)
+{
+#if defined(SNAKEHEAD_MCU)
+    (void)t;
+    offset = 0;   // (a microcontroller knows no time zone: UTC)
+    return true;
+#else
+    std::tm tm{};
+    if (!local_tm(t, tm))
+        return false;
+    // the days from 1970-01-01 to tm's date (the proleptic Gregorian calendar, years from March)
+    const std::int64_t y = static_cast<std::int64_t>(tm.tm_year) + 1900 - (tm.tm_mon < 2 ? 1 : 0);
+    const std::int64_t era = (y >= 0 ? y : y - 399) / 400;
+    const std::int64_t yoe = y - era * 400;
+    const std::int64_t doy = (153 * ((tm.tm_mon + 10) % 12) + 2) / 5 + tm.tm_mday - 1;
+    const std::int64_t days = era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468;
+    offset = days * 86400 + tm.tm_hour * 3600 + tm.tm_min * 60 + tm.tm_sec - t;
+    return true;
+#endif
+}
+
+str local_name_of(Int at)
+{
+    const std::int64_t t = at.value();
+#if defined(SNAKEHEAD_MCU)
+    (void)t;
+    return str("UTC");
+#else
+    std::tm tm{};
+    char name[64] = "";
+    if (local_tm(t, tm))
+        std::strftime(name, sizeof name, "%Z", &tm);
+    return str(std::string_view(name));
+#endif
 }
 
 #if defined(SNAKEHEAD_MCU)

@@ -591,6 +591,7 @@ std_collections_more
 std_copy
 std_counted_args
 std_counter
+std_datetime
 std_deepcopy_fields
 std_defaultdict
 std_deque
@@ -610,6 +611,7 @@ std_math
 std_math_fma
 std_ordered_dict
 std_pprint
+std_random
 std_shlex
 std_statistics
 std_string

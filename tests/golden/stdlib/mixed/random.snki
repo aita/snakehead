@@ -1,0 +1,49 @@
+snakehead-interface 1
+module random (../../stdlib/random.py)
+imports math time
+const _RECIP_BPF: float
+def _seed(n: int) -> None: noalloc
+def random() -> float: noalloc
+def _word() -> int: noalloc
+class Random: heap
+  field _state: list[int]
+  field _index: int
+  field _gauss_next: float | None
+  def __init__(x: int | None) -> None: may raise IndexError; may allocate; escapes x
+  def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
+  def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
+  def _init_by_array(key: list[int]) -> None: may raise IndexError; may allocate
+  def _next() -> int: virtual; may raise IndexError; may allocate; overridden in random._Shared
+  def random() -> float: virtual; may raise IndexError, OverflowError; may allocate; overridden in random._Shared
+  def getrandbits(k: int) -> int: may raise ValueError, IndexError; may allocate
+  def randbytes(n: int) -> bytes: may raise ValueError, IndexError; may allocate
+  def _randbelow(n: int) -> int: may raise ValueError, IndexError; may allocate; escapes n
+  def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start
+  def randint(a: int, b: int) -> int: may raise ValueError, IndexError; may allocate
+  def _index_below(n: int) -> int: may raise IndexError, ValueError; may allocate; escapes n
+  def _sample_indices(n: int, k: int) -> list[int]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate; escapes n
+  def _weighted(n: int, weights: list[float] | None, cum_weights: list[float] | None, k: int) -> list[int]: may raise OverflowError, IndexError, ValueError, TypeError; may allocate
+  def choice(seq: list[T]) -> T: may raise IndexError, ValueError; may allocate
+  def shuffle(x: list[T]) -> None: may raise ValueError, IndexError; may allocate
+  def sample(population: Iterator[T], k: int) -> list[T]: may raise KeyboardInterrupt, RecursionError, ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate
+  def choices(population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise KeyboardInterrupt, RecursionError, ValueError, OverflowError, IndexError, TypeError; may allocate
+  def uniform(a: float, b: float) -> float: may raise IndexError, OverflowError; may allocate
+  def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate; escapes low, high
+  def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
+  def gauss(mu: float, sigma: float) -> float: may raise IndexError, OverflowError, ValueError, ZeroDivisionError; may allocate
+  def lognormvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
+  def expovariate(lambd: float) -> float: may raise ZeroDivisionError, IndexError, OverflowError, ValueError; may allocate
+  def vonmisesvariate(mu: float, kappa: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate
+  def gammavariate(alpha: float, beta: float) -> float: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate
+  def betavariate(alpha: float, beta: float) -> float: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate
+  def paretovariate(alpha: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError; may allocate
+  def weibullvariate(alpha: float, beta: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate
+  def binomialvariate(n: int, p: float) -> int: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+class _Shared(Random): heap
+  def _start(x: int | None) -> None: noalloc
+  def seed(a: int | None) -> None: noalloc
+  def _next() -> int: noalloc
+  def random() -> float: noalloc
+def seed(a: int | None) -> None: noalloc
+def $init() -> None: may raise ValueError, IndexError; may allocate
+cpp-interface e18590549e87502449af1bfacd00e223
