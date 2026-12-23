@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Class attributes of typed classes read by dynamic code: an object's own where it has one, else its
 # class's.
-import dynamic_attribute_reader as reader
+import attribute_reader as reader
 
 
 class I:
