@@ -226,7 +226,8 @@ let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 let hoisted = ref 0
 
 let hoist (x : C.stmt) : C.stmt list =
-  let made (e : C.expr) = calls e || (match e with C.Braced _ -> true | _ -> false) in
+  (* (C.Bin: a + b of two lists makes one, which only the loop over it holds) *)
+  let made (e : C.expr) = calls e || (match e with C.Braced _ | C.Bin _ -> true | _ -> false) in
   let fresh () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted in
   let bind e k =
     let v = fresh () in
