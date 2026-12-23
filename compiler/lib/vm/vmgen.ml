@@ -142,7 +142,7 @@ let natives_known =
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
     "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "math.ceil"; "math.trunc";
@@ -887,8 +887,22 @@ let cmp_suffix (o : A.cmpop) = match o with
 (* A read of a local of dynamic code that may come before its first assignment (Defassign): the
    value checked, UnboundLocalError where it is still "unbound". The read inside is placed on
    line -1, a place no read is recorded at. *)
+(* The module whose function is compiled, and whether it is its initialisation; whether a chunk of
+   the REPL's is (whose module variables were set by the chunks before it) *)
+let here_mod = ref "" and in_init = ref false and in_chunk = ref false
+
 let unbound_check (x : expr) (v : var) =
   match x.e with
+  (* a module variable the top may leave unassigned (Hir.var.vmaybe), read outside the top: its flag
+     tested, CPython's NameError, or another module's AttributeError *)
+  | Local { vmaybe = true; vglobal = Some md; _ } when x.loc.line >= 0 && not !in_chunk && not (!in_init && md = !here_mod) ->
+    let loc = x.loc in
+    let str s = { e = Str s; ty = TStr; loc } in
+    let flag = { e = Local (Semantic.Check.flag_var v); ty = TBool; loc } in
+    let read = { x with loc = { loc with line = -1 } } in
+    let rt n xs = Semantic.Builtin_facts.(call_rt (runtime ~fails:true (CFunc n))) x.ty loc xs in
+    Some (if md = !here_mod then rt "snakehead::free_var" [ read; flag; str v.vname; { e = Bool true; ty = TBool; loc } ]
+          else rt "snakehead::module_var" [ read; flag; str v.vname; str (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) ])
   | Local _ when Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc) ->
     Some (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny x.loc
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
@@ -2347,6 +2361,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       builtin fc loc ty b (args @ [ { (arg 0) with e = Int (Int64.of_int vk); ty = TInt } ]) (full_order 2 order @ [ 2 ]) d
     | CFunc "snakehead::str_translate" -> native_call "str.translate"
     (* a closure's read of a local assigned after it was made: its flag tested (NameError), then the cell's value *)
+    | CFunc "snakehead::module_var" ->
+      (* another module's variable: its flag, its name and the module's *)
+      let base = temps loc fc 3 in
+      List.iteri (fun i k -> into fc (arg k) (base + i)) [ 1; 2; 3 ];
+      abx fc "CALLN" base 3;
+      word fc (native "module_var");
+      into fc (arg 0) d
     | CFunc "snakehead::free_var" ->
       let base = temps loc fc 3 in
       into fc (arg 1) base;
@@ -3438,6 +3459,8 @@ let init_once (f : func) =
 
 let compile_func file (f : func) =
   cur_file := file;
+  here_mod := f.fmod;
+  in_init := f.name = Semantic.Names.hidden "init";
   if f.extern <> None || f.fast.type_params <> [] then ()   (* a generic one: its instances *)
   else begin
     let body = if f.name = "$init" then init_once f else f.body in
@@ -3448,6 +3471,8 @@ let compile_func file (f : func) =
 
 (* (of a generic class: the method of its instance cls, in its type arguments) *)
 let compile_meth ?cls file (m : meth) =
+  here_mod := m.mcls.cmod;
+  in_init := false;
   cur_file := file;
   if m.mhost <> None || m.mast.type_params <> [] then ()
   else begin
@@ -3506,6 +3531,7 @@ let () =
       Queue.push (fun () ->
           with_subst loc f.fast.type_params tys (fun () ->
               cur_file := file;
+              here_mod := g.fmod; in_init := false;
               let fc, n = compile_body ~coro:g.fast.is_async ~captures:g.captures ~captures_self:(g.captures_self <> None) ~ret:g.fsig.ret ~self:false ~params:g.fsig.params g.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.fsig.params) ~params:g.fsig.params ~ret:g.fsig.ret fc))
@@ -3533,6 +3559,7 @@ let () =
           with_subst loc m.mast.type_params tys (fun () ->
               tsubst := !tsubst @ outer;
               cur_file := file;
+              here_mod := g.mcls.cmod; in_init := false;
               let fc, n = compile_body ~self:true ~self_ty:(TClass self_cls) ~ret:g.msig.ret ~params:g.msig.params g.mbody in
               emit_func ~link ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~ret:g.msig.ret fc)))
@@ -3552,6 +3579,7 @@ let () =
           tsubst := subst;
           Fun.protect ~finally:(fun () -> tsubst := saved) (fun () ->
               cur_file := file;
+              here_mod := f.fmod; in_init := false;
               let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc))
@@ -4115,6 +4143,7 @@ let register_closures (p : program) =
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.method_closures) p.modules
 
 let compile (p : program) : string =
+  in_chunk := false;
   img := new_img ();
   reflect_records := false;
   host_calls := [];
@@ -4156,6 +4185,7 @@ let compile (p : program) : string =
    before them are on the device already (linked by name); the chunk's top-level statements
    become its entry, which echoes an expression statement's value. *)
 let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
+  in_chunk := true;
   img := new_img ();
   reflect_records := false;
   host_calls := [];

@@ -2192,6 +2192,12 @@ const NativeEntry native_table[] = {
         if (a[0].i == 0)
             snakehead::free_var_unbound(as_str(a[1]).text().c_str(), a[2].i != 0);
         *r = wi(0); NE},
+    {"module_var", NV(x)   // (flag, name, module): AttributeError where the module's top has not set it
+        if (a[0].i == 0) {
+            const std::string text = "module '" + as_str(a[2]).text() + "' has no attribute '" + as_str(a[1]).text() + "'";
+            snakehead::raise_kind(snakehead::FaultKind::AttributeError, text.data(), text.size());
+        }
+        *r = wi(0); NE},
     {"dict.clear", NV(x)
         if (is_dict_s(a[0].p)) dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).clear();
         else dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).clear();
