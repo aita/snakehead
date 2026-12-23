@@ -270,11 +270,11 @@ place, a generic table class, functions held in a dict.
 |---|---|
 | a host function that writes bytes | one function in `hostio`, with its CPython twin |
 | a dict keyed by an object compared by identity (`@dataclass(eq=False)`) | the object's index in the HIR's tables, which each has |
-| a value from `x and y`, `sorted()` of tuples that hold a `tuple[T, ...]` | `+`, an `if`, a key |
+| a value from `x and y`, `sorted()` of tuples that hold a `tuple[T, ...]` | an `if`, a key |
 
 `int.to_bytes`, `[a, *xs]`, `next(... for ...)` and the keys of the records that `hir_json.py` did not
-read were in this table, and are done. None of the rest blocks. The work is in the size: 210 arms with a `when`, and 92 C++ names of runtime functions
-matched as strings (hir-json.md, "To decide" 1).
+read were in this table, and are done. None of the rest blocks. The work is in the size: 210 arms with a
+`when`, and 92 C++ names of runtime functions matched as strings (hir-json.md, "To decide" 1).
 
 **In what order.** First the image's writer and the types' table, tested on programs of a few functions;
 then statements and scalar expressions; then the built-ins, by the count of corpus programs each one

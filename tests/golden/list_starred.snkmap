@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file list_starred.cppm list_starred.py
+0 48 main()
+21 8 class A:
+37 13 class B:
+53 22 def count(n: int) -> Iterator[int]:
+file list_starred.impl.cpp list_starred.py
+0 48 main()
+g 27
+g 51
+80 23 for i in range(n):
+88 24 print("give", i)
+90 25 yield i
+c 72 103 22 count
+146 17 def grow(xs: list[int]) -> int:
+153 18 xs.append(99)
+155 19 return len(xs)
+f 147 156 17 grow
+159 28 def chain(n: int) -> list[int]:
+165 29 return [] if n == 0 else [*chain(n - 1), n]
+f 160 192 28 chain
+195 32 def main() -> None:
+200 33 xs = [1, 2]
+202 34 print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
+337 35 ys = [*xs]
+349 36 ys.append(5)
+352 37 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
+420 38 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
+479 39 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
+518 40 some: list[int | None] = [None, *xs]
+535 41 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
+582 42 for v in [*xs, 1000]:
+599 43 print(v, end=" ")
+603 44 print()
+f 196 605 32 main

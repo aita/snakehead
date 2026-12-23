@@ -1,0 +1,4 @@
+grow: noraise; may allocate: line 18 appends to a list, which can allocate
+count: noraise; may allocate: line 22 is a generator, whose call allocates its frame
+chain: noraise; may allocate: line 29 allocates a list
+main: noraise; may allocate: line 33 allocates a list

@@ -11,7 +11,7 @@ HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only
 
 | Module | From `vmgen.ml` | Holds |
 |---|---|---|
-| `image.py` | "the image's tables", `write_image`, `u32`, `u16`, `str` | the constants, types, function, class, global and native tables, each giving a key the next index the first time; the writer; the opcodes, read from their one list |
+| `image.py` | "the image's tables", `write_image`, `u32`, `u16`, `str` | the constants, types, function, class, global and native tables, each giving a key the next index the first time; the writer; the opcodes, a copy the test compares with `opcodes.def` |
 | `vm_types.py` | `resolve`, `kind_of`, `list_kind`, `narrow_kind`, `type_index`, `any_of`, `py_name` | what a register, an element and a type's descriptor are |
 | `vm_code.py` | `fc`, `word` to `reg_of`, `emit_func` | one function's code: registers, labels and jumps, lines, handlers, the record |
 | `vm_expr.py`, `vm_stmt.py` | `expr`, `into`, `arith`, `compare`, `cond`, `index`; `stmt`, `loop_body`, `try_`, `with_` | the arms |
