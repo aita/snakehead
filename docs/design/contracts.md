@@ -4,8 +4,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 A function says what it needs from its caller and what it promises back; a class says what is always true
 of its objects. The compiler proves them, so an accepted program pays nothing at run time. Nothing of
-this is built. The notation, what happens to a condition that is not proven, and the kind of prover are
-decided; the rules C1 to C12 are proposed; when it is built is open (section 6).
+this is built. The notation, what happens to a condition that is not proven, the kind of prover and the
+order are decided; the rules C1 to C12 are proposed.
 
 ## 1. The notation (decided)
 
@@ -102,9 +102,9 @@ form `a - b <= c` alone would not do: `mid` above needs a sum of two variables.
 `modifies:`, `raises:` and `decreases:` at the start of a docstring's line give a warning from the first
 version on, not an error: existing docstrings use them as prose.
 
-## 6. Order, and what is open
+## 6. Order (decided)
 
 1. Relations between values in the range analysis. 2. `pre:`. 3. `post:` and `old`. 4. `inv:`.
 
-**Open: when.** (a) Step 1 in Snakehead 0.3 and the rest after it (proposed; step 1 moves back if it
-would delay 0.3's threads), or (b) all of it after 0.3.
+Step 1 is Snakehead 0.3's; it moves back if it would delay 0.3's threads. The contracts themselves,
+steps 2 to 4, come after 0.3.
