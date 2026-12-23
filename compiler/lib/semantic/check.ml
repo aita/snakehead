@@ -356,16 +356,20 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       mk (Comp (chain cs, res)) TAny loc
     | Some cs -> mk (if op = A.And then And cs else Or cs) TBool loc
     | None ->
-    List.iter (fun (v : A.expr) -> match v.desc with
-        | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) ->
-          error loc "`x or []` is not supported yet (`and`/`or` give a bool here): write `x if x is not None else []`"
-        | _ -> ()) vs;
+    let first, rest = List.hd vs, List.tl vs in
+    let entry = fs.narrowed in
+    drop_rebound fs [ first ];
+    let x = check_expr fs ?expected first in
+    if x.ty <> TBool then begin
+      restore fs entry;
+      operand_value fs ?expected loc op first x (match rest with [ b ] -> b | _ -> { e with desc = A.BoolOp (op, rest) })
+    end else
     (* a later operand sees what the earlier ones narrow, as in a condition (check_cond):
        `x is not None and x.v > 0` as a value too *)
-    let saved = fs.narrowed in
-    let vs = List.map (fun v ->
-        drop_rebound fs [ v ];
-        let c = check_expr fs v in
+    let saved = entry in
+    let vs = List.map (fun (v : A.expr) ->
+        if v != first then drop_rebound fs [ v ];
+        let c = if v == first then x else check_expr fs v in
         if c.ty = TBool then fs.narrowed <- (if op = A.And then fst else snd) (narrowings fs c) @ fs.narrowed;
         c) vs in
     restore fs saved;
@@ -574,6 +578,23 @@ and check_unary fs loc op (a : A.expr) =
     | t -> error loc "~ on %s is not supported" (ty_name t))
 
 (* b if t else o *)
+(* `a or b` and `a and b` as a value, where [a] is no bool: a if its truth decides, else b, as the
+   conditional expression that says so (whose types join as its branches'); an [a] that is more than
+   a read is held first *)
+and operand_value fs ?expected loc op (a : A.expr) (x : expr) (b : A.expr) =
+  let choice (a : A.expr) =
+    let may_be_none = match x.ty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false in
+    let test = if may_be_none then a_and [ a_cmp a A.IsNot (A.mk (A.Constant A.None_) a.loc) a.loc; a ] a.loc else a in
+    let a, b = if op = A.Or then (a, b) else (b, a) in
+    check_ifexp fs ?expected loc test a b in
+  if plain_read x then choice a
+  else begin
+    let v, held = hold_hidden fs loc "operand" a.loc x in
+    let value = choice (a_name v.vname a.loc) in
+    let r, set = hold_hidden fs loc "chosen" loc value in
+    mk (Comp ([ held; set ], r)) value.ty loc
+  end
+
 and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   let t = check_cond fs t in
   (* each branch sees what the condition narrows, as an if statement's do:
@@ -8182,6 +8203,12 @@ and comp_statement fs (st : A.stmt) =
   match st.s with
   | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) ->
     comp_value v (Option.map (fun (x : var) -> x.vty) (lookup_local fs n)) (fun v -> A.Assign ([ t ], v))
+  | A.Assign ([ ({ desc = A.Attribute _; _ } as t) ], v) when comp_form v <> None && not (dynamic_now ()) ->
+    (* a field declared already: its type is the comprehension's (self.rows = [[] for _ in range(n)]) *)
+    let declared = match check_expr_ fs t with
+      | { e = NotNone (x, _) | UnionGet (x, _) | NarrowedAs (x, _, None, _); _ } | x -> (match x.e with Field (_, c, f) -> Some (member_ty c f.fty) | _ -> None)
+      | exception Syntax.Diag.Error _ -> None in
+    comp_value v declared (fun v -> A.Assign ([ t ], v))
   | A.Assign ([ t ], v) -> comp_value v None (fun v -> A.Assign ([ t ], v))
   | A.AnnAssign (t, ann, Some v, simple) -> comp_value v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
   | A.Return (Some v) -> comp_value v (Some fs.ret) (fun v -> A.Return (Some v))
@@ -8867,6 +8894,14 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
   let name, body = loop_target fs loc target source_body in
   (* the loop variable, of the element type [ty]; then the loop ([make]) of it and the body *)
   let loop ty make =
+    match target.desc, (if fs.comp_state = None then lookup_local fs name else None) with
+    | A.Name _, Some v when fs.comp_state = None && not (equal_ty v.vty ty) && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty) ->
+      (* a variable of a wider type (`for v in ["b"]` of a `v: str | None`): assigned from a hidden one *)
+      let item = Hidden.item target.loc in
+      let first_line = { loc with end_line = loc.line; end_col = loc.col } in
+      let var = declare_var fs target.loc item ty in
+      loop_body fs loc ({ A.s = A.Assign ([ target ], A.mk (A.Name item) target.loc); sloc = first_line } :: body) (make var)
+    | _ ->
     let var = declare_var fs target.loc name ty in
     loop_body fs loc body (make var) in
   (* a range whose step dynamic code computes: its object, iterated *)
