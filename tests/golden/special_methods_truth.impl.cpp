@@ -396,9 +396,9 @@ void main()
     snakehead::list<snakehead::Int> snk_h_comp_56_15;
     snakehead::shadow::root<26>(snk_roots_, snk_h_comp_56_15);
     {
-        auto&& snk_held_34 = snakehead::list<snakehead::str>{"a", "bb", "cc"};
-        snakehead::shadow::root<27>(snk_roots_, snk_held_34);
-        for (snakehead::str snk_h_v_w_56_15 : snk_held_34) {
+        auto&& snk_held_52 = snakehead::list<snakehead::str>{"a", "bb", "cc"};
+        snakehead::shadow::root<27>(snk_roots_, snk_held_52);
+        for (snakehead::str snk_h_v_w_56_15 : snk_held_52) {
             snakehead::shadow::root<28>(snk_roots_, snk_h_v_w_56_15);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(56);

@@ -193,10 +193,10 @@ f 877 882 192 <lambda>
 921 188 s = {apply_int(lambda v: v + 7, 0)}
 925 189 total = 0
 929 190 for k, v in {apply_int(lambda v: v, 1): 2}.items():
-940 191 total += k + v
-945 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
-960 193 total += n
-963 194 a = 1
-964 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
-965 196 print(y, xs, d, sorted(s), total, many)
-f 888 974 181 checked_once
+942 191 total += k + v
+947 192 for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+962 193 total += n
+965 194 a = 1
+966 195 many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a
+967 196 print(y, xs, d, sorted(s), total, many)
+f 888 976 181 checked_once

@@ -100,21 +100,21 @@ f 465 534 90 bounds
 627 117 names = {"a": a}
 630 118 names[str(a.v)] = (a := Node(8))
 639 119 print([(k, n.v) for k, n in names.items()], a.v)
-f 538 657 109 held
-660 122 def main() -> None:
-671 123 held()
-675 124 print(use_global(3), use_global(0), count)
-683 125 s = cells(2)
-687 126 print(s(), s())
-701 127 print(list(chain(Node(1, Node(2, Node(100))))))
-728 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
-746 129 print(strings(["ab", "cd", "ef"]))
-753 130 print(big(50))
-758 131 print(bounds([1, 2, 3, 4]), bounds([5]))
-f 661 769 122 main
-772 19 cur: Node | None = None
-778 20 count: int = 0
-f 773 779 1 <module>
-782 19 cur: Node | None = None
-801 122 def main() -> None:
-806 135 main()
+f 538 659 109 held
+662 122 def main() -> None:
+673 123 held()
+677 124 print(use_global(3), use_global(0), count)
+685 125 s = cells(2)
+689 126 print(s(), s())
+703 127 print(list(chain(Node(1, Node(2, Node(100))))))
+730 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
+748 129 print(strings(["ab", "cd", "ef"]))
+755 130 print(big(50))
+760 131 print(bounds([1, 2, 3, 4]), bounds([5]))
+f 663 771 122 main
+774 19 cur: Node | None = None
+780 20 count: int = 0
+f 775 781 1 <module>
+784 19 cur: Node | None = None
+803 122 def main() -> None:
+808 135 main()

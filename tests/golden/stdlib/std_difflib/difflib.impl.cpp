@@ -10430,10 +10430,11 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
               snakehead::Any>, snakehead::Any, std::tuple<snakehead::Any, snakehead::Any,
               snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide, snakehead::Any,
-              snakehead::Any, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,
-              snakehead::list<Match*>, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::Iterator<snakehead::Any>*, std::tuple<snakehead::Any, snakehead::Any,
+              snakehead::Any>, snakehead::Any, snakehead::Any, std::tuple<snakehead::Any,
+              snakehead::Any, snakehead::Any>, snakehead::list<Match*>, snakehead::Any,
+              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
+              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Int,
               snakehead::Int, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any la = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
@@ -10688,9 +10689,9 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
     snakehead::shadow::root<37>(snk_roots_, generator_1);
     while (generator_1->next(snk_h_item510_12)) {
         snakehead::shadow::root<35>(snk_roots_, snk_h_item510_12);
-        auto snk_held_8 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                       snakehead::Any,
-                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snk_h_item510_12}));
+        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_8 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                             snakehead::Any,
+                                                                                                             snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snk_h_item510_12}));
         snakehead::shadow::root<38>(snk_roots_, snk_held_8);
         auto& [_dyn_i2_510_8, _dyn_j2_510_8, _dyn_k2_510_8] = snk_held_8;
         SNK_CHECK(510);
@@ -10784,9 +10785,9 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
     snakehead::shadow::root<45>(snk_roots_, generator_2);
     while (generator_2->next(snk_h_item528_51_528_31)) {
         snakehead::shadow::root<43>(snk_roots_, snk_h_item528_51_528_31);
-        auto snk_held_9 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                       snakehead::Any,
-                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snk_h_item528_51_528_31}));
+        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_9 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                             snakehead::Any,
+                                                                                                             snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snk_h_item528_51_528_31}));
         snakehead::shadow::root<46>(snk_roots_, snk_held_9);
         auto& [snk_h_v_i_528_31, snk_h_v_j_528_31, snk_h_v_k_528_31] = snk_held_9;
         SNK_CHECK(528);
@@ -10876,8 +10877,9 @@ snakehead::Any SequenceMatcher::_opcodes()
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::list<Match*>, Match*, snakehead::shadow::ErasedWide,
-              snakehead::Any, snakehead::Any, std::pair<snakehead::Any, snakehead::Any>);
+              snakehead::Any, snakehead::list<Match*>, Match*, std::tuple<snakehead::Any,
+              snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
+              std::pair<snakehead::Any, snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any i = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<1>(snk_roots_, i);
@@ -10946,9 +10948,9 @@ snakehead::Any SequenceMatcher::_opcodes()
     SNK_CHECK(567);
     for (Match* snk_h_item567_12 : get_matching_blocks_1) {
         snakehead::shadow::root<11>(snk_roots_, snk_h_item567_12);
-        auto snk_held_10 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                        snakehead::Any,
-                                                        snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snakehead::box(snk_h_item567_12)}));
+        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_10 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                              snakehead::Any,
+                                                                                                              snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snakehead::box(snk_h_item567_12)}));
         snakehead::shadow::root<12>(snk_roots_, snk_held_10);
         snakehead::shadow::root<11>(snk_roots_, snk_h_item567_12);
         auto& [_dyn_ai_567_8, _dyn_bj_567_8, _dyn_size_567_8] = snk_held_10;
@@ -11867,8 +11869,9 @@ snakehead::Any HtmlDiff::_collect_lines(snakehead::Any diffs)
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, diffs);
     snakehead::Any fromlist = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
@@ -11921,9 +11924,9 @@ snakehead::Any HtmlDiff::_collect_lines(snakehead::Any diffs)
     snakehead::shadow::root<11>(snk_roots_, generator_1);
     while (generator_1->next(snk_h_item1882_12)) {
         snakehead::shadow::root<9>(snk_roots_, snk_h_item1882_12);
-        auto snk_held_13 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                        snakehead::Any,
-                                                        snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snk_h_item1882_12}));
+        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_13 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                              snakehead::Any,
+                                                                                                              snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snk_h_item1882_12}));
         snakehead::shadow::root<12>(snk_roots_, snk_held_13);
         auto& [_dyn_fromdata_1882_8, _dyn_todata_1882_8, _dyn_flag_1882_8] = snk_held_13;
         SNK_CHECK(1882);

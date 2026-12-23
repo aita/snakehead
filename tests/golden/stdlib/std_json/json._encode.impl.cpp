@@ -399,7 +399,7 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
     SNK_ROOTS(depth_.context(), decltype(items), decltype(level), snakehead::list<snakehead::str>,
               snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str,
               snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::shadow::ErasedWide);
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, items);
     snakehead::shadow::root<1>(snk_roots_, level);
     snakehead::shadow::root<2>(snk_roots_, out_);
@@ -423,10 +423,10 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
         snakehead::dict<snakehead::str, snakehead::Any> snk_h_comp_188_20;
         snakehead::shadow::root<6>(snk_roots_, snk_h_comp_188_20);
         {
-            auto&& snk_held_3 = snakehead::sorted(items.keys_view().list(), false);
-            snakehead::shadow::root<7>(snk_roots_, snk_held_3);
+            auto&& snk_held_4 = snakehead::sorted(items.keys_view().list(), false);
+            snakehead::shadow::root<7>(snk_roots_, snk_held_4);
             snakehead::shadow::safe_point();
-            for (snakehead::str snk_h_v_k_188_20 : snk_held_3) {
+            for (snakehead::str snk_h_v_k_188_20 : snk_held_4) {
                 snakehead::shadow::root<8>(snk_roots_, snk_h_v_k_188_20);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(188);
@@ -437,11 +437,13 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
         snakehead::shadow::unroot<6>(snk_roots_);
     }
     {
-        auto&& snk_held_4 = items.items();
-        snakehead::shadow::root<9>(snk_roots_, snk_held_4);
+        auto&& snk_held_6 = items.items();
+        snakehead::shadow::root<9>(snk_roots_, snk_held_6);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_4) {
+        for (auto snk_held_5 : snk_held_6) {
+            snakehead::shadow::root<10>(snk_roots_, snk_held_5);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_5;
             SNK_SAFEPOINT(189);
             if (first) {
                 first = false;
@@ -531,9 +533,9 @@ snakehead::str encode_basestring(snakehead::str s)
     snakehead::list<snakehead::str> snk_h_comp_59_25;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_59_25);
     {
-        auto&& snk_held_5 = s.chars();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_5);
-        for (snakehead::str snk_h_v_ch_59_25 : snk_held_5) {
+        auto&& snk_held_7 = s.chars();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+        for (snakehead::str snk_h_v_ch_59_25 : snk_held_7) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_ch_59_25);
             // L59: [_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
             snakehead::str value_1;
@@ -568,9 +570,9 @@ snakehead::str encode_basestring_ascii(snakehead::str s)
     snakehead::list<snakehead::str> out_;
     snakehead::shadow::root<1>(snk_roots_, out_);
     {
-        auto&& snk_held_6 = s.chars();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_6);
-        for (snakehead::str ch : snk_held_6) {
+        auto&& snk_held_8 = s.chars();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_8);
+        for (snakehead::str ch : snk_held_8) {
             snakehead::shadow::root<3>(snk_roots_, ch);
             // L68: n = ord(ch)
             snakehead::Int tmp_1 = snakehead::ord(ch);
