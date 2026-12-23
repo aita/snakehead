@@ -11,6 +11,10 @@ splitting the member functions from their classes (a release build without link-
 does not), and compared with compiler/tests/cpp_tree/replay.ml, which does the same with the OCaml
 printer.
 
+The effects pass (selfhost/effects.py: which exceptions each function may raise, and whether a call
+of it may fail) is run on every program's HIR as JSON (`snakehead hir`, docs/design/hir-json.md) and
+compared with what the OCaml pass found, which the document holds.
+
     python tests/selfhost_test.py                # the port under CPython
     python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
     python tests/selfhost_test.py --compiled --profile dev
@@ -162,6 +166,32 @@ def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
     return ok
 
 
+# Programs of snakehead.ffi, whose HIR the effects pass reads as well (C calls some of their functions)
+FFI = [(f"ffi_{p.stem}", f"tests/ffi/{p.name}") for p in sorted((ROOT / "tests" / "ffi").glob("*.py")) if not p.stem.endswith("_build")]
+
+
+def effects(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
+    """The effects pass: each function's and method's raise set, in order, and fail flag."""
+    d = out / "hir"
+    d.mkdir()
+
+    def write(program: tuple[str, str]) -> str:
+        r = run([str(snakehead), "hir", str(ROOT / program[1]), "-o", str(d / f"{program[0]}.json")])
+        return "" if r.returncode == 0 else f"FAIL snakehead hir {program[0]}: {r.stderr.strip()}"
+
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        errors = [e for e in pool.map(write, programs() + FFI) if e]
+    print("".join(f"{e}\n" for e in errors), end="")
+    listed = d / "list"
+    listed.write_text("".join(f"{p}\n" for p in sorted(d.glob("*.json"))), encoding="utf-8")
+    ok = not errors
+    for what, port in ports.items():
+        r = run([*port, str(listed)], cwd=ROOT)
+        ok &= r.returncode == 0
+        print(f"{what}, effects: {r.stdout.strip()}{r.stderr.strip()}")
+    return ok
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -174,9 +204,11 @@ def main() -> int:
     ok = True
 
     main_py = str(PORT / "print_cpp.py")
-    r = run([str(args.snakehead), "check", "--no-cpython-may-diff-warnings", main_py])
-    ok &= r.returncode == 0
-    print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
+    effects_py = str(PORT / "check_effects.py")
+    for file in (main_py, effects_py):
+        r = run([str(args.snakehead), "check", "--no-cpython-may-diff-warnings", file])
+        ok &= r.returncode == 0
+        print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
     r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.build")])
     ok &= r.returncode == 0
     if r.returncode != 0:
@@ -212,13 +244,15 @@ def main() -> int:
                     print(f"FAIL snakehead cpp {form} {name}: {e}")
         print(f"{len(jobs)} programs' trees ({rejected} rejected by design in one form) in {time.perf_counter() - start:.1f} s")
         ports = {"cpython": [sys.executable, main_py]}
+        effects_ports = {"cpython": [sys.executable, effects_py]}
         if args.compiled:
             build = ROOT / "build" / "selfhost"
-            r = run([str(args.snakehead), "build", f"--{args.profile}", "--no-cpython-may-diff-warnings", "-o", str(build), main_py], cwd=ROOT)
-            if r.returncode != 0:
-                print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
-                return 1
-            ports["compiled"] = [r.stdout.splitlines()[-1]]
+            for file, built in ((main_py, ports), (effects_py, effects_ports)):
+                r = run([str(args.snakehead), "build", f"--{args.profile}", "--no-cpython-may-diff-warnings", "-o", str(build), file], cwd=ROOT)
+                if r.returncode != 0:
+                    print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
+                    return 1
+                built["compiled"] = [r.stdout.splitlines()[-1]]
         for form, name in jobs:
             (out / "trees" / form / name).mkdir(parents=True)
         listed = out / "replay.list"
@@ -231,6 +265,7 @@ def main() -> int:
                     for what, port in ports.items() for kind, options in (("want", []), ("trees", ["--trees"]))]
             ok &= all([c.result() for c in runs])
         ok &= no_order(args.snakehead.resolve(), ports, out)
+        ok &= effects(args.snakehead.resolve(), effects_ports, out)
     print("selfhost: the same output" if ok else "selfhost: FAILED")
     return 0 if ok else 1
 

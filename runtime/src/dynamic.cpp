@@ -623,8 +623,8 @@ std::int64_t float_hash(double v)
 // -- the objects --
 
 // A set of dynamic code: CPython's open-addressed table (Objects/setobject.c), so that it
-// iterates and prints in CPython's order (a str's hash is a random one in CPython, so a set of
-// strs has no fixed order there either).
+// iterates and prints in CPython's order (a str hashes as
+// under PYTHONHASHSEED=0: hash_str).
 struct SetSlot {
     Any key;
     std::int64_t hash;
@@ -977,11 +977,83 @@ Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::stri
     return f->invoke(f, bound);
 }
 
+std::int64_t py_hash(const Any& a, const char* as);
+
+// The table of the class whose generated method (DataMethod) is v's `name`: the nearest class up
+// that has one, written (null) or generated.
+const ClassTable* generated_by(const Any& v, std::string_view name, std::uint8_t method)
+{
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d)) {
+            for (std::uint16_t i = 0; i < t->nmethods; i++)
+                if (name == t->methods[i].name)
+                    return nullptr;
+            if ((t->generated & method) != 0)
+                return t;
+        }
+    return nullptr;
+}
+
+// v's fields that the generated `method` of t takes, a tuple
+Any data_tuple(const Any& v, const ClassTable* t, std::uint8_t method)
+{
+    list<Any> out;
+    for (std::uint16_t i = 0; i < t->ndata; i++)
+        if ((t->data[i].in & method) != 0)
+            out.append(find_field(v, t->data[i].name)->get(v.object()));
+    return tuple_any(out);
+}
+
+// v.__name__(rest...) by a method @dataclass generates; false where v's class has none of that
+// name, or the operands are of two classes (NotImplemented)
+bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any& out)
+{
+    if (name == "__repr__") {
+        const ClassTable* t = generated_by(v, name, data_repr);
+        if (t == nullptr)
+            return false;
+        const repr_guard guard(v.object());
+        if (guard.running()) {
+            out = of_str(str("..."));
+            return true;
+        }
+        std::string s = type_attr_name(v.type()).text() + "(";
+        const char* sep = "";
+        for (std::uint16_t i = 0; i < t->ndata; i++)
+            if ((t->data[i].in & data_repr) != 0) {
+                s += sep;
+                s += t->data[i].name;
+                s += '=';
+                s += text(find_field(v, t->data[i].name)->get(v.object()), false);
+                sep = ", ";
+                if (raised())   // a field's __repr__
+                    return true;
+            }
+        out = of_str(str(s + ")"));
+        return true;
+    }
+    if (name == "__hash__") {
+        const ClassTable* t = generated_by(v, name, data_hash);
+        if (t != nullptr)
+            out = Any::of_int(py_hash(data_tuple(v, t, data_hash), "dict key"));
+        return t != nullptr;
+    }
+    if (name != "__eq__")
+        return false;
+    const ClassTable* t = generated_by(v, name, data_eq);
+    if (t == nullptr || rest->type() != v.type())
+        return false;
+    out = Any::of_bool(rest->object() == v.object() || equal(data_tuple(v, t, data_eq), data_tuple(*rest, t, data_eq)));
+    return true;
+}
+
 // v.__name__(rest...) of v's class, if it has that dunder method
 bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any& out)
 {
     if (!has_table(v))
         return false;
+    if (generated_dunder(v, name, rest, out))
+        return true;
     const ClassMember c = find_member(v, name);
     if (c.method == nullptr)
         return false;
@@ -1103,7 +1175,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
     case Kind::Float: *out = float_hash(a.float_value()); return true;
-    case Kind::Str: *out = hash_fix(static_cast<std::int64_t>(hash_key(str_of(a)) & 0x7fffffffffffffffull)); return true;
+    case Kind::Str: *out = hash_str(str_of(a)).value(); return true;
     case Kind::Type: *out = hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }
@@ -1134,7 +1206,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             *out = raised() ? 0 : hash_fix(hash_int(int_val(h)).value());
             return true;
         }
-        if (find_member(a, "__eq__").method != nullptr) {
+        if (find_member(a, "__eq__").method != nullptr || generated_by(a, "__eq__", data_eq) != nullptr) {
             *bad = type_name(a);
             return false;
         }
@@ -1144,6 +1216,19 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     return true;
 }
 
+// A nan, alone or in a tuple: no key or element (as the typed containers': str.hpp, check_key).
+// CPython finds one only as the same float object, which a float here does not tell
+bool has_nan(const Any& a)
+{
+    if (a.kind() == Kind::Float)
+        return std::isnan(a.float_value());
+    if (is_tuple(a))
+        for (const Any& x : list_of(a))
+            if (has_nan(x))
+                return true;
+    return false;
+}
+
 // hash(a) as a dict key or a set element (`as`): CPython's TypeError for an unhashable one
 std::int64_t py_hash(const Any& a, const char* as)
 {
@@ -1151,6 +1236,8 @@ std::int64_t py_hash(const Any& a, const char* as)
     const char* bad = nullptr;
     if (!hash_of(a, &h, &bad))
         type_error(std::string("cannot use '") + type_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    if (has_nan(a)) [[unlikely]]
+        fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
     return h;
 }
 
@@ -1462,7 +1549,7 @@ SetObj* set_of(const Any& iterable)
 Any set_pop(SetObj* s)
 {
     if (s->used == 0)
-        fault_built(FaultKind::KeyError, [] { return std::string("pop from an empty set"); });
+        detail::fault_key(str("pop from an empty set"));
     std::uint64_t e = s->finger & s->mask;
     while (s->table[e].state != 1)
         e = e + 1 > s->mask ? 0 : e + 1;
@@ -2009,15 +2096,36 @@ std::int64_t length(const Any& a)
     type_error(std::string("object of type '") + type_name(a) + "' has no len()");
 }
 
-// a, b = v: v's values, as many as the targets (CPython's ValueErrors)
-Any unpack(const Any& v, std::int64_t n)
+// a, b = v: v's values, as many as the targets (CPython's ValueErrors). after >= 0 is
+// a, *b, c, d = v (n = 1, after = 2): the starred target's values are a list between the others.
+Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
 {
-    if (is_tuple(v) && list_of(v).size() == n)
+    if (after < 0 && is_tuple(v) && list_of(v).size() == n)
         return v;
     if (!known(v) && !is_seq(v) && !is_dict(v) && !is_set(v) && view_kind(v) < 0 && !is_range(v) && !is_iter(v))
         not_yet(std::string("unpacking a '") + type_name(v) + "'");
     if (v.kind() != Kind::Str && known(v))
         type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object");
+    if (after >= 0) {   // every value is taken
+        const list<Any> items = values_of(v);
+        if (raised())
+            return Any();
+        const std::int64_t m = items.size().value();
+        if (m < n + after)
+            fault_built(FaultKind::ValueError, [&] {
+                return "not enough values to unpack (expected at least " + std::to_string(n + after) + ", got " + std::to_string(m) + ")";
+            });
+        list<Any> out;
+        list<Any> rest;
+        for (std::int64_t i = 0; i < n; i++)
+            out.append(items[Int(i)]);
+        for (std::int64_t i = n; i < m - after; i++)
+            rest.append(items[Int(i)]);
+        out.append(list_any(rest));
+        for (std::int64_t i = m - after; i < m; i++)
+            out.append(items[Int(i)]);
+        return tuple_any(out);
+    }
     if (is_iter(v)) {   // n values, and one more is too many (not drained)
         list<Any> got;
         Any x;
@@ -2303,7 +2411,7 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     }
     if (name == "popitem" && n == 0) {
         if (dict_len(self) == 0)
-            fault_built(FaultKind::KeyError, [] { return std::string("popitem(): dictionary is empty"); });
+            detail::fault_key(str("popitem(): dictionary is empty"));
         const list<Any> items = dict_list(self, 2);
         const Any last = items[Int(items.size().value() - 1)];
         dict_del(self, list_of(last)[Int(0)]);
@@ -2859,6 +2967,9 @@ bool repr_dynamic(std::string& out, const Any& a)
 {
     if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !is_func(a) && !has_table(a))
         return false;
+    // (an object without a __repr__: object's, which the caller writes)
+    if (has_table(a) && find_member(a, "__repr__").method == nullptr && generated_by(a, "__repr__", data_repr) == nullptr)
+        return false;
     repr_into(out, a, 0);
     return true;
 }
@@ -2898,7 +3009,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             switch (o) {
             case Op::Or: {
                 SetObj* u = set_copy(a);
-                set_update(u, x[1]);
+                if (set_obj(x[1]) != a)
+                    set_update(u, x[1]);
                 return set_any(u);
             }
             case Op::And: return set_any(set_intersection(a, x[1]));
@@ -3079,7 +3191,11 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         raise_text<StopIteration>("", 0);
         return Any();
     }
-    case Op::Unpack: return unpack(x[0], static_cast<std::int64_t>(std::stoll(std::string(name))));
+    case Op::Unpack: {
+        const std::size_t star = name.find('*');
+        return unpack(x[0], static_cast<std::int64_t>(std::stoll(std::string(name.substr(0, star)))),
+                      star == std::string_view::npos ? -1 : static_cast<std::int64_t>(std::stoll(std::string(name.substr(star + 1)))));
+    }
     case Op::CallMethod: return call_method(x[0], name, x + 1, n - 1);
     case Op::Builtin: return builtin(name, x, n);
     case Op::GetAttr:

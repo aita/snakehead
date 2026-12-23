@@ -464,11 +464,8 @@ void narrowed_updates()
             snakehead::shadow::root<3>(snk_roots_, f);
         }
     }
-    snakehead::print(union_text_(v), union_text_(w), union_text_(u), union_text_(f));
-    snakehead::shadow::root<3>(snk_roots_, f);
-    snakehead::shadow::root<2>(snk_roots_, u);
-    snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::root<1>(snk_roots_, w);
+    snakehead::print(::snk::hunted::union_text_(v), ::snk::hunted::union_text_(w),
+                     ::snk::hunted::union_text_(u), ::snk::hunted::union_text_(f));
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -930,9 +927,8 @@ void empty_into_unions()
         and_1 = snakehead::len(*std::get_if<0>(&t->kids)) == 0;
         snakehead::shadow::safe_point();
     }
-    snakehead::print(and_1, union_text_(t->tags), union_text_(xs), union_text_(ys));
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::shadow::root<2>(snk_roots_, ys);
+    snakehead::print(and_1, ::snk::hunted::union_text_(t->tags), ::snk::hunted::union_text_(xs),
+                     ::snk::hunted::union_text_(ys));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);

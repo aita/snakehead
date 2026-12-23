@@ -1054,10 +1054,8 @@ void main()
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(a), union_text_(b), union_text_(c));
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::root<3>(snk_roots_, c);
+    snakehead::print(::snk::generator_kinds::union_text_(a), ::snk::generator_kinds::union_text_(b),
+                     ::snk::generator_kinds::union_text_(c));
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     if (a.index() != 1) {
@@ -1091,9 +1089,8 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(tmp_1), union_text_(tmp_2));
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    snakehead::shadow::root<6>(snk_roots_, tmp_2);
+    snakehead::print(::snk::generator_kinds::union_text_(tmp_1),
+                     ::snk::generator_kinds::union_text_(tmp_2));
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -1125,8 +1122,7 @@ void main()
         snakehead::shadow::root<10>(snk_roots_, m);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(90);
-        snakehead::print("mixed", union_text_(m));
-        snakehead::shadow::root<10>(snk_roots_, m);
+        snakehead::print("mixed", ::snk::generator_kinds::union_text_(m));
     }
     snakehead::shadow::root<10>(snk_roots_, m);
     snakehead::shadow::unroot<10>(snk_roots_);
@@ -1140,8 +1136,7 @@ void main()
         snakehead::shadow::root<12>(snk_roots_, v);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(92);
-        snakehead::print("maybe", union_text_(v));
-        snakehead::shadow::root<12>(snk_roots_, v);
+        snakehead::print("maybe", ::snk::generator_kinds::union_text_(v));
     }
     snakehead::shadow::root<12>(snk_roots_, v);
     snakehead::shadow::unroot<13>(snk_roots_);

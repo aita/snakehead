@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-46 23 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-55 37 if len(args) > 1:
-58 38 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-63 39 it = iter(iterable)
-67 40 if len(args) == 1:
-69 41 value = args[0]
-72 43 first = _take(it)
-75 44 if len(first) == 0:
-78 45 raise TypeError("reduce() of empty iterable with no initial value")
-83 46 value = first[0]
-92 47 for element in it:
-98 48 value = function(value, element)
-105 47 for element in it:
-106 49 return value
-114 52 def _take[T](it: Iterable[T]) -> list[T]:
-120 53 for x in it:
-126 54 return [x]
-131 53 for x in it:
-132 55 return []
+47 24 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+56 38 if len(args) > 1:
+59 39 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+64 40 it = iter(iterable)
+68 41 if len(args) == 1:
+70 42 value = args[0]
+73 44 first = _take(it)
+76 45 if len(first) == 0:
+79 46 raise TypeError("reduce() of empty iterable with no initial value")
+84 47 value = first[0]
+93 48 for element in it:
+99 49 value = function(value, element)
+106 48 for element in it:
+107 50 return value
+115 53 def _take[T](it: Iterable[T]) -> list[T]:
+121 54 for x in it:
+127 55 return [x]
+132 54 for x in it:
+133 56 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 62 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
@@ -64,14 +64,14 @@ file itertools.cppm ../../stdlib/itertools.py
 321 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
 331 358 def _advance[T](it: Iterator[T]) -> bool:
 337 359 for _ in it:
-339 360 return True
-341 359 for _ in it:
-342 361 return False
-346 364 def _take[T](it: Iterator[T]) -> list[T]:
-352 365 for x in it:
-358 366 return [x]
-363 365 for x in it:
-364 367 return []
+343 360 return True
+346 359 for _ in it:
+347 361 return False
+351 364 def _take[T](it: Iterator[T]) -> list[T]:
+357 365 for x in it:
+363 366 return [x]
+368 365 for x in it:
+369 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 59 58 n = start
 60 59 while True:

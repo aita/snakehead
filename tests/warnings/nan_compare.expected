@@ -1,42 +1,44 @@
-tests/warnings/nan_compare.py:34:5: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:33:12: warning: may differ from CPython: comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:35:5: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:38:5: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:36:11: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:39:5: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:36:23: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:40:11: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:36:63: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:40:23: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:36:72: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:40:63: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:37:11: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:40:72: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:37:48: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:41:11: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:40:32: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:41:48: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:40:47: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:44:32: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:41:5: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:44:47: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:43:11: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:45:5: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:43:31: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:47:11: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:44:11: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
+tests/warnings/nan_compare.py:47:31: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:46:11: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:48:11: warning: may differ from CPython: comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:48:5: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]
+tests/warnings/nan_compare.py:50:11: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+  hint: compare the floats themselves, testing math.isnan() first
+tests/warnings/nan_compare.py:52:5: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]
   hint: use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first
-tests/warnings/nan_compare.py:50:5: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]
+tests/warnings/nan_compare.py:54:5: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]
   hint: use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first
-tests/warnings/nan_compare.py:51:5: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]
+tests/warnings/nan_compare.py:55:5: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]
   hint: use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first
-tests/warnings/nan_compare.py:54:11: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:58:11: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:54:25: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:58:25: warning: may differ from CPython: comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/nan_compare.py:54:39: warning: may differ from CPython: `in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/nan_compare.py:58:39: warning: may differ from CPython: `in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first

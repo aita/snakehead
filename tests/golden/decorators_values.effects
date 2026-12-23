@@ -1,0 +1,15 @@
+twice: noraise; may allocate: line 11 makes a function value, which allocates
+repeat: noraise; may allocate: line 20 makes a function value, which allocates
+memo: noraise; may allocate: line 32 allocates a dict
+_decorated_inc: noraise; may allocate: line 45 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_fib: may raise KeyError, MemoryError, OverflowError; may allocate: line 50 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+log: noraise; may allocate: line 54 makes a function value, which allocates
+_decorated_s: may raise MemoryError, OverflowError; may allocate: line 63 allocates a str
+main: may raise KeyError, MemoryError, OverflowError; may allocate: line 67 calls a function value, which may do anything
+$init: may raise KeyError, MemoryError, OverflowError; may allocate: line 43 calls repeat, which makes a function value, which allocates (line 20)
+$start: may raise KeyError, MemoryError, OverflowError; may allocate: line 43 calls $init, which calls repeat, which makes a function value, which allocates (line 20)
+wrapper (line 11): may raise KeyError, MemoryError, OverflowError; may allocate: line 12 calls a function value, which may do anything
+wrapper (line 21): may raise KeyError, MemoryError, OverflowError; may allocate: line 23 calls a function value, which may do anything
+deco (line 20): noraise; may allocate: line 21 makes a function value, which allocates
+wrapper (line 34): may raise KeyError, MemoryError, OverflowError; may allocate: line 36 calls a function value, which may do anything
+wrapper (line 54): may raise KeyError, MemoryError, OverflowError; may allocate: line 56 calls a function value, which may do anything

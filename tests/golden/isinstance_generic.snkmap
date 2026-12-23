@@ -1,0 +1,93 @@
+snakehead-sourcemap 1
+file isinstance_generic.cppm isinstance_generic.py
+21 7 class A:
+32 12 class Box[T](A):
+48 13 def __init__(self, v: T) -> None:
+53 14 self.v = v
+f 49 54 13 __init__
+57 16 def name(self) -> str:
+62 17 return "Box"
+f 58 63 16 name
+83 20 class Num[T: (int, float)](A):
+99 21 def __init__(self, v: T) -> None:
+104 22 self.v: T = v
+f 100 105 21 __init__
+108 24 def __eq__(self, other: object) -> bool:
+114 25 return isinstance(other, Num) and bool(self.v == other.v)
+f 109 115 24 __eq__
+135 28 class Other(A):
+143 32 class Pair[K, V]:
+157 33 def __init__(self, k: K, v: V) -> None:
+162 34 self.k = k
+163 35 self.v = v
+f 158 164 33 __init__
+187 77 class Leaf[T]:
+222 82 class Node[T]:
+file isinstance_generic.impl.cpp isinstance_generic.py
+21 8 def name(self) -> str:
+26 9 return "A"
+f 22 27 8 name
+52 38 def kind(a: A) -> str:
+59 39 if isinstance(a, Box):
+62 40 return "box " + a.name()
+71 41 if isinstance(a, (Num, Other)):
+74 42 return "num or other"
+80 43 return "plain"
+f 53 81 38 kind
+84 46 def opt(b: Box[int] | None) -> int:
+89 47 if isinstance(b, Box):
+90 48 return b.v
+92 49 return -1
+f 85 93 46 opt
+96 52 def member(x: Box[int] | str) -> str:
+103 53 if isinstance(x, Box):
+104 54 return f"box of {x.v + 1}"
+107 55 return x.upper()
+f 97 108 52 member
+111 58 def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
+117 59 if isinstance(x, Pair):
+118 60 return "pair"
+120 61 return "none"
+f 113 121 58 either
+124 64 def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
+132 65 if isinstance(x, int):
+133 66 return str(x + 1)
+136 67 if isinstance(x, Pair):
+137 68 return "pair"
+141 69 return "never"
+f 126 142 64 three
+145 72 def not_box(a: A | None) -> bool:
+150 73 return not isinstance(a, Box)
+f 146 151 72 not_box
+154 87 def total(t: Leaf[int] | Node[int]) -> int:
+161 88 if isinstance(t, Leaf):
+162 89 return t.v
+166 90 return total(t.left) + total(t.right)
+f 155 178 87 total
+181 93 def main() -> None:
+229 94 things: list[A] = [A(), Box(1), Box("s"), Num(1), Num(2.5), Other()]
+246 95 print([kind(a) for a in things], [isinstance(a, Num) for a in things])
+280 96 print(opt(None), opt(Box(4)), member(Box(5)), member("s"))
+316 98 either(Pair(1, "a")),
+328 99 either(Pair("a", 1)),
+340 100 either(None),
+347 101 three(3),
+353 102 three(Pair("a", 1)),
+364 97 print(
+365 98 either(Pair(1, "a")),
+366 99 either(Pair("a", 1)),
+367 100 either(None),
+368 101 three(3),
+369 102 three(Pair("a", 1)),
+377 104 print(not_box(None), not_box(Box(2.5)), not_box(Other()))
+391 105 b = Box(1)
+396 106 print(isinstance(b, Box), isinstance(b, A), Num(1) == Num(1), Num(1.5) == Num(2.5))
+425 107 l1: Leaf[int] | Node[int] = Leaf(1)
+429 108 l2: Leaf[int] | Node[int] = Leaf(2)
+433 109 n: Leaf[int] | Node[int] = Node(l1, l2)
+441 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
+444 110 print(
+454 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
+f 182 459 93 main
+462 115 main()
+f 463 470 1 <module>

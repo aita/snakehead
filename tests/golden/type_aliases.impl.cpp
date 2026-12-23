@@ -227,9 +227,7 @@ void main()
     std::variant<snakehead::Int, std::monostate> u = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   4};
     snakehead::shadow::root<12>(snk_roots_, u);
-    snakehead::print(union_text_(o), union_text_(u));
-    snakehead::shadow::root<11>(snk_roots_, o);
-    snakehead::shadow::root<12>(snk_roots_, u);
+    snakehead::print(::snk::type_aliases::union_text_(o), ::snk::type_aliases::union_text_(u));
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();

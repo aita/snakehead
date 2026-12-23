@@ -120,10 +120,12 @@ void equality()
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{3, 1, 2};
+    snakehead::set<snakehead::Int> s = snakehead::set_constant<snakehead::Int>({3, 1, 2});
     snakehead::shadow::root<2>(snk_roots_, s);
-    snakehead::set<snakehead::Int> t = snakehead::set<snakehead::Int>{1, 2, 3};
+    snakehead::shadow::safe_point();
+    snakehead::set<snakehead::Int> t = snakehead::set_constant<snakehead::Int>({3, 1, 2});
     snakehead::shadow::root<3>(snk_roots_, t);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::py_eq(s, t), !snakehead::py_eq(s, t),
                      snakehead::py_eq(s, snakehead::set<snakehead::Int>{1, 2}),
                      snakehead::py_eq(snakehead::set<snakehead::str>{"a", "b"}, snakehead::set<snakehead::str>{"b", "a"}));
