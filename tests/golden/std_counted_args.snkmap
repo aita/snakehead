@@ -64,14 +64,14 @@ file itertools.cppm ../../stdlib/itertools.py
 321 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
 331 358 def _advance[T](it: Iterator[T]) -> bool:
 337 359 for _ in it:
-339 360 return True
-341 359 for _ in it:
-342 361 return False
-346 364 def _take[T](it: Iterator[T]) -> list[T]:
-352 365 for x in it:
-358 366 return [x]
-363 365 for x in it:
-364 367 return []
+343 360 return True
+346 359 for _ in it:
+347 361 return False
+351 364 def _take[T](it: Iterator[T]) -> list[T]:
+357 365 for x in it:
+363 366 return [x]
+368 365 for x in it:
+369 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 59 58 n = start
 60 59 while True:

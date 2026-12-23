@@ -22,45 +22,45 @@ file operator_.cppm ../../stdlib/operator.py
 100 73 return a / b
 107 76 def floordiv[T: (int, float)](a: T, b: T, /) -> T:
 111 78 return a // b
-118 81 def mod[T: (int, float)](a: T, b: T, /) -> T:
-122 83 return a % b
-129 86 def neg[T: (int, float)](a: T, /) -> T:
-131 88 return -a
-136 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
-138 93 return a & b
-143 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
-145 98 return a | b
-150 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
-152 103 return a ^ b
-173 126 def pos[T: (int, float)](a: T, /) -> T:
-175 128 return +a
-178 126 def pos[T: (int, float)](a: T, /) -> T:
-180 128 return +a
-185 131 def abs[T: (int, float)](a: T, /) -> T:
-187 135 return a if a > 0 else 0 - a
-190 131 def abs[T: (int, float)](a: T, /) -> T:
-192 135 return a if a > 0 else 0 - a
-197 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
-199 140 return b in a
-204 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
-206 145 n = 0
-207 146 for x in a:
-208 147 if x == b:
-209 148 n += 1
-212 149 return n
-217 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
-220 154 i = 0
-221 155 for x in a:
-222 156 if x == b:
-223 157 return i
-225 158 i += 1
-228 159 raise ValueError("sequence.index(x): x not in sequence")
-234 162 def getitem[T](a: list[T], b: int, /) -> T:
-236 164 return a[b]
-241 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
-243 169 a[b] = c
-248 172 def delitem[T](a: list[T], b: int, /) -> None:
-251 174 del a[b]
+121 81 def mod[T: (int, float)](a: T, b: T, /) -> T:
+125 83 return a % b
+135 86 def neg[T: (int, float)](a: T, /) -> T:
+137 88 return -a
+142 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
+144 93 return a & b
+149 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
+151 98 return a | b
+156 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
+158 103 return a ^ b
+179 126 def pos[T: (int, float)](a: T, /) -> T:
+181 128 return +a
+184 126 def pos[T: (int, float)](a: T, /) -> T:
+186 128 return +a
+191 131 def abs[T: (int, float)](a: T, /) -> T:
+193 135 return a if a > 0 else 0 - a
+196 131 def abs[T: (int, float)](a: T, /) -> T:
+198 135 return a if a > 0 else 0 - a
+203 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+205 140 return b in a
+210 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+212 145 n = 0
+213 146 for x in a:
+214 147 if x == b:
+215 148 n += 1
+218 149 return n
+223 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+226 154 i = 0
+227 155 for x in a:
+228 156 if x == b:
+229 157 return i
+231 158 i += 1
+234 159 raise ValueError("sequence.index(x): x not in sequence")
+240 162 def getitem[T](a: list[T], b: int, /) -> T:
+242 164 return a[b]
+247 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+249 169 a[b] = c
+254 172 def delitem[T](a: list[T], b: int, /) -> None:
+257 174 del a[b]
 file operator_.impl.cpp ../../stdlib/operator.py
 33 106 def invert(a: int, /) -> int:
 35 108 return ~a
