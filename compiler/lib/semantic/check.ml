@@ -211,6 +211,10 @@ let def_time_var_read loc n =
    module variables in CPython (clause_name_read). *)
 let top_scope : fscope option ref = ref None
 
+(* The names of the comprehensions' `for t in enumerate(xs)` being checked, whose loop is written to
+   assign t (a count and an element): each the comprehension's own variable (assign_var) *)
+let comp_pairs : string list ref = ref []
+
 let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
@@ -6290,9 +6294,8 @@ and mk_stmt s (loc : A.loc) =
 
 and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
   match lookup_local fs name with
-  | _ when fs.comp_state <> None && not (List.mem_assoc name fs.scoped) ->
-    (* a comprehension's own variable its loop is written to assign (`t` of `for t in
-       enumerate(xs)`, a count and an element): not the function's of that name *)
+  | _ when fs.comp_state <> None && List.mem name !comp_pairs && not (List.mem_assoc name fs.scoped) ->
+    (* a comprehension's own variable: not the function's of that name *)
     let value = unwiden value in
     (declare_var fs loc name value.ty, value)
   | Some v ->
@@ -7400,7 +7403,11 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
     let init = mk_stmt (Assign (var, x)) loc in
     let step = [ st (A.Assign ([ target ], A.mk (A.Tuple [ a_name count l; a_name counted l ]) l));
                  st (A.AugAssign (a_name count l, A.Add, A.mk (A.Constant (A.Int "1")) l)) ] in
-    init :: check_for fs loc (a_name counted target.loc) src (step @ source_body) orelse
+    let saved = !comp_pairs in
+    (match target.desc with A.Name n when fs.comp_state <> None -> comp_pairs := n :: saved | _ -> ());
+    let loop = Fun.protect ~finally:(fun () -> comp_pairs := saved) (fun () ->
+        check_for fs loc (a_name counted target.loc) src (step @ source_body) orelse) in
+    init :: loop
   | _ when enum_named fs iter <> None ->
     let en = Option.get (enum_named fs iter) in
     let all = call_builtin (EnumAll en) (TList (TEnum en)) iter.loc [] in

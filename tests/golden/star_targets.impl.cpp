@@ -509,19 +509,19 @@ void others(snakehead::tuple_of<snakehead::Int> t, std::tuple<snakehead::Int, sn
             snakehead::shadow::root<37>(snk_roots_, snk_h_item48_17_48_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(48);
-            snakehead::list<snakehead::Int> snk_h_unpacked48_17_48_10 = snk_h_item48_17_48_10;
-            snakehead::shadow::root<38>(snk_roots_, snk_h_unpacked48_17_48_10);
-            if (snakehead::len(snk_h_unpacked48_17_48_10) < 1) {
-                snakehead::shadow::root<38>(snk_roots_, snk_h_unpacked48_17_48_10);
+            snakehead::list<snakehead::Int> snk_h_unpacked48_17 = snk_h_item48_17_48_10;
+            snakehead::shadow::root<38>(snk_roots_, snk_h_unpacked48_17);
+            if (snakehead::len(snk_h_unpacked48_17) < 1) {
+                snakehead::shadow::root<38>(snk_roots_, snk_h_unpacked48_17);
                 // L48: [j for _, *j in [[1, 2, 3], [4]]])
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected at least 1, got ", snakehead::len(snk_h_unpacked48_17_48_10), ")"))),
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected at least 1, got ", snakehead::len(snk_h_unpacked48_17), ")"))),
                           48);
             } else {
-                snakehead::shadow::root<38>(snk_roots_, snk_h_unpacked48_17_48_10);
+                snakehead::shadow::root<38>(snk_roots_, snk_h_unpacked48_17);
             }
-            snakehead::Int snk_h_v_ZuZu48_10 = snk_h_unpacked48_17_48_10[0];
-            snakehead::list<snakehead::Int> snk_h_v_j_48_10 = snk_h_unpacked48_17_48_10.slice(1,
-                                                                                              std::int64_t{9223372036854775807});
+            snakehead::Int snk_h_v_ZuZu48_10 = snk_h_unpacked48_17[0];
+            snakehead::list<snakehead::Int> snk_h_v_j_48_10 = snk_h_unpacked48_17.slice(1,
+                                                                                        std::int64_t{9223372036854775807});
             snakehead::shadow::unroot<38>(snk_roots_);
             snk_h_comp_48_10.append(snk_h_v_j_48_10);
         }
