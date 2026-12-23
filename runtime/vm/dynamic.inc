@@ -35,7 +35,8 @@ snakehead::Any key_any(Word key)
 [[noreturn]] void throw_key(Word key)
 {
     {   // the report's message and str(e)'s, as dict.hpp's fault_key: destroyed before the jump
-        const std::string text = any_text(key, false);
+        std::string text;
+        snakehead::report_text([](const void* k, std::string& out) { out = any_text(*static_cast<const Word*>(k), false); }, &key, text);
         snakehead::fault_stage(text.data(), text.size());
     }
     snakehead::tuple_of<snakehead::Any> args;
@@ -1380,6 +1381,9 @@ std::int64_t index_of(Word key)
     throw_text<TypeError>(std::string("list indices must be integers or slices, not ") + any_type_name(key));
 }
 
+// the same of a sequence's index: a big one is an IndexError
+std::int64_t place_of(Word key) { return any_kind(key) == A_INT ? any_Int(key).index() : index_of(key); }
+
 bool is_tuple_w(Word w) { return any_kind(w) == A_OBJ && is_tuple_object(w.p); }
 
 // a tuple of Anys of a list's elements, and back
@@ -1605,7 +1609,7 @@ Word dyn_getitem(Word v, Word key)
     if (snakehead::dyn::getitem(vv, kk, r))
         return from_any(r);
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
-        std::int64_t i = index_of(key);
+        std::int64_t i = place_of(key);
         const std::int64_t n = list_size(v.p);
         if (i < 0)
             i += n;
@@ -1617,7 +1621,7 @@ Word dyn_getitem(Word v, Word key)
         const auto* r = static_cast<const DynIter*>(v.p);
         if (any_kind(key) != A_INT && any_kind(key) != A_BOOL)
             throw_text<TypeError>(std::string("range indices must be integers or slices, not ") + any_type_name(key));
-        std::int64_t i = index_of(key);
+        std::int64_t i = place_of(key);
         const std::int64_t n = range_len(r);
         if (i < 0)
             i += n;
@@ -1628,7 +1632,7 @@ Word dyn_getitem(Word v, Word key)
     if (is_tuple_w(v)) {
         if (any_kind(key) != A_INT && any_kind(key) != A_BOOL)
             throw_text<TypeError>(std::string("tuple indices must be integers or slices, not ") + any_type_name(key));
-        std::int64_t i = index_of(key);
+        std::int64_t i = place_of(key);
         const std::int64_t n = tuple_size(v.p);
         if (i < 0)
             i += n;
@@ -1652,7 +1656,7 @@ Word dyn_getitem(Word v, Word key)
 void dyn_setitem(Word v, Word key, Word x)
 {
     if (any_kind(v) == A_OBJ && v.p->type == &ListObject<Word>::gc_type) {
-        std::int64_t i = index_of(key);
+        std::int64_t i = place_of(key);
         auto l = list_at<Word>(v.p);
         const std::int64_t n = l.size().value();
         if (i < 0)
@@ -1686,7 +1690,7 @@ snakehead::Bound slice_bound(Word w)
         return nullptr;
     if (k != A_INT && k != A_BOOL)
         throw_text<TypeError>("slice indices must be integers or None or have an __index__ method");
-    return snakehead::Bound(index_of(w));
+    return snakehead::Bound(k == A_INT ? any_Int(w) : Int(index_of(w)));
 }
 
 Int slice_step(Word w)
@@ -1727,7 +1731,7 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 void dyn_delitem(Word v, Word key)
 {
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
-        std::int64_t i = index_of(key);
+        std::int64_t i = place_of(key);
         const std::int64_t n = list_size(v.p);
         if (i < 0)
             i += n;

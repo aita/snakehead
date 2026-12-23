@@ -615,7 +615,7 @@ str str::slice(Int start, Int stop) const
             i += n;
         return i < 0 ? 0 : (i > n ? n : i);
     };
-    const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+    const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
     if (b <= a)
         return str(std::string_view());
     const std::string_view t = view();

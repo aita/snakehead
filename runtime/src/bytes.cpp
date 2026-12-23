@@ -284,7 +284,7 @@ bytes bytes::make_ints(const list<Int>& xs)
     std::string out;
     out.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "bytes must be in range(0, 256)", 30);
             return bytes();
         }
@@ -311,7 +311,7 @@ bytearray bytearray::make_ints(const list<Int>& xs)
     bytearray out;
     out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.value()) > 255) [[unlikely]] {
+        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "byte must be in range(0, 256)", 29);
             return out;
         }
@@ -824,7 +824,7 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
 
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
-    if (times.value() <= 0 || s.empty())
+    if (times.count() <= 0 || s.empty())
         return std::string();
     // CPython: a bytes past 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
     const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.value()));

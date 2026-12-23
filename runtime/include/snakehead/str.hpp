@@ -270,7 +270,7 @@ private:
     SNAKEHEAD_INLINE std::int64_t place(Int index) const
     {
         const std::int64_t n = size().value();
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -346,7 +346,7 @@ SNAKEHEAD_COLD bool repeat_overflows(const str& s, std::int64_t times);
 SNAKEHEAD_INLINE str operator*(const str& s, Int times)
 {
     // (at most 4 bytes of CPython's for each UTF-8 byte: within the runtime's limit, no size raises)
-    if (times.value() > 0 &&
+    if (times.count() > 0 &&
         request_bytes(s.view().size(), static_cast<std::uint64_t>(times.value())) > detail::max_own_bytes) [[unlikely]] {
         if (detail::repeat_overflows(s, times.value()))
             fault(FaultKind::OverflowError, "repeated string is too long");
@@ -518,14 +518,14 @@ SNAKEHEAD_INLINE str format_bool(bool v, const str& spec)
 // chr(i)
 SNAKEHEAD_INLINE str chr(Int code)
 {
-    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+    if (code.clamped() < 0 || code.clamped() > 0x10FFFF) [[unlikely]]
         fault(FaultKind::ValueError, "chr() arg not in range(0x110000)");
     return chr_unchecked(code.value());
 }
 // "%c" % code: chr(code), with CPython's OverflowError past the range (chr's is a ValueError)
 SNAKEHEAD_INLINE str percent_chr(Int code)
 {
-    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+    if (code.clamped() < 0 || code.clamped() > 0x10FFFF) [[unlikely]]
         fault(FaultKind::OverflowError, "%c arg not in range(0x110000)");
     return chr_unchecked(code.value());
 }

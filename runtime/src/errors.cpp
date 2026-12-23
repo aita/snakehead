@@ -1363,6 +1363,24 @@ void fault_stage(const char* text, std::size_t size)
     staged_text.assign(text, size);
 }
 
+void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out)
+{
+    SNAKEHEAD_HOLDER_FRAME();
+    Recovery r;
+    if (setjmp(r.jump) == 0) {
+        r.role = RecoveryRole::handler;
+        push_recovery(&r);
+        make(from, out);
+        pop_recovery(&r);
+    } else if (!detail::fault_to_pending()) {
+        refault();
+    }
+    if (raised()) {
+        ctx().raised = nullptr;
+        out = failed_text;
+    }
+}
+
 void fault_staged(FaultKind kind)
 {
     fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);

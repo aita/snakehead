@@ -57,7 +57,7 @@ namespace detail {
 // inline so that it is reported at the program's line; bytes(xs) defers its own message.
 SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
 {
-    if (static_cast<std::uint64_t>(v.value()) > 255) [[unlikely]]
+    if (static_cast<std::uint64_t>(v.clamped()) > 255) [[unlikely]]
         fault(FaultKind::ValueError, "byte must be in range(0, 256)");   // at the caller's line
     return static_cast<std::uint8_t>(v.value());
 }
@@ -220,7 +220,7 @@ public:
                 i += n;
             return i < 0 ? 0 : (i > n ? n : i);
         };
-        const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
         return Self::from(a < b ? s.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)) : std::string_view());
     }
     SNAKEHEAD_INLINE Self slice(Bound start, Bound stop, Int step) const
@@ -306,7 +306,7 @@ public:
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
         const std::int64_t n = size().value();
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -417,7 +417,7 @@ public:
     {
         if (o_->items.empty()) [[unlikely]]
             fault(FaultKind::IndexError, "pop from empty bytearray");
-        const std::size_t i = position(index, "pop index out of range");
+        const std::size_t i = position(index.value(), "pop index out of range");
         const Int v = o_->items[i];
         o_->items.erase(o_->items.begin() + i);
         return v;
@@ -496,7 +496,7 @@ public:
     friend SNAKEHEAD_INLINE const bytearray& operator*=(const bytearray& a, Int n)
     {
         // SPEC.md 4.3: a MemoryError above 2**60 bytes (CPython's for a bytearray past 2**63 - 1 too)
-        const std::uint64_t count = request_bytes(a.o_->items.size(), n.value() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
+        const std::uint64_t count = request_bytes(a.o_->items.size(), n.count() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
         check_request(count, count);
         const std::string copy(a.view());
         a.o_->items.clear();
@@ -542,7 +542,7 @@ private:
     SNAKEHEAD_INLINE std::size_t position(Int index, const char* message) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
+        std::int64_t i = index.index();
         if (i < 0)
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]

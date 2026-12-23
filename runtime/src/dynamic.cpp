@@ -2017,7 +2017,7 @@ std::int64_t index_in(const Any& key, std::int64_t n, const char* what)
 {
     if (!is_intlike(key))
         type_error(std::string(what) + " indices must be integers or slices, not " + type_name(key));
-    std::int64_t i = int_of(key);
+    std::int64_t i = int_val(key).index();
     if (i < 0)
         i += n;
     if (i < 0 || i >= n)

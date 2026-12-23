@@ -103,6 +103,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_missing_key(const char* key);
 [[noreturn]] SNAKEHEAD_COLD void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e,
                                               bool uncatchable = false);
 
+// The text of a message for the report, which make() writes into out from the value at from; what
+// CPython's report says where making it raises ("<exception str() failed>"), as nothing is raised
+// here.
+SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out), const void* from, std::string& out);
+
 // A fault whose message is built as a std::string (or anything with data() and size()) by
 // build(): the message is copied out and destroyed before the fault's longjmp, which must
 // not skip a destructor (specification 4.3). Inline, so the fault is located at the caller.

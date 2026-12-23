@@ -521,7 +521,9 @@ template <class K>
 [[noreturn]] SNAKEHEAD_INLINE void fault_key(const K& key)
 {
     {   // the report's message, destroyed before the fault's longjmp (5.2 I1)
-        const auto message = repr_text(key);
+        // (a repr that raises, an int's past 4300 digits or a __repr__'s, is no KeyError's business)
+        std::string message;
+        report_text([](const void* k, std::string& out) { out = repr_text(*static_cast<const K*>(k)); }, &key, message);
         fault_stage(message.data(), message.size());
     }
     // the KeyError's args: (key,), the key itself (any.hpp; a key Any cannot box gives the text)

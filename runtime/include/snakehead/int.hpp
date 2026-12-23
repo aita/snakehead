@@ -167,6 +167,13 @@ namespace detail {
 // its value when it fits 64 bits; otherwise OverflowError, as a fault (int.cpp's neighbour,
 // errors.cpp), CPython's text for a Py_ssize_t.
 std::int64_t big_to_i64(bigint::word w);
+// The same of a sequence's index: IndexError where it does not fit.
+std::int64_t big_to_index(bigint::word w);
+// The same of a repetition's count: OverflowError with the index's message.
+std::int64_t big_to_count(bigint::word w);
+// float(i) of a big one: OverflowError past a float's range, as a fault (no code tests after a
+// conversion).
+double big_to_float(bigint::word w);
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -246,6 +253,10 @@ public:
     // The value as a machine integer: a big one that does not fit 64 bits is an OverflowError
     // fault (detail::big_to_i64).
     inline constexpr std::int64_t value() const { return is_small() ? bigint::small_value(w_) : detail::big_to_i64(w_); }
+    // The value as an index into a sequence: a big one that does not fit is an IndexError fault.
+    inline constexpr std::int64_t index() const { return is_small() ? bigint::small_value(w_) : detail::big_to_index(w_); }
+    // The same as a repetition's count: an OverflowError fault.
+    inline constexpr std::int64_t count() const { return is_small() ? bigint::small_value(w_) : detail::big_to_count(w_); }
     // The value clamped to 64 bits (a slice's bound, which CPython clamps the same way).
     inline std::int64_t clamped() const
     {
@@ -772,6 +783,8 @@ public:
     // (the word's interface, for code written once for both: every value is small here)
     static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }
     inline constexpr bool is_small() const { return true; }
+    inline constexpr std::int64_t index() const { return v_; }
+    inline constexpr std::int64_t count() const { return v_; }
     inline std::int64_t clamped() const { return v_; }
     inline std::uint64_t low_bits() const { return static_cast<std::uint64_t>(v_); }
     inline int sign() const { return (v_ > 0) - (v_ < 0); }
@@ -1227,13 +1240,17 @@ SNAKEHEAD_INLINE bool cmp_ge(A a, B b) { const int r = cmp3_(a, b); return r == 
 // float(i)
 #if SNAKEHEAD_BIGINT
 // float(i): OverflowError "int too large to convert to float" past a float's range
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE double to_float(Int i)
+SNAKEHEAD_INLINE double to_float(Int i)
 {
     if (i.is_small()) [[likely]]
         return static_cast<double>(i.value());
-    return bigint::to_double(i.word());
+    return detail::big_to_float(i.word());
 }
+// The same with the OverflowError left pending: for code of the host's side, which no fault may
+// leave.
+SNAKEHEAD_RAISES inline double to_float_pending(Int i) { return bigint::to_double(i.word()); }
 #else
+inline double to_float_pending(Int i) { return static_cast<double>(i.value()); }
 inline double to_float(Int i) { return static_cast<double>(i.value()); }
 #endif
 
