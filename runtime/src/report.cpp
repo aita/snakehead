@@ -664,6 +664,11 @@ std::vector<ExceptionStr>& exception_strs()
     static std::vector<ExceptionStr> table;
     return table;
 }
+std::vector<ExceptionStr>& exception_reprs()   // the same of __repr__
+{
+    static std::vector<ExceptionStr> table;
+    return table;
+}
 
 snakehead::os::mutex& exception_strs_mutex()
 {
@@ -671,10 +676,9 @@ snakehead::os::mutex& exception_strs_mutex()
     return m;
 }
 
-ExceptionStrFn exception_str_of(const BaseException* e)
+ExceptionStrFn exception_str_of(const BaseException* e, const std::vector<ExceptionStr>& table = exception_strs())
 {
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
-    const std::vector<ExceptionStr>& table = exception_strs();
     if (table.empty())
         return nullptr;
     for (const Descriptor* d = descriptor_of(e); d != nullptr; d = d->base)
@@ -691,6 +695,25 @@ bool register_exception_str(const Descriptor* cls, ExceptionStrFn call)
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     exception_strs().push_back({cls, call});
     return true;
+}
+
+bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call)
+{
+    std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
+    exception_reprs().push_back({cls, call});
+    return true;
+}
+
+str exception_own_str(BaseException* e)
+{
+    const ExceptionStrFn call = exception_str_of(e);
+    return call != nullptr ? call(e) : exception_str(e);
+}
+
+str exception_own_repr(BaseException* e)
+{
+    const ExceptionStrFn call = exception_str_of(e, exception_reprs());
+    return call != nullptr ? call(e) : exception_repr(e);
 }
 
 // str(e) as the report and the traceback module write it (traceback._safe_string): the class's

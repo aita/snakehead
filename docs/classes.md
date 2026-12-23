@@ -281,9 +281,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
     the use is and again once every module is checked (`semantic/closed_world.ml`), with the
     error at the use, naming the class below (`tests/modules/subclassed`,
-    `tests/rejects/modules/below_*.py`). Not yet: `str(e)` and `repr(e)` of an exception whose
-    class, with a `__str__` or `__repr__` of its own, is declared in a module checked later give
-    the text of its args.
+    `tests/rejects/modules/below_*.py`). `str(e)` and `repr(e)` of an exception
+    ask the object's class where one below the static one has a `__str__` or `__repr__` of its own
+    (`snakehead::exception_own_str`, `Effects.exception_texts`; `tests/modules/excshown`).
   - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
     reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
     `__call__`, `__missing__`, and calling one by name (`o.__len__()`).

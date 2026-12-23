@@ -389,6 +389,14 @@ str format_exception(const BaseException* e);
 // each exception class that defines __str__, a function calling it, beside its descriptor.
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
+// str(e) and repr(e) by the object's class: its own __str__ (__repr__) where it has one, called as
+// any function of the program is (its raise goes on); by its args otherwise. For a use whose
+// static class has none, a class below it, maybe in a module that imports the use's, having one.
+SNAKEHEAD_RAISES str exception_own_str(BaseException* e);
+SNAKEHEAD_RAISES str exception_own_repr(BaseException* e);
+SNAKEHEAD_RAISES inline str exception_own_str_or_none(BaseException* e) { return e != nullptr ? exception_own_str(e) : str("None"); }
+SNAKEHEAD_RAISES inline str exception_own_repr_or_none(BaseException* e) { return e != nullptr ? exception_own_repr(e) : str("None"); }
 // str(e) as the report of an uncaught exception and the traceback module write it: the class's
 // own __str__ where it has one (registered), "<exception str() failed>" when that raises;
 // exception_str otherwise (traceback._safe_string).

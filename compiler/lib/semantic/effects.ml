@@ -630,12 +630,26 @@ let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
     dunders_raises (cmp_dunders op) a
   | _ -> []
 
+(* str(e) or repr(e) of an exception by its args (Builtins.exc_text), where a class of the program
+   below the static one, in whichever module, has its own __str__ or __repr__: the methods the
+   runtime then finds by the object's class (snakehead::exception_own_str). *)
+let exception_texts (e : expr) : meth list =
+  match e.e with
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::exception_str" | "snakehead::exception_repr" | "snakehead::exception_str_or_none"
+                                           | "snakehead::exception_repr_or_none" as n); _ }; _ }, [ { ty = TClass c | TOptional (TClass c); _ } ], _) ->
+    let name = if String.starts_with ~prefix:"snakehead::exception_str" n then "__str__" else "__repr__" in
+    List.concat_map (fun (k : cls) ->
+        if k.cbuiltin || k == c || not (subclass k c) then [] else List.filter (fun (m : meth) -> m.mname = name) k.methods) !all_classes
+  | _ -> []
+
 (* What the runtime runs of the program's code inside the operation [e] itself raises: those
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
   match e.e with
   | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) ->
     List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
+  | Call (Builtin _, _, _) when exception_texts e <> [] ->
+    List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
   | Call (Builtin _, xs, _) ->
     List.fold_left (fun acc (x : expr) ->
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
@@ -1203,6 +1217,7 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+     | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
@@ -1257,6 +1272,7 @@ let reads_of body =
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter (dunders text_dunders) xs
+     | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps

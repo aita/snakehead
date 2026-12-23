@@ -1303,15 +1303,17 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   (* an exception class's own __str__, which the report of an uncaught exception and the
-     traceback module call (SPEC.md 4.2, E3): registered with the runtime beside the
+     traceback module call (SPEC.md 4.2, E3), and its __repr__, both for str(e) and repr(e) where
+     only the object tells the class (Effects.exception_texts): registered with the runtime beside the
      descriptor, by a variable of internal linkage of the unit that defines the descriptor (Split
      moves it there; the call is virtual for overrides below) *)
-  let exc_str = match List.find_opt (fun (me : meth) -> me.mname = "__str__") c.methods with
+  let exc_text what = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
     | Some me when head = "" && (not c.value) && Hir.subclass c Semantic.Exceptions.base_exc ->
       let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
-      [ C.DText (Printf.sprintf "static const bool %s_str_registered_ = snakehead::register_exception_str(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
-                   var cn cn (method_cpp_name me)) ]
+      [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_exception_%s(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
+                   var what what cn cn (method_cpp_name me)) ]
     | _ -> [] in
+  let exc_str = exc_text "str" @ exc_text "repr" in
   let defs = List.concat_map (fun me ->
       if out_of_line || me.mmono <> [] then snd (lower_method ~out_of_line m src c me) else []) methods in
   (* reflection's member table (step 1b), once the program reflects: before the

@@ -1458,6 +1458,7 @@ Word exception_with_cause(Word* a)
 
 std::int64_t py_hash(Word w, const char* as);   // dynamic.inc
 std::string exc_repr(BaseException* e);
+std::string exc_own_text(BaseException* e, bool to_str);
 
 // vars(), hasattr(), getattr(), getattr() with a default, setattr() by name (op 0 to 4)
 void reflect_native(int op, Word* a, Word* r);
@@ -2364,6 +2365,8 @@ const NativeEntry native_table[] = {
         *r = wp(e); NE},
     {"exc.repr", NV(x) *r = of_str(str(std::string_view(exc_repr(static_cast<BaseException*>(a[0].p))))); NE},
     {"exc.repr_or_none", NV(x) *r = of_str(exception_repr_or_none(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.own_str", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), true)))); NE},
+    {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
@@ -2451,6 +2454,23 @@ std::string exc_repr(BaseException* e)
     return exception_repr(e).text();
 }
 
+// str(e) or repr(e) by the object's class (exc.own_str, exc.own_repr): its own method, whose raise
+// is left pending, or its args; of None too
+std::string exc_own_text(BaseException* e, bool to_str)
+{
+    if (e == nullptr)
+        return "None";
+    if (e->type->trace == trace_vobj) {
+        const Func* f = to_str ? class_of(e)->str_ : class_of(e)->repr;
+        if (f != nullptr) {
+            Word arg = wp(e);
+            const Word w = call_function(f, &arg, 1);
+            return snakehead::raised() ? std::string() : as_str(w).text();
+        }
+    }
+    return to_str ? exc_text(e) : exc_repr(e);
+}
+
 // The generated __repr__ and __eq__ read each field: one not set is CPython's AttributeError
 void unset_field_check(Object* o, const std::uint32_t* fields, std::size_t n)
 {
@@ -2476,6 +2496,16 @@ snakehead::str vm_exception_str(BaseException* e)
 {
     Word arg = wp(e);
     const Word w = call_function(class_of(e)->str_, &arg, 1);
+    if (snakehead::raised())
+        return snakehead::str("");
+    return as_str(w);
+}
+
+// repr(e) of one whose script class has its own __repr__ (snakehead::exception_own_repr)
+snakehead::str vm_exception_repr(BaseException* e)
+{
+    Word arg = wp(e);
+    const Word w = call_function(class_of(e)->repr, &arg, 1);
     if (snakehead::raised())
         return snakehead::str("");
     return as_str(w);
@@ -4416,8 +4446,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             }
             c->vtable.push_back(f);
         }
-        if (!reprf.empty())
+        if (!reprf.empty()) {
             c->repr = find_named(linker.funcs, reprf);
+            if (c->exception && c->repr != nullptr)
+                snakehead::register_exception_repr(c->descp, vm_exception_repr);
+        }
         if (!strf.empty()) {
             c->str_ = find_named(linker.funcs, strf);
             if (c->exception && c->str_ != nullptr)
