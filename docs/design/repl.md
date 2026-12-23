@@ -1,0 +1,163 @@
+# The REPL on a desktop
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+`snakehead repl` was built for a board on a cable ([microcontroller.md](microcontroller.md), section
+8). This note is about using it at a desktop every day, as one uses `python`, on the same VM and with
+the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
+does is meant.
+
+Status: section 1 is built; the others are in the order they are built in.
+
+## 1. What a session is
+
+The host (the compiler) reads, checks and compiles; the device (the VM) runs and keeps the values.
+The host keeps **cells**, a top-level statement each, as syntax trees:
+
+- a definition (`def`, `class`, an import, `x: T = v`) stays, as later chunks are checked against it;
+- a statement that ran is done with: it leaves the names of its variables. It is kept only where it
+  made a function value (a lambda, a generator expression), whose code may be compiled again.
+
+**What is typed code and what is dynamic.** The prompt is dynamic code (section 9.8 of the VM's
+note). Unannotated names are `Any`: `x = 5`, then `x = "s"`. Annotated names keep their types and are
+checked, so a typed function can be tried at the prompt as it is in its file, fixed widths and
+generics included; that is what this prompt has and CPython's has not, and it is why annotations are
+not simply dropped. An imported module is typed or dynamic by its own file. `--typed` makes the
+prompt typed as well.
+
+**A name bound again** means the new thing everywhere, as in CPython, where a function looks a
+global up when it runs. Here code names a function directly, so:
+
+| What | After `def f` or `class P` is typed again |
+|---|---|
+| a function, method, lambda or nested function that mentions the name | compiled again; the VM puts it in its earlier code's place, also in the values made of it |
+| one that no longer checks (`f` takes another argument) | raises a `TypeError` with the checker's message when called; checked again at the next change of a name in it |
+| `h = f` made before | the first `f`, which looks its own globals up anew |
+| an object of the first `P` | of the first `P`: its fields and methods, `isinstance(p, P)` false |
+| `class Q(P)` typed before | derives from the first `P` |
+| `def g(p: P)` typed before | takes the first `P`: an object is laid out by its class, and typed code reads fields by place |
+| a generator that has started | goes on in the code it began in |
+
+The last two differ from CPython ([differences.md](../differences.md)).
+
+**A name not bound yet.** CPython takes `def g(): return f()` before there is an `f`. The checker
+refuses it, which is right for a file and wrong at a prompt, where helpers are often typed second.
+At the prompt a function's unknown global will be a variable that is not set: reading it raises
+`NameError`, and binding it is a name bound anew, which compiles the function again. A chunk's own
+statement that reads an unknown name stays an error before it runs, worded as CPython's.
+
+## 2. The protocol
+
+A chunk is `SHRP`, a length and an image; the answer is the output, then `\x1e`, a status and a
+newline. What is added is asked for by the host and may be missing: a device that knows none of it
+works as before.
+
+- **What the device can do.** The host's first message is an empty chunk: `SHRP` and length 0.
+  A device of today answers it as an image it refuses (status 3), and the host uses none of the
+  additions. A new one answers status 0 and, before the mark, a line with its features by name.
+  A board's banner comes before that answer, so the host reads up to the first mark.
+- **`exit`**: status 4 and the exit code (`\x1e4 3`), for a `SystemExit` that leaves a chunk. Without
+  it the host knows `exit()` and `quit()` only as they are typed.
+- **`interrupt`**: on this machine SIGINT (Windows: the console's Ctrl-C) reaches the VM by itself,
+  as a program's does; it raises `KeyboardInterrupt` at the next safe point. While no chunk runs the
+  device ignores it. Over a serial line the host sends the byte 3, which a board reads at its safe
+  points; a board without this feature cannot be stopped, and the host says so and offers to leave.
+- **`quiet`**: a chunk whose head is `SHRQ` runs with its output kept from the user: what completion
+  and `dir()` ask with. The host reads the output itself. Without it, completion knows the names the
+  host knows (globals, modules, definitions' members) and nothing of a value.
+
+## 3. The basics
+
+- **`_`** is the last value shown, unless the session binds `_` itself. It is a variable of the
+  session set by the instruction that shows a value.
+- **`exit()`, `quit()`, Ctrl-D**, and `exit` alone, which says how to leave. `sys.exit(n)` and
+  `raise SystemExit(n)` end the session with that status.
+- **Ctrl-C** stops what runs, with its traceback, and keeps the session; at the prompt it drops what
+  is half typed.
+- **Tracebacks** name a chunk `<stdin>-N` and show its lines. The lines travel in the image, as a
+  program's do.
+- **The checker's errors** at the prompt are `File "<stdin>-N", line L`, the line, a caret and one line of
+  message, without the hint. Its warnings of what may differ from CPython are off by default at the
+  prompt: they are about programs.
+- **A value of any type in a variable.** Dynamic code refuses to hold an `Enum` member, a `dict` or
+  `set` of plain typed words, or a value class. Each is refused with an error now. They are gaps of
+  dynamic code, not of the prompt, and are closed there one by one.
+
+## 4. Editing
+
+Where stdin and stdout are a terminal; else the lines are read as they are today, prompts included,
+which is what the tests and a pipe use. No library: `compiler/lib/term` in OCaml, with a small C file
+for what `Unix` lacks (the window's size; the modes of a Windows console, which then speaks the same
+escape sequences).
+
+- The **buffer is the whole chunk**, a list of lines, edited as one: the cursor moves over its lines,
+  Enter in the middle or in an unfinished statement adds a line (indented as the one before, one level
+  more after a colon), Enter at the end of a finished one runs it. "Finished" is the same function
+  that reads a pipe's lines.
+- **Keys**: those of CPython's prompt, which are Emacs's: arrows, Home, End, words, `^A ^E ^K ^U ^W
+  ^Y`, `^L`, `^R` and `^S` to search, Up and Down through the history at the first and last line.
+- **History** holds chunks, not lines. It is a file in the user's state directory
+  (`$XDG_STATE_HOME/snakehead/repl_history`, `~/.local/state` without it; `%LOCALAPPDATA%` on
+  Windows; `SNAKEHEAD_HISTORY` names another, or none when it is empty), one JSON string a line, so
+  that a chunk of several lines is one entry. It is added to at each chunk, not rewritten at the end:
+  two sessions at once lose nothing. The last 10,000 are kept.
+- **Pasting** is bracketed: the text goes into the buffer as it is, empty lines too. A paste of
+  several statements runs them one after another, as a pipe's lines would, but split by the parser and
+  not by empty lines.
+- **Width**: a wide character takes two columns, a combining one none, from the Unicode tables the
+  runtime's are made from. The buffer is UTF-8, its positions are characters.
+- **Drawing**: the whole buffer from its first line, only where it changed.
+
+## 5. Completion
+
+Tab: after `import` and `from`, the modules (the standard ones, those of the current directory);
+after a dot, the attributes; else the keywords, the session's names and the built-ins. The value
+before the dot is evaluated only where that runs no code of the user's: names, attributes that are no
+properties, and constants. The device answers with the members its run-time type has (`dir`).
+One candidate is put in, several are listed under the line.
+
+## 6. dir(), help(), vars()
+
+`dir()` and `vars()` without arguments are the session's names, which the host has. `dir(x)` is a
+built-in of the VM's dynamic code. `help(x)` is the signature as typed and the docstring: from the
+cell, for a definition of the session's; from the module's file for an imported one. For the others
+it is the type's name and its members.
+
+## 7. Files and modules
+
+- `snakehead repl FILE` (and `-i FILE`, CPython's spelling) runs the file as the session's first
+  chunk, then prompts. Its definitions are cells like typed ones: they can be typed again. A file
+  without `# snakehead: dynamic` is checked as its author wrote it, as typed code, and the prompt
+  after it is dynamic: the two are two modules, and the prompt imports the file's names. This is the one place
+  where a name bound at the prompt does not change what the file's functions call, and it is said when
+  the session starts.
+- `import mod` finds the program's modules in the current directory, as `python` does.
+- `%reload mod` loads a changed module again: its definitions are bound anew in the module, by
+  section 1's rules, and its top runs again. `importlib.reload(mod)` is the same, for who types it. A
+  module that does not check any more leaves the loaded one as it is.
+
+## 8. Speed
+
+The aim is a first prompt within 100 ms and a line within 30 ms, also after 200 chunks. Measured
+before this work (x86-64, a cloud machine of four cores): the whole of a session of one line, 45 ms;
+a line after 200 chunks (100 functions, 100 variables), 38 ms; a line in a session that imported
+`json`, 50 ms, since the module is checked again each time. So:
+
+- **Only what a chunk mentions is checked with it**: the cells it names, those they name, and the
+  subclasses of the classes among them (whether a method is overridden depends on them). A line then
+  costs what it uses, not what the session holds.
+- **A definition's body is checked once.** A cell that is not compiled again counts by its interface
+  alone: its signature or its class with the bodies left out. This also takes the modules' cost away
+  from each later line.
+- **The VM's tables by name** (`find_named`) are searched from their end; they get an index when the
+  measurement asks for it. Boards keep the search.
+
+`tests/vm_test.py` prints the times; a line's time after 200 chunks must stay within twice a first
+line's, which fails for growth without depending on the machine.
+
+## 9. Tests
+
+- `tests/vm/repl_sessions.txt`: sessions whose output must be CPython's, typed into both.
+- `tests/vm/repl.txt`: what differs, with the output expected. Both also run against a board.
+- `tests/repl_tty_test.py`: a pseudo-terminal. Keys go in; what is compared is the screen, by a small
+  terminal in the test that knows the sequences the editor writes. Not on Windows.
