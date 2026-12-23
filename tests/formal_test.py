@@ -8,7 +8,7 @@ also every program of tests/cases, tests/expect, tests/ranges, tests/infer and t
 In none of them may
 
 - the verified checker reject a function, or a generic function checked once for every type, but for the
-  three things it cannot see (then the function is left out, and FIGURES names it);
+  two things it cannot see (then the function is left out, and FIGURES names it);
 - the inference proved sound type a function otherwise than the compiler (its unannotated locals,
   parameters and return types inferred again: snakehead-formal infer);
 - a function's statements raise a class its raise set misses (its opaque parts and the functions it
@@ -109,17 +109,17 @@ UNTYPED = {
     ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
-    ("tests/cases/assignment_expr_order.py", "cell"): "no local: a `:=` of a variable shared with a closure",
-    ("tests/cases/assignment_expr_order.py", "inner (value)"): "no local: a `:=` of a variable shared with a closure",
     ("tests/cases/std_json.py", "main"): "no local",
     ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
     ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
 }
 
 
-# The functions with a display in `[x] * n` whose element type the compiler takes from where the list goes
-# (Any in dynamic code) and the verified inference from its items; every other type is the same.
-DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("std_difflib.py", "HtmlDiff._convert_flags")}
+# The functions the verified inference types otherwise than the compiler with their hints there: a display
+# in `[x] * n`, whose element type the compiler takes from where the list goes (Any in dynamic code); and
+# `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x.
+DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("std_difflib.py", "HtmlDiff._convert_flags"),
+            ("narrowed_by_assignment_tests.py", "lam")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -409,7 +409,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
         out += f"FAIL {f.relative_to(ROOT)}: a range with --no-bigint\n{w.stderr}{w.stdout}"
         n["failed"] += 1
     i = infer_check(exe, f)
-    display = {(f.name, u) for u in re.findall(r"^(.*?): DIFFERENT: a list literal's element type$", i.stdout, re.M)}
+    display = {(f.name, u) for u in re.findall(r"^(.*?): DIFFERENT: ", i.stdout, re.M)}
     if died(i) or i.stdout.count(": DIFFERENT") != len(display) or display != {k for k in DISPLAYS if f.parent.name == "cases" and k[0] == f.name}:
         out += f"FAIL {f.relative_to(ROOT)}: the verified inference and the compiler's types differ\n{i.stderr}{i.stdout}"
         n["failed"] += 1
