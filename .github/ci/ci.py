@@ -55,13 +55,14 @@ class Tools:
 
 
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
+FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
 DEBUG = Tools(LINUX, ("llvm", "gdb"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
-ROCQ = Tools(LINUX, ("rocq",))                      # Rocq 9 and its dune, in an opam switch
+ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
 @dataclass(frozen=True)
@@ -101,7 +102,7 @@ FRONT_END = [py(f"tests/{t}.py") for t in (
 
 JOBS = [
     # the front end and the generated C++: no program is run
-    Job("front-end", FAST, FRONT, [
+    Job("front-end", FAST, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
             "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "header_depth_test")),
@@ -114,8 +115,8 @@ JOBS = [
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
-    # themselves, and that the extraction the compiler is built with is theirs
-    Job("formal", FULL, FRONT, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
+    # themselves, and that the extraction snakehead-formal is built with is theirs
+    Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
     Job("proofs", FULL, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
     Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
