@@ -258,7 +258,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None && not (dynamic_now ()) ->
     error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
-  | A.BinOp (a, op, b) -> check_binop_expr fs loc a op b
+  | A.BinOp (a, op, b) -> check_binop_expr fs ?expected loc a op b
   | A.UnaryOp (op, a) -> check_unary fs loc op a
   | A.BoolOp (op, vs) ->
     let dyn_vs = if dynamic_now () then Some (List.map (fun v -> as_bound (check_expr fs v)) vs) else None in
@@ -395,7 +395,19 @@ and literal loc (c : A.constant) =
   | _ -> error loc "unsupported literal"
 
 (* a op b: Flag values combine; other operands as check_binop has them *)
-and check_binop_expr fs loc (a : A.expr) op (b : A.expr) =
+and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
+  if op = A.Add && not (dynamic_now ()) && (list_display a || list_display b) then begin
+    (* xs + [x]: the display is a list of xs's type (its items, or none, as that type's), as mypy
+       types it from the context; of two displays, a list of the type expected *)
+    let list_of (x : expr) = match x.ty with TList _ -> Some x.ty | _ -> None in
+    let expected = match expected with Some (TList _) -> expected | _ -> None in
+    let x, y =
+      if list_display a && list_display b then (let y = check_expr fs ?expected b in (check_expr fs ?expected a, y))
+      else if list_display b then (let x = check_expr fs a in (x, check_expr fs ?expected:(list_of x) b))
+      else (let y = check_expr fs b in (check_expr fs ?expected:(list_of y) a, y)) in
+    check_binop fs loc op (as_bound x) (as_bound y)
+  end
+  else
   (* each operand checked once (checking makes closures, and a chain of | would take
      exponential time), then the operator chosen by their types; the right one first, as
      before (the order a closure lists its captures in) *)
@@ -405,6 +417,13 @@ and check_binop_expr fs loc (a : A.expr) op (b : A.expr) =
   match op with
   | A.BitOr | A.BitAnd | A.BitXor when flag -> flag_binop loc op x y
   | _ -> check_binop fs loc op (enum_as_value (as_bound x)) (enum_as_value (as_bound y))
+
+(* a list display, or a choice between two *)
+and list_display (e : A.expr) =
+  match e.desc with
+  | A.List _ -> true
+  | A.IfExp (_, a, b) -> list_display a && list_display b
+  | _ -> false
 
 (* -a, +a, not a, ~a *)
 and check_unary fs loc op (a : A.expr) =
@@ -1144,6 +1163,7 @@ and check_attribute fs loc (base : A.expr) attr =
   | _ -> field_access fs loc (check_expr fs base) attr
 
 and field_access fs loc (b : expr) attr =
+  let given = b in
   let b = attribute_read (as_bound b) attr in
   match b.ty with
   | TClass c when is_typeddict c ->
@@ -1163,7 +1183,6 @@ and field_access fs loc (b : expr) attr =
   (* UnicodeDecodeError's and UnicodeEncodeError's own: encoding, object, start, end and reason, as
      typeshed types them (object: the bytes decoded, the str encoded), from the codec that raised it *)
   | TClass c when List.mem attr [ "encoding"; "object"; "start"; "end"; "reason" ]
-  let given = b in
                   && (subclass c (Exceptions.find "UnicodeDecodeError") || subclass c (Exceptions.find "UnicodeEncodeError"))
                   && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
     let decode = subclass c (Exceptions.find "UnicodeDecodeError") in
@@ -1252,28 +1271,9 @@ and field_access fs loc (b : expr) attr =
     | "name" -> call_builtin EnumName TStr loc [ b ]
     | "value" -> call_builtin EnumValue (enum_value_ty en) loc [ b ]
     | _ -> error loc "%s has no attribute %s (an Enum member has .name and .value)" en.ename attr)
+  | TUnion ts -> union_field fs loc given b ts attr
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
 
-(* A field narrowed by `is not None` read for its attribute or method [attr]: None by then is
-   CPython's AttributeError, which names it (SPEC.md 4.3 row 11) *)
-and attribute_read (b : expr) attr =
-  match b.e with
-  | NotNone (y, Passed) -> { b with e = NotNone (y, Attr attr) }
-  | NarrowedAs (y, d, None, Passed) -> { b with e = NarrowedAs (y, d, None, Attr attr) }
-  | _ -> b
-
-(* Whether the function being checked is a generator (its body yields) *)
-and generator_body fs = W.contains_yield fs.body_ast
-
-(* e.add_note(note) and e.with_traceback(tb) (SPEC.md 4.2): tb a traceback (__exit__'s) or None *)
-and exception_method fs loc (b : expr) (c : cls) attr args kws =
-  if kws <> [] then error loc "%s() takes no keyword arguments" attr;
-  let x = match args with
-    | [ a ] -> check_expr fs a
-    | _ -> error loc "%s() takes exactly one argument (%d given)" attr (List.length args) in
-  | TUnion ts -> union_field fs loc given b ts attr
-  match attr with
-  | "add_note" ->
 (* r.line of a union whose members (those left by the narrowing) all have the attribute: read of
    the member it holds, as mypy types it (the union of the types, where they differ). *)
 and union_field fs loc given (b : expr) ts attr =
@@ -1310,6 +1310,25 @@ and bind_first name loc (x : expr) (k : expr -> expr) =
     let second = mk_stmt (Assign (res, r)) loc in
     mk (Comp ([ first; second ], res)) r.ty loc
 
+(* A field narrowed by `is not None` read for its attribute or method [attr]: None by then is
+   CPython's AttributeError, which names it (SPEC.md 4.3 row 11) *)
+and attribute_read (b : expr) attr =
+  match b.e with
+  | NotNone (y, Passed) -> { b with e = NotNone (y, Attr attr) }
+  | NarrowedAs (y, d, None, Passed) -> { b with e = NarrowedAs (y, d, None, Attr attr) }
+  | _ -> b
+
+(* Whether the function being checked is a generator (its body yields) *)
+and generator_body fs = W.contains_yield fs.body_ast
+
+(* e.add_note(note) and e.with_traceback(tb) (SPEC.md 4.2): tb a traceback (__exit__'s) or None *)
+and exception_method fs loc (b : expr) (c : cls) attr args kws =
+  if kws <> [] then error loc "%s() takes no keyword arguments" attr;
+  let x = match args with
+    | [ a ] -> check_expr fs a
+    | _ -> error loc "%s() takes exactly one argument (%d given)" attr (List.length args) in
+  match attr with
+  | "add_note" ->
     if x.ty <> TStr then error x.loc "add_note() takes a str (CPython raises TypeError for a %s)" (ty_name x.ty);
     call_rt (runtime ~level:Heap ~writes:true ~allocates:"allocates the list of notes"
                ~escape:(ArgsStored "stored in the exception's notes") (CFunc "snakehead::exception_add_note")) TNone loc [ b; x ]
@@ -2364,6 +2383,7 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
         (* read field by field: the object must be one that reading does not change *)
         (match x.e with
          | Local _ | Self -> ()
+         | _ when held -> ()
          | _ -> error a.loc "%s() of an expression other than a variable is not supported yet: assign it to a variable first" n);
         if (generic_of c).subclasses <> [] then
           error a.loc "%s() of a %s, a class with subclasses, is not supported yet (CPython takes the fields of the object's own class)" n c.cname;
@@ -2379,11 +2399,12 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
   | "InitVar" | "KW_ONLY" | "ClassVar" -> error loc "%s is supported only in a class body's annotations" n
   | "replace" ->
     if List.length args <> 1 then error loc "replace() takes the object and keyword arguments: replace(obj, x=1)";
-    let x, c = the_object () in
+    let x, c = the_object ~held:true () in
+    (* (the object first, once, then the changes; its fields read last) *)
+    bind_first "replaced" loc x @@ fun x ->
     let params = ctor_params c in
     let slots = Array.make (List.length params) None and order = ref [] in
     (* the changes in source order, then the fields not changed, read from the object *)
-         | _ when held -> ()
     List.iter (fun (k : A.keyword) ->
         match k.arg with
         | None -> error k.kloc "** arguments are not supported"
@@ -2411,9 +2432,7 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
     mk (Call (Ctor (c, fresh_site ()), xs, List.rev !order)) (TClass c) loc
   | "astuple" ->
     if List.length args <> 1 || kws <> [] then error loc "astuple() takes one dataclass instance";
-    let x, c = the_object ~held:true () in
-    (* (the object first, once, then the changes; its fields read last) *)
-    bind_first "replaced" loc x @@ fun x ->
+    let x, c = the_object () in
     (* a nested dataclass becomes a nested tuple; what astuple() would copy deeply (lists,
        dicts, other objects) is left out yet *)
     let rec tuple_of (o : expr) (c : cls) =
@@ -6638,7 +6657,16 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     [ mk_stmt (Assign (var, r)) loc ]
   | None ->
   let one s = [ mk_stmt s loc ] in
-  let v = as_bound (check_expr fs value) in
+  (* xs += [x]: the display is a list of xs's type *)
+  let expected =
+    if op <> A.Add || dynamic_now () || not (list_display value) then None
+    else
+      let t = match target.desc with
+        | A.Name n -> Option.map (fun (v : var) -> v.vty) (lookup_local fs n)
+        | A.Attribute _ | A.Subscript _ -> Some (check_expr_ fs target).ty
+        | _ -> None in
+      (match t with Some (TList _) -> t | _ -> None) in
+  let v = as_bound (check_expr fs ?expected value) in
   let combine (t : expr) =
     (* a fixed-width float target would store a plain float; an integer one keeps its type *)
     (match t.ty with
