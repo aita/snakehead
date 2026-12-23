@@ -479,6 +479,8 @@ class Reader:
         c.ordered = o.flag("ordered")
         c.hashed = o.flag("hashed")
         c.is_self = o.flag("is_self")
+        c.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
+        c.skips_base_init = o.flag("skips_base_init")
         c.class_values = [(as_obj(x).text("name"), as_obj(x).text("variable")) for x in o.items("class_values")]
         c.object_values = [as_text(x) for x in o.items("object_values")]
 
@@ -508,6 +510,8 @@ class Reader:
         m.result = self.ty(o, "result")
         m.is_async = o.flag("async")
         m.is_virtual = o.flag("virtual")
+        m.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
+        m.user_property = any(is_name(as_obj(x), "property") for x in o.items("decorators"))
         m.traceback_name = optional_text(o, "traceback_name")
         m.instances = [
             (self.tys(as_obj(x), "type_args"), self.methods[as_obj(x).integer("method")]) for x in o.items("instances")
@@ -823,6 +827,11 @@ class Reader:
             doc.integer("root"),
             doc.flag("reflects"),
         )
+
+
+def is_name(o: JObj, name: str) -> bool:
+    """Whether an expression as written (a decorator) is that name."""
+    return o.text("k") == "name" and o.text("name") == name
 
 
 def literal(o: JObj) -> str:

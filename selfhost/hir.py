@@ -315,6 +315,8 @@ class Cls:
     builtin: bool = False
     host: bool = False
     base: "Cls | None" = None
+    tparams: list[str] = field(default_factory=list)
+    skips_base_init: bool = False  # its __init__ may not call a base's that has fields
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
     targs: list[Ty] = field(default_factory=list)
@@ -389,6 +391,8 @@ class Meth:
     is_virtual: bool = False
     cpp: str = ""  # a host method's C++ name
     is_property: bool = False  # a host's, read as an attribute
+    user_property: bool = False  # the program's: decorated @property
+    tparams: list[str] = field(default_factory=list)
     setter: "Meth | None" = None
     traceback_name: str | None = None
     instances: list["tuple[list[Ty], Meth]"] = field(default_factory=list)
@@ -1063,6 +1067,15 @@ def subclass(c: Cls, d: Cls) -> bool:
     k: Cls | None = c
     while k is not None:
         if k is d:
+            return True
+        k = k.base
+    return False
+
+
+def is_exception_class(c: Cls) -> bool:
+    k: Cls | None = c
+    while k is not None:
+        if k.builtin and k.name == "BaseException":
             return True
         k = k.base
     return False

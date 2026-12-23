@@ -46,6 +46,25 @@ def u64(b: bytearray, n: int) -> None:
     u32(b, n >> 32)
 
 
+def float_bits(n: int) -> int:
+    """The bits of the float an int is, rounded to the nearest, ties to even."""
+    if n == 0:
+        return 0
+    sign = 1 << 63 if n < 0 else 0
+    m = abs(n)
+    shift = m.bit_length() - 53
+    e = shift + 1075
+    if shift > 0:
+        low = m & (1 << shift) - 1
+        m >>= shift
+        half = 1 << shift - 1
+        if low > half or (low == half and m & 1 == 1):
+            m += 1  # (2**53 where all the bits were ones: the addition below carries into the exponent)
+    else:
+        m <<= -shift
+    return sign | (e - 1 << 52) + m
+
+
 def text(b: bytearray, s: bytes) -> None:
     u32(b, len(s))
     b.extend(s)

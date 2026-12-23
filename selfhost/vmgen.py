@@ -13,29 +13,39 @@ from time import perf_counter
 
 from hir import (
     Assign,
+    Await,
+    Cls,
     Expr,
     Func,
     Handler,
     If,
     Leaf,
     Local,
+    Meth,
     Param,
     Program,
     Raise,
     Return,
     Stmt,
+    TClass,
     TGen,
     TIter,
     Try,
     TTuple,
     Ty,
     Var,
+    Yield,
+    YieldFrom,
+    generic_of,
+    stmt_blocks,
 )
 from hir_json import read_document
 from hostio import read_text, write_text
 from image import NotPorted, Unsupported
 from json_value import parse
+from vm_class import compile_dc_init, emit_class, ordered_classes
 from vm_code import Code, Frame, Locals, emit_func
+from vm_layout import mlink, refuse_hosts
 from vm_ops import GEN, LOADNIL, NEWTUP, RET0
 from vm_stmt import stmts
 from vm_types import BOOL, Gen, tuple_type
@@ -49,7 +59,18 @@ def cell(g: Gen, v: Var) -> int:
     return tuple_type(g, TTuple((v.ty,)), 0)
 
 
-def compile_body(g: Gen, params: list[Param], ret: Ty, generator: bool, body: list[Stmt]) -> Code:
+def block_yields(body: list[Stmt]) -> bool:
+    for s in body:
+        match s.s:
+            case Yield() | YieldFrom() | Await():
+                return True
+            case _:
+                if any(block_yields(b) for b in stmt_blocks(s)):
+                    return True
+    return False
+
+
+def compile_body(g: Gen, params: list[Param], ret: Ty, generator: bool, body: list[Stmt], receiver: Ty | None = None) -> Code:
     code = Code()
     match ret:
         case TIter(t) | TGen(t, _, _):
@@ -59,6 +80,9 @@ def compile_body(g: Gen, params: list[Param], ret: Ty, generator: bool, body: li
     if generator:
         # a generator's call makes the generator, its arguments in its registers
         code.abc(GEN, 0, 0, 0)
+    if receiver is not None:
+        code.temp(0)
+        code.rtypes.append((0, receiver))
     names = Locals()
     names.block(body)
     held: list[Var] = []
@@ -139,6 +163,19 @@ def compile_func(g: Gen, file: str, f: Func) -> None:
     emit_func(g, Frame(f"{f.module}.{f.name}", shown, shown, file, f.line, len(f.params), f.params, f.result), code)
 
 
+def compile_meth(g: Gen, file: str, m: Meth) -> None:
+    g.here_mod = m.cls.module
+    g.in_init = False
+    if m.host or len(m.tparams) > 0:
+        return
+    body = compile_body(g, m.params, m.result, block_yields(m.body), m.body, TClass(m.cls.index))
+    shown = m.name.removeprefix("$set_") if m.traceback_name is None else m.traceback_name
+    name = f"{generic_of(m.cls).name}.{shown}"
+    # (no file for a method the compiler made, whose frame no traceback shows)
+    where = "" if m.name.startswith("$dflt_") or m.name.startswith("$new_") else file
+    emit_func(g, Frame(mlink(m), shown, name, where, m.loc[0], 1 + len(m.params), m.params, m.result), body)
+
+
 def compile_program(p: Program) -> bytearray:
     g = Gen(p)
     root = p.modules[p.root]
@@ -147,12 +184,28 @@ def compile_program(p: Program) -> bytearray:
             raise NotPorted("dynamic code")
         if len(m.closures) > 0 or len(m.method_closures) > 0:
             raise NotPorted("closures")
-        if any(not c.host for c in m.classes):
-            raise NotPorted("classes")
         g.lines[file_of(p, m is root, m.file)] = m.source.split("\n")
+    classes: list[Cls] = []
+    for m in p.modules:
+        for c in m.classes:
+            if not c.host:
+                refuse_hosts(c)
+                classes.append(c)
+                if len(c.tparams) > 0:
+                    raise NotPorted("generic classes")
+    for m in p.modules:
+        file = file_of(p, m is root, m.file)
+        for c in m.classes:
+            if not c.host:
+                for meth in c.methods:
+                    compile_meth(g, file, meth)
+                if c.dataclass and c.dinit is not None:
+                    compile_dc_init(g, file, c)
     for m in p.modules:
         for f in m.funcs:
             compile_func(g, file_of(p, m is root, m.file), f)
+    for c in ordered_classes(classes):
+        emit_class(g, c)
     # the first module's start, or with no initialisation the function its main guard calls
     entry = f"{root.name}.$start"
     if root.main is not None and not any(f.name == "$start" for f in root.funcs):

@@ -41,6 +41,7 @@ from hir import (
     Var,
 )
 from image import Image, NotPorted, Unsupported
+from texts import Texts
 
 INT_MIN = -(1 << 63)
 INT_MAX = (1 << 63) - 1
@@ -68,6 +69,10 @@ class Gen:
         self.lines: dict[str, list[str]] = {}  # each file's source
         self.here_mod = ""  # the module whose function is compiled, and whether it is its initialisation
         self.in_init = False
+        self.python_names = {m.name: m.python_name for m in p.modules}  # a module's without one: ""
+        self.tracked: dict[int, bool] = {}  # vm_layout.family_tracked()'s
+        self.tracked_known = False
+        self.texts = Texts(p)
         self.closures: dict[int, bool] = {}  # by the function's index
 
 
@@ -481,7 +486,8 @@ def describe(g: Gen, raw: Ty, line: int) -> int:
 def class_desc(g: Gen, c: Cls) -> int:
     if c.builtin:
         return g.image.add_type("e", [10])
-    raise NotPorted("classes")
+    k = classref(g, c)
+    return g.image.add_type(f"c{k}", [7, k])
 
 
 def flat_union(t: Ty, out: list[Ty]) -> None:
@@ -559,7 +565,208 @@ def global_index(g: Gen, v: Var, line: int) -> int:
     return g.image.add_global(f"{v.module}.{v.name}", ty)
 
 
+def class_link(g: Gen, c: Cls) -> str:
+    if c.builtin:
+        return c.name
+    if c.host:
+        raise NotPorted("hosts")
+    d = c.origin
+    if d is not None and len(c.targs) == 0:
+        return f"{d.module}.{d.name}"  # a class's Self
+    if d is not None or len(c.tparams) > 0:
+        raise NotPorted("generic classes")
+    return f"{c.module}.{c.name}"
+
+
 def classref(g: Gen, c: Cls) -> int:
-    if not c.builtin:
-        raise NotPorted("classes")
-    return g.image.classrefs.intern(c.name)
+    return g.image.classrefs.intern(class_link(g, c))
+
+
+# -- types as text, and as reflection has them ------------------------------------------------------------
+
+
+def ty_name(g: Gen, t: Ty) -> str:
+    """A type as the compiler's messages write it (Hir.ty_name)."""
+    match t:
+        case TInt():
+            return "int"
+        case TFloat():
+            return "float"
+        case TBool():
+            return "bool"
+        case TStr():
+            return "str"
+        case TBytes():
+            return "bytes"
+        case TByteArray():
+            return "bytearray"
+        case TNone():
+            return "None"
+        case TAny():
+            return "Any"
+        case TPlain(name):
+            return {"executor": "InterpreterPoolExecutor", "exception_type": "type[BaseException]"}.get(name, "TracebackType")
+        case TList(e):
+            return f"list[{ty_name(g, e)}]"
+        case TSet(e):
+            return f"set[{ty_name(g, e)}]"
+        case TFrozenSet(e):
+            return f"frozenset[{ty_name(g, e)}]"
+        case TOptional(e):
+            return f"{ty_name(g, e)} | None"
+        case TIter(e):
+            return f"Iterator[{ty_name(g, e)}]"
+        case TTupleOf(e):
+            return f"tuple[{ty_name(g, e)}, ...]"
+        case TTuple(ts):
+            return f"tuple[{ty_names(g, ts)}]"
+        case TUnion(ts):
+            return " | ".join([ty_name(g, u) for u in ts])
+        case TDict(key, value):
+            return f"dict[{ty_name(g, key)}, {ty_name(g, value)}]"
+        case TDictView(view, key, value):
+            return f"dict_{view}[{ty_name(g, key)}, {ty_name(g, value)}]"
+        case TClass(i):
+            c = g.program.classes[i]
+            d = c.origin
+            if c.is_self:
+                return "Self"
+            if d is not None:
+                return f"{d.name}[{ty_names(g, tuple(c.targs))}]"
+            return c.name if len(c.tparams) == 0 else f"{c.name}[{', '.join(c.tparams)}]"
+        case TEnum(i):
+            return g.program.enums[i].name
+        case TFixed(name):
+            return name
+        case TFunc(ps, r):
+            return f"Callable[[{ty_names(g, ps)}], {ty_name(g, r)}]"
+        case TGen(y, s, r):
+            return f"Generator[{ty_name(g, y)}, {ty_name(g, s)}, {ty_name(g, r)}]"
+        case TCoro(r):
+            return f"Coroutine[None, None, {ty_name(g, r)}]"
+        case TJob(r):
+            return f"Future[{ty_name(g, r)}]"
+        case TVar(name):
+            proto = g.program.protocols.get(name)
+            return name.split("'")[0] if proto is None else proto.name
+        case TType(e):
+            return f"type[{ty_name(g, e)}]"
+        case TLiteral(_, ()):
+            return "Never"
+        case TLiteral(b, values):
+            return f"Literal[{', '.join([literal_name(g, b, v) for v in values])}]"
+
+
+def ty_names(g: Gen, ts: tuple[Ty, ...]) -> str:
+    return ", ".join([ty_name(g, t) for t in ts])
+
+
+def literal_name(g: Gen, b: Ty, value: str) -> str:
+    kind, _, text = value.partition(" ")
+    if kind == "str":
+        return "'" + "".join([escaped(ch) for ch in text]) + "'"
+    match b:
+        case TEnum(i) if kind == "enum":
+            e = g.program.enums[i]
+            return f"{e.name}.{e.members[int(text)][0]}"
+        case _:
+            return text
+
+
+def escaped(ch: str) -> str:
+    """As OCaml's String.escaped writes it, a byte at a time."""
+    if ch in '\\"':
+        return "\\" + ch
+    if ch == "\n":
+        return "\\n"
+    if ch == "\t":
+        return "\\t"
+    if ch == "\r":
+        return "\\r"
+    if ch == "\b":
+        return "\\b"
+    if " " <= ch <= "~":
+        return ch
+    return "".join([f"\\{x:03d}" for x in ch.encode("utf-8")])
+
+
+KINDS = [
+    "NONE",
+    "BOOL",
+    "INT",
+    "FLOAT",
+    "STR",
+    "FIXED",
+    "ENUM",
+    "CLASS",
+    "VALUE",
+    "LIST",
+    "DICT",
+    "SET",
+    "TUPLE",
+    "TYPE",
+    "FUNCTION",
+    "ANY",
+]
+
+
+def reflect_kind(g: Gen, t: Ty) -> tuple[int, bool, bool]:
+    """reflect.Kind's position of a field's type, whether it may be None, and whether it is opaque (a field that
+    reflection reads by name)."""
+    name = "ANY"
+    opaque = False
+    match t:
+        case TOptional(e):
+            kind, _, hidden = reflect_kind(g, e)
+            return (kind, True, hidden)
+        case TUnion((e, TNone())) | TUnion((TNone(), e)):
+            return (reflect_kind(g, e)[0], True, True)
+        case TLiteral(b, _):
+            return reflect_kind(g, b)
+        case TNone():
+            name = "NONE"
+        case TBool():
+            name = "BOOL"
+        case TInt():
+            name = "INT"
+        case TFloat():
+            name = "FLOAT"
+        case TStr():
+            name = "STR"
+        case TFixed():
+            name = "FIXED"
+        case TEnum():
+            name = "ENUM"
+        case TClass(i):
+            c = g.program.classes[i]
+            d = c if c.origin is None else c.origin
+            if c.value:
+                name = "VALUE"
+            elif d.kind == "typed_dict":
+                name = "DICT"
+            else:
+                name = "CLASS"
+            opaque = name != "CLASS" or d.kind == "protocol" or c.host or c.builtin or (c.origin is not None and not c.is_self)
+        case TList(e):
+            name = "LIST"
+            opaque = e != ANY
+        case TDict(k, v):
+            name = "DICT"
+            opaque = k != STR or v != ANY
+        case TSet() | TFrozenSet():
+            name = "SET"
+            opaque = True
+        case TTuple() | TTupleOf():
+            name = "TUPLE"
+            opaque = True
+        case TFunc():
+            name = "FUNCTION"
+            opaque = True
+        case TType():
+            name = "TYPE"
+            opaque = True
+        case TAny():
+            pass
+        case _:
+            opaque = True
+    return (KINDS.index(name), False, opaque)

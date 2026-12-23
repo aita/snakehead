@@ -7,10 +7,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from hir import (
+    Assign,
     AugField,
     AugIndex,
     AugLocal,
-    Assign,
     Await,
     BaseInit,
     Call,
@@ -383,6 +383,7 @@ class Frame:
     nparams: int
     params: list[Param]
     ret: Ty | None
+    types: list[Ty] = field(default_factory=list)  # the parameters', where they have no records
 
 
 def type_word(g: Gen, t: Ty | None, line: int) -> int:
@@ -412,10 +413,11 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
     u16(b, f.nparams)
     u16(b, max(code.maxreg, f.nparams, 1))
     # the parameters' and the result's types, then what a generator yields and returns, for dynamic code
-    for _ in range(f.nparams - len(f.params)):
+    types = f.types if len(f.params) == 0 else [p.var.ty for p in f.params]
+    for _ in range(f.nparams - len(types)):
         u32(b, 0)
-    for p in f.params:
-        u32(b, type_word(g, p.var.ty, f.line))
+    for t in types:
+        u32(b, type_word(g, t, f.line))
     u32(b, type_word(g, f.ret, f.line))
     yields: Ty | None = None
     returns: Ty | None = None

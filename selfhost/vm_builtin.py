@@ -29,18 +29,17 @@ from hir import (
     TTupleOf,
     TUnion,
     Ty,
+    find_method,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
 from vm_expr import (
-    any_box,
-    box_reg,
     compare,
     expr,
     fixed_call,
     full_order,
-    into,
     int_expr,
+    into,
     is_boxed_type,
     is_view,
     key_there,
@@ -93,10 +92,8 @@ from vm_types import (
     KF,
     KI,
     KR,
-    NONE,
     Gen,
     base_ty,
-    classref,
     dict_kind,
     elt_of,
     enum_of,
@@ -805,6 +802,9 @@ def extremes(g: Gen, code: Code, line: int, ty: Ty, least: bool, args: list[Expr
 def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: list[int], d: int) -> None:
     line = x.line
     n = len(args)
+    if name.startswith("snakehead::exception_") and own_text(g, x):
+        native_call(g, code, line, "exc.own_str" if "exception_str" in name else "exc.own_repr", args, order, d)
+        return
     known = NATIVES.get(name)
     if known is not None:
         native_call(g, code, line, known, args, order, d)
@@ -882,13 +882,19 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
                 match base_ty(x.ty):
                     case TClass(c):
                         made = g.program.classes[c]
-                        if not made.builtin:
-                            raise NotPorted("classes")
+                        if not made.builtin and find_method(made, "__init__") is not None:
+                            raise NotPorted("exception_with")
                         new_exception(g, code, line, made, args, order, d)
                     case _:
                         raise Unsupported("this exception in the VM", line)
             else:
                 raise NotPorted(name)
+
+
+def own_text(g: Gen, x: Expr) -> bool:
+    """Whether the text of the exception may be made by a __str__ or __repr__ of the program."""
+    g.texts.note_program()
+    return len(g.texts.of(x)) > 0
 
 
 def is_tuple(t: Ty) -> bool:

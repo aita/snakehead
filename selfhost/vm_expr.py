@@ -14,6 +14,10 @@ from hir import (
     CallValue,
     CBuiltin,
     CCtor,
+    CGeneric,
+    CGenericMethod,
+    CMethod,
+    CSuper,
     CFunc,
     Chain,
     Closure,
@@ -37,6 +41,7 @@ from hir import (
     NarrowedAs,
     Operator,
     Local,
+    Meth,
     Neg,
     Not,
     NotNone,
@@ -66,20 +71,30 @@ from hir import (
     UnionGet,
     Var,
     Widen,
+    field_may_be_unset,
+    find_method,
+    generic_of,
+    is_default_text,
+    is_exception_class,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
+from vm_layout import all_fields, class_of, dc_link, field_index, mlink, ordered_by_fields, own_init, refuse_hosts, vslot
 from vm_ops import (
     ADDF,
     ADDI,
     ANYIS,
     BAND,
+    BIND,
+    BINDV,
     BOR,
     BOX,
     BXOR,
     CALL,
     CALLF,
+    CALLM,
     CALLN,
+    CALLV,
     CMPIF,
     CONCAT,
     DGET,
@@ -95,9 +110,11 @@ from vm_ops import (
     FIXED,
     FUNC,
     GETF,
+    GETFC,
     GETG,
     I2F,
     IS,
+    ISINST,
     JF,
     JFEQF,
     JFEQI,
@@ -134,6 +151,7 @@ from vm_ops import (
     MULI,
     NEGF,
     NEGI,
+    NEW,
     NEWEXC,
     NEWLIST,
     NEWTUP,
@@ -143,6 +161,7 @@ from vm_ops import (
     PARSEI,
     POWF,
     POWI,
+    SETF,
     SGET,
     SHL,
     SHR,
@@ -466,16 +485,26 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
             call(g, code, x, callee, args, order, d)
             if code.line != was and was > 0:
                 code.at_line(was)
-        case Field() | BoundMethod():
-            raise NotPorted("a field or a method of a class")
+        case Field(o, read, owner):
+            read_field(g, code, line, o, read.name, owner, d)
+        case BoundMethod(o, m):
+            r = expr(g, code, o)
+            if m.host:
+                raise NotPorted("hosts")
+            if m.is_virtual:
+                code.abc(BINDV, d, r, 0)
+                code.word(vslot(line, m))
+            else:
+                code.abc(BIND, d, r, 0)
+                code.word(g.image.funcrefs.intern(mlink(m)))
         case Closure():
             raise NotPorted("closures")
         case GenericRef():
             raise NotPorted("generic functions")
-        case NarrowedAs():
-            raise NotPorted("NarrowedAs")
-        case Operator():
-            raise NotPorted("Operator")
+        case NarrowedAs(a, held, attribute, use, name):
+            narrowed_as(g, code, line, a, held, attribute, use, name, d)
+        case Operator(m, a, b):
+            call(g, code, x, CMethod(m), [a, b], [], d)
     code.top = saved
 
 
@@ -573,8 +602,84 @@ def test(g: Gen, code: Code, x: Expr, t: Test, d: int) -> None:
                             code.word(member_kind(g, m, line))
                 case _:
                     raise Unsupported("isinstance of a union in the VM", line)
+        case "instance_of":
+            tested = t.cls
+            if tested is None or len(tested.tparams) > 0:
+                raise NotPorted("generic classes")
+            r = expr(g, code, a)
+            code.abc(ISINST, d, r, 0)
+            code.word(classref(g, tested))
+        case "has_field":
+            f = t.field
+            owner = class_of(g, a.ty)
+            if f is None or owner is None:
+                raise Unsupported("hasattr of this in the VM", line)
+            if owner.value or not field_may_be_unset(owner, f.name):
+                if t.flag:
+                    into(g, code, Expr(Test("is_none", a, 0, None, None, False), BOOL, line), d)
+                else:
+                    code.abc(LOADB, d, 1, 0)
+                return
+            # its "<set>" bit (None: False)
+            w = code.temps(2, line)
+            into(g, code, a, w)
+            code.abx(LOADI, w + 1, field_index(line, owner, f.name) + BIAS)
+            native(g, code, w, 2, "object.field_set")
+            code.move(d, w)
         case kind:
             raise NotPorted(kind)
+
+
+# -- fields -----------------------------------------------------------------------------------------------
+
+
+def object_class(g: Gen, c: Cls, o: Expr) -> Cls | None:
+    """The class whose field a read or write of o's names: a Protocol's, the class o has here; None: a value of any
+    class that conforms, its field found by name."""
+    if generic_of(c).kind != "protocol":
+        refuse_hosts(c)
+        return c
+    k = class_of(g, o.ty)
+    if k is None:
+        raise NotPorted("generic functions")
+    return None if generic_of(k).kind == "protocol" else k
+
+
+def get_op(g: Gen, o: Expr, name: str) -> int:
+    """A read of a field: checked where it may not be set."""
+    match o.ty:
+        case TClass(i):
+            c = g.program.classes[i]
+            return GETFC if not c.value and field_may_be_unset(c, name) else GETF
+        case _:
+            return GETF
+
+
+def read_field(g: Gen, code: Code, line: int, o: Expr, name: str, c: Cls, d: int) -> None:
+    k = object_class(g, c, o)
+    if k is None:
+        base = window(g, code, line, [o, str_expr(name, line)], [0, 1])
+        native(g, code, base, 2, "attr.get")
+        code.move(d, base)
+        return
+    r = expr(g, code, o)
+    code.abc(get_op(g, o, name), d, r, field_index(line, k, name))
+
+
+def narrowed_as(g: Gen, code: Code, line: int, a: Expr, c: Cls, attribute: str | None, use: str, name: str, d: int) -> None:
+    """The object if it is a c still; otherwise TypeError, or for None read for an attribute (or an attribute only c
+    has) CPython's AttributeError."""
+    base = code.temps(5, line)
+    into(g, code, a, base)
+    code.abx(LOADI, base + 1, classref(g, c) + BIAS)
+    mode = 3 if attribute is not None else 1 if use == "attr" else 2 if use == "attr_store" else 0
+    code.abx(LOADI, base + 2, mode + BIAS)
+    place = read_place(a)
+    shown = attribute if attribute is not None else name if mode != 0 else ""
+    code.abx(LOADK, base + 3, g.image.str_const(b"" if place == "a value" else place.encode("utf-8")))
+    code.abx(LOADK, base + 4, g.image.str_const(shown.encode("utf-8")))
+    native(g, code, base, 5, "narrowed")
+    code.abc(MOV, d, base, 0)
 
 
 def chain(g: Gen, code: Code, x: Expr, xs: list[Expr], ops: list[str], d: int) -> None:
@@ -964,8 +1069,9 @@ def compare(g: Gen, code: Code, line: int, op: str, a: Expr, b: Expr, d: int) ->
             code.abc(EQF + c, d, ra, rb)
         case TStr():
             code.abc(EQS + c, d, ra, rb)
-        case TClass(i) if c >= 2 and not g.program.classes[i].builtin:
-            raise NotPorted("classes")
+        case TClass(i) if c >= 2 and ordered_by_fields(g.program.classes[i]):
+            code.abc(ORD, d, ra, rb)
+            code.word(type_index(g, a.ty, line) | c - 1 << 29)
         case TBytes() | TByteArray() if c >= 2:
             raise NotPorted("bytes")
         case TList() | TTupleOf() | TTuple() if c >= 2:
@@ -1124,14 +1230,122 @@ def call(g: Gen, code: Code, x: Expr, callee: Callee, args: list[Expr], order: l
             code.abc(CALL, base, len(args), 0)
             code.word(g.image.funcrefs.intern(f"{f.module}.{f.name}"))
             code.move(d, base)
-        case CCtor(c):
-            if not c.builtin:
-                raise NotPorted("classes")
-            new_exception(g, code, line, c, args, order, d)
+        case CCtor(c, leading):
+            if c.kind == "erased" and len(args) == 1:
+                # a value stored as a Protocol: the object itself (its methods and fields found by name)
+                into(g, code, args[0], d)
+            elif is_exception_class(c) and (c.builtin or find_method(c, "__init__") is None):
+                new_exception(g, code, line, c, args, order, d)
+            else:
+                new_object(g, code, line, c, leading, args, order, d)
         case CBuiltin(b):
             vm_builtin.builtin(g, code, x, b, args, order, d)
-        case _:
-            raise NotPorted("methods")
+        case CMethod(m):
+            method_call(g, code, line, m, m.is_virtual, args, order, d)
+        case CSuper(m):
+            method_call(g, code, line, m, False, args, order, d)
+        case CGeneric() | CGenericMethod():
+            raise NotPorted("generic functions")
+
+
+def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, args: list[Expr], order: list[int], d: int) -> None:
+    m = named
+    if m.host:
+        raise NotPorted("hosts")
+    if generic_of(m.cls).kind == "protocol":
+        k = class_of(g, args[0].ty)
+        if k is None:
+            raise NotPorted("generic functions")
+        if generic_of(k).kind != "protocol":
+            found = find_method(k, m.name)
+            if found is not None:
+                m = found
+                virtual = m.is_virtual
+    if is_default_text(m):
+        default_text(g, code, line, m, args, d)
+        return
+    base = window(g, code, line, args, order)
+    if generic_of(m.cls).kind == "protocol":
+        # on a Protocol's value: the method its class has by that name
+        code.abc(CALLM, base, len(args), 0)
+        code.word(g.image.str_const(m.name.encode("utf-8")))
+    elif virtual:
+        code.abc(CALLV, base, len(args), 0)
+        code.word(vslot(line, m))
+    else:
+        code.abc(CALL, base, len(args), 0)
+        code.word(g.image.funcrefs.intern(mlink(m)))
+    code.move(d, base)
+
+
+def default_text(g: Gen, code: Code, line: int, m: Meth, args: list[Expr], d: int) -> None:
+    """The __str__ or __format__ a class with a __repr__ gets: the object's text, which the VM finds itself."""
+    if m.name == "__str__":
+        r = expr(g, code, args[0])
+        code.abc(TOSTR, d, r, 0)
+        code.word(type_index(g, args[0].ty, line))
+        return
+    if len(args) != 2:
+        raise Unsupported("a format spec on an object in the VM", line)
+    # object.__format__(self, spec): str(self), or TypeError for a spec that is not empty
+    base = code.temps(3, line)
+    r = expr(g, code, args[0])
+    code.abc(TOSTR, base, r, 0)
+    code.word(type_index(g, args[0].ty, line))
+    into(g, code, args[1], base + 1)
+    code.abc(MOV, base + 2, r, 0)
+    native(g, code, base, 3, "object.format")
+    code.move(d, base)
+
+
+def new_object(g: Gen, code: Code, line: int, c: Cls, leading: int, args: list[Expr], order: list[int], d: int) -> None:
+    refuse_hosts(c)
+    o = code.temp(line)
+    code.abx(NEW, o, classref(g, c))
+    if generic_of(c).kind == "typed_dict":
+        # its keys: those given, in the order given
+        base = code.temps(1 + len(order), line)
+        code.abc(MOV, base, o, 0)
+        for j, k in enumerate(order):
+            code.abx(LOADI, base + 1 + j, k + BIAS)
+        native(g, code, base, 1 + len(order), "td.init")
+    if not generic_of(c).dataclass:
+        # a plain class's fields with a value in the class body
+        for f in all_fields(c):
+            if f.default is not None:
+                r = expr(g, code, f.default)
+                code.abc(SETF, o, field_index(line, c, f.name), r)
+    source: Cls | None = generic_of(c)
+    link = ""
+    while source is not None and link == "":
+        m = own_init(source)
+        if m is not None:
+            if len(m.tparams) > 0:
+                raise NotPorted("generic functions")
+            link = mlink(m)
+        elif source.dataclass:
+            link = dc_link(g, source)
+        else:
+            source = None if source.base is None else generic_of(source.base)
+    if link != "":
+        base = code.temps(1 + len(args), line)
+        code.abc(MOV, base, o, 0)
+        for i in full_order(len(args), order):
+            into(g, code, args[i], base + 1 + i)
+        if leading > 0 and is_exception_class(c):
+            # a program's exception class: its first arguments are its args as well, set before its
+            # __init__ runs (BaseException.__new__)
+            anys: list[int] = []
+            for i in range(leading):
+                t = code.temp(line)
+                box_reg(g, code, line, args[i].ty, base + 1 + i, t)
+                anys.append(t)
+            set_args(g, code, line, o, anys)
+        code.abc(CALL, base, 1 + len(args), 0)
+        code.word(g.image.funcrefs.intern(link))
+    elif len(args) > 0:
+        raise Unsupported("arguments to a class without __init__", line)
+    code.abc(MOV, d, o, 0)
 
 
 def unbox(x: Expr) -> Expr:

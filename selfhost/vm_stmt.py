@@ -15,8 +15,10 @@ from hir import (
     Call,
     CallValue,
     CBuiltin,
+    Cls,
     Expr,
     ExprStmt,
+    FieldRec,
     ForIter,
     ForList,
     ForRange,
@@ -49,9 +51,25 @@ from hir import (
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Loop
-from vm_expr import expr, index, into, jump_unless, key_there, lget, load_int, lset, native
+from vm_expr import (
+    expr,
+    full_order,
+    get_op,
+    into,
+    jump_unless,
+    key_there,
+    lget,
+    load_int,
+    lset,
+    native,
+    object_class,
+    str_expr,
+    window,
+)
+from vm_layout import dc_link, family_tracked, field_index, mlink
 from vm_ops import (
     ADDI,
+    CALL,
     DGET,
     DLEN,
     DSET,
@@ -73,6 +91,7 @@ from vm_ops import (
     RET,
     RET0,
     SETF,
+    SETFS,
     SETG,
     SGET,
     STRLEN,
@@ -249,13 +268,55 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
                 code.abc(RERAISE, w, 0, 0)
         case Try(body, hs, orelse, final):
             try_(g, code, line, body, hs, orelse, final)
-        case SetField() | AugField() | BaseInit():
-            raise NotPorted("a field or a method of a class")
+        case SetField(o, x, owner, f):
+            held = object_class(g, owner, o)
+            if held is None:
+                base = window(g, code, line, [o, str_expr(f.name, line), x], [2, 0, 1])
+                native(g, code, base, 3, "attr.set")
+                t = code.temp(line)
+                code.move(t, base)
+            else:
+                rv = expr(g, code, x)
+                ro = expr(g, code, o)
+                code.abc(SETFS if family_tracked(g, held) else SETF, ro, field_index(line, held, f.name), rv)
+        case AugField(o, f, op, x, owner):
+            aug_field(g, code, line, o, f, op, x, owner)
+        case BaseInit(m, args, order):
+            base = code.temps(1 + len(args), line)
+            code.abc(MOV, base, 0, 0)
+            for at in full_order(len(args), order):
+                into(g, code, args[at], base + 1 + at)
+            code.abc(CALL, base, 1 + len(args), 0)
+            code.word(g.image.funcrefs.intern(dc_link(g, m.cls) if m.cls.dinit is m else mlink(m)))
         case With():
             raise NotPorted("with")
         case Yield() | YieldFrom() | Await():
             raise NotPorted("generators")
     code.top = saved
+
+
+def aug_field(g: Gen, code: Code, line: int, o: Expr, f: FieldRec, op: str, x: Expr, owner: Cls) -> None:
+    k = object_class(g, owner, o)
+    if k is None:
+        raise NotPorted("a Protocol's field changed in place")
+    ro = expr(g, code, o)
+    t = code.temp(line)
+    i = field_index(line, k, f.name)
+    code.abc(get_op(g, o, f.name), t, ro, i)
+    cur = code.reg_local(t, f.ty, line)
+    r = code.temp(line)
+    if is_set(f.ty):
+        raise NotPorted("sets")
+    if is_bytearray(f.ty) and op in ("add", "mult"):
+        raise NotPorted("bytes")
+    if (is_list(f.ty) and op in ("add", "mult")) or (is_typed_dict(f.ty) and op == "bitor"):
+        # (a list's and a dict's own in-place operator: the object read, changed, stored back, as
+        # CPython's, even where x rebinds the field)
+        in_place(g, code, line, op, cur, x)
+        code.abc(MOV, r, t, 0)
+    else:
+        into(g, code, Expr(Arith(op, cur, x), f.ty, line), r)
+    code.abc(SETFS if family_tracked(g, k) else SETF, ro, i, r)
 
 
 def store_item(line: int, code: Code, t: Ty, rc: int, ri: int, rv: int) -> None:
@@ -460,6 +521,10 @@ def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty) -> 
 
 
 def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -> None:
+    walked = dict_walked(x)
+    if walked is not None:
+        for_dict(g, code, line, v, walked[0], walked[1], body)
+        return
     text = False
     get = SGET
     match base_ty(x.ty):
@@ -472,11 +537,7 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
         case _:
             if is_adict(x.ty):
                 raise NotPorted("dicts of other keys")
-            walked = dict_walked(x)
-            if walked is None:
-                raise Unsupported("a for loop over this in the VM", line)
-            for_dict(g, code, line, v, walked[0], walked[1], body)
-            return
+            raise Unsupported("a for loop over this in the VM", line)
     seq = code.temp(line)
     into(g, code, x, seq)
     i = code.temp(line)
