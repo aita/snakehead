@@ -531,6 +531,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let parsed = Syntax.Parse.module_ src in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
+      Syntax.Walrus.check parsed;
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
@@ -740,7 +741,7 @@ and load_unit ?(again = false) st (u : unit_) =
       | A.FunctionDef f -> [ f.fname ]
       | A.ClassDef c -> [ c.cname ]
       | _ -> [] in
-    if List.mem "__name__" targets then
+    if List.mem "__name__" targets || List.exists (fun e -> List.mem "__name__" (W.walrus_in e)) (W.own_exprs s) then
       error s.sloc "binding __name__ at a module's top (an assignment, import, def or class) is not supported (a compile-time difference from CPython: snakehead takes each module's __name__ as a constant, for m.__name__ and the main guard); use another name";
     match s.s with
     | A.If (_, b, e) | A.While (_, b, e) | A.For (_, _, b, e) -> List.iter no_dunder_name b; List.iter no_dunder_name e
@@ -759,6 +760,7 @@ and load_unit ?(again = false) st (u : unit_) =
         | A.AnnAssign (t, _, Some _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> W.target_names t
         | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> match it.optional_vars with Some t -> W.target_names t | None -> []) items
         | _ -> [] in
+      let targets = targets @ List.concat_map W.walrus_in (W.own_exprs s) in
       List.iter (fun n ->
           match Hashtbl.find_opt u.top_lines n with
           | Some (line, true) when Hashtbl.mem u.names n || Hashtbl.mem u.aliases n ->
@@ -802,7 +804,9 @@ and load_unit ?(again = false) st (u : unit_) =
 and statement_defs ?(again = false) (u : unit_) (body : A.stmt list) =
   let found = Hashtbl.create 8 in
   List.iteri (fun i (s : A.stmt) ->
-      if W.is_module_statement ~first:(i = 0) s && W.main_block s = None && W.is_main_guard s = None then
+      (* (`base = (n := 3) + 1` binds n too) *)
+      let walrus = List.exists (fun e -> W.walrus_in e <> []) (W.own_exprs s) in
+      if (walrus || W.is_module_statement ~first:(i = 0) s) && W.main_block s = None && W.is_main_guard s = None then
         Hashtbl.iter (fun n () ->
             if not (Hashtbl.mem found n) && (again || not (Hashtbl.mem u.defs n)) then begin
               Hashtbl.replace found n ();
@@ -1484,7 +1488,9 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
         (* each name's first assignment at the top, once per module *)
         let t = Hashtbl.create 64 in
         let add n line = if not (Hashtbl.mem t n) then Hashtbl.replace t n line in
-        List.iter (fun (s : A.stmt) -> match s.s with
+        List.iter (fun (s : A.stmt) ->
+            List.iter (fun n -> add n s.sloc.line) (List.concat_map W.walrus_in (W.own_exprs s));
+            match s.s with
             | A.Assign (ts, _) -> List.iter (fun n -> add n s.sloc.line) (List.concat_map W.target_names ts)
             | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> add n s.sloc.line
             | _ -> ()) u.parsed.body;
@@ -2415,6 +2421,7 @@ and load_program_once ~again ~project source : program =
   if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in
+  Hold.program p;
   Syntax.Timing.phase "analyses" (fun () -> Passes.analyse p);
   (* the differences from CPython the checker's last run and the passes found (Syntax.Diag.warn) *)
   Syntax.Diag.flush_warnings ~default:path;

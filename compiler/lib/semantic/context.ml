@@ -90,6 +90,9 @@ module Hidden = struct
 
   let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
 
+  (* what an assignment expression gives where its name holds it as another type *)
+  let walrus (loc : A.loc) = h (Printf.sprintf "walrus%d_%d" loc.line loc.col)
+
   (* the text of the factory assigned to a defaultdict's default_factory *)
   let shown_text = h "shown_text"
 

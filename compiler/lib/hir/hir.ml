@@ -372,7 +372,7 @@ and edesc =
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
   | EnumMember of enum_ * int  (** Color.RED: the enum and the member's position *)
   | Comp of stmt list * var
-      (** a comprehension (or any() / all() of a generator expression) where an expression may
+      (** a comprehension (or any() / all() of a generator expression, or `x := e`) where an expression may
           appear: the statements that build the hidden local, then its value *)
   | Bytes of string  (** a bytes literal: its bytes *)
 
@@ -1285,6 +1285,18 @@ let children (x : expr) =
   | CallValue (c, xs, _) -> c :: xs
   | Pack xs -> List.map fst xs
 
+(* The same operands in the order they are evaluated (a call's: its [order]). `and`, `or`, a
+   chained comparison and a conditional expression may leave their later ones out. *)
+let evaluated (x : expr) =
+  let given xs order =
+    let a = Array.of_list xs in
+    let first = List.filter (fun i -> i >= 0 && i < Array.length a) order in
+    List.map (Array.get a) (first @ List.filter (fun i -> not (List.mem i first)) (List.init (Array.length a) Fun.id)) in
+  match x.e with
+  | Call (_, xs, order) -> given xs order
+  | CallValue (c, xs, order) -> c :: given xs order
+  | _ -> children x
+
 (* An expression and those inside it, outermost first (not into comprehensions or closures). *)
 let rec exists_expr p (x : expr) = p x || List.exists (exists_expr p) (children x)
 let rec iter_expr f (x : expr) = f x; List.iter (iter_expr f) (children x)
@@ -1303,6 +1315,15 @@ let stmt_exprs (s : stmt) =
   | With (m, _, _, _, _) -> [ m ]
   | BaseInit (_, xs, _) -> xs
   | Try _ | Break | Continue | Pass | SuperInit -> []
+
+(* The expressions a statement holds, in the order they are evaluated: a store's value before its
+   target's object and index. *)
+let stmt_operands (s : stmt) =
+  match s.s with
+  | SetField (o, _, _, x) -> [ x; o ]
+  | SetIndex (l, i, x) -> [ x; l; i ]
+  | BaseInit (_, xs, order) -> evaluated { e = CallValue ({ e = None_; ty = TNone; loc = s.sloc }, xs, order); ty = TNone; loc = s.sloc } |> List.tl
+  | _ -> stmt_exprs s
 
 (* The blocks a statement holds itself (a try's: its body, its handlers' bodies, its else, its
    finally). *)

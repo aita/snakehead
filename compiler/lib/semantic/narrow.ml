@@ -30,11 +30,23 @@ let path_id base f =
     Hashtbl.replace path_info id (base, f);
     id
 
+(* The statement that ends an assignment expression's Comp (its assignment to the name, last), by
+   its id, with the name's variable (Check.check_walrus). *)
+let walrus_ends : (int, stmt * var) Hashtbl.t = Hashtbl.create 16
+
+let walrus_var (x : expr) =
+  match x.e with
+  | Comp ((_ :: _ as b), _) ->
+    let last = List.nth b (List.length b - 1) in
+    Option.bind (Hashtbl.find_opt walrus_ends last.id) (fun (s, v) -> if s == last then Some v else None)
+  | _ -> None
+
 (* The narrowing key of a local or of a field path from a local or self: `x.f`, `self.a.b`
    (each object on the way a field read, narrowed or not). *)
 let rec narrow_key (x : expr) =
   match x.e with
   | Local v -> Some v.vid
+  | Comp _ when walrus_var x <> None -> Option.map (fun (v : var) -> v.vid) (walrus_var x)   (* (v := e): v, tested *)
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
   | Comp _ -> Option.bind (own_attribute_read x) narrow_key
@@ -411,6 +423,37 @@ let unit_allows fs (loc : A.loc) =
 (* the variables of the loops being looked at (quiet_loop), which have no type yet, with theirs *)
 let loop_vars : (string * ty) list ref = ref []
 
+(* -- names an assignment expression binds ---------------------------------------------
+
+   The checker does not check a unit in the order it runs, so what a test before the unit told of
+   a name a `:=` in it binds is dropped at the unit's start (drop_rebound), and again before each
+   later operand of `and`/`or` and each branch of a conditional expression that binds it: only
+   tests inside the unit narrow it then. It is kept where every read of the name is in the
+   value of its only `:=` (`node := node.next`). What the unit restores after such an operand
+   leaves out the names bound so far ([rebound], [restore]). *)
+let rebound : int list ref = ref []
+
+let drop_vars vids narrowed = List.fold_left (fun acc vid -> drop_var vid acc) narrowed vids
+
+let drop_rebound fs (es : A.expr list) =
+  if !W.any_walrus then
+    List.iter (fun n ->
+        if not (W.reads_before_walrus n es) then
+          match peek_local fs n with
+          | Some v -> fs.narrowed <- drop_var v.vid fs.narrowed
+          | None -> ()) (List.concat_map W.walrus_in es)
+
+let restore fs saved = fs.narrowed <- drop_vars !rebound saved
+
+(* The variables the assignment expressions in [x] bind *)
+let walrus_ids (x : expr) =
+  if not !W.any_walrus then []
+  else
+    List.concat_map (List.concat_map (fold_stmt (fun acc (s : stmt) ->
+        match (s.s, Hashtbl.find_opt walrus_ends s.id) with
+        | Assign (v, _), Some (s', _) when s == s' -> v.vid :: acc
+        | _ -> acc) [])) (comp_blocks x)
+
 (* The type of a name, or of a plain field of one (path_ty, module variables too) *)
 let rec place_ty fs (e : A.expr) =
   match e.desc with
@@ -769,6 +812,7 @@ and in_turn fs side xs =
     | x :: later ->
       fs.narrowed <- acc @ saved;
       let n = side (narrowings_of fs x) in
+      let acc = drop_vars (walrus_ids x) acc in   (* a name this operand binds is another value now *)
       (* a Literal field's narrowing does not hold past a later operand that may run code *)
       let n = if List.exists (exists_expr runs_code) later then drop_lit_fields n else n in
       go (n @ acc) later in
