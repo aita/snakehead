@@ -578,8 +578,13 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
     (c, None, true, extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
-    (* release: emcc's link optimises the WebAssembly too (wasm-opt) *)
-    (e, None, true, emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ extra_link_flags () @ objs @ libraries @ [ "-o"; exe ])
+    (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
+       rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback
+       then named a function twice, or the first line of a frame's region (rep_tb_reread,
+       rep_close_at_exit). With debug information the link stops at -O1, which leaves the
+       compiler's code (-O2) and its DWARF as they are *)
+    let opt = if t.profile <> Release then [] else if t.debug then [ "-O1" ] else [ "-O2" ] in
+    (e, None, true, emscripten_link @ debug @ opt @ extra_link_flags () @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
     let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else [])

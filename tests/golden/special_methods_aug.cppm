@@ -9,7 +9,6 @@
 // that no test narrows (a global, a property, a call).
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

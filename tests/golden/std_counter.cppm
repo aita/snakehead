@@ -7,7 +7,6 @@
 // collections.Counter from snakehead's standard modules, against CPython's.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>

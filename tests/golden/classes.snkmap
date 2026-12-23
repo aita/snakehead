@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file classes.cppm classes.py
 0 86 main()
-30 16 class P:
-46 28 class Item:
-65 33 class Box:
-79 40 class Shelf:
-92 48 class Base:
-107 56 class Derived(Base):
-118 61 class Cursor:
+29 16 class P:
+45 28 class Item:
+64 33 class Box:
+78 40 class Shelf:
+91 48 class Base:
+106 56 class Derived(Base):
+117 61 class Cursor:
 file classes.impl.cpp classes.py
 0 86 main()
 29 20 def __add__(self, o: "P") -> "P":

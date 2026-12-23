@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file assign_targets.cppm assign_targets.py
 0 76 main()
-23 6 class Body:
+22 6 class Body:
 file assign_targets.impl.cpp assign_targets.py
 0 76 main()
 23 7 def __init__(self, x: float, y: float) -> None:

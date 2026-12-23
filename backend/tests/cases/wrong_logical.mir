@@ -1,0 +1,7 @@
+; wrong: the layout is logical: no raw pointers
+layout logical
+fn $f(ptr %p) -> ptr {
+@entry:
+    %q = ptradd %p, 4
+    ret %q
+}

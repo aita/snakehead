@@ -327,6 +327,8 @@ snakehead::str truth()
     static constexpr snakehead::Function fn_{"truth", "special_methods_aug.py", 93};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    std::uint64_t a_room = 0;
+    a_room = 0;
     // L94: a = "g" if g else "no g"
     Bag* snk_h_tested94_15 = ::snk::special_methods_aug::g;
     SNK_ROOTS(depth_.context(), Bag*, snakehead::Int, snakehead::Int, snakehead::str,
@@ -358,7 +360,9 @@ snakehead::str truth()
                                  snk_h_tested95_7->snk_u_ZuZulen_Zu() != 0;
     snakehead::shadow::safe_point();
     if (snk_h_test_answer95_7) {
-        snakehead::shadow::root<3>(snk_roots_, a += " q");
+        snakehead::shadow::root<3>(snk_roots_, a = snakehead::own::append(a, a_room, " q"));
+        snakehead::shadow::root<3>(snk_roots_, a);
+        snakehead::shadow::safe_point();
     }
     // L97: if not g:
     //          a += " not g"
@@ -380,9 +384,11 @@ snakehead::str truth()
     }
     bool snk_h_test_answer97_11 = and_2;
     if (!snk_h_test_answer97_11) {
-        snakehead::shadow::root<3>(snk_roots_, a += " not g");
+        snakehead::shadow::root<3>(snk_roots_, a = snakehead::own::append(a, a_room, " not g"));
+        snakehead::shadow::root<3>(snk_roots_, a);
+        snakehead::shadow::safe_point();
     }
-    return a;
+    return snakehead::own::share(a, a_room);
 }
 
 // L102: def get(b: Bag | None) -> Bag | None:

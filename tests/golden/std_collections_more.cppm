@@ -8,7 +8,6 @@
 // default_factory assigned again, the classes compared with one another, + and - of a Counter.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

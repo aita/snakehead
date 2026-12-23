@@ -23,6 +23,8 @@ CASES = [
      "snakehead: error: --shipping builds a program under a host (build(main=...) or build(runner=...) "
      "in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
     (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
+    # a program's HIR as JSON (docs/design/hir-json.md; tests/hir_json_test.py): compiled by cpp and vm
+    (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),

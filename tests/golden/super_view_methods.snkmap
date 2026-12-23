@@ -8,52 +8,52 @@ file super_view_methods.cppm super_view_methods.py
 97 19 def items(self) -> Iterator[int]:
 file super_view_methods.impl.cpp super_view_methods.py
 0 49 main()
-51 8 yield 1
-61 9 yield 2
-c 41 73 7 A_items
-125 15 yield 0.5
-c 115 137 14 A_values
-185 20 for x in super().items():
-190 21 yield x * 10
-c 179 208 19 B_items
-225 20 for x in super().items():
-c 212 257 19 B_items
-309 7 def items(self) -> Iterator[int]:
-f 310 315 7 items
-318 11 def keys(self) -> list[str]:
-323 12 return ["a", "b"]
-f 319 324 11 keys
-327 14 def values(self) -> Iterator[float]:
-f 328 333 14 values
-336 19 def items(self) -> Iterator[int]:
-f 337 342 19 items
-345 23 def total(self) -> int:
-350 24 t = 0
-358 25 for x in super().items():
-371 26 t += x
-l 365 377
-l 378 382
-383 25 for x in super().items():
-384 27 return t
-f 346 385 23 total
-388 29 def names(self) -> str:
-393 30 out = ""
-398 31 for k in super().keys():
-404 32 out += k
-406 33 return out
-f 389 407 29 names
-410 35 def halves(self) -> list[float]:
-415 36 return [v for v in super().values()]
-l 428 436
-l 437 441
-f 411 444 35 halves
-447 39 def main() -> None:
-452 40 b = B()
-459 41 tens = [x for x in b.items()]
-l 468 480
-l 481 485
-490 42 print(b.total(), tens, b.names(), b.halves())
-508 43 d = {"x": 1}
-511 44 for k, v in d.items():
-518 45 print(k, v)
-f 448 521 39 main
+52 8 yield 1
+62 9 yield 2
+c 42 74 7 A_items
+126 15 yield 0.5
+c 116 138 14 A_values
+186 20 for x in super().items():
+191 21 yield x * 10
+c 180 209 19 B_items
+226 20 for x in super().items():
+c 213 258 19 B_items
+310 7 def items(self) -> Iterator[int]:
+f 311 316 7 items
+319 11 def keys(self) -> list[str]:
+324 12 return ["a", "b"]
+f 320 325 11 keys
+328 14 def values(self) -> Iterator[float]:
+f 329 334 14 values
+337 19 def items(self) -> Iterator[int]:
+f 338 343 19 items
+346 23 def total(self) -> int:
+351 24 t = 0
+359 25 for x in super().items():
+372 26 t += x
+l 366 378
+l 379 383
+384 25 for x in super().items():
+385 27 return t
+f 347 386 23 total
+389 29 def names(self) -> str:
+395 30 out = ""
+401 31 for k in super().keys():
+409 32 out += k
+413 33 return out
+f 390 414 29 names
+417 35 def halves(self) -> list[float]:
+422 36 return [v for v in super().values()]
+l 435 443
+l 444 448
+f 418 451 35 halves
+454 39 def main() -> None:
+459 40 b = B()
+466 41 tens = [x for x in b.items()]
+l 475 487
+l 488 492
+497 42 print(b.total(), tens, b.names(), b.halves())
+515 43 d = {"x": 1}
+518 44 for k, v in d.items():
+525 45 print(k, v)
+f 455 528 39 main

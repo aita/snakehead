@@ -30,7 +30,6 @@
 // 64-bit ints (factorial, comb and perm by plain products).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module math;

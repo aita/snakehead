@@ -27,7 +27,6 @@
 // deque is written here: two lists, not CPython's blocks.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

@@ -486,10 +486,10 @@ l 1420 1422
 2694 57 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file special_methods_truth.cppm special_methods_truth.py
-23 6 class A:
-38 14 class B(A):
-58 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-65 53 f: defaultdict[str, float] = defaultdict(float)
+22 6 class A:
+37 14 class B(A):
+57 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+64 53 f: defaultdict[str, float] = defaultdict(float)
 file special_methods_truth.impl.cpp special_methods_truth.py
 23 7 def __init__(self, n: int) -> None:
 28 8 self.n = n

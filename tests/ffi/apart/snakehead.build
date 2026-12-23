@@ -1,0 +1,11 @@
+"""snakehead.ffi's test of a module that calls C for one that does not import the generated module
+(tests/ffi_test.py): apart.py calls the functions without hints of sums.py."""
+
+cffi_modules("../words_build.py", "../pointers_build.py")
+ffi_library(
+    "tiny",
+    windows="../../../build/ffi/tiny.dll",
+    linux="../../../build/ffi/libtiny.so",
+    macos="../../../build/ffi/libtiny.dylib",
+    web="../../../build/ffi/wasm/libtiny.a",
+)

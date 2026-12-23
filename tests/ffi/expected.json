@@ -1,4 +1,10 @@
 {
+ "apart": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "10 -5\n"
+ },
  "args i16 -40000": {
   "error": "OverflowError: integer -40000 does not fit '16-bit int'",
   "line": 19,
@@ -65,11 +71,42 @@
   "status": 1,
   "stdout": "calling u8 256\n"
  },
+ "callbacks": {
+  "error": "",
+  "line": 0,
+  "printed": [
+   "Exception ignored from cffi callback <function event>:",
+   "ValueError: a bad event",
+   "Exception ignored from cffi callback <function event>:",
+   "IndexError: list index out of range",
+   "Exception ignored from cffi callback <function event>:",
+   "ValueError: a bad event",
+   "extern \"Python\": function _tiny_callbacks.on_undefined() called, but no code was attached to it yet with @ffi.def_extern().  Returning 0.",
+   "Exception ignored from cffi callback <function on_small>:",
+   "KeyError: -1",
+   "Exception ignored from cffi callback <function on_small>, trying to convert the result back to C:",
+   "OverflowError: integer 200 does not fit 'signed char'"
+  ],
+  "status": 0,
+  "stdout": "10\n10 [20, 25]\n[31, 12, 3, 24, 55]\n-1\n0.75 [\"mix 0.5 0.25 True b'c' 9223372036854775808\"]\nthe caller's own: list index out of range\n[\"mix 0.5 0.25 True b'c' 9223372036854775808\", 'ping', 'ping', 'bad', 'index', 'bad'] 7 42013\n0\n100 -7 -7\n16 46\nTrue True\n6\n"
+ },
+ "constants": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "42 255 -7 307 18446744073709551600 -100 42\n9 0 5 77 -1 8 9\n65 1000 511\nred green blue ?\n8 True\n<cdata 'int[42]' owning 168 bytes> 861 16\n<cdata 'enum tiny_color *' owning 4 bytes> 5 <cdata 'tiny_dir[3]' owning 12 bytes> [1, -1, 0]\ncan't convert negative number to unsigned\ninteger 4294967296 does not fit 'enum tiny_color'\ninteger 2147483648 does not fit 'tiny_dir'\ninteger 2147483648 does not fit 'tiny_dir'\n"
+ },
  "crt": {
   "error": "",
   "line": 0,
   "status": 0,
   "stdout": "5 7 0\n123456 4611686018427387904\n1.4142135623730951 4.0\n1024.0 1.4142135623730951\n-3.0 3.0\n1.4142135381698608\n42 6.48074069840786\n1001000\n"
+ },
+ "edges": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "3 ['visit 0', 'visit 1', 'visit 2']\nb'HELLO'\nb'HI'\n[11, 2, 3] 1\n[12, 2, 3] [100, 200]\n6 50\n[12, 2, 3]\n2 8 8 24 24\n18446744073709551615 9223372036854775808 9223372036854775807\n<cdata 'uint64_t' 10000000000000000000> 10000000000000000000\n<cdata 'int64_t' -8446744073709551616>\n<cdata 'int' -1981284352>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' 1e+19>\n<cdata 'uint64_t' 8446744073709551616> 8446744073709551616\n<cdata 'int64_t' 8446744073709551616>\n<cdata 'int' 1981284352>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' -1e+19>\n<cdata 'uint64_t' 5076964154930102272> 5076964154930102272\n<cdata 'int64_t' 5076964154930102272>\n<cdata 'int' 0>\n<cdata 'char' b'\\x00'>\n<cdata '_Bool' True>\n<cdata 'double' 1e+30>\n<cdata 'uint64_t' 18446744073709551615> 18446744073709551615\n<cdata 'int64_t' -1>\n<cdata 'int' -1>\n<cdata 'char' b'\\xff'>\n<cdata '_Bool' True>\n<cdata 'double' -1.5>\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\nOverflowError cannot convert float infinity to integer\n<cdata '_Bool' True>\n<cdata 'double' inf>\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\nValueError cannot convert float NaN to integer\n<cdata '_Bool' True>\n<cdata 'double' nan>\n<cdata 'double' 1.1805916207174113e+21>\n<cdata 'float' 1.1805916207174113e+21>\n<cdata 'int' 3>\n<cdata 'double' -1.1805916207174113e+21>\n<cdata 'float' -1.1805916207174113e+21>\n<cdata 'int' 0>\n<cdata 'double' 1.0715086071862673e+301>\n<cdata 'float' inf>\n<cdata 'int' 0>\nOverflowError int too large to convert to float\nOverflowError int too large to convert to float\n<cdata 'int' 0>\n<cdata 'enum edge_color' 0: EDGE_RED> <cdata 'edge_dir' 0: EDGE_UP>\n<cdata 'enum edge_color' 5: EDGE_GREEN> <cdata 'edge_dir' 5>\n<cdata 'enum edge_color' -3: EDGE_COLD> <cdata 'edge_dir' 4294967293>\n<cdata 'enum edge_color' 9: EDGE_HEADER> <cdata 'edge_dir' 9>\n<cdata 'enum edge_color' 7> <cdata 'edge_dir' 7>\n<cdata 'enum shade' 0: SHADE_DARK> <cdata 'enum shade_names' 1: SHADE_NAMED> <cdata 'enum shade_N' 1: SHADE_N>\n<cdata 'ui_mode' 0: UA>\n<cdata 'ui_mode' -2: UB>\n<cdata 'ui_mode' 3>\n<cdata 'uintptr_t' 18446744073709551615> <cdata 'size_t' 18446744073709551615> <cdata 'intptr_t' -1> <cdata 'unsigned char' 200>\nb'world\\x00' b'wo' b''\nb'WORLD'\nValueError got a _Bool of value 2, expected 0 or 1\nValueError got a _Bool of value 2, expected 0 or 1\nValueError got a _Bool of value 255, expected 0 or 1\nValueError negative array length\nValueError negative array length\nValueError negative array length\nOverflowError array size would overflow a Py_ssize_t\nOverflowError array size would overflow a Py_ssize_t\nOverflowError cannot fit 'int' into an index-sized integer\nOverflowError cannot fit 'int' into an index-sized integer\nOverflowError cannot fit 'int' into an index-sized integer\n"
  },
  "helper": {
   "error": "",
@@ -77,10 +114,46 @@
   "status": 0,
   "stdout": "0\n42\n7\n"
  },
+ "hints": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "<cdata 'struct tiny_point *' owning 80 bytes> True 2 7\n50 15 100 22\nFalse True\nTrue False\n4 5 5\nTrue True False False\n15 15 11 6 8\nTrue True True\n<cdata 'int[3]' owning 12 bytes> <cdata 'int[3]' owning 12 bytes> 3 12 True\n<cdata 'void *' NULL>\nIndexError index too large for cdata 'int[3]' (expected 3 < 3)\nRuntimeError cannot dereference null pointer from cdata 'void *'\nTrue True\n['p0', 'p1', 'p2', 'p3'] 9 3\ns 10 [1, 2, 0, 0] 1 True\n2 b'c'\n1\n2\n"
+ },
+ "pointer_errors": {
+  "error": "IndexError: index too large for cdata 'int[2]' (expected 2 < 2)",
+  "line": 136,
+  "status": 1,
+  "stdout": "array: index too large for cdata 'int[3]' (expected 3 < 3)\nowner: cdata 'int *' can only be indexed by 0\nstore: index too large for cdata 'int[3]' (expected 3 < 3)\narray: negative index\nowner: cdata 'int *' can only be indexed by 0\nstore: negative index\n2\nowner: cdata 'int *' can only be indexed by 0\nstore: integer 1099511627776 does not fit 'int'\n1\n5\nstore: integer 1099511627776 does not fit 'int'\ncannot dereference null pointer from cdata 'char *'\ncannot use string() on <cdata 'char *' NULL>\ncannot dereference null pointer from cdata 'double *'\nstored 127\ninteger 128 does not fit 'signed char'\ninteger -129 does not fit 'signed char'\nint too big to convert\nstored 65535\ninteger 65536 does not fit 'uint16_t'\ncan't convert negative number to unsigned\ninteger 2147483648 does not fit 'int'\ninitializer bytes is too long for 'char[2]' (got 3 characters)\ntoo many initializers for 'int[2]' (got 3)\nnegative array length\narray size would overflow a Py_ssize_t\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\nb'A'\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\ncan't convert negative number to unsigned\nbuffer index out of range\nright operand length must match slice length\nb'abcd'\npointer subtraction: the distance between the two pointers is not a multiple of the item size\n1\n"
+ },
+ "pointers": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[4, 5] 3\n1\n2\nb'Q' b'!'\n0 4 3\nb'hello from C' b'hello' b'h' b'f'\nb'from C' hello from C\n9 9 <cdata 'char[]' owning 9 bytes>\n8 b'desserts' b'\\x00'\nb'Des' [b'D', b'e', b's', b'\\x00', b'e', b'r', b't', b's', b'\\x00']\nb'abc' 16 <cdata 'char[16]' owning 16 bytes>\nb'xyz' b'xy' b'xyz'\nb'z' <cdata 'char *' owning 1 bytes> b'z'\n200 b'=kept\\xff' b'=constant' b'=value'\nb'=value' b'(none)'\n<cdata 'char *' NULL> <cdata 'void *' NULL> True True False\nnot found\nFalse True False\nTrue\n<cdata 'int *' owning 4 bytes> 7\n24\n<cdata 'int32_t[]' owning 20 bytes> 5 [3, 1, 4, 1, 5] 14\n10 0\n[101, 102, 103, 104, 6]\n1406\n2 3 [10, 11, 12] 24\n3 103 102 True False True True\n[0, 0, 4611686018427387904] <cdata 'long long[]' owning 24 bytes>\n0 [] <cdata 'int[]' owning 0 bytes>\n0.5 3.5\n9.25\n0.10000000149011612 [0.5, 0.25, 0.0]\nTrue True [True, True]\n18446744073709551615\n-128 127\n3 <cdata 'char *[4]' owning 32 bytes> <cdata 'char *' NULL> True\n[b'x-yy-zzz', b'yy-zzz', b'zzz']\n0 <cdata 'void *' NULL>\n1 3 True\n2 b'two'\n<cdata 'int' 5> 5 255 65 <cdata 'char' b'A'>\n0.10000000149011612 3 <cdata 'double' 2.0>\n18446744073709551615 1 <cdata '_Bool' False>\n<cdata 'void *' NULL> 4096\n[1, 2, 3, 4]\n4 8 40 8\nTrue 0 4\n3 b'\\x01\\x02\\x03' b'\\x01' b'\\x03' b'\\x02\\x03' b'\\x01\\x02\\x03'\n[255, 97, 98, 0]\n4 b'\\x01\\x01\\x02\\x02'\nb'hello' 1\nTrue True False True\nb False 2\n1 True\na b'va'\nb b'vb'\n6 7 6 7 [6, 7]\n[0, 1, 4, 9, 16]\n<cdata 'struct tiny_box *' NULL> True\n4504500 [b'kept 0', b'kept 1', b'kept 2', b'kept 3', b'kept 4', b'kept 5', b'kept 6', b'kept 7']\n"
+ },
+ "structs": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "<cdata 'struct tiny_point *' owning 80 bytes> 0 0.0 b'\\x00' False 0 0 <cdata 'char *' NULL> True\n7 -7 2.5 b'T' b'tiny' [1, 2, 3] -128 True 0.10000000149011612 18446744073709551615 1\n10 20 b'Tiny' 8 10 <cdata 'struct tiny_point' owning 80 bytes>\nb'kept by a local'\n11 -6 [10, 1, 20]\n321 1 True True [9, 0, 0]\n6\n1 4 12 True 3 b'made'\n50 60 True 2 3\n50 60\n5 60 b'h'\n8 9 0.25\n[[7, 8, 3], [4, 5, 6]]\n1234\n77\n<cdata 'struct tiny_point[]' owning 240 bytes> 3 [1, 2, 3] 20 123\n[(3, 30), (4, 20), (3, 30)] 4 30\n[31, 21, 31]\n0 4 True\n<cdata 'union tiny_word *' owning 4 bytes> 0x3f800000 [0, 0, 63, 128]\n16843009 5\n30 15.0 b'made' <cdata 'struct tiny_point' owning 80 bytes>\n42 30 3 10\n30 42\n50 100 100 2\n0 10000 -1 1000\n24 8 3\n99 1 0\n3 True 4\n3 4\n[2, 3, 4, 4]\nb'aabcef'\nbytearray(b'aabc') True\n['5', '1', '7', '6', '0', '1', '8'] [(6, 7), (5, 8)]\ninteger 2147483648 does not fit 'int'\ncan't convert negative number to unsigned\ninitializer bytes is too long for 'char[8]' (got 13 characters)\ninitializer for ctype 'char' must be a bytes of length 1, not bytes\ntoo many initializers for 'int32_t[3]' (got 4)\nindex too large for cdata 'int32_t[3]' (expected 3 < 3)\ninteger 200 does not fit 'signed char'\ncdata 'struct tiny_point *' can only be indexed by 0\nindex too large for cdata 'struct tiny_point[2]' (expected 2 < 2)\n4000000 1234\n"
+ },
  "tiny": {
   "error": "",
   "line": 0,
   "status": 0,
   "stdout": "127 -128 127\n255 0 255\n-32768 1\n-2147483648 0\n-9223372036854775808 9223372036854775807\n4611686018427387904 15\n42 -42 7\n4000000000 7 -32768 -100\n1.5 0.0005000000237487257\n11.5 -1099511627778.5\nFalse True\n4294967295 0\n42\n"
+ },
+ "untyped": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "4 18 9 [4, 5]\n['null', '1', 'none']\n[0, 1, 2]\n"
+ },
+ "words": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "-5 7 -9223372036854775808 18446744073709551615\n"
  }
 }

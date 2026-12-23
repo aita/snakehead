@@ -7,7 +7,6 @@
 // The truth of objects with a __len__ (and of a T | None of them), and more uses of collections.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

@@ -10,7 +10,6 @@
 // bools. The last line indexes past the end of a str (IndexError).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module text;

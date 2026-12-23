@@ -8,7 +8,6 @@
 // sentinel it used to be.
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

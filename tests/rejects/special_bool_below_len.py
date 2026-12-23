@@ -1,4 +1,4 @@
-# error: 14:17: a A as a condition is not supported yet: B, a class below A, defines __bool__
+# error: 15:17: a A as a condition is not supported yet: B, a class below A, defines __bool__
 
 
 class A:

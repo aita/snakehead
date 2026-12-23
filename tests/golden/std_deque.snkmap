@@ -268,9 +268,9 @@ l 899 901
 1463 57 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file std_deque.cppm std_deque.py
-24 8 class E:
-40 20 class P:
-68 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
+23 8 class E:
+39 20 class P:
+67 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
 file std_deque.impl.cpp std_deque.py
 24 9 def __init__(self, d: "deque[E]") -> None:
 29 10 self.d = d

@@ -8,7 +8,6 @@
 // methods, what changing one while it is iterated does, and the errors.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

@@ -12,7 +12,6 @@
 // of them garbage, a few still held by the list, while the collector runs.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

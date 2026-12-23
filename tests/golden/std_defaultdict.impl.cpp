@@ -7,6 +7,7 @@
 // collections.defaultdict from snakehead's standard modules, against CPython's.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -239,6 +240,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "std_defaultdict.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
+    std::uint64_t snk_h_aug_item82_4_room = 0;
     snakehead::stack<::snk::collections::defaultdict<snakehead::str, snakehead::Int>> defaultdict_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::collections::defaultdict<snakehead::str,
               snakehead::Int>>, snakehead::stack<::snk::collections::defaultdict<snakehead::str,
@@ -1043,13 +1045,18 @@ void main()
     std::pair<snakehead::Int, snakehead::Int> snk_h_key82_6 = std::pair<snakehead::Int, snakehead::Int>{1,
                                                                                                         2};
     snakehead::shadow::root<105>(snk_roots_, snk_h_key82_6);
+    snk_h_aug_item82_4_room = 0;
     snakehead::str snk_h_aug_item82_4 = t->snk_u_ZuZugetitem_Zu(snk_h_key82_6);
     snakehead::shadow::root<106>(snk_roots_, snk_h_aug_item82_4);
     snakehead::shadow::root<105>(snk_roots_, snk_h_key82_6);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<106>(snk_roots_, snk_h_aug_item82_4 += "ab");
-    t->snk_u_ZuZusetitem_Zu(snk_h_key82_6, snk_h_aug_item82_4);
+    snakehead::shadow::root<106>(snk_roots_,
+                                 snk_h_aug_item82_4 = snakehead::own::append(snk_h_aug_item82_4, snk_h_aug_item82_4_room, "ab"));
+    snakehead::shadow::root<106>(snk_roots_, snk_h_aug_item82_4);
+    snakehead::shadow::safe_point();
+    t->snk_u_ZuZusetitem_Zu(snk_h_key82_6,
+                            snakehead::own::share(snk_h_aug_item82_4, snk_h_aug_item82_4_room));
     snakehead::shadow::root<106>(snk_roots_, snk_h_aug_item82_4);
     snakehead::shadow::root<105>(snk_roots_, snk_h_key82_6);
     SNK_CHECK(82);

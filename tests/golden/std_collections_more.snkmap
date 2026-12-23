@@ -684,22 +684,22 @@ l 3485 3488
 4291 57 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file std_collections_more.cppm std_collections_more.py
-25 10 class N:
-46 14 class M:
-64 29 class Tree[T]:
-g 84
-90 30 def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
-95 31 self.v = v
-96 32 self.kids = kids
-f 91 97 30 __init__
-100 34 def __repr__(self) -> str:
-109 35 return f"Tree({self.v!r}, {self.kids!r})"
-f 101 110 34 __repr__
-132 43 d: defaultdict[str, int] = defaultdict(int, {"a": 1})
-139 46 d |= defaultdict(int, {"c": 3})
-146 64 f: defaultdict[int, int] = defaultdict(int)
-153 102 d.default_factory = int
-160 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
+24 10 class N:
+45 14 class M:
+63 29 class Tree[T]:
+g 83
+89 30 def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
+94 31 self.v = v
+95 32 self.kids = kids
+f 90 96 30 __init__
+99 34 def __repr__(self) -> str:
+108 35 return f"Tree({self.v!r}, {self.kids!r})"
+f 100 109 34 __repr__
+131 43 d: defaultdict[str, int] = defaultdict(int, {"a": 1})
+138 46 d |= defaultdict(int, {"c": 3})
+145 64 f: defaultdict[int, int] = defaultdict(int)
+152 102 d.default_factory = int
+159 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
 file std_collections_more.impl.cpp std_collections_more.py
 g 30
 g 41

@@ -7,7 +7,6 @@
 // A board of cells; its size comes from the package.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module arcade.board;

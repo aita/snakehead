@@ -10,7 +10,6 @@
 // deep, and one with send().
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_nested;

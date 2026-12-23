@@ -88,6 +88,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     then [ { C.st = C.Block out; src } ] else out
   in
   let decls_before = before_decls fx s in
+  (* a str that grows in place (Eager.grow) given another value: not one that may grow *)
+  let decls_before = match s.s with
+    | Assign (v, _) when Eager.appended s = None ->
+      decls_before @ (match Eager.room v with Some room -> mark [ C.s (C.ExprS (C.Bin ("=", C.Id room, C.Id "0"))) ] | None -> [])
+    | _ -> decls_before in
   decls_before
   @
   match s.s with
@@ -229,6 +234,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        the local as it was, as CPython does (Lexpr.checked_call) *)
     let pre, cx = lexpr fx sx x in
     split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ]
+  | (Assign (v, _) | AugLocal (v, _, _)) when Eager.room v <> None && Eager.appended s <> None ->
+    (* the text of a str local, longer in place where nothing else holds it (Eager.grow) *)
+    let _, xs = Option.get (Eager.appended s) in
+    let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
+    let value = C.Call (C.Id "snakehead::own::append", C.Id (var_id v) :: C.Id (Option.get (Eager.room v)) :: cs) in
+    split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), value))) ]
   | Assign (v, x) ->
     let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
     let pre, init = lvalue_init fx sx x ~decl in

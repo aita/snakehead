@@ -203,7 +203,7 @@ l 1556 1559
 1595 739 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file std_ordered_dict.cppm std_ordered_dict.py
-53 33 class LRU:
+52 33 class LRU:
 file std_ordered_dict.impl.cpp std_ordered_dict.py
 25 34 def __init__(self, size: int) -> None:
 30 35 self.size = size

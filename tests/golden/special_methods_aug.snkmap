@@ -422,10 +422,10 @@ l 1084 1086
 2358 57 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file special_methods_aug.cppm special_methods_aug.py
-24 8 class V:
-48 25 class Bag:
-72 43 class Holder:
-93 61 class Outer:
+23 8 class V:
+47 25 class Bag:
+71 43 class Holder:
+92 61 class Outer:
 file special_methods_aug.impl.cpp special_methods_aug.py
 24 9 def __init__(self, n: int) -> None:
 29 10 self.n = n
@@ -493,74 +493,74 @@ f 299 312 82 replace
 f 316 322 87 drop
 325 93 def truth() -> str:
 331 94 a = "g" if g else "no g"
-355 95 if q:
-361 96 a += " q"
-365 97 if not g:
-383 98 a += " not g"
-385 99 return a
-f 326 386 93 truth
-389 102 def get(b: Bag | None) -> Bag | None:
-394 103 print("get")
-395 104 return b
-f 390 396 102 get
-399 107 def once() -> None:
-415 109 h = Holder()
-419 110 old = h.c
-421 111 h.c["a"] += swap(h)
-439 112 print(old, h.c)
-453 113 b = Bag([0, 0, 0])
-457 114 b[i] += bump()
-475 115 print(b.xs, i)
-477 116 h.p["z"] += 1
-491 117 print(h.c)
-498 118 bag = h.bag
-500 119 h.bag += replace(h)
-514 120 print(bag.xs, h.bag.xs, bag is h.bag)
-f 400 517 107 once
-520 123 def plain() -> None:
-550 124 a = V(1)
-554 125 b = a
-557 126 a += V(2)
-566 127 print(a.n, b.n, (-a).n, (+V(-4)).n, (~a).n)
-596 128 o = Outer()
-600 129 o.h.v += V(4)
-615 130 o.h.bag += [2]
-624 131 print(o.h.v.n, o.h.bag.xs)
-627 132 vs = [V(1), V(2)]
-637 133 vs[-1] += V(10)
-653 134 ds = {"a": V(1)}
-659 135 ds["a"] += V(5)
-675 136 print([v.n for v in vs], ds["a"].n)
-686 137 d = deque([1])
-693 138 m = [d]
-695 139 m[0] += deque([3])
-718 140 k = {"x": d}
-721 141 k["x"] += [4]
-731 142 print(d, m[0] is d, k["x"] is d)
-f 521 744 123 plain
-747 145 def main() -> None:
-758 146 once()
-761 147 plain()
-765 148 print(truth())
-772 149 drop()
-776 150 print(truth())
-783 151 h = Holder()
-789 152 if h.opt:
-809 153 print("some")
-813 154 h.maybe = Bag([])
-819 155 print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
-887 156 n = 0
-891 157 while get(Bag([1, 1][n:])):
-914 158 n += 1
-916 159 print(n)
-919 160 if h.maybe is not None:
-921 161 h.maybe += [5]
-932 162 print(len(h.maybe))
-f 748 947 145 main
-950 5 from collections import Counter, deque
-955 66 i = 0
-957 67 g: Bag | None = Bag([1])
-967 68 q: deque[int] | None = deque([1])
-978 165 main()
-f 951 981 1 <module>
-984 5 from collections import Counter, deque
+357 95 if q:
+363 96 a += " q"
+369 97 if not g:
+387 98 a += " not g"
+391 99 return a
+f 326 392 93 truth
+395 102 def get(b: Bag | None) -> Bag | None:
+400 103 print("get")
+401 104 return b
+f 396 402 102 get
+405 107 def once() -> None:
+421 109 h = Holder()
+425 110 old = h.c
+427 111 h.c["a"] += swap(h)
+445 112 print(old, h.c)
+459 113 b = Bag([0, 0, 0])
+463 114 b[i] += bump()
+481 115 print(b.xs, i)
+483 116 h.p["z"] += 1
+497 117 print(h.c)
+504 118 bag = h.bag
+506 119 h.bag += replace(h)
+520 120 print(bag.xs, h.bag.xs, bag is h.bag)
+f 406 523 107 once
+526 123 def plain() -> None:
+556 124 a = V(1)
+560 125 b = a
+563 126 a += V(2)
+572 127 print(a.n, b.n, (-a).n, (+V(-4)).n, (~a).n)
+602 128 o = Outer()
+606 129 o.h.v += V(4)
+621 130 o.h.bag += [2]
+630 131 print(o.h.v.n, o.h.bag.xs)
+633 132 vs = [V(1), V(2)]
+643 133 vs[-1] += V(10)
+659 134 ds = {"a": V(1)}
+665 135 ds["a"] += V(5)
+681 136 print([v.n for v in vs], ds["a"].n)
+692 137 d = deque([1])
+699 138 m = [d]
+701 139 m[0] += deque([3])
+724 140 k = {"x": d}
+727 141 k["x"] += [4]
+737 142 print(d, m[0] is d, k["x"] is d)
+f 527 750 123 plain
+753 145 def main() -> None:
+764 146 once()
+767 147 plain()
+771 148 print(truth())
+778 149 drop()
+782 150 print(truth())
+789 151 h = Holder()
+795 152 if h.opt:
+815 153 print("some")
+819 154 h.maybe = Bag([])
+825 155 print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
+893 156 n = 0
+897 157 while get(Bag([1, 1][n:])):
+920 158 n += 1
+922 159 print(n)
+925 160 if h.maybe is not None:
+927 161 h.maybe += [5]
+938 162 print(len(h.maybe))
+f 754 953 145 main
+956 5 from collections import Counter, deque
+961 66 i = 0
+963 67 g: Bag | None = Bag([1])
+973 68 q: deque[int] | None = deque([1])
+984 165 main()
+f 957 987 1 <module>
+990 5 from collections import Counter, deque

@@ -139,7 +139,10 @@ every heap class
 - The runtime's objects keep their storage in the heap: list, dict and set hold their elements
   in blocks that are heap objects of their own (`detail::HeapVec`; growing allocates the new
   block first, so a failed allocation leaves the container as it was), and a str is one
-  immutable heap object, its UTF-8 bytes and a NUL after the header. The collector counts it
+  object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
+  spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
+  first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
+  character and a program's short literals are made once and lie outside the heap. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are
@@ -404,7 +407,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   changes without an assignment the pass sees: a local declared with no initialiser (a default
   `list` is a new one; a raw pointer is left null), one passed by name to a call that may write
   it (a generator's `next(out)`: stored again after the call, at a loop's head and after it), a
-  compound assignment (`s += t` makes a new `str`). A range-for over an expression that makes
+  compound assignment (`s += t` may make a new `str`). A range-for over an expression that makes
   the range, a `with` whose manager a call makes, and a structured binding's whole are bound to
   a local of the pass's own first (`snk_held_N`), which always has a slot. A with's `as` value,
   the parameter of its body's lambda, has a slot of its own (`snk_as_N`), stored first in the
@@ -501,8 +504,8 @@ Step 4: fewer safe points, jobs collecting and the sweep's pacing (above); the s
 WebAssembly (`tests/corpus_test.py --cc wasm --stress`, Emscripten 7.0.5): no program differs
 from the same run without the stress mode or with the shadow stack off. Where those runs differ
 from CPython, they do so with the shadow stack on or off: the module hosts are refused there, as
-before, and four tracebacks name other lines (`std_traceback`, `rep_tb_reread`, `rep_tb_shared`,
-`rep_traceback_module`), not looked into yet. On by
+before, and four tracebacks named other lines (`std_traceback`, `rep_tb_reread`, `rep_tb_shared`,
+`rep_traceback_module`), until the runtime gave LLVM 23's symboliser the offsets it takes. On by
 default, with the benchmarks against Snakehead 0.1:
 
 (`bench/shadow_stack/versus.py`: each program built by the 0.1 tag's compiler and by this one,

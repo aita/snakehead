@@ -7,7 +7,6 @@
 // Type aliases (implicit and TypeAlias) and typing's Optional and Union.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
