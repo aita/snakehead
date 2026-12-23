@@ -378,7 +378,8 @@ void main()
             snakehead::shadow::root<11>(snk_roots_, framesummary_2);
             SNK_CHECK(87);
             snakehead::shadow::safe_point();
-            snakehead::print(!last->eq_(framesummary_2), union_text_(last->line));
+            snakehead::print(!last->eq_(framesummary_2),
+                             ::snk::std_traceback::union_text_(last->line));
             snakehead::shadow::root<11>(snk_roots_, framesummary_2);
             snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<9>(snk_roots_);
@@ -522,7 +523,7 @@ void main()
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
     // L111: print(repr(made.line), repr(traceback.FrameSummary("f.py", None, "g").line))
-    snakehead::str snk_u = snakehead::str(union_repr_(made->line));
+    snakehead::str snk_u = snakehead::str(::snk::std_traceback::union_repr_(made->line));
     snakehead::shadow::root<18>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     ::snk::traceback::FrameSummary* framesummary_3 = snakehead::init_rooted(snakehead::make<::snk::traceback::FrameSummary>(),
@@ -535,7 +536,8 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, framesummary_3);
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snakehead::str(union_repr_(framesummary_3->line)));
+    snakehead::print(snk_u,
+                     snakehead::str(::snk::std_traceback::union_repr_(framesummary_3->line)));
     snakehead::shadow::root<18>(snk_roots_, snk_u);
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
@@ -551,7 +553,7 @@ void main()
     snakehead::shadow::root<20>(snk_roots_, framesummary_4);
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::str(union_repr_(framesummary_4->line)));
+    snakehead::print(snakehead::str(::snk::std_traceback::union_repr_(framesummary_4->line)));
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::safe_point();
     // L113: print(traceback.format_list([made, traceback.FrameSummary("g.py", 7, "h")]))

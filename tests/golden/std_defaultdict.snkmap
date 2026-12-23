@@ -387,79 +387,79 @@ f 226 231 81 <lambda>
 350 26 print(d, len(d), list(d), "h" in d, "z" in d, d.get("z"), d["z"], "z" in d)
 l 364 374
 l 375 379
-415 27 g = group(["a", "bb", "cc", "ddd"])
-422 28 print(g, g[2], g[9], sorted(g), dict(g))
-l 439 449
-l 450 454
-479 29 before = g[1]
-482 30 g[1] += ["x"]
-487 31 before.append("y")
-490 32 print(g[1], before)
-498 33 for k, v in g.items():
-511 34 print(k, v)
-517 35 for k in g:
-528 36 print(k, end=" ")
-l 522 532
-l 533 537
-539 35 for k in g:
-540 37 print(list(g.values()), list(g.items()))
-542 38 s: defaultdict[str, set[int]] = defaultdict(set)
-553 39 s["a"].add(1)
-560 40 s["a"].add(2)
-567 41 print(len(s["a"]), len(s["b"]), sorted(s["a"]))
-591 42 f: defaultdict[str, int] = defaultdict(seven)
-601 43 f["q"] -= 1
-607 44 print(f["q"], f["r"], f == {"q": 6, "r": 7}, f != {"q": 6})
-620 45 lam: defaultdict[str, float] = defaultdict(lambda: 1.5)
-631 46 print(lam["x"] * 2)
-636 47 dd: defaultdict[str, defaultdict[str, int]] = defaultdict(lambda: defaultdict(int))
-647 48 dd["a"]["b"] += 5
-657 49 print(dd["a"], dd["a"]["b"], len(dd["c"]))
-684 50 p: defaultdict[int, P] = defaultdict(P)
-695 51 p[1].n += 3
-699 52 print(p[1].n, p[2].n, p[1] is p[1])
-721 53 q: defaultdict[str, deque[int]] = defaultdict(deque)
-732 54 q["a"].append(1)
-739 55 q["a"].appendleft(0)
-746 56 print(q["a"])
-755 57 n: defaultdict[str, int] = defaultdict(None, {"a": 1})
-765 58 try:
-769 59 print(n["a"], n["b"])
-l 766 777
-781 61 print("KeyError", e, n)
-l 778 790
-792 58 try:
-794 62 m = defaultdict(int, {"a": 1})
-807 63 c = m.copy()
-810 64 c["b"] += 1
-817 65 print(m, c, m == c, c.pop("a"), c.popitem(), c, c.pop("zz", 3))
-851 66 m.update({"k": 3})
-853 67 m.setdefault("l", 4)
-855 68 del m["a"]
-858 69 print(m, m.default_factory is None, m | c)
-874 70 k2 = defaultdict(int, [("a", 1), ("b", 2)])
-889 71 print(k2, defaultdict(int, a=1, b=2) == k2)
-912 72 try:
-915 73 del m["nope"]
-l 913 917
-919 75 print("KeyError", e)
-l 918 921
-922 72 try:
-923 76 try:
-930 77 for key in m:
-941 78 m[key + "!"]
-l 935 945
-l 946 950
-953 77 for key in m:
-l 924 954
-956 80 print(e2)
-l 955 958
-960 76 try:
-961 81 t: defaultdict[tuple[int, int], str] = defaultdict(str)
-972 82 t[1, 2] += "ab"
-991 83 print(t)
-f 237 996 22 main
-999 3 from collections import defaultdict, deque
-1004 86 main()
-f 1000 1007 1 <module>
-1010 3 from collections import defaultdict, deque
+414 27 g = group(["a", "bb", "cc", "ddd"])
+421 28 print(g, g[2], g[9], sorted(g), dict(g))
+l 438 448
+l 449 453
+478 29 before = g[1]
+481 30 g[1] += ["x"]
+486 31 before.append("y")
+489 32 print(g[1], before)
+497 33 for k, v in g.items():
+510 34 print(k, v)
+516 35 for k in g:
+527 36 print(k, end=" ")
+l 521 531
+l 532 536
+538 35 for k in g:
+539 37 print(list(g.values()), list(g.items()))
+541 38 s: defaultdict[str, set[int]] = defaultdict(set)
+552 39 s["a"].add(1)
+559 40 s["a"].add(2)
+566 41 print(len(s["a"]), len(s["b"]), sorted(s["a"]))
+590 42 f: defaultdict[str, int] = defaultdict(seven)
+600 43 f["q"] -= 1
+606 44 print(f["q"], f["r"], f == {"q": 6, "r": 7}, f != {"q": 6})
+619 45 lam: defaultdict[str, float] = defaultdict(lambda: 1.5)
+630 46 print(lam["x"] * 2)
+635 47 dd: defaultdict[str, defaultdict[str, int]] = defaultdict(lambda: defaultdict(int))
+646 48 dd["a"]["b"] += 5
+656 49 print(dd["a"], dd["a"]["b"], len(dd["c"]))
+683 50 p: defaultdict[int, P] = defaultdict(P)
+694 51 p[1].n += 3
+698 52 print(p[1].n, p[2].n, p[1] is p[1])
+720 53 q: defaultdict[str, deque[int]] = defaultdict(deque)
+731 54 q["a"].append(1)
+738 55 q["a"].appendleft(0)
+745 56 print(q["a"])
+754 57 n: defaultdict[str, int] = defaultdict(None, {"a": 1})
+764 58 try:
+768 59 print(n["a"], n["b"])
+l 765 776
+780 61 print("KeyError", e, n)
+l 777 789
+791 58 try:
+793 62 m = defaultdict(int, {"a": 1})
+806 63 c = m.copy()
+809 64 c["b"] += 1
+816 65 print(m, c, m == c, c.pop("a"), c.popitem(), c, c.pop("zz", 3))
+850 66 m.update({"k": 3})
+852 67 m.setdefault("l", 4)
+854 68 del m["a"]
+857 69 print(m, m.default_factory is None, m | c)
+873 70 k2 = defaultdict(int, [("a", 1), ("b", 2)])
+888 71 print(k2, defaultdict(int, a=1, b=2) == k2)
+911 72 try:
+914 73 del m["nope"]
+l 912 916
+918 75 print("KeyError", e)
+l 917 920
+921 72 try:
+922 76 try:
+929 77 for key in m:
+940 78 m[key + "!"]
+l 934 944
+l 945 949
+952 77 for key in m:
+l 923 953
+955 80 print(e2)
+l 954 957
+959 76 try:
+960 81 t: defaultdict[tuple[int, int], str] = defaultdict(str)
+971 82 t[1, 2] += "ab"
+990 83 print(t)
+f 237 995 22 main
+998 3 from collections import defaultdict, deque
+1003 86 main()
+f 999 1006 1 <module>
+1009 3 from collections import defaultdict, deque

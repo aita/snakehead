@@ -287,33 +287,35 @@ let rec eq_below (c : cls) =
    element, an object by its __eq__ or else its identity). *)
 let eq_comparable t =
   (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
-     one met again on the way is taken as comparable *)
-  let rec ok seen = function
+     one met again is taken as comparable. Each class is looked at once, on whatever way it is
+     met: a union of dataclasses that hold it has as many ways as orders of its members *)
+  let seen = ref [] in
+  let once c fields_ok = List.memq c !seen || (seen := c :: !seen; fields_ok ()) in
+  let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ | TFixed _ -> true
-    | TLiteral (b, _) -> ok seen b
+    | TLiteral (b, _) -> ok b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
     | TClass c when c.dataclass && c.deq && c.origin <> None ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
-      List.memq c seen
-      || List.for_all (fun f -> ok (c :: seen) (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c))
+      once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
     | TClass c when c.dataclass && c.deq ->
       (* the object may be of a dataclass below, whose eq_ overrides this one's; every eq_
          overriding the same one is generated with it *)
       dc_eq_dispatches c
-      && (List.memq c seen
-          || List.for_all (fun (d : cls) ->
-              (not (gen_eq d)) || List.for_all (fun f -> ok (c :: seen) f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
+      && once c (fun () ->
+          List.for_all (fun (d : cls) ->
+              (not (gen_eq d)) || List.for_all (fun f -> ok f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
             (subtree (eq_root c)))
     | TVar _ -> true   (* checked at each instance *)
     | TClass c -> not c.value && not (eq_below c)   (* identity *)
-    | TList t | TTupleOf t | TOptional t -> ok seen t
-    | TDict (_, v) -> ok seen v
+    | TList t | TTupleOf t | TOptional t -> ok t
+    | TDict (_, v) -> ok v
     | TSet _ | TFrozenSet _ -> true   (* by their keys, which compare as CPython's *)
-    | TTuple ts -> List.for_all (ok seen) ts
-    | TUnion ts -> union_eq_ok ts && List.for_all (ok seen) (List.filter (fun t -> t <> TNone) ts)
+    | TTuple ts -> List.for_all ok ts
+    | TUnion ts -> union_eq_ok ts && List.for_all ok (List.filter (fun t -> t <> TNone) ts)
     | _ -> false
   in
-  ok [] t
+  ok t
 
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =
@@ -354,6 +356,52 @@ let compared_by_identity (t : ty) (fail : unit -> unit) =
   | TClass c | TOptional (TClass c) when not (compared_by_eq t || c.cbuiltin) ->
     Closed_world.check ("identity:" ^ c.cmod ^ "." ^ c.cname) (fun () -> if eq_below c then fail ())
   | _ -> ()
+
+(* == and != with a union that holds objects or containers on a side (`a: TInt | TList`,
+   `T | None` of an object): the members of both sides, each once, where the runtime compares
+   them (snakehead::py_eq); None where another rule of Check.check_chain compares the two. *)
+let compared_as_union (a : ty) (b : ty) =
+  let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
+  let union = function TUnion ts -> not (plain_union ts) | TOptional (TClass c) -> not (is_protocol c || is_typeddict c) | _ -> false in
+  let has ts t = List.exists (fun m -> match (m, t) with
+      | TClass c, TClass d -> subclass d c
+      | TLiteral (x, _), y | y, TLiteral (x, _) -> equal_ty x y || equal_ty m t
+      | _ -> equal_ty m t) ts in
+  if union a || union b then begin
+    let x = members a and y = members b in
+    Some (x @ List.filter (fun t -> not (has x t)) y, List.exists (has x) y || List.exists (has y) x)
+  end else None
+
+(* The type both operands of such a comparison convert to; an error where the runtime does not
+   compare its members as CPython does. *)
+let union_operands loc (a : ty) (b : ty) =
+  let ts, overlap = Option.get (compared_as_union a b) in
+  if not (overlap || List.mem TNone ts) then
+    error loc "comparing %s and %s is not supported" (ty_name a) (ty_name b);
+  (* (a side that holds every member is the type itself; otherwise the union of both) *)
+  let whole = function TUnion us -> List.length us = List.length ts | TOptional _ -> List.length ts = 2 | _ -> false in
+  let u = if whole a then a else if whole b then b else union_ty loc (List.map (fun t -> (loc, t)) ts) in
+  (* an __eq__ written in a class may answer for an object of another member, which the runtime
+     never asks it *)
+  let verify () =
+  List.iter (function
+      | TClass c when find_method c "__eq__" <> None ->
+        error loc "== on %s is not supported yet: %s has an __eq__ of its own, which CPython calls with a value of another member" (ty_name u) c.cname
+      | TClass c when is_protocol c -> error loc "== on %s is not supported yet: %s is a Protocol" (ty_name u) c.cname
+      | TClass c when gen_eq c && not (dc_eq_dispatches c) ->
+        error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname
+      | TClass c when not (gen_eq c) && List.exists (fun d -> find_method d "__eq__" <> None) (subtree (generic_of c)) ->
+        error loc "== on %s is not supported yet: a class derived from %s has an __eq__ of its own" (ty_name u) c.cname
+      | TVar n -> error loc "comparing values of the type parameter %s is not supported in a union" n
+      | _ -> ()) ts;
+  if not (eq_comparable u) then
+    error loc "== on %s is not supported yet: a member's values cannot be compared as CPython does, or equal those of another" (ty_name u);
+  mark_compared u in
+  (* a class below a member's may come later *)
+  (match classes_in_ty [] u with
+   | [] -> verify ()
+   | cs -> Closed_world.check ("==union:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name u) verify);
+  u
 
 (* A type whose value is a C++ pointer: None is a null pointer in it too (Types.is_reference,
    without a function value, which is a C++ object of the runtime's fn<>). *)

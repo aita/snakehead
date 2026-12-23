@@ -69,11 +69,11 @@ f 259 273 80 find
 409 110 print(speed("fast"), speed("slow"))
 418 111 print(double(4), double("ab"))
 438 112 print(find(1), find(-1, True), find(-1))
-464 114 v: Literal[1, 2] = 2
-466 115 if v == 1:
-467 116 print("one")
-469 117 elif v == 2:
-470 118 print("two")
-f 277 473 88 main
-476 121 main()
-f 477 484 1 <module>
+463 114 v: Literal[1, 2] = 2
+465 115 if v == 1:
+466 116 print("one")
+468 117 elif v == 2:
+469 118 print("two")
+f 277 472 88 main
+475 121 main()
+f 476 483 1 <module>

@@ -106,6 +106,12 @@ and stmt (st : state) (s : stmt) : state =
       let runs = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some true) st in
       let skips = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some false) st in
       join (block runs b) (block skips o)
+    | If ({ e = Local v; _ }, b, o) when is_flag v ->
+      (* `if matched_alt:`, the last test of a | pattern's flag: its value is not kept after it *)
+      let runs = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some false) st in
+      let skips = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some true) st in
+      let after = join (block runs b) (block skips o) in
+      normalise (List.map (fun (s, k) -> (s, List.remove_assoc v.vid k)) after)
     | If (c, b, o) -> e c; join (block st b) (block st o)
     | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (block st b); []   (* while True without break *)
     | While (c, b) -> e c; ignore (block st b); st

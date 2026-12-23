@@ -197,8 +197,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
   frozen dataclass, `asdict()` of fields of several types (a dict of mixed values) or of
-  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `replace()`,
-  `astuple()` and `asdict()` of an expression other than a variable or of a class with
+  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `astuple()` and
+  `asdict()` of an expression other than a variable, those and `replace()` of a class with
   subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
   with an `__init__` or from a host class, order comparisons of a class with subclasses or of
   a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
@@ -218,12 +218,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Decorators beyond the supported part (types.md, "Decorators"): on methods; a `ParamSpec` decorator
   that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
-  dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of
+  dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on unions with float, list, tuple or class members, narrowing an
+  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by

@@ -1477,7 +1477,7 @@ SetObj* set_of(const Any& iterable)
 Any set_pop(SetObj* s)
 {
     if (s->used == 0)
-        fault_built(FaultKind::KeyError, [] { return std::string("pop from an empty set"); });
+        detail::fault_key(str("pop from an empty set"));
     std::uint64_t e = s->finger & s->mask;
     while (s->table[e].state != 1)
         e = e + 1 > s->mask ? 0 : e + 1;
@@ -2339,7 +2339,7 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     }
     if (name == "popitem" && n == 0) {
         if (dict_len(self) == 0)
-            fault_built(FaultKind::KeyError, [] { return std::string("popitem(): dictionary is empty"); });
+            detail::fault_key(str("popitem(): dictionary is empty"));
         const list<Any> items = dict_list(self, 2);
         const Any last = items[Int(items.size().value() - 1)];
         dict_del(self, list_of(last)[Int(0)]);

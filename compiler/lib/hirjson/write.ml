@@ -558,7 +558,7 @@ let rec index_of p i = function [] -> failwith "Hirjson: the root is not among t
 
 (* The text: a line for each key, and for each entry of a table, so that two versions of a
    program compare line by line. [source]: the file it was compiled from, as given. *)
-let to_string ~source ({ name = pname; root; modules } : program) =
+let to_string ~source ({ name = pname; root; modules } as p : program) =
   let by_loc n (l : loc) = Hashtbl.hash (n, l.line, l.col) in
   let w = {
     classes = table (fun c -> by_loc c.cname c.cloc); enums = table (fun e -> by_loc e.ename e.eloc);
@@ -586,6 +586,9 @@ let to_string ~source ({ name = pname; root; modules } : program) =
   key false "declared_classes" (list (cls w) (List.rev !all_classes));
   key false "protocol_params" (rows (fun n -> obj [ ("name", str n); ("class", cls w (Hashtbl.find protocol_tvars n)) ])
                                  (sorted_keys protocol_tvars));
+  key false "called_by_c" (opt (list (func w)) (if Semantic.Ffi.may_call_back () then
+                                                 Some (List.filter (fun (f : Hir.func) -> Semantic.Ffi.called_by_c f.fmod f.name) (program_funcs p))
+                                               else None));
   key false "default_ne" (list (fun (c, m) -> obj [ ("class", cls w c); ("method", meth w m) ]) !ne_defaults);
   key false "tuple_orders" (rows (fun (md, c, m) -> obj [ ("module", str md); ("class", str c); ("method", str m) ])
                               (sorted_keys nt_order_used));

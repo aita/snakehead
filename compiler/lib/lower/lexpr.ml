@@ -529,6 +529,15 @@ let box_value (x : expr) ((c : C.expr), k) =
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
+(* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
+   only compared with a character, no str is made for it. None for another expression, and for
+   one held in a temporary. *)
+let code_of_index (x : expr) (c : C.expr) =
+  match (x.e, c) with
+  | Index ({ ty = TStr; _ }, _), C.Index (s, i) -> Some (C.Call (C.Dot (s, "code_at"), [ i ]))
+  | Index ({ ty = TStr; _ }, _), C.Call (C.Dot (s, "unchecked"), [ i ]) -> Some (C.Call (C.Dot (s, "code_unchecked"), [ i ]))
+  | _ -> None
+
 (* A call of a built-in, its arguments lowered already (by parameter, with their int kinds in
    [kargs]): a function or a method of the first argument as its facts name it
    (Hir.builtin_info), or a form written here. *)
@@ -555,6 +564,13 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
       | false, false -> "snakehead::print" | true, false -> "snakehead::print_stderr"
       | false, true -> "snakehead::print_with" | true, true -> "snakehead::print_stderr_with" in
     C.Call (C.Id name, cargs)
+  | CForm, Contains neg when (match args with [ { e = Str s; _ }; { ty = TStr; _ } ] -> not (String.contains s '\000') | _ -> false) ->
+    (* c in "abc": looked for in the literal, no str made of it, nor of s[i] *)
+    let text = match args with { e = Str s; _ } :: _ -> C.Id (c_string s) | _ -> assert false in
+    let part = List.nth cargs 1 in
+    let x = List.nth args 1 in
+    let c = C.Call (C.Id "snakehead::text_has", [ text; Option.value (code_of_index x part) ~default:(as_str_object x part) ]) in
+    if neg then C.Un ("!", c) else c
   | CForm, Contains neg ->
     let c = C.Call (C.Dot (List.nth cargs 0, "contains"), [ List.nth cargs 1 ]) in
     if neg then C.Un ("!", c) else c
@@ -1144,8 +1160,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (pre, C.Bin (cmp_text op, ca, cb), KNone)
-  | Compare (op, ({ ty = TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _; _ } as a), b) ->
-    (* containers: as Python compares them (snakehead::py_eq) *)
+  | Compare (op, a, b)
+    when (match a.ty with
+        | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _ -> true
+        | TUnion ts -> not (Semantic.Types.plain_union ts)
+        | _ -> false) ->
+    (* containers, and unions that hold objects: as Python compares them (snakehead::py_eq) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
@@ -1162,6 +1182,16 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
+    (* s[i] == "(": the code points *)
+    let coded x c (lit : expr) =
+      if op <> Syntax.Ast.Eq && op <> NotEq then None
+      else match lit.e with
+        | Str s -> (match (code_of_index x c, code_point_literal s) with Some c, Some u -> Some (c, u) | _ -> None)
+        | _ -> None in
+    let ca, cb = match (coded a ca b, coded b cb a) with
+      | Some (c, u), _ -> (c, u)
+      | _, Some (c, u) -> (u, c)
+      | _ -> (ca, cb) in
     (pre, C.Bin (cmp_text op, exact_cmp a ka b ca, exact_cmp b kb a cb), KNone)
   | Chain (xs, ops)
     when List.exists Semantic.Cpp_shape.needs_pre (List.tl xs)

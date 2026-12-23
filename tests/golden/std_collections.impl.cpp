@@ -440,10 +440,9 @@ void snk_h_top()
     snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(59);
     snakehead::print(snk_h_print_text0_59_0, snk_h_print_arg1_59_0, snk_h_print_arg2_59_0,
-                     union_text_(snk_h_print_arg3_59_0), union_text_(snk_h_print_arg4_59_0));
+                     ::snk::std_collections::union_text_(snk_h_print_arg3_59_0),
+                     ::snk::std_collections::union_text_(snk_h_print_arg4_59_0));
     snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg2_59_0);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg3_59_0);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_print_arg4_59_0);
     snakehead::shadow::root<22>(snk_roots_, snk_h_print_text0_59_0);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);

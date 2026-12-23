@@ -248,6 +248,14 @@ CPython's results: full case mappings with the special casings (`'ß'.upper() ==
 `repr()` escapes what `isprintable()` rejects. `zfill`, `center`, `ljust`, `rjust` (a fill of
 one character), `rfind`, `index`, `rindex`. `for ch in s` walks the code points.
 
+A str holds UTF-8, and its positions are code points. `s[i]` of an ASCII str reads the byte. A str
+of 128 code points or more that is not all ASCII keeps the place of every 64th (4 bytes each,
+after its text), so `s[i]` and `s[a:b]` walk 63 at most, wherever `i` is. `s[i] == "c"`, `!=`, and
+`s[i] in "abc"` of a literal compare the code point and make no str (`s.code_at(i) == U'c'`,
+`snakehead::text_has`); a str compared with any literal, and looked for in one (`c == "("`,
+`c in " \t"`), makes none of the literal. So a scanner may read `c = s[i]` and test `c`, or test
+`s[i]` itself, which also saves the str `c` is (tests/cases/str_index_compare.py).
+
 `find`, `rfind`, `index`, `rindex`, `count`, `startswith` and `endswith` within `s[start:end]`
 (positions in code points, adjusted as CPython adjusts them), `startswith` and `endswith` of a
 tuple of strs, `expandtabs`, `removeprefix`, `removesuffix`, `partition` and `rpartition` (an

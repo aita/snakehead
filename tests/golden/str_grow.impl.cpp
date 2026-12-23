@@ -942,15 +942,16 @@ void small()
     SNK_CHECK(195);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_195_10, tmp_4,
-                     snakehead::str(std::string_view("a\000b", 3))[1] == snakehead::str(std::string_view("\000", 1)),
+                     snakehead::str(std::string_view("a\000b", 3)).code_at(1) == char32_t{0x0},
                      snakehead::len(snakehead::str(std::string_view("a\000b", 3)) + snakehead::str(std::string_view("\000", 1))));
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_195_10);
     snakehead::shadow::root<7>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::str("abc")[1] == "b", snakehead::str("abc")[1] != "b",
-                     "b" == snakehead::str("abc")[1],
+    snakehead::print(snakehead::str("abc").code_at(1) == U'b',
+                     snakehead::str("abc").code_at(1) != U'b',
+                     U'b' == snakehead::str("abc").code_at(1),
                      "abc" == snakehead::str("ab") + snakehead::str(""),
                      "" == snakehead::str("abc").slice(3, snakehead::len("abc")));
     snakehead::shadow::safe_point();

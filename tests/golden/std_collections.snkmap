@@ -735,24 +735,24 @@ f 232 246 66 <lambda>
 395 57 print(n, n.kids[0].name)
 406 58 opt: deque[int | None] = deque([1, None, 2])
 420 59 print(opt, None in opt, opt.index(None), opt.pop(), opt.pop())
-453 60 fl = deque([1.5, 2.0])
-465 61 fl.append(3.25)
-469 62 print(fl, sum(fl, 0.0))
-l 476 483
-l 484 488
-500 63 inv: OrderedDict[str, Counter[str]] = OrderedDict()
-515 64 inv["x"] = Counter("aab")
-528 65 print(inv, inv["x"]["a"])
-545 66 idx: defaultdict[str, deque[str]] = defaultdict(lambda: deque(maxlen=2))
-561 67 for w in ["ab", "ac", "ad", "bb"]:
-571 68 idx[w[0]].append(w)
-579 69 print(dict(idx))
-584 70 if HISTORY:
-589 71 a, b = HISTORY[0], HISTORY[-1]
-605 72 print(a, b)
-608 73 gen = iter([3, 4])
-612 74 print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
-l 635 645
-l 646 650
-f 252 694 1 <module>
-697 4 from collections import Counter, OrderedDict, defaultdict, deque
+452 60 fl = deque([1.5, 2.0])
+464 61 fl.append(3.25)
+468 62 print(fl, sum(fl, 0.0))
+l 475 482
+l 483 487
+499 63 inv: OrderedDict[str, Counter[str]] = OrderedDict()
+514 64 inv["x"] = Counter("aab")
+527 65 print(inv, inv["x"]["a"])
+544 66 idx: defaultdict[str, deque[str]] = defaultdict(lambda: deque(maxlen=2))
+560 67 for w in ["ab", "ac", "ad", "bb"]:
+570 68 idx[w[0]].append(w)
+578 69 print(dict(idx))
+583 70 if HISTORY:
+588 71 a, b = HISTORY[0], HISTORY[-1]
+604 72 print(a, b)
+607 73 gen = iter([3, 4])
+611 74 print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
+l 634 644
+l 645 649
+f 252 693 1 <module>
+696 4 from collections import Counter, OrderedDict, defaultdict, deque

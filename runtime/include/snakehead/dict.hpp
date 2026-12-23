@@ -1630,6 +1630,8 @@ namespace detail {
 inline constexpr std::uint64_t int_max_u64 = 0x7fffffffffffffffULL;
 [[noreturn]] SNAKEHEAD_INLINE void fault_key_u64(std::uint64_t m)
 {
+    if (m <= int_max_u64)
+        fault_key(Int(static_cast<std::int64_t>(m)));
     fault_built(FaultKind::KeyError, [&] { return std::to_string(m); });
 }
 }  // namespace detail

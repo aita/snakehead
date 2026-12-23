@@ -730,6 +730,7 @@ let rec expr_fails (e : expr) =
   | Call (c, xs, _) -> (callee_fails c && not (call_cannot_raise c xs)) || any xs
   (* a == b, a != b calling a method that may raise *)
   | Compare (((Syntax.Ast.Eq | NotEq) as op), ({ ty = TClass _; _ } as a), b) -> compare_raises op a <> [] || any [ a; b ]
+  | Compare ((Syntax.Ast.Eq | NotEq), ({ ty = TUnion _ | TOptional _; _ } as a), b) -> runtime_calls_raises e <> [] || any [ a; b ]
   | Index _ -> true
   (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
      on a negative count (a ValueError), ** with a constant exponent that is not negative never *)
@@ -1371,7 +1372,7 @@ let raises_and_fails (p : program) =
         @ List.map value (List.rev !host_fns)
         (* what C calls: the functions of extern "Python" (snakehead.ffi) *)
         @ List.filter_map (fun (f : func) ->
-            if List.exists (fun (d : Ffi.defined) -> d.in_module = f.fmod && d.pyname = f.name) !Ffi.defined then Some (Callgraph.F f) else None) funcs
+            if Ffi.called_by_c f.fmod f.name then Some (Callgraph.F f) else None) funcs
       | S k ->
         let t = Hashtbl.find value_types k in
         List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in

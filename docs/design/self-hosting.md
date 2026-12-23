@@ -1,4 +1,4 @@
-# Self-hosting: a pilot with the C++ printer
+# Self-hosting: a pilot with the C++ printer and the effects pass
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
@@ -7,12 +7,17 @@ tree, its printer, the header and module forms, import cycles) ported to Python 
 in `selfhost/`. The OCaml compiler stays the reference; nothing in it uses the port. Measured in
 December 2026 on Snakehead 0.2, Linux x86-64 (4 cores), clang 18, OCaml 5.3.0, CPython 3.14.6.
 
+**Since the pilot**, the gaps it found costliest are closed or answered ("The gaps", the column
+"Now"), and a second part is ported, the effects pass: "The effects pass" below. The sections on the
+printer are as they were measured before that, but for "Speed and memory", which says so.
+
 **The answer in short.** The port works: every file and source map of the corpus is byte for byte
 the OCaml printer's, under CPython and compiled. The subset was enough for this part, with
 workarounds of a line or a few each. Compiled, the printer takes 2.1 times the OCaml's time and
 under half of CPython's; written with `s[i]` on strs, as one would first write it, it was no faster
-than CPython. For the rest of the compiler the costly gaps are `==` on unions of classes, `|`
-patterns with nested parts, the recursion limit of 1000, and the parser generator.
+than CPython. For the rest of the compiler the costly gaps were `==` on unions of classes and `|`
+patterns with nested parts, both closed since; the recursion limit of 1000 and the parser generator
+are left.
 
 ## What was built
 
@@ -105,6 +110,20 @@ port; the present one scans `bytes` (and masks one shift in `md5.py`, which chan
 - `s[i]` of a str that is not all ASCII counts code points from its start, so a scan is quadratic:
   27% of the time over the corpus, from the few programs with such text.
 
+**Since then** a literal is compared without making a str of it (it was not only `memcmp`: each
+`c == "("` allocated a str for the `"("`), `s[i] == "c"` and `s[i] in "abc"` compare the code point,
+and a long str that is not all ASCII keeps an index of its code points (docs/builtins.md, "str").
+On another machine of the same kind, `print_cpp.py --trees` over 432 trees, the faster of two passes:
+
+| | decode (s) | print (s) | digests (s) |
+|---|---|---|---|
+| first version (scanning strs), before | 0.40 | 4.50 | 4.58 |
+| first version, now | 0.34 | 1.96 | 0.77 |
+| present version (scanning bytes), before | 0.38 | 1.62 | 0.48 |
+| present version, now | 0.35 | 1.66 | 0.48 |
+
+So a scanner written the plain way takes 1.2 times one over `bytes`, where it took 2.8 times.
+
 **What is left** in the present version: making strs (19% of the samples in `new_str` alone, which
 also counts each new str's code points) and the collector (20%, in steps at the safe points).
 
@@ -128,12 +147,64 @@ place. A port that replaces the compiler needs no such step inside: it should go
 order (the lexer and the parser first, whose output the tests can already compare with `ast`), or
 be switched over whole.
 
+## The effects pass
+
+`selfhost/effects.py` is `Effects.raises_and_fails`: the exceptions each function and method may raise,
+by class, and whether a call of it may fail, a fixed point over the call graph, with the recursion
+test and the loops that poll for an interrupt. The rest of `effects.ml` is not ported (what may
+allocate, which needs the range analysis; the claims' messages; the report).
+
+| Piece | What |
+|---|---|
+| `selfhost/hir.py` | the HIR's types, records, expressions and statements, and its walkers |
+| `selfhost/json_value.py`, `hir_json.py` | JSON as a union of dataclasses, and the reader of the HIR's (docs/design/hir-json.md) |
+| `selfhost/callgraph.py` | `callgraph.ml`: the graph, Tarjan's components, the worklist |
+| `selfhost/effects.py` | the pass |
+| `selfhost/check_effects.py` | the program: each function's result against the OCaml's, which the JSON has |
+
+**The same result.** `tests/selfhost_test.py --compiled` runs it on the HIR of every program of the
+corpus (441; 4,203 functions and methods): each raise set, its classes in their order, and each fail
+flag are the OCaml's, under CPython and compiled. The first run differed in 5 functions, for one
+fact the JSON does not have (which attributes of a Protocol may be unset, found by an earlier pass);
+the port computes it.
+
+**Speed**, over 439 programs, the fastest of three: the pass takes 0.16 s in OCaml, 0.40 s compiled
+(release) and 1.88 s under CPython; reading the JSON 0.90, 0.72 and 2.84 s.
+
+**Against the OCaml**, without comments, docstrings, blanks and imports: `effects.py` has 1,333 lines
+and 41,700 characters where the part of `effects.ml` has 779 and 40,700; `callgraph.py` 163 and 3,400
+where `callgraph.ml` has 132 and 4,500. As for the printer: as much text, on more lines. `hir.py` is
+552 lines, the walkers included; all the types of `hir.ml`, which have more fields, are 388.
+
+**What it used of the new.** 296 cases, 81 with a `|`, 18 of them with nested parts in an alternative;
+types compared with `==` and `in` in nine places: the constant folding (`x.ty == TInt()`), the sets
+of the function values, the numbering of function types. Where the OCaml compares a type in a guard,
+a nested pattern (`Expr(ty=TDict())`) often says it.
+
+**What it met** (closed as they came, unless said): a union of 29 dataclasses that hold one another
+took the checker exponential time in `==`; a tuple with a union's member in an `append`; a `|` over a
+`match` of two values, whose captures were read under the wrong tests; a sequence pattern of a
+`tuple[T, ...]`; `None if c else x` of an `x` that may be None. Left: gap 10, met seven times, each a
+rename; a local that may be None, assigned in `if n is None: n = ...`, is not narrowed after it; `f(x)
+in ("a", "b")` wants a local for `f(x)`; a display of a narrowed local, `[p, p]`, has its declared type.
+
 ## The gaps
 
 Found in the port ("met") or by small programs run for this note ("probed"). The counts are of the
 OCaml outside `compiler/lib/cpp` and the generated `c_macros.ml` (50,700 lines with comments), by
 regular expression, so they give the size of a gap, not an exact number. Ordered by what each would
 cost in porting the rest.
+
+**Now:** 1, 2, 6, 8, 9, 11 and 12 are closed, in C++ and in the VM; 4 is decided in SPEC.md 4.3, so
+there is a proposal instead ([recursion-limit.md](recursion-limit.md)): the limit can be made settable
+safely with a test of the stack pointer, which cost nothing measurable. 3, 5, 7, 10, 13, 14 and 15 are as
+they were. The table is the pilot's.
+
+- 1: a member whose class has an `__eq__` of its own is rejected; a key's members are frozen
+  dataclasses, ints, strs, bools, None and plain Enums (docs/types.md, "Unions").
+- 7: not small. A module's variables belong to its own unit: another module's store would need the
+  variable marked as rebound before the module that reads it is checked (its reads are taken as
+  stable otherwise), the order of initialisation and the C++ export to follow.
 
 | | Gap | Here | In the rest of the compiler | Without a change of the language |
 |---|---|---|---|---|
@@ -164,12 +235,10 @@ of `RecursionError`, 26 for this port; a compiler is made of such functions. The
 
 ## What it suggests
 
-- **Before porting more**, the first two gaps are worth closing in the language: both are plain
-  Python and mypy accepts them, and together they touch about a thousand places. Then a way to set
-  the recursion limit, without which the port is a compiler that refuses programs the present one
-  takes.
-- **In the runtime**, `s[i] == "c"` compiled as a comparison of code points, and a non-ASCII str
-  that can be indexed without a scan from its start, would make the plain way to write a scanner
-  the fast one.
-- **The next part to try** would be one that uses gaps 1 and 2, which this one does not: a pass over
-  the HIR such as `effects.ml`. The printer was the easy end: it only reads its tree.
+- **Before porting more**, a way to set the recursion limit, without which the port is a compiler
+  that refuses programs the present one takes: a decision on recursion-limit.md.
+- **The passes over the HIR carry over**, the printer and the effects pass say, at twice to two and a
+  half times the OCaml's time. They can be ported and compared one by one, through the HIR's JSON.
+- **The next part to try** would be the end that has no such input yet, the lexer and the parser
+  (gap 3), whose output the tests can already compare with CPython's `ast`; then the checker, where
+  names of one type (gap 10) and stores into another module (gap 7) will cost most.
