@@ -1525,11 +1525,16 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
       || (fails i && others i (fun j -> level j <> An.Pure))
       || (level i = An.Heap && others i (fun j -> not (stable j)))
       || ((not (is_temp i)) && checked i && checked_after i)) in
-  let later = ref false in
+  (* [later]: an operand after this one is evaluated in statements before the expression;
+     [effects]: among those, one with effects, which an error of this one comes before *)
+  let later = ref false and effects = ref false in
   for i = n - 1 downto 0 do
-    let _, _, (pre, _, _) = arr.(i) in
-    if !later && not (stable i) then hoist.(i) <- true;
-    if pre <> [] || hoist.(i) then later := true
+    let x, _, (pre, _, _) = arr.(i) in
+    if (!later && not (stable i)) || (!effects && fails i) then hoist.(i) <- true;
+    if pre <> [] || hoist.(i) then begin
+      later := true;
+      if An.expr_level x <> An.Pure then effects := true
+    end
   done;
   let pre = ref [] and out = ref [] in
   Array.iteri (fun i (x, hint, (p, c, k)) ->
