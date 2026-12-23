@@ -21,4 +21,4 @@ def realpath(path: PathLike | str, strict: bool) -> str: may raise Exception, Un
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, MemoryError; may allocate; escapes path, start
 def commonpath(paths: list[str]) -> str: may raise ValueError, IndexError; may allocate; escapes paths
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 064fa3584a9e6c41bd87836eb038e8b1
+cpp-interface 73340625808b3f35bf3dd05d1c8de905

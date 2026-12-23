@@ -50,6 +50,10 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(st
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_read)(std::int64_t, std::int64_t,
                                                                          std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_read_to)(std::int64_t,
+                                                                            const char *,
+                                                                            std::int64_t,
+                                                                            std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_seek)(std::int64_t, std::int64_t,
                                                                          std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_truncate)(std::int64_t,
@@ -242,6 +246,27 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(snakehe
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read(static_cast<std::int64_t>(a0.low_bits()),
                                                                           static_cast<std::int64_t>(a1.low_bits()),
                                                                           static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.sys_read_to (linked): sys_read_to(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(snakehead::Int a0,
+                                                                            const snakehead::ffi::CData* a1,
+                                                                            snakehead::Int a2,
+                                                                            snakehead::Int a3) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_read_to(static_cast<std::int64_t>(a0.low_bits()),
+                                                                             reinterpret_cast<const char *>(a1->data),
+                                                                             static_cast<std::int64_t>(a2.low_bits()),
+                                                                             static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_seek (linked): sys_seek(int64_t, int64_t, int64_t) -> int64_t

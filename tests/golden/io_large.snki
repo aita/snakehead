@@ -1,0 +1,6 @@
+snakehead-interface 1
+module io_large (io_large.py)
+imports io os
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
+def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
+cpp-interface 3e6f9824282a03968f706cb00c2e4b10

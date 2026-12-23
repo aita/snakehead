@@ -4,4 +4,4 @@ imports io os.path snakehead_files snakehead_osbase
 def mkdir(path: PathLike | str, mode: int) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
 def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt; may allocate; escapes name, mode
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface d3650a2166c4df3d9c7f3723e4d697e0
+cpp-interface e4cbd184f6834d822420bc89c86fe1d9

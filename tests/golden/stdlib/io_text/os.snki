@@ -6,4 +6,4 @@ def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise
 def unlink(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def remove(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 3e5f31f357046a4a58f3dd604227af79
+cpp-interface 7d37882d17b89436d49c580dd6a6c6a4

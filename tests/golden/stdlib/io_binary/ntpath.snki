@@ -4,4 +4,4 @@ imports snakehead_files snakehead_osbase
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface a5783b6e2a366994376c5a3abe569891
+cpp-interface f8eee8c85f8d5cd7422133ba8013f05f

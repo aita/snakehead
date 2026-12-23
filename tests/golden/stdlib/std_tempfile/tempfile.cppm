@@ -94,6 +94,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_(snakehe
                                                                          snakehead::Int a1,
                                                                          snakehead::Int a2) noexcept;
 
+// snakehead_system.lib.sys_read_to (linked): sys_read_to(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(snakehead::Int a0,
+                                                                            const snakehead::ffi::CData* a1,
+                                                                            snakehead::Int a2,
+                                                                            snakehead::Int a3) noexcept;
+
 // snakehead_system.lib.sys_seek (linked): sys_seek(int64_t, int64_t, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_seek_(snakehead::Int a0,
                                                                          snakehead::Int a1,

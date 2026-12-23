@@ -26,14 +26,20 @@ const Descriptor ByteArrayObject::descriptor{"bytearray", nullptr, &ByteArrayObj
 
 namespace {
 
-// A new bytes object: one allocation, the bytes and a NUL after the header.
-BytesObject* new_bytes_object(std::string_view raw)
+// A new bytes object of n zeros: one allocation, the bytes and a NUL after the header.
+BytesObject* new_zero_bytes(std::size_t n)
 {
-    void* p = allocate(sizeof(BytesObject) + raw.size() + 1);
+    void* p = allocate(sizeof(BytesObject) + n + 1);
     Object* typed = detail::typed_cell<BytesObject>(p);   // the cell is zeroed: the NUL is there
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<BytesObject>(p);
-    o->size = raw.size();
+    o->size = n;
+    return o;
+}
+
+BytesObject* new_bytes_object(std::string_view raw)
+{
+    BytesObject* o = new_zero_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
     return o;
@@ -306,7 +312,7 @@ bytes bytes::make_count(Int n)
     }
     if (!bytes_fit(static_cast<std::uint64_t>(n.value()), max_bytes_object, "byte string is too large")) [[unlikely]]
         return bytes();
-    return bytes(std::string(static_cast<std::size_t>(n.value()), '\0'));
+    return n.value() == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(n.value())));
 }
 
 bytes bytes::make_ints(const list<Int>& xs)

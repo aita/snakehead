@@ -553,6 +553,22 @@ class FileIO(RawIOBase):
             check_signals()   # (one that came with the last bytes)
         return ffi.buffer(lib.sys_data(), r)[:]
 
+    def _whole(self, n: int) -> bytes:
+        """The next n bytes of a file on a disk, or what there is, read where they stay."""
+        data = bytes(n)
+        at = 0
+        while at < n:
+            r = lib.sys_read_to(self._fd, data, at, n - at)
+            if r == EINTR:
+                check_signals()
+                continue
+            if r < 0:
+                raise os_error(r)
+            if r == 0:
+                return data[:at]
+            at += r
+        return data
+
     def read(self, size: int | None = -1, /) -> bytes:
         """Read at most size bytes, returned as bytes.
 
@@ -580,7 +596,8 @@ class FileIO(RawIOBase):
         self._check_closed()
         if not self._flags & _READ:
             raise UnsupportedOperation("File not open for reading")
-        first = self._take(lib.sys_size_left(self._fd) + 1)
+        left = lib.sys_size_left(self._fd)
+        first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left + 1)
         if not first:
             return first
         n = max(len(first), 65536)

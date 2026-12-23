@@ -14,4 +14,4 @@ def expandvars(path: PathLike | str) -> str: may raise IndexError; may allocate;
 def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 506b1b2829ed908332526d9f9eca8f34
+cpp-interface c1cfeaf13a0a361dcb80f8b1a62caf6b

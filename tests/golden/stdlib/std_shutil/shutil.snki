@@ -4,7 +4,7 @@ imports snakehead_sys io fnmatch os stat snakehead_files os.path
 class Error(OSError): heap
 class SameFileError(Error): heap
 class SpecialFileError(OSError): heap
-def copyfileobj(fsrc: TextIOBase | _BinaryBase, fdst: TextIOBase | _BinaryBase, length: int) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError, MemoryError, OverflowError; may allocate; escapes length
+def copyfileobj(fsrc: TextIOBase | _BinaryBase, fdst: TextIOBase | _BinaryBase, length: int) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, IndexError, UnicodeEncodeError; may allocate; escapes length
 def _samefile(src: str, dst: str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError; may allocate; escapes src, dst
 def copyfile(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, shutil.SameFileError, shutil.SpecialFileError, OSError, IndexError, MemoryError, OverflowError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
 def copymode(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> None: may raise Exception, LookupError, UnicodeDecodeError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes src, dst
@@ -21,7 +21,7 @@ def _rmdir(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeErr
 def _list(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
 def rmtree(path: PathLike | str, ignore_errors: bool, onexc: Callable[[Callable[[str], None], str, BaseException], None] | None) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, RecursionError; may allocate; escapes path
 def move(src: PathLike | str, dst: PathLike | str, copy_function: Callable[[str, str], str] | None) -> str: may raise Exception, LookupError, UnicodeDecodeError, ValueError, UnicodeEncodeError, OSError, IndexError, shutil.Error, MemoryError, OverflowError, KeyError, RecursionError, KeyboardInterrupt, BaseException, shutil.SameFileError, shutil.SpecialFileError, io.UnsupportedOperation, TypeError, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
-def _destinsrc(src: str, dst: str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, BaseException; may allocate; escapes src, dst
+def _destinsrc(src: str, dst: str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, MemoryError, OverflowError, BaseException; may allocate; escapes src, dst
 class usage: heap
   field total: int
   field used: int
@@ -34,4 +34,4 @@ def get_terminal_size(fallback: tuple[int, int]) -> terminal_size: may raise Exc
 def _access_check(fn: str, mode: int) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError; may allocate; escapes fn, mode
 def which(cmd: PathLike | str, mode: int, path: PathLike | str | None) -> str | None: may raise IndexError, MemoryError, OverflowError, KeyError, ValueError, Exception, LookupError, UnicodeEncodeError; may allocate; escapes cmd, mode, path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface cd456b5cd5c7f00c4ce7b83f8449bcaf
+cpp-interface cef8f37e0346bb28b710aba3ee9f3e05

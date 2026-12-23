@@ -6,4 +6,4 @@ def _rmdir(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeErr
 def _list(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
 def rmtree(path: PathLike | str, ignore_errors: bool, onexc: Callable[[Callable[[str], None], str, BaseException], None] | None) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, BaseException, MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 4c53e369a683601d93edc2da7f8721d7
+cpp-interface 226acaa19ee8fee1ead0be4de87092e0

@@ -37,6 +37,7 @@ ffibuilder.cdef("""
     int64_t sys_size_left(int64_t fd);
     int64_t sys_isatty(int64_t fd);
     int64_t sys_read(int64_t fd, int64_t n, int64_t waits);
+    int64_t sys_read_to(int64_t fd, const char *to, int64_t at, int64_t n);
     int64_t sys_seek(int64_t fd, int64_t offset, int64_t whence);
     int64_t sys_truncate(int64_t fd, int64_t size);
 
@@ -443,6 +444,22 @@ static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
             return -sys_code(EINTR);
     }
     r = (int64_t)read((int)fd, sys_bytes, (size_t)n);
+#endif
+    return r < 0 ? sys_error() : r;
+}
+
+/* The same of a file on a disk, into to[at .. at + n): a bytes io has just made and nothing else has
+   seen, so that a large file is not copied once more */
+static int64_t sys_read_to(int64_t fd, const char *to, int64_t at, int64_t n)
+{
+    int64_t r = -1;
+    char *into = (char *)(uintptr_t)to + at;
+    if (n > (1 << 30))
+        n = 1 << 30;
+#if defined(_WIN32)
+    SYS_QUIET(r = _read((int)fd, into, (unsigned)n));
+#else
+    r = (int64_t)read((int)fd, into, (size_t)n);
 #endif
     return r < 0 ? sys_error() : r;
 }

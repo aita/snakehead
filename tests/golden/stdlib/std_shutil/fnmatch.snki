@@ -1,6 +1,6 @@
 snakehead-interface 1
 module fnmatch (../../stdlib/fnmatch.py)
 imports os snakehead_glob os.path
-def filter(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, KeyError, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes pat
+def filter(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError; may allocate; escapes pat
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 cpp-interface 727bdb11238f75b292ba53033c4c49d7
