@@ -33,6 +33,7 @@ ROOT = RUNTIME.parent
 
 sys.path.insert(0, str(HERE))
 import profiles  # noqa: E402 (runtime/vm/profiles.py)
+import system  # noqa: E402 (runtime/vm/system.py)
 
 
 def newest_header() -> float:
@@ -142,6 +143,10 @@ def main() -> int:
     else:
         sources = sorted((RUNTIME / "src").glob("*.cpp"))
     sources += [RUNTIME / "src" / "gc" / "mini.cpp"]
+    if a.profile == "desktop":
+        # the functions of the system that stdlib/ calls: their C unit, and the VM's natives for them
+        c_unit, natives = system.write(objdir)
+        sources.append(natives)
     hosts = [pathlib.Path(s) for s in a.host_source if not s.endswith((".cppm", ".ixx"))]
     if a.host_glue:
         hosts.append(pathlib.Path(a.host_glue))
@@ -170,6 +175,13 @@ def main() -> int:
         sys.stderr.write("\n".join(errors))
         return 1
     results = [(o, "") for o in objects] + results
+    if a.profile == "desktop":
+        unit = objdir / "system_unit.o"
+        if not unit.exists() or unit.stat().st_mtime < c_unit.stat().st_mtime:
+            r = subprocess.run([a.cxx, "-x", "c", "-std=c11", "-O2", "-g", "-c", str(c_unit), "-o", str(unit)])
+            if r.returncode != 0:
+                return 1
+        results.append((unit, ""))
     exe = out / "shvm"
     r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
     if r.returncode != 0:

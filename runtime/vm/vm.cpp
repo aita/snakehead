@@ -63,6 +63,9 @@ import snakehead;
 #include "vm_host.hpp"
 // the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
 [[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
+// the standard library's functions of the system ("sys:" and the name), where shvm is built with
+// them (runtime/vm/system.py): not on a microcontroller
+[[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_system_natives[];
 // the host exception classes the program uses (the glue's), if any
 [[gnu::weak]] extern const snakehead::vm::host::Class snakehead_vm_host_classes[];
 // the program's image linked into an executable whose host drives it (build(main=...): the glue
@@ -2429,8 +2432,8 @@ Native native_named(const std::string& n)
             return e.fn;
     // a host function's ("host:" and its C++ name): the glue's (vm_host.hpp), where shvm was
     // built with one (its words are this file's)
-    if (snakehead_vm_host_natives != nullptr)
-        for (const host::Entry* e = snakehead_vm_host_natives; e->name != nullptr; e++)
+    for (const host::Entry* e : {+snakehead_vm_host_natives, +snakehead_vm_system_natives})
+        for (; e != nullptr && e->name != nullptr; e++)
             if (n == e->name)
                 return reinterpret_cast<Native>(e->fn);
     return nullptr;

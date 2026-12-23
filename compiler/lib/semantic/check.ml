@@ -2923,7 +2923,7 @@ and call_builtin_fn fs loc n args kws =
   | "hasattr" | "getattr" -> attr_builtin fs loc n args kws
   | "vars" -> builtin_vars fs loc args kws
   | "setattr" -> error loc "setattr() is supported only as a statement of its own"
-  | "open" -> error loc "%s" Stdmods.open_message
+  | "open" -> error loc "%s" (Stdmods.open_message ())
   | "eval" | "exec"
   | "list" | "dict" | "set" | "tuple" ->
     error loc "%s() is not supported yet" n

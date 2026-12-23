@@ -159,10 +159,11 @@ void fault_encode(const char* codec, std::string_view text, const std::vector<ch
 
 // -- error handlers -----------------------------------------------------------------
 
-// The handlers Snakehead applies: CPython's "strict", "ignore", "replace" and
-// "backslashreplace". Any other name is looked up only when the codec meets an error (CPython
+// The handlers Snakehead applies: CPython's "strict", "ignore", "replace", "backslashreplace",
+// "surrogateescape" (a byte that is not text is a surrogate, U+DC80 to U+DCFF, and back) and
+// "surrogatepass" (utf-8 takes surrogates as other characters). Any other name is looked up only when the codec meets an error (CPython
 // does the same), and is its LookupError then.
-enum class Handler : std::uint8_t { Strict, Ignore, Replace, BackslashReplace, Unknown };
+enum class Handler : std::uint8_t { Strict, Ignore, Replace, BackslashReplace, SurrogateEscape, SurrogatePass, Unknown };
 
 Handler handler_named(std::string_view h)
 {
@@ -174,6 +175,10 @@ Handler handler_named(std::string_view h)
         return Handler::Replace;
     if (h == "backslashreplace")
         return Handler::BackslashReplace;
+    if (h == "surrogateescape")
+        return Handler::SurrogateEscape;
+    if (h == "surrogatepass")
+        return Handler::SurrogatePass;
     return Handler::Unknown;
 }
 
@@ -225,6 +230,29 @@ void append_utf8(std::string& out, char32_t c)
     }
 }
 
+// surrogateescape on the run points[i, end) an encoder could not take: the bytes of those at its
+// start that stand for one; gives where the first that does not is (end: none)
+std::size_t append_escaped_bytes(std::string& out, const std::vector<char32_t>& points, std::size_t i, std::size_t end)
+{
+    for (; i < end && points[i] >= 0xDC80 && points[i] <= 0xDCFF; ++i)
+        out += static_cast<char>(points[i] - 0xDC00);
+    return i;
+}
+
+// The length of the ASCII text s starts with
+std::size_t ascii_prefix(std::string_view s, std::size_t from = 0)
+{
+    std::size_t i = from;
+    for (std::uint64_t w; i + sizeof w <= s.size(); i += sizeof w) {
+        std::memcpy(&w, s.data() + i, sizeof w);
+        if ((w & 0x8080808080808080u) != 0)
+            break;
+    }
+    while (i < s.size() && static_cast<unsigned char>(s[i]) < 0x80)
+        ++i;
+    return i;
+}
+
 // One byte or a narrow code point: ASCII (limit 128) or Latin-1 (256), with an error handler:
 // a run of code points the codec cannot take is the error range (as in CPython's message), and
 // "replace" writes one '?' per code point of it, "backslashreplace" its escapes
@@ -232,10 +260,7 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
                          std::string_view hname)
 {
     const std::string_view t = s.view();
-    bool ascii = true;
-    for (const char c : t)
-        ascii = ascii && static_cast<unsigned char>(c) < 0x80;
-    if (ascii)
+    if (ascii_prefix(t) == t.size())
         return bytes(t);
     const std::vector<char32_t> points = points_of(t);
     std::string out;
@@ -257,6 +282,11 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
         case Handler::BackslashReplace:
             for (std::size_t k = i; k < end; ++k)
                 append_escape(out, points[k]);
+            break;
+        case Handler::SurrogateEscape: i = append_escaped_bytes(out, points, i, end); [[fallthrough]];
+        case Handler::SurrogatePass:
+            if (i < end)
+                return fault_encode(codec, t, points, i, end, why), bytes();
             break;
         }
         i = end;
@@ -700,9 +730,13 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
 {
     const std::size_t n = s.size();
     const auto at = [&](std::size_t i) { return static_cast<unsigned char>(s[i]); };
+    const std::size_t ascii = ascii_prefix(s);
+    if (ascii == n)
+        return str(s);
     std::string out;
     out.reserve(n);
-    const auto failed = [&](std::size_t start, std::size_t end, const char* why) {
+    // (surrogatepass goes on after the three bytes of the surrogate at start: `end` says where)
+    const auto failed = [&](std::size_t start, std::size_t& end, const char* why) {
         switch (handler) {
         case Handler::Strict: fault_decode("utf-8", s, start, end, why); return false;
         case Handler::Unknown: fault_handler(hname); return false;
@@ -712,14 +746,25 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
             for (std::size_t k = start; k < end; ++k)
                 append_byte_escape(out, at(k));
             break;
+        case Handler::SurrogateEscape:
+            for (std::size_t k = start; k < end; ++k)
+                append_utf8(out, 0xDC00u + at(k));
+            break;
+        case Handler::SurrogatePass:
+            if (start + 2 >= n || at(start) != 0xED || (at(start + 1) & 0xE0) != 0xA0 || (at(start + 2) & 0xC0) != 0x80)
+                return fault_decode("utf-8", s, start, end, why), false;
+            out.append(s.data() + start, 3);
+            end = start + 3;
+            break;
         }
         return true;
     };
     for (std::size_t i = 0; i < n;) {
         const unsigned char c = at(i);
         if (c < 0x80) {
-            out += s[i];
-            ++i;
+            const std::size_t end = ascii_prefix(s, i);
+            out.append(s.data() + i, end - i);
+            i = end;
             continue;
         }
         int need;
@@ -739,9 +784,10 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
             else if (c == 0xF4)
                 hi = 0x8F;
         } else {
-            if (!failed(i, i + 1, "invalid start byte"))
+            std::size_t end = i + 1;
+            if (!failed(i, end, "invalid start byte"))
                 return str();
-            ++i;
+            i = end;
             continue;
         }
         std::size_t end = i;
@@ -788,6 +834,8 @@ str decode_ascii_with(std::string_view s, Handler handler, std::string_view hnam
         case Handler::Ignore: break;
         case Handler::Replace: out += "\xEF\xBF\xBD"; break;
         case Handler::BackslashReplace: append_byte_escape(out, ch); break;
+        case Handler::SurrogateEscape: append_utf8(out, 0xDC00u + ch); break;
+        case Handler::SurrogatePass: fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
         }
     }
     return str(out);
@@ -842,10 +890,9 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
     const std::string_view t = s.view();
     // a lone surrogate (chr(0xD800)) is the three-byte form ED A0..BF xx
     bool surrogate = false;
-    for (std::size_t i = 0; i + 1 < t.size(); ++i)
-        if (static_cast<unsigned char>(t[i]) == 0xED && static_cast<unsigned char>(t[i + 1]) >= 0xA0)
-            surrogate = true;
-    if (!surrogate)
+    for (std::size_t i = t.find('\xED'); i + 1 < t.size() && i != std::string_view::npos && !surrogate; i = t.find('\xED', i + 1))
+        surrogate = static_cast<unsigned char>(t[i + 1]) >= 0xA0;
+    if (!surrogate || handler == Handler::SurrogatePass)
         return bytes(t);
     const std::vector<char32_t> points = points_of(t);
     std::string out;
@@ -867,6 +914,12 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
         case Handler::BackslashReplace:
             for (std::size_t k = i; k < end; ++k)
                 append_escape(out, points[k]);
+            break;
+        case Handler::SurrogatePass: break;   // (returned above)
+        case Handler::SurrogateEscape:
+            i = append_escaped_bytes(out, points, i, end);
+            if (i < end)
+                return fault_encode("utf-8", t, points, i, end, "surrogates not allowed"), bytes();
             break;
         }
         i = end;

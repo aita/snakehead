@@ -652,6 +652,10 @@ bool collect_step();
 // A whole collection at once (a mark under way is finished first); false when script code runs.
 // Both close the generators the collector handed over afterwards (close_dropped_generators).
 bool collect();
+// Asks for a whole collection at compiled code's next safe point (a job's or a stand-alone program's:
+// under a host, as with any step there, nothing is done before the host collects): for a program out
+// of something that finalizers give back, as io's open() is of descriptors.
+void request_collection() noexcept;
 
 // The generators a collection found dropped while suspended where a cleanup waits (a try with a
 // finally, a with, ...), which the collector keeps and hands over instead of freeing: each one

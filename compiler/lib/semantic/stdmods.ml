@@ -151,7 +151,7 @@ let files = "files and storage come from a host API, a stub named in snakehead.b
 let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables"
 
 let unsupported = [
-  ("os", files); ("io", files); ("pathlib", files); ("shutil", files); ("tempfile", files);
+  ("os", files); ("pathlib", files); ("shutil", files); ("tempfile", files);
   ("subprocess", "a program does not start processes; " ^ files);
   ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
@@ -161,11 +161,21 @@ let unsupported = [
 
 let top n = List.hd (String.split_on_char '.' n)
 
+(* Files and the operating system (docs/design/files.md): open() and these modules, for a program
+   with a generated main, or as build(files=True | False) of snakehead.build says
+   (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
+let files_modules = [ "io" ]
+let files_allowed = ref true
+let files_refused = files ^ "; build(files=True) in snakehead.build gives a program that runs under a host files of its own"
+
 let unsupported_message n =
   (* concurrent.futures is supported: its InterpreterPoolExecutor and Future (jobs, SPEC.md 5.3) *)
   if n = "concurrent.futures" then None else
   (* concurrent's other modules by their own names (concurrent.interpreters) *)
   let m = if top n = "concurrent" && n <> "concurrent" then n else top n in
+  if List.mem m files_modules then
+    if !files_allowed then None else Some (Printf.sprintf "import of %s: this build has no files (%s)" n files_refused)
+  else
   Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n m why)
     (List.assoc_opt (top n) unsupported)
 
@@ -180,6 +190,11 @@ let rec unsupported_imports (body : A.stmt list) : (A.loc * string) list =
        | A.ClassDef c -> unsupported_imports c.cbody
        | _ -> [])
       @ List.concat_map unsupported_imports (W.blocks s)) body
+
+(* The first import of [body] (a module of the program) that a build without files refuses *)
+let check_files (body : A.stmt list) =
+  if not !files_allowed then
+    match unsupported_imports body with (at, why) :: _ -> Syntax.Diag.error at "%s" why | [] -> ()
 
 let within (outer : A.loc) (l : A.loc) =
   (l.line > outer.line || (l.line = outer.line && l.col >= outer.col))
@@ -199,8 +214,11 @@ let explain ~file (l : A.loc) msg =
 (* A module of the program named like an unsupported one: CPython would import its own (os and
    io are loaded before the program runs), so it is an error. *)
 let check_module_name ~pyname =
+  if List.mem (top pyname) [ "io"; "os" ] && not (in_std_module ()) then
+    Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which CPython loads before the program runs (its import gives that one): rename it" (top pyname);
   if List.mem_assoc (top pyname) unsupported then
     Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which Snakehead does not support: rename it" (top pyname)
 
 (* open(): no files. *)
-let open_message = "open() is not supported: " ^ files
+let open_message () =
+  if !files_allowed then "open can only be called here" else "open(): this build has no files (" ^ files_refused ^ ")"

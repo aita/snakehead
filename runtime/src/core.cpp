@@ -160,6 +160,15 @@ void detail::check_store_entry()
 }
 #endif
 
+namespace {
+thread_local bool whole_collection_asked = false;
+}
+void request_collection() noexcept
+{
+    whole_collection_asked = true;
+    snakehead::gc::request_mark();   // (the next safe point calls step())
+}
+
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle
@@ -182,7 +191,8 @@ void shadow::step()
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
     snakehead::gc::set_unrooted_frames(0);
-    const snakehead::gc::Status status = snakehead::gc::collect_step();
+    const bool whole = std::exchange(whole_collection_asked, false);
+    const snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_step();
 #endif
     snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)

@@ -531,6 +531,9 @@ and load_unit ?(again = false) st (u : unit_) =
       let parsed = Syntax.Parse.module_ src in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
+      if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
+      (* open(), which every module sees, is io's *)
+      let parsed = if !Stdmods.files_allowed && u.pyname <> "io" then Syntax.Implicit_import.open_ parsed else parsed in
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
@@ -2256,6 +2259,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
      resolved for the build's target (a WebAssembly build takes only web= entries) *)
   Ffi.reset ();
   Ffi.std_build_file := Stdmods.build_file;
+  Stdmods.files_allowed := Project.has_files project;
   List.iter (fun f ->
       let m = Ffi.read_build_file f in
       if Ffi.is_module m.mname then failwith (Printf.sprintf "snakehead.build: two build files generate the module %s" m.mname);

@@ -168,6 +168,9 @@ let native name = intern !img.natives name (fun () -> name)
    Host_glue), in the order first met. *)
 let host_calls : Host_glue.call list ref = ref []
 
+(* What the C++ names of the wrappers of stdlib/'s own C functions start with (Ffi.wrapper_cpp) *)
+let system_wrapper = "ffi_fn__system_"
+
 (* the native of host call c, the glue's *)
 let host_native (c : Host_glue.call) =
   if not (List.exists (Host_glue.same c) !host_calls) then host_calls := !host_calls @ [ c ];
@@ -1544,7 +1547,7 @@ and dict_iterator fc loc op (dct : expr) mode y d =
 (* a bytes or bytearray native (vm.cpp's "b." ones): the arguments in their order, then a word
    flagging those omitted (None, bit i for argument i) *)
 and bytes_native fc loc name (args : expr list) order d =
-  if not (List.mem name natives_known) then unsupported loc "the built-in %s in the VM" name;
+  if not (List.mem name natives_known || String.starts_with ~prefix:"sys:" name) then unsupported loc "the built-in %s in the VM" name;
   let n = List.length args in
   let base = temps loc fc (n + 1) in
   let arr = Array.of_list args in
@@ -1632,6 +1635,13 @@ and call fc loc ty callee args order d =
        | None -> callee)
     | _ -> callee in
   match callee with
+  | Func ({ extern = Some { cpp; _ }; _ } as f) when String.starts_with ~prefix:system_wrapper cpp ->
+    (* a function of the system that stdlib/ calls (_system): a native of a desktop's shvm
+       (runtime/vm/system.py) *)
+    let base = window fc loc args order in
+    abx fc "CALLN" base (List.length args);
+    word fc (native ("sys:" ^ f.name));
+    if base <> d then abc fc "MOV" d base 0
   | Func ({ extern = Some x; _ } as f) ->
     (* a host function: the glue's native (Host_glue), its arguments' words in a window *)
     host_check loc f;
@@ -1936,7 +1946,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   (* (the element type of a native ending in _t: its type index the last argument) *)
   let ord_elt = ref None in
   let native_call name =
-    if not (List.mem name natives_known) then unsupported loc "the built-in %s in the VM" name;
+    if not (List.mem name natives_known || String.starts_with ~prefix:"sys:" name) then unsupported loc "the built-in %s in the VM" name;
     match !ord_elt with
     | Some t when String.ends_with ~suffix:"_t" name ->
       let n = List.length args in
@@ -2350,6 +2360,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::list_boxed" -> native_call "list.boxed_t"
     | CFunc n when String.starts_with ~prefix:"snakehead::unicode_error_" n -> native_call ("ue." ^ String.sub n 25 (String.length n - 25))
     | CFunc n when String.starts_with ~prefix:"snakehead::os_error_" n -> native_call ("ose." ^ String.sub n 20 (String.length n - 20))
+    (* the operations of cdata that stdlib/ uses with its own C functions *)
+    | CFunc "snakehead::ffi::of_bytes" -> native_call "sys:$of_bytes"
+    | CFunc "snakehead::ffi::buffer" -> native_call "sys:$buffer"
+    | CFunc "snakehead::ffi::buffer_bytes" -> native_call "sys:$buffer_bytes"
+    | CFunc n when String.starts_with ~prefix:("snakehead::ffi::gc<&" ^ system_wrapper) n -> native_call "sys:$gc_file"
+    | CFunc n when String.starts_with ~prefix:"snakehead::ffi::" n -> unsupported loc "snakehead.ffi in the VM"
+    | CFunc "snakehead::check_signals" -> native_call "sys:$check_signals"
+    | CFunc "snakehead::request_collection" -> native_call "vm.collect"
     | CFunc "snakehead::bytes" -> native_call "bytes.new"
     | CFunc "snakehead::bytearray" -> native_call "bytearray.new"
     | CFunc n when String.starts_with ~prefix:"snakehead::bytes::" n || String.starts_with ~prefix:"snakehead::bytearray::" n ->

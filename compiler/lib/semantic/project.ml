@@ -191,6 +191,9 @@ type t = {
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  files : bool option;
+      (** build(files=True | False): whether the program has open() and the modules of the operating
+          system ([has_files]) *)
   vm_profile : string option;
       (** the register VM's options by profile: build(vm_profile="desktop" | "mcu" | "mcu-fast")
           (runtime/vm/profiles.py; shvm's default is desktop) *)
@@ -200,7 +203,11 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
+
+(* Whether the build's program has files: as build(files=) says; else one with a generated main
+   does, and one that runs under a host has the host's (docs/design/files.md) *)
+let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner = None)
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -222,6 +229,7 @@ let read path : t =
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
+            | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "vm_profile" ->
               let prof = str loc "vm_profile" v in
               if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then

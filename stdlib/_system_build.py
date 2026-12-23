@@ -30,14 +30,16 @@ ffibuilder.cdef("""
 
     int64_t sys_open(const char *path, int64_t flags);
     int64_t sys_check(int64_t fd);
+    int64_t sys_close(int64_t fd);
     int64_t sys_size_left(int64_t fd);
     int64_t sys_isatty(int64_t fd);
-    int64_t sys_read(int64_t fd, int64_t n);
+    int64_t sys_read(int64_t fd, int64_t n, int64_t waits);
     int64_t sys_seek(int64_t fd, int64_t offset, int64_t whence);
     int64_t sys_truncate(int64_t fd, int64_t size);
 
     sys_file *file_new(int64_t fd, int64_t closefd);
     void file_free(sys_file *f);
+    int64_t file_crowded(void);
     int64_t file_buffer(sys_file *f, int64_t size);
     int64_t file_pending(sys_file *f);
     int64_t file_put(sys_file *f, const char *data, int64_t start, int64_t n);
@@ -62,6 +64,7 @@ ffibuilder.set_source("_system", r"""
 #include <wchar.h>
 #define SYS_THREAD __declspec(thread)
 #else
+#include <poll.h>
 #include <pthread.h>
 #include <unistd.h>
 #define SYS_THREAD _Thread_local
@@ -220,7 +223,8 @@ static int64_t sys_open(const char *path, int64_t flags)
     return fd < 0 ? sys_error() : fd;
 }
 
-/* Whether fd is a descriptor a file may have: 0, or EBADF, or EISDIR of a directory */
+/* Whether fd is a descriptor a file may have: EBADF, or EISDIR of a directory; 0 for a file on a
+   disk, 1 for one whose read may wait for another program or a person */
 static int64_t sys_check(int64_t fd)
 {
 #if defined(_WIN32)
@@ -229,14 +233,15 @@ static int64_t sys_check(int64_t fd)
     SYS_QUIET(r = _fstat64((int)fd, &st));
     if (r < 0)
         return sys_error();
+    return (st.st_mode & _S_IFMT) != _S_IFREG;
 #else
     struct stat st;
     if (fstat((int)fd, &st) < 0)
         return sys_error();
     if (S_ISDIR(st.st_mode))
         return -EISDIR;
+    return !S_ISREG(st.st_mode);
 #endif
-    return 0;
 }
 
 static int64_t sys_seek(int64_t fd, int64_t offset, int64_t whence)
@@ -278,8 +283,9 @@ static int64_t sys_isatty(int64_t fd)
     return r != 0;
 }
 
-/* Up to n bytes into the thread's buffer: how many, 0 at the end */
-static int64_t sys_read(int64_t fd, int64_t n)
+/* Up to n bytes into the thread's buffer: how many, 0 at the end. [waits]: sys_check's; a Ctrl+C
+   interrupts the wait (the program's handler restarts other calls, but never a poll()). */
+static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
 {
     int64_t r = -1;
     if (n > INT_MAX)
@@ -287,8 +293,21 @@ static int64_t sys_read(int64_t fd, int64_t n)
     if (sys_room((size_t)n) == NULL)
         return -ENOMEM;
 #if defined(_WIN32)
+    SetLastError(0);
     SYS_QUIET(r = _read((int)fd, sys_bytes, (unsigned)n));
+    if (waits && r <= 0 && GetLastError() == ERROR_OPERATION_ABORTED) {
+        Sleep(50);   /* (the console's handler runs on a thread of its own) */
+        return -EINTR;
+    }
 #else
+    if (waits) {
+        struct pollfd p;
+        p.fd = (int)fd;
+        p.events = POLLIN;
+        p.revents = 0;
+        if (poll(&p, 1, -1) < 0 && errno == EINTR)
+            return -EINTR;
+    }
     r = (int64_t)read((int)fd, sys_bytes, (size_t)n);
 #endif
     return r < 0 ? sys_error() : r;
@@ -354,6 +373,27 @@ static void sys_enter(void) { pthread_mutex_lock(&sys_lock); }
 static void sys_leave(void) { pthread_mutex_unlock(&sys_lock); }
 #endif
 
+/* How many hold a descriptor, and how many are a reason to collect: twice those the last finalizer
+   left, 64 at least */
+static int64_t sys_open_count, sys_open_limit = 64;
+
+static void sys_count_closed(void)   /* (under the lock) */
+{
+    sys_open_count--;
+    sys_open_limit = sys_open_count > 32 ? 2 * sys_open_count : 64;
+}
+
+static int64_t file_crowded(void)
+{
+    int64_t crowded;
+    sys_enter();
+    crowded = sys_open_count >= sys_open_limit;
+    if (crowded)
+        sys_open_limit = 2 * sys_open_count;
+    sys_leave();
+    return crowded;
+}
+
 static int64_t file_pending(sys_file *f) { return f->used - f->from; }
 
 /* The unwritten bytes to the system: 0, or an error, which leaves what is not written */
@@ -402,6 +442,7 @@ static sys_file *file_new(int64_t fd, int64_t closefd)
     if (sys_files != NULL)
         sys_files->prev = f;
     sys_files = f;
+    sys_open_count++;
     sys_leave();
     return f;
 }
@@ -412,6 +453,11 @@ static int64_t file_close(sys_file *f)
     int64_t fd = f->fd;
     f->fd = -1;
     f->from = f->used = 0;
+    if (fd >= 0) {
+        sys_enter();
+        sys_count_closed();
+        sys_leave();
+    }
     return fd >= 0 && f->closefd ? sys_close(fd) : 0;
 }
 

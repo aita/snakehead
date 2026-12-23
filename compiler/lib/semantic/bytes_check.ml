@@ -65,13 +65,12 @@ let codec_suffix = function Utf8 -> "utf8" | Ascii -> "ascii" | Latin1 -> "latin
    name and errors as str values (runtime: encode_named, decode_named), for a computed name or
    errors (a computed errors is warned of: cpython-may-diff). A literal name the runtime does not
    have is an error (CPython may have the codec: telling its names apart would need its list),
-   and so is a literal errors naming a handler the runtime does not have ("strict", "ignore",
-   "replace" and "backslashreplace" since). *)
+   and so is a literal errors naming a handler the runtime does not have. *)
 type choice = Known of codec | Named of expr * expr
 
 (* The error handlers the runtime applies *)
 let handler_supported = function
-  | "strict" | "ignore" | "replace" | "backslashreplace" -> true
+  | "strict" | "ignore" | "replace" | "backslashreplace" | "surrogateescape" | "surrogatepass" -> true
   | _ -> false
 
 let codec_choice (chk : chk) what loc (enc : A.expr option) (errs : A.expr option) =
@@ -80,11 +79,11 @@ let codec_choice (chk : chk) what loc (enc : A.expr option) (errs : A.expr optio
     | None | Some { desc = A.Constant (A.Str "strict"); _ } -> true
     | Some { desc = A.Constant (A.Str s); loc } ->
       if handler_supported s then false
-      else error loc "errors='%s' is not supported yet (Snakehead has 'strict', 'ignore', 'replace' and 'backslashreplace')" s
+      else error loc "errors='%s' is not supported yet (Snakehead has 'strict', 'ignore', 'replace', 'backslashreplace', 'surrogateescape' and 'surrogatepass')" s
     | Some (e : A.expr) ->
       Syntax.Diag.warn Syntax.Diag.May_diff e.loc
-        ~hint:"pass one of \"strict\", \"ignore\", \"replace\" or \"backslashreplace\" as a literal, or handle the error with try/except"
-        "errors given when the program runs: Snakehead has the handlers \"strict\", \"ignore\", \"replace\" and \"backslashreplace\", so a CPython handler such as \"surrogateescape\" raises LookupError where CPython applies it";
+        ~hint:"pass one of \"strict\", \"ignore\", \"replace\", \"backslashreplace\", \"surrogateescape\" or \"surrogatepass\" as a literal, or handle the error with try/except"
+        "errors given when the program runs: Snakehead has the handlers \"strict\", \"ignore\", \"replace\", \"backslashreplace\", \"surrogateescape\" and \"surrogatepass\", so a CPython handler such as \"xmlcharrefreplace\" raises LookupError where CPython applies it";
       false in
   let known =
     match enc with

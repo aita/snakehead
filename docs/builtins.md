@@ -364,7 +364,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
     the codec meets an error, and an unsupported one is then the LookupError of an unknown
     handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
     catchable.
-  - The handlers "strict" (the default), "ignore", "replace" and "backslashreplace" are applied,
+  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace",
+    "surrogateescape" and "surrogatepass" are applied,
     for a literal `errors` too (which is compiled to the named path): "ignore" drops
     the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
     and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
@@ -379,7 +380,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   - Differences from CPython: CPython's other codecs (utf-16, cp1252, ...) are unknown here, so
     a computed name of one raises LookupError (`unknown encoding`) where CPython encodes, and
     its non-text codecs (rot13, base64) give CPython's other LookupError text; a computed
-    `errors` naming one of CPython's other handlers ("surrogateescape", "xmlcharrefreplace", ...)
+    `errors` naming one of CPython's other handlers ("xmlcharrefreplace", "namereplace", ...)
     raises LookupError where the codec meets an error, where CPython applies it
     (`tests/expect/bytes/error_handler_unsupported.py`).
 - **Decoding and encoding errors**: decoding errors are CPython's UnicodeDecodeError (`'utf-8'
@@ -399,7 +400,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
 **Left out** (each an error that says so):
 - `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
   `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
-- error handlers other than `"strict"`, codecs other than the three (above);
+- the other error handlers, codecs other than the three (above);
 - `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
   `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be
   read by a job, as a str one);

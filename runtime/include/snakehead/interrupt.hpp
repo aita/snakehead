@@ -93,6 +93,10 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
     return true;
 }
 
+// A safe point that a module of stdlib/ takes itself, whose functions have none of their own: after a
+// call of the system that a signal interrupted, before it is made again (io; PEP 475).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void check_signals() { static_cast<void>(safepoint()); }
+
 // The depth count of a function's entry (enter(), errors.hpp) with its safe point: the one branch
 // taken out of line tells the two apart.
 [[nodiscard]] SNAKEHEAD_INLINE bool enter_and_poll()
