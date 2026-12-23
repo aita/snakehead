@@ -1788,6 +1788,18 @@ let inference (p : program) : (unit_ * inferred) list =
             | None when g.fbody <> fn.fbody && not (List.exists has_param (g.fparams @ [ g.fret ])) -> (u, Infer_different "a list literal's element type")
             | None -> (u, Infer_same holes)) all
 
+(* What the source leaves to inference in a unit: unannotated parameters (not self) and return
+   type, and the locals the compiler's inference writes a hint for *)
+let source_holes u =
+  match !Semantic.Infer.last, source_def u with
+  | Some r, Some fd ->
+    let ps = source_params u fd in
+    let self = match u with UMeth _ -> true | UFunc _ | UInit _ | UVal _ -> false in
+    List.length (List.filteri (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0)) ps)
+    + (if fd.returns = None && (match u with UInit _ | UVal _ -> false | UFunc _ | UMeth _ -> true) then 1 else 0)
+    + List.length (List.filter (fun (v : Semantic.Infer.var_fill) -> v.vqual = unit_qual u) r.vars)
+  | _ -> 0
+
 let inference_report (p : program) : string list * bool =
   let vs = inference p in
   let line (u, v) = unit_name u ^ ": " ^ match v with
@@ -1798,7 +1810,7 @@ let inference_report (p : program) : string list * bool =
       "not inferred (outside the verified inference: "
       ^ String.concat ", " (List.map (fun (n, c, _) -> match c with Local_hole -> n | Unseen_param -> n ^ " (no call seen)") xs) ^ ")"
     | Infer_different d -> "DIFFERENT: " ^ d
-    | Infer_outside why -> "outside the slice (" ^ why ^ ")" in
+    | Infer_outside why -> "outside the slice (" ^ why ^ ")" ^ (match source_holes u with 0 -> "" | k -> Printf.sprintf ", %d hole%s left to the compiler's inference" k (if k = 1 then "" else "s")) in
   let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
   let summary = Printf.sprintf "formal inference: %d the same (%d with holes inferred), %d not inferred, %d different, %d outside the slice"
       (n (function Infer_same _ -> true | (Infer_failed _ | Infer_different _ | Infer_outside _) -> false))
