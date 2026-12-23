@@ -48,6 +48,12 @@ let dict_keys_list (x : expr) =
                  (TDictView (VKeys, k, v)) x.loc [ x ])
   | _ -> x
 
+(* d.keys() of a dict: the live view of its keys, which iter(d) walks *)
+let dict_keys_view (x : expr) =
+  match x.ty with
+  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
+  | _ -> x
+
 (* as_seq, also of a dict (its keys) *)
 let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
@@ -256,7 +262,8 @@ let require_hashable ?(decl = false) what loc t =
      if not (generic_of c).hashed then Implicit.touch ();
      (generic_of c).hashed <- true
    | _ -> ());
-  if not (if decl then hashable_decl t else hashable t) then
+  ignore decl;
+  if not (hashable_decl t) then
     match what with
     | `Key -> error loc "dict keys must be %s yet" hashable_kinds
     | `Elt -> error loc "set elements must be %s yet" hashable_kinds
@@ -353,6 +360,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name (("dict_keys" | "dict_values" | "dict_items") as n); _ }, { desc = A.Tuple [ k; v ]; _ })
+    when Stdmods.in_std_module () && Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
+    (* a standard module's method giving a view of the dict it holds (_collections_abc's names) *)
+    TDictView ((match n with "dict_keys" -> VKeys | "dict_values" -> VValues | _ -> VItems), ann_ty menv k, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "Iterable"; _ }, t) when Stdmods.in_std_module () ->
     (* a standard module's parameter: an iterator, which a call makes of a list or a str
        (Check.infer_generic), as CPython's C code calls iter() on what it is given *)

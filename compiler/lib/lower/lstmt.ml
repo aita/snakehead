@@ -437,7 +437,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let t = match l.e with
         | Call (Builtin { bk = DictView view; _ }, [ d ], _) ->
           let dt = cty d.ty in
-          Printf.sprintf "%s::view<%s::%s>" dt dt
+          Printf.sprintf (if has_type_var l.ty then "typename %s::template view<typename %s::%s>" else "%s::view<%s::%s>") dt dt
             (match view with "keys" -> "Key" | "values" -> "Value" | _ -> "Item")
         | _ -> cty l.ty in
       split pre

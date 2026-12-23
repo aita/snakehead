@@ -1,0 +1,12 @@
+snakehead-interface 1
+module std_defaultdict (std_defaultdict.py)
+imports collections
+class P: heap
+  field n: int
+  def __init__() -> None: may raise RecursionError; noalloc
+def seven() -> int: may raise RecursionError; noalloc
+def group(words: list[str]) -> defaultdict[int, list[str]]: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt, KeyError; may allocate
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, IndexError, StopIteration; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, IndexError, StopIteration; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError, IndexError, StopIteration; may allocate
+cpp-interface 43bd423c5ed5b9ce835ddbd6486a3aa9

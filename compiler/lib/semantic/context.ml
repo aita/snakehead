@@ -77,6 +77,9 @@ module Hidden = struct
   (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
   let item_key (loc : A.loc) = h (Printf.sprintf "key%d_%d" loc.line loc.col)
 
+  (* the item that statement changes *)
+  let aug_item (loc : A.loc) = h (Printf.sprintf "aug_item%d_%d" loc.line loc.col)
+
   let prop_value (loc : A.loc) = h (Printf.sprintf "value%d_%d" loc.line loc.col)
 
   (* parameter [k] of the lambda that passes a function with default values where a Callable of

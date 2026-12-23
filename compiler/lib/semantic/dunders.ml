@@ -68,3 +68,25 @@ let rec may_iterate ~builtin (e : A.expr) =
   | A.Call ({ desc = A.Attribute (b, _); _ }, _, _) -> may_iterate ~builtin b
   | A.Call ({ desc = A.Subscript _; _ }, _, _) | A.BinOp _ -> true
   | _ -> false
+
+(* A standard module's class that is a dict in CPython (collections.defaultdict, OrderedDict and
+   Counter) and holds one here: its method giving that dict, where the language or a method of
+   such a class reads a dict (dict(d), d == {...}, c.update(d)). *)
+let as_dict (t : ty) =
+  match t with
+  | TClass c when trusted c && find t "_as_dict" <> None -> Some c
+  | _ -> None
+
+(* The keyword parameter of such a class's method that takes a dict given where its iterable is
+   (overloads of methods are not supported yet): `Counter({"a": 1})` is Counter(_mapping={"a": 1}). *)
+let mapping_param = "_mapping"
+
+(* The text of a class given as a defaultdict's default_factory, which its repr shows. *)
+let shown_param = "_shown"
+
+(* The element type of an Iterable[T] parameter (an iterator's type), or of an `Iterable[T] | None`
+   one whose None is only its default. *)
+let iterable_param (t : ty) =
+  match t with
+  | TIter t | TOptional (TIter t) | TUnion [ TIter t; TNone ] -> Some t
+  | _ -> None

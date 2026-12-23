@@ -1,0 +1,59 @@
+[../../stdlib/collections.py]
+_Link.__init__: noraise; noalloc
+_links: may raise RuntimeError; may allocate: line 446 is a generator, whose call allocates its frame
+_links_reversed: may raise RuntimeError; may allocate: line 457 is a generator, whose call allocates its frame
+odict_keys.__init__: noraise; noalloc
+odict_keys.__len__: noraise; noalloc
+odict_keys.__iter__: noraise; noalloc
+odict_keys.__reversed__: noraise; noalloc
+odict_keys.__contains__: may raise ValueError; noalloc
+odict_keys.__repr__: may raise RuntimeError, ValueError, KeyError; may allocate: line 487 calls OrderedDict._as_dict, which allocates a dict (line 554)
+odict_values.__init__: noraise; noalloc
+odict_values.__len__: noraise; noalloc
+odict_values.__iter__: noraise; noalloc
+odict_values.__reversed__: noraise; noalloc
+odict_values.__contains__: may raise RuntimeError, ValueError, KeyError; may allocate: line 508 calls OrderedDict._as_dict, which allocates a dict (line 554)
+odict_values.__repr__: may raise RuntimeError, ValueError, KeyError; may allocate: line 511 calls OrderedDict._as_dict, which allocates a dict (line 554)
+odict_items.__init__: noraise; noalloc
+odict_items.__len__: noraise; noalloc
+odict_items.__iter__: noraise; noalloc
+odict_items.__reversed__: noraise; noalloc
+odict_items.__repr__: may raise RuntimeError, ValueError, KeyError; may allocate: line 532 calls OrderedDict._as_dict, which allocates a dict (line 554)
+OrderedDict.__init__: may raise RuntimeError, KeyError, ValueError; may allocate: line 543 allocates a dict
+OrderedDict._dict: noraise; noalloc
+OrderedDict._as_dict: may raise RuntimeError, ValueError, KeyError; may allocate: line 554 allocates a dict
+OrderedDict._append: noraise; may allocate: line 565 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
+OrderedDict._unlink: noraise; may allocate: line 578 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
+OrderedDict.__len__: noraise; noalloc
+OrderedDict.__iter__: noraise; noalloc
+OrderedDict.__reversed__: noraise; noalloc
+OrderedDict.__contains__: may raise ValueError; noalloc
+OrderedDict.__getitem__: may raise KeyError, ValueError; noalloc
+OrderedDict.__setitem__: may raise ValueError; may allocate: line 597 allocates a _Link object (its field key is a K)
+OrderedDict.__delitem__: may raise ValueError, IndexError, KeyError; may allocate: line 604 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 578)
+OrderedDict.__repr__: may raise RuntimeError, ValueError, KeyError; may allocate: line 609 calls OrderedDict._as_dict, which allocates a dict (line 554)
+OrderedDict.keys: noraise; may allocate: line 613 allocates a odict_keys object (it escapes: returned at line 613)
+OrderedDict.values: noraise; may allocate: line 617 allocates a odict_values object (it escapes: returned at line 617)
+OrderedDict.items: noraise; may allocate: line 621 allocates a odict_items object (it escapes: returned at line 621)
+OrderedDict.update: may raise RuntimeError, KeyError, ValueError; may allocate: line 627 calls OrderedDict.__setitem__, which allocates a _Link object (its field key is a K) (line 597)
+OrderedDict.clear: noraise; may allocate: line 638 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
+OrderedDict.pop: may raise ValueError, IndexError, KeyError; may allocate: line 649 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 578)
+OrderedDict.popitem: may raise KeyError, ValueError, IndexError; may allocate: line 660 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 578)
+OrderedDict.move_to_end: may raise KeyError, ValueError; may allocate: line 672 calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 578)
+OrderedDict.setdefault: may raise ValueError, KeyError; may allocate: line 692 calls OrderedDict.__setitem__, which allocates a _Link object (its field key is a K) (line 597)
+OrderedDict.copy: may raise RuntimeError, ValueError, KeyError; may allocate: line 697 calls OrderedDict._as_dict, which allocates a dict (line 554)
+OrderedDict.__copy__: may raise RuntimeError, ValueError, KeyError; may allocate: line 701 calls OrderedDict.copy, which calls OrderedDict._as_dict, which allocates a dict (line 554)
+OrderedDict.__eq__: may raise RuntimeError, KeyError, ValueError; may allocate: line 706 allocates a list
+OrderedDict.__or__: may raise RuntimeError, ValueError, KeyError; may allocate: line 709 calls OrderedDict.copy, which calls OrderedDict._as_dict, which allocates a dict (line 554)
+odict_values___iter__: may raise RuntimeError, KeyError, ValueError; may allocate: line 499 is a generator, whose call allocates its frame
+odict_values___reversed__: may raise RuntimeError, KeyError, ValueError; may allocate: line 503 is a generator, whose call allocates its frame
+odict_items___iter__: may raise RuntimeError, KeyError, ValueError; may allocate: line 523 is a generator, whose call allocates its frame
+odict_items___reversed__: may raise RuntimeError, KeyError, ValueError; may allocate: line 527 is a generator, whose call allocates its frame
+[std_ordered_dict.py]
+show: may raise RuntimeError, ValueError, KeyError; may allocate: line 7 allocates a list
+attempt: may raise ValueError, RuntimeError, KeyError, IndexError; may allocate: line 12 allocates a list
+LRU.__init__: may raise RuntimeError, KeyError, ValueError; may allocate: line 36 allocates a OrderedDict object (it escapes: stored in a field at line 36)
+LRU.get: may raise ValueError, KeyError, IndexError; may allocate: line 40 calls OrderedDict.move_to_end, which calls OrderedDict._unlink, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 578)
+main: may raise RuntimeError, ValueError, KeyError, IndexError; may allocate: line 50 allocates a list
+$init: may raise RuntimeError, ValueError, KeyError, IndexError; may allocate: line 107 calls main, which allocates a list (line 50)
+$start: may raise RuntimeError, ValueError, KeyError, IndexError; may allocate: line 3 calls $init, which calls main, which allocates a list (line 50)

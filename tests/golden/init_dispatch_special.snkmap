@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file init_dispatch_special.cppm init_dispatch_special.py
+20 7 class Seq:
+40 23 class Other(Seq):
+51 28 class Longer(Seq):
+file init_dispatch_special.impl.cpp init_dispatch_special.py
+20 8 def __init__(self) -> None:
+29 9 self.items = [1, 2]
+33 10 self.total = 0
+34 11 self.n = 0
+39 12 for x in self:
+51 13 self.total += x
+l 46 55
+l 56 60
+61 12 for x in self:
+63 14 self.n = len(self)
+f 21 76 8 __init__
+79 16 def __iter__(self) -> Iterator[int]:
+84 17 return iter(self.items)
+f 80 85 16 __iter__
+88 19 def __len__(self) -> int:
+93 20 return len(self.items)
+f 89 94 19 __len__
+111 24 def __iter__(self) -> Iterator[int]:
+116 25 return iter([10, 20])
+f 112 117 24 __iter__
+133 29 def __len__(self) -> int:
+138 30 return 10
+f 134 139 29 __len__
+155 33 def main() -> None:
+177 34 print(Seq().total, Other().total, Longer().total)
+199 35 print(Seq().n, Other().n, Longer().n)
+f 156 220 33 main
+223 38 main()
+f 224 231 1 <module>
