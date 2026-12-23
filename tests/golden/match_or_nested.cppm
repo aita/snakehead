@@ -189,21 +189,21 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 // L107: def shapes(s: Shape | None) -> str:
 snakehead::str shapes(Shape* s);
 
-// L118: def table(d: dict[str, list[int]]) -> list[int]:
+// L120: def table(d: dict[str, list[int]]) -> list[int]:
 snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
                                       snakehead::list<snakehead::Int>> d);
 
-// L130: def loop(ts: list[Ty]) -> list[str]:
+// L132: def loop(ts: list[Ty]) -> list[str]:
 snakehead::list<snakehead::str> loop(snakehead::list<std::variant<TFun*, TInt, TList*, TPair*,
                                      TStr>> ts);
 
-// L143: def params(t: Ty) -> str:
+// L145: def params(t: Ty) -> str:
 snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
-// L153: def ends(ts: tuple[Ty, ...]) -> str:
+// L155: def ends(ts: tuple[Ty, ...]) -> str:
 snakehead::str ends(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts);
 
-// L163: def main() -> None:
+// L165: def main() -> None:
 void main();
 
 }  // namespace snk::match_or_nested

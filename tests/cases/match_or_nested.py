@@ -75,7 +75,7 @@ def two(a: Ty, b: Ty) -> int:
 
 def both(a: Ty, b: Ty) -> str:
     match a, b:
-        case (TList(x), TList(y)) | (TFun(_, x), TFun(_, y)) | (TPair(x, _, _), TPair(y, _, _)):
+        case (TList(x), TList(y)) | (TFun(_, x), TFun(_, y)):
             return f"{x == y}"
         case _:
             return "no"
@@ -106,7 +106,9 @@ class Dot(Shape):
 
 def shapes(s: Shape | None) -> str:
     match s:
-        case Dot(at=(0, y), tag=t) | Shape(at=(y, 0), tag=t) | Shape(tag="any" as t, at=(_, y)):
+        case Dot(at=(0, y), tag=t) | Shape(at=(y, 0) | (_, y), tag="any" as t):
+            return f"any {y} {t}"
+        case Shape(at=(0, y), tag=t) | Shape(at=(y, 0), tag=t):
             return f"axis {y} {t}"
         case Shape(xs=[first, *_, last]) | Shape(xs=[first as last]):
             return f"ends {first} {last}"

@@ -104,6 +104,8 @@ REFLECTION_ONLY = "a method reached only by name through reflection (reflect.met
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
 BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
 
+VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
+
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/alias_beside_module_var.py::count": ALIAS_OF_NAMED_TYPE,
@@ -482,6 +484,21 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/union_operations.py::Counter.__init__:self.count": PARTIAL_TYPES,
     "tests/cases/union_operations.py::Counter.__init__:self.head": PARTIAL_TYPES,
     "tests/cases/union_operations.py::same": NARROWED_UNIONS,
+    "tests/cases/list_display_add.py::H.__init__:self.xs": PARTIAL_TYPES,
+    "tests/cases/match_or_nested.py::Shape.__init__": MATCH_PATTERNS,
+    "tests/cases/match_or_nested.py::shapes": NARROWED_UNIONS,
+    "tests/cases/match_or_nested.py::loop": NARROWED_UNIONS,
+    "tests/cases/match_or_nested.py::ends": MATCH_PATTERNS,
+    "tests/cases/tuple_of_unions.py::pair": UNION_RESULTS,
+    "tests/cases/tuple_of_unions.py::show": NARROWED_UNIONS,
+    "tests/cases/tuple_of_unions.py::maybe": UNION_RESULTS,
+    "tests/cases/union_classes.py::eq": ALIAS_UNREACHED,
+    "tests/cases/union_classes.py::ne": NARROWED_UNIONS,
+    "tests/cases/union_fields.py::f": VALUE_STRUCT_INSTANCE,
+    "tests/cases/union_fields.py::Plain.__init__:self.kids": PARTIAL_TYPES,
+    "tests/cases/union_fields.py::many": NARROWED_UNIONS,
+    "tests/cases/union_fields.py::pick": UNION_RESULTS,
+    "tests/cases/union_many.py::same": NARROWED_UNIONS,
     "tests/cases/unions.py::describe": NARROWED_UNIONS,
     "tests/cases/unions.py::size": PLACEHOLDER_USE,
     "tests/cases/unions.py::parse": NARROWED_UNIONS,

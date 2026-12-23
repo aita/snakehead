@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file match_or_nested.cppm match_or_nested.py
-0 188 main()
+0 190 main()
 61 8 class TInt:
 75 13 class TStr:
 89 18 class TList:
@@ -9,7 +9,7 @@ file match_or_nested.cppm match_or_nested.py
 150 96 class Shape:
 165 103 class Dot(Shape):
 file match_or_nested.impl.cpp match_or_nested.py
-0 188 main()
+0 190 main()
 g 25
 g 31
 g 42
@@ -69,99 +69,102 @@ f 250 543 46 inner
 f 548 615 66 two
 618 76 def both(a: Ty, b: Ty) -> str:
 624 77 match a, b:
-625 78 case (TList(x), TList(y)) | (TFun(_, x), TFun(_, y)) | (TPair(x, _, _), TPair(y, _, _)):
-681 79 return f"{x == y}"
-683 78 case (TList(x), TList(y)) | (TFun(_, x), TFun(_, y)) | (TPair(x, _, _), TPair(y, _, _)):
-684 81 return "no"
-686 77 match a, b:
-f 620 688 76 both
-691 84 def captured_last(t: Ty) -> int:
-696 85 n = 100
-703 86 match t:
-704 87 case TPair(TList(TInt()), _, n) | TPair(_, TList(TInt()), n):
-758 89 case TPair(_, _, 7):
-760 90 n += 1
-763 92 n = -1
-767 93 return n
-f 692 768 84 captured_last
-771 107 def shapes(s: Shape | None) -> str:
-776 108 match s:
-777 109 case Dot(at=(0, y), tag=t) | Shape(at=(y, 0), tag=t) | Shape(tag="any" as t, at=(_, y)):
-839 110 return f"axis {y} {t}"
-841 109 case Dot(at=(0, y), tag=t) | Shape(at=(y, 0), tag=t) | Shape(tag="any" as t, at=(_, y)):
-842 111 case Shape(xs=[first, *_, last]) | Shape(xs=[first as last]):
-883 112 return f"ends {first} {last}"
-885 111 case Shape(xs=[first, *_, last]) | Shape(xs=[first as last]):
-886 113 case None | Shape(xs=[]):
-905 114 return "nothing"
-909 115 return "never"
-f 772 910 107 shapes
-913 118 def table(d: dict[str, list[int]]) -> list[int]:
-919 119 out: list[int] = []
-927 120 match d:
-928 121 case {"a": [x, y]} | {"b": [y, x]}:
-973 122 out = [x, y]
-975 121 case {"a": [x, y]} | {"b": [y, x]}:
-976 123 case {"a": [x]} | {"b": [x], "c": _} if x > 5:
-1013 124 out = [x]
-1016 123 case {"a": [x]} | {"b": [x], "c": _} if x > 5:
-1017 125 case {"c": rest} | {"d": [_, *rest]}:
-1045 126 out = rest
-1049 127 return out
-f 915 1050 118 table
-1053 130 def loop(ts: list[Ty]) -> list[str]:
-1059 131 out = []
-1068 132 for t in ts:
-1072 133 match t:
-1073 134 case TList(TInt()) | TPair(TInt(), _, _):
-1094 135 continue
-1096 134 case TList(TInt()) | TPair(TInt(), _, _):
-1097 136 case TPair(TList(TStr()), _, _) | TFun((), TStr()):
-1131 137 break
-1133 136 case TPair(TList(TStr()), _, _) | TFun((), TStr()):
-1135 139 out.append(inner(t))
-1142 140 return out
-f 1055 1143 130 loop
-1146 143 def params(t: Ty) -> str:
-1151 144 match t:
-1152 145 case TFun((TInt(), *more), _) | TFun((_, TInt(), *more), _):
-1216 146 return f"int first {len(more)} {more}"
-1218 145 case TFun((TInt(), *more), _) | TFun((_, TInt(), *more), _):
-1219 147 case (TFun((x,), _) | TPair(x, _, _)) | TList(TFun((x, _), _)):
-1285 148 return f"one {x}"
-1287 147 case (TFun((x,), _) | TPair(x, _, _)) | TList(TFun((x, _), _)):
-1288 150 return "none"
-1291 144 match t:
-f 1147 1293 143 params
-1296 153 def ends(ts: tuple[Ty, ...]) -> str:
-1304 155 case ():
-1306 156 return "empty"
-1309 157 case (x, *_, y) | (x as y,):
-1319 158 return f"{x} {y}"
-1322 160 return "none"
-f 1297 1327 153 ends
-1330 163 def main() -> None:
-1335 164 i, s = TInt(), TStr()
-1355 165 li, ls = TList(i), TList(s)
-1360 166 f = TFun((i, s), i)
-1367 167 ts: list[Ty] = [i, s, li, ls, f, TFun((), s), TList(li), TFun((), ls), TPair(i, ls, 0), TPair(li, s, 2), TPair(s, li, 3),
-1424 169 print([ints(t) for t in ts])
-1441 170 for t in ts:
-1447 171 print(inner(t), captured_last(t))
-1458 172 print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
-1483 173 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
-1504 174 Shape("s", (1, 1), [9]), Shape("s", (1, 1), [])]:
-1509 173 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
-1516 174 Shape("s", (1, 1), [9]), Shape("s", (1, 1), [])]:
-1518 173 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
-1523 175 print(shapes(sh))
-1530 176 print(shapes(None))
-1537 177 more: list[Ty] = [TFun((s, i, s), s), TFun((s,), s), TList(TFun((s, s), i))]
-1548 178 for t in ts + more:
-1557 179 print(params(t))
-1564 180 print(ends(()), ends((s,)), ends((s, i, li)))
-1586 181 for d in [{"a": [1, 2]}, {"b": [1, 2]}, {"a": [1], "b": [7], "c": [3]}, {"a": [6]}, {"d": [4, 5, 6]}, {"e": [1]}]:
-1605 182 print(table(d))
-1612 183 print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
-1649 184 print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
-f 1331 1685 163 main
+625 78 case (TList(x), TList(y)) | (TFun(_, x), TFun(_, y)):
+667 79 return f"{x == y}"
+669 78 case (TList(x), TList(y)) | (TFun(_, x), TFun(_, y)):
+670 81 return "no"
+672 77 match a, b:
+f 620 674 76 both
+677 84 def captured_last(t: Ty) -> int:
+682 85 n = 100
+689 86 match t:
+690 87 case TPair(TList(TInt()), _, n) | TPair(_, TList(TInt()), n):
+744 89 case TPair(_, _, 7):
+746 90 n += 1
+749 92 n = -1
+753 93 return n
+f 678 754 84 captured_last
+757 107 def shapes(s: Shape | None) -> str:
+762 108 match s:
+763 109 case Dot(at=(0, y), tag=t) | Shape(at=(y, 0) | (_, y), tag="any" as t):
+834 110 return f"any {y} {t}"
+836 109 case Dot(at=(0, y), tag=t) | Shape(at=(y, 0) | (_, y), tag="any" as t):
+837 111 case Shape(at=(0, y), tag=t) | Shape(at=(y, 0), tag=t):
+872 112 return f"axis {y} {t}"
+874 111 case Shape(at=(0, y), tag=t) | Shape(at=(y, 0), tag=t):
+875 113 case Shape(xs=[first, *_, last]) | Shape(xs=[first as last]):
+916 114 return f"ends {first} {last}"
+918 113 case Shape(xs=[first, *_, last]) | Shape(xs=[first as last]):
+919 115 case None | Shape(xs=[]):
+938 116 return "nothing"
+943 117 return "never"
+f 758 944 107 shapes
+947 120 def table(d: dict[str, list[int]]) -> list[int]:
+953 121 out: list[int] = []
+961 122 match d:
+962 123 case {"a": [x, y]} | {"b": [y, x]}:
+1007 124 out = [x, y]
+1009 123 case {"a": [x, y]} | {"b": [y, x]}:
+1010 125 case {"a": [x]} | {"b": [x], "c": _} if x > 5:
+1047 126 out = [x]
+1050 125 case {"a": [x]} | {"b": [x], "c": _} if x > 5:
+1051 127 case {"c": rest} | {"d": [_, *rest]}:
+1079 128 out = rest
+1083 129 return out
+f 949 1084 120 table
+1087 132 def loop(ts: list[Ty]) -> list[str]:
+1093 133 out = []
+1102 134 for t in ts:
+1106 135 match t:
+1107 136 case TList(TInt()) | TPair(TInt(), _, _):
+1128 137 continue
+1130 136 case TList(TInt()) | TPair(TInt(), _, _):
+1131 138 case TPair(TList(TStr()), _, _) | TFun((), TStr()):
+1165 139 break
+1167 138 case TPair(TList(TStr()), _, _) | TFun((), TStr()):
+1169 141 out.append(inner(t))
+1176 142 return out
+f 1089 1177 132 loop
+1180 145 def params(t: Ty) -> str:
+1185 146 match t:
+1186 147 case TFun((TInt(), *more), _) | TFun((_, TInt(), *more), _):
+1250 148 return f"int first {len(more)} {more}"
+1252 147 case TFun((TInt(), *more), _) | TFun((_, TInt(), *more), _):
+1253 149 case (TFun((x,), _) | TPair(x, _, _)) | TList(TFun((x, _), _)):
+1319 150 return f"one {x}"
+1321 149 case (TFun((x,), _) | TPair(x, _, _)) | TList(TFun((x, _), _)):
+1322 152 return "none"
+1325 146 match t:
+f 1181 1327 145 params
+1330 155 def ends(ts: tuple[Ty, ...]) -> str:
+1338 157 case ():
+1340 158 return "empty"
+1343 159 case (x, *_, y) | (x as y,):
+1353 160 return f"{x} {y}"
+1356 162 return "none"
+f 1331 1361 155 ends
+1364 165 def main() -> None:
+1369 166 i, s = TInt(), TStr()
+1389 167 li, ls = TList(i), TList(s)
+1394 168 f = TFun((i, s), i)
+1401 169 ts: list[Ty] = [i, s, li, ls, f, TFun((), s), TList(li), TFun((), ls), TPair(i, ls, 0), TPair(li, s, 2), TPair(s, li, 3),
+1458 171 print([ints(t) for t in ts])
+1475 172 for t in ts:
+1481 173 print(inner(t), captured_last(t))
+1492 174 print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
+1517 175 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
+1538 176 Shape("s", (1, 1), [9]), Shape("s", (1, 1), [])]:
+1543 175 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
+1550 176 Shape("s", (1, 1), [9]), Shape("s", (1, 1), [])]:
+1552 175 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
+1557 177 print(shapes(sh))
+1564 178 print(shapes(None))
+1571 179 more: list[Ty] = [TFun((s, i, s), s), TFun((s,), s), TList(TFun((s, s), i))]
+1582 180 for t in ts + more:
+1591 181 print(params(t))
+1598 182 print(ends(()), ends((s,)), ends((s, i, li)))
+1620 183 for d in [{"a": [1, 2]}, {"b": [1, 2]}, {"a": [1], "b": [7], "c": [3]}, {"a": [6]}, {"d": [4, 5, 6]}, {"e": [1]}]:
+1639 184 print(table(d))
+1646 185 print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+1683 186 print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
+f 1365 1719 165 main
