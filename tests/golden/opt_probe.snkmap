@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file opt_probe.cppm opt_probe.py
-0 75 main()
+0 91 main()
 21 7 class Tally:
-47 47 def turn(k: int) -> int:
+51 62 def turn(k: int) -> int:
 file opt_probe.impl.cpp opt_probe.py
-0 75 main()
+0 91 main()
 g 30
 g 36
 42 11 def add(self, w: str, x: float) -> None:
@@ -34,33 +34,44 @@ f 43 57 11 add
 152 40 a["fig"] = a.get("fig", 0) + 1
 154 41 print(a, list(a))
 f 74 158 16 counted
-160 47 def turn(k: int) -> int:
-167 48 d[k] = 100
-170 49 return k
-f 161 171 47 turn
-179 44 def stepped() -> None:
-184 45 d: dict[int, int] = {}
-185 47 def turn(k: int) -> int:
-193 51 for k in range(3):
-201 52 d[k] = d.get(k, 0) + turn(k)
-211 53 d[turn(k)] = d.get(k, 0) + 1
-222 54 print(d)
-225 55 for k in d:
-230 56 d[k] = d.get(k, 0) + 1
-233 57 print(d)
-236 58 try:
-239 59 for k in d:
-244 60 d[k + 10] = d.get(k + 10, 0) + 1
-l 237 246
-248 62 print(e)
-l 247 250
-251 58 try:
-f 180 252 44 stepped
-255 65 def main() -> None:
-263 66 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
-267 67 tally = Tally()
-273 68 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
-286 69 tally.add(w, x)
-290 70 print(tally)
-293 71 stepped()
-f 256 295 65 main
+162 44 def paired(ws: list[str]) -> None:
+167 46 n: dict[tuple[int, str], int] = {}
+168 47 t: dict[tuple[str, tuple[int, bool]], str] = {}
+169 48 for i, w in enumerate(ws):
+186 49 key = (i % 2, w)
+189 50 n[key] = n.get(key, 5) + 1
+191 51 if key in n:
+194 55 t[(w, (i % 2, i > 2))] = t.get((w, (i % 2, i > 2)), "") + w
+199 56 print(n, t)
+f 163 205 44 paired
+207 62 def turn(k: int) -> int:
+214 63 d[k] = 100
+217 64 return k
+f 208 218 62 turn
+226 59 def stepped() -> None:
+231 60 d: dict[int, int] = {}
+232 62 def turn(k: int) -> int:
+240 66 for k in range(3):
+248 67 d[k] = d.get(k, 0) + turn(k)
+258 68 d[turn(k)] = d.get(k, 0) + 1
+269 69 print(d)
+272 70 for k in d:
+277 71 d[k] = d.get(k, 0) + 1
+280 72 print(d)
+283 73 try:
+286 74 for k in d:
+291 75 d[k + 10] = d.get(k + 10, 0) + 1
+l 284 293
+295 77 print(e)
+l 294 297
+298 73 try:
+f 227 299 59 stepped
+302 80 def main() -> None:
+310 81 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
+314 82 tally = Tally()
+320 83 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
+333 84 tally.add(w, x)
+337 85 print(tally)
+340 86 paired(["a", "b", "a", "a", "b"])
+342 87 stepped()
+f 303 344 80 main

@@ -88,8 +88,12 @@ let sum_ints (v : var) b start loc =
   let sum = mk (Comp (b, total)) TInt loc in
   match after with None -> sum | Some s -> mk (Arith (A.Add, sum, s)) TInt loc
 
+(* Whether the program is compiled for the VM (Opt.run) *)
+let for_vm = ref false
+
 (* sum() of floats: Neumaier's sum, as list_fsum *)
 let sum_floats (v : var) b start loc =
+  if !for_vm then refuse "the VM's own sum of floats takes fewer instructions";
   if not (settled b start) then refuse "its start is evaluated after the elements";
   let var role = hidden role ~of_:v TFloat in
   let f = var "sum_of" and c = var "low_of" and x = var "item_of" and t = var "next_of" in

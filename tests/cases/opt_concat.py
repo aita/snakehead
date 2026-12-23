@@ -74,6 +74,26 @@ def grown(words: list[str]) -> str:
     return "\n".join(kept) + "\n" + s + "\n" + t
 
 
+def long(a: str) -> str:
+    return (
+        f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+        + f"{a}0" + f"{a}1" + f"{a}2" + f"{a}3" + f"{a}4" + f"{a}5" + f"{a}6" + f"{a}7" + f"{a}8" + f"{a}9"
+    )
+
+
 def lines(n: int) -> Iterator[str]:
     for k in range(n):
         got = str(k) + ": " + "*" * k + "!"
@@ -99,6 +119,7 @@ def main() -> None:
     print(Name("Alan", "Turing").tag(3), changed())
     print(grown(["one", "two", "three", "four", "six"]))
     print(list(lines(4)), total([1, 2]), total(["a"]))
+    print(long("x"), long(""))
     print("last" + said("x") + said("stop") + "!")
 
 

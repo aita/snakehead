@@ -157,9 +157,56 @@ void counted(snakehead::list<snakehead::str> ws)
     snakehead::shadow::safe_point();
 }
 
+// L44: def paired(ws: list[str]) -> None:
+// Tuple keys: another kind of dict in the VM.
+void paired(snakehead::list<snakehead::str> ws)
+{
+    static constexpr snakehead::Function fn_{"paired", "opt_probe.py", 44};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> n;
+    snakehead::dict<std::pair<snakehead::str, std::pair<snakehead::Int, bool>>, snakehead::str> t;
+    std::int64_t snk_h_count48_16 = 0;
+    SNK_ROOTS(depth_.context(), decltype(ws), snakehead::dict<std::pair<snakehead::Int,
+              snakehead::str>, snakehead::Int>, snakehead::dict<std::pair<snakehead::str,
+              std::pair<snakehead::Int, bool>>, snakehead::str>, snakehead::str,
+              snakehead::shadow::ErasedWide, std::pair<snakehead::Int, snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, ws);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::root<2>(snk_roots_, t);
+    for (snakehead::str snk_h_counted48_16 : ws) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_counted48_16);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(48);
+        auto snk_held_2 = std::pair<snakehead::Int, snakehead::str>{snk_h_count48_16,
+                                                                    snk_h_counted48_16};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+        auto& [i, w] = snk_held_2;
+        snk_h_count48_16 += 1;
+        std::pair<snakehead::Int, snakehead::str> key = std::pair<snakehead::Int, snakehead::str>{i % 2,
+                                                                                                  w};
+        snakehead::shadow::root<5>(snk_roots_, key);
+        n.add_or(key, 5, 1);
+        snakehead::shadow::root<5>(snk_roots_, key);
+        n.add_or(key, 0, 2);
+        snakehead::shadow::root<5>(snk_roots_, key);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        t.set(std::pair<snakehead::str, std::pair<snakehead::Int,
+              bool>>{w, std::pair<snakehead::Int, bool>{i % 2, i > 2}},
+              t.get(std::pair<snakehead::str, std::pair<snakehead::Int, bool>>{w, std::pair<snakehead::Int, bool>{i % 2, i > 2}}, "") + w);
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::print(n, t);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::root<2>(snk_roots_, t);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
+}
+
 snakehead::Int turn_closure_0::operator()(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"turn", "opt_probe.py", 47};
+    static constexpr snakehead::Function fn_{"turn", "opt_probe.py", 62};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(k));
@@ -175,10 +222,10 @@ void turn_closure_0::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->d);
 }
 
-// L44: def stepped() -> None:
+// L59: def stepped() -> None:
 void stepped()
 {
-    static constexpr snakehead::Function fn_{"stepped", "opt_probe.py", 44};
+    static constexpr snakehead::Function fn_{"stepped", "opt_probe.py", 59};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> d;
@@ -192,28 +239,28 @@ void stepped()
     snakehead::shadow::root<2>(snk_roots_, k);
     for (std::int64_t k_i_1 = 0; k_i_1 < 3; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(51);
+        SNK_SAFEPOINT(66);
         const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 3, 1);
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, k = k_i_1);
-            // L52: d[k] = d.get(k, 0) + turn(k)
+            // L67: d[k] = d.get(k, 0) + turn(k)
             snakehead::Int tmp_1 = d.get(k, 0);
             snakehead::shadow::root<3>(snk_roots_, tmp_1);
             snakehead::shadow::root<2>(snk_roots_, k);
             snakehead::Int result_1 = turn(k);
             snakehead::shadow::root<4>(snk_roots_, result_1);
             snakehead::shadow::root<2>(snk_roots_, k);
-            SNK_CHECK(52);
+            SNK_CHECK(67);
             d.set(k, tmp_1 + result_1);
             snakehead::shadow::root<2>(snk_roots_, k);
-            // L53: d[turn(k)] = d.get(k, 0) + 1
+            // L68: d[turn(k)] = d.get(k, 0) + 1
             snakehead::Int snk_u = d.get(k, 0) + 1;
             snakehead::shadow::root<5>(snk_roots_, snk_u);
             snakehead::shadow::root<2>(snk_roots_, k);
             snakehead::Int result_2 = turn(k);
             snakehead::shadow::root<2>(snk_roots_, k);
-            SNK_CHECK(53);
+            SNK_CHECK(68);
             d.set(result_2, snk_u);
             snakehead::shadow::root<5>(snk_roots_, snk_u);
         }
@@ -226,7 +273,7 @@ void stepped()
         snakehead::shadow::root<6>(snk_roots_, k_item_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<2>(snk_roots_, k = k_item_1);
-        SNK_SAFEPOINT(55);
+        SNK_SAFEPOINT(70);
         d.add_or(k, 0, 1);
         snakehead::shadow::root<2>(snk_roots_, k);
     }
@@ -240,7 +287,7 @@ void stepped()
                 snakehead::shadow::root<7>(snk_roots_, k_item_2);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, k = k_item_2);
-                SNK_SAFEPOINT(59);
+                SNK_SAFEPOINT(74);
                 d.set(k + 10, d.get(k + 10, 0) + 1);
             }
         },
@@ -251,10 +298,10 @@ void stepped()
     SNK_PASS
 }
 
-// L65: def main() -> None:
+// L80: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "opt_probe.py", 65};
+    static constexpr snakehead::Function fn_{"main", "opt_probe.py", 80};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Tally>, Tally*, snakehead::shadow::ErasedWide);
@@ -262,7 +309,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, tally_obj);
     ::snk::opt_probe::counted(snakehead::list<snakehead::str>{"fig", "pear", "fig", "apple", "pear",
                                                               "fig"});
-    SNK_CHECK(66);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
     Tally* tally = snakehead::init_rooted(tally_obj.make(), snakehead::dict<snakehead::str,
                                           snakehead::Int>(),
@@ -271,7 +318,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, tally);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_2 = snakehead::list<std::pair<snakehead::str, double>>{std::pair<snakehead::str,
+        auto&& snk_held_3 = snakehead::list<std::pair<snakehead::str, double>>{std::pair<snakehead::str,
                                                                                double>{"a", 0.5},
                                                                                std::pair<snakehead::str,
                                                                                double>{"bb", -1.5},
@@ -279,19 +326,21 @@ void main()
                                                                                double>{"c", 2.0},
                                                                                std::pair<snakehead::str,
                                                                                double>{"a", -0.0}};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
-        for (auto [w, x] : snk_held_2) {
+        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+        for (auto [w, x] : snk_held_3) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(68);
+            SNK_SAFEPOINT(83);
             tally->add(w, x);
-            SNK_CHECK(69);
+            SNK_CHECK(84);
         }
     }
     snakehead::print(tally->str_());
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
+    ::snk::opt_probe::paired(snakehead::list<snakehead::str>{"a", "b", "a", "a", "b"});
+    SNK_CHECK(86);
     ::snk::opt_probe::stepped();
-    SNK_CHECK(71);
+    SNK_CHECK(87);
 }
 
 }  // namespace snk::opt_probe

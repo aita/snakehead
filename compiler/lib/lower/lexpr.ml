@@ -1339,7 +1339,14 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         | FValue { ty = TUnion _; _ } -> let c = List.hd !cs in cs := List.tl !cs; union_text "union_text_" c
         | FValue _ -> let c = List.hd !cs in cs := List.tl !cs; c
         | FFixed (_, n) -> let c = List.hd !cs in cs := List.tl !cs; C.Call (C.Id "snakehead::fixed", [ c; C.Id (string_of_int n) ])) parts in
-    (pre, C.Call (C.Id "snakehead::format", args), KNone)
+    (* a long one in nested calls, the first parts innermost: clang folds a pack of 256 at most *)
+    let rec format args =
+      if List.length args <= 200 then C.Call (C.Id "snakehead::format", args)
+      else
+        let n = List.length args - 199 in
+        let first = List.filteri (fun i _ -> i < n) args and rest = List.filteri (fun i _ -> i >= n) args in
+        C.Call (C.Id "snakehead::format", format first :: rest) in
+    (pre, format args, KNone)
   | ToFloat x -> (
     match x.e with
     | Int n -> ([], C.Id (Int64.to_string n ^ ".0"), KNone)

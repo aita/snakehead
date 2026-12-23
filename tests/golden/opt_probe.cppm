@@ -43,7 +43,11 @@ struct Tally : snakehead::Object {
 // L16: def counted(ws: list[str]) -> None:
 void counted(snakehead::list<snakehead::str> ws);
 
-// L47: def turn(k: int) -> int:
+// L44: def paired(ws: list[str]) -> None:
+// Tuple keys: another kind of dict in the VM.
+void paired(snakehead::list<snakehead::str> ws);
+
+// L62: def turn(k: int) -> int:
 struct turn_closure_0 {
     snakehead::dict<snakehead::Int, snakehead::Int> d;
     snakehead::Int operator()(snakehead::Int k);
@@ -51,10 +55,10 @@ struct turn_closure_0 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L44: def stepped() -> None:
+// L59: def stepped() -> None:
 void stepped();
 
-// L65: def main() -> None:
+// L80: def main() -> None:
 void main();
 
 }  // namespace snk::opt_probe

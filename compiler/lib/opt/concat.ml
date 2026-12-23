@@ -49,9 +49,10 @@ let pieces (x : expr) : piece list * int =
   let ps = List.rev (go ~root:true [] x) in
   (ps, !made)
 
-(* Whether an int's text was made before an operand that does more than give its value *)
+(* Whether an int's text was made before an operand that does more than give its value. (An operand
+   that may only fail to make an int's text too is none: the error and its message are the same.) *)
 let out_of_order (ps : piece list) =
-  let noisy p = match p.part with FValue y | FFixed (y, _) -> not (quiet y) | FLit _ -> false in
+  let noisy p = match p.part with FValue y | FFixed (y, _) -> not (quiet ~texts:false y) | FLit _ -> false in
   List.exists (fun p -> p.early) ps
   && fst (List.fold_left (fun (found, early) p -> (found || (early && noisy p), early || p.early)) (false, false) ps)
 
@@ -60,6 +61,14 @@ let rec merged = function
   | FLit a :: FLit b :: rest -> merged (FLit (a ^ b) :: rest)
   | p :: rest -> p :: merged rest
   | [] -> []
+
+(* The most pieces of one f-string: the VM holds each in a register, of which a function has 256.
+   A longer chain is the sum of such f-strings, left to right: a str more for each 32 pieces. *)
+let most_pieces = 32
+
+let rec parts ps =
+  if List.length ps <= most_pieces then [ ps ]
+  else List.filteri (fun i _ -> i < most_pieces) ps :: parts (List.filteri (fun i _ -> i >= most_pieces) ps)
 
 let body cx (b : stmt list) =
   let rec expr (x : expr) =
@@ -73,7 +82,11 @@ let body cx (b : stmt list) =
         match whole with
         | Some [] -> { x with e = Str "" }
         | Some [ FLit s ] -> { x with e = Str s }
-        | Some ps -> { x with e = Format (List.map (function FLit _ as p -> p | FValue y -> FValue (inside y) | FFixed (y, n) -> FFixed (inside y, n)) ps) }
+        | Some ps -> (
+          let ps = List.map (function FLit _ as p -> p | FValue y -> FValue (inside y) | FFixed (y, n) -> FFixed (inside y, n)) ps in
+          match List.map (fun ps -> { x with e = Format ps }) (parts ps) with
+          | first :: rest -> List.fold_left (fun a b -> { x with e = Arith (A.Add, a, b) }) first rest
+          | [] -> assert false)
         | None -> chain x)
       | _ -> chain x)
     | _ -> inside x

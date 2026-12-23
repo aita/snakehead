@@ -1,5 +1,6 @@
 Tally.add: noraise; may allocate: line 12 makes an int that has no range (`self.counts.get(w, 0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 counted: may raise KeyError, IndexError, ValueError; may allocate: line 17 allocates a dict
-stepped: may raise RuntimeError; may allocate: line 45 allocates a dict
-main: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 66 allocates a list
-turn (line 47): noraise; may allocate: line 48 stores into a dict, which can allocate
+paired: may raise KeyError; may allocate: line 46 allocates a dict
+stepped: may raise RuntimeError; may allocate: line 60 allocates a dict
+main: may raise KeyError, IndexError, ValueError, RuntimeError; may allocate: line 81 allocates a list
+turn (line 62): noraise; may allocate: line 63 stores into a dict, which can allocate

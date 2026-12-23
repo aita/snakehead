@@ -123,6 +123,27 @@ let renumber (places : (int, loc) Hashtbl.t) (body : stmt list) =
   and expr x = map_children expr block x in
   block body
 
-(* An expression whose evaluation does nothing but give its value *)
-let quiet (x : expr) =
-  Semantic.Levels.expr_level x = Pure && Semantic.Effects.expr_raises x = [] && not (Semantic.Effects.expr_fails x)
+(* Whether an expression makes a float or a text of an int whose size nothing shows: an OverflowError
+   past a double's range, a ValueError past 4300 digits, which the raise sets do not have.
+   [texts]: whether texts count. *)
+let converts_int ~texts (x : expr) =
+  let constant (y : expr) = Semantic.Types.const_value y <> None in
+  let rec holds_int = function
+    | TStr | TFloat | TBool | TNone | TFixed _ | TEnum _ -> false
+    | TInt -> true
+    | TTuple ts | TUnion ts -> List.exists holds_int ts
+    | _ -> true in
+  let text (y : expr) = texts && holds_int y.ty && not (constant y) in
+  let found = ref false in
+  iter_exprs (fun (x : expr) -> match x.e with
+      | ToFloat y when y.ty = TInt && not (constant y) -> found := true
+      | Arith (Syntax.Ast.Div, a, b) when a.ty = TInt || b.ty = TInt -> found := true
+      | Call (Builtin { bk = StrOf | ReprOf; _ }, ys, _) when List.exists text ys -> found := true
+      | Format ps when List.exists (function FValue y -> text y | FFixed (y, _) -> y.ty = TInt | FLit _ -> false) ps -> found := true
+      | _ -> ()) [ stmt_at x.loc (ExprStmt x) ];
+  !found
+
+(* An expression whose evaluation does nothing but give its value. [texts] false: or raise the
+   ValueError of an int's text, for a caller to whom one such error is as another. *)
+let quiet ?(texts = true) (x : expr) =
+  Semantic.Levels.expr_level x = Pure && Semantic.Effects.expr_raises x = [] && (not (Semantic.Effects.expr_fails x)) && not (converts_int ~texts x)

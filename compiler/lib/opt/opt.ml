@@ -57,7 +57,10 @@ let rewrite_body ~owner active (body : stmt list) =
       let after = r.body cx b in
       ((if cx.changed then after else b), changed || cx.changed, met @ List.rev cx.verdicts)) (body, false, []) active
 
-let run (p : program) : report =
+(* [vm]: for the register VM, whose instructions weigh otherwise: a rewrite may leave what is
+   cheaper there as it is *)
+let run ?(vm = false) (p : program) : report =
+  Fuse.for_vm := vm;
   let active = List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off)) rewrites in
   if active = [] then []
   else Syntax.Timing.phase "opt" @@ fun () ->

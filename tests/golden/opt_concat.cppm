@@ -42,7 +42,7 @@ struct Name : snakehead::Object {
 inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::str HEAD{};
 
-// L77: def lines(n: int) -> Iterator[str]:
+// L97: def lines(n: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct lines final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -94,11 +94,14 @@ snakehead::str changed();
 // Locals that grow in place, beside chains that read them.
 snakehead::str grown(snakehead::list<snakehead::str> words);
 
+// L77: def long(a: str) -> str:
+snakehead::str long_(snakehead::str a);
+
 template <class T> snakehead::str total(snakehead::list<T> xs);
 
 template <> inline snakehead::str total<snakehead::Int>(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 83};
+    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 103};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     std::uint64_t out_room = 0;
@@ -120,7 +123,7 @@ template <> inline snakehead::str total<snakehead::Int>(snakehead::list<snakehea
 
 template <> inline snakehead::str total<snakehead::str>(snakehead::list<snakehead::str> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 83};
+    static constexpr snakehead::Function fn_{"total", "opt_concat.py", 103};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     std::uint64_t out_room = 0;
@@ -140,7 +143,7 @@ template <> inline snakehead::str total<snakehead::str>(snakehead::list<snakehea
     return snakehead::format("(", out_, ")", snakehead::len(xs));
 }
 
-// L93: def main() -> None:
+// L113: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -156,7 +159,7 @@ void snk_h_top();
 // The module's initialisation (opt_concat.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L93: def main() -> None:
+// L113: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::opt_concat

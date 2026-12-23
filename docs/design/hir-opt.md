@@ -272,6 +272,35 @@ may not be given room at all.
 The collector's instructions are apart because what a collection marks depends on when it runs: a change of
 a few allocations moves the total of `check_effects.py` by 1.7% with no change in the program's own work.
 
+## On the VM
+
+Instructions of `shvm` for the kernels above (an element, the program's own set-up taken off), clang 18,
+Linux x86-64:
+
+| kernel | without | with | |
+|---|---|---|---|
+| `sum` of ints | 292 | 236 | -19% |
+| `min` of ints | 306 | 272 | -11% |
+| `len` | 236 | 223 | -5% |
+| `sorted` | 552 | 548 | -1% |
+| `concat`, a chain of five pieces | 2174 | 1040 | -52% |
+| `d[w] = d.get(w, 0) + 1` | 908 | 909 | 0 |
+| `if w in d: d[w] += 1`, `else: d[w] = 1` | 919 | 908 | -1% |
+
+The sum of floats is left as it is for the VM: its steps written out took 23% more instructions than the
+native that adds a list. This is the one place where the two back ends are given different HIR, and
+`snakehead check --opts` reports the C++ path's.
+
+`concat` makes f-strings of at most 32 pieces, since the VM holds each piece in a register; a longer
+chain is the sum of several.
+
+## What "does nothing but give its value" means
+
+Several preconditions ask it of an expression: side-effect level `Pure`, an empty raise set, no fault. Two
+faults the raise sets do not have yet are tested apart (`Rewrite.converts_int`), so that no rewrite drops or
+moves them: an `int` made a `float` past a double's range (OverflowError: `float(n)`, `n * 1.0`, `n / 3`), and
+the text of an `int` past 4300 digits (ValueError). Once the effects have them, the test can go.
+
 ## Left
 
 - The text of an `int` past 4300 digits (`str(n)`, `f"{n}"`) is CPython's ValueError, which the analyses do not

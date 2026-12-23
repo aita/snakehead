@@ -41,6 +41,21 @@ def counted(ws: list[str]) -> None:
     print(a, list(a))
 
 
+def paired(ws: list[str]) -> None:
+    """Tuple keys: another kind of dict in the VM."""
+    n: dict[tuple[int, str], int] = {}
+    t: dict[tuple[str, tuple[int, bool]], str] = {}
+    for i, w in enumerate(ws):
+        key = (i % 2, w)
+        n[key] = n.get(key, 5) + 1
+        if key in n:
+            n[key] += 2
+        else:
+            n[key] = 2
+        t[(w, (i % 2, i > 2))] = t.get((w, (i % 2, i > 2)), "") + w
+    print(n, t)
+
+
 def stepped() -> None:
     d: dict[int, int] = {}
 
@@ -68,6 +83,7 @@ def main() -> None:
     for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
         tally.add(w, x)
     print(tally)
+    paired(["a", "b", "a", "a", "b"])
     stepped()
 
 

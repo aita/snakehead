@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file opt_concat.cppm opt_concat.py
-0 106 main()
+0 127 main()
 23 18 class Name:
-47 77 def lines(n: int) -> Iterator[str]:
+47 97 def lines(n: int) -> Iterator[str]:
 83 54 def turn() -> str:
-99 83 def total[T: (int, str)](xs: list[T]) -> str:
-105 84 out = "of "
-110 85 for x in xs:
-113 86 out = out + str(x) + " "
-118 87 return "(" + out + ")" + str(len(xs))
-f 100 119 83 total
-121 83 def total[T: (int, str)](xs: list[T]) -> str:
-127 84 out = "of "
-132 85 for x in xs:
-135 86 out = out + str(x) + " "
-140 87 return "(" + out + ")" + str(len(xs))
-f 122 141 83 total
+102 103 def total[T: (int, str)](xs: list[T]) -> str:
+108 104 out = "of "
+113 105 for x in xs:
+116 106 out = out + str(x) + " "
+121 107 return "(" + out + ")" + str(len(xs))
+f 103 122 103 total
+124 103 def total[T: (int, str)](xs: list[T]) -> str:
+130 104 out = "of "
+135 105 for x in xs:
+138 106 out = out + str(x) + " "
+143 107 return "(" + out + ")" + str(len(xs))
+f 125 144 103 total
 file opt_concat.impl.cpp opt_concat.py
-0 106 main()
+0 127 main()
 g 29
 48 22 def __str__(self) -> str:
 55 23 LOG.append("str of " + self.first)
@@ -26,10 +26,10 @@ f 49 58 22 __str__
 61 26 def tag(self, n: int) -> str:
 66 27 return "<" + self.first + " " + self.last + " n=" + str(n) + ">"
 f 62 67 26 tag
-84 78 for k in range(n):
-95 79 got = str(k) + ": " + "*" * k + "!"
-97 80 yield got + "/" + got + str(k * 10**30)
-c 73 112 77 lines
+84 98 for k in range(n):
+95 99 got = str(k) + ": " + "*" * k + "!"
+97 100 yield got + "/" + got + str(k * 10**30)
+c 73 112 97 lines
 156 10 def said(x: str) -> str:
 163 11 LOG.append(x)
 166 12 if x == "stop":
@@ -79,20 +79,24 @@ f 342 370 51 changed
 414 73 kept.append(u)
 419 74 return "\n".join(kept) + "\n" + s + "\n" + t
 f 375 420 62 grown
-423 93 def main() -> None:
-435 94 print(HEAD)
-437 95 texts("left", "ß", 12, 0.1, True)
-439 96 texts("", "", -3, -0.0, False)
-441 97 texts("€", "r" * 70, 10**40, 1e300, True)
-446 98 order(Name("Ada", "Lovelace"))
-450 99 print(Name("Alan", "Turing").tag(3), changed())
-461 100 print(grown(["one", "two", "three", "four", "six"]))
-469 101 print(list(lines(4)), total([1, 2]), total(["a"]))
-499 102 print("last" + said("x") + said("stop") + "!")
-f 424 511 93 main
-514 7 LOG: list[str] = []
-521 90 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
-f 515 525 1 <module>
-528 7 LOG: list[str] = []
-547 93 def main() -> None:
-552 106 main()
+423 77 def long(a: str) -> str:
+430 78 return (
+f 424 433 77 long
+436 113 def main() -> None:
+448 114 print(HEAD)
+450 115 texts("left", "ß", 12, 0.1, True)
+452 116 texts("", "", -3, -0.0, False)
+454 117 texts("€", "r" * 70, 10**40, 1e300, True)
+459 118 order(Name("Ada", "Lovelace"))
+463 119 print(Name("Alan", "Turing").tag(3), changed())
+474 120 print(grown(["one", "two", "three", "four", "six"]))
+482 121 print(list(lines(4)), total([1, 2]), total(["a"]))
+512 122 print(long("x"), long(""))
+522 123 print("last" + said("x") + said("stop") + "!")
+f 437 534 113 main
+537 7 LOG: list[str] = []
+544 110 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
+f 538 548 1 <module>
+551 7 LOG: list[str] = []
+570 113 def main() -> None:
+575 127 main()
