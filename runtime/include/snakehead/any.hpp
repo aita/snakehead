@@ -19,6 +19,7 @@
 #include <variant>
 #endif
 
+#include "bytes.hpp"
 #include "core.hpp"
 #include "dict.hpp"
 #include "list.hpp"
@@ -130,6 +131,8 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+inline Any box(const bytes& b) { return Any::of_object(&BytesObject::descriptor, b.object()); }
+inline Any box(const bytearray& b) { return Any::of_object(&ByteArrayObject::descriptor, b.object()); }
 // a type object (snakehead::Any::of_type)
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
@@ -138,7 +141,25 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
-// A tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
+// a union's value, by the member it holds (an element of a tuple)
+template <class... Ts>
+    requires ((requires (const Ts& x) { box(x); }) && ...)
+inline Any box(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) { return box(x); }, v);
+}
+// A tuple of any length: a tuple of its elements boxed; one of Anys as it is.
+inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }
+template <class T>
+    requires (requires (const T& x) { box(x); })
+inline Any box(const tuple_of<T>& xs)
+{
+    tuple_of<Any> items;
+    for (std::int64_t i = 0; i < xs.size().value(); ++i)
+        items.append(box(xs[Int(i)]));
+    return Any::of_object(&tuple_type, items.object());
+}
+// A tuple, or a tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
 // KeyError keeps the key itself and not its repr text. An element Any cannot box (a
 // frozenset) gives no box, and dict.hpp's key_args falls back to the repr.
 template <class... Ts>
@@ -178,6 +199,9 @@ inline bool any_is_bool(const Any& a) { return a.kind() == Kind::Bool; }
 inline bool any_is_str(const Any& a) { return a.kind() == Kind::Str; }
 inline bool any_is_list(const Any& a) { return a.kind() == Kind::List; }
 inline bool any_is_dict(const Any& a) { return a.kind() == Kind::Dict; }
+inline bool any_is_bytes(const Any& a) { return a.type() == &BytesObject::descriptor; }
+inline bool any_is_bytearray(const Any& a) { return a.type() == &ByteArrayObject::descriptor; }
+inline bool any_is_tuple(const Any& a) { return a.type() == &tuple_type; }
 template <class T>
 bool any_is_object(const Any& a)
 {
@@ -235,6 +259,24 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const 
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes unbox_bytes(const Any& a, const char* where = nullptr)
+{
+    if (!any_is_bytes(a)) [[unlikely]]
+        return detail::raise_unbox(a, "bytes", where), bytes{};
+    return bytes::of_object(static_cast<BytesObject*>(a.object()));
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray unbox_bytearray(const Any& a, const char* where = nullptr)
+{
+    if (!any_is_bytearray(a)) [[unlikely]]
+        return detail::raise_unbox(a, "bytearray", where), bytearray{};
+    return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const char* where = nullptr)
+{
+    if (!any_is_tuple(a)) [[unlikely]]
+        return detail::raise_unbox(a, "tuple", where), tuple_of<Any>{};
+    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
 }
 template <class T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
@@ -538,6 +580,27 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> narrow_any_dict(const Any& a)
         return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
     detail::narrow_any_failed("dict", a);
     return dict<str, Any>();
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes narrow_any_bytes(const Any& a)
+{
+    if (any_is_bytes(a)) [[likely]]
+        return bytes::of_object(static_cast<BytesObject*>(a.object()));
+    detail::narrow_any_failed("bytes", a);
+    return bytes();
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray narrow_any_bytearray(const Any& a)
+{
+    if (any_is_bytearray(a)) [[likely]]
+        return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
+    detail::narrow_any_failed("bytearray", a);
+    return bytearray();
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> narrow_any_tuple(const Any& a)
+{
+    if (any_is_tuple(a)) [[likely]]
+        return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())));
+    detail::narrow_any_failed("tuple", a);
+    return tuple_of<Any>();
 }
 template <class T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_any_object(const Any& a)

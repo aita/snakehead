@@ -442,6 +442,9 @@ let any_form prefix (t : ty) =
   | TStr -> prefix ^ "_str"
   | TList _ -> prefix ^ "_list"
   | TDict _ -> prefix ^ "_dict"
+  | TBytes -> prefix ^ "_bytes"
+  | TByteArray -> prefix ^ "_bytearray"
+  | TTupleOf _ -> prefix ^ "_tuple"
   | TClass _ ->
     let p = cty t in
     prefix ^ "_object<" ^ String.sub p 0 (String.length p - 1) ^ ">"   (* the class, not its pointer *)

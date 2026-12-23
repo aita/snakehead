@@ -735,7 +735,7 @@ let rec unboxable (t : ty) =
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
     else None in
   match t with
-  | TNone | TBool | TInt | TFloat | TStr | TAny -> None
+  | TNone | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TAny -> None
   | TLiteral (b, _) -> unboxable b
   | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
   | TList TAny | TDict (TStr, TAny) -> None
@@ -744,13 +744,15 @@ let rec unboxable (t : ty) =
   | TClass c | TOptional (TClass c) -> class_problem c
   | TType _ | TOptional (TType _) -> None   (* a type object (Any::of_type) *)
   | TUnion ts -> List.find_map unboxable ts
-  | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
+  | TTuple ts -> List.find_map unboxable ts   (* a tuple of its items boxed: isinstance(x, tuple) narrows to tuple[Any, ...] *)
+  | TTupleOf t -> unboxable t
+  | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
 
 (* Whether an Any can be read back as a [t] with its tag checked (snakehead::unbox_int ...), as a narrowed
    one is: an int, a float, a bool, a str, a list[Any], a dict[str, Any] or a boxable object. *)
 let any_reads_as (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
   | TClass _ -> unboxable t = None
   | _ -> false
 

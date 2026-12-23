@@ -2533,11 +2533,12 @@ and snakehead_narrow fs loc args kws =
     let nt = match (builtin, cls) with
       | Some "int", _ -> TInt | Some "float", _ -> TFloat | Some "bool", _ -> TBool | Some "str", _ -> TStr
       | Some "list", _ -> TList TAny | Some "dict", _ -> TDict (TStr, TAny)
+      | Some "bytes", _ -> TBytes | Some "bytearray", _ -> TByteArray | Some "tuple", _ -> TTupleOf TAny
       | _, Some c -> (
         match unboxable (TClass c) with
         | Some why -> error t.A.loc "narrow() of an Any with %s: %s" n why
         | None -> TClass c)
-      | _ -> error t.A.loc "narrow() of an Any takes int, float, bool, str, list, dict or a class here" in
+      | _ -> error t.A.loc "narrow() of an Any takes int, float, bool, str, bytes, bytearray, list, dict, tuple or a class here" in
     narrowed nt
   | (TClass c | TOptional (TClass c)) when not c.value && not (is_protocol c) && not (is_typeddict c) -> (
     let optional = match x.ty with TOptional _ -> true | _ -> false in
@@ -2550,7 +2551,8 @@ and snakehead_narrow fs loc args kws =
     (* the members x may hold a T as: the same built-in type, or a class related to T's *)
     let matches (m : ty) =
       match (builtin, cls, m) with
-      | Some "int", _, TInt | Some "float", _, TFloat | Some "bool", _, TBool | Some "str", _, TStr -> true
+      | Some "int", _, TInt | Some "float", _, TFloat | Some "bool", _, TBool | Some "str", _, TStr
+      | Some "bytes", _, TBytes | Some "bytearray", _, TByteArray -> true
       | Some "list", _, TList _ | Some "dict", _, TDict _ | Some "set", _, TSet _ | Some "tuple", _, TTuple _ -> true
       | _, Some d, TClass c -> related c d
       | _ -> false in
@@ -3612,13 +3614,16 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
         | A.Name "str" -> TStr
         | A.Name "list" -> TList TAny
         | A.Name "dict" -> TDict (TStr, TAny)
+        | A.Name "bytes" when not (dynamic_now ()) -> TBytes
+        | A.Name "bytearray" when not (dynamic_now ()) -> TByteArray
+        | A.Name "tuple" when not (dynamic_now ()) -> TTupleOf TAny
         | A.Name n when (match global_of fs n with Some (GClass _) -> true | _ -> false) -> (
           let c = match global_of fs n with Some (GClass c) -> c | _ -> assert false in
           match unboxable (TClass c) with
           | Some why -> error t.A.loc "isinstance() of an Any with %s: %s" n why
           | None -> TClass c)
         | A.Name (("tuple" | "object" | "range" | "type" | "set") as n) when dynamic_now () && builtin_name fs n -> TNone
-        | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, dict or a class here" in
+        | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, bytes, bytearray, list, dict, tuple or a class here" in
       match t.A.desc with
       | A.Name n when nt = TNone -> dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr loc ]
       | _ -> call_builtin (AnyIs nt) TBool loc [ x ]
@@ -8054,6 +8059,9 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
           | "str" -> ([ MTest (isinstance path ce l) ], TStr)
           | "list" -> ([ MTest (isinstance path ce l) ], TList TAny)
           | "dict" -> ([ MTest (isinstance path ce l) ], TDict (TStr, TAny))
+          | "bytes" when not (dynamic_now ()) -> ([ MTest (isinstance path ce l) ], TBytes)
+          | "bytearray" when not (dynamic_now ()) -> ([ MTest (isinstance path ce l) ], TByteArray)
+          | "tuple" when not (dynamic_now ()) -> ([ MTest (isinstance path ce l) ], TTupleOf TAny)
           | _ -> error l "%s() of an Any is not supported (an Any holds no %s)" n n)
         | t -> error l "%s() never matches a %s" n (ty_name t) in
       tests @ self_sub ty'

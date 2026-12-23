@@ -3649,6 +3649,8 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_STR: return "str";
     case T_LIST: return "list";
     case T_DICT: return "dict";
+    case T_TUPLE: case T_TUPOF: return "tuple";
+    case T_KIND: return im->types[what].a == 3 ? "bytes" : im->types[what].a == 4 ? "bytearray" : "object";
     default: return "object";
     }
 }
@@ -3707,6 +3709,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
         case T_FUNC: ok = k == A_OBJ && w.p->type == &fn_class_gctype(); *out = w; break;   // (a union's Callable member)
         case T_ANY: ok = true; *out = w; break;
+        case T_KIND: ok = any_isinstance(w, im, false, what); *out = w; break;   // (a bytes, a bytearray)
         default: break;
         }
     }

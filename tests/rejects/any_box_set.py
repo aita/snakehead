@@ -3,7 +3,7 @@ from typing import Any
 
 
 def f() -> None:
-    x: Any = (1, 2)
+    x: Any = {1, 2}
     del x
 
 

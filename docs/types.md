@@ -668,12 +668,13 @@ a union of `Any` with other types is rejected.
   a `trace_fields`, so a field, a container element or a cell of type `Any` is traced like any
   other value; the write barrier shades it as it shades a pointer.
 - **Storing** a value where an `Any` is expected boxes it (`snakehead::box`): None, a bool, an int,
-  a float, a str, a `list[Any]`, a `dict[str, Any]`, an object of a script class (not generic,
+  a float, a str, a bytes, a bytearray, a tuple of values that can be stored (a tuple of their boxes,
+  which is a copy: a tuple does not change), a `list[Any]`, a `dict[str, Any]`, an object of a script class (not generic,
   not a value struct), `T | None` of one, a union of those (the member it holds), a value of a
   Literal type of ints, strs or bools (as its type's value). A dataclass, a heap NamedTuple and
   an exception are objects of their class. Other types are rejected, since `isinstance` could
   not give them back: a `list[int]` (isinstance narrows to `list[Any]`; build the list as a
-  `list[Any]`), a tuple, a set, an Enum member, a function, a generator, a type object, an
+  `list[Any]`), a set, an Enum member, a function, a generator, a type object, an
   instance of a generic class, a host class's object, a value struct (a frozen dataclass or a
   NamedTuple whose fields are all values: a C++ value with no header; its type's descriptor
   exists, and a box of one, a heap copy tagged with it, is step 2), a Protocol value (an
@@ -688,7 +689,8 @@ a union of `Any` with other types is rejected.
   through the tag's display of ancestors, so a subclass's object narrows to its base) and
   narrows a local,
   or a field of a local or self, to `T` where it holds, as for a union: `int`, `float`, `bool`,
-  `str`, `list` (to `list[Any]`), `dict` (to `dict[str, Any]`) or a class. A Protocol or a
+  `str`, `bytes`, `bytearray`, `list` (to `list[Any]`), `tuple` (to `tuple[Any, ...]`), `dict` (to
+  `dict[str, Any]`) or a class (`tests/cases/any_bytes_tuples.py`). A Protocol or a
   TypedDict as `T` is rejected, as for any value, and an `Any` where one is expected is
   rejected too (narrow it to a class first). Where the test fails the value stays an `Any`. A
   narrowed `Any` reads as its `T` (`snakehead::unbox_int` ...), the tag itself checked again (a
