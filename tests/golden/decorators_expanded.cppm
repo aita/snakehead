@@ -9,7 +9,6 @@
 // a result of None, and f.__name__.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_expanded;

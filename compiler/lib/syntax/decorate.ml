@@ -48,6 +48,14 @@ let rec root (d : A.expr) =
   | A.Attribute (a, _) | A.Call (a, _, _) | A.Subscript (a, _) -> root a
   | _ -> None
 
+(* `@ffi.def_extern()`, on a function C calls: the compiler's own (Cdata_check), where `ffi` comes
+   from a module cffi made *)
+let is_def_extern (d : A.expr) =
+  match d.desc with
+  | A.Call ({ desc = A.Attribute ({ desc = A.Name _; _ }, "def_extern"); _ }, _, _)
+  | A.Attribute ({ desc = A.Name _; _ }, "def_extern") -> true
+  | _ -> false
+
 (* The names the module's top binds: true to the program's (a def, a class, a variable, an import
    of another module), false to a known module's *)
 let top_names (body : A.stmt list) =
@@ -524,6 +532,8 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> f.fname = n && s.sloc.line > l.line | _ -> false) m.body in
     (* whether the program wrote decorator [d], in a scope whose locals are [locals] *)
     let user locals d =
+      if is_def_extern d then false
+      else
       match root d with
       | Some n -> List.exists (fun (t : (string, unit) Hashtbl.t) -> Hashtbl.mem t n) locals
                   || (match Hashtbl.find_opt top n with Some own -> own | None -> not (List.mem n known_names))
@@ -548,6 +558,9 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       if (f.is_async || W.contains_yield f.body) && not dynamic then
         error first.loc "a decorator on a generator or an async function is not supported yet: such a one is not a function value here";
       if at_top && Hashtbl.mem overloaded f.fname then error first.loc "a decorator on an overloaded function is not supported";
+      (match List.find_opt is_def_extern kept with
+       | Some k -> error k.loc "def_extern() on a decorated function is not supported: put it on a function of its own that calls this one"
+       | None -> ());
       (match kept with
        | (k : A.expr) :: _ when k.loc.line < (List.nth user_ds (List.length user_ds - 1)).loc.line ->
          error k.loc "this decorator is on the function other decorators give: put it below them, next to the def"

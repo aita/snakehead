@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file set_order.cppm set_order.py
-21 4 class Rng:
+20 4 class Rng:
 file set_order.impl.cpp set_order.py
 21 5 def __init__(self, seed: int) -> None:
 26 6 self.x = seed

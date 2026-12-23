@@ -7,7 +7,6 @@
 // Equal set constants of a module are one object in CPython, whose order each of them shows.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module set_constants_shared;

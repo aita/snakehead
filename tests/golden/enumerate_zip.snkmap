@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file enumerate_zip.cppm enumerate_zip.py
 0 117 main()
-25 15 class Grid:
-41 8 def countdown(n: int) -> Iterator[int]:
-64 27 def guarded() -> Iterator[int]:
-108 54 def bump() -> list[int]:
+24 15 class Grid:
+40 8 def countdown(n: int) -> Iterator[int]:
+63 27 def guarded() -> Iterator[int]:
+107 54 def bump() -> list[int]:
 file enumerate_zip.impl.cpp enumerate_zip.py
 0 117 main()
 25 16 def __init__(self) -> None:

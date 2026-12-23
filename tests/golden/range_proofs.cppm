@@ -25,7 +25,6 @@
 // assigned again; a field stored in the loop).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module range_proofs;

@@ -8,7 +8,6 @@
 // fixed-width keys (specification 3.4), as CPython compares them.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

@@ -5,7 +5,7 @@ file math.impl.cpp ../../stdlib/math.py
 51 47 nan: Final = float("nan")
 58 46 inf: Final = float("inf")
 file string.cppm ../../stdlib/string.py
-47 70 class Template:
+46 70 class Template:
 file string.impl.cpp ../../stdlib/string.py
 38 77 def __init__(self, template: str) -> None:
 40 78 self.template = template
@@ -102,7 +102,7 @@ file string.impl.cpp ../../stdlib/string.py
 297 66 return _is_id_start(c) or ("0" <= c <= "9")
 file type_checking_annotations.cppm type_checking_annotations.py
 0 42 main()
-26 17 class Page:
+25 17 class Page:
 file type_checking_annotations.impl.cpp type_checking_annotations.py
 0 42 main()
 46 27 def shifted(math: int) -> int:

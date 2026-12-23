@@ -2934,13 +2934,13 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         const bool digits = given && any_kind(nd) != A_NONE;
         const AnyKind k = any_kind(x[0]);
         if (k == A_INT || k == A_BOOL) {
-            const std::int64_t v = index_of(x[0]);
-            return box_int(digits ? snakehead::round_int_digits(Int(v), Int(need_int(nd))).value() : v);
+            const Int v = k == A_INT ? any_Int(x[0]) : Int(index_of(x[0]));
+            return box_int(digits ? snakehead::round_int_digits(v, Int(need_int(nd))) : v);
         }
         if (k == A_FLOAT) {
             const double f = any_float(x[0]);
             if (!digits)
-                return box_int(snakehead::round_float(f).value());
+                return box_int(snakehead::round_float(f));
             return box_float(snakehead::round_float_digits(f, Int(need_int(nd))));
         }
         throw_text<TypeError>(std::string("type ") + any_type_name(x[0]) + " doesn't define __round__ method");
@@ -2989,8 +2989,8 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});
         arity(1, 1);
-        const std::int64_t v = need_int(x[0]);
-        return of_str(snakehead::format_int(Int(v), name == "hex" ? "#x" : name == "oct" ? "#o" : "#b"));
+        const Int v = any_kind(x[0]) == A_INT ? any_Int(x[0]) : Int(need_int(x[0]));
+        return of_str(snakehead::format_int(v, name == "hex" ? "#x" : name == "oct" ? "#o" : "#b"));
     }
     if (name == "chr") {
         only({});

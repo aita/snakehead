@@ -10,7 +10,6 @@
 // its aliases, the errors CPython raises.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

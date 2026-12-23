@@ -815,6 +815,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
                                 (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
     ([], C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); C.Id flag; C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]),
      if v.raw then KRaw else int_k e)
+  | Local v when Eager.room v <> None && not (Eager.lends v e) ->
+    (* a str that grows in place (Eager), read where its object may be kept *)
+    ([], C.Call (C.Id "snakehead::own::share", [ C.Id (var_id v); C.Id (Option.get (Eager.room v)) ]), KNone)
   | Local v -> ([], C.Id (var_id v), if v.raw then KRaw else int_k e)
   | TypeRef t -> ([], C.Id (type_desc t), KNone)
   | TypeOf x -> (

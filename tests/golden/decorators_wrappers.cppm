@@ -8,7 +8,6 @@
 // parameters have the names of the wrapper's own variables.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_wrappers;

@@ -58,9 +58,9 @@ let is_generated (loc : A.loc) = Hashtbl.mem generated (!Diag.file, loc)
    function's) *)
 let source_names : (string * string * int, string) Hashtbl.t = Hashtbl.create 8
 
-let name_source gname line name = Hashtbl.replace source_names (!Diag.file, gname, line) name
+let name_source ?(file = !Diag.file) gname line name = Hashtbl.replace source_names (file, gname, line) name
 
-let source_name gname line = Hashtbl.find_opt source_names (!Diag.file, gname, line)
+let source_name ?(file = !Diag.file) gname line = Hashtbl.find_opt source_names (file, gname, line)
 
 (* -- a map over the expressions of a module ------------------------------------------- *)
 

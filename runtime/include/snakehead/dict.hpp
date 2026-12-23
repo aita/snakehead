@@ -970,13 +970,20 @@ std::string view_text(const char* name, const View& v)
     for (const auto& x : v.list()) {
         if (!first)
             out += ", ";
-        if constexpr (requires { x.first; x.second; })
-            out += "(" + repr_text(x.first) + ", " + repr_text(x.second) + ")";
-        else
+        // (+= and not +: MSVC does not find std::string's operator+ here in the module form)
+        if constexpr (requires { x.first; x.second; }) {
+            out += "(";
+            out += repr_text(x.first);
+            out += ", ";
+            out += repr_text(x.second);
+            out += ")";
+        } else {
             out += repr_text(x);
+        }
         first = false;
     }
-    return out + "])";
+    out += "])";
+    return out;
 }
 
 // A set-like view (keys, items) or a set equal to another: the same size, each element of [a]

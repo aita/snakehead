@@ -8,7 +8,6 @@
 // (the loop's body is written twice).
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

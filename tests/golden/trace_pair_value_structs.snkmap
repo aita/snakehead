@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file trace_pair_value_structs.cppm trace_pair_value_structs.py
 0 53 main()
-27 9 class Reg:
-39 14 class Move:
+26 9 class Reg:
+38 14 class Move:
 file trace_pair_value_structs.impl.cpp trace_pair_value_structs.py
 0 53 main()
 g 26

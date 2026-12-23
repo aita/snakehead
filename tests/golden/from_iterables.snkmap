@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file from_iterables.cppm from_iterables.py
-25 7 class Bag:
-40 31 class Color:
-49 24 def gen(n: int) -> Iterator[str]:
-76 11 def items(self) -> Iterator[int]:
-104 60 tuple(map(str, [1, 2])),
+24 7 class Bag:
+39 31 class Color:
+48 24 def gen(n: int) -> Iterator[str]:
+75 11 def items(self) -> Iterator[int]:
+103 60 tuple(map(str, [1, 2])),
 file from_iterables.impl.cpp from_iterables.py
 58 25 print("start")
 60 26 for i in range(n):

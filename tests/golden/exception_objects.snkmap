@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file exception_objects.cppm exception_objects.py
-23 7 class Bad(ValueError):
-31 11 class Loud(ValueError):
-42 16 class Quiet(Loud):
-50 20 class Shown(Exception):
-61 25 class Two(Exception):
-73 31 class Keep(Exception):
-85 36 class Reset(Exception):
-97 42 class Wide(Bad):
+22 7 class Bad(ValueError):
+30 11 class Loud(ValueError):
+41 16 class Quiet(Loud):
+49 20 class Shown(Exception):
+60 25 class Two(Exception):
+72 31 class Keep(Exception):
+84 36 class Reset(Exception):
+96 42 class Wide(Bad):
 file exception_objects.impl.cpp exception_objects.py
 35 12 def __str__(self) -> str:
 41 13 return "LOUD"

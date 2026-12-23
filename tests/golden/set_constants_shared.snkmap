@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file set_constants_shared.cppm set_constants_shared.py
-20 26 class C:
-38 9 def h() -> None:
-48 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
+19 26 class C:
+37 9 def h() -> None:
+47 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
 file set_constants_shared.impl.cpp set_constants_shared.py
 20 27 def m(self) -> str:
 25 28 return str({135, 71, 7})

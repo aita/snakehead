@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file c_macro_names.cppm c_macro_names.py
 0 54 main()
-22 21 class CLOCK_REALTIME:
-38 30 class PATH_MAX_:
-50 35 class INTPTR_MAX(CLOCK_REALTIME):
+21 21 class CLOCK_REALTIME:
+37 30 class PATH_MAX_:
+49 35 class INTPTR_MAX(CLOCK_REALTIME):
 file c_macro_names.impl.cpp c_macro_names.py
 0 54 main()
 22 22 def __init__(self, EPERM: int) -> None:

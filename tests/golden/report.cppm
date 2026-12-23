@@ -7,7 +7,6 @@
 // A program of two modules against a host API (snakehead.build's stub, found upward from it).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 #include "counter.hpp"
 

@@ -10,7 +10,6 @@
 // on PYTHONPATH). The last line raises KeyError in tools.py, uncaught.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module shelf;

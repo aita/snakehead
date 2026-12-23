@@ -9,7 +9,6 @@
 // (ZeroDivisionError) unless the divisor is a non-zero constant.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module numbers;

@@ -272,6 +272,28 @@ void division()
             ++bad;
     }
     expect(bad == 0, "q * b + r == a with 0 <= r < |b| (the divisor's sign), " + std::to_string(bad) + " wrong");
+    // around the 64 digits up to which operations compute on the stack: the quotient and the
+    // remainder made alone are divmod's, a product divides back, sums and differences undo each
+    // other, into a new cell and into the first operand's
+    bad = 0;
+    for (int i = 0; i < 4000; ++i) {
+        const bi::word a = edgy(58 + static_cast<int>(rng() % 90)), b = edgy(1 + static_cast<int>(rng() % 80));
+        if (bi::sign(b) == 0)
+            continue;
+        bi::word r = 0;
+        const bi::word q = bi::divmod(a, b, &r);
+        const bool in_range = bi::sign(r) == 0 || (bi::sign(r) == bi::sign(b) && bi::compare(bi::abs(r), bi::abs(b)) < 0);
+        const bi::word p = bi::mul(a, b), s = bi::add(a, b), d = bi::sub(a, b);
+        bad += !in_range || bi::compare(bi::add(bi::mul(q, b), r), a) != 0
+            || bi::compare(bi::floordiv(a, b), q) != 0 || bi::compare(bi::mod(a, b), r) != 0
+            || bi::compare(bi::floordiv(p, b), a) != 0 || bi::sign(bi::mod(p, b)) != 0
+            || bi::compare(bi::sub(s, b), a) != 0 || bi::compare(bi::add(d, b), a) != 0
+            || bi::compare(bi::sub(s, a), b) != 0   // (the top digits cancel)
+            || bi::compare(bi::add_into(bi::copy(a), b), s) != 0 || bi::compare(bi::sub_into(bi::copy(a), b), d) != 0
+            || bi::compare(bi::sub_into(bi::copy(s), a), b) != 0 || bi::compare(bi::mul_into(bi::copy(a), b), p) != 0
+            || bi::sub(a, bi::copy(a)) != bi::from_small(0) || bi::sub_into(bi::copy(a), a) != bi::from_small(0);
+    }
+    expect(bad == 0, "operations around 64 digits agree with one another, " + std::to_string(bad) + " wrong");
     // multiplication past Karatsuba's cut-off against (a + b)**2 = a*a + 2*a*b + b*b
     const bi::word a = bi::sub(bi::pow(bi::from_small(3), bi::from_small(9000)), bi::from_small(1));
     const bi::word b = bi::add(bi::pow(bi::from_small(7), bi::from_small(5000)), bi::from_small(12345));

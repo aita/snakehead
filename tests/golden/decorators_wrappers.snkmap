@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file decorators_wrappers.cppm decorators_wrappers.py
-23 9 def wrapper(s: str) -> int:
-32 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
-68 32 g: Callable[[int], int] = lambda k: k + len(names)
-101 52 def check(x: int) -> bool:
-138 32 g: Callable[[int], int] = lambda k: k + len(names)
+22 9 def wrapper(s: str) -> int:
+31 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
+67 32 g: Callable[[int], int] = lambda k: k + len(names)
+100 52 def check(x: int) -> bool:
+137 32 g: Callable[[int], int] = lambda k: k + len(names)
 file decorators_wrappers.impl.cpp decorators_wrappers.py
 20 9 def wrapper(s: str) -> int:
 31 10 last = ""

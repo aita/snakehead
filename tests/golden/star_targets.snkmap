@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file star_targets.cppm star_targets.py
-24 8 class P:
-38 13 def gen(n: int) -> Iterator[int]:
+23 8 class P:
+37 13 def gen(n: int) -> Iterator[int]:
 file star_targets.impl.cpp star_targets.py
 24 9 def __init__(self, xs: list[int]) -> None:
 29 10 self.a, *self.b = xs

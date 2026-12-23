@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file decorators_values.cppm decorators_values.py
-28 11 def wrapper(x: int) -> int:
-39 21 def wrapper(x: int) -> int:
-48 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-59 34 def wrapper(n: int) -> int:
-85 54 def wrapper(x: int) -> R:
-100 55 print("call", x)
-104 56 return f(x)
-f 94 110 54 wrapper
-118 53 def log[R](f: Callable[[int], R]) -> Callable[[int], R]:
-123 54 def wrapper(x: int) -> R:
-124 58 return wrapper
-f 119 125 53 log
+27 11 def wrapper(x: int) -> int:
+38 21 def wrapper(x: int) -> int:
+47 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+58 34 def wrapper(n: int) -> int:
+84 54 def wrapper(x: int) -> R:
+99 55 print("call", x)
+103 56 return f(x)
+f 93 109 54 wrapper
+117 53 def log[R](f: Callable[[int], R]) -> Callable[[int], R]:
+122 54 def wrapper(x: int) -> R:
+123 58 return wrapper
+f 118 124 53 log
 file decorators_values.impl.cpp decorators_values.py
 21 11 def wrapper(x: int) -> int:
 27 12 return f(f(x))

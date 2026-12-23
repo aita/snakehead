@@ -8,7 +8,6 @@
 // a fixed tuple (evaluated once), a generator expression.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

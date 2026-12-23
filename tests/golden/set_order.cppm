@@ -7,7 +7,6 @@
 // Sets of ints changed at random, printed: the table's history shows in the order.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

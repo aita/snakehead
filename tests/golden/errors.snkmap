@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file errors.cppm errors.py
 0 111 main()
-21 6 class Oops(Exception):
-33 12 class Worse(Oops):
-41 16 class Scope:
+20 6 class Oops(Exception):
+32 12 class Worse(Oops):
+40 16 class Scope:
 file errors.impl.cpp errors.py
 0 111 main()
 21 7 def __init__(self, code: int) -> None:

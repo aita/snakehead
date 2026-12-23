@@ -7,7 +7,6 @@
 // Names of a decorator bound again inside its wrapper, and arguments its tests narrow.
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

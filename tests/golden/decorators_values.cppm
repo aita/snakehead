@@ -9,7 +9,6 @@
 // name.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_values;

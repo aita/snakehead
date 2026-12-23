@@ -46,7 +46,7 @@ let reserved name =
 
 (* The prefixes of the names the compiler makes (hidden_prefix) and of the escaped Python names
    (escape_prefix), the only C++ names that begin with "snk_" but the runtime's own (snk_ret_,
-   snk_fn_ and snk_onward_ of snakehead/check.hpp's macros, none beginning with these two). *)
+   snk_fn_, snk_named_ and snk_onward_ of snakehead/check.hpp's macros, none beginning with these two). *)
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 
