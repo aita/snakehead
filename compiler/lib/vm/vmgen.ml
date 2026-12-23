@@ -542,6 +542,10 @@ let type_ty (t : ty) =
   | TInt | TAny -> (match t with TEnum _ | TSet _ | TFrozenSet _ | TDict _ -> t | TLiteral (b, _) -> (match b with TEnum _ -> b | _ -> base_ty b) | _ -> base_ty t)
   | b -> b
 
+(* Whether a union holds its member [t] as another word than a [t]'s own: a scalar's Any, a tuple of
+   Anys *)
+let union_boxes (t : ty) = kind_of t <> KR || (match base_ty t with TTuple _ | TTupleOf _ -> true | _ -> false)
+
 let union_ok (t : ty) = match t with TUnion ts -> List.for_all union_member_ok ts | _ -> false
 
 (* an enum the VM shows by its members (Enum, IntEnum, StrEnum: not a Flag, an int) *)
@@ -2592,13 +2596,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | (TList _ | TTupleOf _), ("index" | "count" | "remove") when List.length args = 2 ->
         lfind fc loc (match name with "index" -> 0 | "count" -> 1 | _ -> 2) args order d
       | TList _, n -> native_call ("list." ^ n)
-      | TDict (_, v), ("get_or_none" | "get") when List.length args = 2 && kind_of v <> KR
+      | TDict (_, v), ("get_or_none" | "get") when List.length args = 2 && union_boxes v
                                                  && not (Hir.equal_ty (base_ty ty) (base_ty v)) ->
-        (* an int | None (an Any word): the value found boxed, else None *)
+        (* an int | None (an Any word), a tuple | None (a tuple of Anys): the value found boxed, else None *)
         ord_elt := Some v;
         native_call "dict.get_t"
       | TDict _, ("get_or_none" | "get") -> native_call "dict.get"
-      | TDict (_, v), "pop_or_none" when kind_of v <> KR && not (Hir.equal_ty (base_ty ty) (base_ty v)) ->
+      | TDict (_, v), "pop_or_none" when union_boxes v && not (Hir.equal_ty (base_ty ty) (base_ty v)) ->
         ord_elt := Some v;
         native_call "dict.pop_t"
       | TDict _, "pop_or_none" -> native_call "dict.pop_none"
