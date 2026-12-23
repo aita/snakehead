@@ -825,6 +825,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | t -> (pre, C.Id (type_desc t), KNone))   (* known when compiling (the checker reads no effect away) *)
   | InstanceOf (x, k) ->
     let pre, c = lexpr fx sx x in
+    if k.tparams <> [] then
+      (* a generic class: an object of any instance of it, which share its type id *)
+      let id = Printf.sprintf "snakehead::type_id(\"%s\", \"%s\")" (Hir.py_module_of k) k.cname in
+      (pre, C.Call (C.Id "snakehead::is_of_generic", [ c; C.Id id ]), KNone)
+    else
     (pre, C.Call (C.Id ("snakehead::is<" ^ desc_owner k ^ ">"), [ c ]), KNone)
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->

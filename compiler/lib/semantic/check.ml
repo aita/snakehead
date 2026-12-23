@@ -3270,7 +3270,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | A.Name "int", TInt | A.Name "float", TFloat | A.Name "bool", TBool | A.Name "str", TStr
       | A.Name "list", TList _ | A.Name "dict", TDict _ | A.Name "set", TSet _ | A.Name "tuple", TTuple _ -> true
       | A.Name n, TClass c ->
-        (match global_of fs n with Some (GClass d) -> d == c | _ -> false)
+        (match global_of fs n with Some (GClass d) -> d == generic_of c | _ -> false)
       | A.Name n, TEnum en ->
         (match global_of fs n with Some (GEnum e') -> e' == en | _ -> false)
       | _ -> false in
@@ -3281,10 +3281,13 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | ty when matches ty && plain_read x && (match ty with TInt | TFloat | TBool | TStr -> true | _ -> false) -> []
       | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
     if ts = [] then mk (Bool true) TBool loc else
-    let rec find i = function [] -> None | m :: rest -> if matches m then Some i else find (i + 1) rest in
-    (match find 0 ts with
-     | Some k -> mk (IsInstance (x, k)) TBool loc
-     | None ->
+    (match List.filter_map (fun (i, m) -> if matches m then Some i else None) (List.mapi (fun i m -> (i, m)) ts) with
+     | [ k ] -> mk (IsInstance (x, k)) TBool loc
+     | _ :: _ :: _ as ks ->
+       (* several instances of a generic class (Box[int] | Box[str]): any of them *)
+       if not (plain_read x) then error a.loc "isinstance() of a %s with a generic class several of its members are instances of is supported on a name or a field yet" (ty_name x.ty);
+       mk (Or (List.map (fun k -> mk (IsInstance (x, k)) TBool loc) ks)) TBool loc
+     | [] ->
        (* a subclass of a member class (isinstance(v, B) of an `A | int`, B derived from A): the
           member, then the object's class (Narrow.narrowings narrows v to B where both hold) *)
        let d = match t.A.desc with A.Name n -> (match global_of fs n with Some (GClass d) when not d.value && d.tparams = [] -> Some d | _ -> None) | _ -> None in
@@ -3868,7 +3871,9 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
       | Some (GClass d) when lookup_local fs n = None -> d
       | _ -> error t.A.loc "isinstance() of a %s with %s: a class is expected" (ty_name x.ty) n)
     | _ -> error t.A.loc "isinstance() of a %s takes a class (or a tuple of classes) here" (ty_name x.ty) in
-  if d.tparams <> [] then error t.A.loc "isinstance() with the generic class %s is not supported yet" d.cname;
+  (* a generic class: any instance of it (Box[int], Box[str]) is one, by the class it was made
+     from; nothing says which, so it narrows nothing (mypy: Box[Any]) *)
+  let subclass c d = if d.tparams = [] then subclass c d else List.exists (fun a -> generic_of a == d) (c :: strict_ancestors c) in
   if d.value then error t.A.loc "isinstance() with the value dataclass %s: an object of %s is never one" d.cname c.cname;
   if subclass c d then mk (IsNone (x, false)) TBool loc   (* an optional x: anything but None is one *)
   else if subclass d c then mk (InstanceOf (x, d)) TBool loc
