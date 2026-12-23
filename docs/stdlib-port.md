@@ -25,9 +25,9 @@ A module may have both, as `json` does: the typed part answers for the common ca
 | `urllib.parse` | `namedtuple` as a value of dynamic code, bytes as Anys, `re` in a few functions |
 | `textwrap.wrap`, `html.parser` | `re` |
 | `configparser` | `re`, `ChainMap` |
-| `tomllib` | `re`, `datetime` |
+| `tomllib` | `re` |
 | `argparse` | `re`; it also reads `os` and `gettext` |
-| `calendar`'s methods that give dates | `datetime` |
+| `calendar`'s methods that give dates | being written over `datetime` |
 
 `re` opens the most. Then, by the number of CPython's tests they hold back in the modules here:
 bytes as Anys, objects of generic classes (`OrderedDict`, `defaultdict`) as Anys, classes derived

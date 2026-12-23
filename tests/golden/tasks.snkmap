@@ -5,37 +5,37 @@ file tasks.cppm tasks.py
 66 38 class Counter:
 81 181 class Score:
 95 237 class Lost(FetchError):
-108 55 async def nap(n: int) -> int:
-134 60 async def load_all(names: list[str]) -> list[str]:
-164 68 async def child(label: str) -> None:
-191 42 async def tick(self, n: int) -> int:
-222 74 async def walker() -> None:
-269 89 async def failing(code: int) -> None:
-295 94 async def faulting(xs: list[int]) -> None:
-334 102 async def waiter(name: str, t: Task) -> None:
-374 114 async def witness(name: str, t: Task, seen: list[BaseException]) -> None:
-415 126 async def sleeper() -> None:
-454 135 async def canceller(t: Task, after: int) -> None:
-484 142 async def stubborn() -> None:
-521 151 async def swallower() -> None:
-556 160 async def bad_fetch() -> None:
-591 168 async def quick(label: str) -> None:
-615 172 async def spawner() -> None:
-642 187 async def twice[T](x: T) -> list[T]:
-685 189 await sleep(1)
-713 190 return [x, x]
-c 673 719 187 twice
-766 193 async def scaled[T: (int, float)](x: T) -> T:
-826 199 async def tagged[T: (int, float), U](x: T, tag: U) -> T:
-870 201 return x * 2 + len([tag, tag])
-c 858 876 199 tagged
-926 199 async def tagged[T: (int, float), U](x: T, tag: U) -> T:
-968 201 return x * 2 + len([tag, tag])
-c 956 974 199 tagged
-1023 204 async def scorer(sc: Score) -> None:
-1122 231 async def meddler(sc: Score) -> None:
-1150 48 async def double[T: (int, float)](self, x: T) -> T:
-f 1212 1217 48 double
+109 55 async def nap(n: int) -> int:
+135 60 async def load_all(names: list[str]) -> list[str]:
+165 68 async def child(label: str) -> None:
+192 42 async def tick(self, n: int) -> int:
+223 74 async def walker() -> None:
+270 89 async def failing(code: int) -> None:
+296 94 async def faulting(xs: list[int]) -> None:
+335 102 async def waiter(name: str, t: Task) -> None:
+375 114 async def witness(name: str, t: Task, seen: list[BaseException]) -> None:
+416 126 async def sleeper() -> None:
+455 135 async def canceller(t: Task, after: int) -> None:
+485 142 async def stubborn() -> None:
+522 151 async def swallower() -> None:
+557 160 async def bad_fetch() -> None:
+592 168 async def quick(label: str) -> None:
+616 172 async def spawner() -> None:
+643 187 async def twice[T](x: T) -> list[T]:
+686 189 await sleep(1)
+714 190 return [x, x]
+c 674 720 187 twice
+767 193 async def scaled[T: (int, float)](x: T) -> T:
+827 199 async def tagged[T: (int, float), U](x: T, tag: U) -> T:
+871 201 return x * 2 + len([tag, tag])
+c 859 877 199 tagged
+927 199 async def tagged[T: (int, float), U](x: T, tag: U) -> T:
+969 201 return x * 2 + len([tag, tag])
+c 957 975 199 tagged
+1024 204 async def scorer(sc: Score) -> None:
+1123 231 async def meddler(sc: Score) -> None:
+1151 48 async def double[T: (int, float)](self, x: T) -> T:
+f 1213 1218 48 double
 file tasks.impl.cpp tasks.py
 34 21 def __init__(self, code: int) -> None:
 39 22 super().__init__()

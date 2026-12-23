@@ -370,6 +370,8 @@ NATIVES_KNOWN = {
     "tdesc.repr": True,
     "tdesc.sub": True,
     "third_party_notices": True,
+    "time.local_name": True,
+    "time.local_offset": True,
     "time.perf_counter": True,
     "time.perf_counter_ns": True,
     "time.sleep": True,
