@@ -977,11 +977,83 @@ Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::stri
     return f->invoke(f, bound);
 }
 
+std::int64_t py_hash(const Any& a, const char* as);
+
+// The table of the class whose generated method (DataMethod) is v's `name`: the nearest class up
+// that has one, written (null) or generated.
+const ClassTable* generated_by(const Any& v, std::string_view name, std::uint8_t method)
+{
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d)) {
+            for (std::uint16_t i = 0; i < t->nmethods; i++)
+                if (name == t->methods[i].name)
+                    return nullptr;
+            if ((t->generated & method) != 0)
+                return t;
+        }
+    return nullptr;
+}
+
+// v's fields that the generated `method` of t takes, a tuple
+Any data_tuple(const Any& v, const ClassTable* t, std::uint8_t method)
+{
+    list<Any> out;
+    for (std::uint16_t i = 0; i < t->ndata; i++)
+        if ((t->data[i].in & method) != 0)
+            out.append(find_field(v, t->data[i].name)->get(v.object()));
+    return tuple_any(out);
+}
+
+// v.__name__(rest...) by a method @dataclass generates; false where v's class has none of that
+// name, or the operands are of two classes (NotImplemented)
+bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any& out)
+{
+    if (name == "__repr__") {
+        const ClassTable* t = generated_by(v, name, data_repr);
+        if (t == nullptr)
+            return false;
+        const repr_guard guard(v.object());
+        if (guard.running()) {
+            out = of_str(str("..."));
+            return true;
+        }
+        std::string s = type_attr_name(v.type()).text() + "(";
+        const char* sep = "";
+        for (std::uint16_t i = 0; i < t->ndata; i++)
+            if ((t->data[i].in & data_repr) != 0) {
+                s += sep;
+                s += t->data[i].name;
+                s += '=';
+                s += text(find_field(v, t->data[i].name)->get(v.object()), false);
+                sep = ", ";
+                if (raised())   // a field's __repr__
+                    return true;
+            }
+        out = of_str(str(s + ")"));
+        return true;
+    }
+    if (name == "__hash__") {
+        const ClassTable* t = generated_by(v, name, data_hash);
+        if (t != nullptr)
+            out = Any::of_int(py_hash(data_tuple(v, t, data_hash), "dict key"));
+        return t != nullptr;
+    }
+    if (name != "__eq__")
+        return false;
+    const ClassTable* t = generated_by(v, name, data_eq);
+    if (t == nullptr || rest->type() != v.type())
+        return false;
+    out = Any::of_bool(rest->object() == v.object() || equal(data_tuple(v, t, data_eq), data_tuple(*rest, t, data_eq)));
+    return true;
+}
+
 // v.__name__(rest...) of v's class, if it has that dunder method
 bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any& out)
 {
     if (!has_table(v))
         return false;
+    if (generated_dunder(v, name, rest, out))
+        return true;
     const ClassMember c = find_member(v, name);
     if (c.method == nullptr)
         return false;
@@ -1134,7 +1206,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             *out = raised() ? 0 : hash_fix(hash_int(int_val(h)).value());
             return true;
         }
-        if (find_member(a, "__eq__").method != nullptr) {
+        if (find_member(a, "__eq__").method != nullptr || generated_by(a, "__eq__", data_eq) != nullptr) {
             *bad = type_name(a);
             return false;
         }
@@ -2858,6 +2930,9 @@ void not_supported(const char* what) { not_yet(what); }
 bool repr_dynamic(std::string& out, const Any& a)
 {
     if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !is_func(a) && !has_table(a))
+        return false;
+    // (an object without a __repr__: object's, which the caller writes)
+    if (has_table(a) && find_member(a, "__repr__").method == nullptr && generated_by(a, "__repr__", data_repr) == nullptr)
         return false;
     repr_into(out, a, 0);
     return true;
