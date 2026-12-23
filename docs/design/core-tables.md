@@ -2,26 +2,27 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed, not built.** How the tables under `dict`, `set` and `frozenset` move into the runtime's core
-([c-core.md](c-core.md)), and what stays above it.
+**Status: the division is reviewed and worth building; the rest is proposed, and nothing is built.** How the tables under
+`dict`, `set` and `frozenset` move into the runtime's core ([c-core.md](c-core.md)), and what stays above it.
 
 ## What there is
 
-- `detail::Table<K, V>` (`dict.hpp`): entries in insertion order and an index of their positions, probed
-  one slot after another. The hash is Snakehead's own (`hash_key`): no order shows it.
-- CPython's set table, slot for slot, since a set prints in its order. It is written three times: `SetTable<K>`
+- `detail::Table<K, V>` (`dict.hpp`): entries in insertion order and an index of their positions, probed one slot after
+  another. The hash is Snakehead's own (`hash_key`): no order shows it.
+- For a dict whose keys run the program's `__hash__` or `__eq__`, CPython 3.14's table is being built (`HashedTable`), since
+  the calls are results of the program and their order is CPython's (SPEC.md 4.2, decided).
+- CPython's set table, slot for slot, for every set: a set prints in its order. It is written three times: `SetTable<K>`
   for compiled code, `SetObj` in `dynamic.cpp`, and the VM's in `dynamic.inc`.
-- Every pair of types compiles its own copy: 2.5 to 4 KB of code for a `dict[K, V]`'s basic methods, 8 to
-  10 KB for a `set[T]`'s (gcc 13 and clang 18, `-O2`).
+- Every pair of types compiles its own copy: 2.5 to 4 KB of code for a `dict[K, V]`'s basic methods, 8 to 10 KB for a
+  `set[T]`'s (gcc 13 and clang 18, `-O2`).
 
-What makes them hard to share is not the probing. It is what happens in the middle of it: comparing two
-keys may run the program's `__eq__`, which may raise, change this very table, or, with threads, need the table's lock
-let go.
+What makes them hard to share is not the probing but what happens in the middle of it: comparing two keys may run
+the program's `__eq__`, which may raise, change this very table, or, with threads, need the table's lock let go.
 
 ## The division
 
-**The core never sees a key.** It holds hashes and positions, and answers one question: *which position is the next
-candidate for this hash?* The caller compares, and asks again. So the core
+**The core never sees a key.** It holds hashes and positions, and answers one question: *which position is the next candidate for this
+hash?* The caller compares, and asks again. So the core
 
 - compares nothing, calls nothing back, raises nothing and allocates nothing;
 - takes no lock, and may be called under one;
@@ -29,149 +30,210 @@ candidate for this hash?* The caller compares, and asks again. So the core
 
 | In the core | In the C++ layer |
 |---|---|
-| the index: probing, adding, dropping, rebuilding; the sizes | the entries, typed, and their tracing |
-| CPython's set slots: its probes, dummies and growth | hashing and comparing a key |
+| the indexes: probing, adding, dropping, refilling; their sizes | the entries, typed, and their tracing |
+| comparing hashes, which it reads in the entries by an address and a step | hashing and comparing a key |
 | the mixing of a hash (`hash_key` of a number, a str, a tuple) | the block an index lives in: allocated, published, traced, freed |
 | the counters that say what changed | barriers, locks, exceptions, iteration's errors |
 
-A search is a small value (`snk_probe`): the hash, the slot it has come to and, for a set, the last dummy passed. The
-caller holds it between two questions. Nothing of the table is held, so the table may change meanwhile;
-the counters below then tell the caller to start again.
+## Which table
 
-An allocation is the caller's: the core says how many slots it wants (0: it has room), the caller makes the
-block, and the core fills it from the old one. So neither `SNK_COLLECTS` nor a root is needed.
+| | Plain keys: ints, floats, strs, bools, enums, tuples and unions of them, identities | Keys that run code |
+|---|---|---|
+| dict | **the short index**, below: Snakehead's | **CPython's dict index** |
+| set | CPython's set slots | CPython's set slots |
 
-## A dict's index
+No program can see how a plain dict probes. Of the others it sees each call. The case that shows it: A, B and C have one hash; A is removed; D, of the
+same hash, is added; E is looked up. CPython puts D in A's slot and compares D, B, C. An index that does not take dropped slots again
+compares B, C, D.
 
-A slot is 64 bits: the entry's position in the lower 32, and the lower 32 bits of its hash, the *tag*, in the
-upper. The home slot comes from the tag. Two values of the position are kept for an unused slot and for a dropped one.
+## The short index: a dict of plain keys
 
-- **The same memory** as today's slots, which hold a 64-bit position alone.
-- **A key is compared only where the tags agree**, so nearly never in vain. Today a str key is compared, or a dead
-  entry looked at, at every slot passed.
-- **Growing reads no key and hashes none**: the tags place the slots again.
-- **The limit** is 2**32 - 2 entries. An entry of an int and an int has 24 bytes, so such a dict has 100 GB, of a heap
-  of 256 GB at most: past the limit it is the memory error.
+A slot is an entry's position and a part of its hash, the *tag*. Zero is an unused slot, one is a dropped one, and position
+`p` is stored as `p + 2`: an index is made by clearing its block, and the allocator's blocks are clear already.
 
-A trial of the search and the insertion alone (nanoseconds, the smallest of 5 to 300 runs, on a machine
-that was busy; the trial has no write barrier, so its insertions gain a little too much):
+**The tag is the low bits of the mixed hash**, for every kind of plain key: `hash_key`'s result after `key_mix`, a str's and a tuple's
+too. The home slot is the tag under the mask. The next slot is the one after.
+**The entry keeps the tag too**, in the bytes beside its `live` mark that are padding today: no entry of a key or a value of eight bytes grows. The core reads the tags as a
+column, an address and a step, and knows nothing else of an entry.
 
-| | gcc 13, int keys | gcc 13, str keys | clang 18, int keys | clang 18, str keys |
+**Two forms**, by the number of slots:
+
+| | Slot | Position | Tag | Up to |
 |---|---|---|---|---|
-| insert, 100 entries | 37.5 → 23.5 | 93.4 → 41.6 | 42.8 → 30.1 | 98.5 → 44.7 |
-| insert, 10,000 | 44.4 → 44.2 | 112 → 70.8 | 52.7 → 47.0 | 107 → 65.7 |
-| find, there, 100 | 4.8 → 4.7 | 24.5 → 15.2 | 6.1 → 7.4 | 26.7 → 26.6 |
-| find, there, 10,000 | 4.8 → 3.8 | 35.3 → 32.0 | 5.6 → 5.4 | 34.0 → 30.3 |
-| find, not there, 100 | 2.2 → 2.6 | 12.6 → 11.0 | 5.0 → 5.6 | 20.4 → 11.0 |
+| short | 32 bits | 16 | 16 | 65,536 slots: 43,690 entries |
+| long | 64 bits | 32 | 32 | 2**32 slots: 2,863,311,530 entries |
 
-**Int keys leave the tags' comparison out.** There it is work the comparison of two keys does already, and
-costs up to 1 ns. The question to the core is inline, so it has a second form that gives every position it
-passes; keys that compare in an instruction or two (ints, floats, enums) use that.
+- **The limit** follows from the tag: homes come from 32 bits, so there are at most 2**32 slots, two thirds of them taken. Dead
+  entries count until the next refill. Past it, a dict that is full of live entries stops with 4.3's fatal error, memory exhausted. With an int and an
+  int an entry has 24 bytes, so that is a dict of 69 GB.
+- **A first index has 32 short slots**, 128 bytes, enough for 21 entries. Today's first has 8 slots of 8 bytes, and grows at the sixth
+  entry to 32 of them.
+- **Small targets** never leave the short form unless a dict passes 43,690 entries, and nothing in its probes multiplies. There the hash itself is made in
+  32 bits (`size_t` is; the tag needs no more), as the 64-bit mixing costs two 64-bit multiplications a key.
+- The long form is out of line: one test of the form an operation, and no second copy of the loop in the caller.
 
-**A small table has the same form, with 16 slots at first, not 8.** Two other ways were tried for up to 8 entries, with keys asked
-for in random order (one core, the smallest of 60 to 400 runs):
+**Int keys do not compare tags.** This is a requirement: their own comparison is the same work. The question has two forms, one that
+gives a candidate where the tag agrees (strs, tuples, unions) and one that gives every live position it passes (keys that compare in an
+instruction or two).
 
-| nanoseconds, gcc 13 / clang 18 | today | tags | no tags | a look over 8 tags | a look over the keys |
-|---|---|---|---|---|---|
-| int, find in 3 | 3.9 / 3.1 | 3.8 / 3.5 | 3.0 / 2.8 | 10.0 / 5.1 | 2.3 / 3.1 |
-| int, find in 8 | 3.6 / 3.1 | 4.1 / 3.5 | 3.0 / 2.8 | 11.3 / 5.1 | 7.9 / 7.7 |
-| str, find in 3 | 27.4 / 28.2 | 27.7 / 28.1 | 26.7 / 23.7 | 36.0 / 25.4 | 21.4 / 16.7 |
-| str, find in 8 | 34.5 / 28.1 | 32.8 / 27.5 | 35.9 / 30.2 | 36.9 / 26.0 | 39.7 / 37.1 |
+**Removing.** The slot becomes a dropped one at once, so no search meets a dead entry. Dropped slots are not taken again before a refill
+(decided): live and dropped slots together count against two thirds. The entry keeps its place and is marked dead, and
+`front`, the first live position, serves a dict used as a queue.
 
-- Looking over the tags in a row loses to the first probe, which nearly always meets the key.
-- Looking over the keys, with no hash, wins for one to three entries and loses at eight. It would be a third form, in the caller, for
-  2 ns with ints and 5 to 15 with strs. Left out until a program shows the need.
-- What a table without an index does win is the making of one. Most of that is the growth from 8 slots to 32 at the sixth entry, and 16 slots at
-  first win it too: 8 entries added take 7.5 to 19 ns each where they took 25 to 65 with ints, 15 to 33 where they took 54 to 112
-  with strs. Fewer entries take the same, within the noise, or less than today, twelve up to 10% more with ints. A dict of up to 5 entries is 64 bytes
-  larger, one of 6 to 10 is 128 smaller.
+**Removing the last entry or the first** (`popitem`, a queue, an LRU cache) must find its slot. The entry's tag gives it, so no key is hashed again.
 
-**A removed entry.** Its slot is marked dropped at once, by the core, so that no search meets a dead entry. The
-entry keeps its place and is marked dead, as today, and `first`, the first live position, is kept for a dict
-used as a queue. Removing the last entry (`popitem`) drops its slot too, so no slot names a position that is gone. A dropped
-slot is not taken again before a rebuild; the core counts dropped and live slots together against the size.
+**Refilling.** The caller moves its live entries together, the barrier before it. The core then places each entry's position by its tag, in a cleared block. No key is read, none is hashed,
+and there is no scratch memory for anyone to own.
 
-**A rebuild with dead entries** closes the gaps, which moves positions. The core first reads the tags out by
-position into scratch, the caller moves its entries, and the core places the new positions.
+## CPython's dict index: keys that run code
+
+As `Objects/dictobject.c` of 3.14 has it, so that `__hash__` and `__eq__` are called as often, on the same operands and in the same order:
+
+- the hash is the key's own (`element_hash`), 64 bits and **not mixed**: the probe is `i = 5 * i + perturb + 1`, `perturb` shifted by 5;
+- 8 slots at first, two thirds usable, `used * 3` at the next growth, and the sizes that `copy()` and `update()` choose;
+- an added entry takes the first slot that is unused or a dummy. Slots used up, not live ones, decide when it grows;
+- **a refill places the entries in the order of their positions**.
+
+The entry keeps its whole hash, which the core reads as a column, as it does the tags. So the core itself compares whole hashes, and refills without the keys.
+A slot is a position of 32 bits.
 
 ## A set's slots
 
-Unchanged: 16 bytes, the whole 64-bit hash (CPython's order at the next growth depends on all of it) and the
-position of the element, or unused, or a dummy. The core has CPython's four steps: the probe, the place
-an added element takes (the last dummy passed), the insertion into a clean table, and the size to grow to. The
-three copies become callers of them.
+Unchanged: 16 bytes, the 64-bit hash (CPython's order at the next growth depends on all of it) and a position, unused or a dummy. The core
+has four steps: the probe, the slot an added element takes (the last dummy passed), the insertion into a clean table, the size to grow to. The three copies become callers of them.
 
-What a union, an intersection or a difference does in which order (which set is walked, when it grows) is CPython's
-too, and runs `__eq__` between its steps, so it stays above the core. It becomes one template over the three tables, in
-place of three texts.
+What a union, an intersection or a difference does in which order is CPython's too, and runs `__eq__` between its steps, so it stays above the core, as one
+template over the three tables in place of three texts.
 
-## When a comparison changes the table
+## The protocol of an operation
 
-The caller, for a key whose comparison may run code (`key_runs_code<K>`):
+A search is a value the caller holds between two questions: the slot, `perturb` for CPython's tables, the last dummy for a set. With the position that
+is more than 16 bytes, which the usual conventions return in memory; so the questions are inline functions, and only
+refilling and the long form are called (measured below).
 
-1. asks for the next candidate, and copies its key out of the entry (the copy is a root);
-2. compares the whole 64-bit hashes, then identity, then `__eq__`, with no lock held;
-3. gives up if an exception is pending;
-4. looks at the counters: where they say the answer may be stale, it starts the search again with the same hash.
+**A search with code between the questions** (keys that run code):
 
-The core keeps two counters, for the two rules there are:
+1. `__hash__`, once. If it raised, stop.
+2. Ask for the next candidate. None: the key is not there.
+3. Copy the candidate's key out of the entry: the copy is a root. The same object: found.
+4. `__eq__`. If it raised, stop: the table is as it was.
+5. **Is the answer still about this table?** Compare the counter with its value before step 4, and the *key* now at that position with the copy. Whether the position is live
+   is not enough: the entry may have been removed and another put in its place. If either differs, start at step 2 with the same hash.
+6. Equal: found. Otherwise step 2 from the next slot.
+
+**Adding, after a search that found nothing.** From here to the end nothing runs code, raises or stops:
+
+1. The last comparison's test (step 5 above) held, or no comparison was needed.
+2. Is there room? If not: the size (core), the new block (caller), the entries moved (caller, with the barrier before a move), the refill (core), the block published.
+3. The key and the value published and shaded. This is done again here though a caller may have done it before: an `__eq__` may have shared the dict since.
+4. The entry written, then its slot. **The core finds the free slot itself**, from the hash. The search's own slot is used only where nothing could have come between:
+   for a plain key, when step 2 had room.
+5. The counters.
+
+An allocation that fails ends the program (4.3), so step 2 leaves no half-made table that anything reads.
+
+**One probe for find-or-insert.** For plain keys, `d[k] = v`, `setdefault` and `d[k] += 1` with a default ask once: the search ends at the slot
+an added key takes. For keys that run code, each does what CPython does: `setdefault` hashes once, `d[k] += 1` is two operations.
+
+**Copies.** `copy()` of a dict takes the index's block as it is when no entry is dead, and refills by tags otherwise. `update()` from a dict passes each tag along with
+its entry, so no key of the other dict is hashed. The same holds for the unmixed hashes of CPython's tables.
+
+## The counters
 
 | Counter | It counts | Who asks |
 |---|---|---|
-| `layout` | rebuilds and clears | a program without threads: CPython starts again only then, or where the candidate itself is gone. A stricter rule would call `__eq__` more often than CPython does, which a program can see |
-| `version` | every key added or removed | a program with threads: another one may have added this very key in a slot already passed |
+| `layout` | what moves entries: refills, clears, `popitem` | every search with code between its questions: CPython starts again only then, or where the candidate itself changed. A stricter rule would call `__eq__` more often than CPython |
+| `version` | every key added or removed | programs with threads: tables whose slots are taken again, so CPython's dict index and the sets. Another thread may have put this very key in a slot already passed |
 
-The entries of such keys keep their 64-bit hash: `__hash__` runs once an operation, as in CPython, and a tag
-that agrees by chance (1 in 2**32) must not call `__eq__`. Entries of other keys keep none.
+A plain dict needs neither: its search is not interrupted, and it does not take a dropped slot again. Without threads `version` is compiled out, and a plain
+dict's table has no counter at all.
 
 ## Threads
 
-- **Locks.** The caller takes the holder's lock around: a question to the core with the copy of the
-  candidate's key; and a change with the check of `version` before it. Since the core calls nothing back,
-  no code of the program can run under the lock, by construction and not by care.
-- **Two locks at once** (a union of two shared sets) never happen: the elements of one are copied out in pieces
-  under its lock, then added under the other's.
-- **The deletion barrier** (what the marker has not seen of an entry about to be overwritten or dropped) and the one before entries
-  move stay with the typed entries, in the C++ layer, before the call into the core.
-- **An index has no references.** It needs publishing when its block is new, and no barrier when a slot changes.
-- **Reads take the lock** too. Reading without it would need the index and the entries replaced together; not proposed.
+T7 of SPEC.md 5.3 is the rule.
+
+- **Plain keys**: the whole operation, search and change, is under the holder's lock. Nothing in it runs code.
+- **Keys that run code**: the lock is held for a question with the copy of the candidate's key, and for the adding steps 1 to 5 as one. It is let go for `__hash__` and `__eq__`. Since the
+  core calls nothing back, no code of the program can run under it.
+- **Two dicts** (`update`, `|=`): with plain keys both locks are held, in the order of the addresses, and the operation is one. Only with keys that run code
+  is the other dict copied first, under its own lock, and its entries added one at a time.
+- **Growth allocates under the lock.** An allocation runs no collection and waits for no stop: the only lock inside it is the page space's, which is always
+  the innermost. Making the block before taking the lock would need a size that may be wrong by then.
+- **The deletion barrier** and the one before entries move stay with the typed entries, before the call into the core. An index has no references: its
+  block is published once, and its slots need no barrier.
+- **Reads take the lock** too.
 
 ## The hash of a dict's key
 
-It moves as it is, with one proposal to measure. A str's is FNV-1a, a byte at a time; words of eight bytes,
-multiplied to 128 bits and folded, would take a fraction of it for a long key. Neither resists keys chosen to collide,
-nor does a set's, whose key is fixed so that its order is CPython's under `PYTHONHASHSEED=0`. For
-a dict a seed for each process would cost nothing and show nowhere. That is a decision about safety, not
-about the core: see the questions.
+It moves as it is. Whether a str's should depend on a secret is a question of safety, for the owner (question 2 below).
 
-## What it should give
+## Measured
 
-- One text of CPython's set algorithm instead of three, and one of the index.
-- Code: the probing, growing and dropping leave each type's copy. A guess is a third to a half of a dict's; to be measured.
-- Speed: no workload slower by more than 3% in instructions; growing and str keys faster. Int keys use
-  the form without tags, and a table starts with 16 slots.
+Trials of the tables alone, with the write barrier, in instructions for one operation (callgrind, x86-64, `-O2`; gcc 13, then clang 18). `n` is the size of the
+dict. "Today" is `Table`; the trial has the short form with the tag in the entry, tags compared for strs and not for ints. `find` looks up every key in turn; `queue` removes the first entry
+and adds one.
+
+| | gcc, today | gcc, trial | clang, today | clang, trial |
+|---|---|---|---|---|
+| str, find, n = 8 | 227 | 232 | 213 | 221 |
+| str, find, n = 1,000 | 258 | 230 | 238 | 215 |
+| str, not there, n = 1,000 | 255 | 167 | 240 | 160 |
+| str, building a dict of 8 | 618 | 274 | 590 | 247 |
+| str, building one of 1,000 | 539 | 286 | 502 | 256 |
+| str, `setdefault`, n = 100 | 1,204 | 563 | 1,135 | 506 |
+| str, build and `popitem` all, n = 100 | 772 | 367 | 712 | 336 |
+| str, `queue`, n = 100 | 504 | 286 | 480 | 260 |
+| int, find, n = 8 | 49 | 56 | 65 | 68 |
+| int, find, n = 1,000 | 56 | 63 | 69 | 74 |
+| int, not there, n = 1,000 | 60 | 66 | 76 | 81 |
+| int, `d[k] = v` of a key there, n = 1,000 | 107 | 107 | 112 | 92 |
+| int, building a dict of 8 | 338 | 162 | 342 | 152 |
+| int, building one of 1,000 | 228 | 183 | 230 | 175 |
+| int, `queue`, n = 100 | 232 | 186 | 240 | 182 |
+
+- **An int's find is not settled.** It takes 3 to 7 instructions more here, 4 to 14%, where 3% is the limit. Other ways to write the same loop gave from 2 fewer than today to 14 more, and no
+  one of them was best with both compilers. Step 2 of the work is not done before this is within the limit.
+- **A dict of one entry** costs more to make than today with gcc and ints (440 to 460) and to change in turn (314 to 419): its first block is twice as large.
+- **The tag in the entry** is worth its place: without it `queue` of strs takes 439 and 388 at n = 100, and `popitem` 497 and 445.
+- **Testing the form** costs a find 2 to 7 instructions and a store 7 to 12; `setdefault` with clang 45, as the search is no longer in line with the adding.
+- **In line or called.** A question to the core as a call costs an int's search 3 to 30 instructions more, a str's 5 to 12.
+- **CPython's index** (`HashedTable` against the same in the core, str keys treated as keys that run code): with the question called, a find takes 3% more with gcc and 11% more with clang; in line,
+  2% more with both. Storing to a key that is there takes 4 to 16% more in line, not explained yet. This trial kept the hashes beside the slots, not in the entries.
+
+**A look over 8 tags in a row** in place of an index was tried for small dicts: finding an int took 5 to 11 ns against 3 to 4 today, so there is no such form.
 
 ## Order of the work
 
-Each step is a commit with figures, and leaves everything working.
+Each step is a commit with figures in instructions, and leaves everything working. It starts when the tables' other changes are in 0.2.
 
 1. The key's hash into the core, values unchanged.
-2. The dict's index, with the counters. Judges: random operations against CPython, keys whose `__eq__` and
-   `__hash__` raise, change the table and count their calls, the threads' tests, the collector's stress modes.
-3. The set's slots under `SetTable`, then under the dynamic code's and the VM's sets. Judge: the order of random sets
-   after random operations, equal to CPython's in all three.
-4. The set operations as one template.
-5. The str's hash, if question 2 is answered so.
+2. The short index under plain dicts. Judges: random operations against CPython, the collector's stress modes, the threads' tests.
+3. CPython's dict index under the dicts whose keys run code: the calls counted and logged against CPython's, with `__eq__` and `__hash__` that raise and that
+   change the table.
+4. The set's slots under `SetTable`, then under the dynamic code's and the VM's sets: the order of random sets after random operations.
+5. The set operations as one template.
 
-It starts when the tables' other changes are in one branch: kept hashes, `first`, the locks.
+**No workload may take more than 3% more instructions than today**, or its commit says which and why.
 
-## Questions
+## Decided
 
-1. **The limit of 2**32 - 2 entries**: is the memory error above it acceptable? The alternative is a second form of the index with 128-bit
-   slots, chosen by size, which nothing else needs. Proposed: accept it.
-2. **A seed for a dict's str hash**: (a) none, as today; (b) one for each process. Proposed: (b), off under
-   the deterministic modes.
-3. **Dropped slots reused before a rebuild**: (a) no, as proposed: simpler, and a dict that adds and removes in turn
-   rebuilds its index every so often, as today; (b) yes, as CPython does. Proposed: (a), measured on a queue and an LRU cache.
-4. **The entries themselves** could follow into the core later, moved by their size and traced by a function of
-   their type. Nothing here needs it. Proposed: decide when the containers written in Python are designed.
+- Dropped slots of a plain dict are not taken again before a refill. (CPython's tables do take them.)
+- The entries stay typed, in the C++ layer. Whether they follow into the core, moved by their size and traced by a function of their type, is decided when the containers written in
+  Python are designed.
+
+## Questions for the owner
+
+1. **The limit**: a dict of plain keys ends at 2.86 billion entries, with the fatal error of exhausted memory. Proposed: accept it. The alternative is a third form with 128-bit
+   slots, which nothing else needs.
+2. **Keys chosen to collide.** Whoever sends a program its str keys can choose thousands with one hash, and make each lookup as slow as a list's.
+   Today nothing prevents it.
+   - **(a) Nothing**, as today.
+   - **(b) A keyed hash with a secret.** SipHash-1-3 with a random key, which the core has for `hash()`, or a faster hash in which every multiplication takes a part of the secret.
+     A secret *starting value* before today's hash is not enough: keys that collide with one start collide with any. The conditions:
+     one secret for each process, made at its start; a switch of its own, off in the deterministic modes; a fixed key on microcontrollers and
+     WebAssembly, which may have no source of randomness; and no hash of a literal worked out by the compiler in a build with a random secret.
+     A set stays open to it, as its order is CPython's under `PYTHONHASHSEED=0`.
+   - **(c) `hash()`'s own hash of a str, mixed.** No secret, so no protection. In return one hash of a str serves dicts and sets, a str could keep
+     it, and the compiler may work out a literal's.
+
+   Proposed: (b) if programs are to take keys from strangers, (c) otherwise.
