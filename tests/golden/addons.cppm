@@ -22,7 +22,7 @@ struct Plugin : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L9: def run(self) -> str:
     virtual snakehead::str run();
@@ -36,10 +36,10 @@ struct Upper : Plugin {
     static const snakehead::Descriptor descriptor;
 
     // L14: def run(self) -> str:
-    snakehead::str run() override;
+    SNK_SMALL snakehead::str run() override;
 
     // L17: def shout(self, word: str) -> str:
-    snakehead::str shout(snakehead::str word);
+    SNK_SMALL snakehead::str shout(snakehead::str word);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

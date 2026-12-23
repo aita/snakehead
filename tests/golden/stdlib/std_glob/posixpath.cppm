@@ -26,7 +26,8 @@ export namespace snk::posixpath {
 
 // L21: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
-snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
+SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> s);
 
 // L31: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
@@ -46,12 +47,12 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 // L77: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
-std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
-                                                     snakehead::str> p);
+SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
+                                                               snakehead::str> p);
 
 // L101: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
 // L291: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links

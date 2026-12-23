@@ -14,6 +14,6 @@ import snakehead;
 export namespace snk::template_ {
 
 // L1: def number() -> int:
-snakehead::Int number();
+SNK_SMALL snakehead::Int number();
 
 }  // namespace snk::template_

@@ -407,7 +407,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(58);
         snk_h_comp_58_15.append(snk_h_elt_58_15);
-        snakehead::shadow::root<16>(snk_roots_, snk_h_elt_58_15);
     }
     snakehead::shadow::root<16>(snk_roots_, snk_h_elt_58_15);
     snakehead::shadow::unroot<17>(snk_roots_);

@@ -67,8 +67,8 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 // L59: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str> p)
+SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
+                                                          snakehead::str> p)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     // L62: return ntpath.split(p) if on_windows else posixpath.split(p)
@@ -90,7 +90,7 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 
 // L86: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L88: return ntpath.basename(p) if on_windows else posixpath.basename(p)
@@ -113,7 +113,8 @@ snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehea
 // L107: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
-snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
+SNK_SMALL snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*,
+                                    snakehead::str> path)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L110: return ntpath.expandvars(path) if on_windows else posixpath.expandvars(path)
@@ -135,9 +136,10 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
 
 // L132: def relpath(path: StrPath, start: StrPath | None = None) -> str:
 // Return a relative version of a path
-snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-                       std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
-                       std::monostate> start)
+SNK_SMALL snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*,
+                                 snakehead::str> path,
+                                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
+                                 std::monostate> start)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L134: return ntpath.relpath(path, start) if on_windows else posixpath.relpath(path, start)

@@ -47,24 +47,27 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 // L59: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str> p);
+SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
+                                                          snakehead::str> p);
 
 // L86: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
 
 // L107: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
-snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+SNK_SMALL snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*,
+                                    snakehead::str> path);
 
 // L132: def relpath(path: StrPath, start: StrPath | None = None) -> str:
 // Return a relative version of a path
-snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-                       std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
-                       std::monostate> start = std::variant<::snk::snakehead_files::PathLike*,
-                       snakehead::str, std::monostate>{std::in_place_index<2>});
+SNK_SMALL snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*,
+                                 snakehead::str> path,
+                                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
+                                 std::monostate> start = std::variant<::snk::snakehead_files::PathLike*,
+                                 snakehead::str, std::monostate>{std::in_place_index<2>});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

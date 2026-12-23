@@ -63,9 +63,9 @@ struct Count : snakehead::Object {
     snakehead::Int i{};
     snakehead::Int stop{};
 
-    void init_(snakehead::Int stop);
+    SNK_SMALL void init_(snakehead::Int stop);
 
-    Count* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Count* snk_u_ZuZuiter_Zu();
 
     virtual snakehead::Int snk_u_ZuZunext_Zu();
 
@@ -79,9 +79,9 @@ struct Doubled : Count {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Int snk_u_ZuZunext_Zu() override;
+    SNK_SMALL snakehead::Int snk_u_ZuZunext_Zu() override;
 
-    snakehead::Iterator<snakehead::Int>* _snk_iterate() override;
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* _snk_iterate() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -93,13 +93,13 @@ struct Lines : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::str> rest{};
 
-    void init_(snakehead::str text);
+    SNK_SMALL void init_(snakehead::str text);
 
-    snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu();
 
     snakehead::str snk_u_ZuZunext_Zu();
 
-    snakehead::Iterator<snakehead::str>* _snk_iterate();
+    SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_iterate();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -112,10 +112,10 @@ struct Bag : snakehead::Object {
     snakehead::Int n{};
 
     // L45: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L48: def __iter__(self) -> Count:
-    Count* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Count* snk_u_ZuZuiter_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -125,11 +125,11 @@ struct Broken : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    Broken* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Broken* snk_u_ZuZuiter_Zu();
 
     snakehead::Int snk_u_ZuZunext_Zu();
 
-    snakehead::Iterator<snakehead::Int>* _snk_iterate();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* _snk_iterate();
 
     void trace_fields(snakehead::Tracer&) const;
 };

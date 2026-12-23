@@ -47,7 +47,7 @@ namespace snk::math {
 
 // L675: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-snakehead::Int _bit_length(snakehead::Int n);
+SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
 }  // namespace snk::math
 

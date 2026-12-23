@@ -57,7 +57,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         dirname = values_1.first;
         basename = values_1.second;
         if (!::snk::snakehead_glob::has_magic(pathname)) {
@@ -70,7 +69,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::shadow::safe_point();
                 lexists_1 = ::snk::posixpath::lexists(std::variant<::snk::snakehead_files::PathLike*,
                                                       snakehead::str>{std::in_place_index<1>, _join_1});
                 snakehead::shadow::safe_point();
@@ -78,7 +76,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::shadow::safe_point();
                 if (lexists_1) {
                     // L86: yield pathname
                     snakehead::shadow::root<1>(snk_roots_, out = pathname);
@@ -89,7 +86,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    snakehead::shadow::safe_point();
                 }
             } else {
                 // L87: elif os.path.isdir(_join(root_dir, dirname)):
@@ -101,7 +97,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::shadow::safe_point();
                 isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::Int,
                                                   snakehead::str>{std::in_place_index<2>, _join_2});
@@ -110,7 +105,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::shadow::safe_point();
                 if (isdir_1) {
                     // L89: yield pathname
                     snakehead::shadow::root<1>(snk_roots_, out = pathname);
@@ -121,14 +115,11 @@ bool _iglob::snk_h_step(snakehead::str& out)
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    snakehead::shadow::safe_point();
                 }
             }
-            snakehead::shadow::safe_point();
             state = -1;
             return false;
         }
-        snakehead::shadow::safe_point();
         if (snakehead::len(dirname) == 0) {
             // L92: for name in _glob_in(root_dir, basename, recursive, dironly, include_hidden):
             //          yield name
@@ -139,7 +130,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             name_seq_1 = _glob_in_1;
             name_it_1 = name_seq_1.begin();
             snakehead::shadow::safe_point();
@@ -165,7 +155,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
             state = -1;
             return false;
         }
-        snakehead::shadow::safe_point();
         if (dirname != pathname && ::snk::snakehead_glob::has_magic(dirname)) {
             _iglob_1 = snakehead::make<::snk::glob::_iglob>(dirname, root_dir, recursive, true,
                                                             include_hidden);
@@ -222,7 +211,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
         } else {
             // L103: for name in _glob_in(_join(root_dir, dirname), basename, recursive, dironly, include_hidden):
             //           yield os.path.join(dirname, name)
@@ -232,7 +220,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             _glob_in_3 = ::snk::glob::_glob_in(_join_4, basename, recursive, dironly,
                                                include_hidden);
             snakehead::shadow::safe_point();
@@ -240,7 +227,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             name_seq_3 = _glob_in_3;
             name_it_3 = name_seq_3.begin();
             snakehead::shadow::safe_point();
@@ -272,7 +258,6 @@ bool _iglob::snk_h_step(snakehead::str& out)
             }
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -465,17 +450,17 @@ snakehead::list<snakehead::str> glob(snakehead::str pathname,
     snakehead::str snk_h_elt_44_16;
     ::snk::glob::iglob* iglob_1 = snakehead::make<::snk::glob::iglob>(pathname, root_dir, recursive,
                                                                       include_hidden);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::str,
+    SNK_ROOTS(snakehead::ctx(), decltype(root_dir), snakehead::list<snakehead::str>, snakehead::str,
               ::snk::glob::iglob*);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_44_16);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_elt_44_16);
-    snakehead::shadow::root<2>(snk_roots_, iglob_1);
+    snakehead::shadow::root<0>(snk_roots_, root_dir);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_44_16);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_44_16);
+    snakehead::shadow::root<3>(snk_roots_, iglob_1);
     while (iglob_1->snk_h_next(snk_h_elt_44_16)) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_elt_44_16);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_44_16);
         snk_h_comp_44_16.append(snk_h_elt_44_16);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_elt_44_16);
     }
-    snakehead::shadow::root<1>(snk_roots_, snk_h_elt_44_16);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_44_16);
     SNK_CHECK(44);
     return snk_h_comp_44_16;
 }
@@ -502,7 +487,6 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
         // L112: there = os.path.lexists(_join(dirname, basename)) if basename else os.path.isdir(dirname)
         bool value_1;
         if (snakehead::len(basename) != 0) {
-            snakehead::shadow::root<1>(snk_roots_, basename);
             snakehead::str _join_1 = ::snk::glob::_join(dirname, basename);
             snakehead::shadow::root<3>(snk_roots_, _join_1);
             SNK_CHECK(112);
@@ -512,7 +496,6 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
             SNK_CHECK(112);
             value_1 = lexists_1;
         } else {
-            snakehead::shadow::root<1>(snk_roots_, basename);
             bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::Int,
                                                    snakehead::str>{std::in_place_index<2>, dirname});
@@ -528,7 +511,6 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
         // L116: if not dirname or os.path.isdir(dirname):
         //           found.append("")
         bool or_1 = snakehead::len(dirname) == 0;
-        snakehead::shadow::root<0>(snk_roots_, dirname);
         if (!or_1) {
             bool isdir_2 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                    snakehead::Int,
@@ -572,7 +554,6 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
         }
         if (and_1) {
             snk_h_comp_122_11.append(snk_h_v_name_122_11);
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_name_122_11);
         }
     }
     return snk_h_comp_122_11;
@@ -585,7 +566,7 @@ snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly)
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> result = {};
     SNK_ROOTS(snakehead::ctx(), decltype(dirname), snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, ::snk::os::DirEntry*, ::snk::os::ScandirIterator*,
+              snakehead::list<snakehead::str>, ::snk::os::DirEntry*,
               ::snk::os::ScandirIterator_Zusnk_iterate*);
     snakehead::shadow::root<0>(snk_roots_, dirname);
     snakehead::shadow::root<1>(snk_roots_, result);
@@ -599,12 +580,9 @@ snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly)
             ::snk::os::ScandirIterator* scandir_1 = ::snk::os::scandir(std::variant<::snk::snakehead_files::PathLike*,
                                                                        snakehead::str,
                                                                        std::monostate>{std::in_place_index<1>, snakehead::len(dirname) != 0 ? dirname : ::snk::os::path::curdir});
-            snakehead::shadow::root<4>(snk_roots_, scandir_1);
-            snakehead::shadow::root<0>(snk_roots_, dirname);
             SNK_CHECK(129);
             ::snk::os::ScandirIterator_Zusnk_iterate* ScandirIterator_snk_iterate_1 = snakehead::make<::snk::os::ScandirIterator_Zusnk_iterate>(scandir_1->snk_u_ZuZuiter_Zu());
-            snakehead::shadow::root<5>(snk_roots_, ScandirIterator_snk_iterate_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::root<4>(snk_roots_, ScandirIterator_snk_iterate_1);
             while (ScandirIterator_snk_iterate_1->snk_h_next(snk_h_v_entry_129_15)) {
                 snakehead::shadow::root<3>(snk_roots_, snk_h_v_entry_129_15);
                 // L129: [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not dironly or entry.is_dir()]
@@ -659,7 +637,6 @@ void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snake
             snakehead::shadow::root<5>(snk_roots_, path);
             SNK_CHECK(138);
             found.append(path);
-            snakehead::shadow::root<5>(snk_roots_, path);
             // L140: _below(found, _join(dirname, name), path, dironly, include_hidden)
             snakehead::str _join_1 = ::snk::glob::_join(dirname, name);
             SNK_CHECK(140);
@@ -671,25 +648,19 @@ void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snake
 }
 
 // L143: def _join(dirname: str, basename: str) -> str:
-snakehead::str _join(snakehead::str dirname, snakehead::str basename)
+SNK_SMALL snakehead::str _join(snakehead::str dirname, snakehead::str basename)
 {
     SNK_LIB_FRAME(snakehead::str);
+    if (snakehead::len(dirname) == 0) {
+        return basename;
+    }
+    if (snakehead::len(basename) == 0) {
+        return dirname;
+    }
+    // L149: return os.path.join(dirname, basename)
     SNK_ROOTS(snakehead::ctx(), decltype(dirname), decltype(basename));
     snakehead::shadow::root<0>(snk_roots_, dirname);
     snakehead::shadow::root<1>(snk_roots_, basename);
-    if (snakehead::len(dirname) == 0) {
-        snakehead::shadow::root<0>(snk_roots_, dirname);
-        return basename;
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, dirname);
-    }
-    if (snakehead::len(basename) == 0) {
-        snakehead::shadow::root<1>(snk_roots_, basename);
-        return dirname;
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, basename);
-    }
-    // L149: return os.path.join(dirname, basename)
     snakehead::str join_1 = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>{std::in_place_index<1>, dirname},
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,

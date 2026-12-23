@@ -27,7 +27,7 @@ export namespace snk::posixpath {
 
 // L26: def isabs(s: StrPath) -> bool:
 // Test whether a path is absolute
-bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
+SNK_SMALL bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
 
 // L31: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
@@ -53,11 +53,12 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
 
 // L95: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
 
 // L101: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
 // L121: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
@@ -69,7 +70,7 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
 namespace snk::posixpath {
 
 // L137: def _is_word(c: str) -> bool:
-bool _is_word(snakehead::str c);
+SNK_SMALL bool _is_word(snakehead::str c);
 
 }  // namespace snk::posixpath
 
@@ -86,7 +87,8 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
 
 // L191: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+SNK_SMALL snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*,
+                                 snakehead::str> path);
 
 // L291: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
@@ -106,8 +108,8 @@ bool islink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
 
 // L336: def getsize(filename: StrPath | int) -> int:
 // Return the size of a file, reported by os.stat().
-snakehead::Int getsize(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
-                       snakehead::str> filename);
+SNK_SMALL snakehead::Int getsize(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
+                                 snakehead::str> filename);
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.
 void snk_h_top();

@@ -24,10 +24,10 @@ struct W : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L7: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L10: def write(self, s: str) -> int:
-    snakehead::Int write(snakehead::str s);
+    SNK_SMALL snakehead::Int write(snakehead::str s);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -36,7 +36,7 @@ inline snakehead::str p{};
 inline ::snk::io::TextIOWrapper* f{};
 
 // L15: def v(s: str) -> str:
-snakehead::str v(snakehead::str s);
+SNK_SMALL snakehead::str v(snakehead::str s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

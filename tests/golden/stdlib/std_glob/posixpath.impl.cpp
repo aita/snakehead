@@ -29,7 +29,7 @@ namespace snk::posixpath {
 
 // L21: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
-snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s)
+SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s)
 {
     return ::snk::snakehead_files::fspath(s);
 }
@@ -45,34 +45,31 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 {
     std::uint64_t path_room = 0;
     path_room = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str,
-              std::variant<::snk::snakehead_files::PathLike*, snakehead::str>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::str path = ::snk::snakehead_files::fspath(a);
-    snakehead::shadow::root<1>(snk_roots_, path);
+    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(p), snakehead::str,
+              std::variant<::snk::snakehead_files::PathLike*, snakehead::str>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, p);
+    snakehead::shadow::root<2>(snk_roots_, path);
     for (std::variant<::snk::snakehead_files::PathLike*, snakehead::str> part : p) {
-        snakehead::shadow::root<2>(snk_roots_, part);
+        snakehead::shadow::root<3>(snk_roots_, part);
         snakehead::str b = ::snk::snakehead_files::fspath(part);
-        snakehead::shadow::root<3>(snk_roots_, b);
+        snakehead::shadow::root<4>(snk_roots_, b);
         if (b.startswith("/") || snakehead::len(path) == 0) {
-            snakehead::shadow::root<1>(snk_roots_, path);
             path_room = 0;
-            snakehead::shadow::root<1>(snk_roots_, path = b);
+            snakehead::shadow::root<2>(snk_roots_, path = b);
+        } else if (path.endswith("/")) {
+            snakehead::shadow::root<2>(snk_roots_,
+                                       path = snakehead::own::append(path, path_room, b));
+            snakehead::shadow::root<4>(snk_roots_, b);
+            snakehead::shadow::root<2>(snk_roots_, path);
         } else {
-            snakehead::shadow::root<1>(snk_roots_, path);
-            if (path.endswith("/")) {
-                snakehead::shadow::root<1>(snk_roots_,
-                                           path = snakehead::own::append(path, path_room, b));
-                snakehead::shadow::root<3>(snk_roots_, b);
-                snakehead::shadow::root<1>(snk_roots_, path);
-            } else {
-                snakehead::shadow::root<1>(snk_roots_,
-                                           path = snakehead::own::append(path, path_room, "/", b));
-                snakehead::shadow::root<3>(snk_roots_, b);
-                snakehead::shadow::root<1>(snk_roots_, path);
-            }
+            snakehead::shadow::root<2>(snk_roots_,
+                                       path = snakehead::own::append(path, path_room, "/", b));
+            snakehead::shadow::root<4>(snk_roots_, b);
+            snakehead::shadow::root<2>(snk_roots_, path);
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     return snakehead::own::share(path, path_room);
 }
@@ -83,19 +80,17 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int, snakehead::str);
     snakehead::str name = ::snk::snakehead_files::fspath(p);
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::Int i = name.rfind("/") + 1;
-    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, i);
     snakehead::str head = name.slice(0, i);
-    snakehead::shadow::root<2>(snk_roots_, head);
-    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<3>(snk_roots_, head);
+    snakehead::shadow::root<2>(snk_roots_, i);
     if (snakehead::len(head) != 0 && head != snakehead::str("/") * snakehead::len(head)) {
-        snakehead::shadow::root<2>(snk_roots_, head);
-        snakehead::shadow::root<2>(snk_roots_, head = head.rstrip("/"));
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, head);
+        snakehead::shadow::root<3>(snk_roots_, head = head.rstrip("/"));
     }
     return {head, name.slice(i, snakehead::len(name))};
 }
@@ -103,18 +98,20 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 // L77: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
-std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
-                                                     snakehead::str> p)
+SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
+                                                               snakehead::str> p)
 {
     return {"", ::snk::snakehead_files::fspath(p)};
 }
 
 // L101: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L103: return split(p)[0]
+    SNK_ROOTS(snakehead::ctx(), decltype(p));
+    snakehead::shadow::root<0>(snk_roots_, p);
     std::pair<snakehead::str, snakehead::str> split_1 = ::snk::posixpath::split(p);
     SNK_CHECK(103);
     return std::get<0>(split_1);
@@ -196,7 +193,7 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snak
     SNK_PASS
     if (returning)
         return result;
-    return (st->st_mode & 61440) == 32768;
+    return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 32768;
 }
 
 // L318: def isdir(s: StrPath | int) -> bool:
@@ -224,7 +221,7 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
     SNK_PASS
     if (returning)
         return result;
-    return (st->st_mode & 61440) == 16384;
+    return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 16384;
 }
 
 // L327: def islink(path: StrPath) -> bool:
@@ -252,7 +249,7 @@ bool islink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     SNK_PASS
     if (returning)
         return result;
-    return (st->st_mode & 61440) == 40960;
+    return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 40960;
 }
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.

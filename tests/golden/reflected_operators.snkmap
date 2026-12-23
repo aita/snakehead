@@ -30,9 +30,9 @@ f 99 105 25 said
 119 32 return Money(n)
 f 109 122 30 made
 125 35 def main() -> None:
-135 36 m = Money(5)
-140 37 print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
-165 38 print((said(1) + made(2)).cents, said(9) - made(4))
-f 126 190 35 main
-193 41 main()
-f 194 201 1 <module>
+134 36 m = Money(5)
+139 37 print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
+161 38 print((said(1) + made(2)).cents, said(9) - made(4))
+f 126 182 35 main
+185 41 main()
+f 186 193 1 <module>

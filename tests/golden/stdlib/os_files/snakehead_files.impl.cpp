@@ -735,12 +735,10 @@ snakehead::str fspath(std::variant<PathLike*, snakehead::str> path)
     if (path.index() == 1) {
         return *std::get_if<1>(&path);
     }
-    snakehead::shadow::safe_point();
     // L44: return path.__fspath__()
     snakehead::str _fspath_1 = (*std::get_if<0>(&path))->snk_u_ZuZufspath_Zu();
     snakehead::shadow::root<1>(snk_roots_, _fspath_1);
     snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     return _fspath_1;
@@ -748,7 +746,7 @@ snakehead::str fspath(std::variant<PathLike*, snakehead::str> path)
 
 // L48: def check_signals() -> None:
 // After a call that a signal interrupted: KeyboardInterrupt if it was a Ctrl+C.
-void check_signals()
+SNK_SMALL void check_signals()
 {
     SNK_LIB_FRAME(void);
     snakehead::check_signals();
@@ -757,7 +755,7 @@ void check_signals()
 
 // L53: def taken(n: int) -> bytes:
 // The n bytes the last call of the system left.
-snakehead::bytes taken(snakehead::Int n)
+SNK_SMALL snakehead::bytes taken(snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     // L55: return ffi.buffer(lib.sys_data(), n)[:]
@@ -774,7 +772,7 @@ snakehead::bytes taken(snakehead::Int n)
 namespace snk::snakehead_files {
 
 // L58: def _text(code: int) -> str:
-snakehead::str _text(snakehead::Int code)
+SNK_SMALL snakehead::str _text(snakehead::Int code)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L59: return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
@@ -802,8 +800,7 @@ namespace snk::snakehead_files {
 snakehead::OSError* os_error(snakehead::Int code)
 {
     SNK_LIB_FRAME(snakehead::OSError*);
-    SNK_ROOTS(snakehead::ctx(), decltype(code), snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(code), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, code);
     if (code <= -65536) {
         // L65: return OSError(0, _text(code), None, -code - 65536)
@@ -823,7 +820,6 @@ snakehead::OSError* os_error(snakehead::Int code)
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(66);
     snakehead::Any snk_u_3 = snakehead::box(_text_2);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
     return snakehead::exception_with<snakehead::OSError>(snk_u_2, snk_u_3);
 }
 
@@ -924,7 +920,7 @@ snakehead::bytes encode_path(snakehead::str path)
 
 // L91: def decode_name(name: bytes) -> str:
 // A name the system gave: encode_path's other way.
-snakehead::str decode_name(snakehead::bytes name)
+SNK_SMALL snakehead::str decode_name(snakehead::bytes name)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L93: if lib.sys_is_windows():

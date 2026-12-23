@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::fault_raise_end_of_if {
 
 // L6: def __init__(self, a: int) -> None:
-void Box::init_(snakehead::Int a)
+SNK_SMALL void Box::init_(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"__init__", "fault_raise_end_of_if.py", 6};
     SNK_FRAME(void);

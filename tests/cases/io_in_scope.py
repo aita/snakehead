@@ -4,6 +4,8 @@ is in scope, used again or not, however many collections run."""
 import io
 import os
 import tempfile
+from collections.abc import Callable, Iterator
+from typing import Protocol
 
 ROOT = "build/io_in_scope.tmp"
 
@@ -78,6 +80,47 @@ def held() -> None:
     print("held", [os.fstat(n).st_size for n in [fd] + fds + [third, fourth]], second)
 
 
+def workdir() -> Iterator[str]:
+    d = tempfile.TemporaryDirectory(dir=ROOT)
+    yield d.name
+    print("workdir's end", os.path.isdir(d.name))
+
+
+class Named(Protocol):
+    def path(self) -> str: ...
+
+
+class Job:
+    def __init__(self) -> None:
+        self.dir = tempfile.TemporaryDirectory(dir=ROOT)
+
+    def path(self) -> str:
+        return self.dir.name
+
+
+class Steps:
+    def __init__(self, steps: Iterator[str]) -> None:
+        self.steps = steps
+
+
+def maker() -> Callable[[], str]:
+    d = tempfile.TemporaryDirectory(dir=ROOT)
+    return lambda: d.name
+
+
+def indirect() -> None:
+    g = workdir()
+    p = next(g)
+    named: Named = Job()
+    q = named.path()
+    call = maker()
+    r = call()
+    steps = Steps(workdir())
+    s = next(steps.steps)
+    work()
+    print("indirect", [os.path.isdir(x) for x in [p, q, r, s]])
+
+
 def main() -> None:
     os.makedirs(ROOT, exist_ok=True)
     directory()
@@ -85,6 +128,7 @@ def main() -> None:
     descriptor()
     parameter(open(ROOT + "/param.txt", "w"))
     held()
+    indirect()
 
 
 main()

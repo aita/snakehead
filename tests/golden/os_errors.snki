@@ -10,4 +10,4 @@ def show(e: OSError) -> None: may raise Exception, TypeError, AttributeError, Re
 def main() -> None: may raise Exception, TypeError, AttributeError, RecursionError, KeyboardInterrupt, OSError; may allocate
 def $init() -> None: may raise Exception, TypeError, AttributeError, RecursionError, KeyboardInterrupt, OSError; may allocate
 def $start() -> None: may raise Exception, TypeError, AttributeError, RecursionError, KeyboardInterrupt, OSError; may allocate
-cpp-interface efd1824e2719834ac8a5a198f3680882
+cpp-interface 2ee2b160f5f3e4232993deaff714657e

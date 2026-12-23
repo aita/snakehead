@@ -22,10 +22,10 @@ struct C : ::snk::methlib::C {
     static const snakehead::Descriptor descriptor;
 
     // L16: @mine def m(self, x: int) -> int:
-    snakehead::Int _decorated_methmain_1_C_m(snakehead::Int x);
+    SNK_SMALL snakehead::Int _decorated_methmain_1_C_m(snakehead::Int x);
 
     // L16: mine def m(self, x: int) -> int:
-    snakehead::Int m(snakehead::Int x) override;
+    SNK_SMALL snakehead::Int m(snakehead::Int x) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

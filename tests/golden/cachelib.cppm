@@ -37,10 +37,10 @@ struct Shape {
     bool eq_(const Shape& snk_h_other) const;
 
     // L27: @cache def area(self, k: int = 1) -> int:
-    snakehead::Int _cached_cachelib_5_Shape_area(snakehead::Int k = 1) const;
+    SNK_SMALL snakehead::Int _cached_cachelib_5_Shape_area(snakehead::Int k = 1) const;
 
     // L27: cache def area(self, k: int = 1) -> int:
-    snakehead::Int area(snakehead::Int k = 1) const;
+    SNK_SMALL snakehead::Int area(snakehead::Int k = 1) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -63,7 +63,7 @@ inline snakehead::Int snk_h_misses_method_5_Shape_area{};
 namespace snk::cachelib {
 
 // L7: @cache def square(x: int, name: str = "n") -> int:
-snakehead::Int _decorated_square(snakehead::Int x, snakehead::str name = "n");
+SNK_SMALL snakehead::Int _decorated_square(snakehead::Int x, snakehead::str name = "n");
 
 }  // namespace snk::cachelib
 
@@ -76,7 +76,7 @@ snakehead::Int snk_h_cached_square(snakehead::Int snk_h_how, snakehead::Int x, s
 snakehead::Int snk_h_value_square(snakehead::Int x, snakehead::str name);
 
 // L7: def square(x: int, name: str = "n") -> int:
-snakehead::Int square(snakehead::Int x, snakehead::str name = "n");
+SNK_SMALL snakehead::Int square(snakehead::Int x, snakehead::str name = "n");
 
 // L7: def square(x: int, name: str = "n") -> int:
 ::snk::functools::CacheInfo* snk_h_info_square();
@@ -89,7 +89,7 @@ void snk_h_clear_square();
 namespace snk::cachelib {
 
 // L13: @lru_cache(maxsize=1) def _private(x: int) -> int:
-snakehead::Int snk_u_Zudecorated_Zuprivate(snakehead::Int x);
+SNK_SMALL snakehead::Int snk_u_Zudecorated_Zuprivate(snakehead::Int x);
 
 }  // namespace snk::cachelib
 
@@ -106,7 +106,7 @@ snakehead::Int snk_h_value_Zuprivate(snakehead::Int x);
 namespace snk::cachelib {
 
 // L13: che(maxsize=1) def _private(x: int) -> int:
-snakehead::Int _private(snakehead::Int x);
+SNK_SMALL snakehead::Int _private(snakehead::Int x);
 
 }  // namespace snk::cachelib
 
@@ -119,7 +119,7 @@ export namespace snk::cachelib {
 void snk_h_clear_Zuprivate();
 
 // L19: def through(x: int) -> int:
-snakehead::Int through(snakehead::Int x);
+SNK_SMALL snakehead::Int through(snakehead::Int x);
 
 // L27: e def area(self, k: int = 1) -> int:
 snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, const Shape& snk_h_self,

@@ -38,20 +38,20 @@ constexpr std::int64_t S_IREAD_ = 256;
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
 // os.chmod().
-snakehead::Int S_IMODE(snakehead::Int mode);
+SNK_SMALL snakehead::Int S_IMODE(snakehead::Int mode);
 
 // L59: def S_IFMT(mode: int, /) -> int:
 // Return the portion of the file's mode that describes the
 // file type.
-snakehead::Int S_IFMT_(snakehead::Int mode);
+SNK_SMALL snakehead::Int S_IFMT_(snakehead::Int mode);
 
 // L66: def S_ISDIR(mode: int, /) -> bool:
 // Return True if mode is from a directory.
-bool S_ISDIR_(snakehead::Int mode);
+SNK_SMALL bool S_ISDIR_(snakehead::Int mode);
 
 // L81: def S_ISREG(mode: int, /) -> bool:
 // Return True if mode is from a regular file.
-bool S_ISREG_(snakehead::Int mode);
+SNK_SMALL bool S_ISREG_(snakehead::Int mode);
 
 // L101: def filemode(mode: int, /) -> str:
 // Convert a file's mode to a string of the form '-rwxrwxrwx'.

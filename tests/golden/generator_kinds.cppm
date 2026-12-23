@@ -56,7 +56,7 @@ struct Animal : snakehead::Object {
     snakehead::str name{};
 
     // L18: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L21: def sound(self) -> str:
     virtual snakehead::str sound();
@@ -70,7 +70,7 @@ struct Dog : Animal {
     static const snakehead::Descriptor descriptor;
 
     // L26: def sound(self) -> str:
-    snakehead::str sound() override;
+    SNK_SMALL snakehead::str sound() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

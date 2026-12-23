@@ -22,7 +22,7 @@ struct DB : snakehead::Object {
     snakehead::list<snakehead::str> log{};
 
     // L14: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -73,7 +73,7 @@ export namespace snk::with_narrowing_kept {
 snakehead::str f(std::variant<snakehead::Int, snakehead::str> x);
 
 // L19: def tx(db: DB) -> Iterator[DB]:
-::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db);
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db);
 
 // L30: def use(db: DB, n: int | None) -> int:
 snakehead::Int use(DB* db, std::variant<snakehead::Int, std::monostate> n);

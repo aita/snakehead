@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::key_raises {
 
 // L56: def __enter__(self) -> None:
-void Quiet::enter_()
+SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "key_raises.py", 56};
     SNK_FRAME(void);
@@ -26,7 +26,7 @@ void Quiet::enter_()
 }
 
 // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool Quiet::exit_(snakehead::BaseException*)
+SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "key_raises.py", 59};
     SNK_FRAME(bool);
@@ -53,8 +53,6 @@ snakehead::Int key(snakehead::Int n)
     static constexpr snakehead::Function fn_{"key", "key_raises.py", 7};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     if (n == 2) {
         // L9: raise ValueError("no key for 2")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no key for 2"))),
@@ -81,7 +79,7 @@ snakehead::Int deep(snakehead::Int n)
 }
 
 // L17: def deep_key(n: int) -> int:
-snakehead::Int deep_key(snakehead::Int n)
+SNK_SMALL snakehead::Int deep_key(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"deep_key", "key_raises.py", 17};
     SNK_FRAME(snakehead::Int);
@@ -228,7 +226,7 @@ void sorts()
 }
 
 // L51: def note(s: str) -> None:
-void note(snakehead::str s)
+SNK_SMALL void note(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"note", "key_raises.py", 51};
     SNK_FRAME(void);
@@ -242,15 +240,23 @@ void exits()
     static constexpr snakehead::Function fn_{"exits", "key_raises.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Quiet>, snakehead::shadow::ErasedWide);
     snakehead::stack<Quiet> quiet_obj;
-    snakehead::with_(snk_fn_, 65, quiet_obj.make(), [&](void) {
-        snakehead::print("in");
-    });
+    snakehead::shadow::root<0>(snk_roots_, quiet_obj);
+    {
+        auto&& snk_held_1 = quiet_obj.make();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 65, snk_held_1, [&](void) {
+            snakehead::print("in");
+            snakehead::shadow::safe_point();
+        });
+    }
     SNK_PASS
 }
 
 // L69: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "key_raises.py", 69};
     SNK_FRAME(void);

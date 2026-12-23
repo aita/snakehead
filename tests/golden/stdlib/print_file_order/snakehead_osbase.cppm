@@ -302,7 +302,7 @@ struct stat_result : snakehead::Object {
     void init_();
 
     // L50: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -316,34 +316,34 @@ struct Environ : snakehead::Object {
 
     void init_();
 
-    snakehead::str _key(snakehead::str key);
+    SNK_SMALL snakehead::str _key(snakehead::str key);
 
     snakehead::str snk_u_ZuZugetitem_Zu(snakehead::str key);
 
-    void snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::str value);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::str value);
 
     void snk_u_ZuZudelitem_Zu(snakehead::str key);
 
-    bool snk_u_ZuZucontains_Zu(snakehead::str key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::str key);
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
-    snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Iterator<snakehead::str>* snk_u_ZuZuiter_Zu();
 
     snakehead::str repr_();
 
-    std::variant<snakehead::str, std::monostate> get(snakehead::str key,
-                                                     std::variant<snakehead::str,
-                                                     std::monostate> default_ = std::variant<snakehead::str,
-                                                     std::monostate>{std::in_place_index<1>});
+    SNK_SMALL std::variant<snakehead::str, std::monostate> get(snakehead::str key,
+                                                               std::variant<snakehead::str,
+                                                               std::monostate> default_ = std::variant<snakehead::str,
+                                                               std::monostate>{std::in_place_index<1>});
 
-    snakehead::list<snakehead::str> keys();
+    SNK_SMALL snakehead::list<snakehead::str> keys();
 
-    snakehead::list<snakehead::str> values();
+    SNK_SMALL snakehead::list<snakehead::str> values();
 
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> items();
+    SNK_SMALL snakehead::list<std::pair<snakehead::str, snakehead::str>> items();
 
-    snakehead::dict<snakehead::str, snakehead::str> copy();
+    SNK_SMALL snakehead::dict<snakehead::str, snakehead::str> copy();
 
     snakehead::str setdefault(snakehead::str key, snakehead::str value);
 
@@ -391,7 +391,7 @@ struct Environ_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehea
 namespace snk::snakehead_osbase {
 
 // L56: def _seconds(ns: int) -> float:
-double _seconds(snakehead::Int ns);
+SNK_SMALL double _seconds(snakehead::Int ns);
 
 // L60: def _stat(path: str, follow: int) -> stat_result:
 stat_result* snk_u_Zustat(snakehead::str path, snakehead::Int follow);

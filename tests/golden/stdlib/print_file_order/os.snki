@@ -7,4 +7,4 @@ def unlink(path: PathLike | str) -> None: may raise ValueError, Exception, Unico
 def remove(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def write(fd: int, data: bytes) -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate; escapes fd
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 17dacc37b63591628c57cb926bf94387
+cpp-interface 5ab79da6bb2725ba927ecbd2657d7515

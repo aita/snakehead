@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::jobs_ordered {
 
 // L10: def __init__(self, n: int) -> None:
-void Odd::init_(snakehead::Int n)
+SNK_SMALL void Odd::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "jobs_ordered.py", 10};
     SNK_FRAME(void);
@@ -61,7 +61,6 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
     //          out.append(i * i)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = n;
     snakehead::shadow::root<3>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
@@ -70,7 +69,6 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::root<4>(snk_roots_, i_range_1);
@@ -110,12 +108,8 @@ snakehead::Int check(snakehead::Int n)
     static constexpr snakehead::Function fn_{"check", "jobs_ordered.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("check", n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
-    if (n % 2 == 1) {
+    if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 1) {
         // L27: raise Odd(n)
         Odd* odd_1 = snakehead::init(snakehead::make<Odd>(), n);
         SNK_CHECK(27);

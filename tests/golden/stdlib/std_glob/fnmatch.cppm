@@ -55,7 +55,7 @@ snakehead::list<snakehead::str> filterfalse(snakehead::Iterator<snakehead::str>*
 //
 // This is a version of fnmatch() which doesn't case-normalize
 // its arguments.
-bool fnmatchcase(snakehead::str name, snakehead::str pat);
+SNK_SMALL bool fnmatchcase(snakehead::str name, snakehead::str pat);
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top();

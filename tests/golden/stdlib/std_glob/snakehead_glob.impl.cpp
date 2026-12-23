@@ -107,16 +107,14 @@ namespace snk::snakehead_glob {
 void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
 {
     SNK_LIB_FRAME(void);
+    _sep = snakehead::stored<snakehead::str>(this, sep);
+    _fold = fold;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pattern),
               snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead::Int,
               snakehead::str, snakehead::Int, snakehead::list<Piece*>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pattern);
-    _sep = snakehead::stored<snakehead::str>(this, sep);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    _fold = fold;
     _pieces = snakehead::stored<snakehead::list<Piece*>>(this, snakehead::list<Piece*>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     if (fold) {
         snakehead::shadow::root<1>(snk_roots_, pattern = pattern.lower());
     }
@@ -125,13 +123,12 @@ void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
     snakehead::Int i = 0;
     snakehead::shadow::root<3>(snk_roots_, i);
     std::int64_t n = snakehead::len(pattern).value();
-    snakehead::shadow::root<1>(snk_roots_, pattern);
-    while (i < n) {
+    while (i < snakehead::small(n)) {
         snakehead::str c = pattern[i];
         snakehead::shadow::root<4>(snk_roots_, c);
         snakehead::shadow::root<3>(snk_roots_, i += 1);
         if (c == "*") {
-            while (i < n && pattern.code_at(i) == U'*') {
+            while (i < snakehead::small(n) && pattern.code_at(i) == U'*') {
                 snakehead::shadow::root<3>(snk_roots_, i += 1);
             }
             _pieces.append(snakehead::init(snakehead::make<Piece>(), ::snk::snakehead_glob::STAR,
@@ -142,16 +139,16 @@ void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
         } else if (c == "[") {
             snakehead::Int j = i;
             snakehead::shadow::root<5>(snk_roots_, j);
-            if (j < n && pattern.code_at(j) == U'!') {
+            if (j < snakehead::small(n) && pattern.code_at(j) == U'!') {
                 snakehead::shadow::root<5>(snk_roots_, j += 1);
             }
-            if (j < n && pattern.code_at(j) == U']') {
+            if (j < snakehead::small(n) && pattern.code_at(j) == U']') {
                 snakehead::shadow::root<5>(snk_roots_, j += 1);
             }
-            while (j < n && pattern.code_at(j) != U']') {
+            while (j < snakehead::small(n) && pattern.code_at(j) != U']') {
                 snakehead::shadow::root<5>(snk_roots_, j += 1);
             }
-            if (j >= n) {
+            if (j >= snakehead::small(n)) {
                 _pieces.append(snakehead::init(snakehead::make<Piece>(),
                                                ::snk::snakehead_glob::LITERAL, "[", none));
             } else {
@@ -177,47 +174,39 @@ void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
 // L128: def matches(self, name: str) -> bool:
 bool Pattern::matches(snakehead::str name)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::list<Piece*>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(name));
     snakehead::shadow::root<0>(snk_roots_, name);
     if (_fold) {
         snakehead::shadow::root<0>(snk_roots_, name = name.lower());
     }
     snakehead::list<Piece*> pieces = _pieces;
-    snakehead::shadow::root<1>(snk_roots_, pieces);
     std::int64_t n = snakehead::len(name).value();
-    snakehead::shadow::root<0>(snk_roots_, name);
     std::int64_t m = snakehead::len(pieces).value();
-    snakehead::shadow::root<1>(snk_roots_, pieces);
     snakehead::Int i = 0;
-    snakehead::shadow::root<2>(snk_roots_, i);
     snakehead::Int k = 0;
-    snakehead::shadow::root<3>(snk_roots_, k);
     snakehead::Int star = -1;
-    snakehead::shadow::root<4>(snk_roots_, star);
     snakehead::Int tried = 0;
-    snakehead::shadow::root<5>(snk_roots_, tried);
-    while (i < n) {
-        if (k < m && pieces[k]->kind == ::snk::snakehead_glob::STAR) {
-            snakehead::shadow::root<4>(snk_roots_, star = k);
-            snakehead::shadow::root<5>(snk_roots_, tried = i);
-            snakehead::shadow::root<3>(snk_roots_, k += 1);
-        } else if (k < m && pieces[k]->takes(name[i]) &&
+    while (i < snakehead::small(n)) {
+        if (k < snakehead::small(m) && pieces[k]->kind == ::snk::snakehead_glob::STAR) {
+            star = k;
+            tried = i;
+            k += 1;
+        } else if (k < snakehead::small(m) && pieces[k]->takes(name[i]) &&
         !(pieces[k]->kind == ::snk::snakehead_glob::ANY && name[i] == _sep)) {
-            snakehead::shadow::root<2>(snk_roots_, i += 1);
-            snakehead::shadow::root<3>(snk_roots_, k += 1);
+            i += 1;
+            k += 1;
         } else if (star >= 0 && name[tried] != _sep) {
-            snakehead::shadow::root<5>(snk_roots_, tried += 1);
-            snakehead::shadow::root<2>(snk_roots_, i = tried);
-            snakehead::shadow::root<3>(snk_roots_, k = star.value() + 1);
+            tried += 1;
+            i = tried;
+            k = snakehead::small(star.value() + 1);
         } else {
             return false;
         }
     }
-    while (k < m && pieces[k]->kind == ::snk::snakehead_glob::STAR) {
-        snakehead::shadow::root<3>(snk_roots_, k += 1);
+    while (k < snakehead::small(m) && pieces[k]->kind == ::snk::snakehead_glob::STAR) {
+        k += 1;
     }
-    return k == m;
+    return k == snakehead::small(m);
 }
 
 }  // namespace snk::snakehead_glob
@@ -232,13 +221,12 @@ Piece* _set(snakehead::str stuff)
     std::uint64_t chars_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(stuff), snakehead::str,
               snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, stuff);
     bool negated = stuff.slice(0, 1) == "!";
     if (negated) {
         snakehead::shadow::root<0>(snk_roots_, stuff = stuff.slice(1, snakehead::len(stuff)));
-        snakehead::shadow::root<0>(snk_roots_, stuff);
     }
     chars_room = 0;
     snakehead::str chars = "";
@@ -254,7 +242,6 @@ Piece* _set(snakehead::str stuff)
         snakehead::Int i = 0;
         snakehead::shadow::root<4>(snk_roots_, i);
         std::int64_t n = snakehead::len(stuff).value();
-        snakehead::shadow::root<0>(snk_roots_, stuff);
         snakehead::Int k = stuff.find("-", 1, n);
         snakehead::shadow::root<5>(snk_roots_, k);
         while (k >= 0) {
@@ -264,10 +251,9 @@ Piece* _set(snakehead::str stuff)
             snakehead::shadow::root<4>(snk_roots_, i = k + 1);
             snakehead::shadow::root<5>(snk_roots_, k = stuff.find("-", k + 3, n));
         }
-        if (i < n) {
+        if (i < snakehead::small(n)) {
             chunks.append(stuff.slice(i, snakehead::len(stuff)));
             snakehead::shadow::root<4>(snk_roots_, i);
-            snakehead::shadow::root<0>(snk_roots_, stuff);
         } else {
             chunks.set(-1, chunks[-1] + "-");
         }
@@ -282,21 +268,16 @@ Piece* _set(snakehead::str stuff)
             }
         }
         snakehead::Int k_from_1 = snakehead::Int(0);
-        snakehead::shadow::root<6>(snk_roots_, k_from_1);
         snakehead::Int k_to_1 = snakehead::len(chunks);
-        snakehead::shadow::root<3>(snk_roots_, chunks);
         snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
-        snakehead::shadow::root<7>(snk_roots_, k_range_1);
-        snakehead::shadow::root<6>(snk_roots_, k_from_1);
+        snakehead::shadow::root<6>(snk_roots_, k_range_1);
         for (; k_range_1.next(k); ) {
             snakehead::shadow::root<5>(snk_roots_, k);
-            snakehead::shadow::root<7>(snk_roots_, k_range_1);
+            snakehead::shadow::root<6>(snk_roots_, k_range_1);
             snakehead::str chunk = chunks[k];
-            snakehead::shadow::root<8>(snk_roots_, chunk);
+            snakehead::shadow::root<7>(snk_roots_, chunk);
             std::int64_t start = (k > 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
-            std::int64_t end = (k < snakehead::len(chunks).value() - 1 ? snakehead::Int(snakehead::len(chunk).value() - 1) : snakehead::len(chunk)).value();
-            snakehead::shadow::root<3>(snk_roots_, chunks);
-            snakehead::shadow::root<8>(snk_roots_, chunk);
+            std::int64_t end = (k < snakehead::small(snakehead::len(chunks).value() - 1) ? snakehead::Int(snakehead::len(chunk).value() - 1) : snakehead::len(chunk)).value();
             if (start < end) {
                 snakehead::shadow::root<1>(snk_roots_,
                                            chars = snakehead::own::append(chars, chars_room, chunk.slice(start, end)));
@@ -306,20 +287,13 @@ Piece* _set(snakehead::str stuff)
                 ranges.append(std::pair<snakehead::str,
                               snakehead::str>{chunks[k - 1][-1], chunk[0]});
             }
-            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     if (snakehead::len(chars) == 0 && snakehead::len(ranges) == 0) {
-        snakehead::shadow::root<1>(snk_roots_, chars);
-        snakehead::shadow::root<2>(snk_roots_, ranges);
         return snakehead::init(snakehead::make<Piece>(),
                                negated ? ::snk::snakehead_glob::ANY : ::snk::snakehead_glob::NEVER,
                                "", ranges);
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, chars);
-        snakehead::shadow::root<2>(snk_roots_, ranges);
     }
     return snakehead::init(snakehead::make<Piece>(),
                            negated ? ::snk::snakehead_glob::NOT : ::snk::snakehead_glob::SET,
@@ -331,7 +305,7 @@ Piece* _set(snakehead::str stuff)
 namespace snk::snakehead_glob {
 
 // L157: def has_magic(s: str) -> bool:
-bool has_magic(snakehead::str s)
+SNK_SMALL bool has_magic(snakehead::str s)
 {
     return s.contains("*") || s.contains("?") || s.contains("[");
 }

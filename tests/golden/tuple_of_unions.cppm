@@ -94,19 +94,19 @@ struct Sub : Base {
     static const snakehead::Descriptor descriptor;
 
     // L24: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: def pair(k: int) -> tuple[str, int | None]:
-std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>> pair(snakehead::Int k);
+SNK_SMALL std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>> pair(snakehead::Int k);
 
 // L34: def show(t: tuple[str, A | B | None]) -> str:
-snakehead::str show(std::pair<snakehead::str, std::variant<A, B*, std::monostate>> t);
+SNK_SMALL snakehead::str show(std::pair<snakehead::str, std::variant<A, B*, std::monostate>> t);
 
 // L39: def maybe(k: int) -> tuple[A | B, str] | None:
-std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate> maybe(snakehead::Int k);
+SNK_SMALL std::variant<std::pair<std::variant<A, B*>, snakehead::str>, std::monostate> maybe(snakehead::Int k);
 
 // L43: def main() -> None:
 void main();

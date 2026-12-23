@@ -26,7 +26,7 @@ struct Base : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L8: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L12: def show(self) -> None:
     virtual void show();
@@ -42,10 +42,10 @@ struct Under : Base {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L17: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     // L22: def show(self) -> None:
-    void show() override;
+    SNK_SMALL void show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -61,7 +61,7 @@ struct Tried : Base {
     void init_();
 
     // L34: def show(self) -> None:
-    void show() override;
+    SNK_SMALL void show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -78,7 +78,7 @@ struct Point : snakehead::Object {
     void init_(snakehead::Int x);
 
     // L42: def __post_init__(self) -> None:
-    void post_init_();
+    SNK_SMALL void post_init_();
 
     // L45: def show(self) -> None:
     virtual void show();
@@ -97,7 +97,7 @@ struct Named : Point {
     void init_();
 
     // L56: def show(self) -> None:
-    void show() override;
+    SNK_SMALL void show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

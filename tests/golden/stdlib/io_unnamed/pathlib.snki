@@ -123,4 +123,4 @@ class WindowsPath(Path): heap
 def Path__selected(self: Path, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator[Path]: generator; may raise IndexError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, KeyError, TypeError, NotImplementedError; may allocate; escapes self, parts, case_sensitive, recurse_symlinks
 def Path_walk(self: Path, top_down: bool, on_error: Callable[[OSError], None] | None, follow_symlinks: bool) -> Iterator[tuple[Path, list[str], list[str]]]: generator; may raise IndexError, KeyError, ValueError, NotImplementedError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, OSError; may allocate; escapes self, top_down, on_error, follow_symlinks
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface cd3d908d274f60459420ab46484522ad
+cpp-interface 254ac673163cd86001948cdce4653e87

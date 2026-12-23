@@ -26,29 +26,29 @@ namespace snk::stat {
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
 // os.chmod().
-snakehead::Int S_IMODE(snakehead::Int mode)
+SNK_SMALL snakehead::Int S_IMODE(snakehead::Int mode)
 {
-    return mode & 4095;
+    return snakehead::small(static_cast<std::int64_t>(mode.low_bits() & 4095ULL));
 }
 
 // L59: def S_IFMT(mode: int, /) -> int:
 // Return the portion of the file's mode that describes the
 // file type.
-snakehead::Int S_IFMT_(snakehead::Int mode)
+SNK_SMALL snakehead::Int S_IFMT_(snakehead::Int mode)
 {
-    return mode & 61440;
+    return snakehead::small(static_cast<std::int64_t>(mode.low_bits() & 61440ULL));
 }
 
 // L66: def S_ISDIR(mode: int, /) -> bool:
 // Return True if mode is from a directory.
-bool S_ISDIR_(snakehead::Int mode)
+SNK_SMALL bool S_ISDIR_(snakehead::Int mode)
 {
     return ::snk::stat::S_IFMT_(mode) == S_IFDIR_;
 }
 
 // L81: def S_ISREG(mode: int, /) -> bool:
 // Return True if mode is from a regular file.
-bool S_ISREG_(snakehead::Int mode)
+SNK_SMALL bool S_ISREG_(snakehead::Int mode)
 {
     return ::snk::stat::S_IFMT_(mode) == S_IFREG_;
 }
@@ -68,7 +68,7 @@ snakehead::str filemode(snakehead::Int mode)
                                                                                                             {S_IFIFO_, "p"}};
     out_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(mode), snakehead::dict<snakehead::Int, snakehead::str>,
-              snakehead::str, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
+              snakehead::str, snakehead::Int, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::shadow::root<1>(snk_roots_, kinds);
     snakehead::str out_ = kinds.get(::snk::stat::S_IFMT_(mode), "?");
@@ -90,26 +90,22 @@ snakehead::str filemode(snakehead::Int mode)
         for (auto [shift, special, letter] : snk_held_20) {
             // L106: bits = mode >> shift
             snakehead::Int rshift_1{};
-            snakehead::shadow::root<5>(snk_roots_, rshift_1);
             SNK_REQUIRE(snakehead::rshift(mode, shift, rshift_1), 106);
-            snakehead::shadow::root<0>(snk_roots_, mode);
-            snakehead::shadow::root<5>(snk_roots_, rshift_1);
             snakehead::replace(bits, rshift_1);
             snakehead::shadow::root<3>(snk_roots_, bits);
-            snakehead::shadow::root<5>(snk_roots_, rshift_1);
             snakehead::shadow::root<2>(snk_roots_,
-                                       out_ = snakehead::own::append(out_, out_room, (bits & 4) != 0 ? snakehead::str("r") : snakehead::str("-")));
+                                       out_ = snakehead::own::append(out_, out_room, static_cast<std::int64_t>(bits.low_bits() & 4ULL) != 0 ? snakehead::str("r") : snakehead::str("-")));
             snakehead::shadow::root<2>(snk_roots_, out_);
             snakehead::shadow::root<2>(snk_roots_,
-                                       out_ = snakehead::own::append(out_, out_room, (bits & 2) != 0 ? snakehead::str("w") : snakehead::str("-")));
+                                       out_ = snakehead::own::append(out_, out_room, static_cast<std::int64_t>(bits.low_bits() & 2ULL) != 0 ? snakehead::str("w") : snakehead::str("-")));
             snakehead::shadow::root<2>(snk_roots_, out_);
             if ((mode & special) != 0) {
                 snakehead::shadow::root<2>(snk_roots_,
-                                           out_ = snakehead::own::append(out_, out_room, (bits & 1) != 0 ? letter : letter.upper()));
+                                           out_ = snakehead::own::append(out_, out_room, static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? letter : letter.upper()));
                 snakehead::shadow::root<2>(snk_roots_, out_);
             } else {
                 snakehead::shadow::root<2>(snk_roots_,
-                                           out_ = snakehead::own::append(out_, out_room, (bits & 1) != 0 ? snakehead::str("x") : snakehead::str("-")));
+                                           out_ = snakehead::own::append(out_, out_room, static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? snakehead::str("x") : snakehead::str("-")));
                 snakehead::shadow::root<2>(snk_roots_, out_);
             }
         }

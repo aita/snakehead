@@ -38,8 +38,8 @@ inline snakehead::str devnull{};
 // L59: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str> p);
+SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
+                                                          snakehead::str> p);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

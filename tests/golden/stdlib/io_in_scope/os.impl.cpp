@@ -736,22 +736,24 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(mode), snakehead::str, snakehead::bytes, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
-    snakehead::shadow::root<1>(snk_roots_, p);
     // L94: r = lib.sys_mkdir(encode_path(p), mode)
+    SNK_ROOTS(snakehead::ctx(), decltype(path), decltype(mode), snakehead::str, snakehead::bytes,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::root<2>(snk_roots_, p);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
-    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<3>(snk_roots_, encode_path_1);
     SNK_CHECK(94);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_mkdir_,
                                                                        snakehead::ffi::of_bytes(encode_path_1),
                                                                        mode));
-    snakehead::shadow::root<3>(snk_roots_, r);
-    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
-    snakehead::shadow::root<0>(snk_roots_, mode);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, r);
+    snakehead::shadow::root<3>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(94);
     if (r < 0) {
         // L96: raise path_error(r, p)
@@ -774,14 +776,16 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(mode), snakehead::str, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::str p = ::snk::snakehead_files::fspath(name);
-    snakehead::shadow::root<1>(snk_roots_, p);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(mode), snakehead::str,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::root<2>(snk_roots_, p);
     auto snk_held_16 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, p});
-    snakehead::shadow::root<2>(snk_roots_, snk_held_16);
+    snakehead::shadow::root<3>(snk_roots_, snk_held_16);
+    snakehead::shadow::safe_point();
     auto& [head, tail] = snk_held_16;
     SNK_CHECK(109);
     if (snakehead::len(tail) == 0) {
@@ -790,11 +794,10 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                                                                     snakehead::str>{std::in_place_index<1>, head});
         SNK_CHECK(111);
         head = values_1.first;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_16);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_16);
         tail = values_1.second;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_16);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_16);
     }
-    snakehead::shadow::safe_point();
     // L112: if head and tail and not path.exists(head):
     //           try:
     //               makedirs(head, exist_ok=exist_ok)
@@ -804,10 +807,8 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     //           if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
     //               return
     bool and_1 = snakehead::len(head) != 0;
-    snakehead::shadow::safe_point();
     if (and_1) {
         and_1 = snakehead::len(tail) != 0;
-        snakehead::shadow::safe_point();
     }
     if (and_1) {
         bool exists_1 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
@@ -865,18 +866,19 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
 void rmdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::bytes, snakehead::Int);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
-    snakehead::shadow::root<0>(snk_roots_, p);
     // L132: r = lib.sys_rmdir(encode_path(p))
+    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str, snakehead::bytes, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
-    snakehead::shadow::root<1>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
     SNK_CHECK(132);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_rmdir_,
                                                                        snakehead::ffi::of_bytes(encode_path_1)));
-    snakehead::shadow::root<2>(snk_roots_, r);
-    snakehead::shadow::root<1>(snk_roots_, encode_path_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, r);
+    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(132);
     if (r < 0) {
         // L134: raise path_error(r, p)
@@ -948,8 +950,8 @@ namespace snk::os {
 //
 // The list is in arbitrary order.  It does not include the special
 // entries '.' and '..' even if they are present in the directory.
-snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_files::PathLike*,
-                                        snakehead::str, std::monostate> path)
+SNK_SMALL snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_files::PathLike*,
+                                                  snakehead::str, std::monostate> path)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     // L178: return _entries("." if path is None else fspath(path))[1]
@@ -958,7 +960,6 @@ snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_files::Pat
     std::pair<snakehead::str, snakehead::list<snakehead::str>> _entries_1 = ::snk::os::_entries(path.index() == 2 ? "." : ::snk::snakehead_files::fspath(snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
                                                                                                                                                          snakehead::str>>(path)));
     snakehead::shadow::root<0>(snk_roots_, path);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(178);
     return std::get<1>(_entries_1);
 }
@@ -968,18 +969,19 @@ snakehead::list<snakehead::str> listdir(std::variant<::snk::snakehead_files::Pat
 void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::bytes, snakehead::Int);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
-    snakehead::shadow::root<0>(snk_roots_, p);
     // L368: r = lib.sys_unlink(encode_path(p))
+    SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::str, snakehead::bytes, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
-    snakehead::shadow::root<1>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
     SNK_CHECK(368);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_unlink_,
                                                                        snakehead::ffi::of_bytes(encode_path_1)));
-    snakehead::shadow::root<2>(snk_roots_, r);
-    snakehead::shadow::root<1>(snk_roots_, encode_path_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, r);
+    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(368);
     if (r < 0) {
         // L370: raise path_error(r, p)
@@ -991,9 +993,11 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
 
 // L373: def remove(path: StrPath) -> None:
 // Remove a file (same as unlink()).
-void remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
+SNK_SMALL void remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(path));
+    snakehead::shadow::root<0>(snk_roots_, path);
     ::snk::os::unlink(path);
     SNK_CHECK(375);
 }
@@ -1004,22 +1008,24 @@ void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(mode), snakehead::str, snakehead::bytes, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
-    snakehead::shadow::root<1>(snk_roots_, p);
     // L446: r = lib.sys_chmod(encode_path(p), mode)
+    SNK_ROOTS(snakehead::ctx(), decltype(path), decltype(mode), snakehead::str, snakehead::bytes,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::root<2>(snk_roots_, p);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
-    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<3>(snk_roots_, encode_path_1);
     SNK_CHECK(446);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_chmod_,
                                                                        snakehead::ffi::of_bytes(encode_path_1),
                                                                        mode));
-    snakehead::shadow::root<3>(snk_roots_, r);
-    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
-    snakehead::shadow::root<0>(snk_roots_, mode);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, r);
+    snakehead::shadow::root<3>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(446);
     if (r < 0) {
         // L448: raise path_error(r, p)
@@ -1034,7 +1040,7 @@ void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
 //
 // Like stat(), but for an open file descriptor.
 // Equivalent to os.stat(fd).
-::snk::snakehead_osbase::stat_result* fstat(snakehead::Int fd)
+SNK_SMALL ::snk::snakehead_osbase::stat_result* fstat(snakehead::Int fd)
 {
     SNK_LIB_FRAME(::snk::snakehead_osbase::stat_result*);
     // L494: return stat(fd)
@@ -1054,36 +1060,37 @@ snakehead::Int open(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
                     snakehead::Int flags, snakehead::Int mode)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(flags), decltype(mode), snakehead::str, snakehead::bytes,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, flags);
-    snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
-    snakehead::shadow::root<2>(snk_roots_, p);
+    SNK_ROOTS(snakehead::ctx(), decltype(path), decltype(flags), decltype(mode), snakehead::str,
+              snakehead::bytes, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_, flags);
+    snakehead::shadow::root<2>(snk_roots_, mode);
+    snakehead::shadow::root<3>(snk_roots_, p);
     snakehead::bytes encoded = ::snk::snakehead_files::encode_path(p);
-    snakehead::shadow::root<3>(snk_roots_, encoded);
+    snakehead::shadow::root<4>(snk_roots_, encoded);
     SNK_CHECK(500);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_as_,
                                                                        snakehead::ffi::of_bytes(encoded),
                                                                        flags, mode));
-    snakehead::shadow::root<4>(snk_roots_, r);
-    snakehead::shadow::root<3>(snk_roots_, encoded);
-    snakehead::shadow::root<0>(snk_roots_, flags);
-    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::root<5>(snk_roots_, r);
+    snakehead::shadow::root<4>(snk_roots_, encoded);
+    snakehead::shadow::root<1>(snk_roots_, flags);
+    snakehead::shadow::root<2>(snk_roots_, mode);
     SNK_CHECK(501);
     while (r == ::snk::snakehead_files::EINTR_) {
         snakehead::check_signals();
         SNK_CHECK(503);
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_open_as_, snakehead::ffi::of_bytes(encoded), flags, mode)));
-        snakehead::shadow::root<3>(snk_roots_, encoded);
-        snakehead::shadow::root<0>(snk_roots_, flags);
-        snakehead::shadow::root<1>(snk_roots_, mode);
+        snakehead::shadow::root<4>(snk_roots_, encoded);
+        snakehead::shadow::root<1>(snk_roots_, flags);
+        snakehead::shadow::root<2>(snk_roots_, mode);
         SNK_CHECK(504);
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (r < 0) {
         // L506: raise path_error(r, p)
         snakehead::OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);
@@ -1154,8 +1161,9 @@ snakehead::Int write(snakehead::Int fd, snakehead::bytes data)
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
-std::variant<snakehead::str, std::monostate> getenv(snakehead::str key, std::variant<snakehead::str,
-                                                    std::monostate> default_)
+SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key,
+                                                              std::variant<snakehead::str,
+                                                              std::monostate> default_)
 {
     return ::snk::snakehead_osbase::environ_->get(key, default_);
 }

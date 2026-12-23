@@ -52,7 +52,7 @@ export namespace snk::io_text {
 inline snakehead::str PATH{};
 
 // L11: def fails(what: str, e: BaseException) -> None:
-void fails(snakehead::str what, snakehead::BaseException* e);
+SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e);
 
 // L15: def put(data: bytes) -> None:
 void put(snakehead::bytes data);
@@ -79,7 +79,7 @@ void memory();
 snakehead::Int count(::snk::io::TextIOBase* f);
 
 // L240: def shout(f: IO[str], text: str) -> None:
-void shout(::snk::io::TextIOBase* f, snakehead::str text);
+SNK_SMALL void shout(::snk::io::TextIOBase* f, snakehead::str text);
 
 // L244: def main() -> None:
 void main();

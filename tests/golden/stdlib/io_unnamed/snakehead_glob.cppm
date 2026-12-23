@@ -64,8 +64,8 @@ struct Piece : snakehead::Object {
     snakehead::str chars{};
     snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges{};
 
-    void init_(snakehead::Int kind, snakehead::str chars, snakehead::list<std::pair<snakehead::str,
-               snakehead::str>> ranges);
+    SNK_SMALL void init_(snakehead::Int kind, snakehead::str chars,
+                         snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
 
     bool takes(snakehead::str c);
 
@@ -106,7 +106,7 @@ struct Segment_ : snakehead::Object {
     bool some{};
 
     // L164: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
-    void init_(snakehead::str part, bool fold, bool recursive);
+    SNK_SMALL void init_(snakehead::str part, bool fold, bool recursive);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -125,7 +125,7 @@ struct Globber : snakehead::Object {
     bool pedantic{};
     bool follow_symlinks{};
 
-    void init_(snakehead::str sep, bool fold, bool pedantic, bool follow_symlinks);
+    SNK_SMALL void init_(snakehead::str sep, bool fold, bool pedantic, bool follow_symlinks);
 
     snakehead::Iterator<snakehead::str>* select(snakehead::str path,
                                                 snakehead::list<snakehead::str> parts,
@@ -285,7 +285,7 @@ Piece* _set(snakehead::str stuff);
 export namespace snk::snakehead_glob {
 
 // L157: def has_magic(s: str) -> bool:
-bool has_magic(snakehead::str s);
+SNK_SMALL bool has_magic(snakehead::str s);
 
 }  // namespace snk::snakehead_glob
 
@@ -309,7 +309,7 @@ bool match_parts(snakehead::str path, snakehead::str pattern, snakehead::str sep
 namespace snk::snakehead_glob {
 
 // L264: def _special(part: str) -> bool:
-bool _special(snakehead::str part);
+SNK_SMALL bool _special(snakehead::str part);
 
 // L268: def _entries(path: str) -> list[os.DirEntry[str]]:
 snakehead::list<::snk::os::DirEntry*> _entries(snakehead::str path);

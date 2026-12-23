@@ -11,40 +11,40 @@ c 26 56 34 gen
 121 11 if i % 3 == 0:
 122 12 continue
 124 13 total += i % 1000
-126 14 if total > 10**6:
-127 15 break
-132 16 return total
-f 101 133 8 walk
-136 19 def down(a: int, b: int) -> list[int]:
-141 20 out: list[int] = []
-142 21 for i in range(a, b, -2):
-158 22 out.append(i)
-163 23 return out
-f 137 164 19 down
-167 26 def nested(n: int, m: int) -> int:
-172 27 s = 0
-182 28 for i in range(n):
-208 29 for j in range(m - 3, m):
-220 30 s += (j - m) * (i + 1)
-230 28 for i in range(n):
-234 29 for j in range(m - 3, m):
-247 30 s += (j - m) * (i + 1)
-255 31 return s
-f 168 256 26 nested
-259 39 def early(a: int, b: int) -> int:
-264 40 for i in range(a, b):
-285 41 if i > 2**63:
-288 42 return i
-293 43 return -1
-f 260 294 39 early
-297 46 def main() -> None:
-307 47 edge = 2**63
-313 48 print(walk(edge - 5, edge + 5), walk(0, 10), walk(edge + 1, edge + 4))
-328 49 print(down(-edge + 3, -edge - 4), down(5, 0))
-341 50 print(nested(3, edge + 2), nested(2, 10))
-352 51 print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
-388 52 print(early(edge - 1, edge + 10), early(0, 5))
-399 53 print(walk(-(2**70), -(2**70) + 4))
-f 298 413 46 main
-416 56 main()
-f 417 424 1 <module>
+125 14 if total > 10**6:
+126 15 break
+131 16 return total
+f 101 132 8 walk
+135 19 def down(a: int, b: int) -> list[int]:
+140 20 out: list[int] = []
+141 21 for i in range(a, b, -2):
+157 22 out.append(i)
+161 23 return out
+f 136 162 19 down
+165 26 def nested(n: int, m: int) -> int:
+170 27 s = 0
+174 28 for i in range(n):
+200 29 for j in range(m - 3, m):
+212 30 s += (j - m) * (i + 1)
+221 28 for i in range(n):
+225 29 for j in range(m - 3, m):
+238 30 s += (j - m) * (i + 1)
+245 31 return s
+f 166 246 26 nested
+249 39 def early(a: int, b: int) -> int:
+254 40 for i in range(a, b):
+275 41 if i > 2**63:
+278 42 return i
+283 43 return -1
+f 250 284 39 early
+287 46 def main() -> None:
+297 47 edge = 2**63
+303 48 print(walk(edge - 5, edge + 5), walk(0, 10), walk(edge + 1, edge + 4))
+318 49 print(down(-edge + 3, -edge - 4), down(5, 0))
+331 50 print(nested(3, edge + 2), nested(2, 10))
+342 51 print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
+376 52 print(early(edge - 1, edge + 10), early(0, 5))
+387 53 print(walk(-(2**70), -(2**70) + 4))
+f 288 401 46 main
+404 56 main()
+f 405 412 1 <module>

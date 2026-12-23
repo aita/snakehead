@@ -17,6 +17,6 @@ class float_info: heap
   def __init__() -> None: noalloc
   def __repr__() -> str: may allocate
 def _sys_getdefaultencoding() -> str: noalloc
-def _sys_exit(status: int | str | None) -> None: may raise SystemExit; noalloc
+def _sys_exit(status: int | str | None) -> None: may raise SystemExit; noalloc; escapes status
 def $init() -> None: may allocate
-cpp-interface e26398b783410668787d5d44a7a95fcf
+cpp-interface 9a4b40f0c31bae7079653ea77ae21c8a

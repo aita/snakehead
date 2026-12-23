@@ -20,7 +20,8 @@ import snakehead_sys;
 namespace snk::std_sys {
 
 // L7: def leave(how: Callable[[int | str | None], None]) -> None:
-void leave(snakehead::fn<void(std::variant<snakehead::Int, snakehead::str, std::monostate>)> how)
+SNK_SMALL void leave(snakehead::fn<void(std::variant<snakehead::Int, snakehead::str,
+                                        std::monostate>)> how)
 {
     static constexpr snakehead::Function fn_{"leave", "std_sys.py", 7};
     SNK_FRAME(void);

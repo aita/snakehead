@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::generic_base_match {
 
 // L11: def twice(self) -> int:
-snakehead::Int IntBox::twice()
+SNK_SMALL snakehead::Int IntBox::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "generic_base_match.py", 11};
     SNK_FRAME(snakehead::Int);
@@ -58,44 +58,28 @@ snakehead::str f(Box<snakehead::Int>* b)
     static constexpr snakehead::Function fn_{"f", "generic_base_match.py", 19};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b), IntBox*);
+    SNK_ROOTS(depth_.context(), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, b);
     if (snakehead::is<Big>(b)) {
-        snakehead::shadow::root<0>(snk_roots_, b);
         return "big";
+    } else if (snakehead::is<IntBox>(b) && static_cast<IntBox*>(b)->x == 3) {
+        return "three";
+    } else if (snakehead::is<IntBox>(b)) {
+        IntBox* i = static_cast<IntBox*>(b);
+        // L26: return "int " + str(i.twice())
+        snakehead::Int twice_1 = i->twice();
+        SNK_CHECK(26);
+        return "int " + snakehead::to_str(twice_1);
+    } else if (b != nullptr) {
+        snakehead::Int x = b->x;
+        return "box " + snakehead::to_str(x);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, b);
-        if (snakehead::is<IntBox>(b) && static_cast<IntBox*>(b)->x == 3) {
-            snakehead::shadow::root<0>(snk_roots_, b);
-            return "three";
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, b);
-            if (snakehead::is<IntBox>(b)) {
-                snakehead::shadow::root<0>(snk_roots_, b);
-                IntBox* i = static_cast<IntBox*>(b);
-                snakehead::shadow::root<1>(snk_roots_, i);
-                snakehead::shadow::root<0>(snk_roots_, b);
-                snakehead::shadow::safe_point();
-                // L26: return "int " + str(i.twice())
-                snakehead::Int twice_1 = i->twice();
-                snakehead::shadow::unroot<1>(snk_roots_);
-                SNK_CHECK(26);
-                return "int " + snakehead::to_str(twice_1);
-            } else {
-                snakehead::shadow::root<0>(snk_roots_, b);
-                if (b != nullptr) {
-                    snakehead::Int x = b->x;
-                    return "box " + snakehead::to_str(x);
-                } else {
-                    return "none";
-                }
-            }
-        }
+        return "none";
     }
 }
 
 // L33: def g(i: IntBox) -> int:
-snakehead::Int g(IntBox* i)
+SNK_SMALL snakehead::Int g(IntBox* i)
 {
     static constexpr snakehead::Function fn_{"g", "generic_base_match.py", 33};
     SNK_FRAME(snakehead::Int);
@@ -170,13 +154,11 @@ void snk_h_top()
     ::snk::generic_base_match::b->x += 1;
     ::snk::generic_base_match::b->x = snakehead::floordiv(::snk::generic_base_match::b->x,
                                                           snakehead::Int(2));
-    snakehead::shadow::safe_point();
     ::snk::generic_base_match::half = snakehead::stored_global<Box<double>*>(snakehead::init_rooted(snakehead::make<Box<double>>(),
                                                                                                     7.5));
     snakehead::shadow::safe_point();
     ::snk::generic_base_match::half->x = snakehead::floordiv(::snk::generic_base_match::half->x,
                                                              2.0);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::generic_base_match::half->x,
                      snakehead::is<IntBox>(::snk::generic_base_match::b),
                      snakehead::is<Big>(::snk::generic_base_match::b),
@@ -200,7 +182,6 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(46);
             snk_h_comp_46_49.append(snakehead::type_attr_name(snakehead::type_of(snk_h_v_k_46_49)));
-            snakehead::shadow::root<15>(snk_roots_, snk_h_v_k_46_49);
         }
     }
     snakehead::print(snakehead::is<IntBox>(::snk::generic_base_match::b), snk_u, snk_u_1,

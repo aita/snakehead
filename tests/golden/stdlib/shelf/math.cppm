@@ -43,7 +43,7 @@ inline double nan{};
 
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.
-double sqrt(double x);
+SNK_SMALL double sqrt(double x);
 
 // ../../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

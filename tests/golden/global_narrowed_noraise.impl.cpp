@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::global_narrowed_noraise {
 
 // L7: def __init__(self) -> None:
-void N::init_()
+SNK_SMALL void N::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_noraise.py", 7};
     SNK_FRAME(void);
@@ -37,7 +37,7 @@ const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::object_offset_of<N>};
 
 // L14: def set_cur() -> None:
-void set_cur()
+SNK_SMALL void set_cur()
 {
     static constexpr snakehead::Function fn_{"set_cur", "global_narrowed_noraise.py", 14};
     SNK_FRAME(void);
@@ -47,12 +47,11 @@ void set_cur()
     SNK_CHECK(16);
     ::snk::global_narrowed_noraise::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(16);
-    snakehead::shadow::safe_point();
 }
 
 // L19: @noraise
 // L20: def f() -> int:
-snakehead::Int f()
+SNK_SMALL snakehead::Int f()
 {
     static constexpr snakehead::Function fn_{"f", "global_narrowed_noraise.py", 20};
     SNK_FRAME(snakehead::Int);
@@ -70,9 +69,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::global_narrowed_noraise::cur = snakehead::stored_global<N*>(nullptr);
-    snakehead::shadow::safe_point();
     ::snk::global_narrowed_noraise::set_cur();
     SNK_CHECK(27);
+    snakehead::shadow::safe_point();
     // L28: print(f())
     snakehead::Int f_1 = ::snk::global_narrowed_noraise::f();
     SNK_CHECK(28);

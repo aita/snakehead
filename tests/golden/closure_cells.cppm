@@ -43,7 +43,7 @@ struct Button : snakehead::Object {
     void init_(snakehead::str label);
 
     // L84: def click(self) -> str:
-    snakehead::str click();
+    SNK_SMALL snakehead::str click();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,7 +60,7 @@ struct Vec {
 
     snakehead::fn<Vec(double)> scaler() const;
 
-    double dot(const Vec& other) const;
+    SNK_SMALL double dot(const Vec& other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,7 +81,7 @@ struct Account : snakehead::Object {
     snakehead::Int balance{};
 
     // L102: def __init__(self, owner: str) -> None:
-    void init_(snakehead::str owner);
+    SNK_SMALL void init_(snakehead::str owner);
 
     // L106: def deposit(self, n: int) -> int:
     virtual snakehead::Int deposit(snakehead::Int n);
@@ -95,7 +95,7 @@ struct Savings : Account {
     static const snakehead::Descriptor descriptor;
 
     // L112: def deposit(self, n: int) -> int:
-    snakehead::Int deposit(snakehead::Int n) override;
+    SNK_SMALL snakehead::Int deposit(snakehead::Int n) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -176,7 +176,8 @@ struct greet_closure_6 {
 snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names);
 
 // L117: def apply_twice(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
+SNK_SMALL snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f,
+                                     snakehead::Int x);
 
 // L148: def remember(k: int) -> None:
 struct remember_closure_7 {

@@ -5,4 +5,4 @@ const S_IFIFO: int = 4096
 def S_IMODE(mode: int) -> int: noalloc
 def S_IFMT(mode: int) -> int: noalloc
 def S_ISFIFO(mode: int) -> bool: noalloc
-cpp-interface 5dc31f5f729336913f5f96d7f0cdf753
+cpp-interface c01c8b9619167f4672b5c4978becea9f

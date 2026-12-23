@@ -75,10 +75,10 @@ struct Resource_ : snakehead::Object {
     bool closed{};
 
     // L15: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L19: def close(self) -> None:
-    void close();
+    SNK_SMALL void close();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

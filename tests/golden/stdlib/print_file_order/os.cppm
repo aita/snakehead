@@ -303,7 +303,7 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
 
 // L373: def remove(path: StrPath) -> None:
 // Remove a file (same as unlink()).
-void remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+SNK_SMALL void remove(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
 // L529: def write(fd: int, data: bytes, /) -> int:
 // Write a bytes object to a file descriptor.

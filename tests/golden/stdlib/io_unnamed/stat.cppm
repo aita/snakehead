@@ -32,35 +32,35 @@ constexpr std::int64_t S_IFSOCK_ = 49152;
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
 // os.chmod().
-snakehead::Int S_IMODE(snakehead::Int mode);
+SNK_SMALL snakehead::Int S_IMODE(snakehead::Int mode);
 
 // L59: def S_IFMT(mode: int, /) -> int:
 // Return the portion of the file's mode that describes the
 // file type.
-snakehead::Int S_IFMT_(snakehead::Int mode);
+SNK_SMALL snakehead::Int S_IFMT_(snakehead::Int mode);
 
 // L66: def S_ISDIR(mode: int, /) -> bool:
 // Return True if mode is from a directory.
-bool S_ISDIR_(snakehead::Int mode);
+SNK_SMALL bool S_ISDIR_(snakehead::Int mode);
 
 // L71: def S_ISCHR(mode: int, /) -> bool:
 // Return True if mode is from a character special device file.
-bool S_ISCHR_(snakehead::Int mode);
+SNK_SMALL bool S_ISCHR_(snakehead::Int mode);
 
 // L76: def S_ISBLK(mode: int, /) -> bool:
 // Return True if mode is from a block special device file.
-bool S_ISBLK_(snakehead::Int mode);
+SNK_SMALL bool S_ISBLK_(snakehead::Int mode);
 
 // L81: def S_ISREG(mode: int, /) -> bool:
 // Return True if mode is from a regular file.
-bool S_ISREG_(snakehead::Int mode);
+SNK_SMALL bool S_ISREG_(snakehead::Int mode);
 
 // L86: def S_ISFIFO(mode: int, /) -> bool:
 // Return True if mode is from a FIFO (named pipe).
-bool S_ISFIFO_(snakehead::Int mode);
+SNK_SMALL bool S_ISFIFO_(snakehead::Int mode);
 
 // L96: def S_ISSOCK(mode: int, /) -> bool:
 // Return True if mode is from a socket.
-bool S_ISSOCK_(snakehead::Int mode);
+SNK_SMALL bool S_ISSOCK_(snakehead::Int mode);
 
 }  // namespace snk::stat

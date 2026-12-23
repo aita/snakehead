@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::dynamic_properties {
 
 // L3: def __init__(self, x):
-void P::init_(snakehead::Any x)
+SNK_SMALL void P::init_(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_properties.py", 3};
     SNK_FRAME(void);
@@ -23,7 +23,7 @@ void P::init_(snakehead::Any x)
 }
 
 // L7: def double(self):
-snakehead::Any P::double_()
+SNK_SMALL snakehead::Any P::double_()
 {
     static constexpr snakehead::Function fn_{"double", "dynamic_properties.py", 7};
     SNK_FRAME(snakehead::Any);
@@ -64,7 +64,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L40: def __init__(self, x):
-void Q::init_(snakehead::Any x)
+SNK_SMALL void Q::init_(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_properties.py", 40};
     SNK_FRAME(void);
@@ -74,7 +74,7 @@ void Q::init_(snakehead::Any x)
 }
 
 // L44: def triple(self):
-snakehead::Any Q::triple()
+SNK_SMALL snakehead::Any Q::triple()
 {
     static constexpr snakehead::Function fn_{"triple", "dynamic_properties.py", 44};
     SNK_FRAME(snakehead::Any);
@@ -103,7 +103,7 @@ const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__m
                                           1, snakehead::ancestors<P>};
 
 // L15: def f(o):
-snakehead::Any f(snakehead::Any o)
+SNK_SMALL snakehead::Any f(snakehead::Any o)
 {
     static constexpr snakehead::Function fn_{"f", "dynamic_properties.py", 15};
     SNK_FRAME(snakehead::Any);

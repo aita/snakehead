@@ -16,4 +16,4 @@ class Pattern: heap
   def matches(name: str) -> bool: may raise IndexError; may allocate
 def has_magic(s: str) -> bool: noalloc
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 138f215483ed14de1c0b44f0a65320c7
+cpp-interface 31eb9d63160f67dd13b6241baac831a1

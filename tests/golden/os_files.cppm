@@ -62,7 +62,7 @@ struct Named : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
 
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     snakehead::str snk_u_ZuZufspath_Zu();
 
@@ -72,7 +72,7 @@ struct Named : snakehead::Object {
 inline snakehead::str ROOT{};
 
 // L18: def fails(what: str, e: OSError) -> None:
-void fails(snakehead::str what, snakehead::OSError* e);
+SNK_SMALL void fails(snakehead::str what, snakehead::OSError* e);
 
 // L22: def clear(top: str) -> None:
 void clear(snakehead::str top);
@@ -117,7 +117,7 @@ void descriptors();
 void environment();
 
 // L163: def name_of(entry: os.DirEntry[str]) -> str:
-snakehead::str name_of(::snk::os::DirEntry* entry);
+SNK_SMALL snakehead::str name_of(::snk::os::DirEntry* entry);
 
 // L167: def main() -> None:
 void main();

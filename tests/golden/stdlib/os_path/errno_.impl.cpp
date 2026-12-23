@@ -1168,7 +1168,6 @@ void snk_h_top()
         }
     }
     ::snk::errno_::errorcode = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>(snk_h_comp_101_12);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_101_12);
 }
 
 // The module's initialisation (../../stdlib/errno.py's top): it runs once, at the first import of the module (again after one that raised).

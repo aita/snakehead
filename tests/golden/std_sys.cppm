@@ -47,7 +47,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_sys {
 
 // L7: def leave(how: Callable[[int | str | None], None]) -> None:
-void leave(snakehead::fn<void(std::variant<snakehead::Int, snakehead::str, std::monostate>)> how);
+SNK_SMALL void leave(snakehead::fn<void(std::variant<snakehead::Int, snakehead::str,
+                                        std::monostate>)> how);
 
 // L11: def main() -> None:
 void main();

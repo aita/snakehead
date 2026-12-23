@@ -61,14 +61,14 @@ snakehead::list<snakehead::str> tree(snakehead::str path);
 void attempt(snakehead::str what, snakehead::fn<snakehead::str()> f);
 
 // L38: def copy_there(a: str, b: str) -> str:
-snakehead::str copy_there(snakehead::str a, snakehead::str b);
+SNK_SMALL snakehead::str copy_there(snakehead::str a, snakehead::str b);
 
 // L43: def failed(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
-            snakehead::BaseException* exc);
+SNK_SMALL void failed(snakehead::fn<void(snakehead::str)> func, snakehead::str path,
+                      snakehead::BaseException* exc);
 
 // L47: def removed(path: str) -> str:
-snakehead::str removed(snakehead::str path);
+SNK_SMALL snakehead::str removed(snakehead::str path);
 
 // L66: lambda:
 struct lambda_closure_0 {

@@ -19,7 +19,7 @@ import snakehead;
 export namespace snk::print_surrogate_pieces {
 
 // L8: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // print_surrogate_pieces.py's top, which the initialisation runs.
 void snk_h_top();

@@ -317,22 +317,22 @@ concept PathLike_protocol = requires(T x) { x->snk_u_ZuZufspath_Zu(); };
 // os.PathLike interface is used to get the path representation. If the
 // path representation is not str or bytes, TypeError is raised. If the
 // provided path is not str, bytes, or os.PathLike, TypeError is raised.
-snakehead::str fspath(std::variant<PathLike*, snakehead::str> path);
+SNK_SMALL snakehead::str fspath(std::variant<PathLike*, snakehead::str> path);
 
 // L48: def check_signals() -> None:
 // After a call that a signal interrupted: KeyboardInterrupt if it was a Ctrl+C.
-void check_signals();
+SNK_SMALL void check_signals();
 
 // L53: def taken(n: int) -> bytes:
 // The n bytes the last call of the system left.
-snakehead::bytes taken(snakehead::Int n);
+SNK_SMALL snakehead::bytes taken(snakehead::Int n);
 
 }  // namespace snk::snakehead_files
 
 namespace snk::snakehead_files {
 
 // L58: def _text(code: int) -> str:
-snakehead::str _text(snakehead::Int code);
+SNK_SMALL snakehead::str _text(snakehead::Int code);
 
 }  // namespace snk::snakehead_files
 

@@ -727,86 +727,72 @@ void stat_result::init_()
 {
     SNK_LIB_FRAME(void);
     // L34: self.st_mode = lib.sys_stat_field(0)
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int sys_stat_field_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(0)));
     SNK_CHECK(34);
     st_mode = snakehead::stored<snakehead::Int>(this, sys_stat_field_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L35: self.st_ino = lib.sys_stat_field(1)
     snakehead::Int sys_stat_field_2 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(1)));
     SNK_CHECK(35);
     st_ino = snakehead::stored<snakehead::Int>(this, sys_stat_field_2);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L36: self.st_dev = lib.sys_stat_field(2)
     snakehead::Int sys_stat_field_3 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(2)));
     SNK_CHECK(36);
     st_dev = snakehead::stored<snakehead::Int>(this, sys_stat_field_3);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L37: self.st_nlink = lib.sys_stat_field(3)
     snakehead::Int sys_stat_field_4 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(3)));
     SNK_CHECK(37);
     st_nlink = snakehead::stored<snakehead::Int>(this, sys_stat_field_4);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L38: self.st_uid = lib.sys_stat_field(4)
     snakehead::Int sys_stat_field_5 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(4)));
     SNK_CHECK(38);
     st_uid = snakehead::stored<snakehead::Int>(this, sys_stat_field_5);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L39: self.st_gid = lib.sys_stat_field(5)
     snakehead::Int sys_stat_field_6 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(5)));
     SNK_CHECK(39);
     st_gid = snakehead::stored<snakehead::Int>(this, sys_stat_field_6);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L40: self.st_size = lib.sys_stat_field(6)
     snakehead::Int sys_stat_field_7 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(6)));
     SNK_CHECK(40);
     st_size = snakehead::stored<snakehead::Int>(this, sys_stat_field_7);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L41: self.st_atime_ns = lib.sys_stat_field(7)
     snakehead::Int sys_stat_field_8 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(7)));
     SNK_CHECK(41);
     st_atime_ns = snakehead::stored<snakehead::Int>(this, sys_stat_field_8);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L42: self.st_mtime_ns = lib.sys_stat_field(8)
     snakehead::Int sys_stat_field_9 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(8)));
     SNK_CHECK(42);
     st_mtime_ns = snakehead::stored<snakehead::Int>(this, sys_stat_field_9);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L43: self.st_ctime_ns = lib.sys_stat_field(9)
     snakehead::Int sys_stat_field_10 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                        snakehead::Int(9)));
     SNK_CHECK(43);
     st_ctime_ns = snakehead::stored<snakehead::Int>(this, sys_stat_field_10);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L44: self.st_blksize = lib.sys_stat_field(10)
     snakehead::Int sys_stat_field_11 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                        snakehead::Int(10)));
     SNK_CHECK(44);
     st_blksize = snakehead::stored<snakehead::Int>(this, sys_stat_field_11);
-    snakehead::shadow::root<0>(snk_roots_, this);
     // L45: self.st_blocks = lib.sys_stat_field(11)
     snakehead::Int sys_stat_field_12 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                        snakehead::Int(11)));
     SNK_CHECK(45);
     st_blocks = snakehead::stored<snakehead::Int>(this, sys_stat_field_12);
-    snakehead::shadow::root<0>(snk_roots_, this);
     st_atime_ = ::snk::snakehead_osbase::_seconds(st_atime_ns);
     st_mtime_ = ::snk::snakehead_osbase::_seconds(st_mtime_ns);
     st_ctime_ = ::snk::snakehead_osbase::_seconds(st_ctime_ns);
 }
 
 // L50: def __repr__(self) -> str:
-snakehead::str stat_result::repr_()
+SNK_SMALL snakehead::str stat_result::repr_()
 {
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -939,7 +925,6 @@ void Environ::init_()
     _data = snakehead::stored<snakehead::dict<snakehead::str, snakehead::str>>(this,
                                                                                snakehead::dict<snakehead::str,
                                                                                snakehead::str>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int i = 0;
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::Int n = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_environ_,
@@ -962,7 +947,6 @@ void Environ::init_()
             snakehead::shadow::root<4>(snk_roots_, at);
             _data.set(::snk::snakehead_osbase::on_windows ? name.upper() : name,
                       entry.slice(at + 1, snakehead::len(entry)));
-            snakehead::shadow::root<3>(snk_roots_, entry);
             snakehead::shadow::unroot<5>(snk_roots_);
         }
         snakehead::shadow::unroot<3>(snk_roots_);
@@ -990,7 +974,6 @@ snakehead::str Environ::snk_u_ZuZugetitem_Zu(snakehead::str key)
     snakehead::shadow::root<0>(snk_roots_, key);
     std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
     snakehead::shadow::root<1>(snk_roots_, value);
-    snakehead::shadow::root<0>(snk_roots_, key);
     if (value.index() == 1) {
         // L131: raise KeyError(key)
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 131);
@@ -1010,8 +993,6 @@ void Environ::snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::str value)
     ::snk::snakehead_osbase::put(name, value);
     SNK_CHECK(136);
     _data.set(name, value);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<0>(snk_roots_, value);
 }
 
 // L139: def __delitem__(self, key: str) -> None:
@@ -1022,7 +1003,6 @@ void Environ::snk_u_ZuZudelitem_Zu(snakehead::str key)
     snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::str name = _key(key);
     snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<0>(snk_roots_, key);
     ::snk::snakehead_osbase::remove(name);
     SNK_CHECK(141);
     if (!_data.contains(name)) {
@@ -1094,7 +1074,6 @@ std::variant<snakehead::str, std::monostate> Environ::get(snakehead::str key,
     snakehead::shadow::root<1>(snk_roots_, default_);
     std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
     snakehead::shadow::root<2>(snk_roots_, value);
-    snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::shadow::unroot<0>(snk_roots_);
     return value.index() == 1 ? default_ : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                         *std::get_if<0>(&value)};
@@ -1132,18 +1111,12 @@ snakehead::str Environ::setdefault(snakehead::str key, snakehead::str value)
     snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::shadow::root<1>(snk_roots_, value);
     if (!snk_u_ZuZucontains_Zu(key)) {
-        snakehead::shadow::root<0>(snk_roots_, key);
         snk_u_ZuZusetitem_Zu(key, value);
-        snakehead::shadow::root<0>(snk_roots_, key);
-        snakehead::shadow::root<1>(snk_roots_, value);
         SNK_CHECK(179);
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, key);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L180: return self[key]
     snakehead::str _getitem_1 = snk_u_ZuZugetitem_Zu(key);
-    snakehead::shadow::root<0>(snk_roots_, key);
     SNK_CHECK(180);
     return _getitem_1;
 }
@@ -1160,7 +1133,6 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
     snakehead::shadow::root<1>(snk_roots_, default_);
     std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
     snakehead::shadow::root<2>(snk_roots_, value);
-    snakehead::shadow::root<0>(snk_roots_, key);
     if (value.index() == 1) {
         if (default_.index() == 1) {
             // L186: raise KeyError(key)
@@ -1171,7 +1143,6 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snk_u_ZuZudelitem_Zu(key);
-    snakehead::shadow::root<0>(snk_roots_, key);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(188);
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
@@ -1199,10 +1170,8 @@ void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
 namespace snk::snakehead_osbase {
 
 // L56: def _seconds(ns: int) -> float:
-double _seconds(snakehead::Int ns)
+SNK_SMALL double _seconds(snakehead::Int ns)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(ns));
-    snakehead::shadow::root<0>(snk_roots_, ns);
     return snakehead::to_float(snakehead::floordiv(ns,
                                                    snakehead::Int(1000000000))) + 1e-9 * snakehead::to_float(ns % 1000000000);
 }
@@ -1241,9 +1210,8 @@ stat_result* snk_u_Zustat(snakehead::str path, snakehead::Int follow)
         SNK_CHECK(67);
         SNK_RAISE(path_error_1, 67);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     // L68: return stat_result()
-    stat_result* stat_result_1 = snakehead::init_rooted(snakehead::make<stat_result>());
+    stat_result* stat_result_1 = snakehead::init(snakehead::make<stat_result>());
     SNK_CHECK(68);
     return stat_result_1;
 }
@@ -1281,7 +1249,7 @@ stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int
             SNK_RAISE(os_error_1, 85);
         }
         // L86: return stat_result()
-        stat_result* stat_result_1 = snakehead::init_rooted(snakehead::make<stat_result>());
+        stat_result* stat_result_1 = snakehead::init(snakehead::make<stat_result>());
         SNK_CHECK(86);
         return stat_result_1;
     }
@@ -1306,12 +1274,9 @@ void put(snakehead::str name, snakehead::str value)
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, value);
     if (snakehead::len(name) == 0 || name.contains("=")) {
-        snakehead::shadow::root<0>(snk_roots_, name);
         // L198: raise ValueError("illegal environment variable name")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("illegal environment variable name"))),
                   198);
-    } else {
-        snakehead::shadow::root<0>(snk_roots_, name);
     }
     // L199: r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);
@@ -1329,6 +1294,8 @@ void put(snakehead::str name, snakehead::str value)
     snakehead::shadow::root<4>(snk_roots_, r);
     snakehead::shadow::root<2>(snk_roots_, a0);
     snakehead::shadow::root<3>(snk_roots_, a1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(199);
     if (r < 0) {
         // L201: raise os_error(r)
@@ -1360,6 +1327,7 @@ void remove(snakehead::str name)
     snakehead::shadow::root<3>(snk_roots_, r);
     snakehead::shadow::root<2>(snk_roots_, a0);
     snakehead::shadow::root<1>(snk_roots_, none);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(206);
     if (r < 0) {

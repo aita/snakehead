@@ -20,7 +20,7 @@ import io;
 namespace snk::print_surrogate_pieces {
 
 // L8: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "print_surrogate_pieces.py", 8};
     SNK_FRAME(void);
@@ -59,9 +59,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::io::snk_h_init();
-    snakehead::shadow::safe_point();
     ::snk::print_surrogate_pieces::main();
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (print_surrogate_pieces.py's top): it runs once, at the first import of the module (again after one that raised).

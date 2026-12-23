@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::numbers {
 
 // L9: def ratio(a: int, b: int) -> float:
-double ratio(snakehead::Int a, snakehead::Int b)
+SNK_SMALL double ratio(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"ratio", "numbers.py", 9};
     SNK_FRAME(double);
@@ -38,7 +38,7 @@ void main()
     SNK_ENTER();
     std::int64_t big = std::int64_t{9007199254740993};
     // L15: print(ratio(big, 3), ratio(18014398509481983, 9007199254740991), ratio(1, 3))
-    double ratio_1 = ::snk::numbers::ratio(big, 3);
+    double ratio_1 = ::snk::numbers::ratio(snakehead::small(big), 3);
     SNK_CHECK(15);
     double ratio_2 = ::snk::numbers::ratio(std::int64_t{18014398509481983},
                                            std::int64_t{9007199254740991});

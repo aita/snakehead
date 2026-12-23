@@ -26,13 +26,11 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::set<snakehead::Int>> sets{snakehead::set<snakehead::Int>{1, 2},
                                                          snakehead::set<snakehead::Int>{3}};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::set<snakehead::Int>>,
-              snakehead::set<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::list<snakehead::Int>>, snakehead::set<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, sets);
     std::int64_t n = snakehead::len(sets).value();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::set<snakehead::Int>>,
+              snakehead::shadow::ErasedWide, snakehead::list<snakehead::list<snakehead::Int>>,
+              snakehead::set<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, sets);
-    snakehead::shadow::safe_point();
     for (std::int64_t i = 0; i < n * 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(8);
@@ -43,33 +41,31 @@ void main()
             std::int64_t mod64_1{};
             SNK_REQUIRE(snakehead::mod64(i, n, mod64_1), 9);
             snakehead::set<snakehead::Int> tmp_1 = sets[mod64_1];
-            snakehead::shadow::root<1>(snk_roots_, tmp_1);
             std::int64_t mod64_2{};
             SNK_REQUIRE(snakehead::mod64(i + 1, n, mod64_2), 9);
             auto snk_held_1 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{tmp_1,
                                                                                                         sets[mod64_2]};
-            snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::root<1>(snk_roots_, snk_held_1);
             auto& [a, b] = snk_held_1;
             a |= b;
-            snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+            snakehead::shadow::root<1>(snk_roots_, snk_held_1);
             b -= snakehead::set<snakehead::Int>{i};
-            snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+            snakehead::shadow::root<1>(snk_roots_, snk_held_1);
         }
     }
     // L12: print([sorted(s) for s in sets])
     snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_12_10;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_12_10);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_12_10);
     for (snakehead::set<snakehead::Int> snk_h_v_s_12_10 : sets) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_s_12_10);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_s_12_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(12);
         snk_h_comp_12_10.append(snk_h_v_s_12_10.sorted());
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(snk_h_comp_12_10);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_12_10);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_12_10);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -10,30 +10,30 @@ g 48
 g 54
 72 36 def __init__(self) -> None:
 79 37 self.xs: list[A | B] = []
-f 73 84 36 __init__
-99 17 def f(xs: list[A | B]) -> list[A | B]:
-104 18 return xs + [A(1)]
-f 100 106 17 f
-109 21 def g(xs: list[A | B]) -> list[A | B]:
-116 22 return [B("0")] + xs + [A(1), B("2")]
-f 110 118 21 g
-121 25 xs: list[A | B] = [A(0)]
+f 73 83 36 __init__
+98 17 def f(xs: list[A | B]) -> list[A | B]:
+105 18 return xs + [A(1)]
+f 99 107 17 f
+110 21 def g(xs: list[A | B]) -> list[A | B]:
+117 22 return [B("0")] + xs + [A(1), B("2")]
+f 111 119 21 g
+122 25 xs: list[A | B] = [A(0)]
 134 26 print(f(xs), g(xs))
-143 27 xs += [B("z")]
+144 27 xs += [B("z")]
 148 28 xs.extend([A(4)])
 151 29 ys: list[int | None] = [1]
-154 30 print(xs, ys + [None], [None] + ys)
-160 31 n = 3
-162 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
+153 30 print(xs, ys + [None], [None] + ys)
+159 31 n = 3
+161 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
 187 40 h = H()
-196 41 h.xs += [A(1)]
-198 42 h.xs = [B("q")] + h.xs
-202 43 d: dict[str, list[A | B]] = {"k": []}
-207 44 d["k"] += [B("v")]
-216 45 zs: list[tuple[str, int | None]] = []
-220 46 zs += [("a", None)]
-225 47 zs = zs + [("b", 1)]
-229 48 fl: list[float] = [1.5] + [2.5]
-231 49 print(h.xs, d, zs, fl)
-f 122 234 1 <module>
-237 25 xs: list[A | B] = [A(0)]
+194 41 h.xs += [A(1)]
+197 42 h.xs = [B("q")] + h.xs
+201 43 d: dict[str, list[A | B]] = {"k": []}
+206 44 d["k"] += [B("v")]
+213 45 zs: list[tuple[str, int | None]] = []
+217 46 zs += [("a", None)]
+222 47 zs = zs + [("b", 1)]
+226 48 fl: list[float] = [1.5] + [2.5]
+228 49 print(h.xs, d, zs, fl)
+f 123 231 1 <module>
+234 25 xs: list[A | B] = [A(0)]

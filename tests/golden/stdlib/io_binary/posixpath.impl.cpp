@@ -13,6 +13,7 @@
 // users (no pwd module); realpath() without ALLOW_MISSING.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -32,19 +33,17 @@ namespace snk::posixpath {
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::Int, snakehead::str);
     snakehead::str name = ::snk::snakehead_files::fspath(p);
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::Int i = name.rfind("/") + 1;
-    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, i);
     snakehead::str head = name.slice(0, i);
-    snakehead::shadow::root<2>(snk_roots_, head);
-    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<3>(snk_roots_, head);
+    snakehead::shadow::root<2>(snk_roots_, i);
     if (snakehead::len(head) != 0 && head != snakehead::str("/") * snakehead::len(head)) {
-        snakehead::shadow::root<2>(snk_roots_, head);
-        snakehead::shadow::root<2>(snk_roots_, head = head.rstrip("/"));
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, head);
+        snakehead::shadow::root<3>(snk_roots_, head = head.rstrip("/"));
     }
     return {head, name.slice(i, snakehead::len(name))};
 }
@@ -99,7 +98,7 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
     SNK_PASS
     if (returning)
         return result;
-    return (st->st_mode & 61440) == 16384;
+    return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 16384;
 }
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.

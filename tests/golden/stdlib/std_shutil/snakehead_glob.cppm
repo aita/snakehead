@@ -35,8 +35,8 @@ struct Piece : snakehead::Object {
     snakehead::str chars{};
     snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges{};
 
-    void init_(snakehead::Int kind, snakehead::str chars, snakehead::list<std::pair<snakehead::str,
-               snakehead::str>> ranges);
+    SNK_SMALL void init_(snakehead::Int kind, snakehead::str chars,
+                         snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
 
     bool takes(snakehead::str c);
 

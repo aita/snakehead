@@ -54,12 +54,10 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
             if (predicate == nullptr ? !line.isspace_() : predicate(line)) {
                 snakehead::shadow::root<5>(snk_roots_, line);
                 prefixed_lines.append(prefix);
-                snakehead::shadow::root<1>(snk_roots_, prefix);
             } else {
                 snakehead::shadow::root<5>(snk_roots_, line);
             }
             prefixed_lines.append(line);
-            snakehead::shadow::root<5>(snk_roots_, line);
         }
     }
     snakehead::shadow::unroot<2>(snk_roots_);

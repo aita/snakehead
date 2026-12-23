@@ -80,10 +80,10 @@ l 290 296
 299 60 number = e.errno
 303 61 if number is not None:
 305 62 print(number + 1, e.strerror)
-l 297 317
-318 57 try:
-f 148 319 29 main
-322 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
-329 65 main()
-f 323 331 1 <module>
-334 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+l 297 315
+316 57 try:
+f 148 317 29 main
+320 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+327 65 main()
+f 321 329 1 <module>
+332 1 """OSError made from an errno: the subclass it is, its attributes and its text."""

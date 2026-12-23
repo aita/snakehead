@@ -100,18 +100,18 @@ struct Span : snakehead::Object {
 };
 
 // L22: def pair(t: tuple[int, int] = (1, 2)) -> int:
-snakehead::Int pair(std::pair<snakehead::Int, snakehead::Int> t = std::pair<snakehead::Int,
-                    snakehead::Int>{1, 2});
+SNK_SMALL snakehead::Int pair(std::pair<snakehead::Int,
+                              snakehead::Int> t = std::pair<snakehead::Int, snakehead::Int>{1, 2});
 
 // L26: def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
-snakehead::str label(std::tuple<snakehead::str, snakehead::Int,
-                     double> t = std::tuple<snakehead::str, snakehead::Int, double>{"x", -3, 0.5},
-                     snakehead::str sep = ":");
+SNK_SMALL snakehead::str label(std::tuple<snakehead::str, snakehead::Int,
+                               double> t = std::tuple<snakehead::str, snakehead::Int,
+                               double>{"x", -3, 0.5}, snakehead::str sep = ":");
 
 // L30: def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
-snakehead::str nested(std::pair<std::pair<snakehead::Int, snakehead::Int>,
-                      bool> t = std::pair<std::pair<snakehead::Int, snakehead::Int>,
-                      bool>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, true});
+SNK_SMALL snakehead::str nested(std::pair<std::pair<snakehead::Int, snakehead::Int>,
+                                bool> t = std::pair<std::pair<snakehead::Int, snakehead::Int>,
+                                bool>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, true});
 
 // L34: def run() -> None:
 void run();

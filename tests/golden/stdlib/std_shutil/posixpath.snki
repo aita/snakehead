@@ -15,4 +15,4 @@ def getsize(filename: PathLike | int | str) -> int: may raise Exception, Unicode
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface c50257d1e1efdcb4e9615d74af80424c
+cpp-interface b5ba452ed58972121ac6d3888aaf6699

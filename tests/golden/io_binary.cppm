@@ -19,7 +19,7 @@ import io;
 export namespace snk::io_binary {
 
 // L7: def fails(what: str, e: BaseException) -> None:
-void fails(snakehead::str what, snakehead::BaseException* e);
+SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e);
 
 // L11: def writing(path: str) -> None:
 void writing(snakehead::str path);

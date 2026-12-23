@@ -4,4 +4,4 @@ imports io
 def main() -> None: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError; may allocate
-cpp-interface 98b19b4f0c954e2ac61b9496b9baa2ce
+cpp-interface 730d716de66c29c86f387d6f0bbc4dfe

@@ -22,17 +22,22 @@ import pc.b;
 namespace snk::pkgcycle {
 
 // L9: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "pkgcycle.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int load_1 = ::snk::pc::b::load();
+    snakehead::shadow::root<0>(snk_roots_, load_1);
     SNK_CHECK(10);
+    snakehead::shadow::safe_point();
     snakehead::Int read_1 = ::snk::pc::b::read();
     SNK_CHECK(10);
     snakehead::print("main", ::snk::pc::a::LIMIT, load_1, read_1);
+    snakehead::shadow::root<0>(snk_roots_, load_1);
+    snakehead::shadow::safe_point();
 }
 
 // pkgcycle.py's top, which the initialisation runs.
@@ -43,6 +48,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::pc::a::snk_h_init();
     SNK_CHECK(5);
+    snakehead::shadow::safe_point();
     ::snk::pc::b::snk_h_init();
     SNK_CHECK(6);
 }

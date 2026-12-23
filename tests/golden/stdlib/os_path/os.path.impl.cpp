@@ -44,9 +44,9 @@ bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s)
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
 // ends with a separator.
-snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
-                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                    snakehead::str>> p)
+SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
+                              snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                              snakehead::str>> p)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L56: return ntpath.join(a, *p) if on_windows else posixpath.join(a, *p)
@@ -70,8 +70,8 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 //
 // Extension is everything from the last dot to the end, ignoring
 // leading dots.  Returns "(root, ext)"; ext may be empty.
-std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead_files::PathLike*,
-                                                   snakehead::str> p)
+SNK_SMALL std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead_files::PathLike*,
+                                                             snakehead::str> p)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     // L70: return ntpath.splitext(p) if on_windows else posixpath.splitext(p)
@@ -137,8 +137,8 @@ snakehead::str abspath(std::variant<::snk::snakehead_files::PathLike*, snakehead
 // L123: def realpath(filename: StrPath, *, strict: bool = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
 // symbolic links encountered in the path.
-snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> filename,
-                        bool strict)
+SNK_SMALL snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> filename, bool strict)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), decltype(filename));

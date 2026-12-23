@@ -270,13 +270,13 @@ inline snakehead::Int BUFSIZE_{};
 namespace snk::shutil {
 
 // L291: def _unlink(path: str) -> None:
-void _unlink(snakehead::str path);
+SNK_SMALL void _unlink(snakehead::str path);
 
 // L295: def _rmdir(path: str) -> None:
-void _rmdir(snakehead::str path);
+SNK_SMALL void _rmdir(snakehead::str path);
 
 // L299: def _list(path: str) -> None:
-void _list(snakehead::str path);
+SNK_SMALL void _list(snakehead::str path);
 
 }  // namespace snk::shutil
 

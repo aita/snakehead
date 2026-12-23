@@ -32,7 +32,7 @@ namespace snk::os::path {
 
 // L41: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
-snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s)
+SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
@@ -44,9 +44,9 @@ snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehea
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
 // ends with a separator.
-snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
-                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                    snakehead::str>> p)
+SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
+                              snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                              snakehead::str>> p)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L56: return ntpath.join(a, *p) if on_windows else posixpath.join(a, *p)
@@ -68,8 +68,8 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 // L59: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str> p)
+SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
+                                                          snakehead::str> p)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     // L62: return ntpath.split(p) if on_windows else posixpath.split(p)
@@ -92,8 +92,8 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 // L73: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
-std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
-                                                     snakehead::str> p)
+SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
+                                                               snakehead::str> p)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
@@ -102,7 +102,7 @@ std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehe
 
 // L91: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
 {
     SNK_LIB_FRAME(snakehead::str);
     // L93: return ntpath.dirname(p) if on_windows else posixpath.dirname(p)

@@ -33,13 +33,15 @@ struct B : snakehead::Object {
 };
 
 // L18: def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
-std::variant<A*, B*> op(snakehead::str p, snakehead::str mode = "r", std::variant<snakehead::str,
-                        std::monostate> enc = std::variant<snakehead::str,
-                        std::monostate>{std::in_place_index<1>});
+SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode = "r",
+                                  std::variant<snakehead::str,
+                                  std::monostate> enc = std::variant<snakehead::str,
+                                  std::monostate>{std::in_place_index<1>});
 
 // L28: def must(n: int | str, *, k: int = 1) -> int | str:
-std::variant<snakehead::Int, snakehead::str> must(std::variant<snakehead::Int, snakehead::str> n,
-                                                  snakehead::Int k = 1);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(std::variant<snakehead::Int,
+                                                            snakehead::str> n,
+                                                            snakehead::Int k = 1);
 
 // L32: def main() -> None:
 void main();

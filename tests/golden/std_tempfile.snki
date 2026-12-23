@@ -5,4 +5,4 @@ def shown(path: str) -> tuple[bool, int, bool, bool]: may raise IndexError, Exce
 def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, AttributeError; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, AttributeError; may allocate
 def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, AttributeError; may allocate
-cpp-interface 43b52877e2358768254ce4fc80c67494
+cpp-interface e71f57b63e149c6bc6288395eeb2dfdd

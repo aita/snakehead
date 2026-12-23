@@ -21,7 +21,7 @@ inline snakehead::str ROOT{};
 
 // L9: def free() -> int:
 // The lowest descriptor free: the same as before if everything is closed.
-snakehead::Int free();
+SNK_SMALL snakehead::Int free();
 
 // L16: def first(path: str) -> str:
 snakehead::str first(snakehead::str path);
@@ -36,7 +36,7 @@ void loops(snakehead::str path);
 void statements(snakehead::str path);
 
 // L84: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

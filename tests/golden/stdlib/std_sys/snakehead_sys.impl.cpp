@@ -30,7 +30,7 @@ snakehead::str float_info::str_()
 }
 
 // L36: def __init__(self) -> None:
-void float_info::init_()
+SNK_SMALL void float_info::init_()
 {
     max = 1.7976931348623157e308;
     max_exp = 1024;
@@ -46,7 +46,7 @@ void float_info::init_()
 }
 
 // L49: def __repr__(self) -> str:
-snakehead::str float_info::repr_()
+SNK_SMALL snakehead::str float_info::repr_()
 {
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this));
@@ -85,7 +85,7 @@ const snakehead::Descriptor float_info::descriptor{"snakehead_sys.float_info", n
 namespace snk::snakehead_sys {
 
 // L21: def _platform() -> str:
-snakehead::str _platform()
+SNK_SMALL snakehead::str _platform()
 {
     return snakehead::sys_platform();
 }
@@ -96,7 +96,7 @@ namespace snk::snakehead_sys {
 
 // L58: def _sys_getdefaultencoding() -> str:
 // Return the current default encoding used by the Unicode implementation.
-snakehead::str _sys_getdefaultencoding()
+SNK_SMALL snakehead::str _sys_getdefaultencoding()
 {
     return "utf-8";
 }

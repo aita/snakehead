@@ -14,6 +14,6 @@ import snakehead;
 export namespace snk::Up_ {
 
 // L1: def thrice(x: int) -> int:
-snakehead::Int thrice(snakehead::Int x);
+SNK_SMALL snakehead::Int thrice(snakehead::Int x);
 
 }  // namespace snk::Up_

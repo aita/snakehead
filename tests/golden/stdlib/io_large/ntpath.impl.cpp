@@ -731,22 +731,24 @@ namespace snk::ntpath {
 std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                                      snakehead::str> p)
 {
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::str name = ::snk::snakehead_files::fspath(p);
-    snakehead::shadow::root<0>(snk_roots_, name);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::str norm = name.replace("/", "\\");
-    snakehead::shadow::root<1>(snk_roots_, norm);
+    snakehead::shadow::root<2>(snk_roots_, norm);
     if (norm.startswith("\\")) {
         if (norm.startswith("\\\\")) {
             std::int64_t start = (norm.slice(0,
                                              8).upper() == "\\\\?\\UNC\\" ? snakehead::Int(8) : snakehead::Int(2)).value();
             snakehead::Int index = norm.find("\\", start);
-            snakehead::shadow::root<2>(snk_roots_, index);
+            snakehead::shadow::root<3>(snk_roots_, index);
             if (index == -1) {
                 return {name, "", ""};
             }
             snakehead::Int index2 = norm.find("\\", index + 1);
-            snakehead::shadow::root<3>(snk_roots_, index2);
+            snakehead::shadow::root<4>(snk_roots_, index2);
             if (index2 == -1) {
                 return {name, "", ""};
             }
@@ -772,14 +774,15 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::shadow::ErasedWide, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, p);
     auto snk_held_10 = ::snk::ntpath::splitroot(p);
-    snakehead::shadow::root<0>(snk_roots_, snk_held_10);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_10);
     auto& [drive, root, tail] = snk_held_10;
     snakehead::Int i = snakehead::len(tail);
-    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, i);
     while (i > 0 && !snakehead::text_has("\\/", tail.code_at(i - 1))) {
-        snakehead::shadow::root<1>(snk_roots_, i -= 1);
+        snakehead::shadow::root<2>(snk_roots_, i -= 1);
     }
     return {drive + root + tail.slice(0, i).rstrip("\\/"), tail.slice(i, snakehead::len(tail))};
 }

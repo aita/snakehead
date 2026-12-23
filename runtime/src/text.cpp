@@ -237,6 +237,10 @@ void note_output(std::FILE* stream, bool ok)
 {
     if (ok) [[likely]]
         return;
+#if defined(_WIN32)
+    if (_fileno(stream) < 0)   // no console and no redirection: there is no output (set_stand_alone)
+        return;
+#endif
     const int code = errno != 0 ? errno : EIO;
     std::clearerr(stream);
     int none = 0;
@@ -264,8 +268,14 @@ int finish_output(int status)
     flush_stream(stdout);
     static_cast<void>(detail::take_output_error(1));
     const int code = output_lost.load(std::memory_order_relaxed);
-    if (code == 0)
-        return status;
+    if (code == 0) {
+#if defined(_WIN32)
+        if (_fileno(stderr) < 0)
+            return status;
+#endif
+        // (nobody can be told of an error of stderr's, but by the status)
+        return std::fflush(stderr) != 0 || std::ferror(stderr) != 0 || detail::take_output_error(2) != 0 ? 120 : status;
+    }
     std::fprintf(stderr, "Exception ignored while flushing sys.stdout:\n%s: [Errno %d] %s\n",
                  descriptor_of(detail::system_error(code))->name, code, std::strerror(code));
     std::fflush(stderr);

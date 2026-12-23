@@ -21,16 +21,16 @@ struct C : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L15: @log def m(self, x: int) -> int:
-    snakehead::Int _decorated_methlib_1_C_m(snakehead::Int x);
+    SNK_SMALL snakehead::Int _decorated_methlib_1_C_m(snakehead::Int x);
 
     // L15: log def m(self, x: int) -> int:
     virtual snakehead::Int m(snakehead::Int x);
 
     // L19: @log def n(self, x: int) -> int:
-    snakehead::Int _decorated_methlib_1_C_n(snakehead::Int x);
+    SNK_SMALL snakehead::Int _decorated_methlib_1_C_n(snakehead::Int x);
 
     // L19: log def n(self, x: int) -> int:
-    snakehead::Int n(snakehead::Int x);
+    SNK_SMALL snakehead::Int n(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };

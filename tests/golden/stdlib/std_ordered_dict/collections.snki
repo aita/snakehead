@@ -67,4 +67,4 @@ class OrderedDict: heap
   def __eq__(other: OrderedDict[K, V]) -> bool: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self, other
   def __or__(value: dict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
   def __ior__(value: dict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
-cpp-interface 7429f61ca56b7ca44c176bf05d96721a
+cpp-interface 84d88b2f4f0058a45a1510ec680849c2

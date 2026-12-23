@@ -33,8 +33,8 @@ namespace snk::os::path {
 // L59: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str> p)
+SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
+                                                          snakehead::str> p)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     // L62: return ntpath.split(p) if on_windows else posixpath.split(p)

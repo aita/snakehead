@@ -77,7 +77,7 @@ MODULE_SPELLING = "a class imported both by name and through its module: inferen
 NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
-NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make): it is not inferred (D7)"
+NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make, or it is a template left uninstantiated): it is not inferred (D7)"
 FORWARD_DEF = "a closure reading a def (or the list of closures) of its enclosing function that comes after it: the def's type must be written, as the later assignment gives the variable its type, so without its hints the read is labelled not supported"
 NESTED_FUNCTIONS ="a nested function (a default from the enclosing scope, or a function value) inference does not fill"
 MATCH_PATTERNS = "match class patterns on a parameter whose type is not yet known"
@@ -93,7 +93,6 @@ ALIAS_OF_NAMED_TYPE = "a hint written as an alias of a type named by one word (S
 ALIAS_UNREACHED = "a hint written as an alias the stripped program no longer uses (MaybeShip, Path): only the aliases the program reaches are declared, so inference writes the type, or another alias of it"
 SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, which the body assigns a base to: inference writes the subclass"
 UNION_RESULTS = "returns of different types (int, str) where a union is written: inference does not join them into the union"
-MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the module's initialisation: with every hint stripped (its annotation too), the function is checked before the initialisation types it (each unit recovers alone)"
 BASE_CLASS_PARAMETER = "a parameter hinted as a base class (BaseException) that every call passes one subclass for: inference writes the subclass"
 BASE_CLASS_RESULT = "a result hinted as a base class (Base | None) where every return gives a subclass (a Sub parameter returned): inference writes the subclass"
 FIELD_READ_BY_ROOT = "a field typed by an unannotated __init__ parameter, read in a function whose hints are all written: that function is a root, checked before any call of the constructor types the field, so the checker asks for the hint"
@@ -101,7 +100,6 @@ SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs 
 CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]) gives the yield type, which its rewrite into a generator and a _GeneratorContextManager[T] needs before inference runs (Syntax.Ctxmgr, C7)"
 DECORATORS = "a decorator or a function it decorates: a decorator's Callable hints say which form it has (written into the function, or a value) and give the types its function is applied at, which its rewrite needs before inference runs (Syntax.Decorate); an unannotated one is mypy's untyped decorator"
 VARIADIC_TUPLE = "by design: a tuple[T, ...] parameter every call passes a tuple of one length for: inference writes that tuple's type"
-GLOBAL_UNPACKED = "a function that rebinds (`global`) a module variable the top binds by unpacking, checked before the module's initialisation gives the variable a type"
 SHORTER_CALLABLE = "a function with default values passed where a Callable of fewer parameters is written: without its hints it is a function value of a different arity (labelled not supported yet); a nested def's parameters are not inferred from its default, and an empty list it is appended to takes the def's whole type, as mypy's would"
 NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which only __eq__ takes (narrowed to its class); a __ne__ needs its hint"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
@@ -112,7 +110,14 @@ REFLECTION_ONLY = "a method reached only by name through reflection (reflect.met
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
 BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
 
-LOOPED_FUNCTIONS = "functions called through a loop over a tuple of them: the loop's element type is asked for before their results are inferred"
+LOOPED_FUNCTIONS = "functions called through a loop over a tuple or a list of them: the loop's element type is asked for before their results are inferred"
+SELF_HINT = "a Self hint: inference writes the class the method is written in, which a use of a subclass's result (`Circle(1).set_scale(2).set_radius(3)`), or a result of another method with a written Self, does not fit"
+PROPERTY_SETTER = "a property with a setter: an assignment to it is no call inference follows, so its setter needs hints, and its getter is not inferred apart from it"
+OBJECT_PARAMETER = "by design: a parameter hinted object (__contains__'s): inference writes the type the calls pass"
+UNCALLED = "a function the program never calls, or calls only with arguments that do not fit (CPython raises TypeError): it is not inferred (D7)"
+INIT_CALLED_LATER = "an __init__ whose field is read, or whose class is passed on, where the checker comes before the first call that would fill its parameters"
+HIDDEN_NUMBER = "the C++ differs only in a hidden local's number, which counts the variables declared so far: a module variable that inference writes a hint for is declared before the top is checked"
+
 VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
 
 # key (see the docstring) -> why inference cannot recover it yet
@@ -149,7 +154,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/module_var_augmented_unassigned.py::f": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::g": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::h": LOOPED_FUNCTIONS,
-    "tests/cases/module_var_augmented_unassigned.py::inner": MODULE_VAR_UNTYPED,
     "tests/cases/protocol_name_field.py::Sq.area": PROTOCOL_CONFORMANCE,
     "tests/cases/protocol_name_field.py::Holder.__init__": BY_DESIGN_PROTOCOL,
     "tests/cases/protocol_name_field.py::one": BY_DESIGN_ONE_INSTANCE,
@@ -176,6 +180,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/any_features.py::main.note": NARROWED_UNIONS,
     "tests/cases/any_features.py::main:m": PARTIAL_TYPES,
     "tests/cases/any_features.py::main:again": BY_DESIGN_ANY,
+    "tests/cases/exception_args_outlive.py::K.__init__": FIELD_READ_BY_ROOT,
+    "tests/cases/exception_args_outlive.py::g": RECURSION,
+    "tests/cases/exception_args_outlive.py::show": NARROWED_UNIONS,
+    "tests/cases/generic_constrained_collected.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/generic_constrained_collected.py::Joiner.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_collected.py::Joiner.parts": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_collected.py::Joiner.length": GENERIC_CLASSES,
     "tests/cases/any_structural.py::classify": NARROWED_UNIONS,
     "tests/cases/any_structural.py::shape_name": NARROWED_UNIONS,
     "tests/cases/any_structural.py::mode_of": NARROWED_UNIONS,
@@ -395,6 +406,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_union_none_param.py::later": NARROWED_UNIONS,
     "tests/cases/generic_union_none_param.py::is_or_s": UNION_RESULTS,
     "tests/cases/generic_union_none_param.py::is_s_or_none": UNION_RESULTS,
+    "tests/cases/generic_recursion.py::larger": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_recursion.py::never": NEVER_CALLED,
+    "tests/cases/generic_recursion.py::apply": GENERIC_CLASSES,
+    "tests/cases/generic_recursion.py::Node.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_recursion.py::Node.wrap": GENERIC_CLASSES,
+    "tests/cases/generic_recursion.py::Node.of": GENERIC_CLASSES,
     "tests/cases/generics.py::map_list": GENERIC_CLASSES,
     "tests/cases/generics.py::keep": GENERIC_CLASSES,
     "tests/cases/generics.py::swap": LINKED_POSITIONS,
@@ -414,8 +431,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/hunted.py::accumulate": GENERATOR_KINDS,
     "tests/cases/hunted.py::accumulate_twice": GENERATOR_KINDS,
     "tests/cases/int_eager.py::Manager.__exit__": WITH_UNHINTED,
-    "tests/cases/int_eager.py::main": MODULE_VAR_UNTYPED,
-    "tests/cases/int_bits.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/int_to_float.py::Mover.__init__": INT_FOR_FLOAT,
     "tests/cases/int_to_float.py::scale": INT_FOR_FLOAT,
     "tests/cases/int_to_float.py::half": INT_FOR_FLOAT,
@@ -563,6 +578,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/attr_narrowing.py::through_union": NARROWED_UNIONS,
     "tests/cases/attr_narrowing.py::land_name": BY_DESIGN_LITERAL,
     "tests/cases/attr_narrowing.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/shadow_quiet.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/protocol_prototype.py::distance": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_prototype.py::both": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_prototype.py::Trip.__init__": BY_DESIGN_PROTOCOL,
+    "tests/cases/shadow_super_init.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_super_init.py::Point.__post_init__": POST_INIT,
+    "tests/cases/shadow_super_init.py::main:points": PARTIAL_TYPES,
     "tests/cases/union_operations.py::Node.__init__": PLACEHOLDER_USE,
     "tests/cases/union_operations.py::Counter.__init__:self.count": PARTIAL_TYPES,
     "tests/cases/union_operations.py::Counter.__init__:self.head": PARTIAL_TYPES,
@@ -614,8 +636,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/union_containers_typed.py::g": UNION_RESULTS,
     "tests/cases/union_containers_typed.py::k": NARROWED_UNIONS,
     "tests/cases/containers_in_any_dict.py::f": UNION_RESULTS,
-    "tests/cases/print_top_order.py::Q.v": MODULE_VAR_UNTYPED,
-    "tests/cases/print_top_order.py::side": MODULE_VAR_UNTYPED,
     "tests/cases/unions.py::describe": NARROWED_UNIONS,
     "tests/cases/unions.py::size": PLACEHOLDER_USE,
     "tests/cases/unions.py::parse": NARROWED_UNIONS,
@@ -656,6 +676,15 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
     "tests/cases/super_init_branches.py::Base.__init__": SKIPPED_INIT_ORDER,
     "tests/cases/super_init_branches.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/step_without_alloc.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/step_without_alloc.py::step": FUNCTION_VALUES,
+    "tests/cases/step_without_alloc.py::Op.go": PROTOCOL_CONFORMANCE,
+    "tests/cases/step_without_alloc.py::Enters.__exit__": WITH_UNHINTED,
+    "tests/cases/step_without_alloc.py::by_type": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/step_without_alloc.py::by_protocol": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/step_without_alloc.py::Post.__post_init__": POST_INIT,
+    "tests/cases/step_without_alloc.py::Operators.__init__": BASE_CLASS_PARAMETER,
+    "tests/cases/step_without_alloc.py::Calls.__init__": BASE_CLASS_PARAMETER,
     "tests/cases/super_init_branches.py::Holder.__init__": GENERIC_CLASSES,
     "tests/cases/super_init_branches.py::C.__init__": SKIPPED_INIT_ORDER,
     "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
@@ -673,7 +702,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_init_skipped_wide.py::f100_of": BY_DESIGN_PROTOCOL,
     "tests/cases/vars_assignment_order_mixed.py::retag": BY_DESIGN_PROTOCOL,
     "tests/cases/vars_assignment_order_mixed.py": LATE_FIELD_IN_OVERRIDE,
-    "tests/cases/module_var_paths.py": MODULE_VAR_UNTYPED,
     # endless recursion on purpose (RecursionError caught, C1 part 4)
     "tests/cases/recursion_caught.py::down": RECURSION,
     "tests/cases/recursion_caught.py::Walker.walk": RECURSION,
@@ -757,7 +785,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/features_params_calls.py::tag": VARARGS,
     "tests/cases/features_params_calls.py::fact.go": NESTED_FUNCTIONS,
     "tests/cases/features_params_calls.py::Plain.add": PLACEHOLDER_USE,
-    "tests/cases/features_params_calls.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/features_classes_rtti.py::Shape.describe": SUPER_UNHINTED,
     "tests/cases/features_classes_rtti.py::Point.__post_init__": POST_INIT,
     "tests/cases/features_classes_rtti.py::WithInitVar.__post_init__": POST_INIT,
@@ -821,7 +848,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_itertools_inline.py::add": FUNCTION_VALUE_ONLY,
     "tests/cases/std_itertools_inline.py::label": FUNCTION_VALUE_ONLY,
     "tests/cases/tuple_of_ops.py::collect": VARARGS,
-    "tests/cases/field_aug_stores.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/shadow_roots.py::Resource.__enter__": PLACEHOLDER_USE,
     "tests/cases/shadow_roots.py::Resource.__exit__": WITH_UNHINTED,
     "tests/cases/decorated_main.py::show": DECORATORS,
@@ -879,7 +905,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/isinstance_generic.py::total": NARROWED_UNIONS,
     "tests/cases/star_targets.py::others": VARIADIC_TUPLE,
     "tests/cases/star_targets_module.py::summed": VARARGS,
-    "tests/cases/star_targets_module.py::rebound": GLOBAL_UNPACKED,
     "tests/cases/decorators_wrappers.py::retry": DECORATORS,
     "tests/cases/decorators_wrappers.py::retry.deco": DECORATORS,
     "tests/cases/decorators_wrappers.py::retry.deco.wrapper": DECORATORS,
@@ -956,6 +981,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/functools_cache.py::zero": DECORATORS,
     "tests/cases/functools_cache_calls.py::again": DECORATORS,
     "tests/cases/functools_cache_calls.py::deep": DECORATORS,
+    "tests/cases/functools_cache_depth.py::deep": DECORATORS,
     "tests/cases/functools_cache_calls.py::fail": DECORATORS,
     "tests/cases/functools_cache_calls.py::maybe": DECORATORS,
     "tests/cases/functools_cache_calls.py::now": DECORATORS,
@@ -1030,6 +1056,113 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/decorators_shadowing.py::h": DECORATORS,
     "tests/cases/decorators_shadowing.py::say": DECORATORS,
     "tests/cases/decorators_shadowing.py::two": DECORATORS,
+    "tests/cases/class_attribute_defaults.py": HIDDEN_NUMBER,
+    "tests/cases/class_attributes.py::Cell.__init__": GENERIC_CLASSES,
+    "tests/cases/class_constant_names.py::Box.__init__": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/class_constants.py::Stack.push": GENERIC_CLASSES,
+    "tests/cases/class_constants.py::make": BASE_CLASS_RESULT,
+    "tests/cases/class_constants_values.py::twice": FUNCTION_VALUES,
+    "tests/cases/class_level_final.py::A.__init__": INIT_CALLED_LATER,
+    "tests/cases/class_level_final.py::A.copy": SELF_HINT,
+    "tests/cases/class_level_final.py::A.own": SELF_HINT,
+    "tests/cases/class_level_final.py::Low.low": SELF_HINT,
+    "tests/cases/class_level_final.py::Shape.another": SELF_HINT,
+    "tests/cases/class_level_final.py::Shape.sides": BY_DESIGN_ABSTRACT,
+    "tests/cases/class_level_final.py::Shape.unit": SELF_HINT,
+    "tests/cases/class_level_methods.py::Counter.clamp": FUNCTION_VALUES,
+    "tests/cases/class_level_methods.py::Shape.build": SELF_HINT,
+    "tests/cases/class_level_methods.py::Shape.kind": SUPER_UNHINTED,
+    "tests/cases/class_level_methods.py::Strict.__init__": UNCALLED,
+    "tests/cases/class_level_methods.py::Temperature.zero": FUNCTION_VALUES,
+    "tests/cases/class_make_types.py::Listed.__init__": NARROWED_UNIONS,
+    "tests/cases/class_make_types.py::Named.__init__": PLACEHOLDER_USE,
+    "tests/cases/class_make_types.py::Number.__init__": SUBCLASS_PARAMETER,
+    "tests/cases/class_make_types.py::Tag.__init__": NARROWED_UNIONS,
+    "tests/cases/class_make_types.py::Tag.held": NARROWED_UNIONS,
+    "tests/cases/class_make_types.py::Text.__init__": NARROWED_UNIONS,
+    "tests/cases/fault_class_method.py::Level.__init__": INIT_CALLED_LATER,
+    "tests/cases/fault_class_method.py::Level.n": PROPERTY_SETTER,
+    "tests/cases/generic_base.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Box.get": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Box.put": SUPER_UNHINTED,
+    "tests/cases/generic_base.py::Box.same": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Box.swap": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Box.with_item": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Fault.__init__": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_base.py::Item.__init__": INIT_CALLED_LATER,
+    "tests/cases/generic_base.py::Lists.first": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Pairs.key": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Pairs.value": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Stack.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Stack.all": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::Stack.push": GENERIC_CLASSES,
+    "tests/cases/generic_base.py::first": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_base_match.py::f": NARROWED_UNIONS,
+    "tests/cases/generic_base_members.py::Below.again": GENERIC_CLASSES,
+    "tests/cases/generic_base_members.py::Below.get": GENERIC_CLASSES,
+    "tests/cases/generic_base_members.py::Below.set": GENERIC_CLASSES,
+    "tests/cases/generic_base_members.py::Box.__enter__": SELF_HINT,
+    "tests/cases/generic_base_members.py::Box.__exit__": WITH_UNHINTED,
+    "tests/cases/generic_base_members.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_members.py::Box.me": GENERIC_CLASSES,
+    "tests/cases/generic_base_members.py::Box.when": SELF_HINT,
+    "tests/cases/generic_base_members.py::Pair.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_members.py::first": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_base_members.py::swap_in": GENERIC_CLASSES,
+    "tests/cases/generic_base_members.py::value_or": NARROWED_UNIONS,
+    "tests/cases/generic_base_operators.py::Bag.__add__": GENERIC_CLASSES,
+    "tests/cases/generic_base_operators.py::Bag.__contains__": OBJECT_PARAMETER,
+    "tests/cases/generic_base_operators.py::Bag.__getitem__": GENERIC_CLASSES,
+    "tests/cases/generic_base_operators.py::Bag.__iadd__": GENERIC_CLASSES,
+    "tests/cases/generic_base_operators.py::Bag.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_operators.py::Bag.__iter__": GENERIC_CLASSES,
+    "tests/cases/global_narrowed_calls.py::show": UNCALLED,
+    "tests/cases/global_narrowed_dunders.py::Bag.__contains__": OBJECT_PARAMETER,
+    "tests/cases/global_narrowed_dunders.py::Bag.q": PROPERTY_SETTER,
+    "tests/cases/global_narrowed_dunders.py::Clearing.__exit__": WITH_UNHINTED,
+    "tests/cases/global_narrowed_dunders.py::Mode.rank": PLACEHOLDER_USE,
+    "tests/cases/global_narrowed_loops.py::b": LOOPED_FUNCTIONS,
+    "tests/cases/global_narrowed_loops.py::g": LOOPED_FUNCTIONS,
+    "tests/cases/global_narrowed_references.py": LOOPED_FUNCTIONS,
+    "tests/cases/narrowed_lazily.py::H.__init__:self.c": PARTIAL_TYPES,
+    "tests/cases/narrowed_lazily.py::loc": NARROWED_UNIONS,
+    "tests/cases/nonlocal_narrowed_lazily.py::f:x": PARTIAL_TYPES,
+    "tests/cases/nonlocal_narrowed_lazily.py::g:x": PARTIAL_TYPES,
+    "tests/cases/nonlocal_narrowed_lazily.py::outer": NARROWED_UNIONS,
+    "tests/cases/nonlocal_narrowed_lazily.py::two": NARROWED_UNIONS,
+    "tests/cases/property_setters.py::Account.euros": PROPERTY_SETTER,
+    "tests/cases/property_setters.py::Account.tags": PROPERTY_SETTER,
+    "tests/cases/property_setters.py::Limited.celsius": PROPERTY_SETTER,
+    "tests/cases/property_setters.py::Thermostat.celsius": PROPERTY_SETTER,
+    "tests/cases/property_setters.py::Thermostat.fahrenheit": PROPERTY_SETTER,
+    "tests/cases/typing_self.py::Circle.grow": SELF_HINT,
+    "tests/cases/typing_self.py::Circle.set_radius": SELF_HINT,
+    "tests/cases/typing_self.py::Resource.__enter__": SELF_HINT,
+    "tests/cases/typing_self.py::Resource.__exit__": WITH_UNHINTED,
+    "tests/cases/typing_self.py::Shape.__init__:self.parent": PARTIAL_TYPES,
+    "tests/cases/typing_self.py::Shape.bigger": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.chain": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.find": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.make": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.me": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.renamed": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.set_scale": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.twins": SELF_HINT,
+    "tests/cases/typing_self.py::Shape.under": SELF_HINT,
+    "tests/cases/typing_self.py::Tree.copy": SELF_HINT,
+    "tests/cases/typing_self.py::Vec.__add__": SELF_HINT,
+    "tests/cases/typing_self.py::Vec.times": SELF_HINT,
+    "tests/cases/typing_self.py::Vec.unit": SELF_HINT,
+    "tests/cases/typing_self_more.py::A.each": SELF_HINT,
+    "tests/cases/typing_self_more.py::A.pair": SELF_HINT,
+    "tests/cases/typing_self_more.py::A.pick": SELF_HINT,
+    "tests/cases/typing_self_more.py::B.go": SELF_HINT,
+    "tests/cases/typing_self_more.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/typing_self_more.py::Box.both": GENERIC_CLASSES,
+    "tests/cases/typing_self_more.py::Box.put": GENERIC_CLASSES,
+    "tests/cases/typing_self_more.py::E.of": SELF_HINT,
+    "tests/cases/typing_self_more.py::E.tagged": SELF_HINT,
+    "tests/cases/typing_self_more.py::P.swap": SELF_HINT,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

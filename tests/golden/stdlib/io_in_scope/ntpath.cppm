@@ -273,7 +273,7 @@ export namespace snk::ntpath {
 
 // L28: def isabs(s: StrPath) -> bool:
 // Test whether a path is absolute
-bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
+SNK_SMALL bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
 
 // L35: def join(path: StrPath, *paths: StrPath) -> str:
 // Join two (or more) paths.
@@ -298,11 +298,12 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 
 // L134: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
 
 // L139: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
 }  // namespace snk::ntpath
 
@@ -327,7 +328,7 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
 namespace snk::ntpath {
 
 // L191: def _is_word(c: str) -> bool:
-bool _is_word(snakehead::str c);
+SNK_SMALL bool _is_word(snakehead::str c);
 
 }  // namespace snk::ntpath
 

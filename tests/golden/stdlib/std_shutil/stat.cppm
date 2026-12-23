@@ -27,15 +27,15 @@ constexpr std::int64_t S_IFIFO_ = 4096;
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
 // os.chmod().
-snakehead::Int S_IMODE(snakehead::Int mode);
+SNK_SMALL snakehead::Int S_IMODE(snakehead::Int mode);
 
 // L59: def S_IFMT(mode: int, /) -> int:
 // Return the portion of the file's mode that describes the
 // file type.
-snakehead::Int S_IFMT_(snakehead::Int mode);
+SNK_SMALL snakehead::Int S_IFMT_(snakehead::Int mode);
 
 // L86: def S_ISFIFO(mode: int, /) -> bool:
 // Return True if mode is from a FIFO (named pipe).
-bool S_ISFIFO_(snakehead::Int mode);
+SNK_SMALL bool S_ISFIFO_(snakehead::Int mode);
 
 }  // namespace snk::stat

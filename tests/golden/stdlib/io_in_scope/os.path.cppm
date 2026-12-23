@@ -40,29 +40,31 @@ inline snakehead::str devnull{};
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
 // ends with a separator.
-snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
-                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                    snakehead::str>> p);
+SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
+                              snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                              snakehead::str>> p);
 
 // L59: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
-                                                snakehead::str> p);
+SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
+                                                          snakehead::str> p);
 
 // L91: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
 // L101: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
-snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+SNK_SMALL snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*,
+                                    snakehead::str> path);
 
 // L107: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
-snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
+SNK_SMALL snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*,
+                                    snakehead::str> path);
 
 // L118: def abspath(path: StrPath) -> str:
 // Return an absolute path.

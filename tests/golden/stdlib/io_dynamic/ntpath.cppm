@@ -281,7 +281,8 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 
 // L134: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
 
 // ../../stdlib/ntpath.py's top, which the initialisation runs.
 void snk_h_top();

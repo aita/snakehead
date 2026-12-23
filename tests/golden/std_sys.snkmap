@@ -32,25 +32,25 @@ g 27
 file std_sys.cppm std_sys.py
 file std_sys.impl.cpp std_sys.py
 23 7 def leave(how: Callable[[int | str | None], None]) -> None:
-30 8 how(3)
-f 24 34 7 leave
-37 11 def main() -> None:
-43 12 print(sys.platform in ("linux", "darwin", "win32", "emscripten"), sys.byteorder, sys.maxunicode, sys.getdefaultencoding())
-47 13 print(sys.float_info.epsilon, sys.float_info.max, sys.float_info.min, sys.float_info.dig, sys.float_info.mant_dig)
-53 14 print(sys.float_info)
-55 15 if sys.version_info >= (3, 11):
-56 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
-59 17 if sys.platform == "win32":
-60 18 print("windows"[:0], end="")
-63 19 try:
-66 20 leave(sys.exit)
-l 64 68
-72 22 print("exit", e.code)
-l 69 79
-80 19 try:
-82 23 sys.exit(0)
-f 38 83 11 main
-86 1 """sys: platform, float_info, version_info and exit as a value."""
-93 26 main()
-f 87 95 1 <module>
-98 1 """sys: platform, float_info, version_info and exit as a value."""
+31 8 how(3)
+f 25 35 7 leave
+38 11 def main() -> None:
+44 12 print(sys.platform in ("linux", "darwin", "win32", "emscripten"), sys.byteorder, sys.maxunicode, sys.getdefaultencoding())
+48 13 print(sys.float_info.epsilon, sys.float_info.max, sys.float_info.min, sys.float_info.dig, sys.float_info.mant_dig)
+54 14 print(sys.float_info)
+56 15 if sys.version_info >= (3, 11):
+57 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
+60 17 if sys.platform == "win32":
+61 18 print("windows"[:0], end="")
+64 19 try:
+67 20 leave(sys.exit)
+l 65 69
+73 22 print("exit", e.code)
+l 70 80
+81 19 try:
+83 23 sys.exit(0)
+f 39 84 11 main
+87 1 """sys: platform, float_info, version_info and exit as a value."""
+94 26 main()
+f 88 96 1 <module>
+99 1 """sys: platform, float_info, version_info and exit as a value."""

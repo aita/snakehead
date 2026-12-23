@@ -729,7 +729,7 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const 
 namespace snk::shutil {
 
 // L291: def _unlink(path: str) -> None:
-void _unlink(snakehead::str path)
+SNK_SMALL void _unlink(snakehead::str path)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(path));
@@ -740,7 +740,7 @@ void _unlink(snakehead::str path)
 }
 
 // L295: def _rmdir(path: str) -> None:
-void _rmdir(snakehead::str path)
+SNK_SMALL void _rmdir(snakehead::str path)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(path));
@@ -751,7 +751,7 @@ void _rmdir(snakehead::str path)
 }
 
 // L299: def _list(path: str) -> None:
-void _list(snakehead::str path)
+SNK_SMALL void _list(snakehead::str path)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(path));
@@ -846,10 +846,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
         bool continuing = false;
         SNK_SAFEPOINT(319);
         if (snakehead::len(note) == 0) {
-            snakehead::shadow::root<6>(snk_roots_, note);
             continue;
-        } else {
-            snakehead::shadow::root<6>(snk_roots_, note);
         }
         snakehead::str what = snakehead::chr(note[0]);
         snakehead::shadow::root<7>(snk_roots_, what);

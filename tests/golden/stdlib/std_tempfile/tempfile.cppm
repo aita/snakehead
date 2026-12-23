@@ -302,10 +302,10 @@ struct Doomed_ : snakehead::Object {
     snakehead::member<snakehead::ffi::CData> _record{};
 
     // L226: def __init__(self, path: str, kind: int) -> None:
-    void init_(snakehead::str path, snakehead::Int kind);
+    SNK_SMALL void init_(snakehead::str path, snakehead::Int kind);
 
     // L230: def spare(self) -> None:
-    void spare();
+    SNK_SMALL void spare();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -330,10 +330,10 @@ struct NamedBinaryFile : ::snk::io::BufferedRandom {
                bool delete_, bool delete_on_close);
 
     // L257: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     // L261: def file(self) -> "NamedBinaryFile":
-    NamedBinaryFile* file();
+    SNK_SMALL NamedBinaryFile* file();
 
     // L264: def read(self, size: int | None = -1, /) -> bytes:
     // Read and return up to n bytes.
@@ -355,7 +355,7 @@ struct NamedBinaryFile : ::snk::io::BufferedRandom {
                snakehead::Traceback*) override;
 
     // L292: def cleanup(self) -> None:
-    void cleanup();
+    SNK_SMALL void cleanup();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -377,10 +377,10 @@ struct NamedTextFile : ::snk::io::TextIOWrapper {
                std::monostate> newline, bool delete_, bool delete_on_close);
 
     // L313: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     // L317: def file(self) -> "NamedTextFile":
-    NamedTextFile* file();
+    SNK_SMALL NamedTextFile* file();
 
     // L320: def close(self) -> None:
     // Close the temporary file, possibly deleting it.
@@ -391,7 +391,7 @@ struct NamedTextFile : ::snk::io::TextIOWrapper {
                snakehead::Traceback*) override;
 
     // L337: def cleanup(self) -> None:
-    void cleanup();
+    SNK_SMALL void cleanup();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -423,26 +423,27 @@ struct TemporaryDirectory : snakehead::Object {
     snakehead::member<Doomed_> _doomed{};
 
     // L444: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
-    void init_(std::variant<snakehead::str, std::monostate> suffix = std::variant<snakehead::str,
-               std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str,
-               std::monostate> prefix = std::variant<snakehead::str,
-               std::monostate>{std::in_place_index<1>},
-               std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
-               std::monostate> dir = std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
-               std::monostate>{std::in_place_index<2>}, bool ignore_cleanup_errors = false,
-               bool delete_ = true);
+    SNK_SMALL void init_(std::variant<snakehead::str,
+                         std::monostate> suffix = std::variant<snakehead::str,
+                         std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str,
+                         std::monostate> prefix = std::variant<snakehead::str,
+                         std::monostate>{std::in_place_index<1>},
+                         std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
+                         std::monostate> dir = std::variant<::snk::snakehead_files::PathLike*,
+                         snakehead::str, std::monostate>{std::in_place_index<2>},
+                         bool ignore_cleanup_errors = false, bool delete_ = true);
 
     // L451: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L454: def __enter__(self) -> str:
-    snakehead::str enter_();
+    SNK_SMALL snakehead::str enter_();
 
     // L457: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     // L461: def cleanup(self) -> None:
-    void cleanup();
+    SNK_SMALL void cleanup();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -476,15 +477,15 @@ snakehead::str gettempdir();
 
 // L111: def gettempprefix() -> str:
 // The default prefix for temporary directories as string.
-snakehead::str gettempprefix();
+SNK_SMALL snakehead::str gettempprefix();
 
 }  // namespace snk::tempfile
 
 namespace snk::tempfile {
 
 // L116: def _place(dir: StrPath | None) -> str:
-snakehead::str _place(std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
-                      std::monostate> dir);
+SNK_SMALL snakehead::str _place(std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
+                                std::monostate> dir);
 
 }  // namespace snk::tempfile
 
@@ -681,7 +682,7 @@ struct onexc_closure_0 {
 void _clear(snakehead::str name, bool ignore_errors, bool repeated);
 
 // L492: def _resetperms(path: str) -> None:
-void _resetperms(snakehead::str path);
+SNK_SMALL void _resetperms(snakehead::str path);
 
 }  // namespace snk::tempfile
 

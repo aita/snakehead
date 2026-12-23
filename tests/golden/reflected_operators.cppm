@@ -22,31 +22,31 @@ struct Money : snakehead::Object {
     snakehead::Int cents{};
 
     // L5: def __init__(self, cents: int) -> None:
-    void init_(snakehead::Int cents);
+    SNK_SMALL void init_(snakehead::Int cents);
 
     // L8: def __add__(self, other: int) -> "Money":
-    Money* operator+(snakehead::Int other);
+    SNK_SMALL Money* operator+(snakehead::Int other);
 
     // L11: def __radd__(self, other: int) -> "Money":
-    Money* snk_u_ZuZuradd_Zu(snakehead::Int other);
+    SNK_SMALL Money* snk_u_ZuZuradd_Zu(snakehead::Int other);
 
     // L15: def __rsub__(self, other: int) -> int:
-    snakehead::Int snk_u_ZuZursub_Zu(snakehead::Int other);
+    SNK_SMALL snakehead::Int snk_u_ZuZursub_Zu(snakehead::Int other);
 
     // L18: def __rtruediv__(self, other: str) -> str:
-    snakehead::str snk_u_ZuZurtruediv_Zu(snakehead::str other);
+    SNK_SMALL snakehead::str snk_u_ZuZurtruediv_Zu(snakehead::str other);
 
     // L21: def __rmul__(self, other: float) -> float:
-    double snk_u_ZuZurmul_Zu(double other);
+    SNK_SMALL double snk_u_ZuZurmul_Zu(double other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L25: def said(n: int) -> int:
-snakehead::Int said(snakehead::Int n);
+SNK_SMALL snakehead::Int said(snakehead::Int n);
 
 // L30: def made(n: int) -> Money:
-Money* made(snakehead::Int n);
+SNK_SMALL Money* made(snakehead::Int n);
 
 // L35: def main() -> None:
 void main();

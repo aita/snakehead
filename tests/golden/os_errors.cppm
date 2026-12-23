@@ -61,13 +61,13 @@ struct NamedError : snakehead::OSError {
     snakehead::str path{};
 
     // L11: def __init__(self, path: str) -> None:
-    void init_(snakehead::str path);
+    SNK_SMALL void init_(snakehead::str path);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L16: def name(x: object) -> str:
-snakehead::str name(snakehead::Any x);
+SNK_SMALL snakehead::str name(snakehead::Any x);
 
 // L24: def show(e: OSError) -> None:
 void show(snakehead::OSError* e);

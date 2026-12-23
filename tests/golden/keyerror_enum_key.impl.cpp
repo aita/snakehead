@@ -126,22 +126,17 @@ void snk_h_top()
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     ::snk::keyerror_enum_key::fs = snakehead::stored_global<snakehead::frozenset<Col>>(tmp_4);
-    snakehead::shadow::root<3>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(52);
-    snakehead::shadow::safe_point();
     ::snk::keyerror_enum_key::s2 = snakehead::stored_global<snakehead::set<Col>>(snakehead::set<Col>{Col::R});
-    snakehead::shadow::safe_point();
     // L54: t = frozenset({Col.G})
     snakehead::frozenset<Col> tmp_5 = snakehead::frozenset_of(snakehead::set<Col>{Col::G});
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     ::snk::keyerror_enum_key::t = snakehead::stored_global<snakehead::frozenset<Col>>(tmp_5);
-    snakehead::shadow::root<4>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(54);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(::snk::keyerror_enum_key::s2),
                      ::snk::keyerror_enum_key::fs == ::snk::keyerror_enum_key::t,
                      ::snk::keyerror_enum_key::fs.contains(Col::G),
@@ -151,7 +146,6 @@ void snk_h_top()
     snakehead::Int snk_u = snakehead::len(snakehead::set<snakehead::frozenset<Col>>{::snk::keyerror_enum_key::fs,
                                                                                     ::snk::keyerror_enum_key::t});
     snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
     snakehead::set<Col> tmp_6 = snakehead::set_of(snakehead::list<Col>{Col::G});
     snakehead::shadow::root<6>(snk_roots_, tmp_6);
     SNK_CHECK(56);

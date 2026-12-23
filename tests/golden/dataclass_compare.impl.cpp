@@ -448,16 +448,13 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, hand);
     snakehead::print(snakehead::len(hand), hand.contains(Card{10, Suit::HEARTS}),
                      hand.contains(Card{2, Suit::HEARTS}));
-    snakehead::shadow::root<11>(snk_roots_, hand);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<Cell, snakehead::str> seen = snakehead::dict<Cell, snakehead::str>{{Cell{0, 0, 1},
                                                                                         "origin"}};
     snakehead::shadow::root<12>(snk_roots_, seen);
     seen.set(Cell{0, 0, 2}, "again");
-    snakehead::shadow::safe_point();
     seen.set(Cell{1, 2, 0}, "other");
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(seen), seen[Cell{0, 0, 0}], seen.contains(Cell{1, 2, 9}), seen);
     snakehead::shadow::root<12>(snk_roots_, seen);
     snakehead::shadow::unroot<12>(snk_roots_);
@@ -480,7 +477,6 @@ void main()
                      tags.contains(snakehead::init_rooted(tag_obj.make(), "a", "green", 0)),
                      tags.contains(snakehead::init_rooted(tag_obj_1.make(), "a", "red", 3)),
                      !tags.contains(snakehead::init_rooted(tag_obj_2.make(), "c", "", 0)));
-    snakehead::shadow::root<14>(snk_roots_, tags);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<Tag*, snakehead::Int> by_tag;

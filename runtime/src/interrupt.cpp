@@ -3,8 +3,13 @@
 // the host's poll callback and the stand-alone program's SIGINT handler.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <atomic>
+#include <cerrno>
 #include <csignal>
 #include <cstdint>
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -85,6 +90,17 @@ void set_stand_alone()
 {
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
     std::signal(SIGPIPE, SIG_IGN);
+    // Started with its output closed (prog >&-): what it prints goes nowhere, as in CPython, whose
+    // sys.stdout is None then; and never into the file that would get the descriptor
+    for (const int fd : {1, 2}) {
+        if (fcntl(fd, F_GETFD) >= 0 || errno != EBADF)
+            continue;
+        const int nowhere = open("/dev/null", O_WRONLY);
+        if (nowhere >= 0 && nowhere != fd) {
+            static_cast<void>(dup2(nowhere, fd));
+            close(nowhere);
+        }
+    }
 #endif
     detail::output_errors_raise.store(true, std::memory_order_relaxed);
 }

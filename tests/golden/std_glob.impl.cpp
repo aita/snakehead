@@ -34,10 +34,8 @@ void write(snakehead::str path)
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: os.makedirs(os.path.dirname(path), exist_ok=True)
-    SNK_ROOTS(depth_.context(), decltype(path), snakehead::str,
-              std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
-              ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*);
+    SNK_ROOTS(depth_.context(), decltype(path), snakehead::str, ::snk::io::TextIOWrapper*,
+              ::snk::io::TextIOWrapper*);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::str dirname_1 = ::snk::os::path::dirname(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, path});
@@ -62,19 +60,16 @@ void write(snakehead::str path)
                                                                                                                                                                              std::variant<snakehead::str,
                                                                                                                                                                              std::monostate>{std::in_place_index<1>},
                                                                                                                                                                              true);
-    snakehead::shadow::root<2>(snk_roots_, open_1);
     SNK_CHECK(17);
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<2>(snk_roots_, open_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 17, tmp_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_FRAME(void);
-        snakehead::shadow::root<4>(snk_roots_, f);
+        snakehead::shadow::root<3>(snk_roots_, f);
         f->write(path);
-        snakehead::shadow::root<0>(snk_roots_, path);
         SNK_CHECK(18);
     });
     SNK_PASS
@@ -232,7 +227,6 @@ void main()
                     SNK_CHECK(38);
                     if (fnmatchcase_1) {
                         snk_h_comp_38_25.append(snk_h_v_n_38_25);
-                        snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_38_25);
                     }
                 }
             }
@@ -318,13 +312,16 @@ void main()
     ::snk::std_glob::show(::snk::std_glob::ROOT + "/*.py", false, false,
                           std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(49);
+    snakehead::shadow::safe_point();
     ::snk::std_glob::show(::snk::std_glob::ROOT + "/**/*.txt", true, false,
                           std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(50);
+    snakehead::shadow::safe_point();
     // L51: show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
     std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a = std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
                                                                                                                                         ::snk::glob::escape(::snk::std_glob::ROOT + "/[x]")};
     snakehead::shadow::root<13>(snk_roots_, a);
+    snakehead::shadow::safe_point();
     snakehead::str join_2 = ::snk::os::path::join(a,
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "*"}});
@@ -355,7 +352,6 @@ void main()
     snakehead::str tmp_2 = snakehead::next_or(it, "end");
     snakehead::shadow::root<17>(snk_roots_, tmp_2);
     snakehead::shadow::root<15>(snk_roots_, it);
-    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1, tmp_2);
@@ -375,15 +371,14 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::io::snk_h_init();
-    snakehead::shadow::safe_point();
     ::snk::fnmatch::snk_h_init();
     SNK_CHECK(3);
+    snakehead::shadow::safe_point();
     ::snk::glob::snk_h_init();
     SNK_CHECK(4);
     ::snk::os::snk_h_init();
     SNK_CHECK(5);
     ::snk::std_glob::ROOT = snakehead::stored_global<snakehead::str>("build/std_glob.tmp");
-    snakehead::shadow::safe_point();
     ::snk::std_glob::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
                                                                                                                        "a",
                                                                                                                        "b",
@@ -403,7 +398,6 @@ void snk_h_top()
                                                                                                                        "\\",
                                                                                                                        "z9",
                                                                                                                        "[a]"});
-    snakehead::shadow::safe_point();
     ::snk::std_glob::PATTERNS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
                                                                                                                           "*",
                                                                                                                           "?",
@@ -447,7 +441,6 @@ void snk_h_top()
                                                                                                                           "*-*",
                                                                                                                           "[!!]",
                                                                                                                           "[a-cx-z]?"});
-    snakehead::shadow::safe_point();
     ::snk::std_glob::main();
     SNK_CHECK(58);
 }

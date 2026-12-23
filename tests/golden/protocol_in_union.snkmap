@@ -15,18 +15,18 @@ f 51 62 19 __fspath__
 78 23 def path_of(p: str | PathLike) -> str:
 85 24 if isinstance(p, str):
 86 25 return p
-90 26 return p.__fspath__()
-f 79 97 23 path_of
-100 29 def second(a: str, p: str | PathLike | None = None) -> str:
+89 26 return p.__fspath__()
+f 79 96 23 path_of
+99 29 def second(a: str, p: str | PathLike | None = None) -> str:
 106 30 return a if p is None else a + path_of(p)
-f 101 127 29 second
-130 33 def main() -> None:
-136 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-151 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-198 36 for p in kept:
-203 37 print(path_of(p))
-209 38 like: PathLike = Here("direct")
-214 39 print(like.__fspath__(), path_of(like))
-f 131 225 33 main
-228 42 main()
-f 229 236 1 <module>
+f 101 125 29 second
+128 33 def main() -> None:
+134 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
+149 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
+193 36 for p in kept:
+198 37 print(path_of(p))
+204 38 like: PathLike = Here("direct")
+209 39 print(like.__fspath__(), path_of(like))
+f 129 220 33 main
+223 42 main()
+f 224 231 1 <module>

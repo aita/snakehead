@@ -24,7 +24,7 @@ struct Base : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L21: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L24: def __exit__(self, a: object, b: object, c: object) -> bool:
     virtual bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
@@ -59,7 +59,7 @@ struct First : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L46: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L49: def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
     bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b,
@@ -84,7 +84,7 @@ struct Assigned : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L57: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L60: def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
     bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_arg,

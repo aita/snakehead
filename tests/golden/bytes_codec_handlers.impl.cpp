@@ -205,6 +205,7 @@ void main()
                                                             tmp_2 + "x" + tmp_3 + tmp_4,
                                                             "long enough to be ascii " + tmp_5};
         snakehead::shadow::root<13>(snk_roots_, snk_held_3);
+        snakehead::shadow::safe_point();
         for (snakehead::str s : snk_held_3) {
             snakehead::shadow::root<14>(snk_roots_, s);
             snakehead::shadow::safe_point();

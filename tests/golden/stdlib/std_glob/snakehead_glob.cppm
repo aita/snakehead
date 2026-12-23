@@ -35,8 +35,8 @@ struct Piece : snakehead::Object {
     snakehead::str chars{};
     snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges{};
 
-    void init_(snakehead::Int kind, snakehead::str chars, snakehead::list<std::pair<snakehead::str,
-               snakehead::str>> ranges);
+    SNK_SMALL void init_(snakehead::Int kind, snakehead::str chars,
+                         snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
 
     bool takes(snakehead::str c);
 
@@ -83,7 +83,7 @@ Piece* _set(snakehead::str stuff);
 export namespace snk::snakehead_glob {
 
 // L157: def has_magic(s: str) -> bool:
-bool has_magic(snakehead::str s);
+SNK_SMALL bool has_magic(snakehead::str s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

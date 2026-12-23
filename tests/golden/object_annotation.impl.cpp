@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::object_annotation {
 
 // L7: def __enter__(self) -> int:
-snakehead::Int N::enter_()
+SNK_SMALL snakehead::Int N::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "object_annotation.py", 7};
     SNK_FRAME(snakehead::Int);
@@ -26,7 +26,7 @@ snakehead::Int N::enter_()
 }
 
 // L10: def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: object) -> None:
-bool N::exit_(snakehead::BaseException*)
+SNK_SMALL bool N::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "object_annotation.py", 10};
     SNK_FRAME(bool);
@@ -44,7 +44,7 @@ const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::object_offset_of<N>};
 
 // L14: def f(x: object) -> str:
-snakehead::str f(snakehead::Any x)
+SNK_SMALL snakehead::str f(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"f", "object_annotation.py", 14};
     SNK_FRAME(snakehead::str);
@@ -82,7 +82,7 @@ snakehead::str f(snakehead::Any x)
 }
 
 // L22: def g(xs: list[object]) -> int:
-snakehead::Int g(snakehead::list<snakehead::Any> xs)
+SNK_SMALL snakehead::Int g(snakehead::list<snakehead::Any> xs)
 {
     static constexpr snakehead::Function fn_{"g", "object_annotation.py", 22};
     SNK_FRAME(snakehead::Int);
@@ -91,7 +91,7 @@ snakehead::Int g(snakehead::list<snakehead::Any> xs)
 }
 
 // L26: def h(a: Any) -> object:
-snakehead::Any h(snakehead::Any a)
+SNK_SMALL snakehead::Any h(snakehead::Any a)
 {
     static constexpr snakehead::Function fn_{"h", "object_annotation.py", 26};
     SNK_FRAME(snakehead::Any);
@@ -119,7 +119,6 @@ void snk_h_top()
         snakehead::with_(snk_fn_, 31, snk_held_1, [&](snakehead::Int n_1) {
             snakehead::shadow::root<2>(snk_roots_, n_1);
             ::snk::object_annotation::n = snakehead::stored_global<snakehead::Int>(n_1);
-            snakehead::shadow::safe_point();
             snakehead::print(::snk::object_annotation::n);
             snakehead::shadow::safe_point();
         });

@@ -735,22 +735,24 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
            snakehead::Int mode)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(mode), snakehead::str, snakehead::bytes, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::str p = ::snk::snakehead_files::fspath(path);
-    snakehead::shadow::root<1>(snk_roots_, p);
     // L94: r = lib.sys_mkdir(encode_path(p), mode)
+    SNK_ROOTS(snakehead::ctx(), decltype(path), decltype(mode), snakehead::str, snakehead::bytes,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, path);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::root<2>(snk_roots_, p);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
-    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<3>(snk_roots_, encode_path_1);
     SNK_CHECK(94);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_mkdir_,
                                                                        snakehead::ffi::of_bytes(encode_path_1),
                                                                        mode));
-    snakehead::shadow::root<3>(snk_roots_, r);
-    snakehead::shadow::root<2>(snk_roots_, encode_path_1);
-    snakehead::shadow::root<0>(snk_roots_, mode);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, r);
+    snakehead::shadow::root<3>(snk_roots_, encode_path_1);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(94);
     if (r < 0) {
         // L96: raise path_error(r, p)
@@ -773,14 +775,16 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(mode), snakehead::str, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::str p = ::snk::snakehead_files::fspath(name);
-    snakehead::shadow::root<1>(snk_roots_, p);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(mode), snakehead::str,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::root<2>(snk_roots_, p);
     auto snk_held_13 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, p});
-    snakehead::shadow::root<2>(snk_roots_, snk_held_13);
+    snakehead::shadow::root<3>(snk_roots_, snk_held_13);
+    snakehead::shadow::safe_point();
     auto& [head, tail] = snk_held_13;
     SNK_CHECK(109);
     if (snakehead::len(tail) == 0) {
@@ -789,11 +793,10 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                                                                     snakehead::str>{std::in_place_index<1>, head});
         SNK_CHECK(111);
         head = values_1.first;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_13);
         tail = values_1.second;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_13);
     }
-    snakehead::shadow::safe_point();
     // L112: if head and tail and not path.exists(head):
     //           try:
     //               makedirs(head, exist_ok=exist_ok)
@@ -803,10 +806,8 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     //           if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
     //               return
     bool and_1 = snakehead::len(head) != 0;
-    snakehead::shadow::safe_point();
     if (and_1) {
         and_1 = snakehead::len(tail) != 0;
-        snakehead::shadow::safe_point();
     }
     if (and_1) {
         bool exists_1 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,

@@ -51,4 +51,4 @@ class terminal_size: heap
 def get_terminal_size(fd: int) -> terminal_size: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate; escapes fd
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 168a40d1a0e012def817e6d481b80b7f
+cpp-interface fc236ac1053594eec8bf91301aa18c54

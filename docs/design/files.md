@@ -44,8 +44,8 @@ Measured with a trial of the text layer over `ffi` (100 MB, 1 980 227 lines, `fo
   only, from UTF-16 with lone surrogates kept. A NUL in a path is CPython's ValueError `embedded
   null character`.
 - **Long paths on Windows** are CPython's: no `\\?\` is added; the executable's manifest says
-  `longPathAware`, as `python.exe`'s does, and the system's setting decides (the manifest
-  is not written yet).
+  `longPathAware`, as `python.exe`'s does, and the system's setting decides (built with
+  MSVC; clang's executables on Windows have no manifest yet).
 - **Descriptors** are ints on every system (`fileno()`), on Windows the C runtime's, opened in binary
   mode and not inherited (PEP 446). `errno` texts are the C library's `strerror`, Win32's
   `FormatMessageW`, as CPython's.

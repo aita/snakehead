@@ -15,7 +15,19 @@ def temporary() -> None: may raise IndexError, Exception, UnicodeDecodeError, Lo
 def descriptor() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, OverflowError, IndexError; may allocate
 def parameter(f: TextIOWrapper) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
 def held() -> None: may raise ValueError, BaseException, TypeError, RecursionError, io.UnsupportedOperation, KeyboardInterrupt, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, OverflowError; may allocate
-def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError; may allocate
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError; may allocate
-def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError; may allocate
-cpp-interface 790f97ee6e961397219309414a1475a4
+def workdir() -> Iterator[str]: generator; may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
+class Named: heap
+  def path() -> str: virtual; may raise RecursionError; noalloc; overridden in io_in_scope.Job
+class Job: heap
+  field dir: TemporaryDirectory
+  def __init__() -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
+  def path() -> str: may raise RecursionError; noalloc
+class Steps: heap
+  field steps: Iterator[str]
+  def __init__(steps: Iterator[str]) -> None: may raise RecursionError; noalloc; escapes steps
+def maker() -> Callable[[], str]: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
+def indirect() -> None: may raise ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, StopIteration, MemoryError, OverflowError; may allocate
+def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
+def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
+cpp-interface 27973b3e6d2df8ea5533964035d3ace8

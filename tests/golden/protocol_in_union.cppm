@@ -70,7 +70,7 @@ struct Here : snakehead::Object {
     snakehead::str name{};
 
     // L11: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L14: def __fspath__(self) -> str:
     virtual snakehead::str snk_u_ZuZufspath_Zu();
@@ -84,18 +84,18 @@ struct There : Here {
     static const snakehead::Descriptor descriptor;
 
     // L19: def __fspath__(self) -> str:
-    snakehead::str snk_u_ZuZufspath_Zu() override;
+    SNK_SMALL snakehead::str snk_u_ZuZufspath_Zu() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: def path_of(p: str | PathLike) -> str:
-snakehead::str path_of(std::variant<PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str path_of(std::variant<PathLike*, snakehead::str> p);
 
 // L29: def second(a: str, p: str | PathLike | None = None) -> str:
-snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str,
-                      std::monostate> p = std::variant<PathLike*, snakehead::str,
-                      std::monostate>{std::in_place_index<2>});
+SNK_SMALL snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str,
+                                std::monostate> p = std::variant<PathLike*, snakehead::str,
+                                std::monostate>{std::in_place_index<2>});
 
 // L33: def main() -> None:
 void main();

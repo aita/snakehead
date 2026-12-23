@@ -35,7 +35,7 @@ struct Base : snakehead::Object {
 
     void init_();
 
-    void rename(snakehead::str s);
+    SNK_SMALL void rename(snakehead::str s);
 
     void add(snakehead::Int n);
 
@@ -58,13 +58,13 @@ struct Low : Base {
     static constexpr std::int64_t snk_h_value_sides = 2;
 
     // L26: class Low(Base):
-    snakehead::Int snk_h_get0_count() override;
+    SNK_SMALL snakehead::Int snk_h_get0_count() override;
 
     // L26: class Low(Base):
-    snakehead::str snk_h_get0_label() override;
+    SNK_SMALL snakehead::str snk_h_get0_label() override;
 
     // L26: class Low(Base):
-    snakehead::Int snk_h_get0_sides() override;
+    SNK_SMALL snakehead::Int snk_h_get0_sides() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -75,7 +75,7 @@ struct Quiet : Base {
     static const snakehead::Descriptor descriptor;
 
     // L33: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

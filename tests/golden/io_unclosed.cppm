@@ -28,7 +28,7 @@ struct Log : snakehead::Object {
     void init_(snakehead::str path);
 
     // L15: def add(self, line: bytes) -> None:
-    void add(snakehead::bytes line);
+    SNK_SMALL void add(snakehead::bytes line);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

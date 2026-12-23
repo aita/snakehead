@@ -10,4 +10,4 @@ def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_h
 def _join(dirname: str, basename: str) -> str: may raise IndexError; may allocate; escapes dirname, basename
 def escape(pathname: str) -> str: may allocate; escapes pathname
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 51a44a15b01eb2b0757951de52c8c75b
+cpp-interface a7885a3c0c8e01dda033bc7ce6b5564d

@@ -33,7 +33,7 @@ const snakehead::Descriptor DeviceError::descriptor{"DeviceError", &snakehead::O
                                                     snakehead::Exception, snakehead::OSError>};
 
 // L11: def __init__(self, path: str) -> None:
-void NamedError::init_(snakehead::str path)
+SNK_SMALL void NamedError::init_(snakehead::str path)
 {
     static constexpr snakehead::Function fn_{"__init__", "os_errors.py", 11};
     SNK_FRAME(void);
@@ -61,7 +61,7 @@ const snakehead::Descriptor NamedError::descriptor{"NamedError", &snakehead::OSE
                                                    snakehead::Exception, snakehead::OSError>};
 
 // L16: def name(x: object) -> str:
-snakehead::str name(snakehead::Any x)
+SNK_SMALL snakehead::str name(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"name", "os_errors.py", 16};
     SNK_FRAME(snakehead::str);
@@ -312,8 +312,6 @@ void main()
                 snakehead::shadow::unroot<7>(snk_roots_);
                 snakehead::shadow::safe_point();
             }
-            snakehead::shadow::unroot<6>(snk_roots_);
-            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }

@@ -24,7 +24,7 @@ struct Tally : snakehead::Object {
     snakehead::Int added{};
 
     // L6: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L10: def add_all(self, xs: list[int]) -> int:
     snakehead::Int add_all(snakehead::list<snakehead::Int> xs);

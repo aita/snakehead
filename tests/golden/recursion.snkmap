@@ -14,37 +14,37 @@ f 21 28 6 __init__
 37 13 left = self.left
 43 14 if left is not None:
 45 15 n += left.size()
-54 16 right = self.right
-56 17 if right is not None:
-58 18 n += right.size()
-66 19 return n
-f 32 67 11 size
-84 22 def build(depth: int) -> Tree:
-89 23 t = Tree(depth)
-94 24 if depth > 0:
-96 25 t.left = build(depth - 1)
-103 26 t.right = build(depth - 1)
-107 27 return t
-f 85 108 22 build
-111 30 def fib(n: int) -> int:
-116 31 if n < 2:
-117 32 return n
-122 33 return fib(n - 1) + fib(n - 2)
-f 112 129 30 fib
-132 36 def is_even(n: int) -> bool:
-137 37 if n == 0:
-138 38 return True
-143 39 return is_odd(n - 1)
-f 133 148 36 is_even
-151 42 def is_odd(n: int) -> bool:
-156 43 if n == 0:
-157 44 return False
-162 45 return is_even(n - 1)
-f 152 167 42 is_odd
-170 48 def square(n: int) -> int:
-175 49 return n * n
-f 171 176 48 square
-179 52 def main() -> None:
-186 53 print(fib(20), is_even(10), is_odd(7), square(9))
-200 54 print(build(6).size())
-f 180 208 52 main
+52 16 right = self.right
+54 17 if right is not None:
+56 18 n += right.size()
+62 19 return n
+f 32 63 11 size
+80 22 def build(depth: int) -> Tree:
+85 23 t = Tree(depth)
+90 24 if depth > 0:
+92 25 t.left = build(depth - 1)
+99 26 t.right = build(depth - 1)
+103 27 return t
+f 81 104 22 build
+107 30 def fib(n: int) -> int:
+112 31 if n < 2:
+113 32 return n
+118 33 return fib(n - 1) + fib(n - 2)
+f 108 125 30 fib
+128 36 def is_even(n: int) -> bool:
+133 37 if n == 0:
+134 38 return True
+139 39 return is_odd(n - 1)
+f 129 144 36 is_even
+147 42 def is_odd(n: int) -> bool:
+152 43 if n == 0:
+153 44 return False
+158 45 return is_even(n - 1)
+f 148 163 42 is_odd
+166 48 def square(n: int) -> int:
+171 49 return n * n
+f 167 172 48 square
+175 52 def main() -> None:
+182 53 print(fib(20), is_even(10), is_odd(7), square(9))
+196 54 print(build(6).size())
+f 176 204 52 main

@@ -577,6 +577,9 @@ let archive_symbols path =
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
 
+(* An executable's manifest, which MSVC's linker embeds: written beside it (write_manifest) *)
+let manifest_file exe = Filename.remove_extension exe ^ ".manifest"
+
 (* [undefined]: symbols the link pulls from the static archives among [libraries] (-u), as if an
    object referenced them strongly: each one an archive defines (archive_symbols), since -u of a
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
@@ -622,10 +625,26 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
     let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else [])
-                    @ stack_link_flags t in
+                    @ stack_link_flags t
+                    (* the manifest that python.exe has too: paths past 260 characters where the system's setting
+                       allows them (docs/design/files.md, 2) *)
+                    @ [ "/MANIFEST:EMBED"; "/MANIFESTINPUT:" ^ manifest_file exe ] in
     (cl, Some env, false, [ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts @ extra_link_flags ())
 
+let write_manifest exe =
+  let text = {|<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings xmlns:ws2="http://schemas.microsoft.com/SMI/2016/WindowsSettings">
+      <ws2:longPathAware>true</ws2:longPathAware>
+    </windowsSettings>
+  </application>
+</assembly>
+|} in
+  Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
+
 let link t ?(libraries = []) ?(undefined = []) objs exe =
+  (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
   let prog, env, loud, args = link_command ~note:true t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 

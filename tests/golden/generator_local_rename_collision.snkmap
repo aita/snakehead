@@ -8,17 +8,17 @@ c 25 50 8 steps
 c 54 73 8 steps
 90 9 for w in words:
 103 10 try:
-117 13 yield "value " + str(e)
-129 10 try:
-135 14 try:
-148 17 e_1 = KeyError("mine")
-150 18 yield "key " + str(e) + " " + str(e_1)
-162 14 try:
-c 77 171 8 steps
-233 21 def main() -> None:
-239 22 for s in steps(["1", "a", "b"]):
-249 23 print(s)
-255 22 for s in steps(["1", "a", "b"]):
-f 234 257 21 main
-260 26 main()
-f 261 268 1 <module>
+113 13 yield "value " + str(e)
+124 10 try:
+130 14 try:
+139 17 e_1 = KeyError("mine")
+141 18 yield "key " + str(e) + " " + str(e_1)
+152 14 try:
+c 77 161 8 steps
+223 21 def main() -> None:
+229 22 for s in steps(["1", "a", "b"]):
+239 23 print(s)
+245 22 for s in steps(["1", "a", "b"]):
+f 224 247 21 main
+250 26 main()
+f 251 258 1 <module>

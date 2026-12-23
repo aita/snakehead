@@ -24,16 +24,16 @@ snakehead::Int count_items(snakehead::list<snakehead::Int> tools);
 
 // L21: def shadowed() -> int:
 // A local named like an imported module.
-snakehead::Int shadowed();
+SNK_SMALL snakehead::Int shadowed();
 
 // L28: def lazy_area(w: float, h: float) -> float:
-double lazy_area(double w, double h);
+SNK_SMALL double lazy_area(double w, double h);
 
 // L34: def lazy_root(x: float) -> float:
-double lazy_root(double x);
+SNK_SMALL double lazy_root(double x);
 
 // L40: def lazy_module(n: int) -> int:
-snakehead::Int lazy_module(snakehead::Int n);
+SNK_SMALL snakehead::Int lazy_module(snakehead::Int n);
 
 // L49: def inner(k: int) -> int:
 struct inner_closure_0 {

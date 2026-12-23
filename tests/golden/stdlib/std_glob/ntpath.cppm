@@ -275,7 +275,8 @@ export namespace snk::ntpath {
 // Normalize case of pathname.
 //
 // Makes all characters lowercase and all slashes into backslashes.
-snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
+SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> s);
 
 // L35: def join(path: StrPath, *paths: StrPath) -> str:
 // Join two (or more) paths.
@@ -286,8 +287,8 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 // L66: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive/UNC sharepoint and relative path specifiers.
 // Returns a 2-tuple (drive_or_unc, path); either part may be empty.
-std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
-                                                     snakehead::str> p);
+SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
+                                                               snakehead::str> p);
 
 // L73: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
@@ -306,7 +307,7 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 
 // L139: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
 // ../../stdlib/ntpath.py's top, which the initialisation runs.
 void snk_h_top();

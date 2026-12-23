@@ -32,7 +32,8 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 
 // L95: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
 
 // L291: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
@@ -44,8 +45,8 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
 
 // L336: def getsize(filename: StrPath | int) -> int:
 // Return the size of a file, reported by os.stat().
-snakehead::Int getsize(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
-                       snakehead::str> filename);
+SNK_SMALL snakehead::Int getsize(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
+                                 snakehead::str> filename);
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.
 void snk_h_top();

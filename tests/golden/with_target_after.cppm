@@ -24,13 +24,13 @@ struct Res : snakehead::Object {
     snakehead::Int n{};
 
     // L10: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L13: def __enter__(self) -> "Res":
-    Res* enter_();
+    SNK_SMALL Res* enter_();
 
     // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -41,10 +41,10 @@ struct N : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L22: def __enter__(self) -> int:
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     // L25: def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: Any) -> bool:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };

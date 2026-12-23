@@ -27,7 +27,8 @@ export namespace snk::posixpath {
 
 // L21: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
-snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
+SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> s);
 
 // L31: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
@@ -46,11 +47,12 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 
 // L95: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
 
 // L101: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
 // L199: def realpath(filename: StrPath, *, strict: bool = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
@@ -76,20 +78,22 @@ bool islink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
 
 // L336: def getsize(filename: StrPath | int) -> int:
 // Return the size of a file, reported by os.stat().
-snakehead::Int getsize(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
-                       snakehead::str> filename);
+SNK_SMALL snakehead::Int getsize(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
+                                 snakehead::str> filename);
 
 // L356: def samestat(s1: stat_result, s2: stat_result) -> bool:
 // Test whether two stat buffers reference the same file
-bool samestat(::snk::snakehead_osbase::stat_result* s1, ::snk::snakehead_osbase::stat_result* s2);
+SNK_SMALL bool samestat(::snk::snakehead_osbase::stat_result* s1,
+                        ::snk::snakehead_osbase::stat_result* s2);
 
 // L361: def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
 // Test whether two pathnames reference the same actual file or directory
 //
 // This is determined by the device number and i-node number and
 // raises an exception if an os.stat() call on either pathname fails.
-bool samefile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> f1,
-              std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> f2);
+SNK_SMALL bool samefile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
+                        snakehead::str> f1, std::variant<::snk::snakehead_files::PathLike*,
+                        snakehead::Int, snakehead::str> f2);
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.
 void snk_h_top();

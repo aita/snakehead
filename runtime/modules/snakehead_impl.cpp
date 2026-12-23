@@ -49,6 +49,10 @@ module;
 #include <pthread.h>   // jobs.cpp's worker threads (WorkerThread)
 #endif
 #endif
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>   // set_stand_alone (interrupt.cpp)
+#include <unistd.h>
+#endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #elif defined(__linux__)

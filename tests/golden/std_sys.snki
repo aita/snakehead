@@ -5,4 +5,4 @@ def leave(how: Callable[[int | str | None], None]) -> None: may raise SystemExit
 def main() -> None: may raise RecursionError, TypeError, SystemExit; may allocate
 def $init() -> None: may raise RecursionError, TypeError, SystemExit; may allocate
 def $start() -> None: may raise RecursionError, TypeError, SystemExit; may allocate
-cpp-interface bb83e599ae9a03f33ea4bc5dbdac0884
+cpp-interface 70f93bd513591288ce54a87f85a1e3f3

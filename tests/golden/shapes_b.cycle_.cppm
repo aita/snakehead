@@ -40,10 +40,10 @@ inline snakehead::list<Shape*> registry = snakehead::list<Shape*>::of_object(nul
 inline snakehead::Int count{};
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-::snk::shapes_b::Square* make_square(snakehead::Int n);
+SNK_SMALL ::snk::shapes_b::Square* make_square(snakehead::Int n);
 
 // L25: def describe(s: Shape) -> str:
-snakehead::str describe(Shape* s);
+SNK_SMALL snakehead::str describe(Shape* s);
 
 // L29: def total_area() -> int:
 snakehead::Int total_area();
@@ -72,16 +72,16 @@ struct Square : ::snk::shapes_a::Shape {
     snakehead::Int side{};
 
     // L10: def __init__(self, side: int) -> None:
-    void init_(snakehead::Int side);
+    SNK_SMALL void init_(snakehead::Int side);
 
     // L13: def area(self) -> int:
-    snakehead::Int area() override;
+    SNK_SMALL snakehead::Int area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def label(s: Shape) -> str:
-snakehead::str label(::snk::shapes_a::Shape* s);
+SNK_SMALL snakehead::str label(::snk::shapes_a::Shape* s);
 
 // shapes_b.py's top, which the initialisation runs.
 void snk_h_top();

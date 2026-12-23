@@ -14,4 +14,4 @@ def shout(f: TextIOBase, text: str) -> None: may raise io.UnsupportedOperation, 
 def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, AttributeError, StopIteration; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, AttributeError, StopIteration; may allocate
 def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, AttributeError, StopIteration; may allocate
-cpp-interface 5358dd85cda0d135eef073485aee91c9
+cpp-interface a5e0414fe3e3c6142b457cc1c45314c4

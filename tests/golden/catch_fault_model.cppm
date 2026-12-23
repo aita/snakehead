@@ -53,7 +53,7 @@ struct A : snakehead::Object {
     snakehead::Int n{};
 
     // L14: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L17: def val(self) -> int:
     virtual snakehead::Int val();

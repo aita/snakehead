@@ -3,10 +3,10 @@ module io_unnamed (io_unnamed.py)
 imports io os pathlib os.path
 def free() -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, RecursionError; may allocate
 def first(path: str) -> str: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, OverflowError, IndexError, KeyError, NotImplementedError; may allocate; escapes path
-def fails(n: int) -> str: may raise ValueError, RecursionError; noalloc
+def fails(n: int) -> str: may raise ValueError, RecursionError; noalloc; escapes n
 def loops(path: str) -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, RecursionError, UnicodeEncodeError, MemoryError, BaseException, io.UnsupportedOperation, KeyboardInterrupt, TypeError, OverflowError, IndexError, KeyError, NotImplementedError, StopIteration; may allocate; escapes path
 def statements(path: str) -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, RecursionError, UnicodeEncodeError, MemoryError, BaseException, io.UnsupportedOperation, KeyboardInterrupt, TypeError, OverflowError, IndexError, KeyError, NotImplementedError; may allocate; escapes path
 def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, KeyError, NotImplementedError, StopIteration; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, KeyError, NotImplementedError, StopIteration; may allocate
 def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, KeyError, NotImplementedError, StopIteration; may allocate
-cpp-interface f40bd4373431e10d6e6886ef9366a3ab
+cpp-interface bbcff22179961e0d71b1e824fcb8d6f6

@@ -10,6 +10,9 @@ standard input, a signal, or few descriptors, compiled and on the register VM, a
 - left_behind.py: temporary files nothing closed are gone when the program has ended;
 - broken_output.py: a standard output that cannot be written, and a pipe nobody reads: OSError where the
   program flushes or goes on, status 120 at its end (POSIX);
+- closed_output.py: started with an output closed, what is printed goes nowhere, never into another file;
+- raises.py: a report that cannot be written: status 120 (POSIX);
+- long_path.py: a path past Windows' 260 characters;
 - many_files.py: a program that lets go of its files does not run out of descriptors (POSIX).
 """
 from __future__ import annotations
@@ -81,6 +84,21 @@ def full(cmd: list[str]) -> tuple[bytes, int]:
     return r.stderr, r.returncode
 
 
+def closed(cmd: list[str]) -> tuple[bytes, int]:
+    """Started with the standard output closed, then with the errors' (prog >&-): the other one."""
+    out = []
+    for fd, other in ((1, "stderr"), (2, "stdout")):
+        r = subprocess.run(["sh", "-c", f'exec "$@" {fd}>&-', "sh", *cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=BUILD, env=ENV, timeout=60)
+        out.append((getattr(r, other), r.returncode))
+    return repr((out, (BUILD / "closed.txt").read_bytes())).encode(), 0
+
+
+def full_errors(cmd: list[str]) -> tuple[bytes, int]:
+    with open("/dev/full", "wb") as f:
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=f, cwd=BUILD, env=ENV, timeout=60)
+    return r.stdout, r.returncode
+
+
 def unread(cmd: list[str]) -> tuple[bytes, int]:
     """The same with a pipe that is closed after its first line."""
     p = subprocess.Popen([*cmd, "loop"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=BUILD, env=ENV)
@@ -118,11 +136,12 @@ def main() -> int:
         ways.append(("vm", ["vm"]))
     checks = [("standard_input, a pipe", "standard_input.py", lambda cmd: with_input(cmd, True)),
               ("standard_input, a file", "standard_input.py", lambda cmd: with_input(cmd, False)),
-              ("left_behind", "left_behind.py", leftovers)]
+              ("left_behind", "left_behind.py", leftovers), ("long_path", "long_path.py", lambda cmd: with_input(cmd, False))]
     if os.name != "nt":
-        checks += [("interrupted", "interrupted.py", interrupted), ("unread", "broken_output.py", unread), ("many_files", "many_files.py", few_descriptors)]
+        checks += [("interrupted", "interrupted.py", interrupted), ("unread", "broken_output.py", unread),
+                   ("closed", "closed_output.py", closed), ("many_files", "many_files.py", few_descriptors)]
     if os.path.exists("/dev/full"):
-        checks += [("full", "broken_output.py", full)]
+        checks += [("full", "broken_output.py", full), ("full errors", "raises.py", full_errors)]
     failed = 0
     for way, command in ways:
         built: dict[str, list[str] | None] = {}

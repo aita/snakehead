@@ -40,7 +40,8 @@ void main()
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("HOME", "/home/me/");
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
@@ -290,32 +291,35 @@ void main()
                                                   snakehead::str>{std::in_place_index<1>, "a"},
                                                   snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "b"}});
+    snakehead::shadow::root<30>(snk_roots_, join_4);
     SNK_CHECK(36);
     bool snk_u_8 = join_4 == "a" + ::snk::os::path::sep + "b";
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::str abspath_1 = ::snk::os::path::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, "x"});
-    snakehead::shadow::root<30>(snk_roots_, abspath_1);
+    snakehead::shadow::root<31>(snk_roots_, abspath_1);
     SNK_CHECK(36);
     bool snk_u_9 = ::snk::os::path::isabs(std::variant<::snk::snakehead_files::PathLike*,
                                           snakehead::str>{std::in_place_index<1>, abspath_1});
-    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::str realpath_1 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str>{std::in_place_index<1>, "."},
                                                           false);
-    snakehead::shadow::root<31>(snk_roots_, realpath_1);
+    snakehead::shadow::root<32>(snk_roots_, realpath_1);
     SNK_CHECK(36);
     snakehead::str getcwd_1 = ::snk::snakehead_osbase::getcwd();
-    snakehead::shadow::root<32>(snk_roots_, getcwd_1);
+    snakehead::shadow::root<33>(snk_roots_, getcwd_1);
     SNK_CHECK(36);
     snakehead::str realpath_2 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str>{std::in_place_index<1>, getcwd_1},
                                                           false);
-    snakehead::shadow::root<33>(snk_roots_, realpath_2);
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::root<34>(snk_roots_, realpath_2);
+    snakehead::shadow::unroot<33>(snk_roots_);
     SNK_CHECK(36);
     snakehead::print(snk_u_8, snk_u_9, realpath_1 == realpath_2);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::safe_point();
     // L37: print(os.path.isdir("."), os.path.isfile("."), os.path.exists("none"), os.path.ismount("/"), os.path.splitext("x.py"))
     bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
@@ -385,7 +389,6 @@ void snk_h_top()
                                                                                                                       "a\\b/c\\",
                                                                                                                       "C:\\..\\x",
                                                                                                                       "x:y:z"});
-    snakehead::shadow::safe_point();
     ::snk::os_path::main();
     SNK_CHECK(40);
 }

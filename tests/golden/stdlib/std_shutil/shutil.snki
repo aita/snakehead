@@ -34,4 +34,4 @@ def get_terminal_size(fallback: tuple[int, int]) -> terminal_size: may raise Exc
 def _access_check(fn: str, mode: int) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError; may allocate; escapes fn, mode
 def which(cmd: PathLike | str, mode: int, path: PathLike | str | None) -> str | None: may raise IndexError, MemoryError, OverflowError, KeyError, ValueError, Exception, LookupError, UnicodeEncodeError; may allocate; escapes cmd, mode, path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface f688c2983eb1227eb1b7c18eadc7d13f
+cpp-interface df41df3e0737d6f0c45560e3fbe1f3da

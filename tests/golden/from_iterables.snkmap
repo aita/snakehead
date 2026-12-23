@@ -8,77 +8,77 @@ file from_iterables.cppm from_iterables.py
 file from_iterables.impl.cpp from_iterables.py
 58 25 print("start")
 60 26 for i in range(n):
-72 27 yield str(i)
-83 28 print("end")
-c 47 88 24 gen
-142 12 for x in self.xs:
-152 13 yield x
-c 134 165 11 Bag_items
-207 8 def __init__(self, xs: list[int]) -> None:
-212 9 self.xs = xs
-f 208 213 8 __init__
-216 11 def items(self) -> Iterator[int]:
-f 217 222 11 items
-225 15 def me(self) -> "Bag":
-230 16 return self
-f 226 231 15 me
-234 19 def pair() -> tuple[int, int]:
-239 20 print("pair")
-240 21 return (3, 4)
-f 235 241 19 pair
-243 60 tuple(map(str, [1, 2])),
-f 244 249 60 <lambda>
-254 35 def main() -> None:
-260 36 print(list(range(3)), list(range(2, 9, 3)), list(range(3, 0, -1)), list(range(0)))
-341 38 tuple(range(3)),
-347 37 print(
-352 39 sorted(set(range(3))),
-358 37 print(
-362 40 sum(range(5)),
-368 37 print(
-373 41 max(range(1, 7)),
-385 42 sorted(range(3, 0, -1)),
-391 37 print(
-397 41 max(range(1, 7)),
-406 44 b = Bag([1, 2, 2])
-410 45 print(list(b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
-486 46 print(list(gen(2)), tuple(gen(2)), sorted(set(gen(3))))
-562 47 print(
-565 49 list(pair()),
-575 47 print(
-578 51 tuple(pair()),
-581 52 sorted(set((1, 1, 2))),
-586 47 print(
-587 52 sorted(set((1, 1, 2))),
-591 53 sorted(set(pair())),
+71 27 yield str(i)
+82 28 print("end")
+c 47 87 24 gen
+141 12 for x in self.xs:
+151 13 yield x
+c 133 164 11 Bag_items
+206 8 def __init__(self, xs: list[int]) -> None:
+211 9 self.xs = xs
+f 207 212 8 __init__
+215 11 def items(self) -> Iterator[int]:
+f 216 221 11 items
+224 15 def me(self) -> "Bag":
+229 16 return self
+f 225 230 15 me
+233 19 def pair() -> tuple[int, int]:
+238 20 print("pair")
+239 21 return (3, 4)
+f 234 240 19 pair
+242 60 tuple(map(str, [1, 2])),
+f 243 248 60 <lambda>
+253 35 def main() -> None:
+259 36 print(list(range(3)), list(range(2, 9, 3)), list(range(3, 0, -1)), list(range(0)))
+340 38 tuple(range(3)),
+346 37 print(
+351 39 sorted(set(range(3))),
+357 37 print(
+361 40 sum(range(5)),
+367 37 print(
+372 41 max(range(1, 7)),
+384 42 sorted(range(3, 0, -1)),
+390 37 print(
+396 41 max(range(1, 7)),
+405 44 b = Bag([1, 2, 2])
+409 45 print(list(b.me().items()), tuple(b.me().items()), sorted(set(b.me().items())))
+483 46 print(list(gen(2)), tuple(gen(2)), sorted(set(gen(3))))
+557 47 print(
+560 49 list(pair()),
+570 47 print(
+573 51 tuple(pair()),
+576 52 sorted(set((1, 1, 2))),
+581 47 print(
+582 52 sorted(set((1, 1, 2))),
+586 53 sorted(set(pair())),
+602 47 print(
+603 53 sorted(set(pair())),
 607 47 print(
-608 53 sorted(set(pair())),
-612 47 print(
-613 51 tuple(pair()),
-626 55 t = (5, 6, 7)
-631 56 print(list(t), sorted(set(t)))
-666 57 print(list("abc"), tuple("añ"), sorted(set("hello")))
-689 59 tuple(x * x for x in range(3)),
-695 58 print(
+608 51 tuple(pair()),
+621 55 t = (5, 6, 7)
+626 56 print(list(t), sorted(set(t)))
+661 57 print(list("abc"), tuple("añ"), sorted(set("hello")))
+684 59 tuple(x * x for x in range(3)),
+690 58 print(
+695 60 tuple(map(str, [1, 2])),
+697 58 print(
 700 60 tuple(map(str, [1, 2])),
-702 58 print(
-705 60 tuple(map(str, [1, 2])),
-724 58 print(
-729 61 tuple(reversed([1, 2])),
-731 58 print(
-734 61 tuple(reversed([1, 2])),
+718 58 print(
+723 61 tuple(reversed([1, 2])),
+725 58 print(
+728 61 tuple(reversed([1, 2])),
+741 58 print(
+746 62 tuple(zip([1], ["a"])),
 748 58 print(
-753 62 tuple(zip([1], ["a"])),
-755 58 print(
-758 62 tuple(zip([1], ["a"])),
-773 58 print(
-789 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
-829 65 print([list(range(i)) for i in range(3)])
-861 66 n = 4
-863 67 xs = list(range(n))
-878 68 n = 7
-879 69 xs.append(n)
-882 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
-f 255 902 35 main
-905 73 main()
-f 906 913 1 <module>
+751 62 tuple(zip([1], ["a"])),
+765 58 print(
+781 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
+821 65 print([list(range(i)) for i in range(3)])
+852 66 n = 4
+854 67 xs = list(range(n))
+869 68 n = 7
+870 69 xs.append(n)
+872 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
+f 254 892 35 main
+895 73 main()
+f 896 903 1 <module>

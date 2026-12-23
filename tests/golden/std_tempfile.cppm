@@ -52,7 +52,7 @@ export namespace snk::std_tempfile {
 inline snakehead::str ROOT{};
 
 // L9: def shown(path: str) -> tuple[bool, int, bool, bool]:
-std::tuple<bool, snakehead::Int, bool, bool> shown(snakehead::str path);
+SNK_SMALL std::tuple<bool, snakehead::Int, bool, bool> shown(snakehead::str path);
 
 // L14: def main() -> None:
 void main();

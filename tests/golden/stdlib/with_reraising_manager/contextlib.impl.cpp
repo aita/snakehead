@@ -42,14 +42,14 @@ import snakehead;
 namespace snk::contextlib {
 
 // L292: def __init__(self, *exceptions: type[BaseException]) -> None:
-void suppress::init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions)
+SNK_SMALL void suppress::init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions)
 {
     _exceptions = snakehead::stored<snakehead::tuple_of<const snakehead::Descriptor*>>(this,
                                                                                        exceptions);
 }
 
 // L295: def __enter__(self) -> None:
-void suppress::enter_() {}
+SNK_SMALL void suppress::enter_() {}
 
 // L298: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
 bool suppress::exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,

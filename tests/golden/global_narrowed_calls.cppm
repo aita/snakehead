@@ -22,9 +22,9 @@ struct N : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    snakehead::Int go();
+    SNK_SMALL snakehead::Int go();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -34,25 +34,25 @@ inline snakehead::fn<snakehead::Int()> f{};
 inline bool snk_h_set_f{};
 
 // L18: def clear() -> bool:
-bool clear();
+SNK_SMALL bool clear();
 
 // L24: def show(f: str, k: int) -> None:
-void show(snakehead::str f, snakehead::Int k);
+SNK_SMALL void show(snakehead::str f, snakehead::Int k);
 
 // L28: def a1() -> int:
-snakehead::Int a1();
+SNK_SMALL snakehead::Int a1();
 
 // L39: def a2() -> int:
-snakehead::Int a2();
+SNK_SMALL snakehead::Int a2();
 
 // L48: def a3() -> int:
 snakehead::Int a3();
 
 // L60: def a4() -> int:
-snakehead::Int a4();
+SNK_SMALL snakehead::Int a4();
 
 // L68: def a5() -> int:
-snakehead::Int a5();
+SNK_SMALL snakehead::Int a5();
 
 // L78: def a6() -> int:
 snakehead::Int a6();

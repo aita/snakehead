@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::protocol_in_union {
 
 // L11: def __init__(self, name: str) -> None:
-void Here::init_(snakehead::str name)
+SNK_SMALL void Here::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_in_union.py", 11};
     SNK_FRAME(void);
@@ -47,7 +47,7 @@ const snakehead::Descriptor Here::descriptor{"Here", nullptr, &Here::gc_type, "_
                                              snakehead::object_offset_of<Here>};
 
 // L19: def __fspath__(self) -> str:
-snakehead::str There::snk_u_ZuZufspath_Zu()
+SNK_SMALL snakehead::str There::snk_u_ZuZufspath_Zu()
 {
     static constexpr snakehead::Function fn_{"__fspath__", "protocol_in_union.py", 19};
     SNK_FRAME(snakehead::str);
@@ -75,7 +75,7 @@ const snakehead::Descriptor There::descriptor{"There", &Here::descriptor, &There
                                               snakehead::ancestors<Here>};
 
 // L23: def path_of(p: str | PathLike) -> str:
-snakehead::str path_of(std::variant<PathLike*, snakehead::str> p)
+SNK_SMALL snakehead::str path_of(std::variant<PathLike*, snakehead::str> p)
 {
     static constexpr snakehead::Function fn_{"path_of", "protocol_in_union.py", 23};
     SNK_FRAME(snakehead::str);
@@ -85,7 +85,6 @@ snakehead::str path_of(std::variant<PathLike*, snakehead::str> p)
     if (p.index() == 1) {
         return *std::get_if<1>(&p);
     }
-    snakehead::shadow::safe_point();
     // L26: return p.__fspath__()
     snakehead::str _fspath_1 = (*std::get_if<0>(&p))->snk_u_ZuZufspath_Zu();
     snakehead::shadow::root<1>(snk_roots_, _fspath_1);
@@ -97,7 +96,8 @@ snakehead::str path_of(std::variant<PathLike*, snakehead::str> p)
 }
 
 // L29: def second(a: str, p: str | PathLike | None = None) -> str:
-snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str, std::monostate> p)
+SNK_SMALL snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str,
+                                std::monostate> p)
 {
     static constexpr snakehead::Function fn_{"second", "protocol_in_union.py", 29};
     SNK_FRAME(snakehead::str);
@@ -119,10 +119,8 @@ snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str, 
         snakehead::shadow::safe_point();
         snakehead::shadow::root<2>(snk_roots_, value_1 = a + path_of_1);
         snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     return value_1;
 }
 
@@ -159,7 +157,6 @@ void main()
     snakehead::str path_of_2 = ::snk::protocol_in_union::path_of(std::variant<PathLike*,
                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(here_2)});
     snakehead::shadow::root<3>(snk_roots_, path_of_2);
-    snakehead::shadow::root<2>(snk_roots_, here_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(35);
     There* there_2 = snakehead::init(snakehead::make<There>(), "c");
@@ -168,7 +165,6 @@ void main()
     snakehead::str path_of_3 = ::snk::protocol_in_union::path_of(std::variant<PathLike*,
                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<There*>>(there_2)});
     snakehead::shadow::root<5>(snk_roots_, path_of_3);
-    snakehead::shadow::root<4>(snk_roots_, there_2);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(35);
     snakehead::str second_1 = ::snk::protocol_in_union::second("d", std::variant<PathLike*,
@@ -182,7 +178,6 @@ void main()
     snakehead::str second_2 = ::snk::protocol_in_union::second("e", std::variant<PathLike*,
                                                                snakehead::str,
                                                                std::monostate>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(here_3)});
-    snakehead::shadow::root<7>(snk_roots_, here_3);
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(35);
     snakehead::print(path_of_1, path_of_2, path_of_3, second_1, second_2);

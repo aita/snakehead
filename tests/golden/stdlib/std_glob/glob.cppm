@@ -187,7 +187,7 @@ void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snake
             bool dironly, bool include_hidden);
 
 // L143: def _join(dirname: str, basename: str) -> str:
-snakehead::str _join(snakehead::str dirname, snakehead::str basename);
+SNK_SMALL snakehead::str _join(snakehead::str dirname, snakehead::str basename);
 
 }  // namespace snk::glob
 

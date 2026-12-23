@@ -8,6 +8,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
 
+- `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
+  cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
+  (docs/design/integers.md section 9).
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
@@ -55,6 +59,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
+- `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
+  values themselves are evaluated first in both.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.
@@ -270,6 +276,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `+ - * / // %`, unary `-` and comparisons on constrained type parameters, a generic function as
   a value where the type expected has type parameters of the callee open once the call's
   other arguments are checked,
+  a generic function that calls itself with a type made from its own type parameter,
   a dataclass deriving from a generic dataclass, a type parameter named as a generic base's that
   stands for another type, `isinstance()` of a `Box[T]` with a class deriving from `Box[int]`, and
   `vars()` or `getattr()` with a computed name of the fields such a class inherits.

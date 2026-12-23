@@ -6,4 +6,4 @@ def filter(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, K
 def filterfalse(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, KeyError, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, MemoryError, OverflowError; may allocate; escapes pat
 def fnmatchcase(name: str, pat: str) -> bool: may raise IndexError, KeyError, ValueError; may allocate; escapes pat
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 0680db170fb70ccbb1177807cc90f085
+cpp-interface f3fa7369a1a88d41d4d1ceb466ce4f92

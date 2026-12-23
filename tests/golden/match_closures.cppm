@@ -37,6 +37,6 @@ struct lambda_closure_1 {
 void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);
 
 // L18: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::match_closures

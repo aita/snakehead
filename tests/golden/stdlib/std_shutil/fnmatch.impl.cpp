@@ -55,7 +55,6 @@ snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* name
     // L42: [name for name in names if pattern.matches(os.path.normcase(name))]
     snakehead::Iterator<snakehead::str>* generator_1 = names;
     snakehead::shadow::root<6>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     while (generator_1->next(snk_h_v_name_42_11)) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_42_11);
         // L42: [name for name in names if pattern.matches(os.path.normcase(name))]
@@ -64,7 +63,6 @@ snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* name
         SNK_CHECK(42);
         if (matches_1) {
             snk_h_comp_42_11.append(snk_h_v_name_42_11);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_42_11);
         }
     }
     snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_42_11);

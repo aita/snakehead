@@ -312,10 +312,10 @@ struct snk_h_type_usage : snakehead::Object {
     snakehead::Int free{};
 
     // L423: def __init__(self, total: int, used: int, free: int) -> None:
-    void init_(snakehead::Int total, snakehead::Int used, snakehead::Int free);
+    SNK_SMALL void init_(snakehead::Int total, snakehead::Int used, snakehead::Int free);
 
     // L428: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -354,9 +354,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
 // If follow_symlinks is not set, symlinks aren't followed if and only
 // if both `src` and `dst` are symlinks.  If `lchmod` isn't available
 // (e.g. Linux) this method does nothing.
-void copymode(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
-              std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst,
-              bool follow_symlinks = true);
+SNK_SMALL void copymode(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src,
+                        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> dst,
+                        bool follow_symlinks = true);
 
 // L123: def copystat(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> None:
 // Copy file metadata
@@ -377,7 +377,7 @@ void copystat(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> sr
 namespace snk::shutil {
 
 // L141: def _inside(src: str, dst: str) -> str:
-snakehead::str _inside(snakehead::str src, snakehead::str dst);
+SNK_SMALL snakehead::str _inside(snakehead::str src, snakehead::str dst);
 
 }  // namespace snk::shutil
 
@@ -416,7 +416,7 @@ snakehead::str copy2(std::variant<::snk::snakehead_files::PathLike*, snakehead::
 namespace snk::shutil {
 
 // L182: def _copy2(src: str, dst: str) -> str:
-snakehead::str _copy2(snakehead::str src, snakehead::str dst);
+SNK_SMALL snakehead::str _copy2(snakehead::str src, snakehead::str dst);
 
 }  // namespace snk::shutil
 
@@ -497,13 +497,13 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
                          bool ignore_dangling_symlinks, bool dirs_exist_ok);
 
 // L291: def _unlink(path: str) -> None:
-void _unlink(snakehead::str path);
+SNK_SMALL void _unlink(snakehead::str path);
 
 // L295: def _rmdir(path: str) -> None:
-void _rmdir(snakehead::str path);
+SNK_SMALL void _rmdir(snakehead::str path);
 
 // L299: def _list(path: str) -> None:
-void _list(snakehead::str path);
+SNK_SMALL void _list(snakehead::str path);
 
 }  // namespace snk::shutil
 

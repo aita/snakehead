@@ -44,10 +44,10 @@ struct float_info : snakehead::Object {
     snakehead::Int rounds{};
 
     // L36: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L49: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -62,7 +62,7 @@ inline float_info* _sys_float_info{};
 namespace snk::snakehead_sys {
 
 // L21: def _platform() -> str:
-snakehead::str _platform();
+SNK_SMALL snakehead::str _platform();
 
 }  // namespace snk::snakehead_sys
 
