@@ -316,6 +316,7 @@ class Cls:
     host: bool = False
     base: "Cls | None" = None
     tparams: list[str] = field(default_factory=list)
+    constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
     skips_base_init: bool = False  # its __init__ may not call a base's that has fields
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
@@ -368,6 +369,7 @@ class Func:
     cpp: str = ""  # a host function's C++ name
     traceback_name: str | None = None
     exceptions_pass: bool = False  # a @contextmanager function that every exception passes through
+    constrained: list[bool] = field(default_factory=list)
     captures: list[Var] = field(default_factory=list)
     captures_self: Cls | None = None
     instances: list["tuple[list[Ty], Func]"] = field(default_factory=list)
@@ -393,6 +395,7 @@ class Meth:
     is_property: bool = False  # a host's, read as an attribute
     user_property: bool = False  # the program's: decorated @property
     tparams: list[str] = field(default_factory=list)
+    constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None
     traceback_name: str | None = None
     instances: list["tuple[list[Ty], Meth]"] = field(default_factory=list)

@@ -51,7 +51,6 @@ from vm_layout import (
     mlink,
     nearest_dataclass,
     refuse_hosts,
-    script_base,
     tracked,
     vars_order,
     vtable_names,
@@ -67,11 +66,14 @@ from vm_types import (
     NONE,
     STR,
     Gen,
+    base_of,
     base_ty,
     class_link,
     classref,
+    in_instance,
     is_flag,
     reflect_kind,
+    resolve,
     ty_name,
     type_index,
 )
@@ -110,7 +112,7 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
         for j, i in enumerate(given):
             code.abc(MOV, base + 1 + j, 1 + i, 0)
         code.abc(CALL, base, 1 + len(given), 0)
-        code.word(g.image.funcrefs.intern(mlink(post)))
+        code.word(g.image.funcrefs.intern(mlink(g, c, post)))
     code.abc(RET0, 0, 0, 0)
     name = generic_of(c).name + ".__init__"
     frame = Frame(class_link(g, c) + ".__init__", "__init__", name, file, line, 1 + len(inits), [], NONE)
@@ -203,9 +205,13 @@ class Fact:
 
 def typed_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
     # (in the OCaml's order of evaluation: the class's own, then its base's)
-    own = [(f.name, type_index(g, f.ty, 0)) for f in generic_of(c).fields]
-    b = script_base(c)
-    return own if b is None else typed_fields(g, b) + own
+    saved = in_instance(g, c)
+    try:
+        own = [(f.name, type_index(g, resolve(g, f.ty), 0)) for f in generic_of(c).fields]
+    finally:
+        g.leave(saved)
+    b = base_of(g, c)
+    return own if b is None or b.builtin or b.host else typed_fields(g, b) + own
 
 
 def class_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
@@ -233,16 +239,16 @@ def without_none(t: Ty) -> Ty:
             return t
 
 
-def fact(g: Gen, c: Cls, f: FieldRec) -> Fact:
+def fact(g: Gen, c: Cls, f: FieldRec, ty: Ty) -> Fact:
     width = 255
-    match f.ty:
+    match ty:
         case TFixed(name):
             width = ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64"].index(name)
         case _:
             pass
-    kind, may_be_none, opaque = reflect_kind(g, f.ty)
+    kind, may_be_none, opaque = reflect_kind(g, ty)
     shown = NO_TYPE
-    decl = without_none(f.ty)
+    decl = without_none(ty)
     match decl:
         case TList() | TDict():
             shown = g.image.str_const(ty_name(g, decl).encode("utf-8"))
@@ -253,9 +259,13 @@ def fact(g: Gen, c: Cls, f: FieldRec) -> Fact:
 
 
 def field_facts(g: Gen, c: Cls) -> list[Fact]:
-    own = [fact(g, generic_of(c), f) for f in generic_of(c).fields]
-    b = script_base(c)
-    return own if b is None else field_facts(g, b) + own
+    saved = in_instance(g, c)
+    try:
+        own = [fact(g, generic_of(c), f, resolve(g, f.ty)) for f in generic_of(c).fields]
+    finally:
+        g.leave(saved)
+    b = base_of(g, c)
+    return own if b is None or b.builtin or b.host else field_facts(g, b) + own
 
 
 def image_method(c: Cls, name: str) -> Meth | None:
@@ -345,7 +355,8 @@ def emit_class(g: Gen, c: Cls) -> None:
     text(b, d.name.encode("utf-8"))
     text(b, ("__main__" if module == "" else module).encode("utf-8"))
     text(b, (c.name if module == "" else f"{module}.{c.name}").encode("utf-8"))
-    base_link = "" if c.base is None else class_link(g, c.base)
+    above = base_of(g, c)
+    base_link = "" if above is None else class_link(g, above)
     text(b, base_link.encode("utf-8"))
     fields = class_fields(g, c)
     u32(b, len(fields))
@@ -424,7 +435,7 @@ def emit_class(g: Gen, c: Cls) -> None:
     u32(b, len(slots))
     for name in slots + ["__repr__", "__str__"]:
         meth = image_method(c, name)
-        text(b, b"" if meth is None else mlink(meth).encode("utf-8"))
+        text(b, b"" if meth is None else mlink(g, c, meth).encode("utf-8"))
     g.image.classes.append((class_link(g, c), base_link, b))
 
 

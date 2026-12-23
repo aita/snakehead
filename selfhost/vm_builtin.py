@@ -962,7 +962,7 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
             walked = dict_walked(args[0])
             if walked is None:
                 raise NotPorted("dict views")
-            dict_iterator(g, code, line, "dictiter", walked[0], walked[1], item_of(x.ty), d)
+            dict_iterator(g, code, line, "dictiter", walked[0], walked[1], item_of(g, x.ty), d)
         case "snakehead::exception_str":
             one(g, code, EXCSTR, args[0], d)
         case "snakehead::py_contains":

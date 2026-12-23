@@ -9,12 +9,12 @@ HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 361 of the 705 programs' images, each byte for byte the OCaml's, under CPython and
+`selfhost/vmgen.py` makes 433 of the 705 programs' images, each byte for byte the OCaml's, under CPython and
 compiled; it says of the others what it lacks. Ported: the tables and the writer, functions, closures and module
 initialisation, ints, floats, strs, tuples, lists, dicts of plain keys and their common built-ins, control flow, exceptions,
-`with`, classes, dataclasses, Protocols, reflection's facts, generators and the iterators the compiler writes. Not yet, by the
-first thing each program lacks: dynamic code (74 programs), sets (55), generic classes (52) and functions (51), hosts (23), `key=`
-functions (16), `bytes` and type objects (10 each), others.
+`with`, classes, dataclasses, Protocols, reflection's facts, generators and the iterators the compiler writes, generic functions and classes. Not yet,
+by the first thing each program lacks: dynamic code (74 programs), sets (64), hosts (24), `key=` functions (19), type objects (14),
+views of dicts as values (12), `bytes` (11), others.
 
 **Hardly an image differed**: an arm not ported raises `NotPorted`, and the tables' indices
 follow the OCaml's order of evaluation (the arguments of a constructor and the items of a list from right to left, `List.map` from
@@ -22,12 +22,13 @@ left to right), which had to be read out of each arm. That was the hard part; it
 One difference was a fault of the OCaml: a traceback in the VM took a function's name from another module's function
 on the same line.
 
-**Time**: 0.040 s for the 361 images (2.1 MB), 0.47 s under CPython. By the size of the images that is the OCaml's
-speed (0.14 s for 5.5 MB); all of them would take about 0.14 s, where 0.3 s was expected.
+**Time**: 0.066 s for the 433 images (3.0 MB), 0.75 s under CPython. By the size of the images that is about the
+OCaml's speed (0.14 s for 5.5 MB); all of them (6.9 MB) would take about 0.15 s, where 0.3 s was expected.
 
 **What it met** in the language, each written another way: `match x.e:` does not narrow `x.e` itself in an arm (a capture by
 `as` does); `type(x).__name__` of a union; `for a, _, _ in xs`; a local assigned again after `if x is not None: return x`, or in
-`if x is None: x = ...`, stays `| None`; `[a] + [b for ...]` of a union's members; and gap 10, a name with one type in a
+`if x is None: x = ...`, stays `| None`; `[a] + [b for ...]` of a union's members;
+an alias of a union with a class of another module (`P = D | other.C`); `d.get(k)` where the values are a union; and gap 10, a name with one type in a
 function, by far the most often. Two are closed: `case Not(a) | Test("is_none", a)`, where the last alternative takes a part out and
 tests another, and `is` between two lists.
 
@@ -47,7 +48,9 @@ tests another, and `is` between two lists.
 
 - **State** is one object (`Gen`) passed on, where the OCaml has references at the top level (`img`, `cur_self`,
   `pending_instances`): a program's run must not see another's, and a module cannot assign another's variable.
-  `expr`, `stmt` and `builtin` call one another; the subset takes a cycle of modules.
+  `expr`, `stmt` and `builtin` call one another; the subset takes a cycle of modules. The one exception is `BOUND`
+  (`vm_types.py`), the type arguments of the instance being compiled, which the questions about a type (`base_ty()`) read:
+  passing them would add an argument to 150 calls. `compile_program()` clears it.
 - **The HIR of the port** (`hir.py`) says of some nodes only what the effects pass asked: a literal's length,
   whether a float is zero, the operands of a format without its text. Each arm of the port adds what it reads. The
   records are complete: `hir_json.py` reads every key a pass here may want, and `tests/selfhost_test.py` lists the

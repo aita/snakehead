@@ -46,10 +46,24 @@ from json_value import parse
 from vm_class import compile_dc_init, emit_class, ordered_classes
 from vm_code import Code, Frame, Locals, emit_func
 from vm_expr import func_link
-from vm_layout import mlink, refuse_hosts
+from vm_layout import meth_link, refuse_hosts
 from vm_ops import GEN, LOADNIL, NEWTUP, RET0
 from vm_stmt import stmts
-from vm_types import BOOL, Gen, tuple_type
+from vm_types import (
+    BOOL,
+    BOUND,
+    ClassInstance,
+    ClosureInstance,
+    FuncInstance,
+    Gen,
+    MethInstance,
+    class_link,
+    combination,
+    constrained_args,
+    has_tvar,
+    in_instance,
+    tuple_type,
+)
 
 
 def has_yield(f: Func) -> bool:
@@ -170,51 +184,131 @@ def shown_name(f: Func) -> str:
 def compile_func(g: Gen, file: str, f: Func) -> None:
     g.here_mod = f.module
     g.in_init = f.name == "$init"
-    if f.host:
+    g.cur_file = file
+    if f.host or len(f.tparams) > 0:  # (a generic one: its instances)
         return
-    if len(f.tparams) > 0:
-        raise NotPorted("generic functions")
     body = init_once(g, f) if g.in_init else f.body
     code = compile_body(g, f.params, f.result, has_yield(f), body, None, f.captures, f.captures_self is not None)
     shown = shown_name(f)
-    qual = g.closures.get(f.index, shown)
-    emit_func(g, Frame(func_link(g, f), shown, qual, file, f.line, len(f.params), f.params, f.result), code)
+    emit_func(
+        g, Frame(func_link(g, f), shown, g.closures.get(f.index, shown), file, f.line, len(f.params), f.params, f.result), code
+    )
 
 
-def compile_meth(g: Gen, file: str, m: Meth) -> None:
-    g.here_mod = m.cls.module
+def compile_func_instance(g: Gen, file: str, link: str, f: Func, of: Func) -> None:
+    """Of a generic function f, or of a closure in one: `of` is what is compiled, f what it is called."""
+    g.cur_file = file
+    g.here_mod = of.module
     g.in_init = False
+    code = compile_body(g, of.params, of.result, has_yield(of), of.body, None, of.captures, of.captures_self is not None)
+    shown = shown_name(f)
+    qual = g.closures.get(f.index, shown)
+    emit_func(g, Frame(link, shown, qual, file, f.line, len(of.params), of.params, of.result), code)
+
+
+def compile_instances(g: Gen) -> None:
+    """The instances asked for, each of which may ask for more."""
+    at = 0
+    while at < len(g.pending):
+        one = g.pending[at]
+        at += 1
+        match one:
+            case FuncInstance(link, f, of, targs):
+                if len(f.tparams) != len(targs):
+                    raise Unsupported("this generic function's type arguments in the VM", f.line)
+                if any(has_tvar(g, t) for t in targs):
+                    raise Unsupported(TVAR_ARGUMENT, f.line)
+                saved = g.enter({n: t for n, t in zip(f.tparams, targs)})
+                compile_func_instance(g, g.files[f.module], link, f, of)
+                g.leave(saved)
+            case MethInstance(link, m, body, owner, targs):
+                if any(has_tvar(g, t) for t in targs):
+                    raise Unsupported(TVAR_ARGUMENT, m.loc[0])
+                bound = {n: t for n, t in zip(m.tparams, targs)}
+                d = owner.origin
+                if d is not None:
+                    for n, t in zip(d.tparams, owner.targs):
+                        if n not in bound:
+                            bound[n] = t
+                saved = g.enter(bound)
+                g.cur_file = g.files[m.cls.module]
+                meth_body(g, g.cur_file, link, m, body, owner)
+                g.leave(saved)
+            case ClosureInstance(link, f, bound, file):
+                saved = g.enter(bound)
+                compile_func_instance(g, file, link, f, f)
+                g.leave(saved)
+            case ClassInstance(i):
+                class_instance(g, i)
+    g.pending.clear()
+
+
+TVAR_ARGUMENT = "a generic function called with a type parameter of a generic class in the VM"
+
+
+def class_instance(g: Gen, i: Cls) -> None:
+    d = generic_of(i)
+    file = g.files.get(d.module, "")
+    saved = in_instance(g, i)
+    for m in d.methods:
+        compile_meth(g, file, m, i)
+    if d.dataclass and d.dinit is not None:
+        compile_dc_init(g, file, i)
+    emit_class(g, i)
+    g.leave(saved)
+
+
+def compile_meth(g: Gen, file: str, m: Meth, owner: Cls) -> None:
+    """A method; of a generic class, that of its instance `owner`."""
     if m.host or len(m.tparams) > 0:
         return
-    body = compile_body(g, m.params, m.result, block_yields(m.body), m.body, TClass(m.cls.index), [], False)
+    body = m
+    link = meth_link(m)
+    if owner.origin is not None:
+        link = f"{class_link(g, owner)}.{m.name}"
+        if len(m.instances) > 0:
+            # (of a constrained generic class: the combination of its instance's arguments)
+            key = constrained_args(owner.origin.constrained, owner.targs)
+            body = combination(m.loc[0], m.instances, key)
+    meth_body(g, file, link, m, body, owner)
+
+
+def meth_body(g: Gen, file: str, link: str, m: Meth, of: Meth, owner: Cls) -> None:
+    g.cur_file = file
+    g.here_mod = m.cls.module
+    g.in_init = False
+    g.cur_self = owner
+    code = compile_body(g, of.params, of.result, block_yields(of.body), of.body, TClass(owner.index), [], False)
+    g.cur_self = None
     shown = m.name.removeprefix("$set_") if m.traceback_name is None else m.traceback_name
     name = f"{generic_of(m.cls).name}.{shown}"
     # (no file for a method the compiler made, whose frame no traceback shows)
     where = "" if m.name.startswith("$dflt_") or m.name.startswith("$new_") else file
-    emit_func(g, Frame(mlink(m), shown, name, where, m.loc[0], 1 + len(m.params), m.params, m.result), body)
+    emit_func(g, Frame(link, shown, name, where, m.loc[0], 1 + len(of.params), of.params, of.result), code)
 
 
 def compile_program(p: Program) -> bytearray:
+    BOUND.clear()
     g = Gen(p)
     root = p.modules[p.root]
     for m in p.modules:
         if m.dynamic:
             raise NotPorted("dynamic code")
+        g.files[m.name] = file_of(p, m is root, m.file)
         g.lines[file_of(p, m is root, m.file)] = m.source.split("\n")
     classes: list[Cls] = []
     for m in p.modules:
         for c in m.classes:
             if not c.host:
                 refuse_hosts(c)
-                classes.append(c)
-                if len(c.tparams) > 0:
-                    raise NotPorted("generic classes")
+                if len(c.tparams) == 0:  # (a generic one: its instances)
+                    classes.append(c)
     for m in p.modules:
         file = file_of(p, m is root, m.file)
         for c in m.classes:
-            if not c.host:
+            if not c.host and len(c.tparams) == 0:
                 for meth in c.methods:
-                    compile_meth(g, file, meth)
+                    compile_meth(g, file, meth, c)
                 if c.dataclass and c.dinit is not None:
                     compile_dc_init(g, file, c)
     for m in p.modules:
@@ -228,6 +322,7 @@ def compile_program(p: Program) -> bytearray:
             compile_func(g, file, f)
     for c in ordered_classes(classes):
         emit_class(g, c)
+    compile_instances(g)
     # the first module's start, or with no initialisation the function its main guard calls
     entry = f"{root.name}.$start"
     if root.main is not None and not any(f.name == "$start" for f in root.funcs):

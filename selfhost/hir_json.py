@@ -480,6 +480,7 @@ class Reader:
         c.hashed = o.flag("hashed")
         c.is_self = o.flag("is_self")
         c.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
+        c.constrained = constrained(o)
         c.skips_base_init = o.flag("skips_base_init")
         c.class_values = [(as_obj(x).text("name"), as_obj(x).text("variable")) for x in o.items("class_values")]
         c.object_values = [as_text(x) for x in o.items("object_values")]
@@ -490,6 +491,7 @@ class Reader:
         f.generator = not null(o.at("yields"))
         if f.generator:
             f.yields = self.ty(o, "yields")
+        f.constrained = constrained(o)
         f.is_async = o.flag("async")
         f.exceptions_pass = o.flag("exceptions_pass")
         f.traceback_name = optional_text(o, "traceback_name")
@@ -511,6 +513,7 @@ class Reader:
         m.is_async = o.flag("async")
         m.is_virtual = o.flag("virtual")
         m.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
+        m.constrained = constrained(o)
         m.user_property = any(is_name(as_obj(x), "property") for x in o.items("decorators"))
         m.traceback_name = optional_text(o, "traceback_name")
         m.instances = [
@@ -828,6 +831,15 @@ class Reader:
             doc.integer("root"),
             doc.flag("reflects"),
         )
+
+
+def constrained(o: JObj) -> list[bool]:
+    """Which type parameters of a definition have constraints: a bound written as a tuple."""
+    out: list[bool] = []
+    for x in o.items("type_params"):
+        p = as_obj(x)
+        out.append(not null(p.at("bound")) and p.obj("bound").text("k") == "tuple")
+    return out
 
 
 def is_name(o: JObj, name: str) -> bool:

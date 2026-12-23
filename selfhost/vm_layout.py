@@ -24,7 +24,7 @@ from hir import (
     stmt_blocks,
 )
 from image import NotPorted, Unsupported
-from vm_types import Gen, class_link
+from vm_types import Gen, base_of, class_link, generic_class, inst
 
 
 def script_base(c: Cls) -> Cls | None:
@@ -95,17 +95,33 @@ def meth_link(m: Meth) -> str:
     return f"{m.cls.module}.{g.name}.{m.name}"
 
 
-def mlink(m: Meth) -> str:
-    if len(generic_of(m.cls).tparams) > 0:
-        raise NotPorted("generic classes")
-    return meth_link(m)
+def instance_above(g: Gen, c: Cls, generic: Cls) -> Cls:
+    """The instance of a generic class in c's chain."""
+    k: Cls | None = inst(g, c)
+    while k is not None:
+        if generic_of(k) is generic:
+            return k
+        k = base_of(g, k)
+    return inst(g, generic)
 
 
-def dc_link(g: Gen, c: Cls) -> str:
-    """The __init__ a dataclass generates."""
-    if len(generic_of(c).tparams) > 0:
-        raise NotPorted("generic classes")
-    return class_link(g, c) + ".__init__"
+def mlink(g: Gen, receiver: Cls, m: Meth) -> str:
+    """The link of a method called on an object of class `receiver`: of a generic class's method, its instance's in
+    the receiver's chain."""
+    if not generic_class(m.cls):
+        return meth_link(m)
+    return f"{class_link(g, instance_above(g, receiver, generic_of(m.cls)))}.{m.name}"
+
+
+def link_on(g: Gen, x: Expr, m: Meth) -> str:
+    c = class_of(g, x.ty)
+    return meth_link(m) if c is None else mlink(g, c, m)
+
+
+def dc_link(g: Gen, c: Cls, d: Cls) -> str:
+    """The __init__ a dataclass d (in c's chain) generates, on an object of class c."""
+    of = instance_above(g, c, generic_of(d)) if generic_class(d) else d
+    return class_link(g, of) + ".__init__"
 
 
 # -- fields that may not be set -----------------------------------------------------------------------------

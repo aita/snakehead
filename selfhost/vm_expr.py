@@ -5,6 +5,7 @@ is in, into() puts it in a given one. What is not ported raises NotPorted."""
 from __future__ import annotations
 
 from hir import (
+    TVar,
     Arith,
     BoolOp,
     BoundMethod,
@@ -174,7 +175,16 @@ from vm_ops import (
     TRUTH,
     UNBOX,
 )
+from vm_layout import instance_above, link_on, meth_link
 from vm_types import (
+    BOUND,
+    class_link,
+    generic_class,
+    inst,
+    request_closure,
+    request_func,
+    request_meth,
+    resolve,
     ANY,
     BOOL,
     INT,
@@ -496,11 +506,15 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
                 code.word(vslot(line, m))
             else:
                 code.abc(BIND, d, r, 0)
-                code.word(g.image.funcrefs.intern(mlink(m)))
+                code.word(g.image.funcrefs.intern(link_on(g, o, m)))
         case Closure(made):
             closure(g, code, line, made, d)
-        case GenericRef():
-            raise NotPorted("generic functions")
+        case GenericRef(named, targs):
+            if named.host or len(named.captures) > 0:
+                raise Unsupported("this generic function as a value in the VM", line)
+            link = request_func(g, line, named, [resolve(g, u) for u in targs], func_link(g, named))
+            code.abc(FUNC, d, 1, 0)
+            code.word(g.image.funcrefs.intern(link))
         case NarrowedAs(a, held, attribute, use, name):
             narrowed_as(g, code, line, a, held, attribute, use, name, d)
         case Operator(m, a, b):
@@ -612,8 +626,18 @@ def test(g: Gen, code: Code, x: Expr, t: Test, d: int) -> None:
                     raise NotPorted("a type as a value")
         case "instance_of":
             tested = t.cls
-            if tested is None or len(tested.tparams) > 0:
-                raise NotPorted("generic classes")
+            if tested is None:
+                raise Unsupported("isinstance of this in the VM", line)
+            if len(tested.tparams) > 0:
+                # a generic class: its instances are classes of its name and module
+                base = code.temps(3, line)
+                into(g, code, a, base)
+                module = g.python_names.get(tested.module, "")
+                code.abx(LOADK, base + 1, g.image.str_const(tested.name.encode("utf-8")))
+                code.abx(LOADK, base + 2, g.image.str_const(b"__main__" if module == "" else module.encode("utf-8")))
+                native(g, code, base, 3, "type.generic")
+                code.move(d, base)
+                return
             r = expr(g, code, a)
             code.abc(ISINST, d, r, 0)
             code.word(classref(g, tested))
@@ -655,22 +679,54 @@ def closure(g: Gen, code: Code, line: int, f: Func, d: int) -> None:
     if f.captures_self is not None:
         code.abc(MOV, base + caps - 1, code.self_reg, 0)
     code.abc(FUNC, d, 0 if caps == 0 else base, caps)
-    code.word(g.image.funcrefs.intern(func_link(g, f)))
+    # (in a generic function's instance: the closure's instance for the same type arguments)
+    link = func_link(g, f)
+    code.word(g.image.funcrefs.intern(link if len(BOUND) == 0 else request_closure(g, f, link)))
 
 
 # -- fields -----------------------------------------------------------------------------------------------
 
 
-def object_class(g: Gen, c: Cls, o: Expr) -> Cls | None:
-    """The class whose field a read or write of o's names: a Protocol's, the class o has here; None: a value of any
-    class that conforms, its field found by name."""
+def object_class(g: Gen, c: Cls, o: Expr) -> tuple[Cls | None, Expr]:
+    """The class whose field a read or write of o's names, and o typed so: a Protocol's, the class the receiver has
+    here; None: a value of any class that conforms, its field found by name."""
     if generic_of(c).kind != "protocol":
         refuse_hosts(c)
-        return c
-    k = class_of(g, o.ty)
-    if k is None:
-        raise NotPorted("generic functions")
-    return None if generic_of(k).kind == "protocol" else k
+        return (c, o)
+    t = resolve(g, o.ty)
+    k = class_of(g, t)
+    if k is not None and generic_of(k).kind != "protocol":
+        return (k, Expr(o.e, t, o.line, o.col))
+    # (the type arguments here that have the field: one class)
+    names = [f.name for f in c.fields]
+    found: list[Cls] = []
+    for u in list(BOUND.values()):
+        b = script_class(g, u)
+        if b is not None and any(f.name in names for f in all_fields(b)):
+            add_instance(g, b, found)
+    if len(found) != 1:
+        return (None, o)
+    one = TClass(found[0].index)
+    match t:
+        case TOptional():
+            return (found[0], Expr(o.e, TOptional(one), o.line, o.col))
+        case _:
+            return (found[0], Expr(o.e, one, o.line, o.col))
+
+
+def script_class(g: Gen, t: Ty) -> Cls | None:
+    match base_ty(t):
+        case TClass(i):
+            c = g.program.classes[i]
+            return None if c.builtin or generic_of(c).kind == "protocol" else c
+        case _:
+            return None
+
+
+def add_instance(g: Gen, c: Cls, out: list[Cls]) -> None:
+    k = inst(g, c)
+    if all(class_link(g, k) != class_link(g, x) for x in out):
+        out.append(k)
 
 
 def get_op(g: Gen, o: Expr, name: str) -> int:
@@ -683,12 +739,17 @@ def get_op(g: Gen, o: Expr, name: str) -> int:
             return GETF
 
 
-def read_field(g: Gen, code: Code, line: int, o: Expr, name: str, c: Cls, d: int) -> None:
-    k = object_class(g, c, o)
+def attr_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
+    """A field of a Protocol's value, found by its name (attr.get, attr.set)."""
+    base = window(g, code, line, args, order)
+    native(g, code, base, len(args), name)
+    code.move(d, base)
+
+
+def read_field(g: Gen, code: Code, line: int, x: Expr, name: str, c: Cls, d: int) -> None:
+    k, o = object_class(g, c, x)
     if k is None:
-        base = window(g, code, line, [o, str_expr(name, line)], [0, 1])
-        native(g, code, base, 2, "attr.get")
-        code.move(d, base)
+        attr_native(g, code, line, "attr.get", [o, str_expr(name, line)], [0, 1], d)
         return
     r = expr(g, code, o)
     code.abc(get_op(g, o, name), d, r, field_index(line, k, name))
@@ -1272,23 +1333,58 @@ def call(g: Gen, code: Code, x: Expr, callee: Callee, args: list[Expr], order: l
             method_call(g, code, line, m, m.is_virtual, args, order, d)
         case CSuper(m):
             method_call(g, code, line, m, False, args, order, d)
-        case CGeneric() | CGenericMethod():
-            raise NotPorted("generic functions")
+        case CGeneric(f, targs):
+            if f.host:
+                raise Unsupported("a host function in the VM", line)
+            link = request_func(g, line, f, [resolve(g, u) for u in targs], func_link(g, f))
+            base = window(g, code, line, args, order)
+            code.abc(CALL, base, len(args), 0)
+            code.word(g.image.funcrefs.intern(link))
+            code.move(d, base)
+        case CGenericMethod(m, targs):
+            if m.is_virtual:
+                raise Unsupported("a generic method that a subclass overrides in the VM", line)
+            # (of a generic class: the method of the receiver's instance, in its arguments too)
+            owner: Cls | None = None
+            if generic_class(m.cls):
+                receiver = class_of(g, args[0].ty)
+                owner = instance_above(g, m.cls if receiver is None else receiver, generic_of(m.cls))
+            link = request_meth(g, line, owner, m, [resolve(g, u) for u in targs], meth_link(m))
+            base = window(g, code, line, args, order)
+            code.abc(CALL, base, len(args), 0)
+            code.word(g.image.funcrefs.intern(link))
+            code.move(d, base)
 
 
-def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, args: list[Expr], order: list[int], d: int) -> None:
+def receiver_class(g: Gen, t: Ty, name: str) -> Cls | None:
+    """The class whose method a Protocol's is here: the one the receiver's type parameter stands for."""
+    match base_ty(resolve(g, t)):
+        case TClass(i) if generic_of(g.program.classes[i]).kind != "protocol":
+            return g.program.classes[i]
+        case _:
+            pass
+    # (the type arguments here that have the method: one class)
+    found: list[Cls] = []
+    for u in list(BOUND.values()):
+        c = script_class(g, u)
+        if c is not None and find_method(c, name) is not None:
+            add_instance(g, c, found)
+    return found[0] if len(found) == 1 else None
+
+
+def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given: list[Expr], order: list[int], d: int) -> None:
     m = named
+    args = given
     if m.host:
         raise NotPorted("hosts")
     if generic_of(m.cls).kind == "protocol":
-        k = class_of(g, args[0].ty)
-        if k is None:
-            raise NotPorted("generic functions")
-        if generic_of(k).kind != "protocol":
-            found = find_method(k, m.name)
-            if found is not None:
-                m = found
-                virtual = m.is_virtual
+        k = receiver_class(g, args[0].ty, m.name)
+        found = None if k is None else find_method(k, m.name)
+        if k is not None and found is not None:
+            m = found
+            virtual = m.is_virtual
+            # (the receiver as that class: a method of a generic class above it is its instance's)
+            args = [Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)] + args[1:]
     if is_default_text(m):
         default_text(g, code, line, m, args, d)
         return
@@ -1302,7 +1398,7 @@ def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, args:
         code.word(vslot(line, m))
     else:
         code.abc(CALL, base, len(args), 0)
-        code.word(g.image.funcrefs.intern(mlink(m)))
+        code.word(g.image.funcrefs.intern(link_on(g, args[0], m)))
     code.move(d, base)
 
 
@@ -1324,6 +1420,14 @@ def default_text(g: Gen, code: Code, line: int, m: Meth, args: list[Expr], d: in
     code.abc(MOV, base + 2, r, 0)
     native(g, code, base, 3, "object.format")
     code.move(d, base)
+
+
+def argument_type(g: Gen, line: int, m: Meth, args: list[Expr], name: str) -> Ty:
+    """The type of the argument given where a parameter's type is the type parameter `name`."""
+    for p, x in zip(m.params, args):
+        if p.ty == TVar(name):
+            return resolve(g, x.ty)
+    raise Unsupported("a generic __init__ whose type parameter no argument gives in the VM", line)
 
 
 def new_object(g: Gen, code: Code, line: int, c: Cls, leading: int, args: list[Expr], order: list[int], d: int) -> None:
@@ -1349,10 +1453,13 @@ def new_object(g: Gen, code: Code, line: int, c: Cls, leading: int, args: list[E
         m = own_init(source)
         if m is not None:
             if len(m.tparams) > 0:
-                raise NotPorted("generic functions")
-            link = mlink(m)
+                # a generic __init__ (a Protocol's wrapper over an object): its instance for the arguments' types
+                targs = [argument_type(g, line, m, args, name) for name in m.tparams]
+                link = request_meth(g, line, inst(g, c) if generic_class(m.cls) else None, m, targs, meth_link(m))
+            else:
+                link = mlink(g, c, m)
         elif source.dataclass:
-            link = dc_link(g, source)
+            link = dc_link(g, c, source)
         else:
             source = None if source.base is None else generic_of(source.base)
     if link != "":

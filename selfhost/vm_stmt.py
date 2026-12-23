@@ -65,6 +65,7 @@ from image import NotPorted, Unsupported
 from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop
 from vm_expr import (
     any_box,
+    attr_native,
     box_reg,
     expr,
     full_order,
@@ -80,7 +81,6 @@ from vm_expr import (
     object_class,
     runtime_call,
     str_expr,
-    window,
 )
 from vm_iter import dict_walk_head, dict_walked
 from vm_layout import dc_link, family_tracked, field_index, mlink
@@ -115,7 +115,22 @@ from vm_ops import (
     TGET,
     YIELD,
 )
-from vm_types import ANY, Gen, base_ty, classref, global_index, is_adict, is_set, is_typed_dict, ty_name, union_ok
+from vm_types import (
+    ANY,
+    Gen,
+    base_ty,
+    classref,
+    generic_class,
+    global_index,
+    in_instance,
+    inst,
+    is_adict,
+    is_set,
+    is_typed_dict,
+    resolve,
+    ty_name,
+    union_ok,
+)
 
 
 def stmts(g: Gen, code: Code, ss: list[Stmt]) -> None:
@@ -277,13 +292,10 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
                 code.abc(RERAISE, w, 0, 0)
         case Try(body, hs, orelse, final):
             try_(g, code, line, body, hs, orelse, final)
-        case SetField(o, x, owner, f):
-            held = object_class(g, owner, o)
+        case SetField(raw, x, owner, f):
+            held, o = object_class(g, owner, raw)
             if held is None:
-                base = window(g, code, line, [o, str_expr(f.name, line), x], [2, 0, 1])
-                native(g, code, base, 3, "attr.set")
-                t = code.temp(line)
-                code.move(t, base)
+                attr_native(g, code, line, "attr.set", [o, str_expr(f.name, line), x], [2, 0, 1], code.temp(line))
             else:
                 rv = expr(g, code, x)
                 ro = expr(g, code, o)
@@ -296,7 +308,8 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
             for at in full_order(len(args), order):
                 into(g, code, args[at], base + 1 + at)
             code.abc(CALL, base, 1 + len(args), 0)
-            code.word(g.image.funcrefs.intern(dc_link(g, m.cls) if m.cls.dinit is m else mlink(m)))
+            mine = m.cls if g.cur_self is None else g.cur_self
+            code.word(g.image.funcrefs.intern(dc_link(g, mine, m.cls) if m.cls.dinit is m else mlink(g, mine, m)))
         case With(manager, target, enter, leave, body):
             with_(g, code, line, manager, target, enter, leave, body)
         case Yield(x, target):
@@ -313,14 +326,18 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
     code.top = saved
 
 
-def aug_field(g: Gen, code: Code, line: int, o: Expr, f: FieldRec, op: str, x: Expr, owner: Cls) -> None:
-    k = object_class(g, owner, o)
-    if k is None:
-        raise NotPorted("a Protocol's field changed in place")
+def aug_field(g: Gen, code: Code, line: int, raw: Expr, f: FieldRec, op: str, x: Expr, owner: Cls) -> None:
+    k, o = object_class(g, owner, raw)
     ro = expr(g, code, o)
     t = code.temp(line)
-    i = field_index(line, k, f.name)
-    code.abc(get_op(g, o, f.name), t, ro, i)
+    name = str_expr(f.name, line)
+    held = code.reg_local(ro, o.ty, line)
+    i = 0
+    if k is None:
+        attr_native(g, code, line, "attr.get", [held, name], [0, 1], t)
+    else:
+        i = field_index(line, k, f.name)
+        code.abc(get_op(g, o, f.name), t, ro, i)
     cur = code.reg_local(t, f.ty, line)
     r = code.temp(line)
     if is_set(f.ty):
@@ -334,7 +351,11 @@ def aug_field(g: Gen, code: Code, line: int, o: Expr, f: FieldRec, op: str, x: E
         code.abc(MOV, r, t, 0)
     else:
         into(g, code, Expr(Arith(op, cur, x), f.ty, line), r)
-    code.abc(SETFS if family_tracked(g, k) else SETF, ro, i, r)
+    if k is None:
+        to = code.temp(line)
+        attr_native(g, code, line, "attr.set", [held, name, code.reg_local(r, f.ty, line)], [0, 1, 2], to)
+    else:
+        code.abc(SETFS if family_tracked(g, k) else SETF, ro, i, r)
 
 
 def store_item(line: int, code: Code, t: Ty, rc: int, ri: int, rv: int) -> None:
@@ -713,8 +734,18 @@ def entered_type(g: Gen, manager: Ty, enter: Meth) -> Ty:
     match enter.result:
         case TClass(i) if g.program.classes[i].is_self:
             return manager
-        case t:
-            return t
+        case _:
+            pass
+    match manager:
+        case TClass(k) if generic_class(g.program.classes[k]):
+            # (of a generic class's instance: __enter__'s type in its arguments)
+            saved = in_instance(g, inst(g, g.program.classes[k]))
+            try:
+                return resolve(g, enter.result)
+            finally:
+                g.leave(saved)
+        case _:
+            return enter.result
 
 
 def with_(g: Gen, code: Code, line: int, x: Expr, target: Var | None, enter: Meth, leave: Meth, body: list[Stmt]) -> None:
@@ -804,7 +835,7 @@ def yield_(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> None:
     if not holds_none(target.ty):
         # a send type that cannot hold None: next() or a for loop resuming it is a TypeError
         w = code.temp(line)
-        code.abx(LOADK, w, g.image.str_const(ty_name(g, target.ty).encode("utf-8")))
+        code.abx(LOADK, w, g.image.str_const(ty_name(g, resolve(g, target.ty)).encode("utf-8")))
         native(g, code, w, 1, "gen.check_sent")
     if not direct:
         store_reg(g, code, line, target, to)

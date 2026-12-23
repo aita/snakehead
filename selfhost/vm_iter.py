@@ -31,7 +31,7 @@ from vm_ops import (
     TRUTH,
     YIELD,
 )
-from vm_types import INT, Gen, base_ty, is_typed_dict, tuple_type, ty_names, type_index
+from vm_types import INT, Gen, base_ty, is_typed_dict, resolve, tuple_type, ty_names, type_index
 
 
 def view_mode(name: str) -> int:
@@ -100,10 +100,10 @@ def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, siz
 # -- the generators ------------------------------------------------------------------------------------------
 
 
-def item_of(t: Ty) -> Ty:
+def item_of(g: Gen, t: Ty) -> Ty:
     match base_ty(t):
         case TIter(e):
-            return e
+            return resolve(g, e)
         case b:
             return b
 
@@ -129,7 +129,7 @@ def iterator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], order: l
     if op == "borrow":
         into(g, code, args[0], d)
         return
-    y = item_of(x.ty)
+    y = item_of(g, x.ty)
     if op == "iter" and len(args) == 1:
         walked = dict_walked(args[0])
         if walked is not None:
@@ -137,7 +137,7 @@ def iterator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], order: l
             return
     # the generators it reads that it owns (closed with it), not one held elsewhere (borrowed)
     owned = [is_generator(a.ty) and not borrowed(a) for a in args]
-    tys = [a.ty for a in args]
+    tys = [resolve(g, a.ty) for a in args]
     if op == "reversed" and len(args) == 1 and is_list(args[0].ty):
         # its length now, the second argument
         link = request_iter(g, line, op, tys + [INT], owned + [False], y)
@@ -166,7 +166,7 @@ def dict_iterator(g: Gen, code: Code, line: int, op: str, of: Expr, mode: int, y
     reversed() the end of its entries now."""
     backwards = op == "dictrev"
     n = 3 if backwards else 2
-    tys = [of.ty]
+    tys = [resolve(g, of.ty)]
     for _ in range(n - 1):
         tys.append(INT)
     link = request_iter(g, line, f"{op}{mode}", tys, [False for _ in range(n)], y)

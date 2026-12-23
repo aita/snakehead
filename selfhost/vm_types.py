@@ -4,9 +4,13 @@ descriptors in the image. Gen is what the generation of one program knows."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
+
 from hir import (
     Cls,
     Enum,
+    Func,
+    Meth,
     Program,
     TAny,
     TBool,
@@ -39,6 +43,7 @@ from hir import (
     TVar,
     Ty,
     Var,
+    generic_of,
 )
 from image import Image, NotPorted, Unsupported
 from qualname import qualnames
@@ -61,6 +66,51 @@ NONE = TNone()
 ANY = TAny()
 
 
+# While a generic function's, method's or class's instance is compiled, each type parameter's argument (the types
+# of a body are the generic's own). Gen.enter() sets it; nothing outside an instance has any.
+BOUND: dict[str, Ty] = {}
+
+
+@dataclass(eq=False)
+class FuncInstance:
+    link: str
+    func: Func
+    body: Func  # the combination of its constrained arguments, checked again with them, or func itself
+    targs: list[Ty]
+
+
+@dataclass(eq=False)
+class MethInstance:
+    link: str
+    meth: Meth
+    body: Meth
+    owner: Cls
+    targs: list[Ty]
+
+
+@dataclass(eq=False)
+class ClosureInstance:
+    link: str
+    func: Func
+    bound: dict[str, Ty]
+    file: str
+
+
+@dataclass(eq=False)
+class ClassInstance:
+    cls: Cls
+
+
+# An instance something names, compiled after the program's own functions
+Pending = FuncInstance | MethInstance | ClosureInstance | ClassInstance
+
+
+@dataclass(eq=False)
+class Saved:
+    bound: dict[str, Ty]
+    type_ids: dict[Ty, int]
+
+
 class Gen:
     def __init__(self, p: Program) -> None:
         self.program = p
@@ -79,6 +129,250 @@ class Gen:
             if len(m.closures) > 0 or len(m.method_closures) > 0:
                 qualnames(m, self.closures)
         self.requested: dict[str, bool] = {}  # the instances asked for, by their links
+        self.pending: list[Pending] = []
+        self.instances: dict[tuple[int, tuple[Ty, ...]], Cls] = {}  # the generic classes' instances
+        for c in p.classes:
+            d = c.origin
+            if d is not None and not c.is_self:
+                self.instances[(d.index, tuple(c.targs))] = c
+        self.cur_self: Cls | None = None  # the class of the method being compiled
+        self.files: dict[str, str] = {}  # each module's
+        self.cur_file = ""
+
+    def enter(self, bound: dict[str, Ty]) -> Saved:
+        """What follows is in an instance with these type arguments, until leave(): with its own answers of
+        type_index(), whose types name the type parameters."""
+        saved = Saved(dict(BOUND), self.type_ids)
+        BOUND.clear()
+        BOUND.update(bound)
+        self.type_ids = {}
+        return saved
+
+    def leave(self, saved: Saved) -> None:
+        BOUND.clear()
+        BOUND.update(saved.bound)
+        self.type_ids = saved.type_ids
+
+
+def bound_type(name: str) -> Ty | None:
+    """A type parameter's argument; None: it has none here (or another type parameter)."""
+    t = BOUND.get(name, TVar(name))
+    match t:
+        case TVar():
+            return None
+        case _:
+            return t
+
+
+def generic_class(c: Cls) -> bool:
+    return not c.builtin and len(generic_of(c).tparams) > 0
+
+
+def has_tvar(g: Gen, t: Ty) -> bool:
+    match t:
+        case TVar():
+            return True
+        case TClass(i):
+            c = g.program.classes[i]
+            return len(c.tparams) > 0 if c.origin is None else any(has_tvar(g, u) for u in c.targs)
+        case _:
+            return any(has_tvar(g, u) for u in type_parts(t))
+
+
+def type_parts(t: Ty) -> list[Ty]:
+    """The types directly inside a type (not a class's arguments)."""
+    match t:
+        case TList(e) | TSet(e) | TFrozenSet(e) | TOptional(e) | TIter(e) | TTupleOf(e) | TCoro(e) | TJob(e) | TType(e):
+            return [e]
+        case TTuple(ts) | TUnion(ts):
+            return list(ts)
+        case TDict(a, b) | TDictView(_, a, b):
+            return [a, b]
+        case TFunc(ps, r):
+            parts = list(ps)
+            parts.append(r)
+            return parts
+        case TGen(a, b, last):
+            return [a, b, last]
+        case _:
+            return []
+
+
+def type_depth(g: Gen, t: Ty) -> int:
+    """How deep the types in t nest (list[list[int]]: 2), a class's type arguments too."""
+    match t:
+        case TClass(i):
+            inner = g.program.classes[i].targs
+        case _:
+            inner = type_parts(t)
+    depth = 0
+    for u in inner:
+        depth = max(depth, 1 + type_depth(g, u))
+    return depth
+
+
+def resolve(g: Gen, t: Ty, ask: bool = True) -> Ty:
+    """A type with the type parameters in it replaced, a generic class's instance by its instance for the
+    arguments. (Where a type has several parts, in the OCaml's order of evaluation: an instance is asked for as
+    it is met; ask=False only names it.)"""
+    match t:
+        case TInt() | TStr() | TBool() | TFloat() | TNone() | TAny():
+            return t
+        case TVar(name):
+            return BOUND.get(name, t)
+        case TClass(i):
+            c = g.program.classes[i]
+            if not generic_class(c):
+                return t
+            if ask:
+                return TClass(inst(g, c).index)
+            d = c.origin
+            return t if d is None or c.is_self else TClass(instantiate(g, d, [resolve(g, u, ask) for u in c.targs]).index)
+        case TList(e):
+            return TList(resolve(g, e, ask))
+        case TSet(e):
+            return TSet(resolve(g, e, ask))
+        case TFrozenSet(e):
+            return TFrozenSet(resolve(g, e, ask))
+        case TOptional(e):
+            return TOptional(resolve(g, e, ask))
+        case TIter(e):
+            return TIter(resolve(g, e, ask))
+        case TTupleOf(e):
+            return TTupleOf(resolve(g, e, ask))
+        case TCoro(e):
+            return TCoro(resolve(g, e, ask))
+        case TJob(e):
+            return TJob(resolve(g, e, ask))
+        case TType(e):
+            return TType(resolve(g, e, ask))
+        case TTuple(ts):
+            return TTuple(tuple([resolve(g, u, ask) for u in ts]))
+        case TUnion(ts):
+            return TUnion(tuple([resolve(g, u, ask) for u in ts]))
+        case TDict(k, v):
+            value = resolve(g, v, ask)
+            return TDict(resolve(g, k, ask), value)
+        case TDictView(view, k, v):
+            value = resolve(g, v, ask)
+            return TDictView(view, resolve(g, k, ask), value)
+        case TFunc(ps, r):
+            result = resolve(g, r, ask)
+            return TFunc(tuple([resolve(g, u, ask) for u in ps]), result)
+        case TGen(y, s, r):
+            result = resolve(g, r, ask)
+            sends = resolve(g, s, ask)
+            return TGen(resolve(g, y, ask), sends, result)
+        case _:
+            return t
+
+
+def inst(g: Gen, c: Cls) -> Cls:
+    """The instance a class (or the generic class itself, in its own methods) names here: its type arguments
+    resolved. The image has a class for each, compiled when something first names it."""
+    if not generic_class(c):
+        return c
+    d = generic_of(c)
+    args = [resolve(g, TVar(n)) for n in d.tparams] if c.origin is None or c.is_self else [resolve(g, t) for t in c.targs]
+    line = c.loc[0]
+    if any(has_tvar(g, t) for t in args):
+        raise Unsupported(f"objects of the generic class {d.name} outside its instances", line)
+    # every method of an instance is compiled, called or not: one that names a larger instance (def
+    # wrap(self) -> Box[list[T]]) asks for them with no end
+    if any(type_depth(g, t) > 10 for t in args):
+        raise Unsupported(f"the generic class {d.name}, a method of which names an instance of a larger type", line)
+    i = instantiate(g, d, args)
+    link = class_link(g, i)
+    if link not in g.requested:
+        g.requested[link] = True
+        g.pending.append(ClassInstance(i))
+    return i
+
+
+def instantiate(g: Gen, d: Cls, args: list[Ty]) -> Cls:
+    key = (d.index, tuple(args))
+    known = g.instances.get(key)
+    if known is not None:
+        return known
+    made = replace(d, index=len(g.program.classes), targs=args, origin=d, fields=[], methods=[], tparams=[])
+    g.program.classes.append(made)
+    g.instances[key] = made
+    b = d.base
+    if b is not None and b.origin is not None:
+        saved = g.enter({n: t for n, t in zip(d.tparams, args)})
+        made.base = instantiate(g, b.origin, [resolve(g, t, False) for t in b.targs])
+        g.leave(saved)
+    return made
+
+
+def in_instance(g: Gen, i: Cls) -> Saved:
+    """The type parameters of instance i's generic class bound to its arguments, until leave()."""
+    d = i.origin
+    return g.enter(BOUND if d is None else {n: t for n, t in zip(d.tparams, i.targs)})
+
+
+def base_of(g: Gen, c: Cls) -> Cls | None:
+    """A class's base: of an instance, the base its generic class names, in the instance's arguments."""
+    b = c.base
+    if b is None or not generic_class(b):
+        return b
+    if c.origin is None:
+        return inst(g, b)
+    saved = in_instance(g, c)
+    try:
+        return inst(g, b)
+    finally:
+        g.leave(saved)
+
+
+def request_func(g: Gen, line: int, f: Func, targs: list[Ty], link: str) -> str:
+    """The link of a generic function's instance for these arguments."""
+    name = instance_link(g, link, targs)
+    if name not in g.requested:
+        g.requested[name] = True
+        body = f if len(f.instances) == 0 else combination(line, f.instances, constrained_args(f.constrained, targs))
+        g.pending.append(FuncInstance(name, f, body, targs))
+    return name
+
+
+def request_meth(g: Gen, line: int, owner: Cls | None, m: Meth, targs: list[Ty], link: str) -> str:
+    """And of a generic method's, on an object of the instance `owner` (None: its class is not generic)."""
+    name = instance_link(g, link if owner is None else f"{class_link(g, owner)}.{m.name}", targs)
+    if name not in g.requested:
+        g.requested[name] = True
+        body = m
+        if len(m.instances) > 0:
+            # (the key: a constrained class's arguments, then the method's own constrained ones)
+            key: list[Ty] = []
+            if owner is not None:
+                key = constrained_args(generic_of(owner).constrained, owner.targs)
+            body = combination(line, m.instances, key + constrained_args(m.constrained, targs))
+        g.pending.append(MethInstance(name, m, body, m.cls if owner is None else owner, targs))
+    return name
+
+
+def request_closure(g: Gen, f: Func, link: str) -> str:
+    """And of a closure of a generic function's instance, for the same arguments."""
+    name = instance_link(g, link, list(BOUND.values()))
+    if name not in g.requested:
+        g.requested[name] = True
+        g.pending.append(ClosureInstance(name, f, dict(BOUND), g.cur_file))
+    return name
+
+
+def instance_link(g: Gen, base: str, targs: list[Ty]) -> str:
+    return f"{base}[{ty_names(g, tuple(targs))}]"
+
+
+def constrained_args(constrained: list[bool], targs: list[Ty]) -> list[Ty]:
+    return [t for t, c in zip(targs, constrained) if c]
+
+
+def combination[T](line: int, instances: list[tuple[list[Ty], T]], key: list[Ty]) -> T:
+    for targs, body in instances:
+        if targs == key:
+            return body
+    raise Unsupported("this combination of a constrained generic's type arguments in the VM", line)
 
 
 def base_ty(t: Ty) -> Ty:
@@ -95,8 +389,9 @@ def base_ty(t: Ty) -> Ty:
             return ANY  # a dict of dynamic code: its keys and values Anys
         case TEnum():
             return INT
-        case TVar():
-            raise NotPorted("generic functions")
+        case TVar(name):
+            u = bound_type(name)
+            return t if u is None else base_ty(u)
         case _:
             return t
 
@@ -119,9 +414,9 @@ def is_adict(t: Ty) -> bool:
 
 
 def is_typed_dict(t: Ty) -> bool:
-    match t:
-        case TDict(k, _):
-            return dict_key_ok(k)
+    match base_ty(t):
+        case TDict():
+            return not is_adict(t)
         case _:
             return False
 
@@ -209,6 +504,9 @@ def narrow_kind(t: Ty) -> int:
                     return 11
                 case _:
                     return 0
+        case TVar(var):
+            u = bound_type(var)
+            return 0 if u is None else narrow_kind(u)
         case _:
             return 0
 
@@ -253,6 +551,9 @@ def enum_of(g: Gen, t: Ty) -> Enum | None:
             return None if is_flag(e) else e
         case TLiteral(b, _):
             return enum_of(g, b)
+        case TVar(name):
+            u = bound_type(name)
+            return None if u is None else enum_of(g, u)
         case _:
             return None
 
@@ -265,6 +566,9 @@ def flag_of(g: Gen, t: Ty) -> Enum | None:
             return e if is_flag(e) else None
         case TLiteral(b, _):
             return flag_of(g, b)
+        case TVar(name):
+            u = bound_type(name)
+            return None if u is None else flag_of(g, u)
         case _:
             return None
 
@@ -343,8 +647,9 @@ def union_member_ok(g: Gen, t: Ty) -> bool:
             return not is_flag(g.program.enums[i])
         case TTupleOf(e):
             return union_member_ok(g, e)
-        case TVar():
-            raise NotPorted("generic functions")
+        case TVar(name):
+            u = bound_type(name)
+            return u is not None and union_member_ok(g, u)
         case _:
             return False
 
@@ -370,6 +675,9 @@ def typed_inside(g: Gen, t: Ty) -> bool:
             return typed_inside(g, e)
         case TTuple(ts) | TUnion(ts):
             return any(typed_inside(g, u) for u in ts)
+        case TVar(name) if name in BOUND:
+            r = resolve(g, t)
+            return r != t and typed_inside(g, r)
         case _:
             return False
 
@@ -503,13 +811,15 @@ def class_desc(g: Gen, c: Cls) -> int:
     return g.image.add_type(f"c{k}", [7, k])
 
 
-def flat_union(t: Ty, out: list[Ty]) -> None:
+def flat_union(g: Gen, t: Ty, out: list[Ty]) -> None:
     match t:
         case TUnion(ts):
             for u in ts:
-                flat_union(u, out)
+                flat_union(g, u, out)
         case TOptional(u):
-            flat_union(u, out)
+            flat_union(g, u, out)
+        case TVar(name) if name in BOUND and resolve(g, t) != t:
+            flat_union(g, resolve(g, t), out)
         case _:
             out.append(t)
 
@@ -519,7 +829,7 @@ def any_of(g: Gen, members: list[Ty], line: int) -> int:
     Anys) where one has something typed inside, else any Any."""
     ts: list[Ty] = []
     for m in members:
-        flat_union(m, ts)
+        flat_union(g, m, ts)
     im = g.image
     if not any(typed_inside(g, t) for t in ts):
         return im.add_type("a", [13])
@@ -542,8 +852,14 @@ def any_of(g: Gen, members: list[Ty], line: int) -> int:
     return im.add_type("A" + commas(out), [18, len(out)] + out)
 
 
-def member_kind(g: Gen, m: Ty, line: int) -> int:
-    """The type that ANYIS tests for a union's member m: a dict and a set held as Anys by their kind."""
+def member_kind(g: Gen, named: Ty, line: int) -> int:
+    """The type that ANYIS tests for a union's member: a dict and a set held as Anys by their kind."""
+    m = named
+    match named:
+        case TVar(name):
+            m = BOUND.get(name, named)
+        case _:
+            pass
     match m:
         case TDict() if is_adict(m):
             return g.image.add_type("k0", [19], 0)
@@ -586,13 +902,13 @@ def class_link(g: Gen, c: Cls) -> str:
     d = c.origin
     if d is not None and len(c.targs) == 0:
         return f"{d.module}.{d.name}"  # a class's Self
-    if d is not None or len(c.tparams) > 0:
-        raise NotPorted("generic classes")
+    if d is not None:
+        return f"{d.module}.{d.name}[{ty_names(g, tuple(c.targs))}]"
     return f"{c.module}.{c.name}"
 
 
 def classref(g: Gen, c: Cls) -> int:
-    return g.image.classrefs.intern(class_link(g, c))
+    return g.image.classrefs.intern(class_link(g, inst(g, c)))
 
 
 # -- types as text, and as reflection has them ------------------------------------------------------------
