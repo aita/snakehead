@@ -885,7 +885,8 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
       Implicit.start_run ~reuse;
       Implicit.active := true;
       let again () = !Implicit.reused > 0 in
-      match check (List.map (fun (u : unit_in) -> u.ast) units) with
+      match (try check (List.map (fun (u : unit_in) -> u.ast) units)
+             with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
       | () ->
         Implicit.active := false;
         if again () then loop n false

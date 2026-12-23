@@ -2415,6 +2415,7 @@ and load_program_once ~again ~project source : program =
               Hashtbl.replace checked v.pyname m) members ms
         | Some _ -> ()) st.order;
     let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
+    if !Implicit.active then Implicit.run_postponed ();
     Check.recheck_attributes ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();

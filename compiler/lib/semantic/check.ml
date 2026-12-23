@@ -1846,6 +1846,7 @@ and field_access fs loc (b : expr) attr =
         | Some why -> error loc "%s" why
         | None -> (
           match field_of_implicit_init c attr with
+          | Some why when !Implicit.active -> raise (Implicit.Unfilled (loc, why, !Syntax.Diag.file))
           | Some why -> error loc "%s" why
           | None ->
             frame_summary_attribute loc c attr;
@@ -8045,9 +8046,14 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
     try check_stmt_ fs st with
     | Implicit.Pending k when (match Implicit.current () with Some i -> i.key = k | None -> false) ->
       (Option.get (Implicit.current ())).skipped <- true; []
-    | Syntax.Diag.Error (l, msg) when !Implicit.unresolved > 0 ->
+    | (Syntax.Diag.Error _ | Implicit.Unfilled _) as ex
+      when !Implicit.unresolved > 0 && (match ex with Implicit.Unfilled _ -> not !Implicit.in_root | _ -> true) ->
       (* a partial type not settled yet may be why: left out until it is *)
-      if !Implicit.swallowed = None then Implicit.swallowed := Some (l, msg, !Syntax.Diag.file);
+      if !Implicit.swallowed = None then
+        Implicit.swallowed := (match ex with
+            | Syntax.Diag.Error (l, msg) -> Some (l, msg, !Syntax.Diag.file)
+            | Implicit.Unfilled (l, msg, f) -> Some (l, msg, f)
+            | _ -> None);
       Syntax.Diag.file := file;
       (* its blocks still run: a use there may settle the partial type (`if x is None: x = v`) *)
       (match st.s with
@@ -11568,10 +11574,23 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
                     error m.mloc "the property %s of %s has the name of a field of its base class %s: not supported yet (make it a property of %s too)" m.mname cls.cname o.cname o.cname)
                   (field_owner b m.mname)) cls.base) cls.methods) classes;
   dc_factories classes;
+  (* what an inference run checks of itself, not for a call: where it reads a field of a class nothing
+     has made yet, it is put off to the end of the run, and checked in its module again then *)
+  let md = !cur_mod and top = !W.module_body in
+  let root f =
+    if not !Implicit.active then f ()
+    else Implicit.root (fun () ->
+        let saved = !cur_mod and saved_top = !W.module_body in
+        enter_mod md; W.module_body := top;
+        let back () = W.module_body := saved_top; enter_mod saved in
+        match f () with
+        | () -> back ()
+        | exception (Syntax.Diag.Error _ as ex) -> raise ex
+        | exception ex -> back (); raise ex) in
   List.iter (fun (cls, _, _) ->
       (* a Protocol's methods are signatures only *)
       if cls.ckind <> CKProtocol then
-        List.iter (fun m -> if m.mname <> "__init__" && not (implicit_meth m) && not (made_implicitly cls) then m.mbody <- check_method menv cls m) cls.methods) classes;
+        List.iter (fun m -> if m.mname <> "__init__" && not (implicit_meth m) && not (made_implicitly cls) then root (fun () -> m.mbody <- check_method menv cls m)) cls.methods) classes;
   (* a cycle's other modules may have followed one of this module's classes first: its
      __init__'s closures are this module's *)
   let foreign = match Hashtbl.find_opt foreign_method_closures !cur_mod with
@@ -11589,7 +11608,10 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
       let body = Fun.protect ~finally:(fun () ->
           if cls_enum <> None then
             match saved_cls with Some g -> Hashtbl.replace menv.globals "cls" g | None -> Hashtbl.remove menv.globals "cls")
-          (fun () -> if implicit_func fn then [] else check_function menv fn) in
+          (fun () ->
+             let body = ref [] in
+             if not (implicit_func fn) then root (fun () -> body := check_function menv fn);
+             !body) in
       fn.body <- body;
       closures := !closures @ List.map (fun c -> (c, fn)) mctx.closures;
       mctx.closures <- []) funcs;
@@ -11598,7 +11620,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
   if !Implicit.active then begin
     let written ps = List.for_all (fun p -> not (Implicit.is_placeholder p.pty)) ps in
     List.iter (fun fn ->
-        if implicit_func fn && written fn.fsig.params then
+        if implicit_func fn && written fn.fsig.params then root @@ fun () ->
           ignore (template_instance fn.floc_ ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv ~mod_name:fn.fmod ~self_cls:None
                     ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None)
                     (List.map (fun p -> p.pty) fn.fsig.params))) funcs;
@@ -11606,9 +11628,9 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
     List.iter (fun (cls, _, _) ->
         if (generic_of cls).fields_done && cls.tparams = [] then
           List.iter (fun m ->
-              if implicit_meth m && m.mname <> "__init__" && written m.msig.params then
+              if implicit_meth m && m.mname <> "__init__" && written m.msig.params then root @@ fun () ->
                 ignore (instantiate_method fs0 m.mloc m (List.map (fun p -> p.pty) m.msig.params))
-              else if m.mname <> "__init__" && not (implicit_meth m) && made_implicitly cls && cls.ckind <> CKProtocol then
+              else if m.mname <> "__init__" && not (implicit_meth m) && made_implicitly cls && cls.ckind <> CKProtocol then root @@ fun () ->
                 m.mbody <- check_method menv cls m) cls.methods) classes;
     mctx.closures <- []
   end;

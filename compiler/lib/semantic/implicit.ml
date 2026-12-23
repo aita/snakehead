@@ -24,6 +24,36 @@ exception Restart
 (* A recursive call of an instance whose result is not known yet. *)
 exception Pending of string
 
+(* A field read whose class nothing has made yet in this run: its __init__'s parameters, and so the
+   field's type, are filled by a call the run has not reached (one of another module's, or main's).
+   The place, the error if none comes, and its file. *)
+exception Unfilled of A.loc * string * string
+
+(* The run's roots that met one, to be checked again once every module has been: each with what
+   checks it (Check.check_bodies). *)
+let postponed : (unit -> unit) list ref = ref []
+let in_root = ref false
+
+(* A root checked, or put off. *)
+let root f =
+  let was = !in_root in
+  in_root := true;
+  Fun.protect ~finally:(fun () -> in_root := was) (fun () -> try f () with Unfilled _ -> postponed := f :: !postponed)
+
+(* The roots put off, until none is left or none gets further: then the first one's error. *)
+let rec run_postponed () =
+  match List.rev !postponed with
+  | [] -> ()
+  | fs ->
+    postponed := [];
+    List.iter root fs;
+    if List.length !postponed < List.length fs then run_postponed ()
+    else begin
+      let first = List.hd fs in
+      postponed := [];
+      first ()
+    end
+
 (* One instance of an implicit template: its function, its argument types (by parameter), its
    result once checked. *)
 type inst = {
@@ -210,7 +240,7 @@ let replayed key (e : entry) ~(fields : (cls * field) list) ~(done_ : cls list) 
 let reset_run () =
   Hashtbl.reset wanted;
   Hashtbl.reset instances; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
-  Hashtbl.reset called; unresolved := 0; swallowed := None; hints := []
+  Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
 
 (* A run starts: what the run before recorded is what this one may reuse. *)
 let start_run ~reuse:r =

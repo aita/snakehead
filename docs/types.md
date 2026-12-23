@@ -836,6 +836,9 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `__init__` declares the fields), `super().__init__`, function values (a placeholder type per
   function, a lambda or a nested `def`, each call an instance) and generators (their yields)
   go the same way. The roots are the templates whose parameters are all written (`main`).
+  A root that reads a field of a class nothing has made yet (its `__init__`'s parameters, and so
+  the field's type, are filled by a call in a module checked later, or in `main`) is put off to the end
+  of the run (`Implicit.postponed`); it is an error only where no call of the program makes the class.
   A call is typed by its instance's own result, narrower than the signature that joins every
   call's (`to_base(Sub())` is a `Sub` where `to_base(None)` makes the result `Sub | None`), so
   an inference run does not reject `x is None` of a value that is never None: the final check,
