@@ -393,9 +393,14 @@ let host_optional_value = function
   | TUnion [ (TInt | TFloat | TBool | TStr | TFixed _); TNone ] -> true
   | _ -> false
 
-let host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
+let rec host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
   List.map2 (fun ((p : param), (h : expr)) (a, k) ->
       match (p.pty, h.e) with
+      (* a span (Host_spans): made where the arguments were lowered (lcall_args); the VM's glue has the
+         list the VM gives ([h] stands for a word it read) *)
+      | _, None_ when Semantic.Host_spans.item p <> None ->
+        C.Call (C.Dot (C.Call (C.Id ("snakehead::host_items<" ^ host_cty (Option.get (Semantic.Host_spans.item p)) ^ ">"), [ a ]), "span"), [])
+      | _ when Semantic.Host_spans.item p <> None -> a
       (* an ffi wrapper takes the snakehead::Int, which it checks against the C type as cffi
          does: made here, before the host call, which may not allocate (a big int) *)
       | TInt, _ when ffi -> if k = KInt then a else C.Call (C.Id "snakehead::Int", [ a ])
@@ -410,6 +415,31 @@ let host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (
          is an OverflowError and the function is not called (snakehead::host_int) *)
       | TInt, _ when k = KInt -> C.Call (C.Id "snakehead::host_int", [ a ])
       | _ -> a) (List.combine params args) kargs
+
+(* The C++ type a host's function takes a value of type [t] as *)
+and host_cty (t : ty) =
+  match t with
+  | TStr -> "std::string_view"
+  | TInt -> "std::int64_t"
+  | t -> cty t
+
+(* A span argument from its items, lowered and in order (which are spread), or from a value whose
+   items are known when it runs *)
+let host_span t (items : ((expr * bool) * (C.expr * ik)) list) =
+  let x = host_cty t in
+  let one (h : expr) k =
+    List.hd (host_args [ { pname = ""; pty = t; pdefault = None; pvar = Semantic.Context.new_var "" t; pkind = Positional } ] [ h ] [ k ]) in
+  let made f cs = C.Call (C.Dot (f cs, "span"), []) in
+  if items = [] then C.Call (C.Id ("snakehead::host_none<" ^ x ^ ">"), [])
+  else if List.exists (fun ((_, spread), _) -> spread) items then
+    match items with
+    | [ (({ ty = TList _ | TTupleOf _; _ }, _), (c, _)) ] -> made (fun cs -> C.Call (C.Id ("snakehead::host_items<" ^ x ^ ">"), cs)) [ c ]
+    | _ ->
+      made (fun cs -> C.Call (C.Id ("snakehead::host_items<" ^ x ^ ">"), C.Id "snakehead::HostParts()" :: cs))
+        (List.map (fun ((h, spread), (c, k)) -> if spread then C.Call (C.Id "snakehead::spread", [ c ]) else one h (c, k)) items)
+  else
+    made (fun cs -> C.Braced (Some (Printf.sprintf "snakehead::host_array<%s, %d>" x (List.length cs)), [ C.Braced (None, cs) ]))
+      (List.map (fun ((h, _), k) -> one h k) items)
 
 (* host_call or host_call_allocating, traced (snakehead-formal build): snakehead::trace's, the name first *)
 let traced_via via = if via = "snakehead::host_call_allocating" then "snakehead::host_trace::host_call<true>" else "snakehead::host_trace::host_call<false>"
@@ -443,14 +473,40 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
      it), a host call as a non-virtual method's is *)
-  let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
-  let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name) in
-  let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
+  (* a special method (`@cpp("ns::Pads::len") def __len__`) has a C++ name of its own; it is called on
+     the object as its host class's, since a script class deriving from that may have a member of the name *)
+  let unchecked = Hashtbl.find_opt host_unchecked x.cpp in
+  let on_class = is_host_special m || (match unchecked with Some u -> u == m | None -> false) in
+  let owner () = String.sub x.cpp 0 (String.length x.cpp - String.length (last_part x.cpp) - 2) in
+  let claimed (m : meth) text = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ text ]) else text in
+  let is_item = is_host_special m && m.mname = "__getitem__" in
+  let target =
+    if is_item then begin
+      (* o[i]: the length, the index put in range, the item: one host call. An index out of range is this
+         function's own error, not the host's: a claim @noraise is of the host's at() alone *)
+      let len = match find_method m.mcls "__len__" with
+        | Some { mhost = Some l; _ } -> last_part l.cpp
+        | _ -> internal "%s: a __getitem__ without a __len__" x.cpp in
+      let at = last_part x.cpp in
+      let item = match unchecked with
+        | Some ({ mnoraise = Some _; _ } as u) ->
+          Cppgen.Emit.expr (C.Call (claimed u (C.Id (Printf.sprintf "[](%s* p, std::int64_t k) { return p->%s(k); }" (owner ()) at)), [ C.Id "o"; C.Id "i" ]))
+        | _ -> Printf.sprintf "o->%s(i)" at in
+      C.Id (Printf.sprintf "[](%s* o, std::int64_t i) { return snakehead::host_in_range(i, o->%s()) ? %s : decltype(o->%s(i))(); }"
+              (owner ()) len item at)
+    end
+    else if on_class then
+      claimed m (C.Id (Printf.sprintf "[](%s* o, auto... a) { return o->%s(a...); }" (owner ()) (last_part x.cpp)))
+    else
+      let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
+      claimed m (C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name)) in
   if m.mvirtual && not super then
     if !Lctx.host_trace then C.Call (C.Id "snakehead::host_trace::host_method_virtual", C.Id (c_string x.cpp) :: target :: recv :: List.map fst kargs)
     else C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
   else begin
-    let cargs = host_args m.msig.params args kargs in
+    let cargs = match kargs with
+      | [ (i, KInt) ] when is_item -> [ C.Call (C.Id "snakehead::host_index", [ i ]) ]
+      | _ -> host_args m.msig.params args kargs in
     let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
     let call = if !Lctx.host_trace then C.Call (C.Id (traced_via via), C.Id (c_string x.cpp) :: target :: recv :: cargs)
       else C.Call (C.Id via, target :: recv :: cargs) in
@@ -812,6 +868,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x then KInt else KRaw
+    | Method m when is_host_special m && m.mname = "__len__" -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
   let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
   if (not top) && raises && e.ty <> TNone then begin
@@ -1268,6 +1325,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
         if op = NotEq then C.Un ("!", eq) else eq
       else
+      match find_method c "__eq__" with
+      | Some ({ mhost = Some x; _ } as m) ->
+        (* a host's eq(), of an object and itself too, as CPython calls __eq__ *)
+        let eq = host_method_call m x (match a.e with Self -> self_expr fx | _ -> ca) [ b ] [ (cb, kb) ] in
+        if op = NotEq then C.Un ("!", eq) else eq
+      | _ ->
       let call name (m : meth option) =
         let arg = match m with
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
@@ -1911,8 +1974,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       C.Call (mark (match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
-       std::string_view) *)
-    | Ctor (c, site) when c.chost <> None -> ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
+       std::string_view), also as the constructor of a script class that has no __init__ of its own *)
+    | Ctor (c, site) when c.chost <> None || (match find_method c "__init__" with Some { mhost = Some _; _ } -> true | _ -> false) ->
+      ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
     | Ctor (c, site) when cargs <> [] && Hashtbl.find_opt exception_sites site = Some Boxed && subclass c Semantic.Exceptions.base_exc ->
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
@@ -1926,12 +1990,29 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
    becomes a temporary. The statements before them, the receiver (with its C++), and each
    argument's C++ and int kind by parameter. *)
 and lcall_args fx sx callee (args : expr list) order =
+  match Semantic.Host_spans.flatten callee args order with
+  | Some (flat, flat_order, places) ->
+    (* (the items evaluated as arguments of their own, then the spans made of them in the call) *)
+    let names = List.map (fun _ -> "") flat in
+    let names = match callee with Method _ | Super _ -> "self" :: List.tl names | _ -> names in
+    let pre, recv, kargs = lcall_places fx sx callee names flat flat_order in
+    let at = Array.of_list (List.combine flat kargs) in
+    (pre, recv, List.map (function
+         | Semantic.Host_spans.At k -> snd at.(k)
+         | Span (t, ks) -> (host_span t (List.map (fun (k, spread) -> let x, c = at.(k) in ((x, spread), c)) ks), KNone)
+         | Value (t, k) ->
+           let _, (c, _) = at.(k) in
+           (C.Call (C.Dot (C.Call (C.Id ("snakehead::host_items<" ^ host_cty t ^ ">"), [ c ]), "span"), []), KNone)) places)
+  | None ->
   let params = match callee with
     | Func f | Generic (f, _) -> List.map (fun p -> p.pname) f.fsig.params
     | Method m | GenericMethod (m, _) | Super m -> "self" :: List.map (fun p -> p.pname) m.msig.params
     | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
   in
+  lcall_places fx sx callee params args order
+
+and lcall_places fx sx callee params (args : expr list) order =
   let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in
   let arr = Array.of_list args in
   let recv, rest_order = match callee with

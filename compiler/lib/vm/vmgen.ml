@@ -224,6 +224,7 @@ and host_item_ok (t : ty) =
 
 let host_check_sig loc what (params : param list) ret =
   List.iter (fun (p : param) ->
+      let p = Semantic.Host_spans.wire p in
       if not (host_type_ok ~result:false p.pty) then
         unsupported loc "%s taking a %s in the VM" what (ty_name p.pty)) params;
   if not (host_type_ok ~result:true ret) then
@@ -986,6 +987,30 @@ let unbound_check (x : expr) (v : var) =
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   | _ -> None
 
+(* The host's __eq__ of a class (snakehead_operators) *)
+let host_eq (c : cls) = match find_method c "__eq__" with Some m when is_host_special m -> Some m | _ -> None
+
+(* The VM's own lists, dicts and sets compare and hash objects by its records of the program's classes,
+   which a host's eq() and hash() are not in yet: refused, not compared by identity *)
+let no_host_eq (x : expr) =
+  let first t = List.find_opt (fun c -> host_eq c <> None) (Semantic.Runtime_calls.classes_in t) in
+  let refuse (t : ty) what =
+    match first t with
+    | Some c -> unsupported x.loc "%s, whose objects a host's __eq__ compares, %s (== of two objects is)" c.cname what
+    | None -> () in
+  (match base_ty x.ty with
+   | TDict (k, _) | TDictView (_, k, _) -> refuse k "as a dict's keys"
+   | TSet t | TFrozenSet t -> refuse t "as a set's elements"
+   | _ -> ());
+  match x.e with
+  | Compare (_, { ty = TClass c; _ }, _) when host_eq c <> None -> ()
+  | Compare ((A.Eq | A.NotEq), a, _) -> refuse a.ty "inside values compared by =="
+  | Chain (xs, ops) when List.exists (fun o -> o = A.Eq || o = A.NotEq) ops -> List.iter (fun (y : expr) -> refuse y.ty "in a chained comparison") xs
+  | Call (Builtin { bk = Contains _; _ }, xs, _) -> List.iter (fun (y : expr) -> refuse y.ty "searched for by `in`") xs
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::py_contains" | "snakehead::py_remove" | "snakehead::py_index" | "snakehead::py_count"); _ }; _ }, xs, _) ->
+    List.iter (fun (y : expr) -> refuse y.ty "searched for in a list or a tuple") xs
+  | _ -> ()
+
 let rec expr fc (x : expr) : int =
   match x.e with
   | Local v when unbound_check x v <> None -> let t = temp x.loc fc in into fc (Option.get (unbound_check x v)) t; t
@@ -1036,6 +1061,7 @@ and keeps fc d (xs : expr list) =
 
 and into fc (x : expr) d =
   let loc = x.loc in
+  no_host_eq x;
   let fresh = fc.fresh = d in
   fc.fresh <- -1;
   let saved = fc.top in
@@ -1177,6 +1203,10 @@ and into fc (x : expr) d =
    | Not a -> let r = cond fc a in abc fc "NOT" d r 0
    | ToFloat a -> let r = expr fc a in abc fc "I2F" d r 0
    | Truth a -> let r = expr fc a in abc fc "TRUTH" d r 0; word fc (type_index loc a.ty)
+   | Compare (((A.Eq | A.NotEq) as o), ({ ty = TClass c; _ } as a), b) when host_eq c <> None ->
+     (* a host's eq(), called as a method is *)
+     let eq = { x with e = Call (Method (Option.get (host_eq c)), [ a; b ], [ 0; 1 ]) } in
+     into fc (if o = A.Eq then eq else { x with e = Not eq }) d
    | Compare (o, a, b) -> compare fc loc o a b d
    | Chain (xs, os) ->
      (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)
@@ -1736,13 +1766,14 @@ and call fc loc ty callee args order d =
        | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, args))
        | None -> (callee, args))
     | _ -> (callee, args) in
+  let args = Semantic.Host_spans.as_lists callee args in
   match callee with
   | Func ({ extern = Some x; _ } as f) ->
     (* a host function: the glue's native (Host_glue), its arguments' words in a window *)
     host_check loc f;
     if List.length args <> List.length f.fsig.params then unsupported loc "this call of a host function in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) f.fsig.params @ [ f.fsig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types f.fsig.params @ [ f.fsig.ret ]));
     word fc (native (host_native (Host_glue.Fn (f, x))));
     if base <> d then abc fc "MOV" d base 0
   | Method ({ mhost = Some x; _ } as m) ->
@@ -1751,7 +1782,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.Meth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Super ({ mhost = Some x; _ } as m) ->
@@ -1759,7 +1790,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.SuperMeth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) when is_host_class c ->
@@ -1768,7 +1799,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
     if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) params @ [ TClass c ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types params @ [ TClass c ]));
     word fc (native (host_native (Host_glue.New c)));
     if base <> d then abc fc "MOV" d base 0
   | Func f ->

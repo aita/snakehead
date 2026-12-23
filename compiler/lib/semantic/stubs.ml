@@ -33,10 +33,6 @@ let setter_of (ds : A.expr list) =
   List.find_map (fun (d : A.expr) ->
       match d.desc with A.Attribute ({ desc = A.Name n; _ }, "setter") -> Some n | _ -> None) ds
 
-(* The last part of a C++ qualified name. *)
-let last_part q =
-  match String.rindex_opt q ':' with Some i -> String.sub q (i + 1) (String.length q - i - 1) | None -> q
-
 (* The definitions of stubs left out: "module.name" -> why. *)
 let unusable : (string, string) Hashtbl.t = Hashtbl.create 8
 
@@ -45,8 +41,22 @@ let cache : (string, (string, global) Hashtbl.t * host_import) Hashtbl.t = Hasht
 
 (* The names a stub module defines, and where its C++ comes from ([signature]: the checker's,
    for its functions and methods). *)
-(* A host function or method takes its parameters by position or keyword: C++ has no *args. *)
-let plain (s : signature) = List.for_all (fun p -> p.pkind = Positional) s.params
+(* Why a host function or method cannot have these parameters: *args and `T | list[T]` are a
+   std::span<const T> in its C++ (Host_spans), of values that cross as themselves; `/` and **kwargs
+   are not supported. *)
+let unusable_params ~reenters (s : signature) =
+  let rec crosses = function
+    | TInt | TFloat | TBool | TStr | TFixed _ -> true
+    | TClass { chost = Some _; _ } -> true
+    | TLiteral (t, _) -> crosses t
+    | _ -> false in
+  List.find_map (fun p ->
+      match (p.pkind, Host_spans.item p) with
+      | (PosOnly | KwArgs), _ -> Some "a host function with / or ** parameters is not supported"
+      | _, Some t when not (crosses t) -> Some (Printf.sprintf "%s: a host function takes several values of a number, a bool, a str or a host class" p.pname)
+      | _, Some _ when reenters -> Some (p.pname ^ ": a host function that re-enters script code takes no *args and no T | list[T], whose items its C++ sees in place")
+      | _ -> None) s.params
+let plain (s : signature) = unusable_params ~reenters:false s = None
 
 (* The type an annotation names, read as a function's return type is. *)
 let ann_type ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) ~loc senv (ann : A.expr) =
@@ -136,16 +146,50 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                 Hashtbl.replace host_setters gcpp setter
               | _ -> bad st "%s.%s: a host property's setter takes self and one value of the property's type, and returns None" c.cname n)
             | A.FunctionDef f -> (
-              match signature ~loc:st.sloc senv f ~is_method:true with
+              (* a special method the language's operations call names its C++ method: `@cpp("ns::Pads::len")`
+                 (`__iter__` has none: it is what mypy reads, and a loop goes by __len__ and __getitem__) *)
+              let special = f.fname <> "__init__" && String.starts_with ~prefix:"__" f.fname && has_decorator "cpp" f.decorators in
+              (* (`other: object` of an __eq__ is the class, as in a class of the program's) *)
+              fctx.eq_other <- (if special then Some cls else None);
+              match Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~loc:st.sloc senv f ~is_method:true) with
+              | exception Syntax.Diag.Error (_, why) when special -> bad st "%s.%s: %s" c.cname f.fname why
               | exception Syntax.Diag.Error _ -> ()   (* types Snakehead does not support yet *)
-              | msig when not (plain msig) -> ()
+              | msig when not (plain msig) -> if special then bad st "%s.%s takes plain parameters" c.cname f.fname
               | msig ->
+                let own = Option.get cls.chost ^ "::" ^ f.fname in
+                let cpp = if special then cpp_name st.sloc f.decorators else own in
+                if special then begin
+                  if last_part cpp = f.fname then
+                    bad st "%s.%s: @cpp names the C++ method the operation calls (%s::len)" c.cname f.fname (Option.get cls.chost);
+                  if List.exists (fun d -> has_decorator d f.decorators) [ "virtual"; "property"; "reenters"; "not_overridable" ] then
+                    bad st "%s.%s: a special method of a host class is not virtual, no property and does not re-enter script code" c.cname f.fname;
+                  let shape ok text = if not ok then bad st "%s.%s must be `%s`" c.cname f.fname text in
+                  (match f.fname with
+                   | "__len__" -> shape (msig.params = [] && msig.ret = TInt) "def __len__(self) -> int"
+                   | "__getitem__" ->
+                     shape (match msig.params with [ { pty = TInt; pdefault = None; _ } ] -> msig.ret <> TNone | _ -> false)
+                       "def __getitem__(self, index: int) -> T";
+                     if (match find_method cls "__len__" with Some l -> not (is_host_special l) | None -> true) then
+                       bad st "%s.__getitem__ needs a __len__ with its @cpp above it: the index is tested against it" c.cname
+                   | "__eq__" ->
+                     shape (match msig.params with [ { pty = TClass k; pdefault = None; _ } ] -> k == cls && msig.ret = TBool | _ -> false)
+                       "def __eq__(self, other: object) -> bool"
+                   | "__hash__" ->
+                     shape (msig.params = [] && msig.ret = TInt) "def __hash__(self) -> int";
+                     if (match find_method cls "__eq__" with Some e -> not (is_host_special e) | None -> true) then
+                       bad st "%s.__hash__ needs an __eq__ with its @cpp above it: equal objects have equal hashes" c.cname
+                   | "__neg__" -> shape (msig.params = [] && msig.ret <> TNone) "def __neg__(self) -> T"
+                   | n when List.mem_assoc n Dunders.host_reflected || List.exists (fun (_, r) -> r = n) Dunders.host_reflected ->
+                     shape (match msig.params with [ { pdefault = None; _ } ] -> msig.ret <> TNone | _ -> false)
+                       (Printf.sprintf "def %s(self, other: T) -> R" n)
+                   | n -> bad st "%s.%s: a host class has no %s of its own yet (%s are supported)" c.cname n n
+                            "__len__, __getitem__, __eq__, __hash__, __neg__, and + - * with their reflected forms")
+                end;
                 (* called through snakehead::host_call (SPEC.md 5.2 B17); a host method cannot
                    re-enter script code (B19: stubgen leaves such a method out) *)
                 if has_decorator "reenters" f.decorators then
                   bad st "%s.%s: a host method cannot be @reenters: make it a host function (SPEC.md 5.2 B19)" c.cname f.fname;
-                let mhost = Some { cpp = Option.get cls.chost ^ "::" ^ f.fname; reenters = false;
-                                   allocates = has_decorator "allocates" f.decorators } in
+                let mhost = Some { cpp; reenters = false; allocates = has_decorator "allocates" f.decorators } in
                 (* a read-only property: `obj.name` calls the method (it takes self alone) *)
                 if has_decorator "property" f.decorators then begin
                   if msig.params <> [] || has_decorator "virtual" f.decorators then
@@ -159,13 +203,25 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                     | Some ("not_overridable", [ { desc = A.Constant (A.Str why); _ } ]) ->
                       Hashtbl.replace host_no_override (Option.get cls.chost ^ "::" ^ f.fname) why
                     | _ -> ()) f.decorators;
-                cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
-                                                 mast = f; mraises = []; mfails = true;
-                                                 mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
-                                                 (* @noraise (SPEC.md 5.2 B5): the host's implementation
-                                                    raises nothing, and every script override is checked *)
-                                                 mnoalloc = None; mnoraise = (if has_decorator "noraise" f.decorators then Some st.sloc else None);
-                                                 munsafe = None; mhost; mmono = [] } ])
+                let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
+                          mast = f; mraises = []; mfails = true;
+                          mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
+                          (* @noraise (SPEC.md 5.2 B5): the host's implementation
+                             raises nothing, and every script override is checked *)
+                          mnoalloc = None; 
+                          (* (__eq__ and __hash__ run inside a list's or a dict's search, where nothing
+                             tests for an exception) *)
+                          mnoraise = (if has_decorator "noraise" f.decorators || special && List.mem f.fname [ "__eq__"; "__hash__" ] then Some st.sloc else None);
+                          munsafe = None; mhost; mmono = [] } in
+                let m =
+                  if not (special && f.fname = "__getitem__") then m
+                  else begin
+                    Hashtbl.replace host_unchecked cpp { m with mname = last_part cpp };
+                    (* o[i] raises an IndexError of its own, whatever at() claims, and what len() may raise *)
+                    let len_claimed = match find_method cls "__len__" with Some { mnoraise = Some _; _ } -> true | _ -> false in
+                    { m with mraises = [ List.assoc "IndexError" Exceptions.classes ]; mnoraise = (if len_claimed then m.mnoraise else None) }
+                  end in
+                cls.methods <- cls.methods @ [ m ])
             | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
               (* a field: the C++ member of that name, read and written directly *)
               match ann_type ~signature ~loc:st.sloc senv ann with
@@ -180,8 +236,9 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
       | A.FunctionDef f -> (
         match signature ~loc:s.sloc senv f ~is_method:false with
         | exception Syntax.Diag.Error (_, why) -> Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) why
-        | fsig when not (plain fsig) ->
-          Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) "a host function with /, * or *args parameters is not supported"
+        | fsig when unusable_params ~reenters:(has_decorator "reenters" f.decorators) fsig <> None ->
+          Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname)
+            (Option.get (unusable_params ~reenters:(has_decorator "reenters" f.decorators) fsig))
         | fsig ->
           if has_decorator "noraise" f.decorators then
             error A.no_loc "%s:%d: %s: @noraise is for a host class's methods (SPEC.md 5.2 B5), not a host function"
@@ -214,4 +271,8 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
 let load ~signature (spec : Project.stubspec) =
   match Hashtbl.find_opt cache spec.output with
   | Some r -> r
-  | None -> let r = read ~signature spec in Hashtbl.replace cache spec.output r; r
+  | None ->
+    let signature ~loc senv f ~is_method =
+      Decl.host_stub := true;
+      Fun.protect ~finally:(fun () -> Decl.host_stub := false) (fun () -> signature ~loc senv f ~is_method) in
+    let r = read ~signature spec in Hashtbl.replace cache spec.output r; r
