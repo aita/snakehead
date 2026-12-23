@@ -555,6 +555,13 @@ def default_toolchains() -> list[str]:
 # --gc-mini's default arena: the Pico's 128 KiB, doubled for 64-bit pointers
 MINI_ARENA = 256 << 10
 
+# Programs that --store-entry does not run, and why. T7's store entry puts what a module's variable
+# holds into the shared space, whose objects have no identity number yet (gc::identity(); with
+# threads, SPEC.md 5.3).
+STORE_ENTRY_NOT_RUN: dict[str, str] = {
+    "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
+}
+
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
@@ -656,6 +663,9 @@ def main() -> int:
     for program, py_file, snakehead_file, pargs in programs:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
+            continue
+        if args.store_entry and program in STORE_ENTRY_NOT_RUN:
+            rows.append(f"| {program} | | not run with the store entry: {STORE_ENTRY_NOT_RUN[program]} | | | |")
             continue
         needs = needs_python(py_file)
         if needs is not None and sys.version_info < needs:
