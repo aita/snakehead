@@ -25,22 +25,34 @@ from hir import (
     Handler,
     If,
     Index,
+    Leaf,
     Local,
+    Meth,
     Raise,
     Return,
     SetField,
     SetIndex,
     Simple,
     Stmt,
+    TAny,
+    TBool,
     TByteArray,
     TBytes,
+    TClass,
+    TCoro,
     TDict,
-    TDictView,
+    Test,
+    TGen,
+    TIter,
     TList,
+    TNone,
+    TOptional,
+    TPlain,
     Try,
     TStr,
     TTuple,
     TTupleOf,
+    TUnion,
     Ty,
     Unpack,
     Var,
@@ -50,8 +62,10 @@ from hir import (
     YieldFrom,
 )
 from image import NotPorted, Unsupported
-from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Loop
+from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop
 from vm_expr import (
+    any_box,
+    box_reg,
     expr,
     full_order,
     get_op,
@@ -61,27 +75,29 @@ from vm_expr import (
     lget,
     load_int,
     lset,
+    method_call,
     native,
     object_class,
+    runtime_call,
     str_expr,
     window,
 )
+from vm_iter import dict_walk_head, dict_walked
 from vm_layout import dc_link, family_tracked, field_index, mlink
 from vm_ops import (
     ADDI,
     CALL,
     DGET,
-    DLEN,
     DSET,
     FORGT,
     FORLT,
-    JFGEI,
     JFGTI,
     JFLTI,
     JMP,
     JT,
     LLEN,
     LOADI,
+    LOADK,
     LOADNIL,
     LOOP,
     MOV,
@@ -97,8 +113,9 @@ from vm_ops import (
     STRLEN,
     SUBI,
     TGET,
+    YIELD,
 )
-from vm_types import Gen, base_ty, classref, dict_key_ok, global_index, is_adict, is_set, type_index
+from vm_types import ANY, Gen, base_ty, classref, global_index, is_adict, is_set, is_typed_dict, ty_name, union_ok
 
 
 def stmts(g: Gen, code: Code, ss: list[Stmt]) -> None:
@@ -147,14 +164,6 @@ def is_bytearray(t: Ty) -> bool:
     match base_ty(t):
         case TByteArray():
             return True
-        case _:
-            return False
-
-
-def is_typed_dict(t: Ty) -> bool:
-    match t:
-        case TDict(k, _):
-            return dict_key_ok(k)
         case _:
             return False
 
@@ -288,10 +297,19 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
                 into(g, code, args[at], base + 1 + at)
             code.abc(CALL, base, 1 + len(args), 0)
             code.word(g.image.funcrefs.intern(dc_link(g, m.cls) if m.cls.dinit is m else mlink(m)))
-        case With():
-            raise NotPorted("with")
-        case Yield() | YieldFrom() | Await():
-            raise NotPorted("generators")
+        case With(manager, target, enter, leave, body):
+            with_(g, code, line, manager, target, enter, leave, body)
+        case Yield(x, target):
+            yield_(g, code, line, x, target)
+        case YieldFrom(x, target):
+            yield_from(g, code, line, x, target)
+        case Await(x, target):
+            match x.ty:
+                case TCoro():
+                    # a coroutine awaited: run inside this one, as yield from
+                    yield_from(g, code, line, x, target)
+                case _:
+                    raise NotPorted("hosts")
     code.top = saved
 
 
@@ -440,36 +458,6 @@ def reversed_range(g: Gen, code: Code, line: int, v: Var, a: Expr, z: Expr, k: E
     code.patch_here(loop.breaks)
 
 
-def view_mode(name: str) -> int:
-    match name:
-        case "keys" | "keys_view" | "$keys":
-            return 0
-        case "values" | "values_view" | "$values":
-            return 1
-        case _:
-            return 2
-
-
-def dict_walked(x: Expr) -> tuple[Expr, int] | None:
-    """A for loop's dict walked by position (a typed dict's, not dynamic code's): the dict and what each step
-    gives (0 its key, 1 its value, 2 the pair), for a dict or a view."""
-    if is_typed_dict(x.ty):
-        return (x, 0)
-    match x.e:
-        case Call(CBuiltin(Builtin("dict_view", view)), [d], _) if is_typed_dict(d.ty):
-            return (d, view_mode(view))
-        case Call(CBuiltin(Builtin("runtime", form="method", cpp=name)), [d], _) if is_typed_dict(d.ty):
-            if name in ("keys", "values", "items", "keys_view", "values_view", "items_view"):
-                return (d, view_mode(name))
-        case _:
-            pass
-    match base_ty(x.ty):
-        case TDictView():
-            raise NotPorted("dict views held")
-        case _:
-            return None
-
-
 def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: list[Stmt]) -> None:
     """Over a dict or a view of one, by position in its entries as CPython's dictiter (dict.next_pos): a key
     deleted and another added go on; its size checked at each step."""
@@ -488,36 +476,6 @@ def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: li
     code.loops.pop()
     code.patch(jf, code.here())
     code.patch_here(loop.breaks)
-
-
-def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty) -> tuple[int, int, int]:
-    """The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the loop's top, the
-    jump out at its end (to patch), and the register of the step's item."""
-    code.abc(DLEN, w + 3, w, 0)
-    code.abx(LOADI, w + 1, BIAS)
-    code.abc(MOV, w + 2, w + 3, 0)
-    zero = code.temp(line)
-    code.abx(LOADI, zero, BIAS)
-    c = code.temps(4, line)
-    top = code.here()
-    for k in range(4):
-        code.abc(MOV, c + k, w + k, 0)
-    native(g, code, c, 4, "dict.next_pos")
-    code.abc(MOV, w + 1, c, 0)
-    jf = code.jump_words(JFGEI, w + 1, zero, 0)
-    code.abc(MOV, c, w, 0)
-    code.abc(MOV, c + 1, w + 1, 0)
-    code.abx(LOADI, c + 2, mode + BIAS)
-    pair = 0
-    if mode == 2:
-        match base_ty(ty):
-            case TDict(key, value):
-                pair = type_index(g, TTuple((key, value)), line)
-            case _:
-                pass
-    code.abx(LOADI, c + 3, pair + BIAS)
-    native(g, code, c, 4, "dict.item_at")
-    return (top, jf, c)
 
 
 def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -> None:
@@ -630,8 +588,10 @@ def run_cleanups(g: Gen, code: Code, n: int) -> None:
                 code.word(5)
             case Handled(reg):
                 handling_leave(g, code, 0, reg)
-            case _:
-                raise NotPorted("with")
+            case Leave(reg, ty, leave, holes, line):
+                start = code.here()
+                with_exit(g, code, line, reg, ty, leave, -1)
+                holes.append((start, code.here()))
     code.cleanups = saved
 
 
@@ -642,16 +602,26 @@ def handling_leave(g: Gen, code: Code, line: int, previous: int) -> None:
 
 
 def handling(g: Gen, code: Code, line: int, e: int, body: list[Stmt]) -> None:
-    """The exception in register e is the one being handled while body runs, and what was handled before is
-    again after it, however it is left: at its end, by a jump (a cleanup), or by an exception."""
+    """The exception in register e is the one being handled while body runs."""
+    previous = handling_enter(g, code, line, e)
+    start = code.here()
+    stmts(g, code, body)
+    handling_end(g, code, line, previous, start)
+
+
+def handling_enter(g: Gen, code: Code, line: int, e: int) -> int:
     previous = code.temp(line)
     w = code.temp(line)
     code.abc(MOV, w, e, 0)
     native(g, code, w, 1, "exc.enter")
     code.abc(MOV, previous, w, 0)
     code.cleanups.append(Handled(previous))
-    start = code.here()
-    stmts(g, code, body)
+    return previous
+
+
+def handling_end(g: Gen, code: Code, line: int, previous: int, start: int) -> None:
+    """What was handled before is again, however the code from `start` is left: at its end, by a jump (a
+    cleanup), or by an exception."""
     stop = code.here()
     code.cleanups.pop()
     handling_leave(g, code, line, previous)
@@ -695,3 +665,197 @@ def try_(g: Gen, code: Code, line: int, body: list[Stmt], hs: list[Handler], ore
         handling(g, code, line, e, final)
         code.abc(RERAISE, e, 0, 0)
         code.patch(over, code.here())
+
+
+# -- with ----------------------------------------------------------------------------------------------------
+
+
+def exit_args(g: Gen, code: Code, line: int, manager: int, ty: Ty, leave: Meth, e: int) -> list[Expr]:
+    """__exit__'s arguments on the manager in a register: the class, the value and the traceback of the exception
+    in register e, or None for all three (-1)."""
+    out = [code.reg_local(manager, ty, line)]
+    for i, p in enumerate(leave.params):
+        t = p.var.ty
+        if e < 0:
+            out.append(Expr(Leaf("none"), t, line))
+        elif i == 0:
+            of = Expr(Test("type_of", code.reg_local(e, exception_type(g), line)), t, line)
+            match base_ty(t):
+                case TAny():
+                    out.append(any_box(Expr(of.e, TPlain("exception_type"), line)))
+                case _:
+                    out.append(of)
+        elif i == 2:
+            out.append(runtime_call("snakehead::exception_traceback_read", t, line, [code.reg_local(e, t, line)]))
+        else:
+            out.append(code.reg_local(e, t, line))
+    return out
+
+
+def exception_type(g: Gen) -> Ty:
+    for c in g.program.classes:
+        if c.builtin and c.name == "BaseException":
+            return TClass(c.index)
+    raise Unsupported("a with in a program without BaseException", 0)
+
+
+def with_exit(g: Gen, code: Code, line: int, manager: int, ty: Ty, leave: Meth, e: int) -> None:
+    saved = code.top
+    args = exit_args(g, code, line, manager, ty, leave, e)
+    d = code.temp(line)
+    code.at_line(line)  # (as CPython reports an __exit__'s error)
+    method_call(g, code, line, leave, leave.is_virtual, args, list(range(len(args))), d)
+    code.top = saved
+
+
+def entered_type(g: Gen, manager: Ty, enter: Meth) -> Ty:
+    """What __enter__ gives, a Self as the manager's class."""
+    match enter.result:
+        case TClass(i) if g.program.classes[i].is_self:
+            return manager
+        case t:
+            return t
+
+
+def with_(g: Gen, code: Code, line: int, x: Expr, target: Var | None, enter: Meth, leave: Meth, body: list[Stmt]) -> None:
+    """The manager's __enter__, then the body; __exit__ with the exception that leaves the body, which a true
+    result swallows, or with three Nones when it ends, returns, breaks or continues."""
+    manager = code.temp(line)
+    into(g, code, x, manager)
+    entered = code.temp(line)
+    ety = entered_type(g, x.ty, enter)
+    method_call(g, code, line, enter, enter.is_virtual, [code.reg_local(manager, x.ty, line)], [0], entered)
+    if target is not None:
+        assign(g, code, line, target, code.reg_local(entered, ety, line))
+    holes: list[tuple[int, int]] = []
+    code.cleanups.append(Leave(manager, x.ty, leave, holes, line))
+    start = code.here()
+    stmts(g, code, body)
+    stop = code.here()
+    code.cleanups.pop()
+    with_exit(g, code, line, manager, x.ty, leave, -1)
+    over = code.jump(JMP, 0)
+    # an exception leaving the body (not one an __exit__ copied for a jump raises)
+    e = code.temp(line)
+    to = code.here()
+    begin = start
+    for a, b in sorted(holes) + [(stop, stop)]:
+        if a > begin:
+            code.handlers.append(HandlerRange(begin, a, to, -1, e))
+        begin = b
+    saved = code.top
+    args = exit_args(g, code, line, manager, x.ty, leave, e)
+    r = code.temp(line)
+    code.at_line(line)
+    swallows = False
+    match base_ty(leave.result):
+        case TAny():
+            raise NotPorted("dynamic code")
+        case TBool():
+            swallows = True
+        case _:
+            pass
+    previous = handling_enter(g, code, line, e)
+    first = code.here()
+    method_call(g, code, line, leave, leave.is_virtual, args, list(range(len(args))), r)
+    handling_end(g, code, line, previous, first)
+    if swallows:
+        # a true result swallows it: on after the with
+        j = code.jump(JT, r)
+        code.abc(RERAISE, e, 0, 0)
+        code.patch(j, code.here())
+    else:
+        code.abc(RERAISE, e, 0, 0)
+    code.top = saved
+    code.patch(over, code.here())
+
+
+# -- generators ------------------------------------------------------------------------------------------------
+
+
+def store_reg(g: Gen, code: Code, line: int, v: Var, r: int) -> None:
+    if v.is_global:
+        code.abx(SETG, r, global_index(g, v, line))
+    elif v.boxed:
+        code.abc(SETF, code.reg_of(v, line), 0, r)
+    else:
+        code.move(code.reg_of(v, line), r)
+
+
+def holds_none(t: Ty) -> bool:
+    match base_ty(t):
+        case TNone() | TOptional() | TAny():
+            return True
+        case TUnion(ts):
+            return any(u == TNone() for u in ts)
+        case _:
+            return False
+
+
+def yield_(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> None:
+    r = expr(g, code, x)
+    if target is None:
+        code.abc(YIELD, r, 0, 0)
+        return
+    # (a global's or a captured variable's: the value sent into a temporary, then stored)
+    direct = not target.is_global and not target.boxed
+    to = code.reg_of(target, line) if direct else code.temp(line)
+    code.abc(YIELD, r, to, 1)
+    if not holds_none(target.ty):
+        # a send type that cannot hold None: next() or a for loop resuming it is a TypeError
+        w = code.temp(line)
+        code.abx(LOADK, w, g.image.str_const(ty_name(g, target.ty).encode("utf-8")))
+        native(g, code, w, 1, "gen.check_sent")
+    if not direct:
+        store_reg(g, code, line, target, to)
+
+
+def yields_of(t: Ty) -> Ty:
+    match base_ty(t):
+        case TIter(y) | TGen(y, _, _):
+            return y
+        case _:
+            return ANY
+
+
+def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> None:
+    """Each value the generator yields is yielded on, what is sent passed on; its return value is the target's."""
+    gen = code.temp(line)
+    into(g, code, x, gen)
+    sent = code.temp(line)
+    code.abc(LOADNIL, sent, 0, 0)
+    t = code.temps(2, line)
+    top = code.here()
+    code.abc(RESUME, t, gen, sent)
+    code.word(1 | 0x80)  # what was sent to this generator, None or not, sent on
+    check = code.here()
+    jt = code.jump(JT, t + 1)
+    start = code.here()
+    inner = yields_of(x.ty)
+    if union_ok(g, code.yields) and not union_ok(g, inner):
+        # into the union this generator yields, each value of a generator of one of its members
+        boxed = code.temp(line)
+        box_reg(g, code, line, inner, t, boxed)
+        code.abc(YIELD, boxed, sent, 1)
+    else:
+        code.abc(YIELD, t, sent, 1)
+    end = code.here()
+    code.jump_to(LOOP, 0, top)
+    # closed while it waits here: the generator it delegates to is closed first, then GeneratorExit goes
+    # on, as CPython's yield from does
+    e = code.temp(line)
+    code.handlers.append(HandlerRange(start, end, code.here(), g.image.classrefs.intern("GeneratorExit"), e))
+    c = code.temps(2, line)
+    code.abc(RESUME, c, gen, gen)
+    code.word(4)
+    code.abc(RERAISE, e, 0, 0)
+    # another exception thrown in while it waits here: thrown into the generator it delegates to, and on
+    # as its next value, or its end, says
+    thrown = code.temp(line)
+    code.handlers.append(HandlerRange(start, end, code.here(), -1, thrown))
+    code.abc(RESUME, t, gen, thrown)
+    code.word(7)
+    code.jump_to(LOOP, 0, check)
+    code.patch(jt, code.here())
+    if target is not None:
+        store_reg(g, code, line, target, t)

@@ -422,6 +422,7 @@ class Module:
     classes: list[Cls]
     init: Func | None
     closures: list[Func]
+    closure_outers: list[Func]  # the function each is in
     method_closures: list[Func]
 
 

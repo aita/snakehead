@@ -9,24 +9,27 @@ HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 97 of the 703 programs' images, each byte for byte the OCaml's, under CPython and
-compiled; it says of the other 606 what it lacks. Ported: the tables and the writer, functions and module initialisation,
-ints, floats, strs, tuples, lists, dicts of plain keys, their common built-ins, `print`, control flow, `try` and
-`finally`, the exceptions built in. Not yet, by the first thing each program lacks: classes (347 programs),
-closures (110), dynamic code (72), sets (16), generators and generic functions (13 each), hosts (10), `bytes` (9), others (16).
+`selfhost/vmgen.py` makes 361 of the 705 programs' images, each byte for byte the OCaml's, under CPython and
+compiled; it says of the others what it lacks. Ported: the tables and the writer, functions, closures and module
+initialisation, ints, floats, strs, tuples, lists, dicts of plain keys and their common built-ins, control flow, exceptions,
+`with`, classes, dataclasses, Protocols, reflection's facts, generators and the iterators the compiler writes. Not yet, by the
+first thing each program lacks: dynamic code (74 programs), sets (55), generic classes (52) and functions (51), hosts (23), `key=`
+functions (16), `bytes` and type objects (10 each), others.
 
-**No image differed**, in the first run either: an arm not ported raises `NotPorted`, and the tables' indices
+**Hardly an image differed**: an arm not ported raises `NotPorted`, and the tables' indices
 follow the OCaml's order of evaluation (the arguments of a constructor and the items of a list from right to left, `List.map` from
 left to right), which had to be read out of each arm. That was the hard part; it is nowhere written in the OCaml.
+One difference was a fault of the OCaml: a traceback in the VM took a function's name from another module's function
+on the same line.
 
-**Time**: 0.005 s for 96 images (0.29 MB), 0.073 s under CPython. By the size of the images that is the OCaml's
-speed (0.14 s for 5.5 MB), but these are the small programs: the number that counts comes with the classes.
+**Time**: 0.040 s for the 361 images (2.1 MB), 0.47 s under CPython. By the size of the images that is the OCaml's
+speed (0.14 s for 5.5 MB); all of them would take about 0.14 s, where 0.3 s was expected.
 
 **What it met** in the language, each written another way: `match x.e:` does not narrow `x.e` itself in an arm (a capture by
-`as` does); `case Not(a) | Test("is_none", a)`, where an alternative after the first takes a part out and
-tests another (as the first it is taken); `type(x).__name__` of a union; `for a, _, _ in xs`;
-`is` between two lists; a local assigned again after `if x is not None: return x` stays `| None`; and gap 10, a name with one type
-in a function, by far the most often.
+`as` does); `type(x).__name__` of a union; `for a, _, _ in xs`; a local assigned again after `if x is not None: return x`, or in
+`if x is None: x = ...`, stays `| None`; `[a] + [b for ...]` of a union's members; and gap 10, a name with one type in a
+function, by far the most often. Two are closed: `case Not(a) | Test("is_none", a)`, where the last alternative takes a part out and
+tests another, and `is` between two lists.
 
 ## Modules (`selfhost/`)
 
@@ -36,7 +39,9 @@ in a function, by far the most often.
 | `vm_types.py` | `resolve`, `kind_of`, `list_kind`, `narrow_kind`, `type_index`, `any_of`, `py_name` | what a register, an element and a type's descriptor are |
 | `vm_code.py` | `fc`, `word` to `reg_of`, `emit_func` | one function's code: registers, labels and jumps, lines, handlers, the record |
 | `vm_expr.py`, `vm_stmt.py` | `expr`, `into`, `arith`, `compare`, `cond`, `index`; `stmt`, `loop_body`, `try_`, `with_` | the arms |
-| `vm_builtin.py` | `builtin`, `call`, `ctor` | the calls, by far the most arms |
+| `vm_builtin.py` | `builtin` | the calls, by far the most arms |
+| `vm_iter.py` | `dict_walk_head`, `iter_generator`, `request_iter` | dicts walked by position; the generators of `iter()`, `map()`, `zip()` and their like |
+| `vm_layout.py`, `qualname.py`, `texts.py` | `vtable_names`, `field_index`, the links; `Unset`; `closure_qualnames`; `exception_texts` | what the classes, closures and exceptions of a program are, asked by the arms |
 | `vm_class.py` | `emit_class`, `compile_dc_init`, `class_fields`, `tag_value` | the classes' records |
 | `vmgen.py` | `compile`, the instances' queue | the program, and `main()`: documents in, images out |
 

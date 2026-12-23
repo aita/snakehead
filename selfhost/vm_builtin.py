@@ -11,16 +11,20 @@ from hir import (
     FloatLit,
     IntLit,
     Leaf,
+    TAny,
     TBool,
     TByteArray,
     TBytes,
     TClass,
     TDict,
     TEnum,
+    Test,
     TFixed,
     TFloat,
     TFunc,
+    TGen,
     TInt,
+    TIter,
     TList,
     TNone,
     TOptional,
@@ -30,10 +34,13 @@ from hir import (
     TUnion,
     Ty,
     find_method,
+    generic_of,
+    is_exception_class,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
 from vm_expr import (
+    box_reg,
     compare,
     expr,
     fixed_call,
@@ -47,12 +54,15 @@ from vm_expr import (
     named_key,
     native,
     new_exception,
+    read_place,
     to_str,
     window,
 )
+from vm_iter import dict_iterator, dict_walked, item_of, iterator_op
 from vm_ops import (
     ABSF,
     ABSI,
+    ANYIS,
     BOX,
     CHECK,
     DDEL,
@@ -67,6 +77,8 @@ from vm_ops import (
     FDIVI,
     I2F,
     IS,
+    JF,
+    JMP,
     LFIND,
     LLEN,
     LOADB,
@@ -77,23 +89,29 @@ from vm_ops import (
     MODF,
     MODI,
     MOV,
+    NEW,
     NEWDICT,
+    NEWEXC,
     NEWTUP,
     PARSEF,
     PARSEI,
     PRINT,
     REPR,
+    RESUME,
     SLICE,
     STRLEN,
     TGET,
     TOSTR,
+    UNBOX,
 )
 from vm_types import (
+    ANY,
     KF,
     KI,
     KR,
     Gen,
     base_ty,
+    classref,
     dict_kind,
     elt_of,
     enum_of,
@@ -107,6 +125,7 @@ from vm_types import (
     items_type,
     kind_of,
     list_kind,
+    py_name,
     tuple_type,
     type_index,
     union_ok,
@@ -396,10 +415,133 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
             )
         case "any_box":
             box(g, code, line, args[0], d)
+        case "iterator_op":
+            iterator_op(g, code, x, b.name, args, order, d)
+        case "generator_op":
+            generator_op(g, code, x, b.name, args, d)
+        case "any_is" if b.of is not None:
+            c, w = any_what(g, line, b.of)
+            r = expr(g, code, args[0])
+            code.abc(ANYIS, d, r, c)
+            code.word(w)
+        case "any_get" if b.of is not None:
+            c, w = any_what(g, line, b.of)
+            place = read_place(args[0])
+            where = 0 if place == "a value" else 1 + g.image.str_const(place.encode("utf-8"))
+            r = expr(g, code, args[0])
+            code.abc(UNBOX, d, r, c)
+            code.word(w)
+            code.word(where)
+        case "narrow" if b.of is not None and narrows(g, args[0].ty, b.of):
+            # (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's)
+            c, w = any_what(g, line, b.of)
+            r = expr(g, code, args[0])
+            code.abc(UNBOX, d, r, c | 2)
+            code.word(w)
+            code.word(0)
+        case "class_object":
+            # (made for the call: no __init__ runs on it)
+            made = g.program.classes[b.ref]
+            if is_exception_class(made):
+                code.abc(NEWEXC, d, 0, 0)
+                code.word(classref(g, made))
+            else:
+                code.abx(NEW, d, classref(g, made))
         case "runtime":
             runtime(g, code, x, b, args, order, d)
         case op:
             raise NotPorted(f"{op} {b.name}")
+
+
+def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
+    """An Any's test or read: a type of the table (0) or a classref (1)."""
+    match base_ty(t):
+        case TClass(i):
+            return (1, classref(g, g.program.classes[i]))
+        case TInt() | TFloat() | TBool() | TStr() | TList() | TDict() | TNone():
+            return (0, type_index(g, t, line))
+        case _:
+            raise Unsupported("an Any narrowed to this in the VM", line)
+
+
+def narrows(g: Gen, t: Ty, to: Ty) -> bool:
+    if union_ok(g, t):
+        return True
+    match base_ty(t), base_ty(to):
+        case TAny(), _:
+            return True
+        case ((TClass() | TOptional(TClass())), TClass(i)):
+            return generic_of(g.program.classes[i]).kind != "protocol"
+        case _:
+            return False
+
+
+def generator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], d: int) -> None:
+    line = x.line
+    gen = expr(g, code, args[0])
+    base = code.temps(2, line)
+    sent = code.temp(line)
+    match op:
+        case "next":
+            code.abc(LOADNIL, sent, 0, 0)
+            code.abc(RESUME, base, gen, sent)
+            code.word(0)
+        case "next_or":
+            code.abc(LOADNIL, sent, 0, 0)
+            code.abc(RESUME, base, gen, sent)
+            code.word(1)
+            j = code.jump(JF, base + 1)
+            into(g, code, args[1], base)
+            over = code.jump(JMP, 0)
+            code.patch(j, code.here())
+            # next(g, d) of a union of what g yields and d's type: the value yielded boxed
+            y: Ty = ANY
+            match base_ty(args[0].ty):
+                case TIter(e) | TGen(e, _, _):
+                    y = e
+                case _:
+                    pass
+            if union_ok(g, x.ty) and not union_ok(g, y):
+                box_reg(g, code, line, y, base, base)
+            code.patch(over, code.here())
+        case "send" | "throw":
+            into(g, code, args[1], sent)
+            code.abc(RESUME, base, gen, sent)
+            code.word(2 if op == "send" else 3)
+        case "close":
+            code.abc(RESUME, base, gen, sent)
+            code.word(4)
+        case _:
+            raise Unsupported(f"the generator operation {op} in the VM", line)
+    code.move(d, base)
+
+
+def type_name(g: Gen, code: Code, line: int, args: list[Expr], order: list[int], d: int) -> None:
+    """type(x).__name__: of a value whose type is known, of an object, of a type object."""
+    match args[0].e:
+        case Test("type_of", x):
+            match base_ty(x.ty):
+                case TInt() | TFloat() | TBool() | TStr() | TNone() if enum_of(g, x.ty) is None and not is_flag_type(g, x.ty):
+                    code.abx(LOADK, d, g.image.str_const(py_name(g, x.ty).encode("utf-8")))
+                    return
+                case TClass() | TOptional(TClass()):
+                    base = window(g, code, line, [x], [0])
+                    native(g, code, base, 1, "type.name")
+                    code.move(d, base)
+                    return
+                case _:
+                    pass
+        case _:
+            pass
+    native_call(g, code, line, "tdesc.name", args, order, d)
+
+
+def is_flag_type(g: Gen, t: Ty) -> bool:
+    match t:
+        case TEnum(i):
+            return is_flag(g.program.enums[i])
+        case _:
+            return False
 
 
 def enum_part(g: Gen, code: Code, line: int, op: str, args: list[Expr], order: list[int], d: int) -> None:
@@ -814,6 +956,13 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
             into(g, code, args[0], d)
         case "snakehead::abs_int":
             one(g, code, ABSI, args[0], d)
+        case "snakehead::type_attr_name":
+            type_name(g, code, line, args, order, d)
+        case "snakehead::iter_view":
+            walked = dict_walked(args[0])
+            if walked is None:
+                raise NotPorted("dict views")
+            dict_iterator(g, code, line, "dictiter", walked[0], walked[1], item_of(x.ty), d)
         case "snakehead::exception_str":
             one(g, code, EXCSTR, args[0], d)
         case "snakehead::py_contains":

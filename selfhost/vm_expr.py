@@ -497,8 +497,8 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
             else:
                 code.abc(BIND, d, r, 0)
                 code.word(g.image.funcrefs.intern(mlink(m)))
-        case Closure():
-            raise NotPorted("closures")
+        case Closure(made):
+            closure(g, code, line, made, d)
         case GenericRef():
             raise NotPorted("generic functions")
         case NarrowedAs(a, held, attribute, use, name):
@@ -602,6 +602,14 @@ def test(g: Gen, code: Code, x: Expr, t: Test, d: int) -> None:
                             code.word(member_kind(g, m, line))
                 case _:
                     raise Unsupported("isinstance of a union in the VM", line)
+        case "type_of":
+            match base_ty(a.ty):
+                case TClass(i) if not g.program.classes[i].value:
+                    type_of_object(g, code, line, a, d)
+                case TOptional(TClass()):
+                    type_of_object(g, code, line, a, d)
+                case _:
+                    raise NotPorted("a type as a value")
         case "instance_of":
             tested = t.cls
             if tested is None or len(tested.tparams) > 0:
@@ -628,6 +636,26 @@ def test(g: Gen, code: Code, x: Expr, t: Test, d: int) -> None:
             code.move(d, w)
         case kind:
             raise NotPorted(kind)
+
+
+def type_of_object(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
+    """type(x) of an object (or None): its descriptor."""
+    base = code.temps(1, line)
+    into(g, code, a, base)
+    native(g, code, base, 1, "type.of")
+    code.move(d, base)
+
+
+def closure(g: Gen, code: Code, line: int, f: Func, d: int) -> None:
+    """A function value with its captures: the values of the outer locals it reads, the cells of those that change."""
+    caps = len(f.captures) + (0 if f.captures_self is None else 1)
+    base = code.temps(caps, line)
+    for i, v in enumerate(f.captures):
+        code.abc(MOV, base + i, code.reg_of(v, line), 0)
+    if f.captures_self is not None:
+        code.abc(MOV, base + caps - 1, code.self_reg, 0)
+    code.abc(FUNC, d, 0 if caps == 0 else base, caps)
+    code.word(g.image.funcrefs.intern(func_link(g, f)))
 
 
 # -- fields -----------------------------------------------------------------------------------------------

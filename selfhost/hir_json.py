@@ -783,6 +783,7 @@ class Reader:
             classes,
             None if null(init) else self.functions[as_int(init)],
             [self.func(as_obj(x), "function") for x in o.items("closures")],
+            [self.func(as_obj(x), "outer") for x in o.items("closures")],
             [self.func(as_obj(x), "function") for x in o.items("method_closures")],
         )
 

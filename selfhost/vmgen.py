@@ -45,6 +45,7 @@ from image import NotPorted, Unsupported
 from json_value import parse
 from vm_class import compile_dc_init, emit_class, ordered_classes
 from vm_code import Code, Frame, Locals, emit_func
+from vm_expr import func_link
 from vm_layout import mlink, refuse_hosts
 from vm_ops import GEN, LOADNIL, NEWTUP, RET0
 from vm_stmt import stmts
@@ -70,7 +71,16 @@ def block_yields(body: list[Stmt]) -> bool:
     return False
 
 
-def compile_body(g: Gen, params: list[Param], ret: Ty, generator: bool, body: list[Stmt], receiver: Ty | None = None) -> Code:
+def compile_body(
+    g: Gen,
+    params: list[Param],
+    ret: Ty,
+    generator: bool,
+    body: list[Stmt],
+    receiver: Ty | None,
+    captures: list[Var],
+    captures_self: bool,
+) -> Code:
     code = Code()
     match ret:
         case TIter(t) | TGen(t, _, _):
@@ -91,6 +101,15 @@ def compile_body(g: Gen, params: list[Param], ret: Ty, generator: bool, body: li
         code.vars[p.var.id] = r
         code.var_regs[r] = True
         held.append(p.var)
+    arguments = {v.id: True for v in held}
+    # a closure's captures, then self if it reads it: copied there by the call
+    for v in captures:
+        r = code.temp(0)
+        code.vars[v.id] = r
+        code.var_regs[r] = True
+        held.append(v)
+    if captures_self:
+        code.self_reg = code.temp(0)
     given = {v.id: True for v in held}
     own: list[Var] = []
     for v in names.vars:
@@ -103,7 +122,7 @@ def compile_body(g: Gen, params: list[Param], ret: Ty, generator: bool, body: li
     # parameter a closure changes holds the argument until its cell is made: left untyped.)
     for v in held:
         if v.boxed:
-            if v.id not in given:
+            if v.id not in arguments:
                 code.rtypes.append((code.vars[v.id], TTuple((v.ty,))))
         elif not v.is_global:
             code.rtypes.append((code.vars[v.id], v.ty))
@@ -155,12 +174,11 @@ def compile_func(g: Gen, file: str, f: Func) -> None:
         return
     if len(f.tparams) > 0:
         raise NotPorted("generic functions")
-    if len(f.captures) > 0 or f.captures_self is not None:
-        raise NotPorted("closures")
     body = init_once(g, f) if g.in_init else f.body
-    code = compile_body(g, f.params, f.result, has_yield(f), body)
+    code = compile_body(g, f.params, f.result, has_yield(f), body, None, f.captures, f.captures_self is not None)
     shown = shown_name(f)
-    emit_func(g, Frame(f"{f.module}.{f.name}", shown, shown, file, f.line, len(f.params), f.params, f.result), code)
+    qual = g.closures.get(f.index, shown)
+    emit_func(g, Frame(func_link(g, f), shown, qual, file, f.line, len(f.params), f.params, f.result), code)
 
 
 def compile_meth(g: Gen, file: str, m: Meth) -> None:
@@ -168,7 +186,7 @@ def compile_meth(g: Gen, file: str, m: Meth) -> None:
     g.in_init = False
     if m.host or len(m.tparams) > 0:
         return
-    body = compile_body(g, m.params, m.result, block_yields(m.body), m.body, TClass(m.cls.index))
+    body = compile_body(g, m.params, m.result, block_yields(m.body), m.body, TClass(m.cls.index), [], False)
     shown = m.name.removeprefix("$set_") if m.traceback_name is None else m.traceback_name
     name = f"{generic_of(m.cls).name}.{shown}"
     # (no file for a method the compiler made, whose frame no traceback shows)
@@ -182,8 +200,6 @@ def compile_program(p: Program) -> bytearray:
     for m in p.modules:
         if m.dynamic:
             raise NotPorted("dynamic code")
-        if len(m.closures) > 0 or len(m.method_closures) > 0:
-            raise NotPorted("closures")
         g.lines[file_of(p, m is root, m.file)] = m.source.split("\n")
     classes: list[Cls] = []
     for m in p.modules:
@@ -202,8 +218,14 @@ def compile_program(p: Program) -> bytearray:
                 if c.dataclass and c.dinit is not None:
                     compile_dc_init(g, file, c)
     for m in p.modules:
+        file = file_of(p, m is root, m.file)
         for f in m.funcs:
-            compile_func(g, file_of(p, m is root, m.file), f)
+            compile_func(g, file, f)
+        for f, outer in zip(m.closures, m.closure_outers):
+            if len(outer.tparams) == 0:
+                compile_func(g, file, f)
+        for f in m.method_closures:
+            compile_func(g, file, f)
     for c in ordered_classes(classes):
         emit_class(g, c)
     # the first module's start, or with no initialisation the function its main guard calls

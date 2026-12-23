@@ -41,6 +41,7 @@ from hir import (
     Var,
 )
 from image import Image, NotPorted, Unsupported
+from qualname import qualnames
 from texts import Texts
 
 INT_MIN = -(1 << 63)
@@ -73,7 +74,11 @@ class Gen:
         self.tracked: dict[int, bool] = {}  # vm_layout.family_tracked()'s
         self.tracked_known = False
         self.texts = Texts(p)
-        self.closures: dict[int, bool] = {}  # by the function's index
+        self.closures: dict[int, str] = {}  # each closure's __qualname__, by its index
+        for m in p.modules:
+            if len(m.closures) > 0 or len(m.method_closures) > 0:
+                qualnames(m, self.closures)
+        self.requested: dict[str, bool] = {}  # the instances asked for, by their links
 
 
 def base_ty(t: Ty) -> Ty:
@@ -109,6 +114,14 @@ def is_adict(t: Ty) -> bool:
     match t:
         case TDict(k, _):
             return not dict_key_ok(k)
+        case _:
+            return False
+
+
+def is_typed_dict(t: Ty) -> bool:
+    match t:
+        case TDict(k, _):
+            return dict_key_ok(k)
         case _:
             return False
 
