@@ -100,14 +100,65 @@ let declined_text name =
     let order = [ ("__lt__", "<"); ("__le__", "<="); ("__gt__", ">"); ("__ge__", ">=") ] in
     Option.map (fun o -> (Printf.sprintf "'%s' not supported between instances of '" o, false)) (List.assoc_opt name order)
 
-(* Whether [m]'s own body returns NotImplemented somewhere *)
+let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ]
+
+(* What isinstance() tests of the parameter [other] of [m] tell: of the members [left] of its type,
+   those for which the test holds and the others; None for another test *)
+let operand_test (m : meth) other =
+  let tracked = not (Hashtbl.mem (Syntax.Ast_walk.assigned_names m.mast.body) other) in
+  let names (t : ty) = match t with
+    | TClass c when c.tparams = [] -> List.map (fun (k : cls) -> (generic_of k).cname) (c :: strict_ancestors c)
+    | TInt -> [ "int" ] | TFloat -> [ "float" ] | TStr -> [ "str" ] | TBool -> [ "bool"; "int" ]
+    | _ -> [] in
+  let rec test left (e : A.expr) =
+    match e.desc with
+    | A.Call ({ desc = A.Name "isinstance"; _ }, [ { desc = A.Name x; _ }; t ], []) when x = other && tracked ->
+      let ts = List.filter_map (fun (t : A.expr) -> match t.desc with A.Name n -> Some n | _ -> None) (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
+      Some (List.partition (fun m -> List.exists (fun n -> List.mem n ts) (names m)) left)
+    | A.UnaryOp (A.Not, a) -> Option.map (fun (a, b) -> (b, a)) (test left a)
+    | _ -> None in
+  test
+
+(* Whether [m] may return NotImplemented for an operand of its parameter's type: a `return
+   NotImplemented` that isinstance() tests of the parameter do not show to be out of reach
+   (`if isinstance(other, T): return ...` of an `other: T`, then it) *)
 let declines (m : meth) =
-  let rec stmt (s : A.stmt) =
-    match s.s with
-    | A.Return (Some { desc = A.Name "NotImplemented"; _ }) -> true
-    | A.FunctionDef _ | A.ClassDef _ -> false
-    | _ -> List.exists (List.exists stmt) (Syntax.Ast_walk.blocks s) in
-  List.exists stmt m.mast.body
+  let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
+  let leaves (b : A.stmt list) = match List.rev b with { A.s = A.Return _ | A.Raise _; _ } :: _ -> true | _ -> false in
+  let rec block left (b : A.stmt list) =
+    match b with
+    | _ when left = [] -> false
+    | [] -> false
+    | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> true
+    | { A.s = A.Return _ | A.Raise _; _ } :: _ -> false
+    | ({ A.s = A.FunctionDef _ | A.ClassDef _; _ }) :: rest -> block left rest
+    | { A.s = A.If (c, body, orelse); _ } :: rest -> (
+      match test left c with
+      | Some (yes, no) ->
+        block yes body || block no orelse
+        || block ((if leaves body then [] else yes) @ (if leaves orelse then [] else no)) rest
+      | None -> block left body || block left orelse || block left rest)
+    | s :: rest -> List.exists (block left) (Syntax.Ast_walk.blocks s) || block left rest in
+  block (match m.msig.params with [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
+
+(* Whether [m] returns NotImplemented for every operand of type [t], one its parameter does not take *)
+let declines_type (t : ty) (m : meth) =
+  let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
+  (* `No: another answer on some path; `On: it runs on past its end for some *)
+  let rec block left (b : A.stmt list) =
+    match b with
+    | _ when left = [] -> `Yes
+    | [] -> `On
+    | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> `Yes
+    | { A.s = A.If (c, body, orelse); _ } :: rest -> (
+      let yes, no = Option.value (test left c) ~default:(left, left) in
+      match (block yes body, block no orelse) with
+      | `No, _ | _, `No -> `No
+      | `Yes, `Yes -> `Yes
+      | a, b -> block ((if a = `On then yes else []) @ (if b = `On then no else [])) rest)
+    | { A.s = A.Assign _ | A.AnnAssign _ | A.Expr _ | A.Pass | A.FunctionDef _; _ } :: rest -> block left rest
+    | _ -> `No in
+  block (members t) m.mast.body = `Yes
 
 (* The classes at or below [c] that define a method [name] of their own *)
 let rec own_below (c : cls) name =

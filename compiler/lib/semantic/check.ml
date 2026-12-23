@@ -506,7 +506,7 @@ and reflected_binop fs loc op (a : expr) (b : expr) (cb : cls) =
        take an a, and returns NotImplemented for what it does not take) *)
     let mine = (match own with Some m -> [ (m.mcls, m) ] | None -> []) @ overriding in
     (match List.find_opt (fun (_, m) -> Dunders.declines m) mine with
-     | Some ((k : cls), _) when Result.is_ok (right ()) || List.exists (fun (_, m) -> not (Dunders.declines m)) (Dunders.rop_methods cb rn) ->
+     | Some ((k : cls), _) when Result.is_ok (right ()) || List.exists (fun (_, m) -> not (Dunders.declines_type a.ty m)) (Dunders.rop_methods cb rn) ->
        error loc "%s.%s may return NotImplemented, and CPython would then call %s.%s: not supported yet" k.cname n cb.cname rn
      | _ -> ());
     r
@@ -517,11 +517,11 @@ and reflected_binop fs loc op (a : expr) (b : expr) (cb : cls) =
       (* CPython asks a's __op__ first: it must be one that declines *)
       let refuse (k : cls) =
         error loc "CPython calls %s.%s first, which does not take this %s nor return NotImplemented: return NotImplemented there for other types" k.cname n (ty_name b.ty) in
-      (match own with Some m when not (Dunders.declines m) -> refuse m.mcls | _ -> ());
+      (match own with Some m when not (Dunders.declines_type b.ty m) -> refuse m.mcls | _ -> ());
       (match a.ty with
        | TClass c when script ->
          Closed_world.check (Printf.sprintf "%s:%s:%s" n c.cmod (ty_name a.ty)) (fun () ->
-             List.iter (fun (k, m) -> if not (Dunders.declines m) then refuse k) (Dunders.own_below c n))
+             List.iter (fun (k, m) -> if not (Dunders.declines_type b.ty m) then refuse k) (Dunders.own_below c n))
        | _ -> ());
       r)
 

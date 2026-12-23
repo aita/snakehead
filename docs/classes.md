@@ -288,7 +288,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     values would decide the method: a class below a's with another `__rop__`, which CPython calls first;
     an `__op__` that may decline where b's `__rop__` takes a; an `__op__` that does not take b and never
     declines, which CPython calls first. Tests: `tests/cases/operators_reflected.py`,
-    `tests/rejects/operator_*.py`.
+    `tests/rejects/operator_*.py`. Which operands a method declines is read from its isinstance()
+    tests (`Dunders.declines`, `declines_type`). `__radd__ = __add__` in a class body is a def of the
+    second name with the first's body (`Syntax.Overloads.aliases`; `tests/cases/operators_dates.py`).
   - What an operation does with an object may depend on the classes below its static class, some
     declared in modules checked later (those that import this one). Every such check, of these
     methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
