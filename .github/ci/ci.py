@@ -12,7 +12,7 @@ JOBS is the one list: a new suite, toolchain or option is one more entry of it, 
 
 Which jobs run: the fast set on a push, the full set on a push to a branch of FULL_BRANCHES and on
 the schedule. A run by hand (workflow_dispatch) names a set, or jobs by a pattern, and how
-many times to repeat them; so does a line of the pushed commit's message, for a branch whose
+many times to repeat them; so does a line of the pushed commit's message, on any branch but those, for a branch whose
 workflow cannot be run by hand (GitHub offers that only once the default branch has it):
 
     CI-Jobs: full
@@ -201,10 +201,12 @@ def requested() -> str:
         return f"{os.environ['CI_INPUT_JOBS']} x{int(os.environ['CI_INPUT_REPEAT'])}"
     if event == "schedule":
         return FULL
+    if os.environ.get("CI_BRANCH", "") in FULL_BRANCHES:
+        return FULL     # (whatever the message says: a branch merged there may end with a CI-Jobs commit)
     trailer = re.search(r"^CI-Jobs:(.+)$", os.environ.get("CI_MESSAGE", ""), re.MULTILINE)
     if trailer:
         return trailer.group(1)
-    return FULL if os.environ.get("CI_BRANCH", "") in FULL_BRANCHES else FAST
+    return FAST
 
 
 def matrix() -> int:

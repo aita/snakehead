@@ -189,7 +189,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   branch's workflow, and offers a run by hand only for a workflow the default branch has.
 - **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
   (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
-  does a line of the pushed commit's message, on any branch:
+  does a line of the pushed commit's message, on any branch but `main` and `0.2`:
   `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
   summary says how many did.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
