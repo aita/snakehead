@@ -507,7 +507,7 @@ and level = Pure | Ordered | Heap
 
 and args_escape =
   | ArgsPrinted  (** only read, or printed: a __str__ that keeps its object makes that escape *)
-  | ArgsStored of string  (** the arguments after the first are stored in it ("stored in a list") *)
+  | ArgsStored of string  (** the arguments after the first are stored in it ("stored in a list"); all of them in the exception the call makes *)
   | ArgsPassed  (** passed to code the analysis cannot see *)
 
 (* -- statements ------------------------------------------------------------------- *)
