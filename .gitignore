@@ -1,3 +1,6 @@
 _build/
 build/
 __pycache__/
+# Rocq's arithmetic tactics write these where they run
+.lia.cache
+.nia.cache
