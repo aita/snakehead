@@ -22,7 +22,7 @@ SequenceMatcher.ratio: may raise TypeError, AttributeError, ValueError, IndexErr
 SequenceMatcher.quick_ratio: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 665 runs a dynamic operation, which may do anything
 SequenceMatcher.real_quick_ratio: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 694 runs a dynamic operation, which may do anything
 get_close_matches: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 707 runs a dynamic operation, which may do anything
-_keep_original_ws: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 757 allocates a list
+_keep_original_ws: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 757 allocates a list
 Differ.__init__: noraise; noalloc
 Differ.compare: noraise; may allocate: line 873 creates a generator, which allocates its frame
 Differ._dump: noraise; may allocate: line 914 creates a generator, which allocates its frame

@@ -1,0 +1,12 @@
+int ranges: 7 functions verified (1 local with a range, 40 expressions)
+assigned: accepted, raise set verified, frame placement verified, pure verified
+never: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+filled: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+made: accepted, raise set verified, frame placement verified, pure verified
+until_none: accepted, raise set verified, frame placement verified, pure verified
+main: accepted, raise set verified, frame placement verified, changing no object verified
+$init: accepted, raise set verified, frame placement verified, changing no object verified
+$start: accepted, raise set verified, frame placement verified, changing no object verified
+Node.__init__: accepted, raise set verified, frame placement verified, pure verified
+class Node: every field set before it is read, verified
+formal: 9 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 9 verified, 0 given the compiler's for opaque parts; frame placements: 9 verified, 0 given the compiler's

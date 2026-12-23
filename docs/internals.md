@@ -194,7 +194,8 @@ python tests/cli_test.py                            # errors of no place (a miss
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
-python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
+python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
+                                                    # generator) give what the OCaml ones give, byte for byte
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package

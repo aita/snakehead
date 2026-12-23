@@ -1,0 +1,58 @@
+# A local of a union narrowed by its last assignment (formal/theories/Typing.v, assign_narrow): until the
+# next one; what a test then contradicts never runs (live), and says nothing after it (implied).
+
+
+class Node:
+    def __init__(self, n: int, nxt: "Node | None") -> None:
+        self.n = n
+        self.nxt = nxt
+
+
+def assigned(v: int | str, c: bool) -> int:
+    v = 3
+    if c:
+        v = "abc"
+        return len(v)
+    v += 1
+    return v + 1
+
+
+def never(v: int | str | None) -> int:
+    v = 5
+    if v is None:
+        return 0
+    if isinstance(v, str):
+        return len(v)
+    return v
+
+
+def filled(v: int | None) -> int:  # an int after both ways
+    if v is None:
+        v = 6
+    return v
+
+
+def made(n: int) -> int:
+    node: Node | None = None
+    total = 0
+    for i in range(n):
+        node = Node(i, node)
+        total += node.n
+    return total if node is None else total + node.n
+
+
+def until_none(s: str) -> int:
+    last: str | None = None
+    last = s
+    n = len(last)
+    while last is not None:
+        n += 1
+        last = None
+    return n
+
+
+def main() -> None:
+    print(assigned(1, True), assigned("x", False), never(None), filled(None), filled(2), made(4), until_none("abc"))
+
+
+main()

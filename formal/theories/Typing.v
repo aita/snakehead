@@ -210,12 +210,49 @@ Definition kind_ok (n : list fact) (x : nat) (k : kind) : bool :=
 (** Whether local [x] may hold a value of type [t], given the facts [n]. *)
 Definition compat (n : list fact) (x : nat) (t : ty) : bool := existsb (kind_ok n x) (tkinds t).
 
-Definition is_class (t : ty) : bool :=
-  match t with TClass _ => true | _ => false end.
+(** The facts about [x] a read of it goes by, [x] of a type with the kinds [ks]: the last ones, as
+    far back as they leave a kind. Facts that leave none are those of a branch that never runs
+    ([x = 5], then the body of [if isinstance(x, str)]): there [x] is what the last test says. *)
+Fixpoint live_from (ks : list kind) (x : nat) (seen n : list fact) : list fact :=
+  match n with
+  | [] => seen
+  | f :: n' =>
+    if Nat.eqb (fact_local f) x then
+      if existsb (kind_ok (f :: seen) x) ks then live_from ks x (f :: seen) n' else seen
+    else live_from ks x seen n'
+  end.
+Definition live (ks : list kind) (x : nat) (n : list fact) : list fact := live_from ks x [] n.
 
-(** The narrowing after [x = e], [e] of type [t]: [x] is not None when [t] is a class. *)
-Definition assign_narrow (x : nat) (t : ty) (n : list fact) : list fact :=
-  (if is_class t then [FIsNot x VKNone] else []) ++ forget x n.
+Definition all_kinds : list kind := [VKInt; VKBool; VKNone; VKStr; VKFloat; VKTuple; VKRef; VKOther].
+
+(** Whether [n] leaves some local no kind: no store is so, and its branch never runs. *)
+Definition dead (n : list fact) : bool :=
+  existsb (fun g => forallb (fun k => negb (kind_ok n (fact_local g) k)) all_kinds) n.
+
+(** Whether the kinds [n] leaves the local of [f] are [f]'s too. *)
+Definition holds (n : list fact) (f : fact) : bool :=
+  existsb (fun g => Nat.eqb (fact_local g) (fact_local f)) n &&
+  forallb (fun k => negb (kind_ok n (fact_local f) k) || kind_ok [f] (fact_local f) k) all_kinds.
+
+(** Whether a store of which [n] holds is one of which [f] does. *)
+Definition implied (n : list fact) (f : fact) : bool := holds n f || dead n.
+Definition entails (n n' : list fact) : Prop := Forall (fun f => implied n f = true) n'.
+
+(** What a value of type [t] in [x] shows of [x]: not None for an object, its kind for a plain value. *)
+Definition shown (x : nat) (t : ty) : list fact :=
+  match t with
+  | TClass _ => [FIsNot x VKNone]
+  | TInt => [FIs x VKInt] | TBool => [FIs x VKBool] | TNone => [FIs x VKNone]
+  | TStr => [FIs x VKStr] | TFloat => [FIs x VKFloat]
+  | _ => []
+  end.
+
+(** The same of a local declared [tx]: only a union, an optional or an [Any] is told anything. *)
+Definition told (x : nat) (tx t : ty) : list fact :=
+  match tx with TUnion _ | TOptional _ | TAny => shown x t | _ => [] end.
+
+(** The narrowing after [x = e], [x] declared [tx] and [e] of type [t]. *)
+Definition assign_narrow (x : nat) (tx t : ty) (n : list fact) : list fact := told x tx t ++ forget x n.
 
 (** What [print] and an f-string take here: [int], [bool], [None] and [str] values. *)
 Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone \/ t = TStr.
@@ -265,16 +302,18 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
     nth_error locals x = Some (TOptional c) ->
     In (FIsNot x VKNone) n ->
     wt_expr n (Local x) (TClass c)
-| WT_LocalMember x ts t :
+| WT_LocalMember n0 x ts t :
+    incl n0 n ->
     nth_error locals x = Some (TUnion ts) ->
     In t ts ->
-    (forall t', In t' ts -> compat n x t' = true -> t' = t) ->
+    (forall t', In t' ts -> compat n0 x t' = true -> t' = t) ->
     wt_expr n (Local x) t
-| WT_LocalMembers x ts :
+| WT_LocalMembers n0 x ts :
     (** a union local narrowed to the members its facts allow (an object of a class hierarchy,
         not None) *)
     nth_error locals x = Some (TUnion ts) ->
-    wt_expr n (Local x) (TUnion (filter (compat n x) ts))
+    incl n0 n ->
+    wt_expr n (Local x) (TUnion (filter (compat n0 x) ts))
 | WT_Arith op a b :
     wt_expr n a TInt -> wt_expr n b TInt ->
     wt_expr n (Arith op a b) TInt
@@ -406,7 +445,7 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list fact -> stmt -> list fact -> boo
     nth_error locals x = Some tx ->
     wt_expr n e t ->
     sub t tx ->
-    wt_stmt ret lp n (Assign x e) (assign_narrow x t n) false
+    wt_stmt ret lp n (Assign x e) (assign_narrow x tx t n) false
 | WT_SetField lp n o c i e t :
     wt_expr n o (TClass c) ->
     field_ty cl c i = Some t ->
@@ -426,8 +465,8 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list fact -> stmt -> list fact -> boo
     wt_expr n c TBool ->
     wt_stmts ret lp (narrow true c ++ n) s1 n1 a1 ->
     wt_stmts ret lp (narrow false c ++ n) s2 n2 a2 ->
-    (a1 = true \/ incl n' n1) ->
-    (a2 = true \/ incl n' n2) ->
+    (a1 = true \/ entails n1 n') ->
+    (a2 = true \/ entails n2 n') ->
     wt_stmt ret lp n (If c s1 s2) n' (a1 && a2)
 | WT_While lp n inv c body nb ab :
     incl inv n ->

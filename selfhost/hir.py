@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The typed HIR (compiler/lib/hir/hir.ml), as far as the effects pass reads it.
+"""The typed HIR (compiler/lib/hir/hir.ml), as far as the passes ported read it.
 
 A type is a frozen dataclass, compared by its fields; a class or an Enum in one is its index in the
 program's table. A class, a function, a method, a variable is a record with identity."""
@@ -167,9 +167,35 @@ class TLiteral:
 
 
 Ty = (
-    TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TAny | TPlain | TList | TSet | TFrozenSet | TOptional
-    | TIter | TTupleOf | TTuple | TUnion | TDict | TDictView | TClass | TEnum | TFixed | TFunc | TGen | TCoro | TJob
-    | TVar | TType | TLiteral
+    TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TAny
+    | TPlain
+    | TList
+    | TSet
+    | TFrozenSet
+    | TOptional
+    | TIter
+    | TTupleOf
+    | TTuple
+    | TUnion
+    | TDict
+    | TDictView
+    | TClass
+    | TEnum
+    | TFixed
+    | TFunc
+    | TGen
+    | TCoro
+    | TJob
+    | TVar
+    | TType
+    | TLiteral
 )
 
 # -- records ----------------------------------------------------------------------------------
@@ -179,6 +205,16 @@ Ty = (
 class FieldRec:
     name: str
     ty: Ty
+    default: "Expr | None" = None
+    factory: "Expr | None" = None
+    init: bool = True
+    init_var: bool = False
+    keyword_only: bool = False
+    in_repr: bool = True
+    in_compare: bool = True
+    in_hash: bool | None = None  # None: as in_compare
+    tags: list["Tag"] = field(default_factory=list)  # Annotated's extras
+    metadata: list["Entry"] = field(default_factory=list)
 
 
 @dataclass(eq=False)
@@ -188,6 +224,85 @@ class Var:
     is_global: bool
     boxed: bool  # shared with a closure and changed
     rebound: bool  # a module variable that a function assigns
+    name: str = ""
+    cpp_name: str = ""
+    module: str = ""  # a module variable's
+    raw: bool = False  # a plain 64-bit integer
+    maybe_unbound: bool = False
+    flag: "Var | None" = None  # whether it is assigned
+    forward_flag: str | None = None
+
+
+@dataclass(eq=False)
+class Param:
+    name: str
+    ty: Ty
+    kind: str  # "positional", "positional_only", "keyword_only" or "var_args"
+    default: "Expr | None"
+    var: Var
+
+
+@dataclass(eq=False)
+class Enum:
+    index: int
+    name: str
+    module: str
+    kind: str
+    members: list[tuple[str, int | str]]
+    aliases: list[tuple[str, int]]  # the member's position
+    methods: list["tuple[str, Func]"] = field(default_factory=list)
+    statics: list[str] = field(default_factory=list)
+    properties: list[str] = field(default_factory=list)
+    own_str: "Func | None" = None
+    own_repr: "Func | None" = None
+
+
+@dataclass(frozen=True)
+class IntTag:
+    value: int
+
+
+@dataclass(frozen=True)
+class BoolTag:
+    value: bool
+
+
+@dataclass(frozen=True)
+class StrTag:
+    value: str
+
+
+@dataclass(frozen=True)
+class NoneTag:
+    pass
+
+
+@dataclass(frozen=True)
+class FloatTag:
+    bits: str
+    text: str
+
+
+@dataclass(frozen=True)
+class EnumTag:
+    enum: int
+    member: int
+
+
+@dataclass(eq=False)
+class ValueTag:
+    cls: "Cls"
+    fields: list["Tag"]
+
+
+# A constant of a field's tags and metadata
+Tag = IntTag | BoolTag | StrTag | NoneTag | FloatTag | EnumTag | ValueTag
+
+
+@dataclass(eq=False)
+class Entry:
+    name: str
+    value: Tag
 
 
 @dataclass(eq=False)
@@ -200,6 +315,9 @@ class Cls:
     builtin: bool = False
     host: bool = False
     base: "Cls | None" = None
+    tparams: list[str] = field(default_factory=list)
+    constrained: list[bool] = field(default_factory=list)  # which of them have constraints, (int, str)
+    skips_base_init: bool = False  # its __init__ may not call a base's that has fields
     subclasses: list["Cls"] = field(default_factory=list)
     origin: "Cls | None" = None
     targs: list[Ty] = field(default_factory=list)
@@ -215,6 +333,19 @@ class Cls:
     dstr: "Meth | None" = None
     dfmt: "Meth | None" = None
     maybe_unset: list[str] = field(default_factory=list)
+    loc: tuple[int, int] = (0, 0)
+    cpp: str = ""  # a host class's C++ name
+    not_required: list[str] = field(default_factory=list)  # a TypedDict's keys that may be missing
+    class_vars: list["Const"] = field(default_factory=list)
+    frozen: bool = False
+    dslots: bool = False
+    dorder: bool = False
+    compared: bool = False
+    ordered: bool = False
+    hashed: bool = False
+    is_self: bool = False  # typing.Self in the class [origin]
+    class_values: list[tuple[str, str]] = field(default_factory=list)  # its other constants, and the module's variable of each
+    object_values: list[str] = field(default_factory=list)  # the fields its objects have over a constant of the class
 
 
 @dataclass(eq=False)
@@ -231,6 +362,17 @@ class Func:
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
+    params: list[Param] = field(default_factory=list)
+    result: Ty = field(default_factory=TNone)
+    yields: Ty | None = None
+    is_async: bool = False
+    cpp: str = ""  # a host function's C++ name
+    traceback_name: str | None = None
+    exceptions_pass: bool = False  # a @contextmanager function that every exception passes through
+    constrained: list[bool] = field(default_factory=list)
+    captures: list[Var] = field(default_factory=list)
+    captures_self: Cls | None = None
+    instances: list["tuple[list[Ty], Func]"] = field(default_factory=list)
 
 
 @dataclass(eq=False)
@@ -238,29 +380,52 @@ class Meth:
     index: int
     name: str
     cls: Cls
-    ret: Ty | None = None
     host: bool = False
     noraise: bool = False
     overrides: list["Meth"] = field(default_factory=list)
     body: list["Stmt"] = field(default_factory=list)
     raises: list[Cls] = field(default_factory=list)
     fails: bool = False
+    loc: tuple[int, int] = (0, 0)
+    params: list[Param] = field(default_factory=list)
+    result: Ty = field(default_factory=TNone)
+    is_async: bool = False
+    is_virtual: bool = False
+    cpp: str = ""  # a host method's C++ name
+    is_property: bool = False  # a host's, read as an attribute
+    user_property: bool = False  # the program's: decorated @property
+    tparams: list[str] = field(default_factory=list)
+    constrained: list[bool] = field(default_factory=list)
+    setter: "Meth | None" = None
+    traceback_name: str | None = None
+    instances: list["tuple[list[Ty], Meth]"] = field(default_factory=list)
 
 
 @dataclass(eq=False)
 class Const:
     value: "Expr"
     int_value: int | None
+    name: str = ""
+    module: str = ""
+    ty: Ty = field(default_factory=TNone)
+    cls: Cls | None = None  # whose ClassVar it is
+    runtime: str = ""  # "sys_argv", or a host's C++ name: made by the runtime or the host
 
 
 @dataclass(eq=False)
 class Module:
     name: str
     path: str
+    file: str
+    python_name: str
+    dynamic: bool
+    source: str
+    main: Func | None
     funcs: list[Func]
     classes: list[Cls]
     init: Func | None
     closures: list[Func]
+    closure_outers: list[Func]  # the function each is in
     method_closures: list[Func]
 
 
@@ -275,6 +440,9 @@ class Program:
     methods: list[Meth]
     called_by_c: list[Func]  # snakehead.ffi's extern "Python" functions
     type_arguments: list[Cls]  # the classes given as type arguments
+    enums: list[Enum]
+    root: int  # the module that runs
+    reflects: bool
 
 
 # -- callees ----------------------------------------------------------------------------------
@@ -289,6 +457,9 @@ class Builtin:
     cpp: str
     fails: bool
     writes_receiver: bool
+    flag: bool = False  # print to stderr; a negated contains
+    sep_end: bool = False  # print's sep= and end= come first
+    ref: int = -1  # the enum or the class an operation is of
 
 
 @dataclass(eq=False)
@@ -310,6 +481,7 @@ class CMethod:
 @dataclass(eq=False)
 class CGenericMethod:
     meth: Meth
+    targs: list[Ty]
 
 
 @dataclass(eq=False)
@@ -320,6 +492,7 @@ class CSuper:
 @dataclass(eq=False)
 class CCtor:
     cls: Cls
+    leading: int  # of a program's exception class: how many arguments are its args too (0: none)
 
 
 @dataclass(eq=False)
@@ -340,18 +513,24 @@ class IntLit:
 @dataclass(eq=False)
 class FloatLit:
     zero: bool
+    bits: int
 
 
 @dataclass(eq=False)
 class StrLit:
     length: int  # in bytes; a bytes literal's too
+    data: bytes
+    is_bytes: bool
 
 
 @dataclass(eq=False)
 class Leaf:
-    """A bool, None, self, an Enum's member, a type object: nothing in it the pass reads."""
+    """A bool, None, self, an Enum's member, a type object."""
 
     kind: str
+    number: int = 0  # a bool's value, the Enum
+    member: int = 0
+    of: Ty | None = None
 
 
 @dataclass(eq=False)
@@ -368,12 +547,14 @@ class ConstRef:
 class Field:
     obj: "Expr"
     field: FieldRec
+    cls: Cls
 
 
 @dataclass(eq=False)
 class Call:
     callee: Callee
     args: list["Expr"]
+    order: list[int]
 
 
 @dataclass(eq=False)
@@ -381,7 +562,7 @@ class Arith:
     op: str
     left: "Expr"
     right: "Expr"
-    overflows: bool
+    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -412,6 +593,7 @@ class BoolOp:
     """and, or."""
 
     operands: list["Expr"]
+    is_and: bool
 
 
 @dataclass(eq=False)
@@ -434,20 +616,32 @@ class ListLit:
 
 @dataclass(eq=False)
 class Items:
-    """A tuple, or the values of a *args parameter."""
+    """A tuple, or the values of a *args parameter (packed: which of them are spread)."""
 
     items: list["Expr"]
+    packed: bool
+    spread: list[bool]
+
+
+@dataclass(eq=False)
+class Part:
+    """A part of a format: text (value None), a value, or a float to a number of digits (-1: not)."""
+
+    text: bytes
+    value: "Expr | None"
+    digits: int
 
 
 @dataclass(eq=False)
 class Format:
     values: list["Expr"]  # those of its parts that are no text
+    parts: list[Part]
 
 
 @dataclass(eq=False)
 class ToFloat:
     value: "Expr"
-    overflows: bool
+    overflows: bool = False  # (of the document: the compiler's own have none)
 
 
 @dataclass(eq=False)
@@ -463,6 +657,7 @@ class UnionCast:
 @dataclass(eq=False)
 class UnionGet:
     value: "Expr"
+    member: int
 
 
 @dataclass(eq=False)
@@ -471,17 +666,26 @@ class Test:
 
     kind: str
     value: "Expr"
+    member: int = 0  # to_union, is_instance
+    cls: Cls | None = None  # instance_of
+    field: FieldRec | None = None  # has_field
+    flag: bool = False  # is_none: is it; has_field: optional
 
 
 @dataclass(eq=False)
 class NarrowedAs:
     value: "Expr"
+    cls: Cls
+    attribute: str | None
+    use: str
+    name: str
 
 
 @dataclass(eq=False)
 class NotNone:
     value: "Expr"
     use: str
+    name: str
 
 
 @dataclass(eq=False)
@@ -497,6 +701,7 @@ class FuncRef:
 @dataclass(eq=False)
 class GenericRef:
     func: Func
+    targs: list[Ty]
 
 
 @dataclass(eq=False)
@@ -509,6 +714,7 @@ class BoundMethod:
 class CallValue:
     func: "Expr"
     args: list["Expr"]
+    order: list[int]
 
 
 @dataclass(eq=False)
@@ -521,12 +727,43 @@ class Operator:
 @dataclass(eq=False)
 class Comp:
     body: list["Stmt"]
+    result: Var
 
 
 Desc = (
-    IntLit | FloatLit | StrLit | Leaf | Local | ConstRef | Field | Call | Arith | Neg | Not | Compare | Chain | BoolOp | IfExp
-    | Index | ListLit | Items | Format | ToFloat | Widen | UnionCast | UnionGet | Test | NarrowedAs | NotNone | Closure
-    | FuncRef | GenericRef | BoundMethod | CallValue | Operator | Comp
+    IntLit
+    | FloatLit
+    | StrLit
+    | Leaf
+    | Local
+    | ConstRef
+    | Field
+    | Call
+    | Arith
+    | Neg
+    | Not
+    | Compare
+    | Chain
+    | BoolOp
+    | IfExp
+    | Index
+    | ListLit
+    | Items
+    | Format
+    | ToFloat
+    | Widen
+    | UnionCast
+    | UnionGet
+    | Test
+    | NarrowedAs
+    | NotNone
+    | Closure
+    | FuncRef
+    | GenericRef
+    | BoundMethod
+    | CallValue
+    | Operator
+    | Comp
 )
 
 
@@ -534,6 +771,8 @@ Desc = (
 class Expr:
     e: Desc
     ty: Ty
+    line: int = 0
+    col: int = 0
 
 
 # -- statements -------------------------------------------------------------------------------
@@ -549,6 +788,8 @@ class Assign:
 class SetField:
     obj: Expr
     value: Expr
+    cls: Cls
+    field: FieldRec
 
 
 @dataclass(eq=False)
@@ -571,6 +812,7 @@ class AugField:
     field: FieldRec
     op: str
     value: Expr
+    cls: Cls
 
 
 @dataclass(eq=False)
@@ -644,6 +886,7 @@ class Handler:
     classes: list[Cls]
     var: Var | None
     body: list["Stmt"]
+    unbind: Var | None = None  # the `as` name its end deletes
 
 
 @dataclass(eq=False)
@@ -672,11 +915,13 @@ class Yield:
 @dataclass(eq=False)
 class YieldFrom:
     value: Expr
+    target: Var | None
 
 
 @dataclass(eq=False)
 class Await:
     value: Expr
+    target: Var | None
 
 
 @dataclass(eq=False)
@@ -690,11 +935,32 @@ class Simple:
 class BaseInit:
     meth: Meth
     args: list[Expr]
+    order: list[int]
 
 
 StmtDesc = (
-    Assign | SetField | SetIndex | AugLocal | AugField | AugIndex | Unpack | ExprStmt | If | While | ForRange | ForList | ForIter
-    | Return | Raise | Try | With | Yield | YieldFrom | Await | Simple | BaseInit
+    Assign
+    | SetField
+    | SetIndex
+    | AugLocal
+    | AugField
+    | AugIndex
+    | Unpack
+    | ExprStmt
+    | If
+    | While
+    | ForRange
+    | ForList
+    | ForIter
+    | Return
+    | Raise
+    | Try
+    | With
+    | Yield
+    | YieldFrom
+    | Await
+    | Simple
+    | BaseInit
 )
 
 
@@ -702,9 +968,14 @@ StmtDesc = (
 class Stmt:
     s: StmtDesc
     id: int
+    line: int = 0
+    col: int = 0
 
 
 # -- walking ----------------------------------------------------------------------------------
+
+
+NO_EXPRS: list[Expr] = []  # (what the walkers give is only read)
 
 
 def children(x: Expr) -> list[Expr]:
@@ -723,7 +994,7 @@ def children(x: Expr) -> list[Expr]:
         case CallValue(f, args):
             return [f] + args
         case IntLit() | FloatLit() | StrLit() | Leaf() | Local() | ConstRef() | Closure() | FuncRef() | GenericRef() | Comp():
-            return []
+            return NO_EXPRS
 
 
 def exists_expr(p: Callable[[Expr], bool], x: Expr) -> bool:
@@ -744,11 +1015,11 @@ def stmt_exprs(s: Stmt) -> list[Expr]:
         case ForRange(_, a, b, _, _):
             return [a, b]
         case Return(v) | Raise(v, _):
-            return [] if v is None else [v]
+            return NO_EXPRS if v is None else [v]
         case BaseInit(_, args):
             return args
         case Try() | Simple():
-            return []
+            return NO_EXPRS
 
 
 def stmt_blocks(s: Stmt) -> list[list[Stmt]]:
@@ -764,18 +1035,32 @@ def stmt_blocks(s: Stmt) -> list[list[Stmt]]:
             return []
 
 
-def comp_blocks(x: Expr) -> list[list[Stmt]]:
-    """The statements of the comprehensions in an expression."""
+def add_comp_blocks(x: Expr, out: list[list[Stmt]]) -> None:
+    """The statements of the comprehensions in an expression. (A walk of its own: children() would
+    make a list for each node.)"""
     match x.e:
-        case Comp(b):
-            return [b]
+        case Comp(body):
+            out.append(body)
+        case IntLit() | FloatLit() | StrLit() | Leaf() | Local() | ConstRef() | Closure() | FuncRef() | GenericRef():
+            pass
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+            add_comp_blocks(y, out)
+        case NotNone(y, _) | BoundMethod(y, _):
+            add_comp_blocks(y, out)
+        case Arith(_, a, b) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
+            add_comp_blocks(a, out)
+            add_comp_blocks(b, out)
         case _:
-            return [b for y in children(x) for b in comp_blocks(y)]
+            for y in children(x):
+                add_comp_blocks(y, out)
 
 
 def sub_blocks(s: Stmt) -> list[list[Stmt]]:
     """A statement's blocks, then those of the comprehensions in its expressions."""
-    return stmt_blocks(s) + [b for x in stmt_exprs(s) for b in comp_blocks(x)]
+    out = stmt_blocks(s)
+    for x in stmt_exprs(s):
+        add_comp_blocks(x, out)
+    return out
 
 
 # -- classes ----------------------------------------------------------------------------------
@@ -789,6 +1074,15 @@ def subclass(c: Cls, d: Cls) -> bool:
     k: Cls | None = c
     while k is not None:
         if k is d:
+            return True
+        k = k.base
+    return False
+
+
+def is_exception_class(c: Cls) -> bool:
+    k: Cls | None = c
+    while k is not None:
+        if k.builtin and k.name == "BaseException":
             return True
         k = k.base
     return False
@@ -844,3 +1138,14 @@ def field_may_be_unset(c: Cls, name: str) -> bool:
         if b is None or b.builtin or b.host:
             return False
         g = generic_of(b)
+
+
+def exit_returns_truth(leave: Meth) -> bool:
+    """Whether what an __exit__ returns may be true: not None's nor Literal[False]'s."""
+    match leave.result:
+        case TNone():
+            return False
+        case TLiteral(TBool(), values):
+            return "bool True" in values
+        case _:
+            return True

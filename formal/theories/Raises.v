@@ -36,13 +36,14 @@ Proof. induction a; simpl; auto. rewrite Nat.eqb_refl. auto. Qed.
 
 Lemma exc_beq_true x y : exc_beq x y = true -> x = y.
 Proof.
-  revert y; induction x as [a | a | ms b IH l | b IH m]; destruct y; simpl; try discriminate;
+  revert y; induction x as [a | a | ms b IH l | b IH m | ms b IH]; destruct y; simpl; try discriminate;
     intro E; repeat rewrite andb_true_iff in E.
   - apply Nat.eqb_eq in E. congruence.
   - apply Nat.eqb_eq in E. congruence.
   - destruct E as [[E1 E2] E3]. apply list_nat_beq_true in E1. apply IH in E2.
     apply Nat.eqb_eq in E3. congruence.
   - destruct E as [E1 E2]. apply IH in E1. apply list_nat_beq_true in E2. congruence.
+  - destruct E as [E1 E2]. apply list_nat_beq_true in E1. apply IH in E2. congruence.
 Qed.
 
 Lemma exc_beq_refl x : exc_beq x x = true.
@@ -97,9 +98,26 @@ Proof.
     + vm_compute in H2. destruct H2 as [<- | []]. simpl. auto.
 Qed.
 
+Lemma user_mro_in ms b l y :
+  In y (user_mro ms b l) ->
+  (exists a ms', ms = a ++ ms' /\ ms' <> [] /\ y = XClass ms' b) \/ (exists c, y = XUser c) \/ In y l.
+Proof.
+  induction ms as [| c ms IH]; simpl; auto. intros [<- | [<- | H]]; eauto.
+  - left. exists [], (c :: ms). repeat split. discriminate.
+  - destruct (IH H) as [(a & ms' & -> & Hn & ->) | H']; auto.
+    left. exists (c :: a), ms'. auto.
+Qed.
+
+Lemma user_mro_rest ms b l : incl l (user_mro ms b l).
+Proof. induction ms as [| c ms IH]; simpl; intros y Hy; auto. right. right. auto. Qed.
+
+(** What is below in the hierarchy holds all that is above. *)
+Lemma user_mro_suffix a ms b l : incl (user_mro ms b l) (user_mro (a ++ ms) b l).
+Proof. induction a as [| c a IH]; simpl; intros y Hy; auto. right. right. auto. Qed.
+
 Lemma base_in_mro x : In BaseException (exc_mro x).
 Proof.
-  induction x as [n | c | ms b IH l | b IH m]; simpl; auto.
+  induction x as [n | c | ms b IH l | b IH m | ms b IH]; simpl; auto.
   - unfold builtin_mro. destruct (nth_error builtin_bases n) eqn:E.
     + destruct (Nat.eq_dec n 0) as [-> | Hn]; [simpl; auto |].
       pose proof builtin_closed_ok as Hc. unfold builtin_closed in Hc.
@@ -110,7 +128,8 @@ Proof.
       do 66 (destruct n as [| n]; [vm_compute in E; inversion E; subst; simpl; tauto |]).
       simpl in Hl. lia.
     + simpl. auto.
-  - right. apply in_or_app. auto.
+  - right. apply user_mro_rest. exact IH.
+  - right. apply user_mro_rest. exact IH.
 Qed.
 
 Lemma self_in_mro x : In x (exc_mro x).
@@ -118,15 +137,21 @@ Proof. destruct x; simpl; auto. unfold builtin_mro. destruct (nth_error _ _); si
 
 Lemma mro_trans x c d : In c (exc_mro x) -> In d (exc_mro c) -> In d (exc_mro x).
 Proof.
-  induction x as [n | k | ms b IH l | b IH m]; simpl; intros H1 H2.
+  assert (User : forall ms b, (In c (exc_mro b) -> In d (exc_mro c) -> In d (exc_mro b)) ->
+            In c (user_mro ms b (exc_mro b)) -> In d (exc_mro c) -> In d (user_mro ms b (exc_mro b))).
+  { intros ms b IH H1 H2. pose proof H1 as H1'. apply user_mro_in in H1 as [(a & ms' & -> & Hn & ->) | [(k & ->) | H1]].
+    - simpl in H2. apply user_mro_suffix. destruct H2 as [<- | H2]; auto.
+      destruct ms'; [contradiction Hn; reflexivity | simpl; auto].
+    - simpl in H2. destruct H2 as [<- | [<- | []]]; [exact H1' |].
+      apply user_mro_rest, base_in_mro.
+    - apply user_mro_rest. auto. }
+  induction x as [n | k | ms b IH l | b IH m | ms b IH]; simpl; intros H1 H2.
   - eapply builtin_mro_trans; eauto.
   - destruct H1 as [<- | [<- | []]]; simpl in H2; [exact H2 |].
     destruct H2 as [<- | []]; auto.
-  - destruct H1 as [<- | H1]; [exact H2 |]. right. apply in_app_or in H1 as [H1 | H1].
-    + apply in_map_iff in H1 as (k & <- & Hk). simpl in H2.
-      destruct H2 as [<- | [<- | []]]; apply in_or_app; [left; apply in_map; auto | right; apply base_in_mro].
-    + apply in_or_app. right. eauto.
+  - destruct H1 as [<- | H1]; [exact H2 |]. right. exact (User ms b IH H1 H2).
   - destruct H1 as [<- | H1]; [exact H2 |]. right. eauto.
+  - destruct H1 as [<- | H1]; [exact H2 |]. right. exact (User ms b IH H1 H2).
 Qed.
 
 Lemma covers_incl a b x : incl a b -> covers a x -> covers b x.
@@ -338,6 +363,76 @@ Definition join (a b : option (list nat)) : option (list nat) :=
 
 Definition is_true (c : expr) : bool := match c with Bool true => true | _ => false end.
 
+(** Whether no exception is of both classes: a built-in one and a class, neither below the other (no
+    class has two built-in bases). [XUser], which does not say its bases, is never told apart. *)
+Fixpoint apart (c d : exc) : bool :=
+  match c, d with
+  | XB _, XB _ => negb (existsb (exc_beq d) (exc_mro c)) && negb (existsb (exc_beq c) (exc_mro d))
+  | XClass _ b, XB _ => apart b d
+  | _, _ => false
+  end.
+
+(** Whether a clause that names [cs] may catch what a body raising [rb] raises. *)
+Definition meets (rb cs : list exc) : bool := existsb (fun c => existsb (fun d => negb (apart c d)) cs) rb.
+
+Definition builtin_chains : bool :=
+  forallb (fun n => forallb (fun c => forallb (fun d =>
+    existsb (exc_beq d) (exc_mro c) || existsb (exc_beq c) (exc_mro d)) (builtin_mro n)) (builtin_mro n))
+    (seq 0 (length builtin_bases)).
+
+Lemma builtin_chains_ok : builtin_chains = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma in_existsb c l : In c l -> existsb (exc_beq c) l = true.
+Proof. intro H. apply existsb_exists. exists c. split; [exact H | apply exc_beq_refl]. Qed.
+
+Lemma builtin_chain n c d : In c (builtin_mro n) -> In d (builtin_mro n) ->
+  existsb (exc_beq d) (exc_mro c) || existsb (exc_beq c) (exc_mro d) = true.
+Proof.
+  intros Hc Hd. destruct (Nat.ltb n (length builtin_bases)) eqn:Hn.
+  - pose proof builtin_chains_ok as H. unfold builtin_chains in H. rewrite forallb_forall in H.
+    apply Nat.ltb_lt in Hn. specialize (H n ltac:(apply in_seq; lia)). cbv beta in H.
+    rewrite forallb_forall in H. specialize (H c Hc). rewrite forallb_forall in H. exact (H d Hd).
+  - apply Nat.ltb_ge in Hn. unfold builtin_mro in Hc, Hd. rewrite (proj2 (nth_error_None builtin_bases n) Hn) in Hc, Hd.
+    apply orb_true_iff.
+    destruct Hc as [<- | [<- | []]].
+    + destruct Hd as [<- | [<- | []]]; left; apply in_existsb; [apply self_in_mro | apply base_in_mro].
+    + right. apply in_existsb, base_in_mro.
+Qed.
+
+Lemma user_mro_builtin ms b l n : In (XB n) (user_mro ms b l) -> In (XB n) l.
+Proof. induction ms as [| c ms IH]; simpl; auto. intros [H | [H | H]]; try discriminate; auto. Qed.
+
+Lemma builtin_line x n m : In (XB n) (exc_mro x) -> In (XB m) (exc_mro x) ->
+  existsb (exc_beq (XB m)) (exc_mro (XB n)) || existsb (exc_beq (XB n)) (exc_mro (XB m)) = true.
+Proof.
+  induction x as [k | k | ms b IH l | b IH k | ms b IH]; intros H1 H2.
+  - exact (builtin_chain k _ _ H1 H2).
+  - destruct H1 as [H1 | [H1 | []]]; [discriminate |]. destruct H2 as [H2 | [H2 | []]]; [discriminate |].
+    injection H1 as <-. injection H2 as <-. vm_compute. reflexivity.
+  - destruct H1 as [H1 | H1]; [discriminate |]. destruct H2 as [H2 | H2]; [discriminate |].
+    apply IH; eapply user_mro_builtin; eassumption.
+  - destruct H1 as [H1 | H1]; [discriminate |]. destruct H2 as [H2 | H2]; [discriminate |]. auto.
+  - destruct H1 as [H1 | H1]; [discriminate |]. destruct H2 as [H2 | H2]; [discriminate |].
+    apply IH; eapply user_mro_builtin; eassumption.
+Qed.
+
+Lemma apart_sound c d x : apart c d = true -> In c (exc_mro x) -> In d (exc_mro x) -> False.
+Proof.
+  induction c as [n | n | ms b IH l | b IH k | ms b IH]; try discriminate; intros A Hc Hd;
+    destruct d as [m | | | |]; try discriminate.
+  - unfold apart in A. apply andb_true_iff in A as [A1 A2]. apply negb_true_iff in A1, A2.
+    pose proof (builtin_line x n m Hc Hd) as H. rewrite A1, A2 in H. discriminate.
+  - apply IH; auto. eapply mro_trans; [exact Hc |]. right. apply user_mro_rest, self_in_mro.
+Qed.
+
+Lemma meets_of rb cs x : covers rb x -> handles cs x = true -> meets rb cs = true.
+Proof.
+  intros (c & Hc & Hx) H. apply handles_covers in H as (d & Hd & Hdx).
+  apply existsb_exists. exists c. split; [exact Hc |]. apply existsb_exists. exists d. split; [exact Hd |].
+  apply negb_true_iff. destruct (apart c d) eqn:A; [exfalso; exact (apart_sound c d x A Hx Hdx) | reflexivity].
+Qed.
+
 (** Whether a handler of [hs] catches every instance of [c]. *)
 Definition handled (hs : list (list exc * list stmt)) (c : exc) : bool :=
   existsb (fun hd => handles (fst hd) c) hs.
@@ -353,13 +448,13 @@ Fixpoint rs (A : list nat) (s : stmt) : option (list nat) * list exc :=
         | Some A' => let (o', r') := go A' l' in (o', r ++ r')
         end
       end in
-  let fix goh (A : list nat) (hs : list (list exc * list stmt)) : option (list nat) * list exc :=
+  let fix goh (A : list nat) (rb : list exc) (hs : list (list exc * list stmt)) : option (list nat) * list exc :=
       match hs with
       | [] => (None, [])
-      | (_, b) :: hs' =>
+      | (cs, b) :: hs' =>
         let (o, r) := go A b in
-        let (o', r') := goh A hs' in
-        (join o o', r ++ r')
+        let (o', r') := goh A rb hs' in
+        (join o o', (if meets rb cs then r else []) ++ r')
       end in
   let fix bk (A : list nat) (l : list stmt) : option (list nat) :=
       match l with
@@ -388,7 +483,8 @@ Fixpoint rs (A : list nat) (s : stmt) : option (list nat) * list exc :=
   | Raise x => (None, [x])
   | Try body hs orelse fin =>
     let (ob, rb) := go A body in
-    let (oh, rh) := goh A hs in
+    (** a handler that catches nothing of the body's raises nothing *)
+    let (oh, rh) := goh A rb hs in
     let (oo, ro) := match ob with None => (None, []) | Some Ab => go Ab orelse end in
     (** a [finally] may start from any point of the [try]: [A] is all it can count on *)
     let rf := snd (go A fin) in
@@ -451,13 +547,13 @@ Fixpoint bksh (A : list nat) (hs : list (list exc * list stmt)) : option (list n
   | (_, b) :: hs' => join (bks A b) (bksh A hs')
   end.
 
-Fixpoint rsh (A : list nat) (hs : list (list exc * list stmt)) : option (list nat) * list exc :=
+Fixpoint rsh (A : list nat) (rb : list exc) (hs : list (list exc * list stmt)) : option (list nat) * list exc :=
   match hs with
   | [] => (None, [])
-  | (_, b) :: hs' =>
+  | (cs, b) :: hs' =>
     let (o, r) := rss A b in
-    let (o', r') := rsh A hs' in
-    (join o o', r ++ r')
+    let (o', r') := rsh A rb hs' in
+    (join o o', (if meets rb cs then r else []) ++ r')
   end.
 
 Lemma rs_unfold A s :
@@ -483,7 +579,7 @@ Lemma rs_unfold A s :
   | Raise x => (None, [x])
   | Try body hs orelse fin =>
     let (ob, rb) := rss A body in
-    let (oh, rh) := rsh A hs in
+    let (oh, rh) := rsh A rb hs in
     let (oo, ro) := match ob with None => (None, []) | Some Ab => rss Ab orelse end in
     let rf := snd (rss A fin) in
     let o := match join oo oh with None => None | Some An => fst (rss An fin) end in
@@ -585,13 +681,16 @@ Proof.
   intros ->. destruct a as [B |]; simpl; eexists; split; eauto using inter_nat_incl_r, incl_refl.
 Qed.
 
-Lemma find_handler_in x hs hb : find_handler x hs = Some hb -> exists cs, In (cs, hb) hs.
+Lemma find_handler_catches x hs hb : find_handler x hs = Some hb -> exists cs, In (cs, hb) hs /\ handles cs x = true.
 Proof.
   induction hs as [| [cs b] hs IH]; simpl; intro H; try discriminate.
-  destruct (handles cs x).
+  destruct (handles cs x) eqn:E.
   - inversion H. subst. eauto.
-  - destruct (IH H) as (cs' & ?). eauto.
+  - destruct (IH H) as (cs' & ? & ?). eauto.
 Qed.
+
+Lemma find_handler_in x hs hb : find_handler x hs = Some hb -> exists cs, In (cs, hb) hs.
+Proof. intro H. destruct (find_handler_catches x hs hb H) as (cs & Hin & _). eauto. Qed.
 
 Lemma find_handler_none x hs c :
   find_handler x hs = None -> In c (exc_mro x) -> handled hs c = false.
@@ -613,15 +712,15 @@ Proof.
   apply filter_In. split; auto. rewrite (find_handler_none x hs c Hn Hx). reflexivity.
 Qed.
 
-Lemma rsh_in A hs cs hb :
-  In (cs, hb) hs ->
-  incl (snd (rss A hb)) (snd (rsh A hs)) /\
-  (forall A1, fst (rss A hb) = Some A1 -> exists A2, fst (rsh A hs) = Some A2 /\ incl A2 A1).
+Lemma rsh_in A rb hs cs hb :
+  In (cs, hb) hs -> meets rb cs = true ->
+  incl (snd (rss A hb)) (snd (rsh A rb hs)) /\
+  (forall A1, fst (rss A hb) = Some A1 -> exists A2, fst (rsh A rb hs) = Some A2 /\ incl A2 A1).
 Proof.
-  induction hs as [| [cs' b] hs IH]; simpl; intros H; [contradiction |].
-  destruct (rss A b) as [o r] eqn:Eb. destruct (rsh A hs) as [o' r'] eqn:Eh. simpl.
+  intros H M. induction hs as [| [cs' b] hs IH]; simpl; [contradiction |].
+  destruct (rss A b) as [o r] eqn:Eb. destruct (rsh A rb hs) as [o' r'] eqn:Eh. simpl.
   destruct H as [H | H].
-  - inversion H. subst. rewrite Eb. simpl. split.
+  - inversion H. subst. rewrite Eb, M. simpl. split.
     + intros y Hy. apply in_or_app. auto.
     + intros A1 E. eapply join_l. exact E.
   - destruct (IH H) as [H1 H2]. split.
@@ -936,7 +1035,7 @@ Proof.
     + unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | exact I].
     + unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | apply covers_one].
     + (* try *)
-      destruct (rss A body) as [ob rb] eqn:Eb. destruct (rsh A hs) as [oh rh] eqn:Eh.
+      destruct (rss A body) as [ob rb] eqn:Eb. destruct (rsh A rb hs) as [oh rh] eqn:Eh.
       destruct (match ob with None => (None, []) | Some Ab => rss Ab orelse end) as [oo ro] eqn:Eo.
       simpl.
       set (RR := filter (fun c => negb (handled hs c)) rb ++ rh ++ ro ++ snd (rss A fin)).
@@ -957,8 +1056,8 @@ Proof.
             exists An. split; [exact E | eapply assigned_incl; eauto].
           + eapply rraise_incl; [| exact Hrr2]. unfold RR. incl_tac.
         - destruct (find_handler x hs) as [hb |] eqn:Ef.
-          + destruct (find_handler_in x hs hb Ef) as (cs & Hin).
-            destruct (rsh_in A hs cs hb Hin) as [Hi1 Hi2]. rewrite Eh in Hi1, Hi2. simpl in Hi1, Hi2.
+          + destruct (find_handler_catches x hs hb Ef) as (cs & Hin & Hcs).
+            destruct (rsh_in A rb hs cs hb Hin (meets_of _ _ _ Hrr0 Hcs)) as [Hi1 Hi2]. rewrite Eh in Hi1, Hi2. simpl in Hi1, Hi2.
             pose proof (IHss A st1 (set_cur h1 x) hb (assigned_grows _ _ _ HA Hg)) as Hh.
             eapply ok_mono; [exact Hh | auto |]. intros r [[Hg2 Hn2] Hrr2].
             split; [eauto with fr | split].

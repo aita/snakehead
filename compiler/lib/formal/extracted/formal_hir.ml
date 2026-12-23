@@ -1979,6 +1979,7 @@ type exc =
 | XUser of int
 | XObj of int list * exc * int
 | XMsg of exc * int list
+| XClass of int list * exc
 
 (** val builtin_bases : int list list **)
 
@@ -2531,6 +2532,10 @@ let rec exc_beq x y =
     (match y with
      | XMsg (b', m') -> (&&) (exc_beq b b') (nats_beq m m')
      | _ -> false)
+  | XClass (ms, b) ->
+    (match y with
+     | XClass (ms', b') -> (&&) (nats_beq ms ms') (exc_beq b b')
+     | _ -> false)
 
 (** val builtin_mro : int -> exc list **)
 
@@ -2539,14 +2544,21 @@ let builtin_mro n0 =
   | Some bs -> (XB n0) :: (map (fun x -> XB x) bs)
   | None -> (XB n0) :: ((XB 0) :: [])
 
+(** val user_mro : int list -> exc -> exc list -> exc list **)
+
+let rec user_mro ms b l =
+  match ms with
+  | [] -> l
+  | c :: ms' -> (XClass (ms, b)) :: ((XUser c) :: (user_mro ms' b l))
+
 (** val exc_mro : exc -> exc list **)
 
 let rec exc_mro = function
 | XB n0 -> builtin_mro n0
 | XUser c -> (XUser c) :: ((XB 0) :: [])
-| XObj (ms, b, l) ->
-  (XObj (ms, b, l)) :: (app (map (fun x0 -> XUser x0) ms) (exc_mro b))
+| XObj (ms, b, l) -> (XObj (ms, b, l)) :: (user_mro ms b (exc_mro b))
 | XMsg (b, m) -> (XMsg (b, m)) :: (exc_mro b)
+| XClass (ms, b) -> (XClass (ms, b)) :: (user_mro ms b (exc_mro b))
 
 type callee =
 | Func of int
@@ -7373,15 +7385,15 @@ let dict_puts p h m kvs ps =
 
 (** val live_positions : bool list -> int -> int -> (int * int) list **)
 
-let rec live_positions bs pos live =
+let rec live_positions bs pos live0 =
   match bs with
   | [] -> []
   | b :: r ->
     if b
     then (pos,
-           live) :: (live_positions r (Stdlib.Int.succ pos) (Stdlib.Int.succ
-                      live))
-    else live_positions r (Stdlib.Int.succ pos) live
+           live0) :: (live_positions r (Stdlib.Int.succ pos) (Stdlib.Int.succ
+                       live0))
+    else live_positions r (Stdlib.Int.succ pos) live0
 
 (** val near_live :
     bool list -> Big_int_Z.big_int -> bool -> (int * int) option **)
@@ -37929,16 +37941,67 @@ let kind_ok n0 x k =
 let compat n0 x t0 =
   existsb (kind_ok n0 x) (tkinds t0)
 
-(** val is_class : ty -> bool **)
+(** val live_from :
+    kind list -> int -> fact list -> fact list -> fact list **)
 
-let is_class = function
-| TClass _ -> true
-| _ -> false
+let rec live_from ks x seen = function
+| [] -> seen
+| f :: n' ->
+  if (=) (fact_local f) x
+  then if existsb (kind_ok (f :: seen) x) ks
+       then live_from ks x (f :: seen) n'
+       else seen
+  else live_from ks x seen n'
 
-(** val assign_narrow : int -> ty -> fact list -> fact list **)
+(** val live : kind list -> int -> fact list -> fact list **)
 
-let assign_narrow x t0 n0 =
-  app (if is_class t0 then (FIsNot (x, VKNone)) :: [] else []) (forget x n0)
+let live ks x n0 =
+  live_from ks x [] n0
+
+(** val all_kinds : kind list **)
+
+let all_kinds =
+  VKInt :: (VKBool :: (VKNone :: (VKStr :: (VKFloat :: (VKTuple :: (VKRef :: (VKOther :: [])))))))
+
+(** val dead : fact list -> bool **)
+
+let dead n0 =
+  existsb (fun g ->
+    forallb (fun k -> negb (kind_ok n0 (fact_local g) k)) all_kinds) n0
+
+(** val holds : fact list -> fact -> bool **)
+
+let holds n0 f =
+  (&&) (existsb (fun g -> (=) (fact_local g) (fact_local f)) n0)
+    (forallb (fun k ->
+      (||) (negb (kind_ok n0 (fact_local f) k))
+        (kind_ok (f :: []) (fact_local f) k))
+      all_kinds)
+
+(** val shown : int -> ty -> fact list **)
+
+let shown x = function
+| TInt -> (FIs (x, VKInt)) :: []
+| TBool -> (FIs (x, VKBool)) :: []
+| TNone -> (FIs (x, VKNone)) :: []
+| TStr -> (FIs (x, VKStr)) :: []
+| TFloat -> (FIs (x, VKFloat)) :: []
+| TClass _ -> (FIsNot (x, VKNone)) :: []
+| _ -> []
+
+(** val told : int -> ty -> ty -> fact list **)
+
+let told x tx t0 =
+  match tx with
+  | TOptional _ -> shown x t0
+  | TUnion _ -> shown x t0
+  | TAny -> shown x t0
+  | _ -> []
+
+(** val assign_narrow : int -> ty -> ty -> fact list -> fact list **)
+
+let assign_narrow x tx t0 n0 =
+  app (told x tx t0) (forget x n0)
 
 (** val assigned_stmt : stmt -> int list **)
 
@@ -38296,7 +38359,7 @@ let rec check_expr cl sg locals0 n0 e =
            then Some (TClass c)
            else Some (TOptional c)
          | TUnion ts ->
-           (match filter (compat n0 x) ts with
+           (match filter (compat (live (tkinds (TUnion ts)) x n0) x) ts with
             | [] -> Some (TUnion ts)
             | t1 :: l0 ->
               (match l0 with
@@ -38656,7 +38719,25 @@ let check_class cl sg locals0 n0 e c =
 (** val join_narrow : fact list -> bool -> fact list -> bool -> fact list **)
 
 let join_narrow n1 a1 n2 a2 =
-  if a1 then n2 else if a2 then n1 else inter n1 n2
+  if a1
+  then n2
+  else if a2
+       then n1
+       else let d1 = dead n1 in
+            let d2 = dead n2 in
+            let both = fun f ->
+              (&&) ((||) (holds n1 f) d1) ((||) (holds n2 f) d2)
+            in
+            app (filter both n1)
+              (app (filter (fun f -> (&&) (both f) (negb (fmem f n1))) n2)
+                (filter both
+                  (flat_map (fun f ->
+                    match f with
+                    | FIs (x, _) ->
+                      if (&&) (fmem f n1) (fmem f n2)
+                      then []
+                      else map (fun x0 -> FIsNot (x, x0)) all_kinds
+                    | FIsNot (_, _) -> []) (app n1 n2))))
 
 (** val join_all : (fact list * bool) list -> fact list **)
 
@@ -38747,7 +38828,9 @@ let rec check_stmt cl sg locals0 ret lp n0 s =
       | Some tx ->
         (match check_expr cl sg locals0 n0 e with
          | Some t0 ->
-           if subb t0 tx then Some ((assign_narrow x t0 n0), false) else None
+           if subb t0 tx
+           then Some ((assign_narrow x tx t0 n0), false)
+           else None
          | None -> None)
       | None -> None)
    | SetField (o, c, i, e) ->
@@ -39161,6 +39244,26 @@ let is_true = function
 | Bool b -> b
 | _ -> false
 
+(** val apart : exc -> exc -> bool **)
+
+let rec apart c d =
+  match c with
+  | XB _ ->
+    (match d with
+     | XB _ ->
+       (&&) (negb (existsb (exc_beq d) (exc_mro c)))
+         (negb (existsb (exc_beq c) (exc_mro d)))
+     | _ -> false)
+  | XClass (_, b) -> (match d with
+                      | XB _ -> apart b d
+                      | _ -> false)
+  | _ -> false
+
+(** val meets : exc list -> exc list -> bool **)
+
+let meets rb cs =
+  existsb (fun c -> existsb (fun d -> negb (apart c d)) cs) rb
+
 (** val handled : (exc list * stmt list) list -> exc -> bool **)
 
 let handled hs c =
@@ -39182,12 +39285,13 @@ let rs t0 =
       in go
     in
     let goh =
-      let rec goh a0 = function
+      let rec goh a0 rb = function
       | [] -> (None, [])
       | p0 :: hs' ->
-        let (_, b) = p0 in
+        let (cs, b) = p0 in
         let (o, r) = go a0 b in
-        let (o', r') = goh a0 hs' in ((join0 o o'), (app r r'))
+        let (o', r') = goh a0 rb hs' in
+        ((join0 o o'), (app (if meets rb cs then r else []) r'))
       in goh
     in
     let bk =
@@ -39258,7 +39362,7 @@ let rs t0 =
      | Raise x -> (None, (x :: []))
      | Try (body, hs, orelse, fin) ->
        let (ob, rb) = go a body in
-       let (oh, rh) = goh a hs in
+       let (oh, rh) = goh a rb hs in
        let (oo, ro) =
          match ob with
          | Some ab -> go ab orelse
@@ -40651,7 +40755,7 @@ let rec iexpr cl rets0 hier g n0 e =
          | PFixed t0 ->
            (match t0 with
             | TUnion ts ->
-              (match filter (compat n0 x) ts with
+              (match filter (compat (live (tkinds (TUnion ts)) x n0) x) ts with
                | [] -> Some (PFixed (TUnion ts))
                | t1 :: l0 ->
                  (match l0 with
@@ -40918,12 +41022,50 @@ let stmt_back cl parts grows ret g = function
    | None -> g)
 | _ -> g
 
-(** val passign_narrow : int -> pty -> fact list -> fact list **)
+(** val passign_narrow : pty list -> int -> pty -> fact list -> fact list **)
 
-let passign_narrow x t0 n0 =
-  app (match t0 with
-       | PClass _ -> (FIsNot (x, VKNone)) :: []
-       | _ -> [])
+let passign_narrow g x t0 n0 =
+  app
+    (match nth_error g x with
+     | Some p ->
+       (match p with
+        | PAny0 ->
+          (match t0 with
+           | PInt -> (FIs (x, VKInt)) :: []
+           | PBool -> (FIs (x, VKBool)) :: []
+           | PNone -> (FIs (x, VKNone)) :: []
+           | PStr -> (FIs (x, VKStr)) :: []
+           | PFloat -> (FIs (x, VKFloat)) :: []
+           | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | _ -> [])
+        | POpt _ ->
+          (match t0 with
+           | PInt -> (FIs (x, VKInt)) :: []
+           | PBool -> (FIs (x, VKBool)) :: []
+           | PNone -> (FIs (x, VKNone)) :: []
+           | PStr -> (FIs (x, VKStr)) :: []
+           | PFloat -> (FIs (x, VKFloat)) :: []
+           | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | _ -> [])
+        | PFixed _ ->
+          (match t0 with
+           | PInt -> (FIs (x, VKInt)) :: []
+           | PBool -> (FIs (x, VKBool)) :: []
+           | PNone -> (FIs (x, VKNone)) :: []
+           | PStr -> (FIs (x, VKStr)) :: []
+           | PFloat -> (FIs (x, VKFloat)) :: []
+           | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | _ -> [])
+        | _ -> [])
+     | None ->
+       (match t0 with
+        | PInt -> (FIs (x, VKInt)) :: []
+        | PBool -> (FIs (x, VKBool)) :: []
+        | PNone -> (FIs (x, VKNone)) :: []
+        | PStr -> (FIs (x, VKStr)) :: []
+        | PFloat -> (FIs (x, VKFloat)) :: []
+        | PClass _ -> (FIsNot (x, VKNone)) :: []
+        | _ -> []))
     (forget x n0)
 
 (** val pelem : pty list -> int -> pty **)
@@ -40965,7 +41107,7 @@ let rec istmt cl rets0 parts free grows hier ret g0 n0 s =
    | Assign (x, e) ->
      (match iexpr cl rets0 hier g n0 e with
       | Some t0 ->
-        ((constrain free hier g x t0), ((passign_narrow x t0 n0), false))
+        ((constrain free hier g x t0), ((passign_narrow g x t0 n0), false))
       | None -> (g, ((forget x n0), false)))
    | SetField (_, _, _, _) -> (g, (n0, false))
    | ExprStmt e0 ->
@@ -41535,7 +41677,7 @@ let rec cstmt cl rets0 hier g n0 s =
    | Assign (x, e) ->
      ((ecalls cl rets0 hier g n0 e),
        ((match iexpr cl rets0 hier g n0 e with
-         | Some t0 -> passign_narrow x t0 n0
+         | Some t0 -> passign_narrow g x t0 n0
          | None -> forget x n0),
        false))
    | SetField (o, c, i, e) ->

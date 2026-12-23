@@ -36,6 +36,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- `next(... for k in d, default)` where evaluating the default changes the size of `d`: the loop begins
+  after the default, so it walks the changed dict, where CPython raises RuntimeError ("dictionary
+  changed size during iteration").
+- `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
+  `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
+  as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
   has written `a ` by then.
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
@@ -79,6 +85,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a subclass's `__init__` has another type for is a TypeError before the object is made, and the
   result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
   CPython goes on in both, and fails where the value is used, if it does.
+- An assignment does not narrow a variable that functions share (a module variable that one rebinds
+  with `global`, a local that one assigns with `nonlocal`): after `cur = Node(1)` of a `cur: Node | None`,
+  mypy takes `cur` as a Node and Snakehead still as the optional
+  (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
+  A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
@@ -223,7 +234,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   keys.
 - str: `str.format()` and `%` of a template that is not a literal.
 - Generator expressions other than as the one argument of `sum`, `min`, `max`, `any`, `all`,
-  `sorted`, `list`, `set` or `str.join` (for example `for x in (... for ...)` or one assigned to a
+  `sorted`, `list`, `set` or `str.join`, or as the first one of `next` (for example `for x in (... for ...)` or one assigned to a
   variable), and `min`/`max` of a generator expression with `key=`: these are nested generators
   (with "generators nested in functions" under Generators).
 - Modules beyond the supported part:

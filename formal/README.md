@@ -45,7 +45,9 @@ Locals of type `C | None` are narrowed as the checker narrows them: by `is None`
 `is not None` tests in `if`, `while`, `and`, `or`, `not` and conditional expressions, after a
 branch that returns or breaks, and until the local is assigned; a true `or` (a false `and`)
 shows what both its sides show. A loop keeps the narrowing of
-the locals its body does not assign. Union locals are narrowed the same way, by `isinstance()`
+the locals its body does not assign. An assignment narrows too, until the next one: `x = 5` makes an `int | None`
+local an `int` (`assign_narrow`). A test that then contradicts it opens a branch that never runs, where the
+local is what the test says (`live`), and which says nothing of what holds after it (`implied`). Union locals are narrowed the same way, by `isinstance()`
 and `is None`. Subtyping goes into tuples (each item, since a tuple
 never changes) and unions (each member), never into a list or a dict; a conditional expression of
 two types has their union. Fields are not narrowed: a union field read as a member, or a narrowed
@@ -110,14 +112,14 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 591 programs, 8527 functions are typed the same, 4706 of them with something to infer and
-2000 of those with no part typed by the compiler; 61 are not inferred; 129 definitions (238 types) are left to the
+Over 608 programs, 8699 functions are typed the same, 4795 of them with something to infer and
+2032 of those with no part typed by the compiler; 60 are not inferred; 130 definitions (240 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
 the HIR does not keep, the instances of a function without hints, a list display in `[x] * n`, a field that only a
 function outside the slice fills. On the programs as they are
-written (`--corpus`) one definition is left to the compiler's inference, and nine functions, named in the
+written (`--corpus`) one definition is left to the compiler's inference, and eight functions, named in the
 test (`UNTYPED`), are not inferred.
 
 Inference runs in three steps:
@@ -237,8 +239,8 @@ changes. Then:
   opaque parts, in the function or in one it calls (`caller: accepted, raise set verified given ...` with
   no opaque part of its own);
 - `not verified`: neither. Nothing is then known of the claim: it may be wrong. The command does not
-  fail for it, and the test programs' are pinned: the 148 raise sets by name, the frame placements by
-  their count (`tests/formal/corpus.txt`).
+  fail for it, but the test does: no raise set, frame placement, side-effect level or claim to allocate
+  nothing of the test programs is so (`tests/formal/corpus.txt`).
 
 In each, the type of what an opaque part gives is the compiler's word.
 
@@ -247,21 +249,23 @@ the part. So each body is read once more, each opaque part and each function it 
 compiler says it does, the program's own exception classes among them: a class that then leaves the
 function and is not in its raise set is reported (`RAISES`), whether its own statement raises it or an
 opaque part does. What the compiler says of a part is not checked: where that is wrong in the same way
-as the function's set, nothing is reported. For frame placement the opaque parts are read as keeping
-nothing they are given: `FRAME OBJECT MAY ESCAPE` is about the statements the slice has, and an object that
-only an opaque part would keep leaves the placement `not verified`, or verified by the compiler's word.
+as the function's set, nothing is reported. Frame placement is read the same way: an
+opaque part keeps the operands the compiler's escape analysis says it keeps (`lent_by`, `arg_escapes`: a
+comparison or a text only reads an object, but where an `__eq__` or a `__str__` of the program's keeps it; a store
+keeps what is stored, not what it is stored in), and a value read as another type (a member of a union, what
+an `Any` holds) is that value. An object that is said to be lent, or is placed in the frame, and is kept, is
+reported (`FRAME OBJECT MAY ESCAPE`).
 
 For the types, an opaque part has the type the compiler gives it, and the statement around it is
 checked with that type: a result, a parameter, a field or a yield of another type is `REJECTED`. What the
 checks do not see inside an opaque part: its operands are checked by themselves, but not against what the
 operation takes; and a value put into a union outside the slice is an opaque part that takes any
-type. Three things the typing rules cannot see leave a function out rather than fail, each named in
+type. Two things the typing rules cannot see leave a function out rather than fail, each named in
 `tests/formal/corpus.txt`, where another fails the test:
 
-- a `match` that covers every value, or a `while True` with no `break`, has no way past it (22 functions of
+- a `match` that covers every value, or a `while True` with no `break`, has no way past it (28 functions of
   the test programs: the check must pass with those places taken as not reached, and no others);
-- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (10 functions);
-- the member a union local holds is known from an assignment, not a test (4 functions).
+- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (12 functions).
 
 A function that makes an object at a frame site whose `__init__` is outside the slice is left out too.
 
@@ -272,8 +276,14 @@ with a class of its set, or a subclass of one). The analysis follows definite as
 of a local some path reaches unassigned may raise `UnboundLocalError`, so a function whose set
 leaves that class out, as every function the compiler's definite-assignment pass accepts does,
 is proved never to read one. After a `while True`, what is assigned is what every `break` of it has assigned
-(`brk_sound`); one with no `break` is never left. A function whose body may raise a class beyond the compiler's set is
+(`brk_sound`); one with no `break` is never left. A handler adds what it raises only where its clause may
+catch something the body raises (`meets`): the compiler has one of its own around a generator expression, for a
+`StopIteration` that most raise nowhere. A function whose body may raise a class beyond the compiler's set is
 reported (`RAISES ... beyond the compiler's raise set`): the C++ may not check for that error.
+The program's own exception classes are named in it (`XClass`: the class, those of the program above it, and its
+built-in base): one stands for any object of the class or of a class below it, so a clause that names it, or a
+class above it, catches it, and one that names a class below it does not. A `raise` of one is an opaque part
+that raises any of them; the object itself is outside the slice.
 Classes the slice never raises (`RecursionError`, `KeyboardInterrupt`, ...) are left out of the
 compiler's set first.
 
@@ -301,8 +311,8 @@ method that names an instance of a larger type (the slice takes every method of 
 called or not, so these would have no end). A union with a parameter in it (`T | None`, a `Callable[[],
 T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
 than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
-once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1085 generic functions and methods
-of this kind, 1039 are checked once. (Where the slice leaves out an instance by itself, its signature is
+once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1089 generic functions and methods
+of this kind, 1056 are checked once. (Where the slice leaves out an instance by itself, its signature is
 compared with nothing; the report counts those, and names what is beyond the limits of 64 instances and four levels.) The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
@@ -421,11 +431,11 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
 where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (4982 functions, 48250 expressions; 4943 functions
+and runs the check: every function of the test programs passes (5099 functions, 49043 expressions; 5060 functions
 without big integers, where the literals of one program are errors), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
-assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (91
+assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (94
 functions). Taken as given: the bridge; that
 a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
 container has at most 2^60 elements. A comprehension's loops are placed before the statement that
@@ -452,7 +462,7 @@ yet**: that it follows them is read from its code.
   nothing. It is a model of the generated C++, written by hand. Stating it brought out a call that
   the compiler's analysis would have missed: `super().__init__()`, which is a statement.
 
-The command exits 1 if a function is rejected, but for the three reasons above; if it raises a class its
+The command exits 1 if a function is rejected, but for the two reasons above; if it raises a class its
 raise set misses, its opaque parts raising what the compiler says; if its statements in the slice let a
 frame object escape or read one after its storage is reused, change an object, print or allocate beyond
 the compiler's word (what a raising path allocates does not count, SPEC.md 4.5); or if a class has a field that may be read before it is set
@@ -468,26 +478,25 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 80 | 0 | 3 |
-| another return type | 325 | 0 | 0 |
-| another parameter type | 340 | 0 | 3 |
-| a parameter said to be lent | 148 | 10 | 53 |
+| a class left out of a raise set | 97 | 0 | 9 |
+| another return type | 349 | 0 | 0 |
+| another parameter type | 365 | 0 | 3 |
+| a parameter said to be lent | 171 | 3 | 57 |
 
-On the 480 programs `tests/cases` had then (a run by hand, not pinned):
+On 467 of the 579 programs `tests/cases` had then (a run by hand, cut short by a time limit; not pinned):
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 7186 | 0 | 696 |
-| another return type | 6772 | 14 | 23 |
-| another parameter type | 8000 | 1 | 704 |
-| a parameter said to be lent | 2040 | 519 | 1941 |
+| a class left out of a raise set | 5061 | 0 | 576 |
+| another return type | 5222 | 10 | 37 |
+| another parameter type | 5219 | 0 | 776 |
+| a parameter said to be lent | 2091 | 49 | 1404 |
 
-**A parameter said to be lent is the weakest check.** Where an opaque part may keep the parameter, a wrong
-claim is not refused: of the 519, the frame placement becomes `not verified` for 477 and verified by the
-compiler's word for 42. (With the claims as the compiler makes them, 530 placements are not verified.)
+By sorting the cases and looking at samples:
 
-The rest, by sorting the cases and looking at samples:
-
+- a parameter silently said to be lent is, in those looked at, one that the function does only read, where the
+  compiler's word on it is more careful than the check's: the placement is then verified by the
+  compiler's word on its opaque parts;
 - a silent return type is that of a function that never returns (a `while True` without a `break`);
 - a class with no effect is one the claim does not need: a class above it is in the set too, or the set is
   wider than the function (it is one for all instances of a generic function, and counts what reading
@@ -560,13 +569,13 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (850
-programs, 5 of them checked but not run) gives: 669 identical to CPython, 31 stopping as their
+module as plain Python), as `tests/corpus_test.py` does. The corpus (867
+programs, 5 of them checked but not run) gives: 681 identical to CPython, 31 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 18 rejected by the
 compiler's checker (programs the compiler refuses, exit 1), 19 different, named with why in the test
 (`INTERP_GAPS`: four print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), and 108 not run: they
+`__eq__` that changes the list being searched), and 113 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, host code beyond the trace), reach a value it cannot use, or take more than its 60 s. In a program built with 64-bit ints
@@ -680,14 +689,14 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
-How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 574 programs of
-`tests/cases`, 220 have every function in the slice and every raise set and frame placement verified, 206 of
-them given the compiler's word for some opaque part and 14 (which have no opaque part) without it. In the
-others the theorems speak of a part of the program, with the rest as opaque parts. Over all 850 test
-programs, 8502 functions are accepted, 4737 of them with opaque parts, and 959 are outside the slice; 2832
-raise sets are verified, 5522 given the compiler's, 148 not verified (most of them in the library modules that
-raise classes of their own); 7657 frame placements are verified, 315 given the compiler's, 530 not verified. Of the programs about class
-attributes, inherited generic classes and decorators, 502 functions are accepted and 77 left out: mostly a
+How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 591 programs of
+`tests/cases`, 308 have every function in the slice and every raise set and frame placement verified, 291 of
+them given the compiler's word for some opaque part and 17 without it. In the
+others the theorems speak of a part of the program, with the rest as opaque parts. Over all 867 test
+programs, 8843 functions are accepted, 4969 of them with opaque parts, and 793 are outside the slice; 2939
+raise sets are verified and 5904 given the compiler's; 8014 frame placements are verified and 829 given the
+compiler's; none of either is not verified. Of the programs about class
+attributes, inherited generic classes and decorators, 502 functions are accepted and 76 left out: mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.
 
 ## Plan

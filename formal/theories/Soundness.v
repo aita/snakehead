@@ -540,6 +540,37 @@ Proof. intros Ha Hb x Hx. apply in_app_or in Hx as [Hx | Hx]; [apply Ha | apply 
 Lemma narrow_ok_incl a b st : incl a b -> narrow_ok b st -> narrow_ok a st.
 Proof. intros Hi Hb x Hx. apply Hb, Hi, Hx. Qed.
 
+Lemma kind_ok_store n st x v : narrow_ok n st -> st x = Some v -> kind_ok n x (vkind v) = true.
+Proof.
+  intros Hn E. apply forallb_forall. intros f Hf. specialize (Hn f Hf).
+  destruct f as [y k | y k]; destruct (Nat.eqb_spec y x) as [-> | Hne]; simpl; auto;
+    destruct Hn as (w & Ew & Hw); rewrite E in Ew; injection Ew as <-.
+  - apply kind_eqb_eq. exact Hw.
+  - destruct (kind_eqb (vkind v) k) eqn:C; auto. apply kind_eqb_eq in C. contradiction.
+Qed.
+
+Lemma narrow_ok_bound n st f : narrow_ok n st -> In f n -> exists v, st (fact_local f) = Some v.
+Proof. intros Hn Hf. specialize (Hn f Hf). destruct f; destruct Hn as (v & E & _); eauto. Qed.
+
+Lemma all_kinds_in k : In k all_kinds.
+Proof. destruct k; simpl; tauto. Qed.
+
+Lemma narrow_ok_entails n n' st : entails n n' -> narrow_ok n st -> narrow_ok n' st.
+Proof.
+  intros He Hn f Hf. pose proof (proj1 (Forall_forall _ _) He f Hf) as Hi. unfold implied in Hi.
+  apply orb_true_iff in Hi as [Hi | Hi].
+  - apply andb_true_iff in Hi as [Hb Hk]. apply existsb_exists in Hb as (g & Hg & Eg). apply Nat.eqb_eq in Eg.
+    destruct (narrow_ok_bound _ _ _ Hn Hg) as (v & Ev). rewrite Eg in Ev.
+    pose proof (proj1 (forallb_forall _ _) Hk (vkind v) (all_kinds_in _)) as H. cbv beta in H.
+    rewrite (kind_ok_store _ _ _ _ Hn Ev) in H. simpl in H. rewrite andb_true_r in H.
+    destruct f as [x k | x k]; simpl in *; rewrite Nat.eqb_refl in H; simpl in H; exists v; split; auto.
+    + apply kind_eqb_eq. exact H.
+    + intro C. rewrite C, (proj2 (kind_eqb_eq k k) eq_refl) in H. discriminate.
+  - apply existsb_exists in Hi as (g & Hg & Hk). destruct (narrow_ok_bound _ _ _ Hn Hg) as (v & Ev).
+    pose proof (proj1 (forallb_forall _ _) Hk (vkind v) (all_kinds_in _)) as H. cbv beta in H.
+    rewrite (kind_ok_store _ _ _ _ Hn Ev) in H. discriminate.
+Qed.
+
 Lemma meet_l m n : incl (meet m n) m.
 Proof. intros f Hf. apply filter_In in Hf as [Hf _]. exact Hf. Qed.
 
@@ -549,13 +580,14 @@ Proof.
   apply fact_eqb_eq in E. subst. exact Hg.
 Qed.
 
-Lemma narrow_ok_assign tg n st x v t :
-  narrow_ok n st -> has_type tg v t -> narrow_ok (assign_narrow x t n) (update st x v).
+Lemma narrow_ok_assign tg n st x v tx t :
+  narrow_ok n st -> has_type tg v t -> narrow_ok (assign_narrow x tx t n) (update st x v).
 Proof.
   unfold assign_narrow. intros Hn Hv f Hf. apply in_app_or in Hf as [Hf | Hf].
-  - destruct t; simpl in Hf; try contradiction.
-    destruct Hf as [<- | []]. simpl. rewrite sget_update, Nat.eqb_refl. inversion Hv; subst.
-    eexists. split; [reflexivity | discriminate].
+  1: assert (Ht : In f (shown x t)) by (destruct tx; simpl in Hf; try contradiction; exact Hf); clear Hf; rename Ht into Hf.
+  - destruct t; simpl in Hf; try contradiction;
+      destruct Hf as [<- | []]; simpl; rewrite sget_update, Nat.eqb_refl; inversion Hv; subst;
+      eexists; (split; [reflexivity | first [reflexivity | discriminate]]).
   - unfold forget in Hf. apply filter_In in Hf as [Hf Hne]. apply negb_true_iff, Nat.eqb_neq in Hne.
     pose proof (Hn f Hf) as H. destruct f; simpl in *; rewrite sget_update;
       apply Nat.eqb_neq in Hne; rewrite Hne; exact H.
@@ -822,12 +854,12 @@ Lemma result_ok_abrupt tg locals ret lp n a n' a' r :
 Proof. intro H. destruct r; simpl; auto. exfalso. eapply H. reflexivity. Qed.
 
 Lemma if_then_ok tg tg0 locals ret lp n1 n' a1 a2 r :
-  extends tg tg0 -> (a1 = true \/ incl n' n1) ->
+  extends tg tg0 -> (a1 = true \/ entails n1 n') ->
   result_ok tg0 locals ret lp n1 a1 r -> result_ok tg locals ret lp n' (a1 && a2) r.
 Proof.
   intros He Hd. destruct r; simpl.
   - intros (? & ? & ? & ? & Ha). subst a1. destruct Hd as [Hd | Hd]; [discriminate |].
-    split; auto. split; [eauto with ext | split; [auto | split; [eapply narrow_ok_incl; eauto | auto]]].
+    split; auto. split; [eauto with ext | split; [auto | split; [eapply narrow_ok_entails; eauto | auto]]].
   - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ? & ?). eauto with ext.
@@ -835,12 +867,12 @@ Proof.
 Qed.
 
 Lemma if_else_ok tg tg0 locals ret lp n2 n' a1 a2 r :
-  extends tg tg0 -> (a2 = true \/ incl n' n2) ->
+  extends tg tg0 -> (a2 = true \/ entails n2 n') ->
   result_ok tg0 locals ret lp n2 a2 r -> result_ok tg locals ret lp n' (a1 && a2) r.
 Proof.
   intros He Hd. destruct r; simpl.
   - intros (? & ? & ? & ? & Ha). subst a2. destruct Hd as [Hd | Hd]; [discriminate |].
-    split; auto. split; [eauto with ext | split; [auto | split; [eapply narrow_ok_incl; eauto | apply andb_false_r]]].
+    split; auto. split; [eauto with ext | split; [auto | split; [eapply narrow_ok_entails; eauto | apply andb_false_r]]].
   - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ? & ?). eauto with ext.
@@ -964,10 +996,10 @@ Proof.
       inversion Hv; subst; [simpl in Hk; congruence |]. eauto with ext.
     + (* a union local narrowed to one member *)
       simpl. destruct (st x) as [v |] eqn:E; simpl; [| raise_here].
-      destruct (Hst x v E) as (t' & Ht' & Hv). rewrite H in Ht'. inversion Ht'. subst.
+      destruct (Hst x v E) as (t' & Ht' & Hv). match goal with Hx : nth_error _ _ = Some (TUnion _) |- _ => rewrite Hx in Ht' end. inversion Ht'. subst.
       inversion Hv as [| | | | | | | | | | v0 t0 ts0 Hi Hv0 | | |]; subst.
-      match goal with Hu : forall t', In t' _ -> compat _ _ t' = true -> t' = _ |- _ =>
-        rewrite (Hu t0 Hi (compat_of _ _ _ _ _ _ Hn E Hv0)) in Hv0 end.
+      match goal with Hu : forall t', In t' _ -> compat _ _ t' = true -> t' = _, Hi0 : incl ?m n |- _ =>
+        pose proof (Hu t0 Hi (compat_of _ _ _ _ _ _ (narrow_ok_incl _ _ _ Hi0 Hn) E Hv0)); subst t0 end.
       eauto with ext.
     + (* a union local narrowed to the members its facts allow *)
       simpl. destruct (st x) as [v |] eqn:E; simpl; [| raise_here].
@@ -975,7 +1007,7 @@ Proof.
       apply has_type_union_inv in Hv as (u & Hi & Hu).
       split; [assumption | split; [eauto with ext |]].
       apply HT_Union with u; [| eauto with ext].
-      apply filter_In. split; [exact Hi | eapply compat_of; eauto].
+      apply filter_In. split; [exact Hi | eapply compat_of; [eapply narrow_ok_incl; eassumption | eassumption | eassumption]].
     + simpl. step IHe. step IHe. eauto with ext.
       match goal with Ha : has_type _ ?va TInt, Hb : has_type _ ?vb TInt |- _ =>
         inversion Ha; inversion Hb; subst end.
