@@ -1564,7 +1564,8 @@ word lshift(word a, word n)
         return from_small(0);
     std::int64_t count = 0;
     if (!to_i64(n, count)) {
-        fault(FaultKind::OverflowError, "too many digits in integer");   // (no code tests a shift by a positive count)
+        raise_kind(FaultKind::OverflowError, "too many digits in integer");
+        return from_small(0);
     }
     // a result of more than 3 digits is big: shifted straight into its cell
     const std::uint64_t digits = static_cast<std::uint64_t>(count) / shift;
@@ -1790,7 +1791,8 @@ double truediv(word aw, word bw)
     const std::int64_t diff = static_cast<std::int64_t>(a.n) * shift + bit_length_digit(a[a.n - 1])
                             - (static_cast<std::int64_t>(b.n) * shift + bit_length_digit(b[b.n - 1]));
     if (diff > DBL_MAX_EXP) {
-        fault(FaultKind::OverflowError, "integer division result too large for a float");   // (nor a division by what is not 0)
+        raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
+        return 0.0;
     }
     if (diff < DBL_MIN_EXP - DBL_MANT_DIG - 1)
         return negate ? -0.0 : 0.0;
@@ -1821,7 +1823,8 @@ double truediv(word aw, word bw)
     while (x_size > 0)
         dx = dx * digit_base + x[--x_size];
     if (sh + x_bits >= DBL_MAX_EXP && (sh + x_bits > DBL_MAX_EXP || dx == std::ldexp(1.0, static_cast<int>(x_bits)))) {
-        fault(FaultKind::OverflowError, "integer division result too large for a float");   // (nor a division by what is not 0)
+        raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
+        return 0.0;
     }
     const double result = std::ldexp(dx, static_cast<int>(sh));
     return negate ? -result : result;
@@ -1942,6 +1945,20 @@ std::int64_t big_to_count(bigint::word w)
     const std::int64_t v = bigint::as_count(w);
     onward_if_raised();
     return v;
+}
+
+bigint::word big_lshift(bigint::word a, bigint::word n)
+{
+    const bigint::word r = bigint::lshift(a, n);
+    onward_if_raised();
+    return r;
+}
+
+double big_truediv(bigint::word a, bigint::word b)
+{
+    const double r = bigint::truediv(a, b);
+    onward_if_raised();
+    return r;
 }
 
 double big_to_float(bigint::word w)
