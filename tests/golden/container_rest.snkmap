@@ -85,22 +85,22 @@ l 523 526
 527 116 try:
 530 120 words = ["a", "bb"]
 533 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-f 321 550 110 chains
-553 124 def flags() -> None:
-558 125 v = Color.BLUE | Color.RED
-564 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-579 127 for c in v:
-588 128 print(c)
-593 129 print([c for c in Color.PURPLE | Color.GREEN])
-611 130 p = Perm.R | Perm.X | 8
-624 131 print(len(p), [m for m in p])
-f 554 647 124 flags
-650 134 def main() -> None:
-655 135 equality()
-658 136 keys()
-661 137 fixed()
-664 138 no_key()
-667 139 empty()
-670 140 chains()
-673 141 flags()
-f 651 676 134 main
+f 321 551 110 chains
+554 124 def flags() -> None:
+559 125 v = Color.BLUE | Color.RED
+565 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
+580 127 for c in v:
+589 128 print(c)
+594 129 print([c for c in Color.PURPLE | Color.GREEN])
+612 130 p = Perm.R | Perm.X | 8
+625 131 print(len(p), [m for m in p])
+f 555 648 124 flags
+651 134 def main() -> None:
+656 135 equality()
+659 136 keys()
+662 137 fixed()
+665 138 no_key()
+668 139 empty()
+671 140 chains()
+674 141 flags()
+f 652 677 134 main

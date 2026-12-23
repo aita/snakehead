@@ -1376,8 +1376,8 @@ bool indexed::snk_h_step(snakehead::Int& out)
         for (j_i_1 = 0; j_i_1 < 3; j_i_1++) {
             snakehead::shadow::safe_point();
             j = j_i_1;
-            j = j * 10;
-            last = j;
+            j = j.value() * 10;
+            last = j.value();
             // L145: yield j
             snakehead::shadow::root<1>(snk_roots_, out = j);
             state = 2;

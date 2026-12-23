@@ -35,7 +35,7 @@ struct Calc : snakehead::Object {
         static constexpr snakehead::Function fn_{"total", "generic_constrained_methods.py", 17};
         SNK_FRAME(T);
         SNK_ENTER();
-        T t = xs[0] - xs[0];
+        T t = xs[0] - xs.unchecked(0);
         for (T x : xs) {
             SNK_SAFEPOINT(19);
             t = t + x;

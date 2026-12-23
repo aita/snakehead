@@ -1,0 +1,5 @@
+; dune test: Semantic.Linear (docs/design/relations.md, section 4) against brute force on small
+; domains, its certificates, and the limits
+(test
+ (name linear_test)
+ (libraries semantic))

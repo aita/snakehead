@@ -392,7 +392,8 @@ void main()
         SNK_CHECK(80);
         if (snakehead::len(kv) == 2) {
             snakehead::shadow::root<47>(snk_roots_, kv);
-            pieces.append(kv[1] + snakehead::bytes(std::string_view(":", 1)) + kv[0]);
+            pieces.append(kv.unchecked(1) + snakehead::bytes(std::string_view(":",
+                                                                              1)) + kv.unchecked(0));
         } else {
             snakehead::shadow::root<47>(snk_roots_, kv);
         }

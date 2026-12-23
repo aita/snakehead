@@ -70,7 +70,7 @@ std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int>
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
     SNK_ENTER();
     snakehead::Int lo = xs[0];
-    snakehead::Int hi = xs[0];
+    snakehead::Int hi = xs.unchecked(0);
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(30);
         if (x < lo) {

@@ -376,7 +376,7 @@ void main()
     snakehead::shadow::root<20>(snk_roots_, fragile_2);
     snakehead::shadow::safe_point();
     // L118: print(safe_area(shapes[1]), len(shapes))
-    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes[1]);
+    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes.unchecked(1));
     SNK_CHECK(118);
     snakehead::shadow::safe_point();
     snakehead::print(safe_area_3, snakehead::len(shapes));

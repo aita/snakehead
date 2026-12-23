@@ -154,7 +154,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, xs);
     xs.append(4.0);
     snakehead::shadow::safe_point();
-    xs.set(0, 7.0);
+    xs.set_unchecked(0, 7.0);
     snakehead::shadow::safe_point();
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
     double snk_u = snakehead::list_fsum(xs, 0.0);

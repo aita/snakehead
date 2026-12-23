@@ -1,7 +1,7 @@
 outer: may raise NameError, TypeError; may allocate: line 5 makes a function value, which allocates
-outer2: may raise NameError, TypeError, IndexError; may allocate: line 15 makes an int that has no range (`base` is shared with a closure that assigns it), which may be a big int, which allocates
+outer2: may raise NameError, TypeError; may allocate: line 15 makes an int that has no range (`base` is shared with a closure that assigns it), which may be a big int, which allocates
 outer4: may raise NameError, TypeError; may allocate: line 23 makes a function value, which allocates
-outer5: may raise NameError, TypeError, IndexError; may allocate: line 34 allocates a list
+outer5: may raise NameError, TypeError; may allocate: line 34 allocates a list
 annotated: may raise NameError; may allocate: line 43 makes a function value, which allocates
 mutual: may raise NameError; may allocate: line 52 makes a function value, which allocates
 nested_levels: may raise NameError, TypeError; may allocate: line 62 makes a function value, which allocates

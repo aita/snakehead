@@ -74,8 +74,10 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
   let place = An.place ~generator:(gen <> None) body ~params:(Semantic.Cpp_shape.place_params ~params body) in
-  (* the list indexes proven in range, which the lowering writes unchecked *)
-  ignore (An.prove_indices place body);
+  (* the answers about the indexes, for the record (B6): they rest on what callees may change *)
+  Semantic.Facts.note "relations" (string_of_int (List.length body)) (fun () ->
+      Digest.to_hex (Digest.string (String.concat "," (List.map (fun (_, _, v) -> match v with
+          | Semantic.Relations.Inside -> "i" | Safe -> "s" | Kept _ -> "k") (An.answered_indexes body)))));
   (* the locals whose old values are given back at once (after place, which marks the raw ones) *)
   Eager.compute ~params:pvars ~generator:(gen <> None) body;
   Eager.hoist place.decisions body;

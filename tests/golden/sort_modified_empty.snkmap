@@ -4,43 +4,43 @@ file sort_modified_empty.impl.cpp sort_modified_empty.py
 22 10 def add_pop(v: int) -> int:
 29 11 xs.append(v)
 32 12 xs.pop()
-35 13 return v
-f 23 36 10 add_pop
-39 16 def add_clear(v: int) -> int:
-46 17 xs.insert(0, v)
-49 18 xs.clear()
-51 19 return v
-f 40 52 16 add_clear
-55 22 def add_keep(v: int) -> int:
-62 23 if v == 1:
-63 24 xs.append(9)
-66 25 return -v
-f 56 67 22 add_keep
-70 28 def clear_only(v: int) -> int:
-75 29 xs.clear()
-76 30 return v
-f 71 77 28 clear_only
-80 33 def reads(v: int) -> int:
-87 34 return v + len(xs) + sum(xs)
-f 81 89 33 reads
-92 37 def sort_inside(v: int) -> int:
-99 38 xs.sort()
-101 39 return v
-f 93 102 37 sort_inside
-105 42 def main() -> None:
-112 43 for key in [add_pop, add_clear, add_keep, clear_only, reads, sort_inside]:
-124 44 xs[:] = [3, 1, 2]
-127 45 try:
-130 46 xs.sort(key=key)
-133 47 print("sorted", xs)
-l 128 134
-136 49 print("ValueError:", e, xs)
-l 135 138
-139 45 try:
-142 50 xs[:] = [3, 1, 2]
-146 51 xs.sort(key=add_pop, reverse=True)
-f 106 149 42 main
-152 7 xs: list[int] = [3, 1, 2]
-161 54 main()
-f 153 164 1 <module>
-167 7 xs: list[int] = [3, 1, 2]
+34 13 return v
+f 23 35 10 add_pop
+38 16 def add_clear(v: int) -> int:
+45 17 xs.insert(0, v)
+48 18 xs.clear()
+50 19 return v
+f 39 51 16 add_clear
+54 22 def add_keep(v: int) -> int:
+61 23 if v == 1:
+62 24 xs.append(9)
+65 25 return -v
+f 55 66 22 add_keep
+69 28 def clear_only(v: int) -> int:
+74 29 xs.clear()
+75 30 return v
+f 70 76 28 clear_only
+79 33 def reads(v: int) -> int:
+86 34 return v + len(xs) + sum(xs)
+f 80 88 33 reads
+91 37 def sort_inside(v: int) -> int:
+98 38 xs.sort()
+100 39 return v
+f 92 101 37 sort_inside
+104 42 def main() -> None:
+111 43 for key in [add_pop, add_clear, add_keep, clear_only, reads, sort_inside]:
+123 44 xs[:] = [3, 1, 2]
+126 45 try:
+129 46 xs.sort(key=key)
+132 47 print("sorted", xs)
+l 127 133
+135 49 print("ValueError:", e, xs)
+l 134 137
+138 45 try:
+141 50 xs[:] = [3, 1, 2]
+145 51 xs.sort(key=add_pop, reverse=True)
+f 105 148 42 main
+151 7 xs: list[int] = [3, 1, 2]
+160 54 main()
+f 152 163 1 <module>
+166 7 xs: list[int] = [3, 1, 2]

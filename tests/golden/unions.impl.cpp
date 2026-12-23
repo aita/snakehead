@@ -155,7 +155,7 @@ std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(text), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, text);
-    if (text[0] >= "0" && text[0] <= "9") {
+    if (text[0] >= "0" && text.unchecked(0) <= "9") {
         // L46: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
@@ -164,6 +164,7 @@ std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text)
         snakehead::shadow::safe_point();
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, tmp_1};
     }
+    snakehead::shadow::safe_point();
     return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, text};
 }
 
@@ -176,7 +177,7 @@ std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehea
     if (snakehead::len(words) == 0) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, words[0]};
+    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, words.unchecked(0)};
 }
 
 // L64: def main() -> None:

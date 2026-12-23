@@ -10,6 +10,6 @@ def index_signature(idx: list[int]) -> int: may raise KeyboardInterrupt, Recursi
 def make(kind: str, n: int, seed: int) -> list[float]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes seed
 def small_cases() -> None: may raise ValueError, KeyboardInterrupt, IndexError, RecursionError; may allocate
 def big_cases() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError; may allocate
-def heapq_cases() -> None: may raise ValueError, IndexError, KeyboardInterrupt, ZeroDivisionError, OverflowError, RecursionError; may allocate
-def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, ZeroDivisionError, OverflowError; may allocate
+def heapq_cases() -> None: may raise ValueError, IndexError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
+def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, OverflowError; may allocate
 cpp-interface 0fe0cf9cfa5ff1e198e0c6ec83eab417

@@ -60,12 +60,15 @@ covered. What the raise sets prove cannot raise, and so what `@noraise` accepts 
 - calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
   the built-ins whose facts say they cannot fail (`len`, `abs` and `max` of floats, ...);
 - a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key is
-  a `ValueError`).
+  a `ValueError`);
+- what relations between values prove (docs/design/relations.md): an index inside its container
+  (`xs[i]` under `for i in range(len(xs))`, after `if 0 <= i < len(xs):`, in a binary search), `//`,
+  `/` and `%` by a value that is not 0, a shift by a count that is not negative, `xs.pop()` of a list
+  that is not empty.
 
-Not proven, so under `@noraise` they need a `try`: any index (`xs[i]` is an `IndexError` even
-under `for i in range(len(xs))`: the bounds proof of `--checks` lives in the lowering, which runs
-after the claims), a dict lookup after `k in d`, a field narrowed by a test (read through a check,
-`TypeError`, SPEC.md 4.3 row 10: read it into a local), a division by a variable, any call of a host function or method
+Not proven, so under `@noraise` they need a `try`: an index or a division relations do not prove
+(`snakehead check --checks` says which inequality is missing), a dict lookup after `k in d`, a field
+narrowed by a test (read through a check, `TypeError`, SPEC.md 4.3 row 10: read it into a local), any call of a host function or method
 (the host may report an error), resuming a generator, and a call of a function value whose type's
 values may raise.
 

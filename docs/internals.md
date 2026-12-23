@@ -20,13 +20,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/builtin_facts.ml` | each built-in's facts (`Builtins.info_of`, a `Hir.builtin_info`): how C++ calls it (a function, a method of the first argument, a form of the lowering's), whether it faults, what it allocates, its effect level, whether it writes its receiver, what it does with its arguments; the checker attaches them to every call and every later pass reads them there |
 | `compiler/lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
 | `compiler/lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
+| `compiler/lib/semantic/linear.ml`, `touches.ml`, `relations.ml` | relations between values ([design/relations.md](design/relations.md)): the prover (linear inequalities, certificates), what a call may change, and the walk that collects facts and answers for indexes, divisors, counts, `pop()` and int ranges |
 | `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
 | `compiler/lib/hirjson/` | the checked program as JSON and back (`snakehead hir`, `--from-hir`): `write.ml`, `read.ml` (strict; it restores the checker's tables the analyses and the lowering read), `format.ml` (the version). [design/hir-json.md](design/hir-json.md) specifies the format; a constructor or a field added to `Hir` fails the build of `write.ml` until the format has it |
 | `compiler/lib/lower/` | HIR to the C++ tree, one module per concern (below) |
-| `compiler/lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
+| `compiler/lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the report of the list indexes that keep their check (`--checks`) |
 | `compiler/lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |
 | `compiler/lib/lower/comments.ml` | the Python source as comments: statements' lines, definitions' headers, docstrings |
 | `compiler/lib/lower/lctx.ml` | the lowering's contexts (the function, the place in it), fresh names, leaving a function or a loop |
@@ -104,10 +105,11 @@ compiles one program, or `snakehead build` one program per run):
 | `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
+| `Touches.table` | what each function and method may change: lengths, elements, fields by name, rebound module variables | one program: set by `Touches.compute` (from `Relations.program`) |
+| `Relations.indexes`, `nonzeros`, `counts`, `filled`, `expr_bounds`, `aug_bounds` | what relations prove of each index, divisor, shift count, `pop()` and int operation, by the expression (the node) or the statement's id | one program: set by `Relations.program`, before the raise sets |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
 | `Cnames.includes`, `used_modules`, `fixed_helper`, `union_helper` | what the module being lowered needs | one module: reset by `Decls.lower_module` |
 | `Lctx.var_table` | the function being lowered | one function |
-| `Analysis.verdicts` | each list index's range proof, by its list operand (the node) | one program: added to by `Decls.make_fctx` for each function |
 | `Lctx.lblock_ref` | the statements' lowering, for an expression holding statements (a comprehension) | set once by `Lstmt` (the lowering of statements and expressions call each other across modules) |
 
 ## Tests
@@ -120,7 +122,9 @@ dune test                                           # tests/hir: Hir.children re
                                                     # (cases.txt; python3 gen_cases.py there writes it);
                                                     # tests/hirjson: each HIR constructor (taken from hir.ml) written as JSON and read back;
                                                     # tests/ranges: Semantic.Ranges' operations against every pair of
-                                                    # values of small ranges (exact, or sound where the rule is a formula)
+                                                    # values of small ranges (exact, or sound where the rule is a formula);
+                                                    # tests/linear: Semantic.Linear against brute force on small domains, its
+                                                    # certificates (altered ones too) and its limits
 python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
                                                     # (snakehead check's one CPython for all of a program's files) as the single dumps
 python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
@@ -161,6 +165,9 @@ python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
+python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
+                                                    # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
+                                                    # runs random programs with it
 python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every corpus program written, read back in another process and written
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from
                                                     # the JSON as from the source; the names in docs/design/hir-json.md

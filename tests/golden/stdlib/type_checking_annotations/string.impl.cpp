@@ -75,8 +75,7 @@ void Template::_invalid(snakehead::Int i)
 std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snakehead::Int i)
 {
     snakehead::str t = template_;
-    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::shadow::root<1>(snk_roots_, t);
     std::int64_t n = snakehead::len(t).value();
@@ -87,27 +86,25 @@ std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snak
     snakehead::str c = t[i];
     snakehead::shadow::root<2>(snk_roots_, c);
     if (c == "$") {
-        return {"escaped", "", i + 1};
+        return {"escaped", "", i.value() + 1};
     }
-    snakehead::Int k;
-    snakehead::shadow::root<3>(snk_roots_, k);
+    std::int64_t k;
     if (::snk::string::_is_id_start(c)) {
         snakehead::shadow::root<2>(snk_roots_, c);
-        snakehead::shadow::root<3>(snk_roots_, k = i + 1);
+        k = i.value() + 1;
         while (k < n && ::snk::string::_is_id_cont(t[k])) {
-            snakehead::shadow::root<3>(snk_roots_, k += 1);
+            k += 1;
         }
         return {"named", t.slice(i, k), k};
     } else {
         snakehead::shadow::root<2>(snk_roots_, c);
     }
     if (c == "{") {
-        snakehead::shadow::root<3>(snk_roots_, k = i + 1);
+        k = i.value() + 1;
         if (k < n && ::snk::string::_is_id_start(t[k])) {
-            snakehead::Int m = k + 1;
-            snakehead::shadow::root<4>(snk_roots_, m);
+            std::int64_t m = k + 1;
             while (m < n && ::snk::string::_is_id_cont(t[m])) {
-                snakehead::shadow::root<4>(snk_roots_, m += 1);
+                m += 1;
             }
             if (m < n && t[m] == "}") {
                 return {"braced", t.slice(k, m), m + 1};

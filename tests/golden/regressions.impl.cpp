@@ -551,7 +551,7 @@ void aug_target_once(snakehead::list<snakehead::Int> xs)
     xs.set(target_1, snakehead::floordiv(xs[target_1], snakehead::Int(3)));
     snakehead::shadow::root<2>(snk_roots_, target_1);
     snakehead::shadow::safe_point();
-    snakehead::print(xs[0], xs[1], xs[2]);
+    snakehead::print(xs.unchecked(0), xs[1], xs[2]);
     snakehead::shadow::safe_point();
 }
 

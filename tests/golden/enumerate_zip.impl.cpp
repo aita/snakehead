@@ -63,7 +63,7 @@ snakehead::Int Grid::total()
             auto& [x, v] = snk_held_2;
             snk_h_count22_24 += 1;
             snakehead::shadow::root<0>(snk_roots_,
-                                       t = snakehead::own::add<3>(t, snakehead::own::mul<1>(x * y, v)));
+                                       t = snakehead::own::add<3>(t, snakehead::own::mul<1>(snakehead::Int::from_i128(snakehead::i128(x.value()) * y.value()), v)));
             snakehead::shadow::root<0>(snk_roots_, t);
         }
     }

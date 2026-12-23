@@ -99,7 +99,7 @@ f 233 316 58 tags
 393 76 attributes(a)
 396 77 print(a.name)
 398 78 leo = zoo[3]
-401 79 print(getattr(leo, "mane"))
-407 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-409 81 tags()
-f 320 412 71 main
+402 79 print(getattr(leo, "mane"))
+408 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+410 81 tags()
+f 320 413 71 main

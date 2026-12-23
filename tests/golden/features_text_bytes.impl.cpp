@@ -404,7 +404,7 @@ void bytearray_ops()
     ba.insert(0, 65);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    snakehead::print(ba, snakehead::len(ba), ba[0], ba[-1]);
+    snakehead::print(ba, snakehead::len(ba), ba.unchecked(0), ba[-1]);
     snakehead::shadow::root<0>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     ba.set(0, 90);

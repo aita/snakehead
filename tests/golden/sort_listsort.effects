@@ -3,8 +3,8 @@ nsmallest: may raise ValueError, IndexError; may allocate: line 101 allocates a 
 nlargest: may raise ValueError, IndexError; may allocate: line 136 allocates a list
 _sorted_entries: may raise IndexError, ValueError; may allocate: line 165 allocates a list
 _merge_before: may raise IndexError; noalloc
-_merge_siftdown: may raise IndexError; may allocate: line 362 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-_merge_siftup: may raise IndexError; may allocate: line 376 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_merge_siftdown: may raise IndexError; noalloc
+_merge_siftup: may raise IndexError; may allocate: line 378 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
 lambda (line 165): may raise IndexError; noalloc
 lambda (line 170): may raise IndexError; noalloc
 [sort_listsort.py]
@@ -15,8 +15,8 @@ index_signature: noraise; may allocate: line 36 makes an int that has no range (
 make: may raise ValueError; may allocate: line 43 allocates a list
 small_cases: may raise ValueError, IndexError; may allocate: line 68 allocates a list
 big_cases: may raise ValueError, OverflowError, IndexError; may allocate: line 104 allocates a list
-heapq_cases: may raise ValueError, IndexError, ZeroDivisionError, OverflowError; may allocate: line 126 allocates a list
-main: may raise ValueError, IndexError, ZeroDivisionError, OverflowError; may allocate: line 148 calls small_cases, which allocates a list (line 68)
+heapq_cases: may raise ValueError, IndexError, OverflowError; may allocate: line 126 allocates a list
+main: may raise ValueError, IndexError, OverflowError; may allocate: line 148 calls small_cases, which allocates a list (line 68)
 lambda (line 85): may raise IndexError, ValueError; noalloc
 lambda (line 86): may raise IndexError, ValueError; noalloc
 lambda (line 88): may raise IndexError; noalloc

@@ -1,4 +1,4 @@
 squares: noraise; may allocate: line 9 allocates a list
 evens_of: noraise; may allocate: line 13 allocates a list
-flags: may raise ValueError; may allocate: line 18 allocates a list
-main: may raise OverflowError, ZeroDivisionError, ValueError, IndexError, RuntimeError, AssertionError; may allocate: line 26 makes an int that has no range (`x` has no range), which may be a big int, which allocates
+flags: noraise; may allocate: line 18 allocates a list
+main: may raise OverflowError, ZeroDivisionError, IndexError, RuntimeError, AssertionError; may allocate: line 27 makes an int that has no range (`x` has no range), which may be a big int, which allocates

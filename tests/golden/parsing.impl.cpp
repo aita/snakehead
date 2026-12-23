@@ -168,11 +168,11 @@ void main()
     snakehead::list<snakehead::str> words{"12", "x", "34"};
     snakehead::shadow::root<16>(snk_roots_, words);
     // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-    snakehead::Int tmp_3 = snakehead::parse_int(words[0]);
+    snakehead::Int tmp_3 = snakehead::parse_int(words.unchecked(0));
     snakehead::shadow::root<17>(snk_roots_, tmp_3);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_4 = snakehead::parse_int(words[2]);
+    snakehead::Int tmp_4 = snakehead::parse_int(words.unchecked(2));
     snakehead::shadow::root<18>(snk_roots_, tmp_4);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();

@@ -1084,7 +1084,7 @@ void main()
     snakehead::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}[0],
+    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}.unchecked(0),
                                 snakehead::box(snakehead::Int(8)));
     snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(264);
@@ -1106,7 +1106,8 @@ void main()
     bool snk_u_10 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    bool tmp_1 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f128"}[0]);
+    bool tmp_1 = snakehead::reflect::hasattr(b,
+                                             snakehead::list<snakehead::str>{"f128"}.unchecked(0));
     snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(269);
     SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 64, "f064"), 270);
@@ -1204,7 +1205,8 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, snk_u_15);
     snakehead::shadow::root<15>(snk_roots_, c);
     snakehead::shadow::safe_point();
-    bool tmp_2 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"g69"}[0]);
+    bool tmp_2 = snakehead::reflect::hasattr(c,
+                                             snakehead::list<snakehead::str>{"g69"}.unchecked(0));
     snakehead::shadow::root<15>(snk_roots_, c);
     SNK_CHECK(277);
     snakehead::shadow::safe_point();
@@ -1215,7 +1217,8 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, snk_u_15);
     snakehead::shadow::safe_point();
     // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-    bool tmp_3 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f100"}[0]);
+    bool tmp_3 = snakehead::reflect::hasattr(b,
+                                             snakehead::list<snakehead::str>{"f100"}.unchecked(0));
     snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(278);
     snakehead::shadow::safe_point();

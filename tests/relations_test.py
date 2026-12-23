@@ -1,0 +1,740 @@
+# SPDX-License-Identifier: MIT
+"""What relations between values prove (docs/design/relations.md).
+
+    python tests/relations_test.py [--update] [--fuzz N] [--seed S] [-j J] [--snakehead PATH] [--keep]
+                                   [--build N]
+
+1. tests/relations/*.py against their *.txt: the indexes that keep their check, with why, then every
+   proof with its certificate (`snakehead check --checks --relations`); threads.py also as a program
+   that starts threads (`--as-threaded`).
+2. Every answer against CPython. Random programs (`--fuzz N`, 400 without it; --seed) are checked
+   by the compiler, then run by this Python with each operation the compiler has an answer for
+   replaced by one that tests it: an index proven to be inside its container, a divisor proven
+   not to be 0, a count not negative, a pop() of a list not empty; and each int expression's and
+   local's range (`--ranges`). A wrong proof shows as the operation and its values. The files of
+   tests/relations and tests/ranges are run the same way. A program of the fuzz that fails is
+   kept in build/relations.
+3. With --build N, a program of N random functions compiled (clang) with `--assert-ranges`, which tests each
+   answer in the C++ too, and with AddressSanitizer without it, so that a wrong answer reads outside
+   its list: both must print what CPython prints.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import io
+import os
+import random
+import re
+import signal
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stdout
+from pathlib import Path
+
+try:
+    import resource
+except ImportError:      # not on Windows: a program that runs away is then not stopped
+    resource = None  # type: ignore[assignment]
+
+ROOT = Path(__file__).resolve().parent.parent
+MAX_STEPS = 400          # loop passes of one run of a random program
+
+
+class Stop(BaseException):
+    """The run has gone on long enough."""
+
+
+class Wrong(BaseException):
+    """An answer that does not hold."""
+
+
+# -- the compiler's answers, as text by line ----------------------------------------------
+
+LINE = re.compile(r"line (\d+), in ([^:]*): (.*)")
+RANGE = re.compile(r"(.*): (?:\[([^,\]]+), ([^\]]+)\]|none \((at least|at most) ([^)]+)\)); ?.*")
+
+
+class Answers:
+    def __init__(self, exe: Path, file: Path) -> None:
+        self.goals: dict[int, set[str]] = {}
+        self.ranges: dict[tuple[int, str], tuple[int | None, int | None]] = {}
+        self.locals: dict[tuple[str, str], tuple[int | None, int | None]] = {}
+        r = subprocess.run([str(exe), "check", "--no-ast-compare", "--relations", "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
+                            str(file)], capture_output=True, text=True)
+        self.error = r.stderr if r.returncode != 0 else ""
+        self.crashed = r.returncode not in (0, 1) or "exception" in r.stderr.lower() and "Fatal" in r.stderr
+        for line in r.stdout.splitlines():
+            if m := LINE.fullmatch(line):
+                self.goals.setdefault(int(m[1]), set()).add(m[3])
+        r = subprocess.run([str(exe), "check", "--no-ast-compare", "--ranges", "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
+                            str(file)], capture_output=True, text=True)
+        for line in r.stdout.splitlines():
+            m = LINE.fullmatch(line)
+            g = m and (RANGE.fullmatch(m[3]) or re.fullmatch(r"(.*?): none; .*", m[3]))
+            if not m or not g:
+                continue
+            lo = hi = None
+            if g.re is not RANGE:
+                pass
+            elif g[2]:
+                lo, hi = eval(g[2], {}), eval(g[3], {})
+            elif g[4] == "at least":
+                lo = eval(g[5], {})
+            else:
+                hi = eval(g[5], {})
+            key = g[1]
+            table, k = (self.locals, (m[2], key[6:])) if key.startswith("local ") else (self.ranges, (int(m[1]), key))
+            # the same text twice on a line: what holds of both
+            if k in table:
+                a, b = table[k]  # type: ignore[index]
+                lo = None if lo is None or a is None else min(a, lo)
+                hi = None if hi is None or b is None else max(b, hi)
+            table[k] = (lo, hi)  # type: ignore[index]
+
+
+# -- the program with its answers tested ---------------------------------------------------
+
+class Test(ast.NodeTransformer):
+    """Each operation replaced by a call that tests the answer about it, then does it."""
+
+    def __init__(self, source: str, answers: Answers) -> None:
+        self.source, self.answers = source, answers
+        self.func = [""]
+
+    def text(self, e: ast.AST) -> str:
+        return ast.get_source_segment(self.source, e) or "?"
+
+    def goal(self, line: int, text: str) -> bool:
+        return text in self.answers.goals.get(line, ())
+
+    def call(self, f: str, *args: ast.expr) -> ast.expr:
+        return ast.Call(ast.Name(f, ast.Load()), list(args), [])
+
+    def index(self, value: ast.expr, index: ast.expr, new: ast.expr) -> ast.expr:
+        """The index expression [new], tested against what is proven of value[index]."""
+        i, xs, line = self.text(index), self.text(value), index.lineno
+        lo = 1 if self.goal(line, f"0 <= {i}") else 2 if self.goal(line, f"-len({xs}) <= {i}") else 0
+        hi = 1 if self.goal(line, f"{i} < len({xs})") else 0
+        if not (lo or hi):
+            return new
+        return self.call("_index", new, ast.parse(xs, mode="eval").body, ast.Constant(lo), ast.Constant(hi), ast.Constant(f"line {line}: {xs}[{i}]"))
+
+    def ranged(self, e: ast.expr, new: ast.expr) -> ast.expr:
+        r = self.answers.ranges.get((e.lineno, self.text(e)))
+        if r is None or r == (None, None):
+            return new
+        return self.call("_range", new, ast.Constant(r[0]), ast.Constant(r[1]), ast.Constant(f"line {e.lineno}: {self.text(e)}"))
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        self.func.append(node.name)
+        node.body = [s for b in node.body for s in self.stmts(self.visit(b))]
+        self.func.pop()
+        return node
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> ast.AST:
+        name = node.name
+        for m in node.body:
+            if isinstance(m, ast.FunctionDef):
+                self.func.append(f"{name}.{m.name}")
+                m.body = [s for b in m.body for s in self.stmts(self.visit(b))]
+                self.func.pop()
+        return node
+
+    @staticmethod
+    def stmts(x: object) -> list[ast.stmt]:
+        return x if isinstance(x, list) else [x]  # type: ignore[list-item]
+
+    def after(self, node: ast.stmt, names: list[str]) -> list[ast.stmt]:
+        """[node], then its assigned locals tested against their ranges."""
+        out: list[ast.stmt] = [node]
+        for n in names:
+            r = self.answers.locals.get((self.func[-1], n))
+            if r and r != (None, None):
+                out.append(ast.Expr(self.call("_range", ast.Name(n, ast.Load()), ast.Constant(r[0]), ast.Constant(r[1]),
+                                              ast.Constant(f"line {node.lineno}: local {n}"))))
+        return out
+
+    @staticmethod
+    def names(t: ast.expr) -> list[str]:
+        return [n.id for n in ast.walk(t) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)]
+
+    def visit_Assign(self, node: ast.Assign) -> list[ast.stmt]:
+        self.generic_visit(node)
+        return self.after(node, [n for t in node.targets for n in self.names(t)])
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> list[ast.stmt]:
+        if node.value is not None:
+            node.value = self.visit(node.value)
+        return self.after(node, self.names(node.target))
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> list[ast.stmt]:
+        value = node.value
+        node.target = self.visit(node.target)
+        node.value = self.operand(node.op, value, self.visit(value))
+        return self.after(node, self.names(node.target))
+
+    def visit_For(self, node: ast.For) -> ast.stmt:
+        head = self.after(ast.Pass(lineno=node.lineno, col_offset=0), self.names(node.target))[1:]
+        node.iter = self.visit(node.iter)
+        node.body = [ast.Expr(self.call("_tick")), *head, *(s for b in node.body for s in self.stmts(self.visit(b)))]
+        return node
+
+    def visit_While(self, node: ast.While) -> ast.stmt:
+        node.test = self.visit(node.test)
+        node.body = [ast.Expr(self.call("_tick")), *(s for b in node.body for s in self.stmts(self.visit(b)))]
+        return node
+
+    def operand(self, op: ast.operator, e: ast.expr, new: ast.expr) -> ast.expr:
+        t = self.text(e)
+        if isinstance(op, (ast.Div, ast.FloorDiv, ast.Mod)) and self.goal(e.lineno, f"{t} != 0"):
+            return self.call("_nonzero", new, ast.Constant(f"line {e.lineno}: {t} != 0"))
+        if isinstance(op, (ast.LShift, ast.RShift)) and self.goal(e.lineno, f"0 <= {t}"):
+            return self.call("_count", new, ast.Constant(f"line {e.lineno}: 0 <= {t}"))
+        return new
+
+    def visit_BinOp(self, node: ast.BinOp) -> ast.expr:
+        new = ast.BinOp(self.visit(node.left), node.op, self.operand(node.op, node.right, self.visit(node.right)))
+        return self.ranged(node, new)
+
+    def visit_Name(self, node: ast.Name) -> ast.expr:
+        # (the report names only the reads a fact cuts: one read of the name on the line)
+        once = len(re.findall(rf"\b{node.id}\b", self.source.splitlines()[node.lineno - 1])) == 1
+        return self.ranged(node, node) if isinstance(node.ctx, ast.Load) and once else node
+
+    def visit_Subscript(self, node: ast.Subscript) -> ast.expr:
+        if isinstance(node.slice, ast.Slice):
+            return self.generic_visit(node)  # type: ignore[return-value]
+        new = self.index(node.value, node.slice, self.visit(node.slice))
+        return ast.Subscript(self.visit(node.value), new, node.ctx)
+
+    def visit_Call(self, node: ast.Call) -> ast.expr:
+        f = node.func
+        if isinstance(f, ast.Attribute) and f.attr == "pop" and not node.args and self.goal(f.value.lineno, f"0 < len({self.text(f.value)})"):
+            return ast.Call(ast.Attribute(self.call("_filled", self.visit(f.value), ast.Constant(f"line {node.lineno}: {self.text(node)}")), "pop", ast.Load()), [], [])
+        node.args = [self.visit(a) for a in node.args]
+        node.func = self.visit(f) if isinstance(f, ast.Attribute) else f
+        return node
+
+    def visit_arg(self, node: ast.arg) -> ast.arg:
+        return node
+
+
+class Run:
+    """The tests, and how often each kind was made."""
+
+    def __init__(self) -> None:
+        self.steps = 0
+        self.made = 0
+
+    def names(self) -> dict[str, object]:
+        def index(i: int, xs: list[int], lo: int, hi: int, what: str) -> int:
+            self.made += 1
+            if lo == 1 and i < 0 or lo == 2 and i < -len(xs) or hi and i >= len(xs):
+                raise Wrong(f"{what}: the index is {i}, the length {len(xs)}")
+            return i
+
+        def range_(v: object, lo: int | None, hi: int | None, what: str) -> object:
+            self.made += 1
+            if isinstance(v, int) and (lo is not None and v < lo or hi is not None and v > hi):
+                raise Wrong(f"{what}: {v} is not in [{lo}, {hi}]")
+            return v
+
+        def nonzero(v: float, what: str) -> float:
+            self.made += 1
+            if v == 0:
+                raise Wrong(what)
+            return v
+
+        def count(v: int, what: str) -> int:
+            self.made += 1
+            if v < 0:
+                raise Wrong(f"{what}: it is {v}")
+            return v
+
+        def filled(xs: list[int], what: str) -> list[int]:
+            self.made += 1
+            if not xs:
+                raise Wrong(what)
+            return xs
+
+        def tick() -> None:
+            self.steps += 1
+            if self.steps > MAX_STEPS:
+                raise Stop
+
+        return {"_index": index, "_range": range_, "_nonzero": nonzero, "_count": count, "_filled": filled, "_tick": tick}
+
+
+def tested(source: str, answers: Answers, name: str) -> dict[str, object]:
+    tree = Test(source, answers).visit(ast.parse(source))
+    env: dict[str, object] = {"__name__": name}
+    exec(compile(ast.fix_missing_locations(tree), "<program>", "exec"), env)
+    return env
+
+
+# -- random programs -------------------------------------------------------------------------
+
+PRELUDE = '''\
+from collections.abc import Iterator
+
+from snakehead import i8, u8
+
+
+class Box:
+    def __init__(self, xs: list[int], n: int) -> None:
+        self.xs = xs
+        self.n = n
+
+    def step(self) -> None:
+        self.n += 1
+
+    def cut(self) -> None:
+        if self.xs:
+            self.xs.pop()
+
+
+def grow(p: list[int]) -> None:
+    p.append(1)
+
+
+def shrink(p: list[int]) -> None:
+    if len(p) > 0:
+        p.pop()
+
+
+def pure(p: int, q: int) -> int:
+    return p - q
+
+
+def drain(p: list[int]) -> Iterator[int]:
+    while p:
+        yield p.pop()
+
+
+'''
+
+
+class Maker:
+    """A random function f over two lists, three ints and a Box: its statements are of the kinds
+    relations are about, and each line has at most one operation of a text."""
+
+    INTS = ["i", "j", "k", "a", "b", "c"]
+    LISTS = ["xs", "ys", "zs", "ws", "box.xs"]
+
+    def __init__(self, rng: random.Random, built: bool = False) -> None:
+        self.r = rng
+        self.built = built      # for a program run as it is: its loops end, its values stay small
+        self.out: list[str] = []
+        self.budget = rng.randint(8, 26)
+        self.loops = 0
+
+    def pick(self, *xs: str) -> str:
+        return self.r.choice(xs)
+
+    def var(self) -> str:
+        return self.r.choice(self.INTS[:4] if self.r.random() < 0.8 else [*self.INTS, "box.n"])
+
+    def lst(self) -> str:
+        return self.r.choices(self.LISTS, [6, 3, 3, 2, 2])[0]
+
+    def term(self) -> str:
+        r = self.r.random()
+        if r < 0.5:
+            return self.var()
+        if r < 0.75:
+            return f"len({self.lst()})"
+        return str(self.r.randint(-2, 4))
+
+    def expr(self) -> str:
+        r, t, u = self.r.random(), self.term(), self.term()
+        n = self.r.randint(1, 3)
+        if self.r.random() < 0.05:
+            return self.pick("int(w)", "int(s)", "int(w) + 1")
+        if r < 0.25:
+            return t
+        if r < 0.45:
+            return f"{t} {self.pick('+', '-')} {n}"
+        if r < 0.55:
+            return f"{t} {self.pick('+', '-')} {u}"
+        if r < 0.65:
+            return f"({t} + {u}) // 2"
+        if r < 0.72:
+            return f"{t} % {self.r.choice([str(n), '-3', '(' + u + ')'])}"
+        if r < 0.78:
+            return f"{t} // {self.r.choice([str(n), '-2', '(' + u + ')'])}"
+        if r < 0.84:
+            return f"{self.pick('min', 'max')}({t}, {u})"
+        if r < 0.87:
+            return f"abs({t})"
+        if r < 0.90:
+            return f"{t} & {self.r.choice([3, 7, 5, -2])}"
+        if r < 0.93:
+            return f"({t} {self.pick('|', '^', '&')} {u})"
+        if r < 0.95:
+            return f"{t} {self.pick('>>', '<<')} {n}"
+        if r < 0.97:
+            return f"pure({t}, {u})"
+        return f"{t} * {n if self.built else self.r.choice([str(n), u])}"
+
+    def cond(self, depth: int = 0) -> str:
+        r = self.r.random()
+        if depth < 2 and r < 0.3:
+            return f"{self.cond(depth + 1)} {self.pick('and', 'and', 'or')} {self.cond(depth + 1)}"
+        if depth < 2 and r < 0.35:
+            return f"not ({self.cond(depth + 1)})"
+        if r < 0.45:
+            return self.lst()
+        if r < 0.6:
+            return f"0 <= {self.var()} < len({self.lst()})"
+        op = self.r.choices(["<", "<=", ">", ">=", "==", "!="], [6, 4, 3, 3, 1, 2])[0]
+        return f"{self.var()} {op} {self.expr()}"
+
+    def line(self, depth: int, text: str) -> None:
+        self.out.append("    " * depth + text)
+
+    def index(self, xs: str) -> str:
+        v = self.var()
+        return self.r.choice([v, v, v, f"{v} + 1", f"{v} - 1", f"len({xs}) - 1", f"{v} // 2", "0", "-1", f"-{v}", f"len({xs}) - {v}", f"({self.expr()})"])
+
+    def use(self, depth: int) -> None:
+        """One operation the compiler has answers for."""
+        xs = self.lst()
+        i = self.index(xs)
+        self.line(depth, self.r.choice([
+            f"t += {xs}[{i}]", f"t += {xs}[{i}]", f"{xs}[{i}] = t", f"{xs}[{i}] += 1", f"k = {xs}[{i}]",
+            f"t += {self.term()} // {self.var()}", f"t = t % {self.var()}", f"t += 5 >> {self.var()}", f"t += {xs}.pop()",
+            f"t += {xs}[{i}] if {self.cond(1)} else 0"]))
+
+    def block(self, depth: int) -> None:
+        for _ in range(self.r.randint(1, 4)):
+            self.stmt(depth)
+
+    def stmt(self, depth: int) -> None:
+        self.budget -= 1
+        r = self.r.random()
+        if self.budget < 0 or depth > 5 or r < 0.3:
+            self.use(depth)
+        elif r < 0.45:
+            v = self.r.choice(["i", "j", "k", "i", "j", "k", "a", "box.n"])
+            n_ = self.r.choice([1, 3, 100, 200])
+            if self.r.random() < 0.08:
+                # a fixed width, whose arithmetic wraps
+                self.line(depth, self.r.choice([f"w = u8({self.expr()})", f"s = i8({self.expr()})", f"w {self.pick('+=', '-=', '*=', '//=', '%=', '&=')} u8({n_})",
+                                                f"s {self.pick('+=', '-=', '*=')} i8({n_})", "w = w + w", "s = -s", "w = w - u8(1)", "s = s + s", "i = int(w)", "j = int(s)"]))
+            elif self.r.random() < 0.35:
+                self.line(depth, f"{v} {self.pick('+=', '-=', '+=')} {self.r.choice(['1', '1', '2', self.term()])}")
+            elif self.r.random() < 0.2 and v != "box.n":
+                w = self.r.choice([x for x in ("i", "j", "k") if x != v])
+                self.line(depth, f"{v}, {w} = {self.expr()}, {self.expr()}")
+            else:
+                self.line(depth, f"{v} = {self.expr()}")
+        elif r < 0.58:
+            self.line(depth, f"if {self.cond()}:")
+            self.block(depth + 1)
+            if self.r.random() < 0.3:
+                self.line(depth, "else:")
+                self.block(depth + 1)
+        elif r < 0.64 and self.loops > 0:
+            self.line(depth, f"if {self.cond()}:")
+            self.line(depth + 1, self.pick("break", "continue", "continue"))
+        elif r < 0.66:
+            self.line(depth, f"if {self.cond()}:")
+            self.line(depth + 1, "return t")
+        elif r < 0.68:
+            self.line(depth, f"assert {self.cond()}")
+        elif r < 0.80 and self.loops < 3:
+            self.loop(depth)
+        elif r < 0.92:
+            xs, ys = self.lst(), self.lst()
+            e = self.expr()
+            if self.built:
+                self.line(depth, f"if len({xs}) < 40 and len({ys}) < 40:")
+                depth += 1
+            count = f"min({self.var()}, 30)" if self.built else self.var()
+            self.line(depth, self.r.choice([
+                f"{xs}.append({e})", f"{xs}.append({e})", f"{xs}.pop()", f"{xs}.clear()", f"{xs}.insert({e}, 1)", f"{xs}.extend({ys})", f"del {xs}[0]",
+                f"grow({xs})", f"shrink({xs})", "box.step()", "box.cut()", f"box.xs = {xs}", f"box.n = {e}", "other.n = 9", f"other.xs = {xs}",
+                f"zs = [0] * {count}", f"zs = {xs} + {ys}", f"zs = {xs}[1:]", f"zs = {xs}[:{self.var()}]", f"zs = list({xs})", f"ws = {self.pick('xs', 'ys', 'zs')}",
+                f"zs = [q + 1 for q in {xs}]", f"zs = [q for q in range({count}) if q > 1]", f"{self.pick('xs', 'ys')} = {xs}", "other = box",
+                f"{self.pick('xs', 'zs')} += {ys}", f"{xs}.reverse()", f"{xs}.sort()", f"{xs}[1:2] = {ys}"]))
+        elif r < 0.96:
+            self.line(depth, "try:")
+            self.block(depth + 1)
+            kind = self.r.random()
+            if kind < 0.7:
+                self.line(depth, f"except {self.pick('IndexError', 'ZeroDivisionError', 'Exception')}:")
+                self.block(depth + 1)
+            if kind > 0.5:
+                self.line(depth, "finally:")
+                loops, self.loops = self.loops, 0      # no break or continue in a finally
+                self.budget -= 3
+                self.use(depth + 1)
+                self.line(depth + 1, f"{self.pick('i', 'j')} = {self.expr()}")
+                self.loops = loops
+        else:
+            self.use(depth)
+
+    def body(self, depth: int) -> None:
+        if self.built:
+            self.line(depth, "tick()")
+        self.block(depth)
+
+    def loop(self, depth: int) -> None:
+        self.loops += 1
+        r = self.r.random()
+        v = self.pick("i", "j", "k")
+        xs = self.lst()
+        if r < 0.45:
+            self.line(depth, f"while {self.cond()}:")
+            self.body(depth + 1)
+            if self.r.random() < 0.7:
+                self.line(depth + 1, self.r.choice([f"{v} += 1", f"{v} -= 1", f"{v} += 2"]))
+        elif r < 0.75:
+            stop = self.r.choice([f"len({xs})", f"len({xs})", f"len({xs}) - 1", self.var(), self.expr()])
+            self.line(depth, "for " + self.r.choice([
+                f"{v} in range({stop})", f"{v} in range({self.term()}, {stop})", f"{v} in range({self.term()}, {stop}, 2)",
+                f"{v} in range({stop}, {self.term()}, -1)", f"{v} in range(len({xs}) - 1, -1, -1)", f"{v} in reversed(range({stop}))",
+                f"{v} in reversed(range({self.term()}, {stop}, 2))"]) + ":")
+            self.body(depth + 1)
+        elif r < 0.9:
+            self.line(depth, f"for {v}, {self.pick('q', 'a')} in enumerate({xs}):")
+            self.body(depth + 1)
+        elif r < 0.95:
+            self.line(depth, f"for {v} in {xs}:")
+            self.body(depth + 1)
+        else:
+            self.line(depth, f"for q in drain({xs}):")
+            self.body(depth + 1)
+        self.loops -= 1
+
+    def function(self, name: str = "f") -> list[str]:
+        self.line(0, f"def {name}(xs: list[int], ys: list[int], a: int, b: int, c: int, box: Box, other: Box) -> int:")
+        self.line(1, "t = 0")
+        self.line(1, "w = u8(b)")
+        self.line(1, "s = i8(c)")
+        self.line(1, f"i = {self.r.choice(['0', '0', 'a', 'b', 'len(xs)'])}")
+        self.line(1, f"j = {self.r.choice(['0', 'len(xs)', 'len(xs) - 1', 'c'])}")
+        self.line(1, f"k = {self.r.choice(['0', '1', 'b'])}")
+        self.line(1, f"zs = {self.r.choice(['[1, 2, 3]', '[0] * 5', 'list(xs)', '[q for q in xs]'])}")
+        self.line(1, f"ws = {self.r.choice(['xs', 'ys', 'zs', 'box.xs'])}")
+        if self.r.random() < 0.15:
+            self.line(1, "def bump() -> None:")
+            self.line(2, "nonlocal i")
+            self.line(2, "i += 1")
+            self.INTS = [*self.INTS]
+            self.line(1, "bump()")
+            if self.r.random() < 0.5:
+                self.line(1, "grow(zs)")
+        while self.budget > 0:
+            self.stmt(1)
+        self.line(1, "return t")
+        return self.out
+
+    def program(self) -> str:
+        return PRELUDE + "\n".join(self.function()) + "\n"
+
+
+BUILT = '''\
+class Stop(BaseException):
+    pass
+
+
+steps = 0
+seed = 1
+
+
+def tick() -> None:
+    global steps
+    steps += 1
+    if steps > 150:
+        raise Stop()
+
+
+def below(n: int) -> int:
+    global seed
+    seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+    return (seed >> 8) % n
+
+
+def some() -> list[int]:
+    return [below(7) - 1 for _ in range(below(9))]
+
+
+def run(name: str, f: Callable[[list[int], list[int], int, int, int, Box, Box], int]) -> None:
+    global steps
+    for _ in range(12):
+        steps = 0
+        xs = some()
+        ys = xs if below(3) == 0 else some()
+        box = Box(xs if below(3) == 0 else some(), below(6) - 1)
+        other = box if below(3) == 0 else Box(some(), 1)
+        try:
+            print(name, f(xs, ys, below(12) - 2, below(12) - 2, below(12) - 2, box, other), xs, ys)
+        except Stop:
+            print(name, "stopped")
+        except IndexError:
+            print(name, "IndexError", xs, ys)
+        except ZeroDivisionError:
+            print(name, "ZeroDivisionError", xs, ys)
+        except ValueError:
+            print(name, "ValueError")
+        except AssertionError:
+            print(name, "AssertionError")
+
+
+'''
+
+
+def built(exe: Path, out: Path, seed: int, count: int) -> int:
+    """One program of [count] random functions, built both ways; the number of runs that differ."""
+    functions = [Maker(random.Random(seed * 1_000_000 + 500_000 + i), built=True).function(f"f{i}") for i in range(count)]
+    calls = "".join(f'    run("f{i}", f{i})\n' for i in range(count))
+    source = (PRELUDE.replace("import Iterator", "import Callable, Iterator") + BUILT + "\n\n\n".join("\n".join(f) for f in functions)
+              + f"\n\n\ndef main() -> None:\n{calls}\n\nmain()\n")
+    file = out / f"built{seed}.py"
+    file.write_text(source, encoding="utf-8", newline="\n")
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
+    expected = subprocess.run([sys.executable, str(file)], capture_output=True, text=True, env=env)
+    if expected.returncode != 0:
+        print(f"FAIL {file.name} under CPython:\n{expected.stderr[-2000:]}")
+        return 1
+    wrong = 0
+    for name, options, flags in (("assert-ranges", ["--assert-ranges"], {}), ("asan", [], {"SNAKEHEAD_CLANG_FLAGS": "-fsanitize=address -O1"})):
+        r = subprocess.run([str(exe), "run", *options, "-o", str(out / f"built{seed}-{name}"), str(file)], capture_output=True, text=True, env={**env, **flags})
+        same = r.returncode == 0 and r.stdout == expected.stdout
+        lines = len(expected.stdout.splitlines())
+        print(f"{file.name}, {name}: " + (f"{lines} lines as CPython's" if same else "DIFFERS from CPython"))
+        if not same:
+            wrong += 1
+            pairs = zip(expected.stdout.splitlines(), [*r.stdout.splitlines(), *[""] * lines])
+            print("\n".join([f"  CPython {a}\n  built   {b}" for a, b in pairs if a != b][:3]) + "\n" + r.stderr[-1500:])
+    return wrong
+
+
+sys.path.insert(0, str(ROOT / "cpython-compat"))      # the support package the programs import
+
+
+def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int]:
+    """One random program: (its seed, what is wrong with it or "", tests made, operations proven)."""
+    seed, exe, out, keep = job
+    rng = random.Random(seed)
+    source = Maker(rng).program() + "\n\nif __name__ == \"__main__\":\n    print(f([1], [2], 1, 2, 3, Box([1], 1), Box([2], 2)))\n"
+    file = Path(out) / f"p{seed}.py"
+    file.write_text(source, encoding="utf-8", newline="\n")
+    answers = Answers(Path(exe), file)
+    if answers.error:
+        if not keep:
+            file.unlink()
+        # a program the compiler refuses is none of this test's, but it must say so in its own words
+        return seed, ("the compiler failed:\n" + answers.error) if answers.crashed or "error:" not in answers.error else "refused", 0, 0
+    made = 0
+    wrong = ""
+    run = Run()
+
+    def late(*_: object) -> None:
+        raise Stop
+
+    # an int shifted or a list doubled many times over: the run ends, not this process
+    if resource is not None:
+        resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
+        signal.signal(signal.SIGALRM, late)
+        signal.setitimer(signal.ITIMER_REAL, 2)
+    try:
+        env = tested(source, answers, "program")
+        env.update(run.names())
+        for _ in range(24):
+            run.steps = 0
+            lists = [[rng.randint(-1, 5) for _ in range(rng.choice([0, 1, 2, 3, 5, 8]))] for _ in range(4)]
+            if rng.random() < 0.3:
+                lists[1] = lists[0]
+            if rng.random() < 0.3:
+                lists[2] = lists[0]
+            box_type = env["Box"]
+            box = box_type(lists[2], rng.randint(-1, 4))  # type: ignore[operator]
+            other = box if rng.random() < 0.3 else box_type(lists[3], 1)  # type: ignore[operator]
+            f = env["f"]
+            a, b, c = (rng.randint(-2, 9) for _ in range(3))
+            try:
+                f(lists[0], lists[1], a, b, c, box, other)  # type: ignore[operator]
+            except (Stop, IndexError, ZeroDivisionError, ValueError, AssertionError, OverflowError, MemoryError):
+                pass
+    except Wrong as e:
+        wrong = str(e)
+    except Stop:
+        pass
+    if resource is not None:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+    made = run.made
+    if not wrong and not keep:
+        file.unlink()
+    return seed, wrong, made, sum(len(g) for g in answers.goals.values())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--update", action="store_true")
+    ap.add_argument("--fuzz", type=int, default=400)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("-j", "--jobs", type=int, default=4)
+    ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--build", type=int, default=0)
+    args = ap.parse_args()
+    failed = 0
+    files = sorted((ROOT / "tests" / "relations").glob("*.py"))
+    reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--as-threaded"]) for f in files if f.stem == "threads"]
+    for f, expected, options in reports:
+        r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", "--relations", *options, str(f)], capture_output=True, text=True)
+        got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
+        if args.update:
+            expected.write_text(got, encoding="utf-8", newline="\n")
+        elif r.returncode != 0 or got != expected.read_text(encoding="utf-8"):
+            print(f"FAIL {expected.name}\n{r.stderr}{got}")
+            failed += 1
+    print(f"{len(reports) - failed} of {len(reports)} reports of relations equal")
+
+    # their answers, and those of tests/ranges, against this Python
+    for f in [*files, *sorted((ROOT / "tests" / "ranges").glob("*.py"))]:
+        source = f.read_text(encoding="utf-8")
+        answers = Answers(args.snakehead, f)
+        run = Run()
+        run.steps = -10**9
+        try:
+            tree = Test(source, answers).visit(ast.parse(source))
+            env: dict[str, object] = {"__name__": "__main__", **run.names()}
+            with redirect_stdout(io.StringIO()):
+                exec(compile(ast.fix_missing_locations(tree), str(f), "exec"), env)
+        except Wrong as e:
+            print(f"WRONG {f.name}: {e}")
+            failed += 1
+        except SystemExit:
+            pass
+        print(f"{f.parent.name}/{f.name}: {run.made} answers held")
+
+    if args.fuzz:
+        out = ROOT / "build" / "relations"
+        out.mkdir(parents=True, exist_ok=True)
+        jobs = [(args.seed * 1_000_000 + i, str(args.snakehead), str(out), args.keep) for i in range(args.fuzz)]
+        refused = made = goals = wrong = 0
+        with ProcessPoolExecutor(args.jobs) as ex:
+            for seed, what, n, g in ex.map(one, jobs, chunksize=8):
+                refused += what == "refused"
+                made += n
+                goals += g
+                if what and what != "refused":
+                    wrong += 1
+                    if wrong <= 10:
+                        print(f"WRONG build/relations/p{seed}.py: {what}")
+        print(f"random programs: {args.fuzz - refused} run ({refused} refused), {goals} goals proven, {made} answers tested, {wrong} programs wrong")
+        failed += wrong
+    if args.build:
+        out = ROOT / "build" / "relations"
+        out.mkdir(parents=True, exist_ok=True)
+        failed += built(args.snakehead.resolve(), out, args.seed, args.build)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

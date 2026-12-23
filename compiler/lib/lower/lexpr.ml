@@ -249,12 +249,32 @@ let rec residual_done fx (c : C.expr) =
 let u64_key (l : expr) (i : expr) =
   match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed U64; _ } as m) when i.ty = TInt -> Some m | _ -> None
 
-(* xs[i] proven in range (Analysis.prove_indices: range() counters, length aliases). *)
+(* xs[i] proven in range (Semantic.Relations) *)
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
+
+(* With --assert-ranges, each answer of Semantic.Relations is checked where it is used (int.hpp,
+   proven_at and the others): an index proven to be inside, or not to raise; a container proven not
+   to be empty; a divisor not 0; a count not negative. *)
+let asserted () = !Syntax.Int_mode.assert_ranges
+let proven_call f args (l : loc) = C.Call (C.Id ("snakehead::" ^ f), args @ [ C.Id (string_of_int l.line) ])
+
+let proven_operand (op : Syntax.Ast.binop) (b : expr) c =
+  if not (asserted ()) || Semantic.Types.const_value b <> None then c
+  else match op with
+    | Div | FloorDiv | Mod when Semantic.Relations.nonzero b -> proven_call "proven_nonzero" [ c ] b.loc
+    | LShift | RShift when Semantic.Relations.nonnegative b -> proven_call "proven_count" [ c ] b.loc
+    | _ -> c
 
 (* xs.unchecked(i) takes a std::int64_t: a snakehead::Int index (i + 1) gives its value. *)
 let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci
-let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
+let unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k =
+  if asserted () then proven_call "proven_at" [ cl; ci ] l.loc else C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
+
+(* xs[i] of a list, a str or bytes *)
+let index_at (l : expr) (i : expr) (cl : C.expr) (ci : C.expr) k =
+  if unchecked_index l i then unchecked_at l cl ci k
+  else if asserted () && Semantic.Relations.index l = Semantic.Relations.Safe then proven_call "proven_wrap" [ cl; ci ] l.loc
+  else C.Index (cl, ci)
 
 (* xs[i] = v as a call: containers take values, never give references into their storage
    (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
@@ -291,7 +311,8 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   | _ -> C.Un ("&", target)
 
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
-let set_unchecked_at (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
+let set_unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
+  if asserted () then C.ExprS (proven_call "proven_set" [ cl; ci; cv ] l.loc) else
   C.ExprS (C.Call (C.Dot (cl, "set_unchecked"), [ unchecked_arg ci k; cv ]))
 
 (* A temporary's name for a call's value. *)
@@ -544,6 +565,8 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
   | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
   | CFunc n, _ -> C.Call (C.Id n, cargs)
+  | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
+    C.Call (C.Dot (proven_call "proven_filled" cargs e.loc, "pop"), [])
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
   | CForm, Print (stderr, sep_end) ->
@@ -942,7 +965,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* wraps modulo the width (Check.fixed_binop) *)
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, _), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let cb = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
+    let cb = proven_operand op b (if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb) in
     let k = match e.ty with TFixed k -> k | _ -> assert false in
     (pre, fixed_arith k op ca cb, KNone)
   | Arith (Syntax.Ast.Add, a, b) when (match e.ty with TTuple _ -> true | _ -> false) ->
@@ -962,6 +985,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Arith (op, a, b) -> (
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let cb = proven_operand op b cb in
     if e.ty = TInt then begin
       match Semantic.Check.const_value e with
       | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow
@@ -1277,7 +1301,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let cl = as_str_object l cl in
-    (pre, (if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci)), int_k e)
+    (pre, index_at l i cl ci ki, int_k e)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)

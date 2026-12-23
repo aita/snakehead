@@ -21,6 +21,7 @@
 // checker refuses one).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module textwrap;
@@ -46,7 +47,7 @@ snakehead::str dedent(snakehead::str text)
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::list<snakehead::str> lines = text.split("\n");
@@ -96,22 +97,20 @@ snakehead::str dedent(snakehead::str text)
     }
     snakehead::str l2 = value_2;
     snakehead::shadow::root<8>(snk_roots_, l2);
-    snakehead::Int margin = 0;
-    snakehead::shadow::root<9>(snk_roots_, margin);
-    while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::str(" \t").contains(l1[margin])) {
+    std::int64_t margin = 0;
+    while (margin < snakehead::len(l1) && l1.unchecked(margin) == l2[margin] && snakehead::str(" \t").contains(l1.unchecked(margin))) {
         snakehead::shadow::root<6>(snk_roots_, l1);
-        snakehead::shadow::root<9>(snk_roots_, margin += 1);
+        margin += 1;
     }
     snakehead::shadow::root<6>(snk_roots_, l1);
     // L50: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
     snakehead::list<snakehead::str> snk_h_comp_50_21;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_50_21);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_50_21);
     for (snakehead::str snk_h_v_ln_50_21 : lines) {
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
+        snakehead::shadow::root<10>(snk_roots_, snk_h_v_ln_50_21);
         snk_h_comp_50_21.append(!snk_h_v_ln_50_21.isspace_() ? snk_h_v_ln_50_21.slice(margin,
                                                                                       snakehead::len(snk_h_v_ln_50_21)) : "");
-        snakehead::shadow::root<9>(snk_roots_, margin);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
+        snakehead::shadow::root<10>(snk_roots_, snk_h_v_ln_50_21);
     }
     return snakehead::str("\n").join(snk_h_comp_50_21);
 }

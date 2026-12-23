@@ -59,6 +59,6 @@ f 22 29 4 describe
 389 80 kv = part.split(b"=")
 393 81 if len(kv) == 2:
 395 82 pieces.append(kv[1] + b":" + kv[0])
-400 83 print(pieces, b"|".join(pieces))
-404 84 print(bytes(range(5)), bytearray(range(250, 256)))
-f 33 430 8 main
+401 83 print(pieces, b"|".join(pieces))
+405 84 print(bytes(range(5)), bytearray(range(250, 256)))
+f 33 431 8 main

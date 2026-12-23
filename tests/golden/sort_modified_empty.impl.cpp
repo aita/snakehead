@@ -30,7 +30,6 @@ snakehead::Int add_pop(snakehead::Int v)
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::safe_point();
     ::snk::sort_modified_empty::xs.pop();
-    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return v;
 }

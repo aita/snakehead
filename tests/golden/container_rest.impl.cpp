@@ -531,8 +531,9 @@ void chains()
     snakehead::shadow::root<31>(snk_roots_, words);
     // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
     bool chain_9 = false;
-    snakehead::str tmp_12 = words[0] + "b";
+    snakehead::str tmp_12 = words.unchecked(0) + "b";
     snakehead::shadow::root<32>(snk_roots_, tmp_12);
+    snakehead::shadow::safe_point();
     chain_9 = "a" < tmp_12;
     if (chain_9) {
         chain_9 = tmp_12 <= "ab";

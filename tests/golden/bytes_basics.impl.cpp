@@ -275,24 +275,23 @@ void main()
     snakehead::shadow::safe_point();
     ba.set(0, 65);
     snakehead::shadow::safe_point();
-    ba.set(1, ba[1] + 1);
+    ba.set(1, ba.unchecked(1) + 1);
     snakehead::shadow::safe_point();
     snakehead::print(ba);
     snakehead::shadow::root<24>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     // L50: print(ba.pop(), ba.pop(0), ba)
-    snakehead::Int tmp_15 = ba.pop();
-    snakehead::shadow::root<25>(snk_roots_, tmp_15);
+    snakehead::Int snk_u_6 = ba.pop();
+    snakehead::shadow::root<25>(snk_roots_, snk_u_6);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_15 = ba.pop(0);
+    snakehead::shadow::root<26>(snk_roots_, tmp_15);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_16 = ba.pop(0);
-    snakehead::shadow::root<26>(snk_roots_, tmp_16);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_15, tmp_16, ba);
+    snakehead::print(snk_u_6, tmp_15, ba);
     snakehead::shadow::root<24>(snk_roots_, ba);
-    snakehead::shadow::root<25>(snk_roots_, tmp_15);
-    snakehead::shadow::root<26>(snk_roots_, tmp_16);
+    snakehead::shadow::root<25>(snk_roots_, snk_u_6);
+    snakehead::shadow::root<26>(snk_roots_, tmp_15);
     snakehead::shadow::safe_point();
     ba.insert(0, 122);
     SNK_CHECK(51);
@@ -351,17 +350,17 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     // L71: ba[::2] = bytes(len(ba[::2]))
-    snakehead::bytearray tmp_17 = ba.slice(nullptr, nullptr, 2);
-    snakehead::shadow::root<28>(snk_roots_, tmp_17);
+    snakehead::bytearray tmp_16 = ba.slice(nullptr, nullptr, 2);
+    snakehead::shadow::root<28>(snk_roots_, tmp_16);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_18 = snakehead::bytes::of_count(snakehead::len(tmp_17));
-    snakehead::shadow::root<29>(snk_roots_, tmp_18);
-    snakehead::shadow::root<28>(snk_roots_, tmp_17);
+    snakehead::bytes tmp_17 = snakehead::bytes::of_count(snakehead::len(tmp_16));
+    snakehead::shadow::root<29>(snk_roots_, tmp_17);
+    snakehead::shadow::root<28>(snk_roots_, tmp_16);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
-    ba.set_slice(nullptr, nullptr, 2, tmp_18);
-    snakehead::shadow::root<29>(snk_roots_, tmp_18);
+    ba.set_slice(nullptr, nullptr, 2, tmp_17);
+    snakehead::shadow::root<29>(snk_roots_, tmp_17);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
     snakehead::print(ba);
@@ -371,24 +370,24 @@ void main()
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: print(ba, bytearray(3), bytearray([1, 2]), bytearray("ü", "utf-8"))
-    snakehead::bytearray tmp_19 = snakehead::bytearray::of_count(3);
-    snakehead::shadow::root<30>(snk_roots_, tmp_19);
+    snakehead::bytearray tmp_18 = snakehead::bytearray::of_count(3);
+    snakehead::shadow::root<30>(snk_roots_, tmp_18);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
-    snakehead::bytearray tmp_20 = snakehead::bytearray::of_ints(snakehead::list<snakehead::Int>{1,
+    snakehead::bytearray tmp_19 = snakehead::bytearray::of_ints(snakehead::list<snakehead::Int>{1,
                                                                                                 2});
-    snakehead::shadow::root<31>(snk_roots_, tmp_20);
+    snakehead::shadow::root<31>(snk_roots_, tmp_19);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
-    snakehead::bytes tmp_21 = snakehead::encode_utf8("ü");
-    snakehead::shadow::root<32>(snk_roots_, tmp_21);
+    snakehead::bytes tmp_20 = snakehead::encode_utf8("ü");
+    snakehead::shadow::root<32>(snk_roots_, tmp_20);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
-    snakehead::print(ba, tmp_19, tmp_20, snakehead::bytearray::of_view(tmp_21));
+    snakehead::print(ba, tmp_18, tmp_19, snakehead::bytearray::of_view(tmp_20));
     snakehead::shadow::root<24>(snk_roots_, ba);
-    snakehead::shadow::root<30>(snk_roots_, tmp_19);
-    snakehead::shadow::root<31>(snk_roots_, tmp_20);
-    snakehead::shadow::root<32>(snk_roots_, tmp_21);
+    snakehead::shadow::root<30>(snk_roots_, tmp_18);
+    snakehead::shadow::root<31>(snk_roots_, tmp_19);
+    snakehead::shadow::root<32>(snk_roots_, tmp_20);
     snakehead::shadow::safe_point();
     snakehead::print(ba + snakehead::bytes(std::string_view("x", 1)),
                      snakehead::bytes::of_view(snakehead::bytes(std::string_view("q", 1))) + snakehead::bytearray::of_view(snakehead::bytes(std::string_view("r", 1))));

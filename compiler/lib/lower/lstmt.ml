@@ -142,6 +142,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        x may be zero or a negative count, tested into a temporary before the store. With
        --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven). *)
     let pre, c, k = lexpr_k fx sx x in
+    let c = proven_operand op x c in
     let target = C.Id (var_id v) in
     let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
         let o = fresh fx "old" in
@@ -274,7 +275,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
     let store = match l.ty with
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
-      | TList _ -> set_unchecked_at cl ci ki cv
+      | TList _ -> set_unchecked_at l cl ci ki cv
       | TByteArray -> set_at cl ci cv
       | _ ->
         let cv = shaded_store x.ty cv in
@@ -344,7 +345,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       if key = None && simple && x.ty = elem then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in
+      else if (match l.ty with TList _ | TByteArray -> true | _ -> false) then index_at l i cl ci ki else C.Index (cl, ci) in
     begin match one_lookup with
     | Some f ->
       let pre_v, cx = lexpr fx sx x in
@@ -354,7 +355,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     if by_value then begin
       let write v =
         if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
-        else if unchecked then set_unchecked_at cl ci ki v
+        else if unchecked then set_unchecked_at l cl ci ki v
         else set_at cl ci v in
       aug fx sx s ~read ~write read target_h op x (pre @ pre') split
     end else aug fx sx s read target_h op x (pre @ pre') split
@@ -638,6 +639,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), "value"), [])
     else cx in
+  let cx = proven_operand op x cx in
   (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset or a
      tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,
      as CPython does *)
@@ -720,7 +722,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let strip =
     Semantic.Effects.polls s && fx.gen = None && fx.framed
     && (let _, brk, _ = escapes b ~in_loop:false in not brk) in
-  (* the indexes its counter proves in range were found by An.prove_indices (unchecked_index) *)
+  (* the indexes proven in range were found by Semantic.Relations (unchecked_index) *)
   let body = loop_flags lp (if strip then lblock fx sx' b else polled fx sx' s (lblock fx sx' b)) in
   (* reversed(range(a, z, k)) (Check: start RangeLast (a, z, k), stop a - k, step -k): counted
      down by its number of values, taken on 64 unsigned bits, so that a range at either end of

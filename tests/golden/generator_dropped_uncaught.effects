@@ -1,6 +1,6 @@
 Box.__init__: noraise; noalloc
 keeper: noraise; may allocate: line 13 is a generator, whose call allocates its frame
-reader: may raise IndexError; may allocate: line 22 is a generator, whose call allocates its frame
-main: may raise IndexError, StopIteration, ValueError, KeyError; may allocate: line 34 resumes a generator, which may do anything
+reader: noraise; may allocate: line 22 is a generator, whose call allocates its frame
+main: may raise StopIteration, ValueError, KeyError; may allocate: line 34 resumes a generator, which may do anything
 $init: noraise; may allocate: line 29 allocates a list
-$start: may raise IndexError, StopIteration, ValueError, KeyError; may allocate: line 33 calls $init, which allocates a list (line 29)
+$start: may raise StopIteration, ValueError, KeyError; may allocate: line 33 calls $init, which allocates a list (line 29)

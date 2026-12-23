@@ -207,7 +207,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
         if (elem < top) {
             values.set(h[0], elem);
             snakehead::shadow::root<25>(snk_roots_, elem);
-            orders.set(h[0], order);
+            orders.set(h.unchecked(0), order);
             snakehead::shadow::root<24>(snk_roots_, order);
             ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, true);
             snakehead::shadow::root<19>(snk_roots_, h);
@@ -389,7 +389,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         if (top < elem) {
             values.set(h[0], elem);
             snakehead::shadow::root<24>(snk_roots_, elem);
-            orders.set(h[0], order);
+            orders.set(h.unchecked(0), order);
             ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, false);
             snakehead::shadow::root<19>(snk_roots_, h);
             snakehead::shadow::root<13>(snk_roots_, orders);
@@ -570,42 +570,24 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
 {
     SNK_LIB_FRAME(void);
     snakehead::Int newitem = h[pos];
-    SNK_ROOTS(snakehead::ctx(), decltype(h), decltype(startpos), decltype(pos), decltype(values),
-              decltype(orders), snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, h);
-    snakehead::shadow::root<1>(snk_roots_, startpos);
-    snakehead::shadow::root<2>(snk_roots_, pos);
-    snakehead::shadow::root<3>(snk_roots_, values);
-    snakehead::shadow::root<4>(snk_roots_, orders);
-    snakehead::shadow::root<5>(snk_roots_, newitem);
     while (pos > startpos) {
-        snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
-        snakehead::shadow::root<6>(snk_roots_, parentpos);
+        std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
         snakehead::Int parent = h[parentpos];
-        snakehead::shadow::root<7>(snk_roots_, parent);
         // L364: if _merge_before(values, orders, newitem, parent, reverse):
         //           h[pos] = parent
         //           pos = parentpos
         //           continue
         bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, newitem, parent,
                                                               reverse);
-        snakehead::shadow::root<3>(snk_roots_, values);
-        snakehead::shadow::root<4>(snk_roots_, orders);
-        snakehead::shadow::root<5>(snk_roots_, newitem);
-        snakehead::shadow::root<7>(snk_roots_, parent);
         SNK_CHECK(364);
         if (_merge_before_1) {
             h.set(pos, parent);
-            snakehead::shadow::root<7>(snk_roots_, parent);
-            snakehead::shadow::root<2>(snk_roots_, pos);
-            snakehead::shadow::root<2>(snk_roots_, pos = parentpos);
+            pos = parentpos;
             continue;
         }
         break;
     }
     h.set(pos, newitem);
-    snakehead::shadow::root<5>(snk_roots_, newitem);
-    snakehead::shadow::root<2>(snk_roots_, pos);
 }
 
 // L372: def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
@@ -626,7 +608,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
     snakehead::shadow::root<4>(snk_roots_, startpos);
     snakehead::Int newitem = h[pos];
     snakehead::shadow::root<5>(snk_roots_, newitem);
-    snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+    snakehead::Int childpos = 2 * pos.value() + 1;
     snakehead::shadow::root<6>(snk_roots_, childpos);
     while (childpos < endpos) {
         snakehead::Int rightpos = childpos + 1;
@@ -648,8 +630,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         h.set(pos, h[childpos]);
         snakehead::shadow::root<1>(snk_roots_, pos);
         snakehead::shadow::root<1>(snk_roots_, pos = childpos);
-        snakehead::shadow::root<6>(snk_roots_,
-                                   childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1)));
+        snakehead::shadow::root<6>(snk_roots_, childpos = 2 * pos.value() + 1);
     }
     h.set(pos, newitem);
     snakehead::shadow::root<5>(snk_roots_, newitem);

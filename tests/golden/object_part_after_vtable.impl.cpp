@@ -304,14 +304,14 @@ void main()
         }
     }
     // L71: print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-    snakehead::str snk_u = snakehead::str(repr_text(kept[2]));
+    snakehead::str snk_u = snakehead::str(repr_text(kept.unchecked(2)));
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> names_1 = ::snk::object_part_after_vtable::names(kept[2]);
+    snakehead::list<snakehead::str> names_1 = ::snk::object_part_after_vtable::names(kept.unchecked(2));
     snakehead::shadow::root<4>(snk_roots_, names_1);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
-    snakehead::str snk_u_1 = snakehead::str(repr_text(kept[5]));
+    snakehead::str snk_u_1 = snakehead::str(repr_text(kept.unchecked(5)));
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_2 = ::snk::object_part_after_vtable::names(snakehead::init_rooted(snakehead::make<Point>(),
@@ -326,10 +326,11 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
-    Labelled* s = kept[3];
+    Labelled* s = kept.unchecked(3);
     snakehead::shadow::root<7>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     snakehead::Any label = snakehead::reflect::getattr_or(s,
-                                                          snakehead::list<snakehead::str>{"label"}[0],
+                                                          snakehead::list<snakehead::str>{"label"}.unchecked(0),
                                                           snakehead::box(snakehead::str("?")));
     snakehead::shadow::root<8>(snk_roots_, label);
     snakehead::shadow::root<7>(snk_roots_, s);

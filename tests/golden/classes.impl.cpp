@@ -328,8 +328,9 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg0_76_4);
     std::int64_t snk_h_print_arg1_76_4 = snakehead::len(b->items).value();
     snakehead::shadow::safe_point();
-    Item* snk_h_print_arg2_76_4 = b->items[1];
+    Item* snk_h_print_arg2_76_4 = b->items.unchecked(1);
     snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg2_76_4);
+    snakehead::shadow::safe_point();
     bool snk_h_print_arg3_76_4 = b->opened;
     snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_text2_76_4);

@@ -119,12 +119,10 @@ double mixed(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);
-            // L26: acc += i / n + float(i * STEP)
-            double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(i_big_1, n, truediv_1), 26);
+            acc += snakehead::truediv(i_big_1,
+                                      n) + snakehead::to_float(i_big_1 * snakehead::Int(STEP));
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<0>(snk_roots_, n);
-            acc += truediv_1 + snakehead::to_float(i_big_1 * snakehead::Int(STEP));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -134,11 +132,9 @@ double mixed(snakehead::Int n)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 2);
             for (; i < i_end_1; i = snakehead::range_step(i, 2, i_end_1)) {
                 snakehead::shadow::safe_point();
-                // L26: acc += i / n + float(i * STEP)
-                double truediv_2{};
-                SNK_REQUIRE(snakehead::truediv(i, n, truediv_2), 26);
+                acc += snakehead::truediv(i,
+                                          n) + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
                 snakehead::shadow::root<0>(snk_roots_, n);
-                acc += truediv_2 + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
             }
         }
     }

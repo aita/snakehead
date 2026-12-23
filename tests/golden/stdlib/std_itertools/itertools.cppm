@@ -590,7 +590,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
                 state = -1;
                 return false;
             }
-            total = first[0];
+            total = first.unchecked(0);
         }
         // L102: yield total
         snakehead::shadow::root<1>(snk_roots_, out = total);
@@ -1683,7 +1683,7 @@ template <class T> bool zip_longest<T>::snk_h_step(std::pair<std::variant<T, std
                 if (snakehead::len(got) == 0) {
                     adone = true;
                 } else {
-                    x = std::variant<T, std::monostate>{std::in_place_index<0>, got[0]};
+                    x = std::variant<T, std::monostate>{std::in_place_index<0>, got.unchecked(0)};
                 }
             }
             if (!bdone) {
@@ -1697,7 +1697,7 @@ template <class T> bool zip_longest<T>::snk_h_step(std::pair<std::variant<T, std
                 if (snakehead::len(got) == 0) {
                     bdone = true;
                 } else {
-                    y = std::variant<T, std::monostate>{std::in_place_index<0>, got[0]};
+                    y = std::variant<T, std::monostate>{std::in_place_index<0>, got.unchecked(0)};
                 }
             }
             if (adone && bdone) {
@@ -1871,7 +1871,7 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                 at = stop;
             }
             // L355: yield found[0]
-            snakehead::shadow::root<1>(snk_roots_, out = found[0]);
+            snakehead::shadow::root<1>(snk_roots_, out = found.unchecked(0));
             state = 1;
             return true;
         case 1:;
@@ -2029,7 +2029,7 @@ template <class T> bool pairwise<T>::snk_h_step(std::pair<T, T>& out)
             state = -1;
             return false;
         }
-        a = first[0];
+        a = first.unchecked(0);
         // L380: for b in it:
         generator_1 = it;
     case 1:;
@@ -2477,7 +2477,7 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     bool found;
     std::int64_t i = 0;
     snakehead::Int moved;
-    snakehead::Int k;
+    std::int64_t k = 0;
     snakehead::Int j;
     snakehead::Int swapped;
     std::int64_t snk_h_v_k_508_33 = 0;
@@ -2501,7 +2501,6 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     std::int64_t snk_h_v_k_508_33_a_1;
     std::int64_t snk_h_v_k_508_33_b_1;
     bool snk_h_v_k_508_33_cut_1;
-    std::int64_t k_i_1;
 
     _permutations(snakehead::list<T> pool, snakehead::Int r);
 
@@ -2571,7 +2570,7 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
                                 snk_h_v_k_492_21_a_1, snk_h_v_k_492_21_b_1, nullptr,
                                 &snk_h_v_k_492_21_cut_1);
         for (snk_h_v_k_492_21 = snk_h_v_k_492_21_a_1; snk_h_v_k_492_21 < snk_h_v_k_492_21_b_1 || snakehead::range_cut(snk_h_v_k_492_21_cut_1); snk_h_v_k_492_21++) {
-            snk_h_comp_492_21.append(pool[indices[snk_h_v_k_492_21]]);
+            snk_h_comp_492_21.append(pool[indices.unchecked(snk_h_v_k_492_21)]);
         }
         snakehead::shadow::root<1>(snk_roots_,
                                    out = ::snk::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(snk_h_comp_492_21))));
@@ -2607,19 +2606,18 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
             for (i = snakehead::range_last(i_from_1, i_to_1,
                                            i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
                 cycles.set(i, cycles[i] - 1);
-                if (cycles[i] == 0) {
+                if (cycles.unchecked(i) == 0) {
                     moved = indices[i];
-                    for (k_i_1 = i; k_i_1 < n - 1; k_i_1++) {
-                        k = k_i_1;
-                        indices.set(k, indices[k.value() + 1]);
+                    for (k = i; k < n - 1; k++) {
+                        indices.set_unchecked(k, indices[k + 1]);
                     }
                     indices.set(n - 1, moved);
-                    cycles.set(i, snakehead::Int(n) - i);
+                    cycles.set_unchecked(i, n - i);
                 } else {
-                    j = cycles[i];
+                    j = cycles.unchecked(i);
                     swapped = indices[i];
-                    indices.set(i, indices[n - j]);
-                    indices.set(n - j, swapped);
+                    indices.set_unchecked(i, indices[n - j]);
+                    indices.set(n - j.value(), swapped);
                     // L508: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
                     snk_h_comp_508_33 = snakehead::list<T>();
                     // L508: [pool[indices[k]] for k in range(r)])
@@ -2716,7 +2714,6 @@ template <class T> void _permutations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->snk_h_v_k_508_33_a_1);
     snakehead::trace(t, this->snk_h_v_k_508_33_b_1);
     snakehead::trace(t, this->snk_h_v_k_508_33_cut_1);
-    snakehead::trace(t, this->k_i_1);
 }
 
 template <class T> const snakehead::GcType _permutations<T>::gc_type{sizeof(_permutations<T>),
@@ -2752,7 +2749,7 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::list<T> snk_h_comp_530_21;
     snakehead::Int found;
     std::int64_t i = 0;
-    snakehead::Int j;
+    std::int64_t j = 0;
     snakehead::Int snk_h_v_i_542_25;
     snakehead::list<T> snk_h_comp_542_25;
     snakehead::Int snk_h_v_i_529_14_from_1;
@@ -2768,7 +2765,9 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     std::uint64_t i_left_1;
     snakehead::Int j_from_1;
     snakehead::Int j_to_1;
-    snakehead::RangeLoop<true> j_range_1;
+    std::int64_t j_a_1;
+    std::int64_t j_b_1;
+    bool j_cut_1;
     snakehead::list<snakehead::Int> snk_h_v_i_542_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_542_25_it_1;
 
@@ -2853,7 +2852,7 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
             i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
             for (i = snakehead::range_last(i_from_1, i_to_1,
                                            i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
-                if (indices[i] != snakehead::own::sub<1>(snakehead::Int(i) + n, r)) {
+                if (indices[i] != i + n - r.value()) {
                     found = i;
                     break;
                 }
@@ -2862,12 +2861,17 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
                 state = -1;
                 return false;
             }
-            indices.set(found, indices[found] + 1);
-            j_from_1 = found + 1;
+            indices.set_unchecked(found.value(), indices.unchecked(found.value()) + 1);
+            // L540: for j in range(found + 1, r):
+            //           indices[j] = indices[j - 1] + 1
+            j_from_1 = snakehead::Int(found.value() + 1);
             j_to_1 = r;
-            j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
-            for (; j_range_1.next(j); ) {
-                indices.set(j, indices[j.value() - 1] + 1);
+            j_a_1 = 0;
+            j_b_1 = 0;
+            j_cut_1 = false;
+            snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+            for (j = j_a_1; j < j_b_1 || snakehead::range_cut(j_cut_1); j++) {
+                indices.set(j, indices[j - 1] + 1);
             }
             // L542: yield _as_tuple(*[pool[i] for i in indices])
             snk_h_comp_542_25 = snakehead::list<T>();
@@ -2940,7 +2944,9 @@ template <class T> void _combinations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->i_left_1);
     snakehead::trace(t, this->j_from_1);
     snakehead::trace(t, this->j_to_1);
-    snakehead::trace(t, this->j_range_1);
+    snakehead::trace(t, this->j_a_1);
+    snakehead::trace(t, this->j_b_1);
+    snakehead::trace(t, this->j_cut_1);
     snakehead::trace(t, this->snk_h_v_i_542_25_seq_1);
     snakehead::trace(t, this->snk_h_v_i_542_25_it_1);
 }
@@ -2979,7 +2985,7 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     snakehead::Int found;
     std::int64_t i = 0;
     snakehead::Int v;
-    snakehead::Int j;
+    std::int64_t j = 0;
     snakehead::Int snk_h_v_i_572_25;
     snakehead::list<T> snk_h_comp_572_25;
     snakehead::Int snk_h_v_ZuZu559_14_from_1;
@@ -2993,7 +2999,9 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     std::uint64_t i_left_1;
     snakehead::Int j_from_1;
     snakehead::Int j_to_1;
-    snakehead::RangeLoop<true> j_range_1;
+    std::int64_t j_a_1;
+    std::int64_t j_b_1;
+    bool j_cut_1;
     snakehead::list<snakehead::Int> snk_h_v_i_572_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_572_25_it_1;
 
@@ -3083,11 +3091,16 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(snakehead:
                 state = -1;
                 return false;
             }
-            v = indices[found] + 1;
+            v = indices.unchecked(found.value()) + 1;
+            // L570: for j in range(found, r):
+            //           indices[j] = v
             j_from_1 = found;
             j_to_1 = r;
-            j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
-            for (; j_range_1.next(j); ) {
+            j_a_1 = 0;
+            j_b_1 = 0;
+            j_cut_1 = false;
+            snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+            for (j = j_a_1; j < j_b_1 || snakehead::range_cut(j_cut_1); j++) {
                 indices.set(j, v);
             }
             // L572: yield _as_tuple(*[pool[i] for i in indices])
@@ -3160,7 +3173,9 @@ template <class T> void _combinations_with_replacement<T>::trace_fields(snakehea
     snakehead::trace(t, this->i_left_1);
     snakehead::trace(t, this->j_from_1);
     snakehead::trace(t, this->j_to_1);
-    snakehead::trace(t, this->j_range_1);
+    snakehead::trace(t, this->j_a_1);
+    snakehead::trace(t, this->j_b_1);
+    snakehead::trace(t, this->j_cut_1);
     snakehead::trace(t, this->snk_h_v_i_572_25_seq_1);
     snakehead::trace(t, this->snk_h_v_i_572_25_it_1);
 }
@@ -3267,7 +3282,7 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, snakehead::
                                                                  snakehead::list<T>{self->currkey[0]});
             self->same = true;
             // L250: yield (self.currkey[0], self.grouper(self.id))
-            tmp_1 = self->currkey[0];
+            tmp_1 = self->currkey.unchecked(0);
             grouper_1 = self->grouper(self->id);
             snakehead::shadow::root<1>(snk_roots_, out = std::pair<T,
                                        snakehead::Iterator<T>*>{tmp_1, grouper_1});
@@ -3475,7 +3490,7 @@ struct TeeData_Zureader final : snakehead::Generator<T, snakehead::NoneType, sna
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     TeeData_<T>* self = nullptr;
-    snakehead::Int i;
+    std::int64_t i = 0;
     bool fill_1;
 
     explicit TeeData_Zureader(TeeData_<T>* self);
@@ -3623,9 +3638,9 @@ template <class T> bool GroupBy_<T>::advance()
     T value_1;
     snakehead::shadow::root<3>(snk_roots_, value_1);
     if (k == nullptr) {
-        snakehead::shadow::root<3>(snk_roots_, value_1 = got[0]);
+        snakehead::shadow::root<3>(snk_roots_, value_1 = got.unchecked(0));
     } else {
-        T result_1 = k(got[0]);
+        T result_1 = k(got.unchecked(0));
         SNK_CHECK(233);
         snakehead::shadow::root<3>(snk_roots_, value_1 = result_1);
     }
@@ -3682,7 +3697,7 @@ template <class T> bool TeeData_<T>::fill(snakehead::Int i)
             done = true;
         } else {
             snakehead::shadow::root<1>(snk_roots_, got);
-            values.append(got[0]);
+            values.append(got.unchecked(0));
         }
     }
     return i < snakehead::len(values);

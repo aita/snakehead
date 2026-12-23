@@ -391,7 +391,7 @@ struct indexed final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool holds_exc = false;
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
-    snakehead::Int last;
+    std::int64_t last = 0;
     snakehead::Int j;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;

@@ -1,12 +1,12 @@
 noisy: noraise; noalloc
-arithmetic: may raise ZeroDivisionError, OverflowError; may allocate: line 15 makes an int that has no range (`a` is a target of an unpacking), which may be a big int, which allocates
+arithmetic: may raise OverflowError, ZeroDivisionError; noalloc
 comparisons: noraise; noalloc
 slices: may raise ValueError; may allocate: line 40 allocates a list
-builtins: may raise ZeroDivisionError, ValueError, OverflowError, KeyError, IndexError; may allocate: line 56 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
-fixed_width: may raise ZeroDivisionError; may allocate: line 71 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
-main: may raise ZeroDivisionError, OverflowError, ValueError, KeyError, IndexError; may allocate: line 76 calls arithmetic, which makes an int that has no range (`a` is a target of an unpacking), which may be a big int, which allocates (line 15)
-$init: may raise ZeroDivisionError, OverflowError, ValueError, KeyError, IndexError; may allocate: line 83 calls main, which calls arithmetic, which makes an int that has no range (`a` is a target of an unpacking), which may be a big int, which allocates (line 15)
-$start: may raise ZeroDivisionError, OverflowError, ValueError, KeyError, IndexError; may allocate: line 83 calls $init, which calls main, which calls arithmetic, which makes an int that has no range (`a` is a target of an unpacking), which may be a big int, which allocates (line 15)
+builtins: may raise ZeroDivisionError, ValueError, OverflowError, KeyError; may allocate: line 56 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+fixed_width: noraise; may allocate: line 71 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+main: may raise OverflowError, ZeroDivisionError, ValueError, KeyError; may allocate: line 78 calls slices, which allocates a list (line 40)
+$init: may raise OverflowError, ZeroDivisionError, ValueError, KeyError; may allocate: line 83 calls main, which calls slices, which allocates a list (line 40)
+$start: may raise OverflowError, ZeroDivisionError, ValueError, KeyError; may allocate: line 83 calls $init, which calls main, which calls slices, which allocates a list (line 40)
 lambda (line 61): noraise; noalloc
 lambda (line 61): noraise; noalloc
 lambda (line 61): noraise; noalloc

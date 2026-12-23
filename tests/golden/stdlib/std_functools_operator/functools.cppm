@@ -81,7 +81,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
         } else {
             snakehead::shadow::root<5>(snk_roots_, first);
         }
-        snakehead::shadow::root<4>(snk_roots_, value = first[0]);
+        snakehead::shadow::root<4>(snk_roots_, value = first.unchecked(0));
     }
     T element;
     snakehead::shadow::root<6>(snk_roots_, element);

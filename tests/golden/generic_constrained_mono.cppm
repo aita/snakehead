@@ -76,7 +76,7 @@ template <class T> T total(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"total", "generic_constrained_mono.py", 19};
     SNK_FRAME(T);
     SNK_ENTER();
-    T t = xs[0] - xs[0];
+    T t = xs[0] - xs.unchecked(0);
     for (T x : xs) {
         SNK_SAFEPOINT(21);
         t = t + x;

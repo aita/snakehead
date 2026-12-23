@@ -411,55 +411,59 @@ snakehead::str command(snakehead::list<snakehead::str> words)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_135_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::list<snakehead::str>, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, words);
     if (snakehead::len(words) == 0) {
         snakehead::shadow::root<0>(snk_roots_, words);
         return "nothing";
     } else {
         snakehead::shadow::root<0>(snk_roots_, words);
-        if (snakehead::len(words) == 2 && words[0] == "go") {
+        if (snakehead::len(words) == 2 && words.unchecked(0) == "go") {
             snakehead::shadow::root<0>(snk_roots_, words);
-            snakehead::str direction = words[1];
+            snakehead::str direction = words.unchecked(1);
+            snakehead::shadow::root<1>(snk_roots_, direction);
+            snakehead::shadow::safe_point();
             return "going " + direction;
         } else {
             snakehead::shadow::root<0>(snk_roots_, words);
-            if (snakehead::len(words) == 3 && words[0] == "take" && words[1] == "the" || snakehead::len(words) == 2 && words[0] == "take") {
+            if (snakehead::len(words) == 3 && words.unchecked(0) == "take" && words.unchecked(1) == "the" || snakehead::len(words) == 2 && words.unchecked(0) == "take") {
                 snakehead::shadow::root<0>(snk_roots_, words);
-                snakehead::str item = snakehead::len(words) == 3 && words[0] == "take" &&
-                                      words[1] == "the" ? words[2] : words[1];
-                snakehead::shadow::root<1>(snk_roots_, item);
+                snakehead::str item = snakehead::len(words) == 3 && words.unchecked(0) == "take" &&
+                                      words.unchecked(1) == "the" ? words.unchecked(2) : words[1];
+                snakehead::shadow::root<2>(snk_roots_, item);
                 snakehead::shadow::root<0>(snk_roots_, words);
                 snakehead::shadow::safe_point();
                 return "taking " + item;
             } else {
                 snakehead::shadow::root<0>(snk_roots_, words);
-                if (snakehead::len(words) >= 1 && words[0] == "drop") {
+                if (snakehead::len(words) >= 1 && words.unchecked(0) == "drop") {
                     snakehead::shadow::root<0>(snk_roots_, words);
                     snakehead::list<snakehead::str> items = words.slice(1,
                                                                         std::int64_t{9223372036854775807});
-                    snakehead::shadow::root<2>(snk_roots_, items);
+                    snakehead::shadow::root<3>(snk_roots_, items);
                     snakehead::shadow::safe_point();
                     return "dropping " + snakehead::str(", ").join(items);
                 } else {
                     snakehead::shadow::root<0>(snk_roots_, words);
                     if (snakehead::len(words) >= 2) {
                         snakehead::shadow::root<0>(snk_roots_, words);
-                        snakehead::str first = words[0];
-                        snakehead::shadow::root<3>(snk_roots_, first);
+                        snakehead::str first = words.unchecked(0);
+                        snakehead::shadow::root<4>(snk_roots_, first);
+                        snakehead::shadow::safe_point();
                         snakehead::list<snakehead::str> middle = words.slice(1, -1);
-                        snakehead::shadow::root<4>(snk_roots_, middle);
+                        snakehead::shadow::root<5>(snk_roots_, middle);
                         snakehead::shadow::safe_point();
                         snakehead::str last = words[-1];
-                        snakehead::shadow::root<5>(snk_roots_, last);
+                        snakehead::shadow::root<6>(snk_roots_, last);
                         if (snakehead::len(middle) > 1) {
-                            snakehead::shadow::root<4>(snk_roots_, middle);
+                            snakehead::shadow::root<5>(snk_roots_, middle);
                             snk_h_matched_135_4 = true;
                             return snakehead::format(first, " ... ", last, " (",
                                                      snakehead::len(middle), " between)");
                         } else {
-                            snakehead::shadow::root<4>(snk_roots_, middle);
+                            snakehead::shadow::root<5>(snk_roots_, middle);
                         }
                         snakehead::shadow::safe_point();
                     } else {
@@ -469,7 +473,9 @@ snakehead::str command(snakehead::list<snakehead::str> words)
                     if (!snk_h_matched_135_4) {
                         if (snakehead::len(words) == 1) {
                             snakehead::shadow::root<0>(snk_roots_, words);
-                            snakehead::str only = words[0];
+                            snakehead::str only = words.unchecked(0);
+                            snakehead::shadow::root<7>(snk_roots_, only);
+                            snakehead::shadow::safe_point();
                             return "just " + only;
                         } else {
                             snakehead::shadow::root<0>(snk_roots_, words);
@@ -536,12 +542,14 @@ snakehead::str nested(snakehead::list<Point*> points)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_165_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(points), Point*, snakehead::list<Point*>, Point*);
+    SNK_ROOTS(depth_.context(), decltype(points), Point*, snakehead::list<Point*>, Point*, Point*,
+              Point*);
     snakehead::shadow::root<0>(snk_roots_, points);
     if (snakehead::len(points) >= 1) {
         snakehead::shadow::root<0>(snk_roots_, points);
-        Point* snk_h_part_item_166_14 = points[0];
+        Point* snk_h_part_item_166_14 = points.unchecked(0);
         snakehead::shadow::root<1>(snk_roots_, snk_h_part_item_166_14);
+        snakehead::shadow::safe_point();
         if (snk_h_part_item_166_14->x == 0 && snk_h_part_item_166_14->y == 0) {
             snakehead::list<Point*> rest = points.slice(1, std::int64_t{9223372036854775807});
             snakehead::shadow::root<2>(snk_roots_, rest);
@@ -556,8 +564,12 @@ snakehead::str nested(snakehead::list<Point*> points)
     if (!snk_h_matched_165_4) {
         if (snakehead::len(points) == 2) {
             snakehead::shadow::root<0>(snk_roots_, points);
-            Point* snk_h_part_item_168_14 = points[0];
-            Point* snk_h_part_item_168_26 = points[1];
+            Point* snk_h_part_item_168_14 = points.unchecked(0);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_part_item_168_14);
+            snakehead::shadow::safe_point();
+            Point* snk_h_part_item_168_26 = points.unchecked(1);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_part_item_168_26);
+            snakehead::shadow::safe_point();
             snakehead::Int x = snk_h_part_item_168_14->x;
             snakehead::Int x2 = snk_h_part_item_168_26->x;
             if (x == x2) {
@@ -571,8 +583,9 @@ snakehead::str nested(snakehead::list<Point*> points)
         if (!snk_h_matched_165_4) {
             if (snakehead::len(points) >= 1) {
                 snakehead::shadow::root<0>(snk_roots_, points);
-                Point* p = points[0];
-                snakehead::shadow::root<3>(snk_roots_, p);
+                Point* p = points.unchecked(0);
+                snakehead::shadow::root<5>(snk_roots_, p);
+                snakehead::shadow::safe_point();
                 return snakehead::format("starts at ", p->x, " ", p->y);
             } else {
                 snakehead::shadow::root<0>(snk_roots_, points);

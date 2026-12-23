@@ -3,6 +3,6 @@ Shape.__init__: noraise; noalloc
 Shape.area: noraise; noalloc
 Square.area: noraise; may allocate: line 48 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 names: may raise TypeError, OverflowError; may allocate: line 52 allocates a list
-main: may raise IndexError, TypeError, OverflowError, AttributeError; may allocate: line 59 allocates a list
-$init: may raise IndexError, TypeError, OverflowError, AttributeError; may allocate: line 82 calls main, which allocates a list (line 59)
-$start: may raise IndexError, TypeError, OverflowError, AttributeError; may allocate: line 82 calls $init, which calls main, which allocates a list (line 59)
+main: may raise TypeError, OverflowError, AttributeError; may allocate: line 59 allocates a list
+$init: may raise TypeError, OverflowError, AttributeError; may allocate: line 82 calls main, which allocates a list (line 59)
+$start: may raise TypeError, OverflowError, AttributeError; may allocate: line 82 calls $init, which calls main, which allocates a list (line 59)

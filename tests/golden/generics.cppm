@@ -214,18 +214,17 @@ template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     snakehead::list<T> out_;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<T>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::Int i = snakehead::len(xs).value() - 1;
-    snakehead::shadow::root<2>(snk_roots_, i);
+    std::int64_t i = snakehead::len(xs).value() - 1;
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     while (i >= 0) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(64);
-        out_.append(xs[i]);
-        snakehead::shadow::root<2>(snk_roots_, i -= 1);
+        out_.append(xs.unchecked(i));
+        i -= 1;
     }
     return out_;
 }

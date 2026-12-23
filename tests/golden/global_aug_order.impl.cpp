@@ -124,13 +124,14 @@ void snk_h_top()
     // L43: gl[0] += rebind_list()
     snakehead::list<snakehead::Int> target_2 = ::snk::global_aug_order::gl;
     snakehead::shadow::root<6>(snk_roots_, target_2);
-    snakehead::Int old_3 = target_2[0];
+    snakehead::Int old_3 = target_2.unchecked(0);
     snakehead::shadow::root<7>(snk_roots_, old_3);
+    snakehead::shadow::safe_point();
     snakehead::Int rebind_list_1 = ::snk::global_aug_order::rebind_list();
     snakehead::shadow::root<8>(snk_roots_, rebind_list_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    target_2.set(0, old_3 + rebind_list_1);
+    target_2.set_unchecked(0, old_3 + rebind_list_1);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::global_aug_order::gl[0]);
     snakehead::shadow::safe_point();

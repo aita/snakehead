@@ -1,6 +1,6 @@
 total: noraise; may allocate: line 14 makes an int that has no range (`t` has no range), which may be a big int, which allocates
 describe: noraise; may allocate: line 19 allocates a str
-show: may raise IndexError; may allocate: line 23 allocates a str
+show: noraise; may allocate: line 23 allocates a str
 clamp: noraise; noalloc
 window: noraise; may allocate: line 35 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
 stats: may raise ValueError; may allocate: line 39 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
@@ -22,6 +22,6 @@ Base.area: noraise; noalloc
 Child.area: noraise; may allocate: line 113 makes an int that has no range (`scale` is a parameter of plain int), which may be a big int, which allocates
 order: noraise; noalloc
 nested: noraise; may allocate: line 124 makes a function value, which allocates
-main: may raise IndexError, ValueError; may allocate: line 131 allocates the tuple of *args
+main: may raise ValueError, IndexError; may allocate: line 131 allocates the tuple of *args
 Logger_numbers: noraise; may allocate: line 76 is a generator, whose call allocates its frame
 add (line 124): noraise; may allocate: line 125 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

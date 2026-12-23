@@ -114,7 +114,8 @@ void main()
     snakehead::shadow::safe_point();
     xs.append(static_cast<std::uint64_t>(3));
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
+    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs.unchecked(0), xs.unchecked(2)),
+                     snakehead::len(xs));
     snakehead::shadow::root<3>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     std::int64_t n = -3;

@@ -42,7 +42,11 @@ void Base::announce()
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: print("ready", hasattr(self, ["ready"][0]))
-    bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"ready"}[0]);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    bool tmp_1 = snakehead::reflect::hasattr(this,
+                                             snakehead::list<snakehead::str>{"ready"}.unchecked(0));
+    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::print("ready", tmp_1);
@@ -91,7 +95,8 @@ void Child::announce()
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::dict<snakehead::str, snakehead::Any>,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
-    bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
+    bool tmp_1 = snakehead::reflect::hasattr(this,
+                                             snakehead::list<snakehead::str>{"late"}.unchecked(0));
     snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();

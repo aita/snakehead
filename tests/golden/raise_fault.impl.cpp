@@ -78,12 +78,12 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
         // L31: raise Empty()
         SNK_RAISE(snakehead::make<Empty>(), 31);
     }
-    if (xs[0] < 0) {
+    if (xs.unchecked(0) < 0) {
         // L33: raise IndexError("negative head")
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("negative head"))),
                   33);
     }
-    return xs[0];
+    return xs.unchecked(0);
 }
 
 // L37: def pick(d: dict[str, int], k: str) -> int:

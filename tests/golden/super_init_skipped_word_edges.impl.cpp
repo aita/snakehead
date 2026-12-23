@@ -1522,7 +1522,7 @@ void main()
     snakehead::set_field(b, &W65::a064, &W65::fields_set_, 64, &W65::fields_order_, 64) = 2;
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::reflect::setattr(c, snakehead::list<snakehead::str>{"a127"}[0],
+    snakehead::reflect::setattr(c, snakehead::list<snakehead::str>{"a127"}.unchecked(0),
                                 snakehead::box(snakehead::Int(3)));
     snakehead::shadow::root<2>(snk_roots_, c);
     SNK_CHECK(548);
@@ -1530,7 +1530,7 @@ void main()
     snakehead::set_field(d, &W129::a128, &W129::fields_set_, 128, &W129::fields_order_, 128) = 4;
     snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::shadow::safe_point();
-    snakehead::reflect::setattr(d, snakehead::list<snakehead::str>{"a064"}[0],
+    snakehead::reflect::setattr(d, snakehead::list<snakehead::str>{"a064"}.unchecked(0),
                                 snakehead::box(snakehead::Int(5)));
     snakehead::shadow::root<3>(snk_roots_, d);
     SNK_CHECK(550);

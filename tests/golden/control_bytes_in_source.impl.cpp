@@ -28,8 +28,9 @@ void main()
     // L8: print("a\x01b",
     //           xs[1], [x * 2 for x in xs])
     snakehead::Int snk_u =
-            xs[1];
+            xs.unchecked(1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_9_17;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_9_17);
     for (snakehead::Int snk_h_v_x_9_17 : xs) {
@@ -58,7 +59,7 @@ void main()
         snk_h_comp_12_19.append(snk_h_v_x_12_19 * 2);
     }
     snakehead::print("a\0011\002b", snk_h_comp_12_19,
-            snakehead::line_arg(xs[1]));
+            snakehead::line_arg(xs.unchecked(1)));
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_12_19);
     snakehead::shadow::safe_point();
     // L14: print(len("a\x011\x02b"), ord("\x01"), ord("\x02"))

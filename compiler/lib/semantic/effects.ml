@@ -456,6 +456,8 @@ let call_cannot_raise (c : callee) (xs : expr list) =
     match Types.const_value n with
     | Some v -> Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483648L) >= 0
     | None -> false)
+  (* xs.pop() of a list proven not to be empty *)
+  | Builtin { info = { bcall = CMethod "pop"; _ }; _ }, [ l ] -> Relations.nonempty l
   | _ -> false
 
 (* A divisor known not to be zero (a constant). *)
@@ -466,6 +468,16 @@ let rec nonzero (e : expr) =
   | Const { kvalue; _ } -> nonzero kvalue
   | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
+
+(* A divisor that is not zero: a constant, or a value relations prove (docs/design/relations.md) *)
+let nonzero (e : expr) = nonzero e || Relations.nonzero e
+
+(* A shift's count that is not negative, likewise *)
+let count_ok (n : expr) =
+  (match Types.const_value n with Some c -> Int64.compare c 0L >= 0 | None -> false) || Relations.nonnegative n
+
+(* xs[i], by its container operand: an index proven to be inside raises nothing *)
+let index_ok (l : expr) = match Relations.index l with Relations.Inside | Safe -> true | Kept _ -> false
 
 (* Iterating a dict fails (RuntimeError) when the dict gains or loses a key meanwhile. The
    loop body may do that when it writes a dict or calls user code, which may write one. *)
@@ -499,7 +511,7 @@ let checked (o : expr) (f : field) = checked_read o f.fname
 let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   let open Exceptions in
   let divisor = match b with Some b when nonzero b -> [] | _ -> [ zero_division ] in
-  let count = match Option.bind b Types.const_value with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ] in
+  let count = match b with Some b when count_ok b -> [] | _ -> [ value_error ] in
   match (op, t) with
   (* a repetition, by SPEC.md 4.3's memory rule: CPython's size check (an OverflowError for str
      and bytes past 2**63 - 1, a MemoryError for the others), a MemoryError above 2**60 bytes *)
@@ -547,7 +559,7 @@ let arith_tested (e : expr) =
   | Arith _ when Types.int_folded e -> false   (* folded *)
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     let _, n, _ = Option.get (Types.masked_shift e a b) in
-    (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+    not (count_ok n)
   | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises op a.ty (Some b) <> []
   | _ -> false
 
@@ -576,11 +588,12 @@ let op_raises (e : expr) =
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count raises *)
     let _, n, _ = Option.get (Types.masked_shift e a b) in
-    (match Types.const_value n with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ])
+    if count_ok n then [] else [ value_error ]
   | Arith (Syntax.Ast.Mult, a, b) when repeated_ty e.ty && small_repeat a b -> []
   | Arith (Syntax.Ast.Mult, _, b) when repeated_ty e.ty ->
     arith_raises Syntax.Ast.Mult e.ty (Some b)   (* s * n or n * s, xs * n or n * xs *)
   | Arith (op, a, b) -> arith_raises op a.ty (Some b)
+  | Index (a, _) when index_ok a -> []
   | Index (a, _) -> (
     match a.ty with
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
@@ -652,11 +665,12 @@ let stmt_op_raises (s : stmt) =
   | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
-    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
+    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
     union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
   | SetIndex (l, k, _) -> (
     match l.ty with
     | TDict (kt, _) -> union (dunders_raises key_dunders k) (if hashes_float kt then [ value_error ] else [])
+    | TList _ when index_ok l -> []
     | TList _ -> [ index_error ]
     | TByteArray -> [ index_error; value_error ]
     | _ -> [ index_error; key_error ])
@@ -723,20 +737,21 @@ let rec expr_fails (e : expr) =
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count fails *)
     let x, n, _ = Option.get (Types.masked_shift e a b) in
-    expr_fails x || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+    expr_fails x || expr_fails n || not (count_ok n)
   | Call (c, xs, _) -> (callee_fails c && not (call_cannot_raise c xs)) || any xs
   (* a == b, a != b calling a method that may raise *)
   | Compare (((Syntax.Ast.Eq | NotEq) as op), ({ ty = TClass _; _ } as a), b) -> compare_raises op a <> [] || any [ a; b ]
+  | Index (l, _) when index_ok l -> any (children e)
   | Index _ -> true
   (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
      on a negative count (a ValueError), ** with a constant exponent that is not negative never *)
   | Arith ((Syntax.Ast.Add | Sub | Mult), a, b) when a.ty = TInt || (match a.ty with TVar _ -> true | _ -> false) ->
     expr_fails a || expr_fails b
   | Arith ((Syntax.Ast.LShift | RShift), ({ ty = TInt | TFixed _; _ } as a), n) ->
-    expr_fails a || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+    expr_fails a || expr_fails n || not (count_ok n)
   | Arith (Syntax.Ast.Pow, ({ ty = TInt; _ } as a), n) when (match Types.const_value n with Some c -> Int64.compare c 0L >= 0 | None -> false) ->
     expr_fails a || expr_fails n
-  | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
+  | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || expr_fails b || not (nonzero b)   (* by zero: an error *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> expr_fails x
   | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
@@ -1029,6 +1044,20 @@ let stmt_own_raises (s : stmt) =
      | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mraises | None -> [])
      | _ -> [])
 
+(* What relations would have to prove for the operation not to raise one of [cs] (Relations):
+   the inequality missing for an index, or that a divisor is not 0, a count not negative *)
+let missing_index (l : expr) cs =
+  match (l.ty, Relations.index l) with
+  | (TList _ | TStr | TBytes | TByteArray | TTupleOf _), Relations.Kept why when why <> Relations.not_analysed && List.memq Exceptions.index_error cs -> ": " ^ why
+  | _ -> ""
+
+let missing_operand (op : Syntax.Ast.binop) (b : expr) cs =
+  let quoted () = (Option.value (Hashtbl.find_opt mod_texts !cur_mod) ~default:(fun _ -> "the operand")) b.loc in
+  match op with
+  | Div | FloorDiv | Mod when List.memq Exceptions.zero_division cs -> Printf.sprintf ": `%s != 0` is not proven" (quoted ())
+  | LShift | RShift when List.memq Exceptions.value_error cs -> Printf.sprintf ": `%s >= 0` is not proven" (quoted ())
+  | _ -> ""
+
 (* The first site of [body], in source order, that one of the classes [want] may leave [body]
    from (not caught by a try around it inside [body]), with the call path down to the operation
    or raise statement that raises it. *)
@@ -1045,7 +1074,12 @@ and stmt_raise_site want (s : stmt) =
         | [] -> first_of (block_raise_site want) (stmt_blocks s)
         | cs ->
           let what = match s.s with Raise _ -> "raises " | ForIter _ | YieldFrom _ -> "resumes a generator, which may raise " | _ -> "may raise " in
-          Some (site s.sloc (what ^ class_names cs))))
+          let missing = match s.s with
+            | SetIndex (l, _, _) -> missing_index l cs
+            | AugIndex (l, _, op, x) -> (match missing_index l cs with "" -> missing_operand op x cs | w -> w)
+            | AugLocal (_, op, x) | AugField (_, _, _, op, x) -> missing_operand op x cs
+            | _ -> "" in
+          Some (site s.sloc (what ^ class_names cs ^ missing))))
 
 and expr_raise_site want (e : expr) =
   let keep rs = List.filter (fun c -> List.memq c want) rs in
@@ -1054,9 +1088,14 @@ and expr_raise_site want (e : expr) =
   | Comp (b, _) -> block_raise_site want b
   | _ ->
     first (first_of (expr_raise_site want) (children e)) (lazy (
-        first (here "may raise " (union (op_raises e) (runtime_calls_raises e))) (lazy (
+        let own = Option.map (fun (u : unsafe) ->
+            let cs = keep (op_raises e) in
+            { u with root = u.root ^ match e.e with Index (l, _) -> missing_index l cs | Arith (op, _, b) -> missing_operand op b cs | _ -> "" })
+            (here "may raise " (union (op_raises e) (runtime_calls_raises e))) in
+        first own (lazy (
             match e.e with
             | Call ((Builtin { bk = GenOp "throw"; _ } as t), [ _; { ty = TClass c; _ } ], _) -> here "may raise " (union (callee_raises t) [ c ])
+            | Call (c, xs, _) when call_cannot_raise c xs -> None
             | Call (c, _, _) -> callee_raise_site want e.loc c
             | Operator (_, _, m, _, _) -> callee_raise_site want e.loc (Method m)
             | CallValue (c, _, _) -> here "calls a function value, which may raise " (value_raises c.ty)

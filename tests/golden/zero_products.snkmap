@@ -18,5 +18,5 @@ f 43 60 10 total
 74 19 n = 7
 75 20 c = Counter(9)
 80 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-88 22 print("ab" * 0 == "", len([1] * 0))
-f 64 91 17 main
+89 22 print("ab" * 0 == "", len([1] * 0))
+f 64 92 17 main

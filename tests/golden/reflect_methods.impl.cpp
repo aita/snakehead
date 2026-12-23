@@ -738,7 +738,7 @@ void main()
     snakehead::list<snakehead::fn<snakehead::Int()>> ms = snk_h_comp_73_37;
     snakehead::shadow::root<38>(snk_roots_, ms);
     // L74: print(ms[0]())
-    snakehead::Int result_5 = ms[0]();
+    snakehead::Int result_5 = ms.unchecked(0)();
     snakehead::shadow::root<39>(snk_roots_, result_5);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();

@@ -846,12 +846,9 @@ void heapq_cases()
             }
             // L140: n = 2 + g.next() % size
             snakehead::Int next_4 = g->next();
+            snakehead::shadow::root<19>(snk_roots_, next_4);
             SNK_CHECK(140);
-            snakehead::Int mod_1{};
-            snakehead::shadow::root<19>(snk_roots_, mod_1);
-            SNK_REQUIRE(snakehead::mod(next_4, size, mod_1), 140);
-            snakehead::shadow::root<19>(snk_roots_, mod_1);
-            std::int64_t n = 2 + mod_1.value();
+            std::int64_t n = 2 + (next_4 % size).value();
             // L141: small = signature(heapq.nsmallest(n, zs))
             snakehead::list<double> nsmallest_7 = ::snk::heapq::nsmallest<double>(n,
                                                                                   snakehead::iter_list(zs));

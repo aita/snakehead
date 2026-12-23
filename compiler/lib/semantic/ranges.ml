@@ -440,8 +440,30 @@ let const_exponent (b : expr) =
 let enum_int (en : enum_) i =
   match List.nth_opt en.members i with Some (_, EInt n) -> Some (B.of_int64 n) | _ -> None
 
+(* The range [r] cut by the constant bounds relations between values give (Relations,
+   docs/design/relations.md): true of the value whatever the rules here know, so the two are
+   intersected; an empty one (code that cannot run) is left as it was. *)
+let cut_related (lo, hi) (r : range) =
+  let lo = match lo with Some n -> bmax r.lo (fin_i n) | None -> r.lo and hi = match hi with Some n -> bmin r.hi (fin_i n) | None -> r.hi in
+  if bcmp lo hi > 0 then r else { lo; hi; why = (match (lo, hi) with Fin _, Fin _ -> None | _ -> r.why) }
+
+let related st (x : expr) (i : info) =
+  match Relations.Phys.find_opt Relations.expr_bounds x with
+  | Some b when x.ty = TInt ->
+    let r = cut_related b i.range in
+    if bcmp r.lo i.range.lo = 0 && bcmp r.hi i.range.hi = 0 then i
+    else begin
+      let held = match x.e with
+        | Arith _ | Neg _ -> width r
+        | _ -> if i.held = Tagged then Tagged else width r in
+      let i = { range = r; held } in
+      (match x.e with Local _ when st.report -> st.reads <- (x, i) :: List.filter (fun (y, _) -> y != x) st.reads | _ -> ());
+      i
+    end
+  | _ -> i
+
 let rec ev st facts (x : expr) : info =
-  let i = ev_ st facts x in
+  let i = related st x (ev_ st facts x) in
   if is_int_ty x.ty then record st x i;
   i
 
@@ -675,7 +697,9 @@ and walk_stmt st facts (s : stmt) : fact list =
     let ie = ev st facts e in
     if Hashtbl.mem st.locals v.vid then begin
       let iv = read { st with report = false } facts { e = Local v; ty = v.vty; loc = s.sloc } v in
+      let iv = match Hashtbl.find_opt Relations.aug_bounds s.id with Some (b, _) -> { iv with range = cut_related b iv.range } | None -> iv in
       let r = binop op iv.range ie.range ~exponent:(if op = A.Pow then const_exponent e else None) in
+      let r = match Hashtbl.find_opt Relations.aug_bounds s.id with Some (_, b) -> cut_related b r | None -> r in
       let count = count_of st v in
       let bvars = List.concat_map (fun f -> f.fbvars) st.frames in
       define st facts v s (Aug (op, ie.range, count)) r true ((v.vid :: locals_in e) @ bvars);
@@ -695,10 +719,21 @@ and walk_stmt st facts (s : stmt) : fact list =
     else if is_int_ty v.vty then begin
       (* a parameter, a module variable, a boxed local: its operation has the operand's none *)
       let iv = read { st with report = false } facts { e = Local v; ty = v.vty; loc = s.sloc } v in
-      if st.report then
-        Hashtbl.replace st.augs s.id (s, { range = binop op iv.range ie.range ~exponent:None; held = Tagged })
+      if st.report then begin
+        let r = binop op iv.range ie.range ~exponent:None in
+        let r = match Hashtbl.find_opt Relations.aug_bounds s.id with Some (_, b) -> cut_related b r | None -> r in
+        Hashtbl.replace st.augs s.id (s, { range = r; held = Tagged })
+      end
     end;
     drop v.vid facts
+  | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs ->
+    (* `a, b = x, y`: each target takes its own item, evaluated before any is stored; a target
+       is held tagged *)
+    let is = List.map (fun x -> (x, ev st facts x)) xs in
+    List.iter2 (fun (v : var) ((x : expr), i) ->
+        if is_int_ty x.ty then begin converts st x i; define st facts v s Base i.range false (locals_in x) end
+        else define_opaque ~deps:(locals_in x) st facts v s "a target of an unpacking") vs is;
+    drop_all (List.map (fun v -> v.vid) vs) facts
   | Unpack (vs, e) ->
     ignore (ev st facts e);
     List.iter (fun v -> define_opaque ~deps:(locals_in e) st facts v s "a target of an unpacking") vs;

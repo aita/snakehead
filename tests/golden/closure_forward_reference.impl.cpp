@@ -166,7 +166,7 @@ snakehead::Int outer2()
     y->value = 10;
     snk_h_bound_y->value = true;
     // L19: return fs[0]()
-    snakehead::Int result_1 = fs[0]();
+    snakehead::Int result_1 = fs.unchecked(0)();
     snakehead::shadow::root<4>(snk_roots_, result_1);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
@@ -306,11 +306,11 @@ snakehead::Int outer5()
     m->value = 100;
     snk_h_bound_m->value = true;
     // L39: return fs[0]() + fs[2]()
-    snakehead::Int result_1 = fs[0]();
+    snakehead::Int result_1 = fs.unchecked(0)();
     snakehead::shadow::root<4>(snk_roots_, result_1);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    snakehead::Int result_2 = fs[2]();
+    snakehead::Int result_2 = fs.unchecked(2)();
     snakehead::shadow::root<5>(snk_roots_, result_2);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
@@ -802,7 +802,7 @@ snakehead::str via_global()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::snk::closure_forward_reference::saved[0]();
+            ::snk::closure_forward_reference::saved.unchecked(0)();
             SNK_CHECK(127);
             snakehead::shadow::safe_point();
         },

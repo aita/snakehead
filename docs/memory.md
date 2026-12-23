@@ -167,7 +167,7 @@ ask of the compiler and the runtime, for the design:
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
   known to do none, and under CPython every call into Python) is treated as a call that may
-  re-enter script code is today: `body_keeps_lengths` (Lists, builtins.md) already refuses any call
+  re-enter script code is today: `Semantic.Relations` (Lists, builtins.md) already ends what is known of a length at any call
   but pure builtins in a loop's body, so the counter bounds it proves need nothing new. Any other
   fact kept across a call (a length alias, a narrowing) is kept no further than a
   synchronisation point, for objects other threads may reach.

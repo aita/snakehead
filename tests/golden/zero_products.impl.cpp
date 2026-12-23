@@ -82,7 +82,8 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, xs);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::print(total_1, xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c->n * 0, 0 * c->n);
+    snakehead::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0,
+                     0 * c->n);
     snakehead::shadow::root<3>(snk_roots_, total_1);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::str("ab") * 0 == "",

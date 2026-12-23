@@ -188,8 +188,8 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"seq", "features_match_aliases.py", 74};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     if (snakehead::len(xs) == 0) {
         snakehead::shadow::root<0>(snk_roots_, xs);
@@ -198,23 +198,26 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
         snakehead::shadow::root<0>(snk_roots_, xs);
         if (snakehead::len(xs) == 1) {
             snakehead::shadow::root<0>(snk_roots_, xs);
-            snakehead::Int x = xs[0];
+            snakehead::Int x = xs.unchecked(0);
+            snakehead::shadow::root<1>(snk_roots_, x);
+            snakehead::shadow::safe_point();
             return "one " + snakehead::to_str(x);
         } else {
             snakehead::shadow::root<0>(snk_roots_, xs);
             if (snakehead::len(xs) >= 1) {
                 snakehead::shadow::root<0>(snk_roots_, xs);
-                snakehead::Int first = xs[0];
-                snakehead::shadow::root<1>(snk_roots_, first);
+                snakehead::Int first = xs.unchecked(0);
+                snakehead::shadow::root<2>(snk_roots_, first);
+                snakehead::shadow::safe_point();
                 snakehead::list<snakehead::Int> rest = xs.slice(1,
                                                                 std::int64_t{9223372036854775807});
-                snakehead::shadow::root<2>(snk_roots_, rest);
+                snakehead::shadow::root<3>(snk_roots_, rest);
                 snakehead::shadow::safe_point();
                 snakehead::Int total = 0;
-                snakehead::shadow::root<3>(snk_roots_, total);
+                snakehead::shadow::root<4>(snk_roots_, total);
                 for (snakehead::Int r : rest) {
                     SNK_SAFEPOINT(82);
-                    snakehead::shadow::root<3>(snk_roots_, total += r);
+                    snakehead::shadow::root<4>(snk_roots_, total += r);
                 }
                 return "head " + snakehead::to_str(first) + " rest " + snakehead::to_str(total);
             } else {

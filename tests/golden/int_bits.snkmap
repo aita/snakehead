@@ -13,12 +13,12 @@ file math.impl.cpp ../../stdlib/math.py
 76 688 d = 0
 84 689 for s in reversed(range(_bit_length(c))):
 97 690 prev = d
-102 691 d = c >> s
-111 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-136 694 return a - 1 if a > n // a else a
-146 46 inf: Final = float("inf")
-155 47 nan: Final = float("nan")
-162 46 inf: Final = float("inf")
+101 691 d = c >> s
+105 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+130 694 return a - 1 if a > n // a else a
+140 46 inf: Final = float("inf")
+149 47 nan: Final = float("nan")
+156 46 inf: Final = float("inf")
 file int_bits.cppm int_bits.py
 file int_bits.impl.cpp int_bits.py
 23 9 def bits(x: int) -> int:

@@ -83,6 +83,11 @@ options:
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
+  --relations        check: print each proof about an index, a divisor, a shift's count or a pop():
+                     the goal, the inequalities it takes and how they add up to it
+                     (docs/design/relations.md)
+  --as-threaded      check: prove as in a program that starts threads, where another thread may
+                     change a shared object at any moment (for tests, until threads are built)
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -115,6 +120,7 @@ type opts = {
   mutable effects : bool;
   mutable escapes : bool;
   mutable checks : bool;
+  mutable relations : bool;
   mutable ranges : bool;
   mutable args : string list;
   mutable project : string option;
@@ -138,7 +144,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -173,6 +179,8 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
+    | "--as-threaded" :: rest -> Semantic.Relations.shared_heap := true; go rest
+    | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
@@ -391,6 +399,10 @@ let () =
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
             List.iter print_endline (Lowering.Analysis.checks_report m)) p.modules;
+      if o.relations then
+        List.iter (fun (m : Hir.module_) ->
+            if several then print_endline ("[" ^ m.file ^ "]");
+            List.iter print_endline (Semantic.Relations.report m)) p.modules;
       if o.ranges then
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");

@@ -4,20 +4,20 @@ _tb_filename: noraise; noalloc
 _tb_source: noraise; noalloc
 _type_name: noraise; noalloc
 _safe_str: noraise; noalloc
-FrameSummary.__init__: may raise IndexError, ValueError; may allocate: line 111 allocates a list
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
 FrameSummary.__eq__: noraise; noalloc
 FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
-extract_tb: may raise IndexError, ValueError; may allocate: line 143 allocates a list
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
 _format_frame: noraise; may allocate: line 154 allocates a str
 _repeated: noraise; may allocate: line 162 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
 _format_frames: noraise; may allocate: line 169 allocates a list
-format_tb: may raise IndexError, ValueError; may allocate: line 189 calls extract_tb, which allocates a list (line 143)
+format_tb: may raise ValueError; may allocate: line 189 calls extract_tb, which allocates a list (line 143)
 format_list: noraise; may allocate: line 206 calls _format_frames, which allocates a list (line 169)
 format_exception_only: may raise ValueError; may allocate: line 228 calls _exception_only, which allocates a list (line 234)
 _exception_only: may raise ValueError; may allocate: line 234 allocates a list
 _seen_in: noraise; noalloc
-format_exception: may raise IndexError, ValueError; may allocate: line 271 allocates a list
-format_exc: may raise IndexError, ValueError; may allocate: line 304 calls format_exception, which allocates a list (line 271)
+format_exception: may raise ValueError; may allocate: line 271 allocates a list
+format_exc: may raise ValueError; may allocate: line 304 calls format_exception, which allocates a list (line 271)
 $init: noraise; noalloc
 [std_traceback.py]
 Tagged.__init__: noraise; noalloc

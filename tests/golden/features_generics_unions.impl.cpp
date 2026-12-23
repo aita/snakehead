@@ -264,10 +264,10 @@ void main()
                                                  std::pair<double, double>{3.0, 4.0}};
     snakehead::shadow::root<18>(snk_roots_, p);
     // L94: print(norm(p[0]), norm(p[1]))
-    double norm_1 = ::snk::features_generics_unions::norm(p[0]);
+    double norm_1 = ::snk::features_generics_unions::norm(p.unchecked(0));
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
-    double norm_2 = ::snk::features_generics_unions::norm(p[1]);
+    double norm_2 = ::snk::features_generics_unions::norm(p.unchecked(1));
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
     snakehead::print(norm_1, norm_2);

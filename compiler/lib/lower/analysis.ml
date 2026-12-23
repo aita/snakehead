@@ -166,61 +166,6 @@ let rec assigns_var (body : stmt list) (v : var) =
        | _ -> false)
       || List.exists (fun b -> assigns_var b v) (blocks_of s)) body
 
-(* -- list paths: locals and fields (R2) ---------------------------------------- *)
-
-(* The list a proof is about: a local, or a field p.f of a local p (or self). *)
-type recv = RSelf | RLocal of var
-
-type lpath =
-  | PLocal of var
-  | PField of recv * cls * field
-
-let path_of (x : expr) : lpath option =
-  match x.e with
-  | Local v -> Some (PLocal v)
-  | Field (r, c, f) -> (
-    match r.e with
-    | Self -> Some (PField (RSelf, c, f))
-    | Local p -> Some (PField (RLocal p, c, f))
-    | _ -> None)
-  | _ -> None
-
-let path_name = function
-  | PLocal v -> v.vname
-  | PField (RSelf, _, f) -> "self." ^ f.fname
-  | PField (RLocal v, _, f) -> v.vname ^ "." ^ f.fname
-
-let recv_same a b =
-  match (a, b) with
-  | RSelf, RSelf -> true
-  | RLocal x, RLocal y -> x.vid = y.vid
-  | _ -> false
-
-let path_same a b =
-  match (a, b) with
-  | PLocal x, PLocal y -> x.vid = y.vid
-  | PField (r, _, f), PField (r', _, f') -> recv_same r r' && f.fname = f'.fname
-  | _ -> false
-
-(* Whether the body stores the field f of a class related to [c] (that class, a subclass, or a
-   superclass that inherits it). A Protocol or an erased value is structural: any class may be
-   behind it, so a store through one, or to [c] itself a structural type, is related. *)
-let rec stores_field (body : stmt list) (c : cls) (f : field) =
-  let structural k = match (generic_of k).ckind with CKProtocol | CKErased _ -> true | _ -> false in
-  let related d = subclass d c || subclass c d || structural c || structural d in
-  List.exists (fun (s : stmt) ->
-      (match s.s with
-       | SetField (_, d, sf, _) | AugField (_, d, sf, _, _) -> sf.fname = f.fname && related d
-       | _ -> false)
-      || List.exists (fun b -> stores_field b c f) (blocks_of s)) body
-
-(* Whether a path's fact holds in the body: the list is not rebound, and a field is not stored.
-   Length changes are the caller's ([first_length_change]). *)
-let path_holds (body : stmt list) = function
-  | PLocal v -> not (assigns_var body v)
-  | PField (RLocal v, c, f) -> not (assigns_var body v) && not (stores_field body c f)
-  | PField (RSelf, c, f) -> not (stores_field body c f)
-
 (* The stop of a range() can stay inline when the body cannot change it. *)
 let rec stop_is_stable (e : expr) (body : stmt list) =
   match e.e with
@@ -231,253 +176,29 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
   | ToFloat a | Widen a | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) | IsInstance (a, _) | Neg a -> stop_is_stable a body
   | _ -> false
 
-(* -- range proofs: list indexes that need no bounds check (R1-R2) ----------------
+(* -- indexes that need no bounds check ----------------------------------------------
 
-   An index xs[e] is unchecked only when xs is a local list (or str) and e >= 0 and
-   e <= len(xs) - 1 hold wherever it runs. What is known of an int expression: [lo] (e >= lo)
-   and [ub], each (xs, c) meaning e <= len(xs) - c. Known are int constants, len(xs), a range()
-   counter, a length alias (`n = len(xs)` earlier in the same block, P2), and any of them plus
-   or minus a constant. A field path p.f of a local p or self may still name a length in the
-   bounds (len(p.f), a length alias n = len(p.f), R2), but xs[p.f] always keeps its check:
-   a field's list can be resized by another thread between the proof and the read.
+   Relations (docs/design/relations.md) proves them before the effects are found, since an index
+   that cannot raise is part of what a function may raise; the lowering reads the answer. *)
 
-   A range() counter v (a raw one: assigned only by its loops, used only in them) gets:
-   - step 1, range(a, b): v >= lo(a), and v <= b - 1;
-   - step -1, range(a, b, -1): v <= a, and v >= lo(b) + 1; reversed(range(a, b)) is lowered
-     as ForRange (v, RangeLast (a, b, 1), a - 1, -1), whose start is read as b - 1 (the loop
-     runs only when the range is not empty);
-   - another step: nothing.
-   Its [ub] facts hold only where no list it names is rebound or stored and no length changes:
-   its loop's body must keep every length (body_keeps_lengths), not assign the list, and, for a
-   field, store no such field of that class or a related one (path_holds). A length alias holds
-   from its assignment on, in its block and the blocks inside, until a statement that may change
-   a length, assign the list or store the field; `n` must be assigned once in the function and
-   not be shared with a closure (boxed).
+(* Whether the lowering may write xs.unchecked(i) for xs[i]: 0 <= i < len(xs) is proven, and the
+   container has the entry. *)
+let unchecked (l : expr) =
+  (match l.ty with TList _ | TStr | TBytes | TByteArray -> true | _ -> false) && Semantic.Relations.index l = Semantic.Relations.Inside
 
-   The proofs of a function are made once (prove_indices, from Decls.make_fctx) into [verdicts],
-   keyed by the index's list operand (the node itself), which the lowering asks (unchecked); an
-   index not found keeps its check. `snakehead check --checks` reports the list indexes that keep
-   theirs, with why (checks_report). *)
-
-type bounds = {
-  lo : int64 option;
-  ub : (lpath * int64) list;
-  why_lo : string option;  (** why [lo] is unknown, where more is known than "not a counter" *)
-  why_ub : string option;  (** why [ub] is empty or lacks a list *)
-}
-
-let unknown = { lo = None; ub = []; why_lo = None; why_ub = None }
-
-type rctx = {
-  counters : (int * bounds) list;  (** the counters of the loops around, by the counter's vid *)
-  aliases : (var * lpath) list;  (** (n, xs) for each `n = len(xs)` that holds here *)
-  not_aliases : (int * string) list;  (** n's vid -> why its `n = len(xs)` does not hold here *)
-}
-
-(* Constants far from the 64-bit limits, so that sums of a few of them cannot overflow. *)
-let limit = Int64.shift_left 1L 40
-let small c = Int64.compare c limit < 0 && Int64.compare c (Int64.neg limit) > 0
-let checked_add a b = let c = Int64.add a b in if small a && small b && small c then Some c else None
-
-let shift (b : bounds) d =
-  { b with lo = Option.bind b.lo (checked_add d);
-           ub = List.filter_map (fun (xs, c) -> Option.map (fun c' -> (xs, c')) (checked_add c (Int64.neg d))) b.ub }
-
-let len_of (x : expr) = match x.e with
-  | Call (Builtin { bk = Len; _ }, [ y ], _) -> path_of y
-  | _ -> None
-
-let rec bounds_of (ctx : rctx) (x : expr) : bounds =
-  if x.ty <> TInt then unknown
-  else
-    match Semantic.Types.const_value x with
-    | Some c -> if small c then { unknown with lo = Some c } else unknown
-    | None -> (
-      match x.e with
-      | Local v -> (
-        match List.assoc_opt v.vid ctx.counters with
-        | Some b -> b
-        | None -> (
-          match List.find_opt (fun ((n : var), _) -> n.vid = v.vid) ctx.aliases with
-          | Some (_, xs) -> { unknown with lo = Some 0L; ub = [ (xs, 0L) ] }
-          | None -> { unknown with why_ub = List.assoc_opt v.vid ctx.not_aliases }))
-      | Call _ -> (match len_of x with Some xs -> { unknown with lo = Some 0L; ub = [ (xs, 0L) ] } | None -> unknown)
-      | Arith (Syntax.Ast.Add, a, b) -> (
-        match (Semantic.Types.const_value a, Semantic.Types.const_value b) with
-        | _, Some d -> shift (bounds_of ctx a) d
-        | Some d, _ -> shift (bounds_of ctx b) d
-        | _ -> unknown)
-      | Arith (Syntax.Ast.Sub, a, b) -> (
-        match Semantic.Types.const_value b with
-        | Some d when small d -> shift (bounds_of ctx a) (Int64.neg d)
-        | _ -> unknown)
-      | _ -> unknown)
-
-(* The facts a range() loop gives its counter. *)
-let counter_bounds (ctx : rctx) ~raw (v : var) (start : expr) (stop : expr) step (body : stmt list) : bounds =
-  let name = v.vname in
-  if not raw then
-    let w = Some (Printf.sprintf "`%s` is not a plain range() counter (it is assigned or read outside its loop)" name) in
-    { unknown with why_lo = w; why_ub = w }
-  else if step <> 1L && step <> -1L then
-    let w = Some (Printf.sprintf "the step of `%s`'s range() is not 1 or -1" name) in
-    { unknown with why_lo = w; why_ub = w }
-  else begin
-    let not_length what =
-      Printf.sprintf "the %s of `%s`'s range() is not a length (len(xs), len(xs) - c, a length alias, or a counter bounded by one)" what name in
-    let not_lower what =
-      Printf.sprintf "the %s of `%s`'s range() is not a constant, a length or a counter (plus or minus a constant)" what name in
-    let lo, ub, lo_what, ub_from, ub_what =
-      if step = 1L then
-        let b = bounds_of ctx stop in
-        ((bounds_of ctx start).lo, (shift b (-1L)).ub, "start", b, "stop")
-      else
-        let top = match start.e with
-          | Call (Builtin { bk = RangeLast; _ }, [ _; b; k ], _) when Semantic.Types.const_value k = Some 1L ->
-            shift (bounds_of ctx b) (-1L)   (* reversed(range(a, b)): b - 1 *)
-          | _ -> bounds_of ctx start in
-        (Option.bind (bounds_of ctx stop).lo (checked_add 1L), top.ub, "stop", top, "start")
-    in
-    let why_lo = if lo = None then Some (not_lower lo_what) else None in
-    let why_ub = if ub = [] then Some (Option.value ub_from.why_ub ~default:(not_length ub_what)) else None in
-    match first_length_change body with
-    | Some what when ub <> [] ->
-      { lo; ub = []; why_lo; why_ub = Some (Printf.sprintf "the body of `%s`'s loop may change a list's length: %s" name what) }
-    | _ ->
-      let kept, lost = List.partition (fun (xs, _) -> path_holds body xs) ub in
-      let why_lost = function
-        | PLocal xs -> Printf.sprintf "`%s` is assigned in the body of `%s`'s loop" xs.vname name
-        | PField (RLocal v, _, _) when assigns_var body v ->
-          Printf.sprintf "`%s` is assigned in the body of `%s`'s loop" v.vname name
-        | xs -> Printf.sprintf "the field `%s` may be stored in the body of `%s`'s loop" (path_name xs) name in
-      let why_ub = match (why_ub, lost) with
-        | Some w, _ -> Some w
-        | None, (xs, _) :: _ -> Some (why_lost xs)
-        | None, [] -> None in
-      { lo; ub = kept; why_lo; why_ub }
-  end
-
-(* Whether xs[i] is in range wherever it runs: Ok, or why it keeps its check. *)
-let index_verdict (ctx : rctx) (l : expr) (i : expr) : (unit, string) result =
-  let list_like = match l.ty with TList _ | TStr -> true | _ -> false in
-  match (list_like, path_of l) with
-  | false, _ -> Error "not a list or a str"
-  | true, None -> Error (match l.e with
-      | Field _ -> "the list is a field of an expression that is not a local or self"
-      | _ -> "the list is not a local variable or a field of one")
-  | true, Some lp -> (
-    let b = bounds_of ctx i in
-    match b.lo with
-    | Some _ when Semantic.Types.const_value i <> None -> Error "a constant index: the list's length is not known"
-    | None -> Error (Option.value b.why_lo ~default:"the index is not a range() counter, a constant, or one of them plus or minus a constant")
-    | Some lo when Int64.compare lo 0L < 0 -> Error (Printf.sprintf "the index may be negative (its least value is %Ld)" lo)
-    | Some _ -> (
-      match List.filter_map (fun (ys, c) -> if path_same ys lp then Some c else None) b.ub with
-      | [] -> Error (match b.why_ub with
-          | Some w -> w
-          | None when b.ub <> [] ->
-            Printf.sprintf "the index is bounded by the length of `%s`, not of `%s`" (path_name (fst (List.hd b.ub))) (path_name lp)
-          | None -> Printf.sprintf "the index is not bounded by len(%s)" (path_name lp))
-      | c :: rest ->
-        let c = List.fold_left max c rest in
-        if Int64.compare c 1L >= 0 then
-          match lp with
-          | PLocal _ -> Ok ()
-          | PField _ -> Error "the list is a field, which another thread may resize between the proof and the read"
-        else Error (Printf.sprintf "the index may reach len(%s)%s" (path_name lp) (if c = 0L then "" else Printf.sprintf " + %Ld" (Int64.neg c)))))
-
-(* How often each local is assigned in a function (a loop's target counts once). *)
-let assignments (body : stmt list) : (int, int) Hashtbl.t =
-  let t = Hashtbl.create 32 in
-  let bump (v : var) = Hashtbl.replace t v.vid (1 + Option.value (Hashtbl.find_opt t v.vid) ~default:0) in
-  let rec block b =
-    List.iter (fun (s : stmt) ->
-        (match s.s with
-         | Assign (x, _) | AugLocal (x, _, _) | ForRange (x, _, _, _, _) | ForList (x, _, _) | ForIter (x, _, _)
-         | Yield (_, Some x) | YieldFrom (_, Some x) | Await (_, Some x) | With (_, Some x, _, _, _) -> bump x
-         | Unpack (xs, _) -> List.iter bump xs
-         | _ -> ());
-        List.iter block (blocks_of s)) b
-  in
-  block body;
-  t
-
-(* The verdicts, by the index's list operand (the node itself). *)
-module Phys = Hashtbl.Make (struct
-    type t = expr
-    let equal = ( == )
-    let hash (x : expr) = Hashtbl.hash x.loc
-  end)
-
-let verdicts : (unit, string) result Phys.t = Phys.create 256
-
-(* Every index of a function's body, (list, index, verdict) in the order met; each verdict is
-   recorded for the lowering ([unchecked]). *)
-let prove_indices (place : placement) (body : stmt list) : (expr * expr * (unit, string) result) list =
-  let counts = assignments body in
+(* The indexes of a function's body with their answers, (list, index, answer), in the order met *)
+let answered_indexes (body : stmt list) =
   let met = ref [] in
-  let index ctx l i =
-    let v = index_verdict ctx l i in
-    (* conservative: a node met twice keeps its check if either meeting does; the Error stays
-       recorded so a later proven meeting cannot re-add it *)
-    (match Phys.find_opt verdicts l with Some (Error _) -> () | _ -> Phys.replace verdicts l v);
-    met := (l, i, v) :: !met
-  in
-  let rec expr ctx (x : expr) =
-    match x.e with
-    | Index (l, i) -> index ctx l i; expr ctx l; expr ctx i
-    | Comp (b, _) -> block ctx b
-    | _ -> List.iter (expr ctx) (children x)
-  and block ctx (b : stmt list) =
-    ignore (List.fold_left (fun ctx (s : stmt) ->
-        (* the aliases this statement keeps: none where it may change a length or the list *)
-        let ctx =
-          if ctx.aliases = [] then ctx
-          else
-            let change = first_length_change [ s ] in
-            let keep, lost = List.partition (fun (_, xs) -> change = None && path_holds [ s ] xs) ctx.aliases in
-            let why ((n : var), xs) =
-              let what =
-                match change with
-                | Some w -> w
-                | None -> (
-                  match xs with
-                  | PLocal v | PField (RLocal v, _, _) when assigns_var [ s ] v ->
-                    Printf.sprintf "line %d assigns `%s`" s.sloc.line v.vname
-                  | _ -> Printf.sprintf "line %d may store the field `%s`" s.sloc.line (path_name xs))
-              in
-              (n.vid, Printf.sprintf "`%s = len(%s)` may no longer hold: %s" n.vname (path_name xs) what) in
-            { ctx with aliases = keep; not_aliases = List.map why lost @ ctx.not_aliases }
-        in
-        stmt ctx s;
-        match s.s with
-        | Assign (n, x) when n.vty = TInt -> (
-          let ctx = { ctx with aliases = List.filter (fun ((m : var), _) -> m.vid <> n.vid) ctx.aliases;
-                               not_aliases = List.remove_assoc n.vid ctx.not_aliases } in
-          match len_of x with
-          | Some xs when Hashtbl.find_opt counts n.vid = Some 1 && not n.boxed -> { ctx with aliases = (n, xs) :: ctx.aliases }
-          | Some _ ->
-            let w = if n.boxed then "it is shared with a closure" else "it is assigned more than once" in
-            { ctx with not_aliases = (n.vid, Printf.sprintf "`%s` is not a length alias: %s" n.vname w) :: ctx.not_aliases }
-          | None -> ctx)
-        | _ -> ctx) ctx b)
-  and stmt ctx (s : stmt) =
-    match s.s with
-    | ForRange (v, start, stop, step, b) ->
-      expr ctx start;
-      expr ctx stop;
-      let c = counter_bounds ctx ~raw:(Hashtbl.mem place.raw_loops s.id) v start stop step b in
-      block { ctx with counters = (v.vid, c) :: ctx.counters } b
-    | _ ->
-      (match s.s with SetIndex (l, i, _) | AugIndex (l, i, _, _) -> index ctx l i | _ -> ());
-      List.iter (expr ctx) (Hir.stmt_exprs s);
-      List.iter (block ctx) (Hir.stmt_blocks s)
-  in
-  block { counters = []; aliases = []; not_aliases = [] } body;
+  let add l i = met := (l, i, Semantic.Relations.index l) :: !met in
+  let rec expr (x : expr) =
+    (match x.e with Index (l, i) -> add l i | Comp (b, _) -> List.iter stmt b | _ -> ());
+    List.iter expr (children x)
+  and stmt (s : stmt) =
+    (match s.s with SetIndex (l, i, _) | AugIndex (l, i, _, _) -> add l i | _ -> ());
+    List.iter expr (stmt_exprs s);
+    List.iter (List.iter stmt) (stmt_blocks s) in
+  List.iter stmt body;
   List.rev !met
-
-(* Whether the lowering may write xs.unchecked(i) for xs[i]: proven by prove_indices. *)
-let unchecked (l : expr) = match Phys.find_opt verdicts l with Some (Ok ()) -> true | _ -> false
 
 (* `snakehead check --checks`: each list index of a module that keeps its bounds check, with why,
    in source order, then how many keep it. *)
@@ -492,11 +213,11 @@ let checks_report (m : module_) : string list =
       if l.loc.col < 0 || i.loc.end_col > String.length s || l.loc.col >= i.loc.end_col then fallback ()
       else String.sub s l.loc.col (i.loc.end_col - l.loc.col) ^ "]"
   in
-  let of_func name (f : func) = (name, f.fsig.params, f.body) in
+  let of_func name (f : func) = (name, f.body) in
   let funcs =
     List.concat_map (function
         | IFunc f -> [ of_func f.name f ]
-        | IClass c -> List.map (fun (me : meth) -> (c.cname ^ "." ^ me.mname, me.msig.params, me.mbody)) c.methods
+        | IClass c -> List.map (fun (me : meth) -> (c.cname ^ "." ^ me.mname, me.mbody)) c.methods
         | IConst _ | IEnum _ -> []) m.items
     @ List.map (fun ((c : func), _) -> of_func (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c) m.closures
     @ List.map (fun ((c : func), _) -> of_func (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c) m.method_closures
@@ -505,17 +226,17 @@ let checks_report (m : module_) : string list =
         | _ -> [])
   in
   let found =
-    List.concat_map (fun (name, params, body) ->
-        let place = place body ~params:(Semantic.Cpp_shape.place_params ~params body) in
+    List.concat_map (fun (name, body) ->
         List.filter_map (fun ((l : expr), i, v) ->
             match l.ty with
             | TList _ -> Some (l.loc, name, text l i, v)
-            | _ -> None) (prove_indices place body)) funcs
+            | _ -> None) (answered_indexes body)) funcs
   in
   let at (loc : Syntax.Ast.loc) = (loc.line, loc.col) in
   let found = List.stable_sort (fun (a, _, _, _) (b, _, _, _) -> compare (at a) (at b)) found in
   let kept = List.filter_map (fun ((loc : Syntax.Ast.loc), name, t, v) ->
       match v with
-      | Ok () -> None
-      | Error why -> Some (Printf.sprintf "line %d, in %s: %s: %s" loc.line name t why)) found in
+      | Semantic.Relations.Inside -> None
+      | Safe -> Some (Printf.sprintf "line %d, in %s: %s: it may count from the end, which the check adds; it cannot raise" loc.line name t)
+      | Kept why -> Some (Printf.sprintf "line %d, in %s: %s: %s" loc.line name t why)) found in
   kept @ [ Printf.sprintf "%d of %d list indexes keep their bounds check" (List.length kept) (List.length found) ]

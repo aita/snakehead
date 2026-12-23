@@ -62,6 +62,7 @@ def main() -> int:
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
+    groups.append(("tests/relations", sorted((ROOT / "tests" / "relations").glob("*.py")), ROOT / "tests" / "relations", []))
     groups.append(("tests/ranges", sorted((ROOT / "tests" / "ranges").glob("*.py")), ROOT / "tests" / "ranges", []))
     # snakehead.ffi's programs, against stubs of the modules cffi generates (tests/ffi/stubs;
     # the build files are CPython's, read by the compiler, not programs)

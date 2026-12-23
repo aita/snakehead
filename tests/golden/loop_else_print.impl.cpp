@@ -73,16 +73,11 @@ snakehead::Int first_square_above(snakehead::Int n)
     static constexpr snakehead::Function fn_{"first_square_above", "loop_else_print.py", 17};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int k = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, k);
+    std::int64_t k = 0;
     bool snk_h_broke19_4 = false;
     while (k * k <= n) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
-        snakehead::shadow::root<1>(snk_roots_, k = snakehead::own::add<1>(k, snakehead::Int(1)));
-        snakehead::shadow::root<1>(snk_roots_, k);
+        k += 1;
         if (k > 100) {
             snk_h_broke19_4 = true;
             break;
@@ -90,7 +85,6 @@ snakehead::Int first_square_above(snakehead::Int n)
     }
     if (!snk_h_broke19_4) {
         snakehead::print("found without a break");
-        snakehead::shadow::safe_point();
     }
     return k * k;
 }

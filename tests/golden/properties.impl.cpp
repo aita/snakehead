@@ -130,7 +130,7 @@ std::variant<snakehead::Int, std::monostate> Counter::first()
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
     SNK_ENTER();
     return snakehead::len(items) != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                     items[0]} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+                                                                                     items.unchecked(0)} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
 // L42: def last(self) -> int:
@@ -191,10 +191,11 @@ void snk_h_top()
         snakehead::shadow::root<3>(snk_roots_, label_1);
     }
     // L49: print(shapes[0], shapes[0].area * 2)
-    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes[0];
+    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes.unchecked(0);
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg0_49_0);
+    snakehead::shadow::safe_point();
     // L49: print(shapes[0], shapes[0].area * 2)
-    double area_2 = ::snk::properties::shapes[0]->area();
+    double area_2 = ::snk::properties::shapes.unchecked(0)->area();
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     double snk_h_print_arg1_49_0 = area_2 * 2.0;

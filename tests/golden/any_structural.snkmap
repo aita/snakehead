@@ -61,17 +61,17 @@ f 388 393 86 mode_of
 454 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
 471 97 keep: Any = None
 474 98 first = things[0]
-476 99 if isinstance(first, Polygon):
-479 100 print("a polygon of", first.sides)
-486 101 keep = first   # a narrowed Any stored as Any again: still a Square
-492 102 print(classify(keep))
-500 104 v: Any = Release(3, 1)
-505 105 if isinstance(v, Version):
-508 106 print(v.major, v.tags, v == Release(3, 1))
-536 108 m = mode_of("w")
-540 109 if isinstance(m, str):
-543 110 print("mode", m)
-556 112 n = parse("41", True)
-566 113 s = parse("41", False)
-575 114 print(n + 1, s + "!")
-f 397 577 90 main
+477 99 if isinstance(first, Polygon):
+480 100 print("a polygon of", first.sides)
+487 101 keep = first   # a narrowed Any stored as Any again: still a Square
+493 102 print(classify(keep))
+501 104 v: Any = Release(3, 1)
+506 105 if isinstance(v, Version):
+509 106 print(v.major, v.tags, v == Release(3, 1))
+537 108 m = mode_of("w")
+541 109 if isinstance(m, str):
+544 110 print("mode", m)
+557 112 n = parse("41", True)
+567 113 s = parse("41", False)
+576 114 print(n + 1, s + "!")
+f 397 578 90 main

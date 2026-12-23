@@ -5,7 +5,7 @@ gcd: noraise; noalloc
 lcm: may raise ZeroDivisionError; may allocate: line 670 allocates the tuple of *args
 _bit_length: noraise; noalloc
 isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 686 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 716 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+comb: may raise ValueError, MemoryError, IndexError; may allocate: line 716 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [int_big.py]
 factorial: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
