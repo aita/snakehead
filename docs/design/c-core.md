@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-Big integers, the Unicode tables and the primitives of str and bytes are written in mini-C++'s
+Big integers, the Unicode tables, the primitives of str and bytes and the texts of numbers are written in mini-C++'s
 system profile ([mini-cpp.md](mini-cpp.md)). This note has the conventions the next parts follow,
 what was measured, and where the profile's operations were not enough. A first version of the same
 parts was in C11; it is in the history (3a74480) and not maintained.
@@ -47,11 +47,26 @@ type of the C++ layer stays above it, in `bigint.cpp`, `str.cpp` and `bytes.cpp`
 |---|---|
 | digits: every operation on words and cells | which exception a status is, and its text |
 | UTF-8 forward and backward, searches, stripping, case, `repr`, parsing, hexadecimal: of a pointer and a size | allocating a str or a bytes, its cached length and its hash |
+| a float's digits and text, a text's float, `round()`, a format spec read, grouping and padding as numbers | the messages of a wrong spec, and putting fill, sign and body together |
 | the bounds of `s[start:end]` as numbers (`snk_adjust_range`) | an omitted bound as an argument (`Bound`), and the wrapper str and bytes share (`runtime/src/bounds.hpp`) |
-| | what needs a container or a growing buffer: `split`, `join`, `replace`, `expandtabs`, `format`, codecs |
+| | what needs a container or a growing buffer: `split`, `join`, `replace`, `expandtabs`, codecs |
 | | which methods give back the str they were given (`str.hpp`) |
 
-A line moves down when the thing it names does: the right column's third and fourth rows with the containers.
+A line moves down when the thing it names does: the right column's fourth and fifth rows with the containers.
+
+## The texts of numbers
+
+`core_number.cpp` (`snakehead/core/number.hpp`) takes the place of `std::to_chars`, `strtod` and `snprintf`. It computes
+with integers only, so a rounding mode, a wide intermediate register or the lack of a floating-point
+unit changes nothing, and it uses `mul_wide`, never a 128-bit type.
+
+- **The shortest digits** (`repr`) by Schubfach: three products of 64 by 128 bits.
+- **A text's double** by one or two such products, which decide for up to 19 digits. A longer text
+  whose first 19 leave two doubles is compared with the exact digits of their middle.
+- **So many digits** (`format`, `round`): up to 18 by one product whose error is known. More of them,
+  or a value too close to a middle for that error, are made exactly, nineteen at a time.
+- **One table** serves all three: 10**k to 128 bits for k from -342 to 325, rebuilt from every 27th in
+  two more products. It takes 800 bytes instead of 10,688 (`tools/number_tables.py`).
 
 ## Collection
 
@@ -68,7 +83,7 @@ The core relies on it in three places: `divide_large` holds the quotient's cell 
 remainder's, `settle_cell` holds the wide cell while it makes the exact one, and an operation's views
 point into its operands' cells while it makes the result's. A collector that collected inside an
 allocation and read only roots would need the mark on `snk_rt_big_new` and all that reaches it, and
-roots in those three places. Proposed for section 4: "may collect" means a collection that reads roots only.
+roots in those three places.
 
 ## Where the profile was not enough
 
@@ -131,6 +146,24 @@ rows are of the same code, measured against 7a1c012). Wall-clock times vary by 1
 on the machine used; in alternated runs `find` in bytes took 0.5 ns more with GCC and the same with
 clang.
 
+The texts of numbers, nanoseconds per operation (the smallest of 20 runs, alternated with the runtime
+before them), and the size of a program linked statically:
+
+| | gcc 13 | clang 18 |
+|---|---|---|
+| `repr` of a random double | 292 → 108 | 329 → 94 |
+| `repr` of an amount with cents | 129 → 81 | 151 → 60 |
+| `format(x, ".2f")` | 193 → 97 | 180 → 123 |
+| `format(n, ",")` | 192 → 79 | 147 → 86 |
+| `float()` of 17 digits | 201 → 51 | 285 → 55 |
+| `round(x, 2)` | 1,801 → 28 | 1,776 → 35 |
+| `f"{x:.30f}"` | 100 → 101 | 102 → 115 |
+| `f"{x:.2f}"`, x to 1e308 | 181 → 165 | 113 → 215 |
+| static program, bytes | 1,620,406 → 1,467,162 | 1,617,946 → 1,456,278 |
+
+What got slower is the printing of integers of hundreds of digits (`.2f` of 1e200), which
+`std::to_chars` reads from 100 KB of tables. For a Cortex-M4 at `-Os` the unit and its tables take 9 KB.
+
 ## Tested
 
 `tests/runtime_test.py` passes with clang and gcc, with `--sanitize` and with `--gc-mini`; so do the
@@ -142,3 +175,8 @@ form.
 The CI's full set passes on 259cbaa but for a test of the compiler's own that the branch merged there
 had: so MSVC in both forms, Emscripten (the corpus, and `tests/system_profile_test.py`), the
 sanitizers and the stress modes. The microcontroller builds have not been tried.
+
+The texts of numbers agree with `std::to_chars` and `strtod` on millions of random doubles and on every power
+of two and ten (clang, gcc, 32-bit x86, and without a 128-bit type), and with CPython 3.14 on
+250,000 random calls of `format`, `round` and `float`. `tests/runtime/number_text.cpp` and
+`tests/cases/number_text.py` keep a part of both.

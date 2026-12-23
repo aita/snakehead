@@ -8,7 +8,6 @@
 // the tail read bytewise (little-endian on every host). siphash13 also keeps the MIT notice of
 // the SipHash code CPython's is based on (beside it, below).
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
-#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -22,6 +21,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
+#include "snakehead/core/number.hpp"
 #endif
 
 namespace snakehead {
@@ -32,52 +32,7 @@ namespace detail {
 
 double round_digits(double x, std::int64_t n)
 {
-    // CPython's limits (Objects/floatobject.c): past them the answer is x, or a zero
-    if (!std::isfinite(x) || x == 0.0 || n > 323)
-        return x;
-    if (n < -308)
-        return 0.0 * x;
-    // x's exact decimal expansion: a double has at most 1074 digits after the point
-    char buf[1500];
-    const auto r = std::to_chars(buf, buf + sizeof buf, std::fabs(x), std::chars_format::fixed, 1074);
-    std::string digits;
-    std::int64_t point = 0;
-    for (const char* p = buf; p < r.ptr; ++p) {
-        if (*p == '.')
-            point = static_cast<std::int64_t>(digits.size());
-        else
-            digits += *p;
-    }
-    // keep the digits before position point + n; round half to even on the rest
-    const std::int64_t keep = point + n;
-    std::string kept;
-    if (keep > 0)
-        kept = digits.substr(0, static_cast<std::size_t>(keep));
-    if (keep >= 0 && keep < static_cast<std::int64_t>(digits.size())) {
-        const char first = digits[static_cast<std::size_t>(keep)];
-        bool tail = false;
-        for (std::size_t i = static_cast<std::size_t>(keep) + 1; i < digits.size() && !tail; ++i)
-            tail = digits[i] != '0';
-        const bool odd = !kept.empty() && ((kept.back() - '0') & 1) != 0;
-        if (first > '5' || (first == '5' && (tail || odd))) {
-            // add one in the last kept place
-            std::size_t i = kept.size();
-            while (i > 0 && kept[i - 1] == '9') {
-                kept[i - 1] = '0';
-                --i;
-            }
-            if (i == 0)
-                kept.insert(kept.begin(), '1');
-            else
-                kept[i - 1] += 1;
-        }
-    }
-    if (kept.empty())
-        kept = "0";
-    // kept * 10 ** -n, read back correctly rounded
-    std::string text = kept + "e" + std::to_string(-n);
-    const double value = std::strtod(text.c_str(), nullptr);   // an infinity beyond double
-    return std::copysign(value, x);
+    return std::isfinite(x) ? snk_float_round(x, n) : x;
 }
 
 std::int64_t round_int_digits(std::int64_t v, std::int64_t n)

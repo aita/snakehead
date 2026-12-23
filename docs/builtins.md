@@ -523,7 +523,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   beyond 64 bits an OverflowError: a conversion); of an int, the int. `round(x, n)` of a float is x correctly
   rounded to n decimal places on its exact binary value, a half to even, as CPython's
   `double_round` gives it (`round(2.675, 2)` is 2.67); the runtime takes the exact decimal
-  expansion (`std::to_chars`, 1074 places) and reads the rounded digits back with `strtod`.
+  expansion and reads the rounded digits back (`snk_float_round`, `runtime/src/core_number.cpp`).
   `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; a result beyond 64
   bits wraps modulo 2**64, as int arithmetic does (CPython gives a bigger int; SPEC.md 8.1 item 20). `round(x, None)` is `round(x)`.
 - `divmod(a, b)`: `(a // b, a % b)` of ints, or of floats where either is one, by the same

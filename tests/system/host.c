@@ -22,7 +22,21 @@ typedef struct {
     bool cased;
 } piece;
 
+typedef struct {
+    char type;
+    bool alt;
+    int32_t precision;
+} form;
+typedef struct {
+    double value;
+    int32_t status;
+} parsed;
+
 int64_t snk_int_from_i64(int64_t v);
+size_t snk_float_repr(char* out, double v);
+size_t snk_float_text(char* out, double v, form f);
+parsed snk_text_parse_float(const char* t, size_t n);
+double snk_float_round(double v, int64_t places);
 int64_t snk_int_pow(int64_t a, int64_t n);
 int64_t snk_int_mul(int64_t a, int64_t b);
 result snk_int_floordiv(int64_t a, int64_t b);
@@ -57,6 +71,13 @@ int main(void)
     if (n >= sizeof hex)
         return 1;
     snk_int_base_write(c, 16, true, hex);
+    char floats[2][64];
+    const form fixed = {'f', false, 30};
+    const size_t nr = snk_float_repr(floats[0], -0.1), nf = snk_float_text(floats[1], 0.1, fixed);
+    if (nr != 4 || memcmp(floats[0], "-0.1", nr) != 0 || nf != 32 || memcmp(floats[1], "0.100000000000000005551115123126", nf) != 0
+        || snk_text_parse_float("9007199254740993.00000000000000000001", 37).value != 9007199254740994.0
+        || snk_float_round(2.675, 2) != 2.67)
+        return 1;
     char upper[32];
     const piece p = snk_text_map_case(upper, sizeof upper, "stra\xC3\x9F" "e", 7, 0, 0, false);
     const bool ok = q.status == 0 && snk_int_compare(q.value, a) == 0 && none.status == 1 && none.value == 0

@@ -1,52 +1,11 @@
-// SPDX-License-Identifier: MIT AND PSF-2.0
-// Snakehead runtime, str: construction, the methods, repr(), float().
+// SPDX-License-Identifier: MIT
+// Snakehead runtime, str: construction, the methods, repr(), format(), float().
 //
-// Adapted from CPython 3.14:
-// - grouped() (format()'s thousands separators) from Objects/unicodeobject.c's
-//   _PyUnicode_InsertThousandsGrouping: one fixed group size and a one-byte separator, built
-//   into a std::string from the right and reversed, with no separate counting pass;
-// - g_form()'s choice of exponent notation (decpt <= -4 or decpt > precision, one less with
-//   no type) from Python/pystrtod.c's format_float_short: digits from std::to_chars.
-// (what is adapted for the case mappings is in the core, core_text.cpp.)
-// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Copyright (c) Corporation
-// for National Research Initiatives (unicodeobject.c says so). Used under the
-// PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
-// unicodeobject.c also carries this notice for the original string type, kept here as it
-// keeps it:
-/*
---------------------------------------------------------------------
-The original string type implementation is:
-
-  Copyright (c) 1999 by Secret Labs AB
-  Copyright (c) 1999 by Fredrik Lundh
-
-By obtaining, using, and/or copying this software and/or its
-associated documentation, you agree that you have read, understood,
-and will comply with the following terms and conditions:
-
-Permission to use, copy, modify, and distribute this software and its
-associated documentation for any purpose and without fee is hereby
-granted, provided that the above copyright notice appears in all
-copies, and that both that copyright notice and this permission notice
-appear in supporting documentation, and that the name of Secret Labs
-AB or the author not be used in advertising or publicity pertaining to
-distribution of the software without specific, written prior
-permission.
-
-SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO
-THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
-FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
-OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
---------------------------------------------------------------------
-*/
+// What is adapted from CPython is in the core: core_text.cpp, core_number.cpp.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
 #include <array>
 #include <atomic>
-#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -64,6 +23,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
 #include "snakehead/core/bytes.hpp"
+#include "snakehead/core/number.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #endif
@@ -1138,192 +1098,95 @@ list<str> str::chars() const
 
 namespace {
 
-struct Spec {
-    std::string fill = " ";
-    char align = 0;
-    char sign = '-';
-    bool no_neg_0 = false;   // z
-    bool alt = false;
-    bool zero = false;
-    std::int64_t width = -1;
-    char group = 0;
-    std::int64_t precision = -1;
-    char type = 0;
-};
-
-// default_align: '>' for numbers, '<' for a str (CPython's, which decides what a 0 before
-// the width does)
-Spec parse_spec(std::string_view s, char default_align = '>')
+// (snakehead/core/number.hpp) reads a spec: a width or precision above sys.maxsize, which only one made as
+// the program runs has, is CPython's ValueError (get_integer).
+snk_spec read_spec(std::string_view s, char aligned = '>')
 {
-    Spec p;
-    std::size_t i = 0;
-    bool fill_given = false;
-    auto is_align = [](char c) { return c == '<' || c == '>' || c == '=' || c == '^'; };
-    if (!s.empty()) {
-        std::size_t after = 0;
-        decode(s, after);   // the fill may be any character
-        if (after < s.size() && is_align(s[after])) {
-            p.fill = std::string(s.substr(0, after));
-            fill_given = true;
-            p.align = s[after];
-            i = after + 1;
-        } else if (is_align(s[0])) {
-            p.align = s[0];
-            i = 1;
-        }
-    }
-    if (i < s.size() && (s[i] == '+' || s[i] == '-' || s[i] == ' '))
-        p.sign = s[i++];
-    if (i < s.size() && s[i] == 'z') {
-        p.no_neg_0 = true;
-        ++i;
-    }
-    if (i < s.size() && s[i] == '#') {
-        p.alt = true;
-        ++i;
-    }
-    if (i < s.size() && s[i] == '0') {
-        p.zero = true;
-        ++i;
-    }
-    // a width or precision above sys.maxsize (a dynamic spec's): CPython's ValueError (get_integer)
-    auto add_digit = [](std::int64_t& v, char c) {
-        const int d = c - '0';
-        if (v > (std::numeric_limits<std::int64_t>::max() - d) / 10)
-            fault_message(FaultKind::ValueError, "Too many decimal digits in format string",
-                          sizeof "Too many decimal digits in format string" - 1);
-        v = v * 10 + d;
-    };
-    if (i < s.size() && ascii_digit(s[i])) {
-        p.width = 0;
-        while (i < s.size() && ascii_digit(s[i]))
-            add_digit(p.width, s[i++]);
-    }
-    if (i < s.size() && (s[i] == ',' || s[i] == '_'))
-        p.group = s[i++];
-    if (i < s.size() && s[i] == '.') {
-        ++i;
-        p.precision = 0;
-        while (i < s.size() && ascii_digit(s[i]))
-            add_digit(p.precision, s[i++]);
-    }
-    if (i < s.size())
-        p.type = s[i];
-    // 0 before the width: zeros as the fill unless one is given, after the sign unless an
-    // alignment is given or the default is a str's (CPython 3.10 on: '010' left-aligns a str)
-    if (p.zero) {
-        if (!fill_given)
-            p.fill = "0";
-        if (p.align == 0 && default_align == '>')
-            p.align = '=';
-    }
+    const snk_spec p = snk_spec_read(s.data(), s.size(), aligned);
+    if (p.status != SNK_OK) [[unlikely]]
+        fault_message(FaultKind::ValueError, "Too many decimal digits in format string",
+                      sizeof "Too many decimal digits in format string" - 1);
     return p;
 }
 
-// separators every `size` digits of an integer part, from the right; with zero padding
-// (min_width > 0) zeros are grouped in front until the part is at least that wide, as
-// CPython's _PyUnicode_InsertThousandsGrouping does (never starting with a separator)
-std::string grouped(const std::string& digits, char sep, int size, std::int64_t min_width = 0)
-{
-    std::string out;   // built from the right, reversed at the end
-    std::int64_t remaining = static_cast<std::int64_t>(digits.size());
-    bool first = true;
-    for (;;) {
-        const std::int64_t l = (std::min<std::int64_t>)(size, (std::max<std::int64_t>)((std::max)(remaining, min_width), 1));
-        const std::int64_t zeros = (std::max<std::int64_t>)(0, l - remaining);
-        const std::int64_t chars = (std::max<std::int64_t>)(0, (std::min)(remaining, l));
-        if (!first)
-            out += sep;
-        for (std::int64_t k = 0; k < chars; ++k)
-            out += digits[static_cast<std::size_t>(remaining - 1 - k)];
-        out.append(static_cast<std::size_t>(zeros), '0');
-        first = false;
-        remaining -= chars;
-        min_width -= l;
-        if (remaining <= 0 && min_width <= 0)
-            break;
-        min_width -= 1;
+// (a width of the spec, and a fill of four bytes, can ask for more than a size_t holds)
+constexpr std::uint64_t max_text = std::numeric_limits<std::size_t>::max() / 4;
+
+// Room for a text of a size known first: the stack's, or a string's for a long one.
+class Room {
+public:
+    char* of(std::uint64_t n)
+    {
+        if (n <= sizeof here_)
+            return here_;
+        if (n > max_text)
+            snk_rt_out_of_memory();
+        there_.resize(static_cast<std::size_t>(n));
+        return there_.data();
     }
-    std::reverse(out.begin(), out.end());
-    return out;
-}
 
-// the width the integer part fills when zeros pad a grouped number (0 when they do not)
-std::int64_t zero_group_width(const Spec& p, std::int64_t others)
+private:
+    char here_[200];
+    std::string there_;
+};
+// A sign (with a prefix) and a body of n code points together, padded to the width as the spec says
+str padded(const snk_spec& p, std::string_view spec_text, std::string_view sign, std::string_view body, std::int64_t n)
 {
-    return p.group && p.fill == "0" && p.align == '=' && p.width > 0 ? p.width - others : 0;
+    const snk_padding pad = snk_pad(p.width, p.align, n);
+    const std::uint64_t fills = static_cast<std::uint64_t>(pad.before) + static_cast<std::uint64_t>(pad.inside)
+                              + static_cast<std::uint64_t>(pad.after);
+    if (fills == 0 && sign.empty())
+        return str(body);
+    const std::string_view fill = p.fill_size > 0 ? spec_text.substr(0, p.fill_size) : std::string_view(&p.fill, 1);
+    if (fills > max_text / 4)
+        snk_rt_out_of_memory();
+    Room room;
+    char* const out = room.of(sign.size() + body.size() + fills * fill.size());
+    char* at = out;
+    const auto put = [&](std::string_view t) {
+        if (!t.empty())
+            std::memcpy(at, t.data(), t.size());
+        at += t.size();
+    };
+    const auto put_fills = [&](std::int64_t k) {
+        if (fill.size() == 1) {
+            std::memset(at, fill[0], static_cast<std::size_t>(k));
+            at += k;
+        } else {
+            for (; k > 0; --k)
+                put(fill);
+        }
+    };
+    put_fills(pad.before);
+    put(sign);
+    put_fills(pad.inside);
+    put(body);
+    put_fills(pad.after);
+    return str(std::string_view(out, static_cast<std::size_t>(at - out)));
 }
 
-// std::to_chars into a buffer sized from the precision: a fixed form writes at most 309 digits
-// before the point and `precision` after it, a scientific one `precision` and a short exponent
-std::string to_chars_float(double a, std::chars_format f, int precision)
+// The digits of an integer part grouped as the spec says, and the rest after them, padded; zeros that pad
+// them are grouped too. All of it is ASCII.
+str grouped(const snk_spec& p, std::string_view spec_text, std::string_view sign, std::string_view digits, std::string_view rest, int every)
 {
-    std::string buf(static_cast<std::size_t>(precision) + 400, '\0');
-    const auto r = std::to_chars(buf.data(), buf.data() + buf.size(), a, f, precision);
-    if (r.ec != std::errc())
-        return std::string();   // (the size above is enough: this is a bug if it happens)
-    buf.resize(static_cast<std::size_t>(r.ptr - buf.data()));
-    return buf;
+    std::int64_t width = 0;
+    if (p.align == '=' && p.width > 0 && (p.fill_size == 0 ? p.fill == '0' : spec_text.substr(0, p.fill_size) == "0"))
+        width = p.width - static_cast<std::int64_t>(sign.size() + rest.size());
+    const auto n = static_cast<std::int64_t>(digits.size());
+    const std::int64_t shown = snk_group_digits(n, every, width);
+    if (static_cast<std::uint64_t>(shown) > max_text / 2)
+        snk_rt_out_of_memory();
+    const auto size = static_cast<std::size_t>(snk_group_size(shown, every));
+    Room room;
+    char* const out = room.of(size + rest.size());
+    snk_group(out, digits.data(), n, p.group, every, shown);
+    if (!rest.empty())
+        std::memcpy(out + size, rest.data(), rest.size());
+    const std::string_view body(out, size + rest.size());
+    return padded(p, spec_text, sign, body, static_cast<std::int64_t>(sign.size() + body.size()));
 }
 
-// a float in 'g' form with p significant digits: CPython's rules for switching to e notation
-// (with none_type, those of a spec with a precision and no type); # keeps trailing zeros
-// and the point
-std::string g_form(double a, int p, bool alt, bool none_type)
-{
-    const std::string s = to_chars_float(a, std::chars_format::scientific, p - 1);   // "d.ddde+XX"
-    const auto e_at = s.find('e');
-    const int exponent = std::atoi(s.c_str() + e_at + 1);
-    std::string digits = s.substr(0, e_at);
-    digits.erase(std::remove(digits.begin(), digits.end(), '.'), digits.end());
-    const int decpt = exponent + 1;
-    if (!alt)
-        while (digits.size() > 1 && digits.back() == '0')
-            digits.pop_back();
-    const bool use_exp = decpt <= -4 || decpt > (none_type ? p - 1 : p);
-    std::string out;
-    if (use_exp) {
-        out = digits.substr(0, 1);
-        if (digits.size() > 1 || alt)
-            out += "." + digits.substr(1);
-        char ebuf[8];
-        std::snprintf(ebuf, sizeof ebuf, "e%c%02d", exponent < 0 ? '-' : '+', std::abs(exponent));
-        out += ebuf;
-    } else if (decpt <= 0) {
-        out = "0." + std::string(static_cast<std::size_t>(-decpt), '0') + digits;
-    } else if (static_cast<std::size_t>(decpt) >= digits.size()) {
-        out = digits + std::string(static_cast<std::size_t>(decpt) - digits.size(), '0');
-        if (alt)
-            out += ".";
-    } else {
-        out = digits.substr(0, static_cast<std::size_t>(decpt)) + "." + digits.substr(static_cast<std::size_t>(decpt));
-    }
-    if (none_type && out.find_first_of(".e") == std::string::npos)
-        out += ".0";
-    return out;
-}
-
-// the sign (and prefix) and the body, padded to the width as the spec says
-std::string padded(const Spec& p, const std::string& sign, const std::string& body, char default_align)
-{
-    const std::int64_t n = code_points(sign) + code_points(body);
-    const std::int64_t total = p.width - n;
-    if (total <= 0)
-        return sign + body;
-    const char align = p.align ? p.align : default_align;
-    switch (align) {
-    case '<':
-        return sign + body + repeated(p.fill, total);
-    case '^':
-        return repeated(p.fill, total / 2) + sign + body + repeated(p.fill, total - total / 2);
-    case '=':
-        return sign + repeated(p.fill, total) + body;
-    default:
-        return repeated(p.fill, total) + sign + body;
-    }
-}
-
-std::string sign_of(const Spec& p, bool negative)
+std::string_view sign_of(const snk_spec& p, bool negative)
 {
     if (negative)
         return "-";
@@ -1334,69 +1197,41 @@ std::string sign_of(const Spec& p, bool negative)
 
 str format_float(double v, std::string_view spec_text)
 {
-    const Spec p = parse_spec(spec_text);
-    bool negative = std::signbit(v) && !std::isnan(v);
-    double a = std::fabs(v);
-    std::string body;
-    const bool upper = p.type == 'E' || p.type == 'F' || p.type == 'G';
-    auto chars = [&](std::chars_format f, int precision) { return to_chars_float(a, f, precision); };
+    const snk_spec p = read_spec(spec_text);
     if (p.precision > std::numeric_limits<int>::max())
         fault_message(FaultKind::ValueError, "precision too big", sizeof "precision too big" - 1);
-    if (std::isnan(a) || std::isinf(a)) {
-        body = std::isnan(a) ? "nan" : "inf";
-        if (p.type == '%')
-            body += "%";
+    bool negative = std::signbit(v) && !std::isnan(v);
+    const bool percent = p.type == '%';
+    const double a = percent ? std::fabs(v) * 100.0 : std::fabs(v);
+    const bool finite = std::isfinite(a);
+    Room room;
+    std::string_view body;
+    if (!finite) {
+        body = std::isnan(a) ? (percent ? "nan%" : "nan") : (percent ? "inf%" : "inf");
+        if (p.type == 'E' || p.type == 'F' || p.type == 'G')
+            body = std::isnan(a) ? "NAN" : "INF";
     } else {
-        switch (p.type) {
-        case 'f':
-        case 'F':
-            body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
-            if (p.alt && body.find('.') == std::string::npos)
-                body += ".";
-            break;
-        case 'e':
-        case 'E':
-            body = chars(std::chars_format::scientific, static_cast<int>(p.precision < 0 ? 6 : p.precision));
-            if (p.alt && body.find('.') == std::string::npos)
-                body.insert(1, ".");
-            break;
-        case '%':
-            a *= 100.0;
-            body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
-            if (p.alt && body.find('.') == std::string::npos)
-                body += ".";
-            body += "%";
-            break;
-        case 'g':
-        case 'G':
-        case 'n':
-            body = g_form(a, static_cast<int>(p.precision < 0 ? 6 : (p.precision == 0 ? 1 : p.precision)), p.alt, false);
-            break;
-        default:
-            if (p.precision < 0) {   // as str() writes it; # puts a point in e notation
-                body = to_text(a);
-                if (p.alt && body.find('.') == std::string::npos)
-                    body.insert(body.find('e') == std::string::npos ? body.size() : 1, ".");
-            } else {   // like g, with at least one digit after the point when not in e notation
-                body = g_form(a, static_cast<int>(p.precision == 0 ? 1 : p.precision), p.alt, true);
-            }
-        }
+        // 'n' is 'g' (the C locale's), '%' an 'f' with its sign after it
+        const char type = percent ? 'f' : p.type == 'n' ? 'g' : to_lower(p.type);
+        const bool typed = type == 'e' || type == 'f' || type == 'g';
+        const snk_float_form form{typed ? type : '\0', p.alt, static_cast<std::int32_t>(typed && p.precision < 0 ? 6 : p.precision)};
+        char* const out = room.of(snk_float_text_room(a, form) + 1);
+        std::size_t n = snk_float_text(out, a, form);
+        if (percent)
+            out[n++] = '%';
+        if (p.type == 'E' || p.type == 'G')
+            snk_bytes_upper(out, out, n);
+        body = std::string_view(out, n);
         // z: a negative value that rounds to zero loses its sign
-        if (p.no_neg_0 && negative &&
-            body.substr(0, body.find_first_of("eE")).find_first_not_of("0.%") == std::string::npos)
+        if (p.no_neg_0 && negative && body.substr(0, body.find_first_of("eE")).find_first_not_of("0.%") == std::string_view::npos)
             negative = false;
     }
-    if (upper)
-        for (char& c : body)
-            c = to_upper(c);
-    if (p.group && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
-        const std::size_t end = body.find_first_of(".eE%");
-        const std::string digits = body.substr(0, end);
-        const std::string rest = end == std::string::npos ? "" : body.substr(end);
-        const std::string sign = sign_of(p, negative);
-        body = grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) + rest;
+    const std::string_view sign = sign_of(p, negative);
+    if (p.group && finite) {   // the integer part's digits
+        const std::size_t end = (std::min)(body.find_first_of(".eE%"), body.size());
+        return grouped(p, spec_text, sign, body.substr(0, end), body.substr(end), 3);
     }
-    return str(padded(p, sign_of(p, negative), body, '>'));
+    return padded(p, spec_text, sign, body, static_cast<std::int64_t>(sign.size() + body.size()));
 }
 
 // As the compiler builds a written-out % conversion's spec (Format_parse.percent).
@@ -1439,42 +1274,46 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
 
 namespace {
 
-// The digits of an integer by its magnitude, with its sign and the spec's prefix, padding and
-// grouping (format_int and format_u64).
-int spec_base(const Spec& p) { return p.type == 'x' || p.type == 'X' ? 16 : p.type == 'o' ? 8 : p.type == 'b' ? 2 : 10; }
+int spec_base(const snk_spec& p) { return p.type == 'x' || p.type == 'X' ? 16 : p.type == 'o' ? 8 : p.type == 'b' ? 2 : 10; }
 
-str format_digits(const Spec& p, bool negative, std::string digits);
-
-str format_magnitude(const Spec& p, bool negative, std::uint64_t m)
+// An integer's digits in the spec's base laid out: sign, prefix, grouping, padding
+str format_digits(const snk_spec& p, std::string_view spec_text, bool negative, std::string_view digits)
 {
     const int base = spec_base(p);
-    std::string digits;
-    do {
-        const int d = static_cast<int>(m % static_cast<std::uint64_t>(base));
-        digits.insert(digits.begin(), static_cast<char>(d < 10 ? '0' + d : (p.type == 'X' ? 'A' : 'a') + d - 10));
-        m /= static_cast<std::uint64_t>(base);
-    } while (m != 0);
-    return format_digits(p, negative, std::move(digits));
+    char front[3];   // the sign and the prefix
+    std::size_t n = sign_of(p, negative).copy(front, 1);
+    if (p.alt && base != 10) {
+        front[n++] = '0';
+        front[n++] = p.type;
+    }
+    const std::string_view sign(front, n);
+    if (p.group)
+        return grouped(p, spec_text, sign, digits, "", base == 10 ? 3 : 4);
+    return padded(p, spec_text, sign, digits, static_cast<std::int64_t>(n + digits.size()));
 }
 
-// the magnitude's digits in the spec's base laid out: sign, prefix, grouping, padding
-str format_digits(const Spec& p, bool negative, std::string digits)
+// The same of a magnitude of 64 bits
+str format_magnitude(const snk_spec& p, std::string_view spec_text, bool negative, std::uint64_t m)
 {
+    char digits[64];
     const int base = spec_base(p);
-    std::string prefix;
-    if (p.alt && base != 10)
-        prefix = std::string("0") + (p.type == 'X' ? 'X' : p.type);
-    const std::string sign = sign_of(p, negative) + prefix;
-    if (p.group)
-        digits = grouped(digits, p.group, base == 10 ? 3 : 4, zero_group_width(p, code_points(sign)));
-    return str(padded(p, sign, digits, '>'));
+    if (base == 10)
+        return format_digits(p, spec_text, negative, std::string_view(digits, snk_u64_text(digits, m)));
+    const int bits = base == 16 ? 4 : base == 8 ? 3 : 1;
+    const char* const names = p.type == 'X' ? "0123456789ABCDEF" : "0123456789abcdef";
+    std::size_t at = sizeof digits;
+    do {
+        digits[--at] = names[m & static_cast<std::uint64_t>(base - 1)];
+        m >>= bits;
+    } while (m != 0);
+    return format_digits(p, spec_text, negative, std::string_view(digits + at, sizeof digits - at));
 }
 
 }   // namespace
 
 str format_int(Int v, std::string_view spec_text)
 {
-    const Spec p = parse_spec(spec_text);
+    const snk_spec p = read_spec(spec_text);
     switch (p.type) {
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(to_float(v), spec_text);   // CPython takes float(v)
@@ -1482,7 +1321,7 @@ str format_int(Int v, std::string_view spec_text)
         if (v < 0 || v > 0x10FFFF)
             fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
                           sizeof "%c arg not in range(0x110000)" - 1);
-        return str(padded(p, "", chr_unchecked(v.value()).text(), '>'));
+        return padded(p, spec_text, "", chr_unchecked(v.value()).view(), 1);
     default:
         break;
     }
@@ -1495,17 +1334,17 @@ str format_int(Int v, std::string_view spec_text)
         if (p.type == 'X')
             for (char& c : digits)
                 c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-        return format_digits(p, negative, std::move(digits));
+        return format_digits(p, spec_text, negative, digits);
     }
 #endif
     const bool negative = v.value() < 0;
-    return format_magnitude(p, negative,
+    return format_magnitude(p, spec_text, negative,
                             negative ? std::uint64_t(0) - static_cast<std::uint64_t>(v.value()) : static_cast<std::uint64_t>(v.value()));
 }
 
 str format_u64(std::uint64_t v, std::string_view spec_text)
 {
-    const Spec p = parse_spec(spec_text);
+    const snk_spec p = read_spec(spec_text);
     switch (p.type) {
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(static_cast<double>(v), spec_text);
@@ -1514,7 +1353,7 @@ str format_u64(std::uint64_t v, std::string_view spec_text)
     default:
         break;
     }
-    return format_magnitude(p, false, v);
+    return format_magnitude(p, spec_text, false, v);
 }
 
 str format_int(Int v, const char* spec) { return format_int(v, std::string_view(spec)); }
@@ -1525,9 +1364,9 @@ str format_bool(bool v, const char* spec) { return format_bool(v, std::string_vi
 
 str format_str(const str& s, std::string_view spec_text)
 {
-    const Spec p = parse_spec(spec_text, '<');
+    const snk_spec p = read_spec(spec_text, '<');
     const str body = p.precision >= 0 ? s.slice(0, p.precision) : s;
-    return str(padded(p, "", body.text(), '<'));
+    return padded(p, spec_text, "", body.view(), body.size().value());
 }
 
 str format_bool(bool v, std::string_view spec_text)
@@ -1698,63 +1537,13 @@ int parse_int_base(std::string_view text, int base, std::int64_t& out)
 
 bool parse_float(std::string_view text, double& out)
 {
-    if (!all_ascii(text)) {
+    snk_parsed_float r = snk_text_parse_float(text.data(), text.size());
+    if (r.status != SNK_OK && !all_ascii(text)) {   // (a text of ASCII digits, and any whitespace, is read as it is)
         const std::string ascii = ascii_digits(text);
-        if (ascii != text)
-            return parse_float(ascii, out);
+        r = snk_text_parse_float(ascii.data(), ascii.size());
     }
-    const std::string_view t = strip_number(text);
-    std::size_t at = 0;
-    bool negative = false;
-    if (at < t.size() && (t[at] == '+' || t[at] == '-'))
-        negative = t[at++] == '-';
-    std::string body;
-    for (std::size_t i = at; i < t.size(); ++i) {
-        const char c = t[i];
-        if (c == '_') {   // only between two digits, as in a literal
-            const bool digits = i > at && i + 1 < t.size() && t[i - 1] >= '0' && t[i - 1] <= '9' &&
-                                t[i + 1] >= '0' && t[i + 1] <= '9';
-            if (!digits)
-                return false;
-            continue;
-        }
-        body += (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
-    }
-    double value = 0.0;
-    if (body == "inf" || body == "infinity") {
-        value = HUGE_VAL;
-    } else if (body == "nan") {
-        value = std::numeric_limits<double>::quiet_NaN();   // positive, as CPython's float("nan")
-    } else {
-        // digits [. digits] [e [sign] digits], with a digit before or after the point;
-        // then strtod, which rounds correctly (and gives inf or 0 past the range).
-        const auto digits = [&](std::size_t& i) {
-            const std::size_t from = i;
-            while (i < body.size() && body[i] >= '0' && body[i] <= '9')
-                ++i;
-            return i > from;
-        };
-        std::size_t i = 0;
-        bool mantissa = digits(i);
-        if (i < body.size() && body[i] == '.') {
-            ++i;
-            mantissa = digits(i) || mantissa;
-        }
-        if (!mantissa)
-            return false;
-        if (i < body.size() && body[i] == 'e') {
-            ++i;
-            if (i < body.size() && (body[i] == '+' || body[i] == '-'))
-                ++i;
-            if (!digits(i))
-                return false;
-        }
-        if (i != body.size())
-            return false;
-        value = std::strtod(body.c_str(), nullptr);
-    }
-    out = negative ? -value : value;
-    return true;
+    out = r.value;
+    return r.status == SNK_OK;
 }
 
 }  // namespace detail
