@@ -66,6 +66,9 @@ let drop_trailing_return (b : C.stmt list) =
   | { st = C.Return None; _ } :: rest -> List.rev rest
   | _ -> b
 
+(* Lowering `v op= x` once the flag of v, a module variable, is tested (lstmt_). *)
+let flag_tested = ref false
+
 (* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
   let saved = (!stmt_lines, !cur_line) in
@@ -114,6 +117,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | _ -> [] in
     split pre (above @ C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
   | Pass | SuperInit -> []
+  | AugLocal (({ vmaybe = true; vglobal = Some md; _ } as v), _, _) when !init_of <> Some md && not !flag_tested ->
+    (* a module variable the top may leave unassigned: its flag tested before the operand runs *)
+    let read = snd (lexpr fx sx (mk (Local v) v.vty s.sloc)) in
+    flag_tested := true;
+    let rest = Fun.protect ~finally:(fun () -> flag_tested := false) (fun () -> lstmt_ fx sx s) in
+    split [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ read ]))) ] rest
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
