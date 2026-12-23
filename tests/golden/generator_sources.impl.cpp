@@ -26,6 +26,9 @@ bool c::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"c", "generator_sources.py", 5};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -33,13 +36,15 @@ bool c::snk_h_step(snakehead::Int& out)
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L7: yield i
-            out = i;
+            snakehead::shadow::root<1>(snk_roots_, out = i);
             state = 1;
             return true;
         case 1:;
@@ -49,6 +54,7 @@ bool c::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -593,6 +599,7 @@ void snk_h_top()
     snakehead::shadow::root<36>(snk_roots_, c_6);
     while (c_6->snk_h_next(snk_h_v_x_19_6)) {
         snakehead::shadow::root<35>(snk_roots_, snk_h_v_x_19_6);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
         if (snk_h_v_x_19_6 > 1) {
             snk_h_comp_19_6 = true;
@@ -609,6 +616,7 @@ void snk_h_top()
     snakehead::shadow::root<38>(snk_roots_, c_7);
     while (c_7->snk_h_next(snk_h_v_x_19_32)) {
         snakehead::shadow::root<37>(snk_roots_, snk_h_v_x_19_32);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
         if (!(snk_h_v_x_19_32 > 1)) {
             snk_h_comp_19_32 = false;

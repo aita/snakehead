@@ -122,7 +122,7 @@ snakehead::Any f(snakehead::Any n)
     snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<4>(snk_roots_,
-                               t = snakehead::box(std::pair<snakehead::Int, snakehead::Any>{1, xs}));
+                               t = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), xs}));
     snakehead::shadow::safe_point();
     snakehead::dyn::eval(snakehead::dyn::Op(36), "append", {xs, t});
     snakehead::shadow::unroot<3>(snk_roots_);

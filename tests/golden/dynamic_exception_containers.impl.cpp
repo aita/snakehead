@@ -149,8 +149,8 @@ void snk_h_top()
     ::snk::dynamic_exception_containers::f(tmp_4);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(18);
-    ::snk::dynamic_exception_containers::f(snakehead::box(std::pair<snakehead::Int,
-                                                          snakehead::Int>{1, 2}));
+    ::snk::dynamic_exception_containers::f(snakehead::box(std::pair<snakehead::Any,
+                                                          snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}));
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     ::snk::dynamic_exception_containers::f(snakehead::Any());

@@ -118,7 +118,7 @@ let mk e = Hir.mk e TInt (loc ())
 let int n = mk (Int (Int64.of_int n))
 
 let params = List.map (fun k -> { pname = "p"; pty = TInt; pdefault = Some (int 7); pvar = var "p"; pkind = k })
-    (all "pkind" [ Positional; PosOnly; KwOnly; VarArgs ])
+    (all "pkind" [ Positional; PosOnly; KwOnly; VarArgs; KwArgs ])
 let signature = { params; ret = TStr }
 let unsafe () = { at = loc (); path = [ "f"; "g" ]; root_at = loc (); root = "allocates a list" }
 let host = { cpp = "ns::f"; reenters = true; allocates = false }

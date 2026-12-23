@@ -46,7 +46,7 @@ let rec has_raising_call (e : expr) =
   match e.e with
   | Call (c, xs, _) -> Effects.callee_raises c <> [] || any xs
   | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || any (c :: xs)
-  | Comp (b, _) -> any (Hir.block_exprs b)
+  | Comp (b, _) -> any (Hir.own_exprs b)
   | _ -> any (Hir.children e)
 
 (* Operands evaluated in Python's order (the lowering's Lexpr.seq_k): one whose evaluation could
@@ -235,7 +235,7 @@ let collect_vars acc (body : stmt list) =
 let rec exit_takes_anys (me : meth) =
   match Option.bind me.mcls.base (fun b -> find_method b "__exit__") with
   | Some above -> exit_takes_anys above
-  | None -> Hashtbl.mem Types.dynamic_mods me.mcls.cmod && List.for_all (fun (p : param) -> p.pty = TAny) me.msig.params
+  | None -> Types.is_dyn_exit me
 
 (* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
    (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
@@ -624,7 +624,7 @@ let rec constant_init (x : expr) =
 let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
-  | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
+  | Comp (b, _) -> List.exists reads_self (Hir.own_exprs b)
   | _ -> List.exists reads_self (Hir.children x)
 
 (* A check lowered as statements before the value (i32(x), Color(v)): not in a member

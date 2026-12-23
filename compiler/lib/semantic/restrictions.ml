@@ -201,10 +201,11 @@ let method_ (me : meth) =
         | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter is h.hvar) hs
         | _ -> ())) me.mbody;
     !found in
-  if me.mname = "__exit__" then
+  let typed_exit = me.mname = "__exit__" && not (Types.is_dyn_exit me) in
+  if typed_exit then
     exit_params := List.map (fun (p : param) -> if assigned p.pvar then { p.pvar with vid = -1 } else p.pvar) me.msig.params;
   Fun.protect ~finally:(fun () -> exit_params := []) (fun () -> body ~gen:false ~params:me.msig.params me.mbody);
-  if me.mname = "__exit__" then begin
+  if typed_exit then begin
     match me.msig.params with
     | [ _; _; _ ] -> ()
     | _ -> error me.mloc "__exit__ must take (exc_type, exc, tb)"

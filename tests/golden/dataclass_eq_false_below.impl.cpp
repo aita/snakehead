@@ -190,7 +190,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::py_eq(::snk::dataclass_eq_false_below::e, ::snk::dataclass_eq_false_below::o),
                      snakehead::py_eq(::snk::dataclass_eq_false_below::o, ::snk::dataclass_eq_false_below::e),
-                     !snakehead::py_eq(::snk::dataclass_eq_false_below::o, static_cast<E*>(nullptr)));
+                     ::snk::dataclass_eq_false_below::o != nullptr);
     snakehead::shadow::safe_point();
 }
 

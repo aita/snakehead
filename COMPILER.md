@@ -18,6 +18,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | The build cache | [docs/build.md](docs/build.md) |
 | Programs of several modules | [docs/modules.md](docs/modules.md) |
 | Standard modules | [docs/stdlib.md](docs/stdlib.md) |
+| Porting a module of CPython's Lib | [docs/stdlib-port.md](docs/stdlib-port.md) |
 | The host API and the project file | [docs/hosts.md](docs/hosts.md) |
 | snakehead.ffi | [docs/hosts.md](docs/hosts.md) |
 

@@ -511,10 +511,10 @@ snakehead::Any noexc(W* m)
         bool breaking = false;
         bool continuing = false;
         snakehead::shadow::root<2>(snk_roots_, i = snakehead::box(snakehead::Int(_dyn_i_40_4)));
-        if (snakehead::with_(snk_fn_, 41, m, [&](snakehead::Any x_1) {
+        if (snakehead::with_(snk_fn_, 41, m, [&](snakehead::Any _dyn_as_41_18) {
             SNK_FRAME(void);
-            snakehead::shadow::root<4>(snk_roots_, x_1);
-            snakehead::shadow::root<3>(snk_roots_, x = x_1);
+            snakehead::shadow::root<4>(snk_roots_, _dyn_as_41_18);
+            snakehead::shadow::root<3>(snk_roots_, x = _dyn_as_41_18);
             // L42: if i == 0:
             //          continue
             bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
@@ -901,10 +901,10 @@ void snk_h_top()
         auto&& snk_held_2 = mixed_obj.make();
         snakehead::shadow::root<27>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 116, snk_held_2, [&](snakehead::Any three_1) {
+        snakehead::with_(snk_fn_, 116, snk_held_2, [&](snakehead::Any _dyn_as_116_16) {
             SNK_FRAME(void);
-            snakehead::shadow::root<28>(snk_roots_, three_1);
-            ::snk::dynamic_exit::three = snakehead::stored_global<snakehead::Any>(three_1);
+            snakehead::shadow::root<28>(snk_roots_, _dyn_as_116_16);
+            ::snk::dynamic_exit::three = snakehead::stored_global<snakehead::Any>(_dyn_as_116_16);
             snakehead::print(::snk::dynamic_exit::three);
             snakehead::shadow::safe_point();
             // L118: raise OSError(2, "no")

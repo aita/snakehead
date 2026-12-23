@@ -206,9 +206,8 @@ snakehead::str L::has(Node* n)
     snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    return snakehead::format(eq_1, " ", tmp_1, " ", ne_1, " ",
-                             snakehead::py_eq(head, static_cast<Node*>(nullptr)), " ",
-                             nullptr == head, " ", snakehead::py_eq(head, head), " ",
+    return snakehead::format(eq_1, " ", tmp_1, " ", ne_1, " ", head == nullptr, " ",
+                             head == nullptr, " ", snakehead::py_eq(head, head), " ",
                              snakehead::py_contains(items, n), " ",
                              !snakehead::py_contains(items, n), " ",
                              snakehead::py_contains(snakehead::list<Node*>{head}, n));
@@ -339,8 +338,7 @@ void snk_h_top()
     bool eq_2 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::n->next);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_1, snk_u, snk_u_1, eq_2,
-                     !snakehead::py_eq(::snk::eq_of_fields::n->next, static_cast<Node*>(nullptr)));
+    snakehead::print(eq_1, snk_u, snk_u_1, eq_2, ::snk::eq_of_fields::n->next != nullptr);
     snakehead::shadow::safe_point();
     ::snk::eq_of_fields::go(::snk::eq_of_fields::l, snakehead::init_rooted(p_obj.make(), 1),
                             nullptr);

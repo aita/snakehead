@@ -102,7 +102,8 @@ OP(RESUME)   /* W mode: resume the generator R[B], sending R[C]; the value it yi
                 5 a for loop letting go of it (close; what it raises is reported as ignored) */
 /* Function values (docs/design/microcontroller.md, 9.5) */
 OP(FUNC)     /* W func: R[A] = the function as a value, capturing R[B], ..., R[B+C-1] (each copied
-                after its parameters when it is called) */
+                after its parameters when it is called); B = 1, C = 0: a module's function, whose
+                value is one object */
 OP(BIND)     /* W func: R[A] = the method bound to R[B] */
 OP(BINDV)    /* W slot: R[A] = R[B]'s method of that vtable slot, bound to it */
 OP(CALLF)    /* R[A] = R[A](R[A+1], ..., R[A+B]) (a function value) */

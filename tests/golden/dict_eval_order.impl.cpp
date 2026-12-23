@@ -44,7 +44,8 @@ void snk_h_top()
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_9_4;
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::dict<snakehead::Int,
-              snakehead::list<snakehead::Int>>, snakehead::dict<snakehead::str, snakehead::Int>);
+              snakehead::list<snakehead::Int>>, snakehead::Int, snakehead::dict<snakehead::str,
+              snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_4);
     for (std::int64_t snk_h_v_i_9_4 = 0; snk_h_v_i_9_4 < 2; ) {
         snakehead::shadow::safe_point();
@@ -145,11 +146,12 @@ void snk_h_top()
         const std::int64_t snk_h_v_i_18_26_end_1 = snakehead::range_block_end(snk_h_v_i_18_26, 2,
                                                                               1);
         for (; snk_h_v_i_18_26 < snk_h_v_i_18_26_end_1; snk_h_v_i_18_26++) {
-            snakehead::shadow::safe_point();
             // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
             snakehead::Int v_13 = ::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_18_26));
+            snakehead::shadow::root<6>(snk_roots_, v_13);
             SNK_CHECK(18);
             if (v_13 >= 0) {
+                snakehead::shadow::safe_point();
                 // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
                 snakehead::Int k_13 = ::snk::dict_eval_order::k(snakehead::small(snk_h_v_i_18_26));
                 SNK_CHECK(18);
@@ -163,7 +165,7 @@ void snk_h_top()
     snakehead::shadow::unroot<5>(snk_roots_);
     // L19: print(f, {str(k(i)): v(i) for i in range(2)})
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_19_9;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_19_9);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_19_9);
     for (std::int64_t snk_h_v_i_19_9 = 0; snk_h_v_i_19_9 < 2; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
@@ -180,8 +182,8 @@ void snk_h_top()
         }
     }
     snakehead::print(::snk::dict_eval_order::f, snk_h_comp_19_9);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_19_9);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_19_9);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

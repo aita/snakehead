@@ -17,9 +17,9 @@ f 63 68 17 getp
 92 25 o = get(k)
 95 26 q = getp(k)
 98 27 print(a == o, o == a, o == None, o != None, None == o, a != o, o == o)
-104 28 print(p == q, q == p, q == None, None != q)
-109 29 xs: list[A | None] = [o, None]
-113 30 print(None in xs, xs.count(None), a in xs, xs.index(None))
-f 72 129 21 main
-132 33 main()
-f 133 140 1 <module>
+103 28 print(p == q, q == p, q == None, None != q)
+107 29 xs: list[A | None] = [o, None]
+111 30 print(None in xs, xs.count(None), a in xs, xs.index(None))
+f 72 127 21 main
+130 33 main()
+f 131 138 1 <module>

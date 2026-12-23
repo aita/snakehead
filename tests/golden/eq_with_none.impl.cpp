@@ -95,14 +95,12 @@ void main()
             P* q = ::snk::eq_with_none::getp(snakehead::small(k));
             snakehead::shadow::root<4>(snk_roots_, q);
             SNK_CHECK(26);
-            snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a),
-                             snakehead::py_eq(o, static_cast<A*>(nullptr)),
-                             !snakehead::py_eq(o, static_cast<A*>(nullptr)), nullptr == o,
-                             !snakehead::py_eq(a, o), snakehead::py_eq(o, o));
+            snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a), o == nullptr,
+                             o != nullptr, o == nullptr, !snakehead::py_eq(a, o),
+                             snakehead::py_eq(o, o));
             snakehead::shadow::root<1>(snk_roots_, a);
             snakehead::shadow::root<3>(snk_roots_, o);
-            snakehead::print(p == q, snakehead::py_eq(q, p),
-                             snakehead::py_eq(q, static_cast<P*>(nullptr)), nullptr != q);
+            snakehead::print(p == q, snakehead::py_eq(q, p), q == nullptr, q != nullptr);
             snakehead::shadow::root<2>(snk_roots_, p);
             snakehead::shadow::root<4>(snk_roots_, q);
             snakehead::shadow::unroot<4>(snk_roots_);

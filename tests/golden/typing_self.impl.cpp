@@ -364,18 +364,22 @@ bool Shape_chain::snk_h_step(Shape*& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_chain", "typing_self.py", 45};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         node = self;
         while (node != nullptr) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L48: yield node
-            out = node;
+            snakehead::shadow::root<1>(snk_roots_, out = node);
             state = 1;
             return true;
         case 1:;

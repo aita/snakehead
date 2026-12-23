@@ -143,8 +143,7 @@ void snk_h_top()
             bool ne_1 = !snakehead::py_eq(snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr),
                                           ::snk::eq_with_none_fields::e);
             SNK_CHECK(33);
-            snakehead::print(eq_1, snk_u, ne_1,
-                             snakehead::py_eq(::snk::eq_with_none_fields::e, static_cast<E*>(nullptr)));
+            snakehead::print(eq_1, snk_u, ne_1, ::snk::eq_with_none_fields::e == nullptr);
         }
     }
     // L34: print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None, A(1)), A(1, None, A(1)) == A(1))

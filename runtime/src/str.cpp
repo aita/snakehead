@@ -1923,7 +1923,7 @@ namespace detail {
 // CPython's messages, for a spec made when the program runs.
 std::string spec_problem(char kind, std::string_view s)
 {
-    const char* type_name = kind == 'i' ? "int" : kind == 'f' ? "float" : "str";
+    const char* type_name = kind == 'i' ? "int" : kind == 'b' ? "bool" : kind == 'f' ? "float" : "str";
     const std::size_t n = s.size();
     std::size_t i = 0;
     auto is_align = [](char c) { return c == '<' || c == '>' || c == '=' || c == '^'; };
@@ -1961,6 +1961,10 @@ std::string spec_problem(char kind, std::string_view s)
         return "Invalid format specifier '" + std::string(s) + "' for object of type '" + type_name + "'";
     auto unknown = [&] { return std::string("Unknown format code '") + type + "' for object of type '" + type_name + "'"; };
     const std::string_view int_types = "bcdoxXn", float_types = "eEfFgGn%";
+    // (a separator is checked against the type before the value's kind is)
+    if (group != 0 && type != 0 && std::string_view("defgEG%F").find(type) == std::string_view::npos
+        && !(group == '_' && std::string_view("boxX").find(type) != std::string_view::npos))
+        return std::string("Cannot specify '") + group + "' with '" + type + "'.";
     if (kind == 's') {
         if (type != 0 && type != 's')
             return unknown();

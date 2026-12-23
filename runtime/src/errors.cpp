@@ -599,6 +599,7 @@ DynamicReprFn set_dynamic_repr(DynamicReprFn f)
     dyn_repr_hook = f;
     return before;
 }
+bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out) = nullptr;
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none
@@ -633,6 +634,12 @@ bool held_text_into(std::string& out, BaseException* e, bool as_str)
     return exception_str_into(out, e);
 }
 
+// The list a box holds: a typed object's, read as a list of Anys, is made anew at each read
+const void* list_identity(const Any& a)
+{
+    return a.type() == &FieldList::descriptor ? static_cast<const FieldList*>(a.object())->of : a.object();
+}
+
 // repr(a) of a value in args, as CPython writes it (see exception_str in any.hpp for the limits)
 bool any_repr_into(std::string& out, const Any& a)
 {
@@ -646,8 +653,8 @@ bool any_repr_into(std::string& out, const Any& a)
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
         out += repr(unbox_str(a)).view();
-    } else if (a.type() == &ListObject<Any>::descriptor) {
-        repr_guard guard(a.object());
+    } else if (a.type() == &ListObject<Any>::descriptor || a.type() == &FieldList::descriptor) {   // (the VM's own: the hook's)
+        repr_guard guard(list_identity(a));
         if (guard.running()) {
             out += "[...]";
             return true;

@@ -17,7 +17,7 @@
    - a for loop's targets: a hidden name each, the variables assigned from them first thing in
      the body, so that a typed iterable (a range) still runs typed;
    - in a class's __init__, `self.x = v`, the first for each x the class does not annotate:
-     `self.x: Any = v`.
+     `self.x: Any = v` (fields).
    A local read before it is assigned raises UnboundLocalError, as in CPython (local_declaration);
    a module variable read before it is assigned holds None, where CPython raises NameError. *)
 open Syntax
@@ -175,22 +175,68 @@ let dunder_ret = function
   | "__float__" -> Some "float"
   | _ -> None
 
-(* `self.x = v` in __init__: `self.x: Any = v`, the first for each x not in [annotated]. *)
-let fields annotated (body : A.stmt list) =
+(* The fields of self a target assigns (self.x, (self.x, y)). *)
+let rec self_targets (t : A.expr) =
+  match t.desc with
+  | A.Attribute ({ desc = A.Name "self"; _ }, x) -> [ x ]
+  | A.Tuple xs | A.List xs -> List.concat_map self_targets xs
+  | A.Starred x -> self_targets x
+  | _ -> []
+
+(* The fields of self a block assigns, in order; with [~surely], only those every path through it
+   assigns. *)
+let rec assigned_fields ~surely (body : A.stmt list) =
+  let block = assigned_fields ~surely in
+  let both a b = if surely then List.filter (fun x -> List.mem x b) a else a @ b in
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign (ts, _) -> List.concat_map self_targets ts
+      | A.If (_, a, b) -> both (block a) (block b)
+      | A.With (items, a) -> List.concat_map (fun (w : A.withitem) -> List.concat_map self_targets (Option.to_list w.optional_vars)) items @ block a
+      | A.For (t, _, a, b) -> if surely then block b else self_targets t @ block a @ block b
+      | A.While (_, a, b) -> if surely then block b else block a @ block b
+      | A.Try (a, hs, b, c) ->
+        List.fold_left (fun acc (h : A.handler) -> both acc (block h.hbody)) (block a @ block b) hs @ block c
+      | A.Match (_, cases) -> if surely then [] else List.concat_map (fun (c : A.match_case) -> block c.mbody) cases
+      | _ -> []) body
+
+(* The fields __init__ sets, declared Any (those of [annotated] excepted): the first `self.x = v` of
+   its own statements is `self.x: Any = v`; one that a statement's every path sets (an if's two
+   branches), or that is set again later, is declared None before it; one set on some paths only is
+   an attribute the object may not have, as in CPython (setattr(self, "x", v)), but an exception's
+   ([may_lack] false), which is None there. *)
+let fields ~may_lack annotated (body : A.stmt list) =
   let seen = ref annotated in
-  let rec block b = List.map stmt b
-  and stmt (s : A.stmt) =
+  let self_attr loc x = A.mk (A.Attribute (A.mk (A.Name "self") loc, x)) loc in
+  let declare loc x = seen := x :: !seen; { A.s = A.AnnAssign (self_attr loc x, any_ann loc, Some (none loc), false); sloc = loc } in
+  let rec set_attrs lacked (s : A.stmt) =
+    let block = List.map (set_attrs lacked) in
     match s.s with
-    | A.Assign ([ ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, x); _ } as t) ], v) when not (List.mem x !seen) ->
-      seen := x :: !seen;
-      { s with s = A.AnnAssign (t, any_ann t.loc, Some v, false) }
+    | A.Assign ([ { desc = A.Attribute ({ desc = A.Name "self"; _ } as o, x); loc } ], v) when List.mem x lacked ->
+      { s with s = A.Expr (A.mk (A.Call (A.mk (A.Name "setattr") loc, [ o; A.mk (A.Constant (A.Str x)) loc; v ], [])) loc) }
     | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
     | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
     | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
     | A.With (items, a) -> { s with s = A.With (items, block a) }
     | A.Try (a, hs, b, c) -> { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block c) }
+    | A.Match (e, cases) -> { s with s = A.Match (e, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
     | _ -> s in
-  block body
+  let unseen xs = List.sort_uniq compare (List.filter (fun x -> not (List.mem x !seen)) xs) in
+  let rec go = function
+    | [] -> []
+    | ({ A.s = A.Assign ([ ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, x); _ } as t) ], v); _ } as s) :: rest when not (List.mem x !seen) ->
+      seen := x :: !seen;
+      let s = { s with A.s = A.AnnAssign (t, any_ann t.loc, Some v, false) } in
+      s :: go rest
+    | s :: rest ->
+      let sure = unseen (assigned_fields ~surely:true [ s ]) in
+      let later = assigned_fields ~surely:true rest in
+      let some = List.filter (fun x -> not (List.mem x sure)) (unseen (assigned_fields ~surely:false [ s ])) in
+      let again, lacked = List.partition (fun x -> not may_lack || List.mem x later) some in
+      let decls = List.map (declare s.sloc) (sure @ again) in
+      let s = if lacked = [] then s else set_attrs lacked s in
+      decls @ s :: go rest in
+  go body
 
 (* Whether a body returns a value or yields (not looking into nested functions and classes);
    with [~only_yield], whether it yields *)
@@ -222,8 +268,14 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
 
-let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
-  let ann (x : A.arg) = match x.annotation with Some _ -> x | None -> { x with annotation = Some (any_ann x.aloc) } in
+(* The hidden parameter of a `*args` or `**kwargs` *)
+let packed_name n = "_dyn_" ^ n
+
+let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+  let ann (x : A.arg) = match x.annotation with
+    | Some _ -> x
+    | None when is_method && f.fname = "__format__" -> { x with annotation = Some (A.mk (A.Name "str") x.aloc) }
+    | None -> { x with annotation = Some (any_ann x.aloc) } in
   let a = f.fargs in
   let posonly, args =
     match (is_method, a.posonlyargs, a.args) with
@@ -232,8 +284,12 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
       ([], [ self; { spec with annotation = Some (A.mk (A.Name "str") spec.aloc) } ])
     | true, [], self :: rest -> ([], self :: List.map ann rest)
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
-  let fargs = { a with posonlyargs = posonly; args; vararg = Option.map ann a.vararg; kwonlyargs = List.map ann a.kwonlyargs;
-                       kwarg = Option.map ann a.kwarg } in
+  (* *args and **kwargs without annotations: Anys in the body, set from hidden parameters (a
+     tuple[Any, ...] and a dict[str, Any]) *)
+  let packed = List.filter (fun (x : A.arg) -> x.annotation = None) (Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let hide (x : A.arg) = if x.annotation = None then { x with name = packed_name x.name } else x in
+  let fargs = { a with posonlyargs = posonly; args; vararg = Option.map (fun x -> ann (hide x)) a.vararg;
+                       kwonlyargs = List.map ann a.kwonlyargs; kwarg = Option.map (fun x -> ann (hide x)) a.kwarg } in
   let falls = ref [] in
   let returns = match f.returns with
     | Some r -> Some r
@@ -252,13 +308,16 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
           | t -> A.mk (A.Name t) loc) in
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
+  let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
   let declared = to_declare ~params f.body in
-  let body = loops declared (nested f.body) in
-  let body = if is_method && f.fname = "__init__" then fields class_fields body else body in
+  let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
+  let body = if is_method && f.fname = "__init__" then fields ~may_lack class_fields body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
-  { f with fargs; returns; body = decls @ body @ !falls }
+  let unpacked = List.map (fun (x : A.arg) ->
+      { A.s = A.AnnAssign (A.mk (A.Name x.name) x.aloc, any_ann x.aloc, Some (A.mk (A.Name (packed_name x.name)) x.aloc), true); sloc = x.aloc }) packed in
+  { f with fargs; returns; body = unpacked @ decls @ body @ !falls }
 
 (* the functions and classes inside a block *)
 and nested (body : A.stmt list) = List.map nested_stmt body
@@ -275,13 +334,31 @@ and nested_stmt (s : A.stmt) =
   | _ -> s
 
 and cls (c : A.classdef) : A.classdef =
+  (* class C(object): object is every class's base *)
+  let c = { c with bases = List.filter (fun (b : A.expr) -> b.desc <> A.Name "object") c.bases } in
   let annotated = List.concat_map (fun (s : A.stmt) ->
       match s.s with A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> [ n ] | _ -> []) c.cbody in
+  let may_lack = not (List.exists (fun (b : A.expr) -> match b.desc with
+      | A.Name n | A.Attribute (_, n) ->
+        List.exists (fun suffix -> String.ends_with ~suffix n) [ "Error"; "Exception"; "Warning"; "Exit"; "Interrupt"; "Iteration" ]
+      | _ -> false) c.bases) in
+  (* Base.__init__(self, ...) as super().__init__(...), where Base is the one base *)
+  let base = match c.bases with [ { desc = A.Name b; _ } ] -> Some b | _ -> None in
+  let rec base_init (s : A.stmt) =
+    let block = List.map base_init in
+    match s.s with
+    | A.Expr ({ desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ } as n, "__init__"); _ } as at, { desc = A.Name "self"; _ } :: args, kws); _ } as e)
+      when Some b = base ->
+      let super = { n with desc = A.Call ({ n with desc = A.Name "super" }, [], []) } in
+      { s with s = A.Expr { e with desc = A.Call ({ at with desc = A.Attribute (super, "__init__") }, args, kws) } }
+    | A.If (t, a, b) -> { s with s = A.If (t, block a, block b) }
+    | _ -> s in
   let cbody = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
+        let f = if f.fname = "__init__" then { f with body = List.map base_init f.body } else f in
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
-        { s with s = A.FunctionDef (func ~is_method:(not static) ~class_fields:annotated f) }
+        { s with s = A.FunctionDef (func ~is_method:(not static) ~may_lack ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
       | _ -> s) c.cbody in
   { c with cbody }
@@ -305,15 +382,33 @@ let rec has_generator (body : A.stmt list) =
       | A.With (_, a) -> has_generator a
       | _ -> false) body
 
+(* Whether a generator expression is anywhere in the module (Check.dyn_genexp annotates its generator
+   -> Iterator[Any] too) *)
+let has_genexp (m : A.module_) =
+  let rec e (x : A.expr) = (match x.desc with A.GeneratorExp _ -> true | _ -> false) || List.exists e (Ast_walk.children x) in
+  let rec s (x : A.stmt) =
+    List.exists e (Ast_walk.stmt_exprs x)
+    || (match x.s with
+        | A.FunctionDef f -> List.exists s f.body
+        | A.ClassDef c -> List.exists s c.cbody
+        | _ -> List.exists (List.exists s) (Ast_walk.blocks x)) in
+  List.exists s m.body
+
 (* The class attributes of a module's classes (class C: x = 1): module variables
    _dyncls_C__x, assigned after the class, which the VM finds by the object's class and its bases
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
 let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
 
+(* An Enum's assignments are its members *)
+let is_enum (c : A.classdef) =
+  List.exists (fun (b : A.expr) -> match b.desc with
+      | A.Name n | A.Attribute (_, n) -> List.mem n [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
+      | _ -> false) c.bases
+
 let class_attrs (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
-      | A.ClassDef c ->
+      | A.ClassDef c when not (is_enum c) ->
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)
@@ -325,6 +420,14 @@ let class_attrs (body : A.stmt list) =
         if attrs = [] then [ s ]
         else
           let cbody = if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest in
+          (* a value may read the attributes before it (b = a) *)
+          let seen = ref [] in
+          let attrs = List.map (fun (n, v, sloc) ->
+              let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
+                  | A.Name x when List.mem x !seen -> { e with desc = A.Name (class_attr_global c.cname x) }
+                  | _ -> e) v in
+              seen := n :: !seen;
+              (n, v, sloc)) attrs in
           { s with s = A.ClassDef { c with cbody } }
           :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body
@@ -343,7 +446,7 @@ let module_ (m : A.module_) : A.module_ =
   let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
-  let import = import "typing" "Any" @ (if has_generator m.body then import "collections.abc" "Iterator" else []) in
+  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op

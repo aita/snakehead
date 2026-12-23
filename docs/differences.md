@@ -135,8 +135,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   is not CPython's, at its outermost operation (`Types.warn_wrapped`, from `Builtins.int_binop`
   and unary minus: SPEC.md 8.1 item 20).
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
-  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace" and
-  "backslashreplace" are applied). By `Passes.cpython_diffs`
+  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace",
+  "backslashreplace" and "surrogatepass" are applied). By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting
@@ -155,9 +155,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- In dynamic code (`# snakehead: dynamic`), `o.__exit__(...)` on an object of unknown type fails
-  on the C++ path when some parameters of that `__exit__` are annotated; a `with`, and an
-  `__exit__` without annotations, run. `snakehead vm` runs all of them.
+- In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
+  `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
+  TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
 - `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
   class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
@@ -189,6 +189,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython sends); `StopIteration.value`
   (typeshed types it `Any`: it waits on `Any` narrowed where written); a generator nested in
   a method or a generic function, or sharing a variable assigned again or `nonlocal`.
+- Assignment expressions (`x := e`) in a class body, a default value, a decorator or a class's
+  bases, and in a form the checker decides when compiling.
 - Coroutines beyond the supported part (each waits on a decision): async generators and `async
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a

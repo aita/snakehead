@@ -5,27 +5,27 @@ file composed_names.cppm composed_names.py
 98 17 def gen(self) -> Iterator[int]:
 file composed_names.impl.cpp composed_names.py
 0 41 main()
-45 18 yield 1
-55 19 yield 2
-c 36 67 17 Foo_gen
-106 17 def gen(self) -> Iterator[int]:
-f 107 112 17 gen
-115 22 def enum_case() -> str:
-120 23 _Suit_str = 1
-123 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
-f 116 128 22 enum_case
-131 27 def generator_case() -> int:
-136 28 Foo_gen = 5
-137 29 total = Foo_gen
-139 30 for x in Foo().gen():
-148 31 total += x
-152 30 for x in Foo().gen():
-154 32 return total
-f 132 155 27 generator_case
-158 35 def main() -> None:
-165 36 print(enum_case())
-174 37 print(generator_case())
-f 159 178 35 main
-181 12 def __str__(self) -> str:
-186 13 return "suit " + self.name.lower()
-f 182 187 12 Suit_str_
+48 18 yield 1
+59 19 yield 2
+c 36 72 17 Foo_gen
+111 17 def gen(self) -> Iterator[int]:
+f 112 117 17 gen
+120 22 def enum_case() -> str:
+125 23 _Suit_str = 1
+128 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
+f 121 133 22 enum_case
+136 27 def generator_case() -> int:
+141 28 Foo_gen = 5
+142 29 total = Foo_gen
+144 30 for x in Foo().gen():
+153 31 total += x
+157 30 for x in Foo().gen():
+159 32 return total
+f 137 160 27 generator_case
+163 35 def main() -> None:
+170 36 print(enum_case())
+179 37 print(generator_case())
+f 164 183 35 main
+186 12 def __str__(self) -> str:
+191 13 return "suit " + self.name.lower()
+f 187 192 12 Suit_str_
