@@ -109,6 +109,17 @@ std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::varian
     return {"", "//", name.slice(2, snakehead::len(name))};
 }
 
+// L95: def basename(p: StrPath) -> str:
+// Returns the final component of a pathname
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+{
+    snakehead::str name = ::snk::snakehead_files::fspath(p);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<1>(snk_roots_, name);
+    return name.slice(name.rfind("/") + 1, snakehead::len(name));
+}
+
 // L101: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)

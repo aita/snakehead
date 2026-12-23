@@ -302,7 +302,7 @@ struct SpecialFileError : snakehead::OSError {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L420: class usage:
+// L423: class usage:
 // What disk_usage() gives.
 struct snk_h_type_usage : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -311,10 +311,10 @@ struct snk_h_type_usage : snakehead::Object {
     snakehead::Int used{};
     snakehead::Int free{};
 
-    // L423: def __init__(self, total: int, used: int, free: int) -> None:
+    // L426: def __init__(self, total: int, used: int, free: int) -> None:
     SNK_SMALL void init_(snakehead::Int total, snakehead::Int used, snakehead::Int free);
 
-    // L428: def __repr__(self) -> str:
+    // L431: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -522,7 +522,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
             bool ignore_errors = false,
             snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str, snakehead::BaseException*)> onexc = nullptr);
 
-// L345: def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
+// L348: def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
 // Recursively move a file or directory to another location. This is
 // similar to the Unix "mv" command. Return the file or directory's
 // destination.
@@ -558,14 +558,14 @@ snakehead::str move(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 
 namespace snk::shutil {
 
-// L410: def _destinsrc(src: str, dst: str) -> bool:
+// L413: def _destinsrc(src: str, dst: str) -> bool:
 bool _destinsrc(snakehead::str src, snakehead::str dst);
 
 }  // namespace snk::shutil
 
 export namespace snk::shutil {
 
-// L432: def disk_usage(path: StrPath) -> usage:
+// L435: def disk_usage(path: StrPath) -> usage:
 // Return disk usage statistics about the given path.
 //
 // Returned value is an object with attributes 'total', 'used' and
@@ -576,14 +576,14 @@ snk_h_type_usage* disk_usage(std::variant<::snk::snakehead_files::PathLike*, sna
 
 namespace snk::shutil {
 
-// L446: def _size_of(name: str) -> int:
+// L449: def _size_of(name: str) -> int:
 snakehead::Int _size_of(snakehead::str name);
 
 }  // namespace snk::shutil
 
 export namespace snk::shutil {
 
-// L453: def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
+// L456: def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
 // Get the size of the terminal window.
 //
 // For each of the two dimensions, the environment variable, COLUMNS
@@ -609,14 +609,14 @@ export namespace snk::shutil {
 
 namespace snk::shutil {
 
-// L496: def _access_check(fn: str, mode: int) -> bool:
+// L499: def _access_check(fn: str, mode: int) -> bool:
 bool _access_check(snakehead::str fn, snakehead::Int mode);
 
 }  // namespace snk::shutil
 
 export namespace snk::shutil {
 
-// L500: def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
+// L503: def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
 // Given a command, mode, and a PATH string, return the path which
 // conforms to the given mode on the PATH, or None if there is no such
 // file.

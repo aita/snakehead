@@ -330,6 +330,9 @@ def rmtree(path: StrPath, ignore_errors: bool = False, *,
                 # (as CPython's walk by descriptors names it: the directory)
                 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
             raise e
+        if what == "u" and sys.platform != "win32":
+            # (likewise: by its name in the directory)
+            e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
         if what == "r":
             # (what onexc did about something in it may have been enough)
             try:

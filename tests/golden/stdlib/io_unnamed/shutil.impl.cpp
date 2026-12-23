@@ -1126,7 +1126,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     // L314: n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
     SNK_ROOTS(snakehead::ctx(), decltype(path), decltype(onexc), snakehead::bytes, snakehead::Int,
               snakehead::bytes, snakehead::list<snakehead::bytes>, snakehead::bytes, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::OSError*, snakehead::Int);
+              snakehead::Int, snakehead::str, snakehead::OSError*, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, onexc);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(::snk::snakehead_files::fspath(path));
@@ -1162,6 +1162,9 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     //                   # (as CPython's walk by descriptors names it: the directory)
     //                   raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
     //               raise e
+    //           if what == "u" and sys.platform != "win32":
+    //               # (likewise: by its name in the directory)
+    //               e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
     //           if what == "r":
     //               # (what onexc did about something in it may have been enough)
     //               try:
@@ -1228,13 +1231,28 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
             // L332: raise e
             SNK_RAISE(e, 332);
         }
+        if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
+            // L335: e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+            snakehead::str tmp_6 = note.slice(1, space).decode_ascii();
+            snakehead::shadow::root<8>(snk_roots_, space);
+            SNK_CHECK(335);
+            snakehead::Int tmp_7 = snakehead::parse_int(tmp_6);
+            snakehead::shadow::root<12>(snk_roots_, tmp_7);
+            SNK_CHECK(335);
+            snakehead::str basename_1 = ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*,
+                                                                  snakehead::str>{std::in_place_index<1>, failed});
+            SNK_CHECK(335);
+            snakehead::shadow::root<10>(snk_roots_,
+                                        e = ::snk::snakehead_files::path_error(tmp_7, basename_1));
+            SNK_CHECK(335);
+        }
         if (what == "r") {
             snakehead::try_(
                 [&] {
                     SNK_LIB_FRAME(void);
                     ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*,
                                      snakehead::str>{std::in_place_index<1>, failed});
-                    SNK_CHECK(336);
+                    SNK_CHECK(339);
                     continuing = true;
                 },
                 snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {

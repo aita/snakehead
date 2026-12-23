@@ -1870,35 +1870,37 @@ file shutil.impl.cpp ../../stdlib/shutil.py
 803 316 raise os_error(n)
 807 317 if n == 0 or ignore_errors:
 808 318 return
-834 319 for note in taken(n).split(b"\0"):
-848 320 if not note:
-849 321 continue
-851 322 what = chr(note[0])
-854 323 space = note.find(b" ")
-856 324 failed = decode_name(note[space + 1:])
-861 325 e = path_error(int(note[1:space].decode("ascii")), failed)
-869 326 if what == "i":
-870 327 e = OSError("Cannot call rmtree on a symbolic link")
-873 328 if onexc is None:
-874 329 if what == "u" and sys.platform != "win32":
-876 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
-891 332 raise e
-893 333 if what == "r":
-894 335 try:
-897 336 os.rmdir(failed)
-900 337 continue
-l 895 901
-904 339 continue
-l 902 905
-908 341 e = again
-l 906 909
-910 335 try:
-914 342 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-926 2 """Utility functions for copying and archiving files and directory trees.
-931 12 import fnmatch
-933 13 import os
-935 23 _BUFSIZE = 256 * 1024
-939 2 """Utility functions for copying and archiving files and directory trees.
+837 319 for note in taken(n).split(b"\0"):
+851 320 if not note:
+852 321 continue
+854 322 what = chr(note[0])
+857 323 space = note.find(b" ")
+859 324 failed = decode_name(note[space + 1:])
+864 325 e = path_error(int(note[1:space].decode("ascii")), failed)
+872 326 if what == "i":
+873 327 e = OSError("Cannot call rmtree on a symbolic link")
+876 328 if onexc is None:
+877 329 if what == "u" and sys.platform != "win32":
+879 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+894 332 raise e
+896 333 if what == "u" and sys.platform != "win32":
+898 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+911 336 if what == "r":
+912 338 try:
+915 339 os.rmdir(failed)
+918 340 continue
+l 913 919
+922 342 continue
+l 920 923
+926 344 e = again
+l 924 927
+928 338 try:
+932 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
+944 2 """Utility functions for copying and archiving files and directory trees.
+949 12 import fnmatch
+951 13 import os
+953 23 _BUFSIZE = 256 * 1024
+957 2 """Utility functions for copying and archiving files and directory trees.
 file tempfile.cppm ../../stdlib/tempfile.py
 299 223 class _Doomed:
 319 242 class NamedBinaryFile(BufferedRandom):

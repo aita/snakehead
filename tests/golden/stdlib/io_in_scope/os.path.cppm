@@ -50,6 +50,10 @@ SNK_SMALL snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, sn
 SNK_SMALL std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                           snakehead::str> p);
 
+// L86: def basename(p: StrPath) -> str:
+// Returns the final component of a pathname
+snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+
 // L91: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);

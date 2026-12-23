@@ -260,6 +260,7 @@ join: noraise; may allocate: line 42 allocates a str
 split: may raise MemoryError, OverflowError; may allocate: line 52 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 splitdrive: noraise; noalloc
 splitroot: noraise; may allocate: line 91 allocates a str
+basename: noraise; may allocate: line 98 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 dirname: may raise MemoryError, OverflowError; may allocate: line 103 calls split, which makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 52)
 ismount: may raise Exception, LookupError, ValueError, UnicodeDecodeError, MemoryError, OverflowError, UnicodeEncodeError, IndexError, KeyError, TypeError, NotImplementedError, BaseException; may allocate: line 109 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 expanduser: noraise; may allocate: line 130 calls Environ.get, which calls Environ._key, which allocates a str (line 126)
@@ -278,6 +279,7 @@ $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may all
 join: may raise IndexError; may allocate: line 56 calls join, which allocates a str (line 48)
 splitdrive: noraise; may allocate: line 76 calls splitdrive, which allocates a str (line 70)
 splitroot: noraise; may allocate: line 83 calls splitroot, which allocates a str (line 78)
+basename: may raise IndexError; may allocate: line 88 calls basename, which calls split, which calls splitroot, which allocates a str (line 78)
 dirname: may raise IndexError, MemoryError, OverflowError; may allocate: line 93 calls dirname, which calls split, which calls splitroot, which allocates a str (line 78)
 ismount: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, MemoryError, OverflowError, UnicodeEncodeError, TypeError, NotImplementedError, BaseException; may allocate: line 98 calls ismount, which calls splitroot, which allocates a str (line 78)
 expanduser: may raise IndexError; may allocate: line 104 calls expanduser, which allocates a str (line 173)

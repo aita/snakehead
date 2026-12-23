@@ -256,6 +256,7 @@ $init: may raise Exception; may allocate: line 21 makes an int that has no range
 join: noraise; may allocate: line 42 allocates a str
 split: may raise MemoryError, OverflowError; may allocate: line 52 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 splitroot: noraise; may allocate: line 91 allocates a str
+basename: noraise; may allocate: line 98 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 dirname: may raise MemoryError, OverflowError; may allocate: line 103 calls split, which makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 52)
 expanduser: noraise; may allocate: line 130 calls Environ.get, which calls Environ._key, which allocates a str (line 126)
 _is_word: noraise; noalloc
@@ -271,6 +272,7 @@ $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may all
 [../../stdlib/os/path.py]
 join: may raise IndexError; may allocate: line 56 calls join, which allocates a str (line 48)
 split: may raise IndexError, MemoryError, OverflowError; may allocate: line 62 calls split, which calls splitroot, which allocates a str (line 78)
+basename: may raise IndexError; may allocate: line 88 calls basename, which calls split, which calls splitroot, which allocates a str (line 78)
 dirname: may raise IndexError, MemoryError, OverflowError; may allocate: line 93 calls dirname, which calls split, which calls splitroot, which allocates a str (line 78)
 expanduser: may raise IndexError; may allocate: line 104 calls expanduser, which allocates a str (line 173)
 expandvars: may raise IndexError; may allocate: line 110 calls expandvars, which allocates a list (line 202)

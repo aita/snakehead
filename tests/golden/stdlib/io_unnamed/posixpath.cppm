@@ -57,6 +57,11 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::sn
 std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                                      snakehead::str> p);
 
+// L95: def basename(p: StrPath) -> str:
+// Returns the final component of a pathname
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
+
 // L101: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);

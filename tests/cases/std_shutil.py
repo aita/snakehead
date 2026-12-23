@@ -118,10 +118,15 @@ def main() -> None:
             write(ROOT + "/fixed/" + name, name)
         for name in ["b", "d/in"]:
             os.chmod(ROOT + "/fixed/" + name, 0o500)
-        attempt("fixed", lambda: removed(ROOT + "/fixed"))
+        write(ROOT + "/stuck/b/x", "x")
+        os.chmod(ROOT + "/stuck/b", 0o500)
+        attempt("stuck", lambda: removed(ROOT + "/stuck"))   # (one failure: which is first is the system's order)
+        if os.path.exists(ROOT + "/stuck"):
+            os.chmod(ROOT + "/stuck/b", 0o700)
+        told: list[str] = []
+        shutil.rmtree(ROOT + "/fixed", onexc=lambda function, path, e: told.append(f"{path} {type(e).__name__} {e}"))
+        print(sorted(told))
         if os.path.exists(ROOT + "/fixed"):
-            print(tree(ROOT + "/fixed"))
-            shutil.rmtree(ROOT + "/fixed", onexc=failed)
             print(tree(ROOT + "/fixed"))
             for name in ["b", "d/in"]:
                 if os.path.exists(ROOT + "/fixed/" + name):

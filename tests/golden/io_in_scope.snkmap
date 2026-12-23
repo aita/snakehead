@@ -1600,133 +1600,138 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 106 90 if not name.startswith("//") or name.startswith("///"):
 107 91 return "", "/", name[1:]
 109 92 return "", "//", name[2:]
-114 101 def dirname(p: StrPath) -> str:
-120 103 return split(p)[0]
-128 121 def expanduser(path: StrPath) -> str:
-130 124 name = fspath(path)
-135 125 if not name.startswith("~"):
-136 126 return name
-138 127 i = name.find("/", 1)
-140 128 if i < 0:
-141 129 i = len(name)
-143 130 home = environ.get("HOME")
-147 131 if i != 1 or home is None:
-148 132 return name
-150 133 expanded = home.rstrip("/") + name[i:]
-154 134 return expanded if expanded else "/"
-162 137 def _is_word(c: str) -> bool:
-164 138 return c == "_" or (c.isascii() and c.isalnum())
-174 141 def expandvars(path: StrPath) -> str:
-176 144 name = fspath(path)
-182 145 if "$" not in name:
-183 146 return name
-185 147 parts: list[str] = []
-187 148 i = 0
-189 149 n = len(name)
-190 150 while i < n:
-191 151 if name[i] != "$":
-192 152 parts.append(name[i])
-193 153 i += 1
-194 154 continue
-200 155 if i + 1 < n and name[i + 1] == "{":
-201 156 end = name.find("}", i + 2)
-202 157 if end < 0:
-203 158 parts.append(name[i:])
-205 159 break
-207 160 variable = name[i + 2 : end]
-209 161 end += 1
-211 163 end = i + 1
-212 164 while end < n and _is_word(name[end]):
-213 165 end += 1
-215 166 variable = name[i + 1 : end]
-218 167 value = environ.get(variable)
-223 168 parts.append(name[i:end] if value is None else value)
-228 169 i = end
-231 170 return "".join(parts)
-236 173 def normpath(path: StrPath) -> str:
-239 175 name = fspath(path)
-240 176 if not name:
-241 177 return "."
-247 178 root = splitroot(name)[1]
-250 179 kept: list[str] = []
-259 180 for part in name.split("/"):
-265 181 if not part or part == ".":
-266 182 continue
-268 183 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-269 184 kept.append(part)
-270 185 elif kept:
-271 186 kept.pop()
-276 187 whole = root + "/".join(kept)
-278 188 return whole if whole else "."
-283 191 def abspath(path: StrPath) -> str:
-287 193 name = fspath(path)
-291 194 if not name.startswith("/"):
-293 195 name = join(getcwd(), name)
-301 196 return normpath(name)
-309 291 def exists(path: StrPath | int) -> bool:
-316 293 try:
-319 294 stat(path)
-l 317 321
-323 296 return False
-l 322 325
-326 293 try:
-329 297 return True
-334 300 def lexists(path: StrPath) -> bool:
-341 302 try:
-344 303 lstat(path)
-l 342 346
-348 305 return False
-l 347 350
-351 302 try:
-354 306 return True
-359 318 def isdir(s: StrPath | int) -> bool:
-367 320 try:
-371 321 st = stat(s)
-l 368 374
-376 323 return False
-l 375 378
-379 320 try:
-382 324 return st.st_mode & 0o170000 == 0o040000
-387 327 def islink(path: StrPath) -> bool:
-395 329 try:
-399 330 st = lstat(path)
-l 396 402
-404 332 return False
-l 403 406
-407 329 try:
-410 333 return st.st_mode & 0o170000 == 0o120000
-415 336 def getsize(filename: StrPath | int) -> int:
-422 338 return stat(filename).st_size
-428 11 from errno import ELOOP, ENOTDIR
-433 14 from snakehead_osbase import environ, getcwd, lstat, readlink, stat, stat_result
-438 11 from errno import ELOOP, ENOTDIR
+114 95 def basename(p: StrPath) -> str:
+116 97 name = fspath(p)
+120 98 return name[name.rfind("/") + 1 :]
+125 101 def dirname(p: StrPath) -> str:
+131 103 return split(p)[0]
+139 121 def expanduser(path: StrPath) -> str:
+141 124 name = fspath(path)
+146 125 if not name.startswith("~"):
+147 126 return name
+149 127 i = name.find("/", 1)
+151 128 if i < 0:
+152 129 i = len(name)
+154 130 home = environ.get("HOME")
+158 131 if i != 1 or home is None:
+159 132 return name
+161 133 expanded = home.rstrip("/") + name[i:]
+165 134 return expanded if expanded else "/"
+173 137 def _is_word(c: str) -> bool:
+175 138 return c == "_" or (c.isascii() and c.isalnum())
+185 141 def expandvars(path: StrPath) -> str:
+187 144 name = fspath(path)
+193 145 if "$" not in name:
+194 146 return name
+196 147 parts: list[str] = []
+198 148 i = 0
+200 149 n = len(name)
+201 150 while i < n:
+202 151 if name[i] != "$":
+203 152 parts.append(name[i])
+204 153 i += 1
+205 154 continue
+211 155 if i + 1 < n and name[i + 1] == "{":
+212 156 end = name.find("}", i + 2)
+213 157 if end < 0:
+214 158 parts.append(name[i:])
+216 159 break
+218 160 variable = name[i + 2 : end]
+220 161 end += 1
+222 163 end = i + 1
+223 164 while end < n and _is_word(name[end]):
+224 165 end += 1
+226 166 variable = name[i + 1 : end]
+229 167 value = environ.get(variable)
+234 168 parts.append(name[i:end] if value is None else value)
+239 169 i = end
+242 170 return "".join(parts)
+247 173 def normpath(path: StrPath) -> str:
+250 175 name = fspath(path)
+251 176 if not name:
+252 177 return "."
+258 178 root = splitroot(name)[1]
+261 179 kept: list[str] = []
+270 180 for part in name.split("/"):
+276 181 if not part or part == ".":
+277 182 continue
+279 183 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
+280 184 kept.append(part)
+281 185 elif kept:
+282 186 kept.pop()
+287 187 whole = root + "/".join(kept)
+289 188 return whole if whole else "."
+294 191 def abspath(path: StrPath) -> str:
+298 193 name = fspath(path)
+302 194 if not name.startswith("/"):
+304 195 name = join(getcwd(), name)
+312 196 return normpath(name)
+320 291 def exists(path: StrPath | int) -> bool:
+327 293 try:
+330 294 stat(path)
+l 328 332
+334 296 return False
+l 333 336
+337 293 try:
+340 297 return True
+345 300 def lexists(path: StrPath) -> bool:
+352 302 try:
+355 303 lstat(path)
+l 353 357
+359 305 return False
+l 358 361
+362 302 try:
+365 306 return True
+370 318 def isdir(s: StrPath | int) -> bool:
+378 320 try:
+382 321 st = stat(s)
+l 379 385
+387 323 return False
+l 386 389
+390 320 try:
+393 324 return st.st_mode & 0o170000 == 0o040000
+398 327 def islink(path: StrPath) -> bool:
+406 329 try:
+410 330 st = lstat(path)
+l 407 413
+415 332 return False
+l 414 417
+418 329 try:
+421 333 return st.st_mode & 0o170000 == 0o120000
+426 336 def getsize(filename: StrPath | int) -> int:
+433 338 return stat(filename).st_size
+439 11 from errno import ELOOP, ENOTDIR
+444 14 from snakehead_osbase import environ, getcwd, lstat, readlink, stat, stat_result
+449 11 from errno import ELOOP, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 38 51 def join(a: StrPath, *p: StrPath) -> str:
 44 56 return ntpath.join(a, *p) if on_windows else posixpath.join(a, *p)
 62 59 def split(p: StrPath) -> tuple[str, str]:
 67 62 return ntpath.split(p) if on_windows else posixpath.split(p)
-85 91 def dirname(p: StrPath) -> str:
-89 93 return ntpath.dirname(p) if on_windows else posixpath.dirname(p)
-108 101 def expanduser(path: StrPath) -> str:
-113 104 return ntpath.expanduser(path) if on_windows else posixpath.expanduser(path)
-130 107 def expandvars(path: StrPath) -> str:
-135 110 return ntpath.expandvars(path) if on_windows else posixpath.expandvars(path)
-153 118 def abspath(path: StrPath) -> str:
-157 120 return ntpath.abspath(path) if on_windows else posixpath.abspath(path)
-174 2 """os.path: posixpath, or on Windows ntpath.
-178 13 import ntpath
-180 14 import posixpath
-182 29 from snakehead_osbase import on_windows
-184 31 curdir = "."
-185 32 pardir = ".."
-186 33 extsep = "."
-187 34 sep = "\\" if on_windows else "/"
-188 35 pathsep = ";" if on_windows else ":"
-189 36 defpath = ".;C:\\bin" if on_windows else "/bin:/usr/bin"
-190 37 altsep: str | None = "/" if on_windows else None
-193 38 devnull = "nul" if on_windows else "/dev/null"
-197 2 """os.path: posixpath, or on Windows ntpath.
+85 86 def basename(p: StrPath) -> str:
+89 88 return ntpath.basename(p) if on_windows else posixpath.basename(p)
+105 91 def dirname(p: StrPath) -> str:
+109 93 return ntpath.dirname(p) if on_windows else posixpath.dirname(p)
+128 101 def expanduser(path: StrPath) -> str:
+133 104 return ntpath.expanduser(path) if on_windows else posixpath.expanduser(path)
+150 107 def expandvars(path: StrPath) -> str:
+155 110 return ntpath.expandvars(path) if on_windows else posixpath.expandvars(path)
+173 118 def abspath(path: StrPath) -> str:
+177 120 return ntpath.abspath(path) if on_windows else posixpath.abspath(path)
+194 2 """os.path: posixpath, or on Windows ntpath.
+198 13 import ntpath
+200 14 import posixpath
+202 29 from snakehead_osbase import on_windows
+204 31 curdir = "."
+205 32 pardir = ".."
+206 33 extsep = "."
+207 34 sep = "\\" if on_windows else "/"
+208 35 pathsep = ";" if on_windows else ":"
+209 36 defpath = ".;C:\\bin" if on_windows else "/bin:/usr/bin"
+210 37 altsep: str | None = "/" if on_windows else None
+213 38 devnull = "nul" if on_windows else "/dev/null"
+217 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
 file os.impl.cpp ../../stdlib/os/__init__.py
 735 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
@@ -1865,35 +1870,37 @@ file shutil.impl.cpp ../../stdlib/shutil.py
 803 316 raise os_error(n)
 807 317 if n == 0 or ignore_errors:
 808 318 return
-834 319 for note in taken(n).split(b"\0"):
-848 320 if not note:
-849 321 continue
-851 322 what = chr(note[0])
-854 323 space = note.find(b" ")
-856 324 failed = decode_name(note[space + 1:])
-861 325 e = path_error(int(note[1:space].decode("ascii")), failed)
-869 326 if what == "i":
-870 327 e = OSError("Cannot call rmtree on a symbolic link")
-873 328 if onexc is None:
-874 329 if what == "u" and sys.platform != "win32":
-876 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
-891 332 raise e
-893 333 if what == "r":
-894 335 try:
-897 336 os.rmdir(failed)
-900 337 continue
-l 895 901
-904 339 continue
-l 902 905
-908 341 e = again
-l 906 909
-910 335 try:
-914 342 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-926 2 """Utility functions for copying and archiving files and directory trees.
-931 12 import fnmatch
-933 13 import os
-935 23 _BUFSIZE = 256 * 1024
-939 2 """Utility functions for copying and archiving files and directory trees.
+837 319 for note in taken(n).split(b"\0"):
+851 320 if not note:
+852 321 continue
+854 322 what = chr(note[0])
+857 323 space = note.find(b" ")
+859 324 failed = decode_name(note[space + 1:])
+864 325 e = path_error(int(note[1:space].decode("ascii")), failed)
+872 326 if what == "i":
+873 327 e = OSError("Cannot call rmtree on a symbolic link")
+876 328 if onexc is None:
+877 329 if what == "u" and sys.platform != "win32":
+879 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+894 332 raise e
+896 333 if what == "u" and sys.platform != "win32":
+898 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+911 336 if what == "r":
+912 338 try:
+915 339 os.rmdir(failed)
+918 340 continue
+l 913 919
+922 342 continue
+l 920 923
+926 344 e = again
+l 924 927
+928 338 try:
+932 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
+944 2 """Utility functions for copying and archiving files and directory trees.
+949 12 import fnmatch
+951 13 import os
+953 23 _BUFSIZE = 256 * 1024
+957 2 """Utility functions for copying and archiving files and directory trees.
 file tempfile.cppm ../../stdlib/tempfile.py
 299 223 class _Doomed:
 319 242 class NamedBinaryFile(BufferedRandom):

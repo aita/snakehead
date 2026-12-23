@@ -5,6 +5,7 @@ def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate;
 def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
 def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def ismount(path: PathLike | str) -> bool: may raise Exception, LookupError, ValueError, RecursionError, KeyboardInterrupt, UnicodeDecodeError, MemoryError, OverflowError, UnicodeEncodeError, IndexError, KeyError, TypeError, NotImplementedError, BaseException; may allocate; escapes path
 def expanduser(path: PathLike | str) -> str: may allocate; escapes path
@@ -20,4 +21,4 @@ def getsize(filename: PathLike | int | str) -> int: may raise Exception, Unicode
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface d795452204b26694bb91fce8a4df97ce
+cpp-interface 8674817ff5f071de3dd291c4b8778b10

@@ -80,6 +80,26 @@ SNK_SMALL std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(s
     return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::splitroot(p) : ::snk::posixpath::splitroot(p);
 }
 
+// L86: def basename(p: StrPath) -> str:
+// Returns the final component of a pathname
+snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+{
+    SNK_LIB_FRAME(snakehead::str);
+    // L88: return ntpath.basename(p) if on_windows else posixpath.basename(p)
+    snakehead::str value_1;
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (::snk::snakehead_osbase::on_windows) {
+        snakehead::str basename_1 = ::snk::ntpath::basename(p);
+        SNK_CHECK(88);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = basename_1);
+    } else {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = ::snk::posixpath::basename(p));
+    }
+    return value_1;
+}
+
 // L91: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)

@@ -4,6 +4,7 @@ imports errno_ snakehead_files snakehead_osbase
 def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
 def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def expanduser(path: PathLike | str) -> str: may allocate; escapes path
 def _is_word(c: str) -> bool: noalloc
@@ -16,4 +17,4 @@ def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError; ma
 def islink(path: PathLike | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
 def getsize(filename: PathLike | int | str) -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes filename
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface f459b72354d840fa9ad5e99ff5f8fda9
+cpp-interface 313d62868668d0668a8d2c7c47593b85
