@@ -240,6 +240,7 @@ let field_ty (t : ty) =
 (* A raw local's std::int64_t (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then (need "cstdint"; "std::int64_t")
+  else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 

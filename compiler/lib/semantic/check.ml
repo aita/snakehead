@@ -3234,6 +3234,7 @@ and builtin_zip fs loc args kws =
   if kws <> [] then error loc "zip() takes no keyword arguments here (strict= is not supported yet)";
   if args = [] then error loc "zip() takes at least one iterable here";
   let sources = List.map (fun a -> iter_source fs (check_expr fs a)) args in
+  List.iter (fun ((x : expr), t) -> if t = TNone then error x.loc "None in a tuple is not supported") sources;
   call_builtin (IterOp "zip") (TIter (TTuple (List.map snd sources))) loc (List.map fst sources)
 
 (* enumerate(xs, start=0): an iterator of (count, element) pairs. A for loop over it (and a
@@ -8298,7 +8299,10 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       let x = match y with
         | None when t = TNone -> mk None_ TNone v.loc
         | None -> error v.loc "a bare yield in a generator of %s: yield a value" (ty_name t)
-        | Some y -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y) in
+        | Some y -> (
+          match expect_ty y.loc ~target:t (check_expr fs ~expected:t y), t with
+          | { ty = TNone; _ } as x, TOptional _ -> { x with ty = t }   (* the null object, not a generator of None's value *)
+          | x, _ -> x) in
       (* the send type S, as mypy and ty type the yield: None for an
          Iterator[Y] or Iterable[Y], whose send() is not reachable; a resumption with None where
          S cannot hold it is a TypeError at run time (snakehead::take_sent, SPEC.md 7.4) *)
