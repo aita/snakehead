@@ -1071,7 +1071,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
-  | Neg _ when e.ty = TInt && not (Semantic.Types.const_exact e) ->
+  (* (one that is not a constant may still hold one past 64 bits: -(2**70 + n)) *)
+  | Neg _ when e.ty = TInt && Semantic.Check.const_value e <> None && not (Semantic.Types.const_exact e) ->
     let v = Option.get (Semantic.Check.const_value e) in   (* -(-2**63): wraps to itself *)
     ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
   | Neg a ->
