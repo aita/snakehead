@@ -2368,6 +2368,101 @@ bool try_getattr(Word v, std::string_view name, Word* out)
     return false;
 }
 
+// dir(v): v's attributes by name, sorted, as CPython's dir() has them (what the VM does not build
+// yet of a built-in type's too). methods: a method's name with "(" after it, for completion.
+std::vector<std::string> attribute_names(Word v, bool methods)
+{
+    struct Name {
+        std::string text;
+        bool method;
+    };
+    std::vector<Name> names;
+    auto add = [&](std::string_view text, bool method) { names.push_back({std::string(text), method}); };
+    auto words = [&](std::string_view s, bool method) {
+        for (std::size_t i = 0; i < s.size();) {
+            const std::size_t j = std::min(s.find(' ', i), s.size());
+            if (j > i)
+                add(s.substr(i, j - i), method);
+            i = j + 1;
+        }
+    };
+    auto of_builtin = [&](std::string_view type) {
+        words(snakehead::dyn::builtin_names(type), true);
+        for (Name& n : names)   // (its values)
+            for (const char* value : {"__doc__", "__class__", "real", "imag", "numerator", "denominator", "start", "stop", "step", "mapping"})
+                if (n.text == value)
+                    n.method = false;
+    };
+    auto of_class = [&](const VClass* c) {
+        of_builtin("object");
+        words("__dict__ __firstlineno__ __module__ __static_attributes__ __weakref__", false);
+        const Descriptor* base = c->descp;
+        while (c != nullptr) {
+            for (const auto& [name, f] : c->methods)
+                if (!name.empty() && name[0] != '$' && name.find('@') == std::string_view::npos)
+                    add(name, !is_property(c, name));
+            for (const auto& [name, kind] : c->members)
+                if (!name.empty() && name[0] != '$')
+                    add(name, kind == 1);
+            const std::size_t dot = c->link.rfind('.');
+            const std::string prefix = c->link.substr(0, dot + 1) + "_dyncls_" + c->link.substr(dot + 1) + "__";
+            for (const auto& [name, slot] : linker.globals)
+                if (name.starts_with(prefix))
+                    add(std::string_view(name).substr(prefix.size()), false);
+            base = c->descp->base;
+            c = base != nullptr && base->type != nullptr && base->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(base->type) : nullptr;
+        }
+        if (base != nullptr && is_subtype(base, &BaseException::descriptor)) {
+            words("__setstate__ add_note with_traceback", true);
+            words("__cause__ __context__ __dict__ __suppress_context__ __traceback__ args", false);
+        }
+    };
+    if (is_typebox(v)) {
+        const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+        const VClass* of = nullptr;
+        for (const auto& [n, c] : linker.classes)
+            if (c->descp == d)
+                of = c;
+        if (of != nullptr)
+            of_class(of);
+        else
+            of_builtin(snakehead::type_short_name(d));
+    } else if (const VClass* c = script_class(v)) {
+        of_class(c);
+        for (std::size_t i = 0; i < c->fields.size(); i++)
+            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && read_field(v.p, static_cast<std::uint32_t>(i), &w))
+                add(c->fields[i], false);
+        if (const int a = field_of(c, "<attrs>"); a >= 0 && fields_of(v.p)[a].p != nullptr)
+            for (const str& k : dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).keys())
+                add(k.view(), false);
+    } else if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype()) {
+        of_builtin("object");
+        words("__call__ __get__", true);
+        if (is_bound(v))
+            words("__func__ __self__", false);
+        else
+            words("__annotate__ __annotations__ __builtins__ __closure__ __code__ __defaults__ __dict__ __globals__ "
+                  "__kwdefaults__ __module__ __name__ __qualname__ __type_params__", false);
+    } else if (any_kind(v) == A_OBJ && v.p->type == &gen_class_gctype()) {
+        of_builtin("object");
+        words("__class_getitem__ __del__ __iter__ __next__ close send throw", true);
+        words("__name__ __qualname__ gi_code gi_frame gi_running gi_suspended gi_yieldfrom", false);
+    } else if (any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor)) {
+        of_builtin("object");
+        words("__setstate__ add_note with_traceback", true);
+        words("__cause__ __context__ __dict__ __suppress_context__ __traceback__ args", false);
+    } else {
+        of_builtin(any_type_name(v));
+    }
+    // (a name of both kinds, a field over a method, is a value)
+    std::sort(names.begin(), names.end(), [](const Name& x, const Name& y) { return x.text != y.text ? x.text < y.text : x.method < y.method; });
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < names.size(); i++)
+        if (i == 0 || names[i].text != names[i - 1].text)
+            out.push_back(methods && names[i].method ? names[i].text + "(" : names[i].text);
+    return out;
+}
+
 Word dyn_getattr(Word v, std::string_view name)
 {
     if (is_typebox(v)) {
@@ -4185,6 +4280,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         if (x[0].u == UNBOUND)
             throw_text<UnboundLocalError>("cannot access local variable '" + std::string(as_str(x[1]).view())
                                           + "' where it is not associated with a value");
+        return x[0];
+    }
+    if (name == "dir" || name == "members") {   // the prompt's dir(x), and what it completes x. with
+        const std::vector<std::string> names = attribute_names(x[0], name == "members");
+        x[0] = wp(new_list(K_W));   // (in the argument window: what a collection finds)
+        for (const std::string& s : names) {
+            const Word w = of_str(str(std::string_view(s)));
+            list_at<Word>(x[0].p).append(w);
+        }
         return x[0];
     }
     if (name == "defined") {   // a read of the prompt's variable that may not be bound (yet, or any more)

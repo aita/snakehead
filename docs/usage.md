@@ -195,7 +195,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   modules of the current directory.
 - In a terminal the REPL's prompt is an editor with the keys of CPython's (Emacs's): a block is edited
   as a whole, Up and Down go through its lines and then through the history, Ctrl-R searches it, a
-  pasted block stays as it is, empty lines too, and shows its last statement's value. The history is
+  pasted block stays as it is, empty lines too, and shows its last statement's value. Tab completes
+  names, a value's attributes, modules after `import`; a second Tab lists the choices. The history is
   in `$XDG_STATE_HOME/snakehead/repl_history` (`~/.local/state/...` without it, `%LOCALAPPDATA%` on
   Windows); `SNAKEHEAD_HISTORY` names another file, or none when it is empty. `TERM=dumb` turns the
   editor off.

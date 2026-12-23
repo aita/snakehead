@@ -575,6 +575,32 @@ for i in range(2):
     def q(): return i
 
 q()
+=== dir()
+dir(5)
+dir("a") == dir(str)
+dir([])
+class P:
+    k = 1
+    def __init__(self): self.x = 1
+    def m(self): pass
+    @property
+    def pr(self): return 1
+
+p = P()
+p.z = 5
+dir(p)
+dir(P)
+def f(): yield
+
+dir(f)
+dir(f())
+class E(ValueError): pass
+
+dir(E())
+dir(KeyError("a"))
+def dir(x): return 1
+
+dir(5)
 === typed: a function typed again with another result, a variable made by the first
 def g(n: int) -> int:
     return n

@@ -143,6 +143,9 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
 // whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
 // attribute_error tells from an attribute that is not built here yet
 bool builtin_attribute(const Any& a, std::string_view name);
+// and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
+// every object has; what every object has alone for a type that is none of those
+std::string builtin_names(std::string_view type);
 
 // a slice's (or find()'s) start or stop: None, or an int, one of any size at the end it is past
 Bound bound_of(const Any& a);

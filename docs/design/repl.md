@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
 does is meant.
 
-Status: sections 1 to 4 are built, but for `interrupt` and holding a value of any type (the Windows
+Status: sections 1 to 5 are built, but for `interrupt` and holding a value of any type (the Windows
 console's part of section 4 is written and not run yet); the others are in the order they are built in.
 
 ## 1. What a session is
@@ -117,11 +117,14 @@ escape sequences).
 
 ## 5. Completion
 
-Tab: after `import` and `from`, the modules (the standard ones, those of the current directory);
-after a dot, the attributes; else the keywords, the session's names and the built-ins. The value
-before the dot is evaluated only where that runs no code of the user's: names, attributes that are no
-properties, and constants. The device answers with the members its run-time type has (`dir`).
-One candidate is put in, several are listed under the line.
+Tab (`compiler/bin/complete.ml`): after `import` and `from`, the modules (the standard ones, those of
+the current directory); after `from m import` and after a module's dot, the names its file binds;
+after another dot, the attributes; else the keywords, the session's names and the built-ins. What the
+candidates have in common is put in, a function's name with its `(`; a Tab that adds nothing lists
+them under the text. Before a dot only names and attributes are evaluated (`a.b.`), which runs code
+where `b` is a property, as CPython's prompt does. The device answers by the value's run-time type,
+in a chunk of its own that changes nothing of the session. For what dynamic code holds no value of
+(an Enum's class) the definition's names are given.
 
 ## 6. dir(), help(), vars()
 

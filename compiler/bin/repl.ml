@@ -716,13 +716,13 @@ let run ~project ~device:cmd ~dynamic () =
         Error (List.hd (List.map (fun (s : A.stmt) -> s.sloc) p.body @ [ A.no_loc ]),
                Printf.sprintf "%s, which has a value already, would be a %s here and no longer a %s: use another name, or start again" name t (Hashtbl.find made n))
       | None -> Ok (p, (image, links, types)) in
-  let deliver (image, links, types) =
-    let outcome, _ = running device (fun () -> send device image) in
+  let deliver ?quiet (image, links, types) =
+    let outcome, output = running device (fun () -> send ?quiet device image) in
     if outcome <> Refused then begin
       List.iter (fun l -> Hashtbl.replace Vmgen.on_device l ()) links;
       List.iter (fun (n, t) -> Hashtbl.replace made n t) types
     end;
-    outcome in
+    (outcome, output) in
   let leave code =
     close_out dev_in;
     (* a board's serial line has no end of input: the device stops when it is told to *)
@@ -746,7 +746,7 @@ let run ~project ~device:cmd ~dynamic () =
     match result with
     | Error (l, msg) -> complain l msg; false
     | Ok (p, image) ->
-      match deliver image with
+      match fst (deliver image) with
       | Done ->
         if List.exists (fun (s : A.stmt) -> match s.s with A.Expr _ -> true | _ -> W.blocks s <> []) p.body then shown := true;
         state := p.after;
@@ -815,11 +815,91 @@ let run ~project ~device:cmd ~dynamic () =
       typed_chunk ~all:true chunk;
       flush stderr;
       by_lines () in
+  (* Tab: the names what is typed may go on with. The members of a value the device says, in a chunk of
+     its own that leaves no trace in the session; evaluating `a.b` runs the program's code where b is a
+     property, as CPython's prompt does. *)
+  let members base =
+    let line = !lines + 1 in
+    match Syntax.Parse.expr_of_string base 0 (String.length base) line 0 with
+    | exception Diag.Error _ -> []
+    | e ->
+      let l = { A.line; col = 0; end_line = line; end_col = 0 } in
+      let call f args = mk (A.Call (f, args, [])) l in
+      let joined = call (mk (A.Attribute (mk (A.Constant (A.Str "\n")) l, "join")) l) [ call (mk (A.Name Semantic.Dynamic.members_name) l) [ e ] ] in
+      let st s = { A.s; sloc = l } in
+      let ask = st (A.Try ([ st (A.Expr (call (mk (A.Name "print") l) [ joined ])) ],
+                           [ { A.htype = None; hname = None; hbody = [ st A.Pass ]; hloc = l } ], [], [])) in
+      match attempt (plan ~dynamic ~retype:[] !state [ ask ] ~first:line ~last:line) ~first:line ~last:line with
+      | Error _ -> []
+      | Ok (_, image) -> List.filter (( <> ) "") (String.split_on_char '\n' (snd (deliver ~quiet:true image))) in
+  (* the module the names `a.b` are; None: a value *)
+  let module_of base =
+    let st = !state in
+    let first, rest = match String.split_on_char '.' base with f :: r -> (f, r) | [] -> ("", []) in
+    let bound (c : cell) n = number c.numbers n = number st.numbers n in
+    List.find_map (fun (c : cell) -> match c.stmt.s with
+        | A.Import names -> List.find_map (fun (a : A.alias) ->
+            if import_name a = first && bound c first then
+              Some (String.concat "." ((match a.asname with Some _ -> a.aname | None -> first) :: rest)) else None) names
+        | A.ImportFrom (Some m, names, 0) -> List.find_map (fun (a : A.alias) ->
+            let sub = String.concat "." (m :: a.aname :: rest) in
+            if import_name a = first && bound c first && Complete.module_file sub <> None then Some sub else None) names
+        | _ -> None) st.cells in
+  let session_names () =
+    let st = !state in
+    let of_cell (c : cell) =
+      match c.kind with
+      | Def | Class -> if replaced st c then [] else [ c.name ^ "(" ]
+      | Typed_var -> if replaced st c then [] else [ c.name ]
+      | Import -> List.filter (fun n -> number c.numbers n = number st.numbers n) (W.import_names c.stmt)
+      | Code -> [] in
+    st.vars @ List.concat_map of_cell st.cells in
+  let candidates line =
+    match Complete.place line with
+    | Module (package, w) -> (w, Complete.modules_in package)
+    | From (m, w) -> (w, List.map (fun n -> List.hd (String.split_on_char '(' n)) (Complete.module_names m))
+    | Name w ->
+      let own = session_names () in
+      let hidden n = List.mem n own || List.mem (n ^ "(") own in
+      let builtins = List.filter (fun n -> not (hidden n)) Complete.builtins in
+      (w, own @ Complete.keywords @ List.map (fun n -> n ^ "(") builtins)
+    | Attribute (base, w) -> (
+      match module_of base with
+      | Some m -> (w, Complete.module_names m)
+      | None ->
+        match if dynamic then members base else [] with
+        | [] ->
+          (* (what dynamic code holds no value of, an Enum's class: what its definition says) *)
+          let st = !state in
+          (match List.find_opt (fun (c : cell) -> c.kind = Class && c.name = base && not (replaced st c)) st.cells with
+           | Some { stmt = { s = A.ClassDef k; _ }; _ } ->
+             (w, List.filter_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Some (f.fname ^ "(") | _ -> None) k.cbody
+                 @ Hashtbl.fold (fun n () acc -> n :: acc) (W.assigned_names (List.filter (fun (s : A.stmt) -> match s.s with A.FunctionDef _ -> false | _ -> true) k.cbody)) [])
+           | _ -> (w, []))
+        | names -> (w, names))
+    | Nothing -> ("", []) in
+  let complete (e : Lineedit.t) =
+    let start = Lineedit.line_start e.text e.pos in
+    let typed, names = candidates (String.sub e.text start (e.pos - start)) in
+    let names = Complete.choose typed names in
+    let more = Complete.common names in
+    if String.length more > String.length typed then begin
+      let rest = String.sub more (String.length typed) (String.length more - String.length typed) in
+      (* (a "(" that is there already is not put again) *)
+      let there = e.pos < String.length e.text && e.text.[e.pos] = '(' in
+      let n = String.length rest in
+      Lineedit.insert e (if there && rest.[n - 1] = '(' then String.sub rest 0 (n - 1) else rest)
+    end
+    else if List.length names > 1 then begin
+      let rows, cols = Tty.size () in
+      let text_rows = List.length (String.split_on_char '\n' e.text) in
+      e.message <- Complete.columns ~rows:(max 2 (rows - text_rows - 1)) ~cols names
+    end in
   let history_file = History.path () in
   let rec by_editor history =
     flush stdout;
     let opens line = extent line = Colon in
-    match Lineedit.read ~history ~finished ~opens ~complete:(fun _ -> ()) () with
+    match Lineedit.read ~history ~finished ~opens ~complete () with
     | None -> by_lines ()
     | Some End -> ()
     | Some Dropped -> print_endline "KeyboardInterrupt"; by_editor history

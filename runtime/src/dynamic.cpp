@@ -1052,6 +1052,15 @@ bool builtin_attribute(const Any& a, std::string_view name)
     return a.is_none() && object_names.find(word) != std::string_view::npos;
 }
 
+std::string builtin_names(std::string_view type)
+{
+    std::string names(object_names);
+    for (const auto& t : type_names)
+        if ((type == "bool" ? "int" : type) == t.type)
+            names += t.names;
+    return names;
+}
+
 void attribute_error(const Any& a, std::string_view name)
 {
     if (builtin_attribute(a, name))   // one CPython has: never its AttributeError
