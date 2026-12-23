@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Values, heaps, and the interpreter's helpers
 
     What [Semantics] evaluates with: the values, a frame's store, the heap of objects, and the

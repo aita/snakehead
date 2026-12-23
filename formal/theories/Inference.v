@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Type inference for locals and list literals
 
     The compiler infers the types of unannotated locals; this is a proved counterpart on the core

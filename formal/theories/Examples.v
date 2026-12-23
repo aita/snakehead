@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Examples: the interpreter against CPython, and the checker at work *)
 
 From Stdlib Require Import ZArith List Bool PrimFloat Uint63.

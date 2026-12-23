@@ -5,7 +5,7 @@
    there). *)
 [@@@warning "@4@8@11@12"]
 (* The compiler's HIR in the terms of the HIR the Rocq proofs are about (formal/theories), and the
-   verified checker and interpreter run on it: `snakehead check --formal`, `snakehead interp`.
+   verified checker and interpreter run on it: `snakehead-formal check` and `interp`.
 
    The Rocq HIR is a slice of the compiler's: int, bool, None, str, plain classes of those fields with
    `C | None` and their methods, module functions, if / while / try and the built-in exceptions it models. A
@@ -16,7 +16,7 @@
    compiler accepted that the proofs do not cover (the checker is stricter in places, e.g. a
    handler starts with no narrowing).
 
-   For `check --formal`, a call the slice cannot express whose arguments it can is taken as an
+   For `check`, a call the slice cannot express whose arguments it can is taken as an
    opaque construct (XOpaque, Syntax.v): the proofs take on trust only what the construct
    promises (what it may raise, which arguments it keeps), and check the rest of the function.
    Each function with such parts is checked twice: with their worst case (anything raised, every
@@ -3020,7 +3020,7 @@ let inference (p : program) : (unit_ * inferred) list =
       match index_of ( == ) u inside with
       | None -> (u, Infer_outside (match unit_fn env u with _ -> "?" | exception Outside why -> why))
       | Some i when not (F.check_func fp.classes sg (List.nth fp.funcs i)) ->
-        (* the compiler's own types rejected (--formal's verdict): nothing to compare *)
+        (* the compiler's own types rejected (what `check` says): nothing to compare *)
         (u, Infer_outside "rejected by the verified checker with its opaque parts")
       | Some i ->
         let fn = List.nth fp.funcs i and names, np, pholes, rhole, pf, parts = List.nth infos i in
@@ -3145,7 +3145,7 @@ let name_loc (fd : Syntax.Ast.funcdef) n =
           | _ -> None) l in
     find fd.body
 
-(* --verified-infer: the types of what the source leaves unannotated, in each function of the
+(* snakehead-formal types: the types of what the source leaves unannotated, in each function of the
    slice, are the verified inference's (Inference.v, infer_program_sound), which must give them;
    the functions outside the slice keep the compiler's inference. An error where it gives none,
    in the compiler's words: which name, and the hint that settles it. Returns how many functions

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * What a call leaves as it was: pure functions, and functions that allocate nothing
 
     The compiler gives each function a side-effect level, which its order of evaluation in C++

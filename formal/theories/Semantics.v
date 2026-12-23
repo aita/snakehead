@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * The HIR interpreter
 
     A definitional interpreter with fuel: it is the dynamic semantics the proofs are about.

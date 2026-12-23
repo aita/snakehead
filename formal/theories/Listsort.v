@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT AND PSF-2.0 *)
 (** * Listsort: CPython's list sort (Timsort with the powersort merge policy)
 
     A port of the C++ runtime's runtime/include/snakehead/listsort.hpp, itself adapted from

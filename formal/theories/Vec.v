@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Arrays with a list view
 
     The heap's objects (and their sites) as an array: a map from positions to elements, so that

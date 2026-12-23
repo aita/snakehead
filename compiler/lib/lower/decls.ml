@@ -175,8 +175,8 @@ let param_decls ?(q = "") ?(by_value = []) ?(defaults = true) (ps : param list) 
   let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && p.pdefault = None then r := false) arr; !r in
   List.mapi (fun i p -> param_decl ~q ~by_value ~defaults:(defaults && trailing i) p) ps
 
-(* --host-trace: a function's or method's entry noting a call from host code (runtime trace.hpp),
-   its name as `snakehead interp` finds it (module:function, module:Class.method) *)
+(* snakehead-formal build: a function's or method's entry noting a call from host code (runtime trace.hpp),
+   its name as `snakehead-formal interp` finds it (module:function, module:Class.method) *)
 let trace_entry name (self : string option) (ps : param list) =
   if not !Lctx.host_trace then []
   else

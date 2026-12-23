@@ -4,16 +4,18 @@
 - `dune build --root formal` accepts every file;
 - no theory holds an Admitted or an axiom of its own, and the main theorems rest on nothing but
   Rocq's primitive floats and integers (Print Assumptions);
-- compiler/lib/formal/formal_hir.ml(i), which the compiler is built with, is what the proofs
-  extract to (but for white space: another Rocq 9 may wrap the lines elsewhere).
+- compiler/lib/formal/extracted/formal_hir.ml(i), which snakehead-formal is built with, is what the
+  proofs extract to (but for white space: another Rocq 9 may wrap the lines elsewhere). --update
+  writes it.
 
 Needs Rocq 9 and dune 3.21 or later (formal/README.md, "Building"). tests/formal_test.py, which
 runs the extracted checks on the test programs, needs neither.
 
-    python tests/formal_proofs_test.py
+    python tests/formal_proofs_test.py [--update]
 """
 from __future__ import annotations
 
+import argparse
 import re
 import subprocess
 import sys
@@ -39,7 +41,15 @@ THEOREMS = {
 PRIMITIVE = re.compile(r"(PrimFloat|PrimInt63|Uint63\w*|Uint63Axioms|FloatAxioms|FloatOps)\.")
 
 
+HEADER = """(* SPDX-License-Identifier: {} *)
+(* Generated from the proofs of formal/ by `python tests/formal_proofs_test.py --update`: do not edit. *)
+"""
+
+
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--update", action="store_true", help="write the extracted OCaml")
+    args = ap.parse_args()
     failed = 0
     r = subprocess.run(["dune", "build", "--root", str(FORMAL)], capture_output=True, text=True)
     if r.returncode != 0:
@@ -67,13 +77,16 @@ def main() -> int:
     else:
         print(f"ok   {count} theorems rest on the primitive floats and integers alone")
 
-    for name in ("formal_hir.ml", "formal_hir.mli"):
-        kept = (ROOT / "compiler" / "lib" / "formal" / name).read_text(encoding="utf-8").split("\n", 1)[1]   # (its licence line)
-        if "".join(kept.split()) != "".join((BUILT / "extraction" / name).read_text(encoding="utf-8").split()):
-            print(f"FAIL compiler/lib/formal/{name} is not what the proofs extract to: regenerate it (formal/README.md)")
+    for name, licence in ("formal_hir.ml", "MIT AND PSF-2.0"), ("formal_hir.mli", "MIT"):
+        path = ROOT / "compiler" / "lib" / "formal" / "extracted" / name
+        extracted = HEADER.format(licence) + (BUILT / "extraction" / name).read_text(encoding="utf-8")
+        if args.update:
+            path.write_text(extracted, encoding="utf-8", newline="\n")
+        elif "".join(path.read_text(encoding="utf-8").split()) != "".join(extracted.split()):
+            print(f"FAIL {path.relative_to(ROOT)} is not what the proofs extract to: python tests/formal_proofs_test.py --update")
             failed += 1
-        else:
-            print(f"ok   {name} is what the proofs extract to")
+            continue
+        print(f"ok   {name} is what the proofs extract to")
     return 1 if failed else 0
 
 

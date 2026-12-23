@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Objects given back early, and objects changed in place
 
     An [int] too large for a machine word and a [str] are objects that never change, so that any

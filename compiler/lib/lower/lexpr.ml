@@ -351,7 +351,7 @@ let host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (
       | TInt, _ when k = KInt -> C.Call (C.Id "snakehead::host_int", [ a ])
       | _ -> a) (List.combine params args) kargs
 
-(* host_call or host_call_allocating, traced (--host-trace): snakehead::trace's, the name first *)
+(* host_call or host_call_allocating, traced (snakehead-formal build): snakehead::trace's, the name first *)
 let traced_via via = if via = "snakehead::host_call_allocating" then "snakehead::host_trace::host_call<true>" else "snakehead::host_trace::host_call<false>"
 
 (* An ffi wrapper's int result, with big integers: made into a snakehead::Int after the call

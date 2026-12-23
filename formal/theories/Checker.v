@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * The typed-HIR checker
 
     An executable checker of the core HIR, proved to accept only programs the typing rules

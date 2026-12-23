@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * What a function may raise, and definite assignment
 
     The compiler's effects analysis gives each function the classes it may raise (its raise

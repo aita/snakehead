@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Reuse of a frame object's storage in a loop
 
     In a loop the compiler makes an object it places in the frame in the same storage at each

@@ -1,16 +1,15 @@
-(* SPDX-License-Identifier: MIT *)
+(* SPDX-License-Identifier: MIT AND PSF-2.0 *)
 (* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
    errors): a constructor added to the HIR stops the build until this file decides about it.
    A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
    there). *)
 [@@@warning "@4@8@11@12"]
-(* The whole program in the terms of the Rocq HIR, for the verified interpreter only (`snakehead
-   interp`): every function and method, with what the typed slice leaves out (floats,
+(* The whole program in the terms of the Rocq HIR, for the verified interpreter only
+   (`snakehead-formal interp`): every function and method, with what the typed slice leaves out (floats,
    containers, exceptions as objects, closures, comprehensions...) as the interpreter-only
    node X (Syntax.v). Nothing here is checked: the interpreter's definition (Semantics.v,
    Prims.v) is what runs, and the corpus test compares its output with CPython's. A program
-   using something this translation does not cover yet (bytes, vars(), IntEnum and Flag,
-   fixed-width types, jobs...) is not run. Generators are state machines: a resume function
+   using something this translation does not cover is not run. Generators are state machines: a resume function
    over the generator object, a list of its state and its saved locals. *)
 
 module F = Formal_hir
@@ -43,7 +42,7 @@ let exc_index name =
 let exc_no name = match exc_index name with Some i -> i | None -> outside "the built-in exception %s" name
 let xb name = F.XB (exc_no name)
 
-(* The host replayed from a trace (snakehead interp with SNAKEHEAD_INTERP_REPLAY): see host_event *)
+(* The host replayed from a trace (snakehead-formal interp with SNAKEHEAD_INTERP_REPLAY): see host_event *)
 let host_on = ref false
 
 (* What a function of the Rocq program is made from. *)
@@ -1047,7 +1046,7 @@ let range_step (start : expr) step =
 let tb_watch = ref false
 let mod_files : (string, string * string array) Hashtbl.t = Hashtbl.create 8
 
-(* The host replayed (snakehead interp --replay TRACE): the events of the trace the compiled
+(* The host replayed (snakehead-formal interp, SNAKEHEAD_INTERP_REPLAY): the events of the trace the compiled
    program wrote (runtime trace.hpp), each (kind, name, its fields as written, its values
    decoded); host code's calls, returns, raises, its calls of script code and its lines are
    taken from them in order, each call checked against the one the program makes. *)
@@ -5703,7 +5702,7 @@ let host_func env (k : key) : F.func =
     let st = F.SetGlobal (gl env, xp (F.PBin F.Add) [ g gl; int 1 ]) in
     (* the next event: the safe points are counted from here *)
     if gl == tpos_global then F.If (F.Bool true, [ st; F.SetGlobal (sp_global env, int 0) ], []) else st in
-  let disagree at = F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead interp: the program and its host trace disagree at event "; at ] ]) in
+  let disagree at = F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead-formal interp: the program and its host trace disagree at event "; at ] ]) in
   let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
   match[@warning "-4"] k with
   | KHostRender ->
@@ -5748,11 +5747,11 @@ let host_func env (k : key) : F.func =
         F.Assign (ev, xp F.PGetItem [ g trace_global; F.Local pos ]);
         incr_g tpos_global;
         F.If (F.And (eq (ix (F.Local ev) 0) (str "C"), F.And (eq (ix (F.Local ev) 1) name, eq (xp F.PLen [ ix (F.Local ev) 2 ]) (xp F.PLen [ args ]))),
-              [], [ F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead interp: the program and its host trace disagree at event "; F.Local pos; str ": the program calls "; name ] ]) ]);
+              [], [ F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead-formal interp: the program and its host trace disagree at event "; F.Local pos; str ": the program calls "; name ] ]) ]);
         F.Assign (kk, int 0); F.Assign (j, int 0);
         F.ListLoop (a, 1, kk,
                     [ F.If (eq (render (F.Local a)) (xp F.PGetItem [ ix (F.Local ev) 2; F.Local j ]), [],
-                            [ F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead interp: the program and its host trace disagree at event "; F.Local pos; str ": "; name; str " given "; render (F.Local a) ] ]) ]);
+                            [ F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead-formal interp: the program and its host trace disagree at event "; F.Local pos; str ": "; name; str " given "; render (F.Local a) ] ]) ]);
                       F.Assign (j, xp (F.PBin F.Add) [ F.Local j; int 1 ]) ]);
         F.Return (Some (F.Call (F.Func (fidx env (KHostLoop false)), []))) ]
   | KHostLoop top ->

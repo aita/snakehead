@@ -104,7 +104,9 @@ extern "C++" {
 #include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
 #include "../src/trace.cpp"
+#endif
 #include "../src/unicode_data.cpp"
 #if defined(__clang__) && __clang_major__ >= 19
 }

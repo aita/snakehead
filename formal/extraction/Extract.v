@@ -1,14 +1,16 @@
+(* SPDX-License-Identifier: MIT *)
 (** Extraction of the verified HIR to OCaml: the typed-HIR checker, type inference of locals
     (Inference.v, checked against the compiler's), the interpreter, and the
     analyses of what a function may raise (with definite assignment) and of the objects placed in
     a frame (the escape analysis).
 
-    The compiler runs them on its own HIR (compiler/lib/formal): see formal/README.md. [Z]
+    snakehead-formal (compiler/formal) runs them on the compiler's HIR: see formal/README.md. [Z]
     becomes zarith's big integers, as Python's [int] is unbounded; [nat] becomes OCaml's [int]:
     the checker and the interpreter only count and index with it (locals, classes, fields, the
     interpreter's fuel). [PrimFloat.float] becomes OCaml's [float], an IEEE binary64 as Rocq's
     primitive floats are: its operations map to OCaml's (a trusted part, as the runtime's
-    operations the bridge supplies are). *)
+    operations the bridge supplies are). What is written by hand below is trusted: no proof
+    relates it to the definition it replaces. *)
 
 From Stdlib Require Import ZArith Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
 From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Reuse Effects Unset Owner Prims Inference.

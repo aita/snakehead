@@ -1,20 +1,20 @@
 aliases.py: exit 0
-  note: verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
 basics.py: exit 0
-  note: verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
 classes.py: exit 0
-  note: verified inference: 16 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 16 functions typed by it, 0 outside its slice (the compiler's inference)
 closures.py: exit 0
-  note: verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
 containers.py: exit 0
-  note: verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)
 forward.py: exit 0
-  note: verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_calls.py: exit 0
-  note: verified inference: 13 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 13 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_constrained.py: exit 0
-  note: verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
 joins.py: exit 0
-  note: verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
 optional.py: exit 0
-  note: verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)
+  verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)

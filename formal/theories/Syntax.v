@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * The core HIR
 
     A slice of the compiler's HIR ([compiler/lib/hir/hir.ml]): the constructors keep the HIR's

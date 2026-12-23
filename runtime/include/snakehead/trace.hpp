@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Snakehead runtime, the host trace: what crosses the boundary between script code and host
-// code, written to the file SNAKEHEAD_HOST_TRACE names, for `snakehead interp` to replay (the host
-// as external calls, whose results come from the trace). Generated code calls these only in a
-// build made with --host-trace; without the variable they write nothing.
+// code, written to the file SNAKEHEAD_HOST_TRACE names, for `snakehead-formal interp` to replay (the host
+// as external calls, whose results come from the trace). Compiled in
+// only by `snakehead-formal build` (the macro SNAKEHEAD_HOST_TRACE); there, without the variable,
+// they write nothing.
 //
 // One event a line, its kind first:
 //   C name args...   script code calls the host function or method `name` (a method's receiver

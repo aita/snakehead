@@ -2,6 +2,7 @@
 // Snakehead runtime, the host trace (trace.hpp): the file, the objects' numbers, and the events
 // the runtime itself writes (a host's line on stdout, a fatal error).
 
+#if defined(SNAKEHEAD_HOST_TRACE)   // (snakehead-formal build alone: any other build has nothing of it)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/snakehead.hpp"
 
@@ -146,3 +147,4 @@ void fatal_event(const char* kind, const char* text)
 }
 
 }  // namespace snakehead::host_trace
+#endif

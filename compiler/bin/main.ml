@@ -5,9 +5,6 @@ let usage =
   {|usage: snakehead COMMAND FILE [options]
 
   check FILE         parse and check; compare the tree with CPython's ast when python is present
-  interp FILE        run FILE's HIR through the interpreter proved in Rocq (formal/), when the
-                     whole program is inside its slice (exit 1 on an uncaught exception, 2 when
-                     the program is outside the slice)
   annotate FILE...   infer the hints FILE's program leaves out and write them into its source
                      (--check: list the files that lack them; --diff: print the change); the
                      record of written hints is snakehead.hints beside the project file
@@ -69,8 +66,6 @@ options:
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
-  --host-trace       cpp, build, run: the program writes what crosses the host boundary to the file
-                     SNAKEHEAD_HOST_TRACE names, for `interp` to replay (SNAKEHEAD_INTERP_REPLAY)
   --no-ast-compare   check without comparing with CPython's ast
   --no-cpython-diff-warnings, --cpython-diff-warnings=error|warn|off
                      check, cpp, build, run: the warnings of code that differs from CPython
@@ -86,14 +81,6 @@ options:
                      none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
   --escapes          check: print each object made, and whether it lives in its function's frame
-  --formal           check: run the checker proved sound in Rocq (formal/) on each function inside
-                     its HIR slice; exit 1 if it rejects one the compiler accepted
-  --formal-infer     check: infer each function's unannotated locals, parameters and return types
-                     with the inference proved sound in Rocq (formal/) and compare with the
-                     compiler's types; exit 1 if one differs
-  --verified-infer   check, cpp, build, run: what the source leaves unannotated in each function of
-                     the HIR slice is typed by the inference proved sound in Rocq (formal/), an
-                     error where it finds no type; the other functions keep the compiler's
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
@@ -127,9 +114,6 @@ type opts = {
   mutable ast_compare : bool;
   mutable effects : bool;
   mutable escapes : bool;
-  mutable formal : bool;
-  mutable formal_infer : bool;
-  mutable verified_infer : bool;
   mutable checks : bool;
   mutable ranges : bool;
   mutable args : string list;
@@ -154,7 +138,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; formal = false; formal_infer = false; verified_infer = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
@@ -188,9 +172,6 @@ let parse_opts args =
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
-    | "--formal" :: rest -> o.formal <- true; go rest
-    | "--formal-infer" :: rest -> o.formal_infer <- true; go rest
-    | "--verified-infer" :: rest -> o.verified_infer <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
@@ -198,7 +179,6 @@ let parse_opts args =
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
     | "--modules" :: rest -> o.modules <- Some true; go rest
-    | "--host-trace" :: rest -> Lowering.Lctx.host_trace := true; go rest
     | "--no-modules" :: rest -> o.modules <- Some false; go rest
     | x :: rest when Syntax.Diag.warning_option x -> go rest
     | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
@@ -212,12 +192,6 @@ let parse_opts args =
   o
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
-(* --verified-infer: the verified inference's types, or the error it gives *)
-let verified_inference p =
-  let typed, left = Formal.Bridge.verified_inference p in
-  Printf.eprintf "note: verified inference: %d function%s typed by it, %d outside its slice (the compiler's inference)\n%!"
-    typed (if typed = 1 then "" else "s") left
-
 let toolchain ?(release = false) o ~build_dir =
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
@@ -393,48 +367,6 @@ let () =
     let project = Semantic.Project.load ?project:o.project file in
     if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
     match cmd with
-    | "interp" ->
-      let p = Semantic.Front.load_program ~project file in
-      (* a program that runs too long for the interpreter (its heap is a list) is not run *)
-      ignore (Domain.spawn (fun () ->
-          Unix.sleepf 60.0;
-          prerr_endline "snakehead interp: out of time (60 s)";
-          Unix._exit 2));
-      Formal.Interp.program_path := file;
-      (* --replay: the host's part, from the trace the compiled program wrote (--host-trace) *)
-      (match Sys.getenv_opt "SNAKEHEAD_INTERP_REPLAY" with
-       | Some t when t <> "" ->
-         Formal.Interp.host_on := true;
-         Formal.Interp.host_events := Formal.Interp.parse_host_trace (if Sys.file_exists t then Syntax.Parse.read_file t else "")
-       | _ -> ());
-      Formal.Interp.erange_text := Some (Unix.error_message Unix.ERANGE);
-      (if project.notices = [] then
-         match Driver.Build.find_runtime () with
-         | r ->
-           let f = Filename.concat r "THIRD-PARTY-NOTICES.txt" in
-           if Sys.file_exists f then begin
-             let t = String.concat "" (String.split_on_char '\r' (Syntax.Parse.read_file f)) in
-             Formal.Interp.notices_text := Some (if t = "" || t.[String.length t - 1] = '\n' then t else t ^ "\n")
-           end
-         | exception Failure _ -> ());
-      let out, r = Formal.Interp.run p in
-      set_binary_mode_out stdout true;
-      print_string out;
-      flush stdout;
-      (match r with
-       | Formal.Interp.Finished -> ()
-       | Formal.Interp.Raised (text, status) ->
-         if text <> "" then prerr_endline text;
-         exit status
-       | Formal.Interp.Interrupted text ->
-         prerr_endline text;
-         if Sys.win32 then exit 0xC000013A   (* STATUS_CONTROL_C_EXIT *)
-         else begin
-           Sys.set_signal Sys.sigint Sys.Signal_default;
-           Unix.kill (Unix.getpid ()) Sys.sigint;
-           exit 130
-         end
-       | Formal.Interp.Not_run why -> prerr_endline ("snakehead interp: " ^ why); exit 2)
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
          not lower *)
@@ -466,17 +398,6 @@ let () =
       if o.escapes then
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
-      if o.formal then begin
-        let lines, ok = Formal.Bridge.report p in
-        List.iter print_endline lines;
-        if not ok then exit 1
-      end;
-      if o.formal_infer then begin
-        let lines, ok = Formal.Bridge.inference_report p in
-        List.iter print_endline lines;
-        if not ok then exit 1
-      end;
-      if o.verified_infer then verified_inference p;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
@@ -510,7 +431,6 @@ let () =
        | Some out -> Out_channel.with_open_bin out (fun oc -> output_string oc json)
        | None -> set_binary_mode_out stdout true; print_string json)
     | "cpp" ->
-      if o.verified_infer then verified_inference (Semantic.Front.load_program ~project file);
       let modules = Option.value o.modules ~default:project.modules in
       let g = try Driver.Build.generate ?program ~project ~modules file
         with Driver.Build.Runtime_header_host why ->
@@ -518,7 +438,6 @@ let () =
       let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
-      if o.verified_infer then verified_inference (Semantic.Front.load_program ~project file);
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release o ~build_dir in
       let modules = Option.value o.modules ~default:project.modules in

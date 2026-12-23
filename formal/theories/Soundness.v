@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Type soundness of the HIR slice
 
     A well-typed program never gets [Stuck], however much fuel it is given, and every value it

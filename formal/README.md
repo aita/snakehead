@@ -2,7 +2,11 @@
 
 Machine-checked proofs about Snakehead's front end, in [Rocq](https://rocq-prover.org)
 (formerly Coq). The scope is the compiler up to the typed HIR and the analysis passes on the
-HIR; the C++ lowering is out of scope. Not part of the compiler's build.
+HIR; the C++ lowering is out of scope.
+
+The compiler (`snakehead`) neither runs nor links any of this. The checks, the inference and the
+interpreter are extracted to OCaml, and `snakehead-formal`, an executable of its own that the tests
+and development build, runs them on the compiler's HIR (`compiler/formal`, "Building" below).
 
 ## What is here
 
@@ -89,7 +93,7 @@ display, the key and value types of a dict display. By type soundness, the funct
 have the types inferred, given that the other functions do too and that opaque parts keep to
 their types.
 
-**Only checked by running** (`--formal-infer`, the gate of `tests/formal_test.py`):
+**Only checked by running** (`snakehead-formal infer`, the gate of `tests/formal_test.py`):
 
 - that these types are the ones the compiler's own inference finds. The compiler's inference is
   not proved, nor is that the two agree on programs the tests do not have;
@@ -105,8 +109,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 348 programs, 3790 functions are typed the same, 2512 of them with something to infer and
-1096 of those with no part typed by the compiler; 25 are not inferred; 48 definitions (93 types) are left to the
+Over 368 programs, 4703 functions are typed the same, 2977 of them with something to infer and
+1267 of those with no part typed by the compiler; 28 are not inferred; 55 definitions (103 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). Four functions
 are typed more narrowly: `typing.cast`, which the HIR does not keep. On the programs as they are
@@ -147,7 +151,7 @@ source with the holes filled). The bridge adds, as given calls, those that funct
 slice make of functions inside it, their arguments typed by the compiler: guesses like any
 other, the checker judging where they lead.
 
-`snakehead check --formal-infer FILE` runs this inference on the compiler's HIR (extracted).
+`snakehead-formal infer FILE` runs this inference on the compiler's HIR (extracted).
 Each function of the slice the verified checker accepts gets as holes what its source leaves
 unannotated (a hint the compiler's inference wrote in counts as unannotated): locals,
 parameters, return types, and its list literals' element types; the inferred types are then
@@ -155,10 +159,9 @@ compared with the compiler's (type parameters matched up to renaming). `tests/fo
 --corpus` fails on a function they differ on; its corpus includes `tests/infer`, the programs
 written without hints.
 
-`snakehead check --verified-infer FILE` (also `cpp`, `build`, `run`) has the compiler take its
-types from this inference: what the source leaves unannotated in each function of the slice is
+`snakehead-formal types FILE` has the compiler's front end take its types from this inference: what the source leaves unannotated in each function of the slice is
 typed by the verified inference (equal to the compiler's, which the gate holds), and where it
-finds no type the build stops with an error in the compiler's words, at the name it fails on,
+finds no type it stops with an error in the compiler's words, at the name it fails on,
 with the hint that settles it (the type the compiler's inference found):
 
     tests/infer/closures.py:31:11: error: parameter x of twice: no call the verified inference
@@ -173,7 +176,7 @@ is a call of one of its overrides; a `with` runs its body; `raise` ends its bloc
 object of a built-in class or a traceback is a value of one abstract type: what is inferred of a
 name of such a type is only that it is one.
 
-The functions outside the slice keep the compiler's inference; `--formal-infer` lists each
+The functions outside the slice keep the compiler's inference; `snakehead-formal infer` lists each
 definition with types it left to it (`left to the compiler's inference: f (2 types)`).
 `tests/formal_test.py` holds it on `tests/infer` (`tests/formal/verified_infer.txt`), and with
 `--corpus` on every program: none of the corpus may stop.
@@ -193,12 +196,12 @@ checked, not the generic body for every type: no parametricity proof).
 
 `extraction/Extract.v` extracts the checker and the interpreter to OCaml (`Z` as zarith's big
 integers, as Python's `int`; `nat` as OCaml's `int`). The extracted `formal_hir.ml` and `.mli`
-are kept, generated, in `compiler/lib/formal/`, so the compiler builds without Rocq.
+are kept, generated, in `compiler/lib/formal/extracted/`, so `snakehead-formal` builds without Rocq.
 `compiler/lib/formal/bridge.ml` translates the compiler's HIR into the Rocq HIR, and
-`snakehead check FILE --formal` runs the extracted checker on it:
+`snakehead-formal check FILE` runs the extracted checker on it:
 
 ```
-$ snakehead check t.py --formal
+$ snakehead-formal check t.py
 total: accepted, raise set verified
 safe_div: accepted, raise set verified
 g: REJECTED by the verified checker
@@ -251,13 +254,16 @@ of the iteration before. `theories/Reuse.v` checks that nothing reads the old on
 other local of the function may hold an object of the site, the object made is assigned to the
 one local with arguments that do not name it, and no `try` of the function goes on after an
 exception while it is made (unless the raise analysis finds that it raises nothing). Theorem
-`reuse_sound` says it of every statement a run of the function reaches (`always`, which follows
-the interpreter): where the site makes its next object, no field, list or dict refers to an
-earlier one, no local but that one does, and making the new one does not depend on what that
-local holds (`eval_expr_reads`). `--formal` reports a function that may read an object whose
-storage was reused (`FRAME OBJECT MAY BE READ AFTER ITS STORAGE IS REUSED`). This found a bug of
-the compiler: `a = C(a.n + 1)` in a loop cleared the storage before `a.n` was read
-(`tests/cases/frame_reuse_loop.py`).
+`reuse_sound` says it of every statement that a call of the function reaches (`always`, which
+follows the interpreter), given that no argument and nothing in the heap refers to an object of the
+site when the call starts, and that opaque parts keep to what they are taken to do: where the site
+makes its next object, no field, list or dict refers to an earlier one, no local but that one does,
+and making the new one does not depend on what that local holds (`eval_expr_reads`). The semantics
+makes every object anew: that the C++ may therefore use one storage for them is the conclusion
+drawn from the theorem, not a theorem about storage. The report `FRAME OBJECT MAY BE READ AFTER
+ITS STORAGE IS REUSED` means that the check could not show this, not that the program does it.
+Writing the check brought out a bug of the compiler: `a = C(a.n + 1)` in a loop cleared the storage
+before `a.n` was read (`tests/cases/frame_reuse_loop.py`).
 
 The compiler's side-effect levels, which decide what the C++ may evaluate in another order, and
 its word that a function allocates nothing, which `@noalloc` reads, are checked by
@@ -303,26 +309,28 @@ elsewhere. Theorem `owner_sound`: in a function the check accepts, an object is 
 when no other local, nothing elsewhere and no waiting operand refers to it; nothing is read after
 it was given back; and no local is read after its object moved away. The compiler's decisions are
 the input (the exclusive locals, the moves); the bridge reads from the HIR which reads lend an
-integer and which may keep it. Taken as given: that an int operation's result is never an
-operand's own object, and that the C++ does what the decisions say. This found two bugs of the
-compiler (`tests/cases/big_int_owners.py`): `a, b, c = c, c, a + 1` made two locals the owner of
-one integer, and a tuple assignment to variables shared with a closure left two references to one,
-which crashed.
+integer and which may keep it. Taken as given: that the command says what the function does, that
+an int operation's result is never an operand's own object, and that the C++ does what the
+decisions say. Writing the check brought out two bugs of the compiler
+(`tests/cases/big_int_owners.py`): `a, b, c = c, c, a + 1` made two locals the owner of one integer,
+and a tuple assignment to variables shared with a closure left two references to one, which crashed.
 
-The same theorem covers the strs that grow in place (`s += t`): the compiler keeps a room beside
-the local, not 0 only where the object is the local's alone, and a text changes only there. A
-read lends the object or is a share, which sets the room to 0; which of the two is the compiler's
-decision, and the check refuses a read taken for a loan that may keep the object. That a
-built-in function of plain values keeps none of its arguments is taken as given. Bringing the
-check to these strs found `s *= 2`, which left the room of the object before
-(`tests/cases/str_grow.py`, `multiplied`): the next `+=` wrote past the end of the new one.
+The strs that grow in place (`s += t`) are in the same model. The compiler keeps a room beside the
+local, not 0 only where the object is the local's alone. In the model the room is a yes or no, and
+`owner_sound` says that a text changes in place only where nothing else refers to its object. It
+does not say that the text fits: the room's size, and that the runtime keeps to it, are not
+modelled. A read lends the object or is a share, which sets the room to 0; which of the two is the
+compiler's decision, and the check refuses a read taken for a loan that may keep the object. That a
+built-in function of plain values keeps none of its arguments is taken as given. Bringing the check
+to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
+`multiplied`), so that the next `+=` wrote past the end of the new one.
 
 The command exits 1 if a function is rejected, a raise set misses a class, a frame object may
 escape or be read after its storage is reused, a function changes an object, prints or
 allocates beyond the compiler's word, a class has a field that may be read before it is set
 and that the compiler does not test, or an integer may be given back while something else holds it.
 
-`snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
+`snakehead-formal interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
 program reaches into the Rocq HIR; what the typed slice leaves out (float operations, containers,
 exceptions as objects, closures, generators, `with`, enums, reflection...) becomes the
@@ -355,11 +363,12 @@ holds the interpreter to the program's `# expect:` line, as `tests/expect_test.p
 compiled program, and to the compiled program's output and exit status.
 
 A program that calls a host's C++ (SPEC.md 5.2) runs replaying the host. Built with
-`snakehead build --host-trace`, the compiled program writes what crosses the host boundary to the
+`snakehead-formal build`, the compiled program writes what crosses the host boundary to the
 file `SNAKEHEAD_HOST_TRACE` names (`runtime/include/snakehead/trace.hpp`): each host call with
 its arguments, what it returned or raised, each call of script code host code makes and how it
 ended, host code's lines on stdout, a fatal error's report, and each KeyboardInterrupt with the
-number of safe points taken since the previous event. `snakehead interp`, given that file in
+number of safe points taken since the previous event. (The runtime's part of it is compiled in only by that
+command, with `-DSNAKEHEAD_HOST_TRACE`: other programs never read the variable.) `snakehead-formal interp`, given that file in
 `SNAKEHEAD_INTERP_REPLAY`, embeds the events in the program as data: a host call checks that the
 next event is the same call with the same arguments, then does what the trace says host code did
 (it calls script functions and methods by name, prints, raises, stops with the fatal error) and
@@ -467,22 +476,22 @@ The bridge leaves out what the slice evaluates in another order than CPython: a 
 arguments are evaluated out of parameter order (keywords), and a field store whose object is not
 a local (the slice evaluates the object first, CPython the value).
 
-After a change to the checker, regenerate the OCaml:
-
-```
-dune build --root formal
-for e in ml mli; do
-  { echo '(* SPDX-License-Identifier: MIT *)'; cat formal/_build/default/extraction/formal_hir.$e; } \
-    > compiler/lib/formal/formal_hir.$e
-done
-```
+After a change to what is extracted, `python tests/formal_proofs_test.py --update` builds the proofs
+and writes the OCaml.
 
 ## What is proved, and what is trusted
 
 Proved in Rocq, for any program of the core HIR: the theorems named above, each about a check that
-is extracted to OCaml and run on the compiler's own HIR. So a verdict of `--formal` rests on:
+is extracted to OCaml and run on the compiler's own HIR. So a verdict of `snakehead-formal check` rests on:
 
 - **Rocq and its extraction**, and Rocq's primitive floats and integers.
+- **What the extraction puts in place of definitions** (`extraction/Extract.v`), which no proof
+  relates to them. From Rocq's library: `Z` and `positive` as zarith's integers, `nat` as OCaml's
+  `int` (it counts and indexes; a sum past 2^62 would wrap), and `bool`, `option`, `list` and pairs
+  as OCaml's own. Written by hand there: the comparisons, `div2` and `even` of `nat`; the
+  conversions between `nat` and the integers (a number past OCaml's `int` gives the largest one);
+  `nth_error` as `List.nth_opt`; the insertion into the trie that holds locals and elements
+  (`Vec.Trie.add_f`), transcribed; and the primitive floats' operations as OCaml's.
 - **The semantics** (`Semantics.v`): that it is Python's. The gate compares it with CPython on every
   test program the interpreter runs.
 - **The bridge** (`bridge.ml`): that the core HIR says what the compiler's HIR says. For the checks
@@ -507,7 +516,7 @@ slice, or keeps a claim in a way the check does not follow.
    and narrowing, exceptions and `finally` (done), then binding the exception and re-raising,
    fixed-width wrapping, evaluation order.
 2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR (done, as
-   `check --formal`), and the slice grown until most of the test programs are inside it.
+   `snakehead-formal check`), and the slice grown until most of the test programs are inside it.
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports (done,
    `Escape.v`), and the reuse of a frame object's storage in a loop (done, `Reuse.v`).
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
@@ -522,15 +531,24 @@ slice, or keeps a claim in a way the check does not follow.
 
 ## Building
 
-Needs Rocq 9 (`opam install rocq-prover`) and dune 3.21 or later:
+`snakehead-formal` needs the compiler's dependencies and zarith, and no Rocq. `dune build` leaves it
+out, and the compiler builds without zarith:
 
 ```
+opam install ./snakehead-formal.opam --deps-only
+dune build compiler/formal/main.exe
+```
+
+The proofs need Rocq 9 and dune 3.21 or later. The CI has Rocq 9.2.1 with its standard library 9.2.0:
+
+```
+opam install rocq-core.9.2.1 rocq-stdlib.9.2.0
 dune build --root formal
 ```
 
 There is no `Admitted` and no axiom but Rocq's primitive floats and integers:
 `tests/formal_proofs_test.py` builds the proofs, asks Rocq for the main theorems' assumptions, and
-compares the extraction with the code the compiler is built with (but for white space: another
+compares the extraction with the code `snakehead-formal` is built with (but for white space: another
 Rocq 9 release may wrap its lines elsewhere). The CI's full set runs it, and the gate below
 (`proofs` and `formal` in `.github/ci/ci.py`).
 

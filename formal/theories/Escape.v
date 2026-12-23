@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Escape analysis: an object in its function's frame never outlives it
 
     The compiler's escape analysis puts an object in the frame of the function that makes it

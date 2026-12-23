@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+(* Generated from the proofs of formal/ by `python tests/formal_proofs_test.py --update`: do not edit. *)
 
 type __ = Obj.t
 

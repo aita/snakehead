@@ -1,4 +1,4 @@
-(* SPDX-License-Identifier: MIT *)
+(* SPDX-License-Identifier: MIT AND PSF-2.0 *)
 (* The runtime operations the verified interpreter takes as given (Syntax.v, [runtime]): float
    text and arithmetic as CPython does them, str operations that need Unicode's tables, and
    format specifications. The proofs hold whatever these do; the corpus tests compare the

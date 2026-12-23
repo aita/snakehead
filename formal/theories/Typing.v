@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Typing rules of the HIR slice
 
     The rules the checker applies, as relations. A statement's judgement also says whether it

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Fields read before they are set
 
     An object is made whole, then its [__init__] (its base's inside it) gives it its fields one by
