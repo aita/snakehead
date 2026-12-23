@@ -1,0 +1,2 @@
+$init: noraise; may allocate: line 4 allocates a set
+$start: noraise; may allocate: line 4 calls $init, which allocates a set (line 4)

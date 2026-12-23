@@ -884,7 +884,8 @@ and set_lit fs ?expected loc (elts : A.expr list) =
    order its module first writes that constant in (Ast_walk.shared_sets). Those equal to an
    element before them come last: they add nothing but their types. *)
 and set_display (elts : A.expr list) : A.expr list * bool =
-  match W.constant_set elts with
+  (* (of more than 30, its STACK_USE_GUIDELINE, it adds each element in turn) *)
+  match if List.length elts > 30 then None else W.constant_set elts with
   | None -> (elts, false)
   | Some (key, kept, dropped) ->
     let shared = match Hashtbl.find_opt module_sets !cur_mod with
