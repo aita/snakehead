@@ -60,6 +60,37 @@ same as a whole or not at all, and small programs come first.
 1 and 2 are the parts of `vmgen.ml` that change least. It gains an arm with nearly every feature, so the rest
 is ported from a version that has settled; the comparison finds each arm added after.
 
+## What it will cost
+
+Measured with the two parts ported so far (December 2026, clang 18, release, one machine; the documents of
+`tests/selfhost_test.py`, the fastest of three passes for each program):
+
+| | OCaml | Snakehead | CPython |
+|---|---|---|---|
+| the printer, 613 trees: decode | 0.38 s | 0.37 s | 1.62 s |
+| print | 1.21 s | 1.50 s | 6.67 s |
+| digests | 0.24 s | 0.48 s | 7.94 s |
+| the effects pass, 637 documents: read the JSON (once) | 1.07 s | 0.94 s | 4.01 s |
+| the pass | 0.16 s | 0.51 s | 3.15 s |
+| `vmgen.ml`, the 629 images | 0.14 s | | |
+
+One document is 0.13 s of the pass's 0.51 (below). At the pass's ratio without it, 2.3, the port of the
+generator would take some 0.3 s, a third of what reading the documents takes.
+
+Compile time: `snakehead check` 0.3 s (printer) and 0.8 s (pass); a clean release build, runtime included, 11.5 s
+and 21.1 s (4 cores), a dev one 5.0 s and 11.6 s.
+
+**The three costs that lead** in the pass, by `perf` (without that document):
+
+1. **The collector and allocation, 51%**, for lists that live for one call. 14% is under `union` alone, which
+   makes a new list each time where the OCaml shares the tail of the old one; it is 21% with its own work.
+2. **The walkers, 23%** with their share of the first: `children`, `stmt_exprs`, `sub_blocks` and `comp_blocks` give each node's parts
+   as a list. A generator has an arm for each node and needs them less.
+3. **Constant folding**: 5%, but nearly all of `int_eager.py`, whose chains of big constants are folded
+   again at each level: 0.13 s against 0.006 s in OCaml. The generator folds as well: it should keep a node's value.
+
+In reading, half of the reader's own part is the lookup of keys in the JSON's dicts.
+
 ## What it needed first
 
 Done for it: `int.to_bytes`, `[a, *xs]`, `next(... for ...)`, the records' keys. `struct` is not needed: the document
