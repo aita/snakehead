@@ -2240,6 +2240,10 @@ const NativeEntry native_table[] = {
     {"reflect.set", NV(x) reflect_native(5, a, r); NE},
     {"reflect.fields", NV(x) reflect_native(6, a, r); NE},
     {"hash_result", NV(x) *r = iv(a[0]) == Int(-1) ? wi(-2) : a[0]; NE},   // a __hash__'s -1 is -2, as CPython's
+    {"len_result", NV(x)   // a __len__'s: not below 0
+        if (iv(a[0]) < Int(0))
+            return raise_text<ValueError>("__len__() should return >= 0");
+        *r = a[0]; NE},
     {"reflect.tag", NV(x) reflect_native(7, a, r); NE},
     {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
     {"reflect.get", NV(x) reflect_native(9, a, r); NE},

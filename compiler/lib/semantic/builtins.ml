@@ -17,7 +17,10 @@ let printable_check (loc : A.loc) (t : ty) =
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ -> true
     | TLiteral (b, _) -> ok b
     | TFixed _ -> true
-    | TClass c when find_method c "__repr__" <> None -> true   (* its own __repr__ is its repr_ *)
+    | TClass c when find_method c "__repr__" <> None ->   (* its own __repr__ is its repr_ *)
+      if List.exists has_type_var c.targs then ignore (Type_args.show ());
+      Type_args.print loc c;
+      true
     | TClass c when (not c.dataclass) && not c.cbuiltin && (match c.base with Some b -> b.dataclass || not b.cbuiltin | None -> false) ->
       (* an ordinary class below a dataclass: printed by the dataclass's __repr__ *)
       (match c.base with Some b -> ok (TClass b) | None -> false)
@@ -51,7 +54,7 @@ let printable_check (loc : A.loc) (t : ty) =
       | Some (TBound b) -> ok b
       | Some (TConstraints cs) -> List.for_all (fun c -> match c with TClass _ -> false | c -> ok c) cs
       | Some TOrdered -> true   (* each type it admits prints *)
-      | None -> false)
+      | None -> Type_args.show ())   (* in a generic class's __repr__: checked at each instance (Passes) *)
     | _ -> false
   in
   (* a union only at the top: its text is chosen by the member it holds *)
@@ -252,7 +255,7 @@ let repr_of loc (x : expr) =
   | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ | TVar _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 
@@ -309,6 +312,7 @@ let rec mark_compared (t : ty) =
         end) (subtree (eq_root k))
   | TList t | TTupleOf t | TOptional t | TDict (_, t) | TSet t -> mark_compared t
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
+  | TVar _ -> Type_args.compared := true   (* the classes it stands for: Passes.check_type_args *)
   | _ -> ()
 
 (* A type whose value is a C++ pointer: None is a null pointer in it too (Types.is_reference,

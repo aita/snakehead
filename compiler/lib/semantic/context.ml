@@ -74,6 +74,9 @@ module Hidden = struct
      once and in Python's order before the setter is called *)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
+  (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
+  let item_key (loc : A.loc) = h (Printf.sprintf "key%d_%d" loc.line loc.col)
+
   let prop_value (loc : A.loc) = h (Printf.sprintf "value%d_%d" loc.line loc.col)
 
   (* parameter [k] of the lambda that passes a function with default values where a Callable of

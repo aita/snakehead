@@ -61,6 +61,7 @@ let instantiate (g : cls) (args : ty list) : cls =
     | None ->
       let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
+      Type_args.note args;
       i
 
 (* A type with [f] applied to the types directly inside it. *)
@@ -164,11 +165,19 @@ let wrap_of_name n =
     | _ -> None
   else None
 
+(* Whether a type parameter may stand for a class: one without a bound, or bounded by a class. *)
+let param_may_be_object n =
+  match bound_of n with
+  | None | Some (TBound (TClass _)) -> true
+  | Some (TConstraints cs) -> List.exists (function TClass _ -> true | _ -> false) cs
+  | Some _ -> false
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
   | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
@@ -178,6 +187,7 @@ let rec compared_by_eq = function
    error): the runtime call comparing it is then ordered as a call and may fail. *)
 let rec own_eq = function
   | TClass k -> find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t -> own_eq t
   | _ -> false

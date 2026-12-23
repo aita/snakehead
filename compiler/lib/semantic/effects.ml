@@ -145,6 +145,7 @@ let classes_in (t : ty) =
     | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
+    | TVar _ -> List.iter (fun c -> go (TClass c)) !Type_args.classes   (* any class the program gives a type parameter *)
     | _ -> () in
   go t;
   List.rev !seen
@@ -322,6 +323,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
+  | "snakehead::len_result" -> [ value_error ]   (* a negative __len__ *)
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]

@@ -1,0 +1,70 @@
+(* SPDX-License-Identifier: MIT *)
+(* The special methods a class may define that the language's operations call: o[k], o[k] = v,
+   del o[k], len(o), `x in o`, a loop over o, reversed(o), truth, < <= > >= and the binary
+   operators with their in-place forms. Which method an operation calls and what its signature
+   must be; the calls themselves are made in Check (dunder and the functions after it), as calls
+   of the method, so that the passes after the checker see what runs. *)
+
+module A = Syntax.Ast
+open Hir
+
+let error = Syntax.Diag.error
+
+(* The method [name] an operation on a value of type [t] calls: one written in a class of the
+   program or of a standard module (a host class's functions are called by name only). *)
+let find (t : ty) name =
+  match t with
+  | TClass c when not (is_typeddict c || is_namedtuple c || is_protocol c) -> (
+    match find_method c name with
+    | Some m when m.mhost = None && not m.mcls.cbuiltin -> Some m
+    | _ -> None)
+  | _ -> None
+
+(* The method that decides the truth of a [t]; None where every object is true. *)
+let truth (t : ty) = List.find_opt (fun n -> find t n <> None) [ "__bool__"; "__len__" ]
+
+(* Below 1 is rejected: the class declares fewer or more parameters than the operation gives. *)
+let check_shape loc (c : cls) (m : meth) n =
+  let ps = m.msig.params in
+  if m.mast.type_params <> [] then error loc "%s.%s as a generic method is not supported yet" c.cname m.mname;
+  if List.length ps <> n || List.exists (fun p -> p.pkind = KwOnly || p.pkind = VarArgs) ps then
+    error loc "%s.%s must take self and %d parameter(s) here" c.cname m.mname n
+
+(* Whether [c] is a standard module's class, whose __len__ is known not to be negative *)
+let trusted (c : cls) = Stdmods.is_std_module (generic_of c).cmod
+
+let binop (op : A.binop) =
+  match op with
+  | A.Add -> Some "__add__" | A.Sub -> Some "__sub__" | A.Mult -> Some "__mul__" | A.Div -> Some "__truediv__"
+  | A.FloorDiv -> Some "__floordiv__" | A.Mod -> Some "__mod__" | A.Pow -> Some "__pow__" | A.MatMult -> Some "__matmul__"
+  | A.BitAnd -> Some "__and__" | A.BitOr -> Some "__or__" | A.BitXor -> Some "__xor__"
+  | A.LShift -> Some "__lshift__" | A.RShift -> Some "__rshift__"
+
+(* __iadd__ for +=, where [t]'s class has it (without it `x += v` is `x = x + v`) *)
+let iop (t : ty) (op : A.binop) =
+  match binop op with
+  | Some n ->
+    let n = "__i" ^ String.sub n 2 (String.length n - 2) in
+    if find t n <> None then Some n else None
+  | None -> None
+
+let order (op : A.cmpop) =
+  match op with A.Lt -> "__lt__" | A.LtE -> "__le__" | A.Gt -> "__gt__" | _ -> "__ge__"
+
+(* A name, or a field path from one: read twice, it runs nothing and gives the same object. *)
+let rec is_path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> is_path b | _ -> false
+
+let runs_nothing (e : A.expr) =
+  match e.desc with
+  | A.Constant _ | A.UnaryOp (A.USub, { desc = A.Constant _; _ }) -> true
+  | _ -> is_path e
+
+(* Whether [e] may give an object with an __iter__ of its class, so that its type is worth asking
+   (Check.iterator_arg): not a built-in's call, nor a display. *)
+let rec may_iterate ~builtin (e : A.expr) =
+  match e.desc with
+  | A.Name _ | A.Attribute _ | A.Subscript _ -> true
+  | A.Call ({ desc = A.Name n; _ }, _, _) -> not (builtin n)
+  | A.Call ({ desc = A.Attribute (b, _); _ }, _, _) -> may_iterate ~builtin b
+  | A.Call ({ desc = A.Subscript _; _ }, _, _) | A.BinOp _ -> true
+  | _ -> false

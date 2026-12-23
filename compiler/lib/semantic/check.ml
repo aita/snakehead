@@ -574,6 +574,8 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
         mk (Field (v, c, f)) (member_ty c f.fty) loc
       | Some _ -> error i.loc "tuple index out of range (%s has %d fields)" c.cname n
       | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
+  | TClass _, A.Slice _ when Dunders.find v.ty "__getitem__" <> None ->
+    error loc "a slice of a %s is not supported yet: its __getitem__ would take a slice object" (ty_name v.ty)
   | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str, list and tuple[T, ...] slices are)" (ty_name v.ty)
   | TDict (k, t), _ ->
     let i' = expect_read i.loc ~target:k (check_expr fs ~expected:k i) in
@@ -609,6 +611,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
         call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
       | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
   | TClass c, _ when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "indexing a FrameSummary"
+  | TClass c, _ when Dunders.find v.ty "__getitem__" <> None -> dunder fs loc v c "__getitem__" [ i ] ~order:[ 0; 1 ]
   | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
     error loc "Value of type \"%s\" is not indexable: a dict view is not a list (list(view) is one)" (ty_name v.ty)
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
@@ -840,6 +843,12 @@ and check_cond fs (e : A.expr) : expr =
     (* the test's code runs before what it guards (Narrow.code_ran) *)
     count_expr x;
     match x.ty with
+    | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
+    | TOptional (TClass _ as t) when Dunders.truth t <> None ->
+      (* `if d:` of a T | None: not None, and then the object's own truth *)
+      if not (Dunders.is_path e) then
+        error e.loc "a %s as a condition is supported on a name or a field yet: its %s decides, so it is read twice" (ty_name x.ty) (Option.get (Dunders.truth t));
+      check_cond fs (A.mk (A.BoolOp (A.And, [ a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc; e ])) e.loc)
     | TBool -> x
     | TEnum en when is_flag en ->
       (* a Flag value is false when no bit is set *)
@@ -1461,7 +1470,10 @@ and check_binop fs loc op (a : expr) (b : expr) =
         let p = List.hd m.msig.params in
         let b = expect_ty loc ~target:p.pty b in
         mk (Operator (sym, c, m, a, b)) m.msig.ret loc))
-  | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses)" c.cname
+  | TClass c, _ when (match Dunders.binop op with Some n -> Dunders.find a.ty n <> None | None -> false) ->
+    dunder_of fs loc a c (Option.get (Dunders.binop op)) [ (loc, unwiden b) ] ~order:[ 0; 1 ]
+  | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses, and those the class defines: %s)" c.cname
+                     (Option.value (Dunders.binop op) ~default:"none")
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
   | TStr, _ when op = A.Mod -> (
     match a.e with
@@ -1616,6 +1628,12 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   let x = check_expr fs a in
   let c' = check_expr fs c in
   if dyn_any [ c' ] then dyn (if op = A.NotIn then "notcontains" else "contains") TBool loc [ as_bound x; c' ] else
+  let () = if Dunders.find c'.ty "__contains__" <> None then begin
+    let cls = match c'.ty with TClass k -> k | _ -> assert false in
+    let has = dunder_of fs loc c' cls "__contains__" [ (a.loc, x) ] ~order:[ 1; 0 ] in
+    if has.ty <> TBool then error loc "__contains__ of %s must be annotated -> bool" cls.cname;
+    raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
+  end in
   let () = no_any c' "testing membership in it" in
   (match c'.ty with
    | TTuple [] ->
@@ -1643,6 +1661,8 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     | TStr -> TStr
     | TTuple (t :: rest) when List.for_all (equal_ty t) rest -> t   (* a fixed tuple of one type *)
     | TTuple _ as t -> error c.loc "`in` on a %s is not supported yet: only on a tuple whose items are all of one type" (ty_name t)
+    | t when Dunders.find t "__iter__" <> None ->
+      error c.loc "`in` on a %s without a __contains__ is not supported yet (CPython would iterate it): define __contains__" (ty_name t)
     | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
   if elt = TAny then
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
@@ -1831,6 +1851,10 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       error loc "ordering %s is supported when its fields are ints, floats, strs or bools yet" c.cname;
     Hashtbl.replace nt_order_used (c.cmod, c.cname, (match op with A.Lt -> "lt_" | A.LtE -> "le_" | A.Gt -> "gt_" | _ -> "ge_")) ();
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when Dunders.find x.ty (Dunders.order op) <> None ->
+    let r = dunder_of fs loc x c (Dunders.order op) [ (loc, y) ] ~order:[ 0; 1 ] in
+    if r.ty <> TBool then error loc "%s of %s must be annotated -> bool" (Dunders.order op) c.cname;
+    r
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass ->
     let sym = match op with A.Lt -> "<" | A.LtE -> "<=" | A.Gt -> ">" | _ -> ">=" in
     if not c.dorder then
@@ -1927,7 +1951,7 @@ and order_check loc (c : cls) =
 and bind_args ?(floats = false) fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
   let args = spread_literals args in
   (* a standard module's float parameter takes an int ([floats]: std_float) *)
-  let conv target (x : expr) = if floats then std_float target x else x in
+  let conv target (x : expr) = if floats then std_float fs target x else x in
   (* what an argument is checked against: for an Iterable[T] parameter of a standard module a
      list[T], so that a literal ([], [1.0, 2.0]) or an inferred local is typed by it *)
   let guide ty = match ty with TIter t when floats -> TList t | ty -> ty in
@@ -1938,8 +1962,8 @@ and bind_args ?(floats = false) fs loc (params : param list) (args : A.expr list
     match (floats, ty, a.desc) with
     | true, TIter ((TFloat | TInt) as t), A.List ((_ :: _) as elts)
       when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
-      let items = List.map (fun (x : A.expr) -> expect_ty x.loc ~target:t (std_float t (check_expr fs ~expected:t x))) elts in
-      fst (iter_source (mk (ListLit items) (TList t) a.loc))
+      let items = List.map (fun (x : A.expr) -> expect_ty x.loc ~target:t (std_float fs t (check_expr fs ~expected:t x))) elts in
+      fst (iter_source fs (mk (ListLit items) (TList t) a.loc))
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
@@ -2452,6 +2476,8 @@ and call_builtin_fn fs loc n args kws =
     match one () with
     | { ty = TTuple ts; _ } as x when fixed_tuple_read x -> mk (Bool (ts <> [])) TBool loc   (* bool(()) is False *)
     | { ty = TTuple _; _ } -> error loc "bool() of a tuple is supported on a name, a field or a literal yet"
+    | { ty = TClass _ | TOptional (TClass _) as t; _ }
+      when Dunders.truth (match t with TOptional t -> t | t -> t) <> None -> check_cond fs (List.hd args)
     | x -> bool_of loc x)
   | "ord" -> ord_of loc (one ())
   | "chr" -> chr_of loc (one ())
@@ -2751,6 +2777,7 @@ and builtin_len fs loc args kws =
     | [ ({ ty = TClass c; e = (Local _ | Self | Field _ | Const _); _ }) ] when is_namedtuple c ->
       mk (Int (Int64.of_int (List.length (generic_of c).fields))) TInt loc   (* its number of fields *)
     | [ { ty = TClass c; _ } ] when is_namedtuple c -> error loc "len() of a NamedTuple is supported on a name or a field yet"
+    | [ ({ ty = TClass c; _ } as x) ] when Dunders.find x.ty "__len__" <> None -> dunder_len fs loc x c
     | [ ({ ty = TTuple ts; _ } as x) ] when fixed_tuple_read x -> mk (Int (Int64.of_int (List.length ts))) TInt loc   (* its length, known *)
     | [ { ty = TTuple _; _ } ] -> error loc "len() of a tuple is supported on a name, a field or a literal yet"
     | [ x ] -> error loc "len() of a %s is not supported yet" (ty_name x.ty)
@@ -2931,7 +2958,7 @@ and builtin_issubclass fs loc args kws =
 (* An iterable as what map() and filter() take: an iterator over a list or a str (its code
    points), or a generator itself; one held elsewhere (a local, a field) is borrowed, so that
    closing the map leaves it open, as CPython leaves an object something else refers to. *)
-and iter_source (x : expr) : expr * ty =
+and iter_source fs (x : expr) : expr * ty =
   no_any x "iterating it";
   match x.ty with
   | TDictView (w, k, v) ->
@@ -2950,6 +2977,9 @@ and iter_source (x : expr) : expr * ty =
     match x.e with
     | Local _ | Field _ | Self -> (call_builtin (IterOp "borrow") (TIter t) x.loc [ x ], t)
     | _ -> (x, t))
+  | TClass c when Dunders.find x.ty "__iter__" <> None ->
+    let it = dunder_iter fs x.loc x c in
+    (it, (match it.ty with TIter t | TGen (t, _, _) -> t | _ -> assert false))
   | TDict _ -> error x.loc "a dict through iter(), map(), filter() or zip() is not supported yet: loop over it with for"
   | TSet _ | TFrozenSet _ -> error x.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
   | t -> error x.loc "iterating a %s is not supported yet" (ty_name t)
@@ -2958,7 +2988,7 @@ and iter_source (x : expr) : expr * ty =
 and builtin_iter fs loc args kws =
   match simple_args fs loc "iter" args kws 1 with
   | [ ({ ty = TIter _ | TGen _; _ } as g) ] -> g
-  | [ x ] -> { (fst (iter_source x)) with loc }
+  | [ x ] -> { (fst (iter_source fs x)) with loc }
   | _ -> assert false
 
 (* reversed(xs) of a list or a str; reversed(range(...)) only in a for loop (check_for) *)
@@ -2975,6 +3005,7 @@ and builtin_reversed fs loc args kws =
   | [ ({ ty = TStr; _ } as x) ] ->
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
     call_builtin (IterOp "reversed") (TIter TStr) loc [ chars ]
+  | [ ({ ty = TClass c; _ } as x) ] when Dunders.find x.ty "__reversed__" <> None -> dunder_iter fs ~name:"__reversed__" loc x c
   | [ { ty = TIter _ | TGen _; _ } ] -> error loc "reversed() of an iterator: it has no end to start from (CPython: TypeError)"
   | [ x ] -> error loc "reversed() of a %s is not supported yet (of a list or a str it is)" (ty_name x.ty)
   | _ -> assert false
@@ -3014,7 +3045,7 @@ and builtin_map fs loc args kws =
   match args with
   | f :: (_ :: _ as sources) ->
     (* CPython evaluates the function, then the sources, then takes their iterators *)
-    let sources = List.map (fun a -> iter_source (check_expr fs a)) sources in
+    let sources = List.map (fun a -> iter_source fs (check_expr fs a)) sources in
     let fx, r = iter_fn fs "map" (List.map snd sources) f in
     if r = TNone then error f.loc "map() of a function that returns None is not supported";
     let fx_first = fx :: List.map fst sources in
@@ -3026,7 +3057,7 @@ and builtin_map fs loc args kws =
 and builtin_zip fs loc args kws =
   if kws <> [] then error loc "zip() takes no keyword arguments here (strict= is not supported yet)";
   if args = [] then error loc "zip() takes at least one iterable here";
-  let sources = List.map (fun a -> iter_source (check_expr fs a)) args in
+  let sources = List.map (fun a -> iter_source fs (check_expr fs a)) args in
   call_builtin (IterOp "zip") (TIter (TTuple (List.map snd sources))) loc (List.map fst sources)
 
 (* enumerate(xs, start=0): an iterator of (count, element) pairs. A for loop over it (and a
@@ -3038,7 +3069,7 @@ and builtin_enumerate fs loc args kws =
     | [ s; st ], [] -> (s, Some st)
     | [ s ], [ { A.arg = Some "start"; value; _ } ] -> (s, Some value)
     | _ -> error loc "enumerate() takes an iterable and a start (an int)" in
-  let s, t = iter_source (check_expr fs src) in
+  let s, t = iter_source fs (check_expr fs src) in
   let st = match start with
     | None -> mk (Int 0L) TInt loc
     | Some e -> let x = check_expr fs e in if x.ty <> TInt then error e.loc "enumerate()'s start must be an int"; x in
@@ -3049,11 +3080,11 @@ and builtin_filter fs loc args kws =
   if kws <> [] then error loc "filter() takes no keyword arguments";
   match args with
   | [ { desc = A.Constant A.None_; _ }; src ] ->
-    let s, t = iter_source (check_expr fs src) in
+    let s, t = iter_source fs (check_expr fs src) in
     truth_testable src.loc t;
     call_builtin (IterOp "filter_true") (TIter t) loc [ s ]
   | [ f; src ] ->
-    let s, t = iter_source (check_expr fs src) in
+    let s, t = iter_source fs (check_expr fs src) in
     let fx, r = iter_fn fs "filter" [ t ] f in
     truth_testable f.loc r;
     call_builtin (IterOp "filter") (TIter t) loc [ fx; s ]
@@ -3853,7 +3884,7 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
    parameter, which takes an int since but keeps it an int in CPython); a list, a tuple or a
    str for an Iterable[T] parameter is its iterator, as for a generic one (infer_generic), a list
    of ints or bools for an Iterable[float] one a copy of its items as floats. *)
-and std_float target (x : expr) =
+and std_float fs target (x : expr) =
   match (target, x.ty) with
   | TFloat, TInt -> to_float x
   (* a bool where an int or a float is taken (math.floor(True)): 1 or 0, as CPython's C code
@@ -3861,15 +3892,15 @@ and std_float target (x : expr) =
   | TInt, TBool -> mk (IfExp (x, mk (Int 1L) TInt x.loc, mk (Int 0L) TInt x.loc)) TInt x.loc
   | TFloat, TBool -> mk (IfExp (x, mk (Float (1.0, "1.0")) TFloat x.loc, mk (Float (0.0, "0.0")) TFloat x.loc)) TFloat x.loc
   (* a union taking an int or a float (math.nextafter's steps: int | None): the bool or the int as it *)
-  | TUnion ts, TBool when not (List.mem TBool ts) && List.mem TInt ts -> std_float TInt x
-  | TUnion ts, TBool when not (List.mem TBool ts) && List.mem TFloat ts -> std_float TFloat x
-  | TUnion ts, TInt when not (List.mem TInt ts) && List.mem TFloat ts -> std_float TFloat x
+  | TUnion ts, TBool when not (List.mem TBool ts) && List.mem TInt ts -> std_float fs TInt x
+  | TUnion ts, TBool when not (List.mem TBool ts) && List.mem TFloat ts -> std_float fs TFloat x
+  | TUnion ts, TInt when not (List.mem TInt ts) && List.mem TFloat ts -> std_float fs TFloat x
   | TIter TFloat, TList (TInt | TBool) when (match x.e with ListLit _ -> false | _ -> true) ->
     (* a list of ints (math.fsum(ints)): CPython converts each element as it reads it; a copy of
        them as floats, as a literal's items are converted one by one (std_arg) *)
-    fst (iter_source (call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
-  | TIter t, TList _ -> fst (iter_source (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
-  | TIter _, (TTupleOf _ | TStr) -> fst (iter_source x)
+    fst (iter_source fs (call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
+  | TIter t, TList _ -> fst (iter_source fs (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
+  | TIter _, (TTupleOf _ | TStr) -> fst (iter_source fs x)
   | TIter t, TTuple ts -> (
     (* a fixed tuple (math.dist((0.0, 1.0), (5.0, 1.0))): its items as a list, each converted
        and checked as an item of Iterable[T]; a literal's items, or a local's read one by one *)
@@ -3879,8 +3910,8 @@ and std_float target (x : expr) =
       | _ -> None in
     match items with
     | Some xs ->
-      let xs = List.map (fun (e : expr) -> expect_ty e.loc ~target:t (std_float t e)) xs in
-      fst (iter_source (mk (ListLit xs) (TList t) x.loc))
+      let xs = List.map (fun (e : expr) -> expect_ty e.loc ~target:t (std_float fs t e)) xs in
+      fst (iter_source fs (mk (ListLit xs) (TList t) x.loc))
     | None -> x)
   | _ -> x
 
@@ -4226,6 +4257,63 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     | Some { fty = TType (TClass k); _ } -> type_call fs loc (field_access fs f.loc b attr) k args kws   (* a field holding a class *)
     | _ -> error loc "%s has no method %s" c.cname attr)
 
+(* -- the special methods the language calls (Dunders) ------------------------------------ *)
+
+(* o.__name__(args) as an operation of the language calls it, the arguments not checked yet:
+   each against its parameter's type. [order]: Python's order of evaluation (o is 0). *)
+and dunder fs loc (b : expr) (c : cls) name (args : A.expr list) ~order =
+  let m = Option.get (find_method c name) in
+  let xs =
+    if implicit_meth m || List.length m.msig.params < List.length args then List.map (fun (a : A.expr) -> (a.loc, check_expr fs a)) args
+    else List.mapi (fun i (a : A.expr) -> (a.loc, check_expr fs ~expected:(member_ty c (List.nth m.msig.params i).pty) a)) args in
+  dunder_of fs loc b c name xs ~order
+
+(* The same, the arguments checked. *)
+and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~order =
+  let m = Option.get (find_method c name) in
+  Dunders.check_shape loc c m (List.length args);
+  if implicit_meth m then
+    mk (Call (Method m, b :: List.map snd args, order)) (instantiate_method fs loc m (List.map (fun (_, (x : expr)) -> x.ty) args)) loc
+  else begin
+    let xs = List.mapi (fun i (at, x) -> expect_ty at ~target:(member_ty c (List.nth m.msig.params i).pty) x) args in
+    mk (Call (Method m, b :: xs, order)) (member_ty c m.msig.ret) loc
+  end
+
+(* len(o): __len__'s result, checked as CPython's len() does (a standard module's own is not
+   negative) *)
+and dunder_len fs loc (b : expr) (c : cls) =
+  let n = dunder_of fs loc b c "__len__" [] ~order:[ 0 ] in
+  if n.ty <> TInt then error loc "__len__ of %s must be annotated -> int" c.cname;
+  if Dunders.trusted c then n else call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::len_result")) TInt loc [ n ]
+
+(* The truth of an object: its __bool__, else its __len__ is not 0 *)
+and dunder_truth fs loc (b : expr) (c : cls) =
+  match Dunders.truth b.ty with
+  | Some "__bool__" ->
+    let t = dunder_of fs loc b c "__bool__" [] ~order:[ 0 ] in
+    if t.ty <> TBool then error loc "__bool__ of %s must be annotated -> bool" c.cname;
+    t
+  | _ -> mk (Compare (A.NotEq, dunder_len fs loc b c, mk (Int 0L) TInt loc)) TBool loc
+
+(* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
+and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
+  let it = dunder_of fs loc b c name [] ~order:[ 0 ] in
+  match it.ty with
+  | TIter _ | TGen _ -> it
+  | _ -> error loc "%s of %s must give an Iterator[T] (a generator, or iter() of something): an iterator class (__next__) is not supported yet" name c.cname
+
+(* x op= v where x's class has the in-place method (__iadd__): what x becomes *)
+and dunder_iop fs loc (x : expr) op (v : expr) =
+  match (Dunders.iop x.ty op, x.ty) with
+  | Some name, TClass c ->
+    let m = Option.get (find_method c name) in
+    let v = match (m.msig.params, v.ty) with
+      | [ { pty = TIter _; _ } ], (TIter _ | TGen _) -> v
+      | [ { pty = TIter _; _ } ], _ when Stdmods.is_std_module (generic_of m.mcls).cmod -> fst (iter_source fs v)
+      | _ -> v in
+    Some (dunder_of fs loc x c name [ (loc, v) ] ~order:[ 0; 1 ])
+  | _ -> None
+
 (* -- TypedDict ------------------------------------------------------------------------ *)
 
 (* The facts of the runtime's TypedDict helpers (snakehead::key_check...): they read the object (or
@@ -4417,7 +4505,7 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
       List.iter (fun p -> if p.pdefault = None && not (List.mem p.pname names) then raise Not_found) sg.params;
       let floats = Stdmods.is_std_module fn.fmod in
       Some (List.map (fun ((p : param), (x : expr)) ->
-          (p.pname, expect_ty x.loc ~target:p.pty (if floats then std_float p.pty x else x))) given)
+          (p.pname, expect_ty x.loc ~target:p.pty (if floats then std_float fs p.pty x else x))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
     | [] ->
@@ -4644,7 +4732,7 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
       (* an Iterable[T] parameter of a standard module: a list's, a tuple's or a str's iterator *)
       let x = match (pt, x.ty) with
         | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
-          fst (iter_source x)
+          fst (iter_source fs x)
         | _ -> x in
       (match how with
        | `Spread -> (
@@ -4677,6 +4765,7 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
            | TOrdered -> "bound Ordered (the types sorted() orders: int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool)")
       | _ -> ()) fresh tys;
   none_of_flat_unions loc ~method_ name names tys params fret;
+  Type_args.note tys;
   let slots = Array.make n None in
   let pack = ref [] in
   List.iter (fun (i, ((a : A.expr), (x : expr), how)) ->
@@ -4686,13 +4775,13 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
         (* a standard function's constrained parameter joined to int or float: a bool or an int
            argument is converted as a standard module's argument is (std_float) *)
         let x = match (rename (List.nth params i).pty, pt) with
-          | TVar m, (TInt | TFloat) when tower_param m && Option.fold ~none:false ~some:Stdmods.is_std_module home -> std_float pt x
+          | TVar m, (TInt | TFloat) when tower_param m && Option.fold ~none:false ~some:Stdmods.is_std_module home -> std_float fs pt x
           (* a user function's: the bool is converted too (an int is, for a float, by expect_ty),
              with the warning of an int where a float is expected (SPEC.md 8.1 item 14): CPython keeps the bool *)
           | TVar m, (TInt | TFloat) when tower_param m && x.ty = TBool ->
             Syntax.Diag.warn Syntax.Diag.Diff x.loc ~hint:"write int(x) where the bool becomes a number"
               "a bool given to a constrained type parameter that also takes a number is converted to one, which prints as 1 or 0 (CPython keeps the bool)";
-            std_float pt x
+            std_float fs pt x
           | _ -> x in
         slots.(i) <- Some (expect_ty a.loc ~target:pt x)
       | `Item -> pack := (expect_ty a.loc ~target:(item_ty pt) x, false) :: !pack
@@ -4794,7 +4883,7 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   let v', conv = if exc_class v'.ty <> None then (exc_text ~repr:(conv = 114) loc v', 0) else (v', conv) in
   (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
   let v' = match v'.ty with
-    | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
+    | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ | TVar _ when conv = 114 -> printable_check loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
     | _ -> v' in
   (* with a spec, !s and !r format the converted str, not the value: f"{True!s:>5}" is " True",
      f"{5!r:3}" is left-aligned *)
@@ -6593,6 +6682,10 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     let var = match lookup_local fs n with Some v -> v | None -> error loc "%s is used before it is assigned" n in
     if List.mem n fs.nonlocals then box fs loc var;
     let t = local_expr fs var target.loc in
+    if Dunders.iop t.ty op <> None then
+      let _, x = assign_var fs loc n (Option.get (dunder_iop fs loc t op v)) in
+      one (Assign (var, x))
+    else
     let v' = combine t in
     (match t.e with
      | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
@@ -6622,6 +6715,10 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | _ ->
     fs.narrowed <- drop_field f fs.narrowed;
     match t.e with
+    | Field ({ e = Local _ | Self; _ } as obj, c, fld) when (not c.frozen) && Dunders.iop t.ty op <> None ->
+      one (SetField (obj, c, fld, expect_ty loc ~target:t.ty (Option.get (dunder_iop fs loc t op v))))
+    | Field (_, _, _) when Dunders.iop t.ty op <> None ->
+      error loc "an augmented assignment to a field holding a %s is supported on a field of a name yet" (ty_name t.ty)
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       one (AugField (obj, c, fld, op, combine t))
@@ -6642,6 +6739,16 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | Call (Method m, [ obj ], _) when is_property m ->
       error loc "%s is a read-only property of %s: it cannot be assigned (CPython: AttributeError: %s)" m.mname (property_owner m) (no_setter_text m obj)
     | _ -> error loc "unsupported target")
+  | A.Subscript (b, k) when Dunders.find (check_expr fs b).ty "__getitem__" <> None ->
+    (* o[k] op= v: o[k] = o[k] op v, o and k evaluated once *)
+    let once name (e : A.expr) =
+      if Dunders.runs_nothing e then ([], e)
+      else (check_stmt fs (a_assign name e loc), a_name name e.loc) in
+    let pre_b, b = once (Hidden.prop_object b.loc) b in
+    let pre_k, k = once (Hidden.item_key k.loc) k in
+    let target = { target with desc = A.Subscript (b, k) } in
+    let set = assign_item fs loc target (A.mk (A.BinOp (target, op, value)) loc) in
+    pre_b @ pre_k @ set
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
     match t.e with
@@ -6836,7 +6943,7 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
       (* the view is an iterable of the loop only (as a list type here) *)
       let it = call_builtin_ (DictView view) (TList elt) iter.loc [ d' ] [ 0 ] in
       loop elt (fun var b -> ForList (var, it, b))
-    | _ -> for_iterate iter loop (method_call fs iter.loc callee d' view [] []))
+    | _ -> for_iterate fs iter loop (method_call fs iter.loc callee d' view [] []))
   | A.Tuple ((_ :: _) as elts) when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
     (* for x in (a, b, c): the items, checked once each, as the list [a, b, c] of the one type
        they share (or join to, as the branches of an if-expression do): the loop runs over it *)
@@ -6859,7 +6966,7 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
     if t = TNone then error iter.loc "iterating a tuple of None is not supported";
     let es = List.map (fun (x : expr) -> expect_ty x.loc ~target:t x) xs in
     loop t (fun var b -> ForList (var, mk (ListLit es) (TList t) iter.loc, b))
-  | _ -> for_iterate iter loop (check_expr fs iter)
+  | _ -> for_iterate fs iter loop (check_expr fs iter)
 
 (* A loop's target: a name, or (`for a, b in ...`) a hidden loop variable unpacked at the top
    of the body. Gives the variable's name and the body. *)
@@ -6909,7 +7016,7 @@ and range_args fs loc (args : A.expr list) =
 
 (* A loop over a value [it] of another type: a list, a dict's keys, a str's code points, a
    generator ([loop]: check_for's). *)
-and for_iterate (iter : A.expr) loop (it : expr) =
+and for_iterate fs (iter : A.expr) loop (it : expr) =
   match it.ty with
   | TList t -> loop t (fun var b -> ForList (var, it, b))
   | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))
@@ -6931,6 +7038,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
     loop TAny (fun var b -> ForIter (var, xs, b))
   | TAny -> any_use iter.loc "iterating it"
   | TIter t | TGen (t, _, _) -> loop t (fun var b -> ForIter (var, it, b))   (* a generator value, or a generator method's *)
+  | TClass c when Dunders.find it.ty "__iter__" <> None -> for_iterate fs iter loop (dunder_iter fs iter.loc it c)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
@@ -7696,6 +7804,11 @@ and del_item fs loc (t : A.expr) =
   match t.desc with
   | A.Subscript (dv, kx) when dynamic_now () && (check_expr fs dv).ty = TAny ->
     one (ExprStmt (dyn "delitem" TNone loc [ check_expr fs dv; as_bound (check_expr fs kx) ]))
+  | A.Subscript (dv, kx) when Dunders.find (check_expr fs dv).ty "__delitem__" <> None ->
+    let d = check_expr fs dv in
+    let c = match d.ty with TClass c -> c | _ -> assert false in
+    (match kx.desc with A.Slice _ -> error loc "del of a slice of a %s is not supported yet" (ty_name d.ty) | _ -> ());
+    one (ExprStmt (dunder fs loc d c "__delitem__" [ kx ] ~order:[ 0; 1 ]))
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TClass c -> is_typeddict c | _ -> false) ->
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
@@ -7980,6 +8093,7 @@ and as_list_arg fs (e : A.expr) =
 (* An expression giving an iterator, seen without checking it: a call of iter(), reversed(),
    map(), filter() or a generator function, or a local holding an iterator *)
 and iterator_arg fs (e : A.expr) =
+  Dunders.may_iterate ~builtin:(builtin_name fs) e && Dunders.find (check_expr fs e).ty "__iter__" <> None ||
   match e.desc with
   | A.Call ({ desc = A.Name n; _ }, _, _) when builtin_name fs n -> List.mem n [ "map"; "filter"; "iter"; "reversed"; "zip"; "enumerate" ]
   | A.Call ({ desc = A.Name g; _ }, _, _) when lookup_local fs g = None -> (
@@ -8275,6 +8389,14 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     let obj = if td_required c f.fname then d
       else call_rt (td_fact ~level:Heap ~writes:true "snakehead::key_add") d.ty loc [ d; mk (Int (Int64.of_int i)) TInt loc ] in
     one (SetField (obj, c, f, x))
+  | A.Subscript (dv, kx) when Dunders.find (check_expr fs dv).ty "__setitem__" <> None ->
+    (* o[k] = v: v first, then o, then k *)
+    let d = check_expr fs dv in
+    let c = match d.ty with TClass c -> c | _ -> assert false in
+    (match kx.desc with A.Slice _ -> error loc "assigning a slice of a %s is not supported yet" (ty_name d.ty) | _ -> ());
+    one (ExprStmt (dunder fs loc d c "__setitem__" [ kx; value ] ~order:[ 2; 0; 1 ]))
+  | A.Subscript (dv, _) when Dunders.find (check_expr fs dv).ty "__getitem__" <> None ->
+    error loc "%s has no __setitem__ (CPython raises TypeError)" (ty_name (check_expr fs dv).ty)
   | _ ->
   let t = check_expr_ fs target in
   match t.e with
@@ -8422,7 +8544,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
   let saved_class = fctx.cls in
   fctx.cls <- Some c;
   (* a generic method's type parameters, and its class's *)
-  Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () ->
+  Fun.protect ~finally:(fun () -> fctx.cls <- saved_class) (fun () -> Type_args.within_repr c m.mname @@ fun () ->
       match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), Stdmods.trivial_abstract_body m.mast.body) with
       | true, Some msg ->
         (* an abstract method that only says so: NotImplementedError where it runs (super()) *)
