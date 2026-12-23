@@ -1186,7 +1186,7 @@ inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slice
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
 as CPython 3.14 runs them), `dynamic_spread.py` and `dynamic_values.py` (what library code asked
-for, above), `dynamic_frozenset.py`, `dynamic_numbers.py` (operators, numbers), `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
+for, above), `dynamic_frozenset.py`, `dynamic_numbers.py` (operators, numbers), `dynamic_cycles.py` (containers that hold themselves), `dynamic_library.py` (branches of `__init__`, methods of types, `itertools`), `dynamic_calls.py` (keywords, defaults, their errors, attributes
 added later, `UnboundLocalError`), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,

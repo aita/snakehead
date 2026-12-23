@@ -96,8 +96,6 @@ SUITES: dict[str, Suite] = {
         **{f"TestCopy.test_{t}": "weak references" for t in (
             "copy_weakref", "deepcopy_weakref", "copy_weakkeydict", "copy_weakvaluedict", "deepcopy_weakkeydict", "deepcopy_weakvaluedict")},
         **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reconstruct_state", "reconstruct_state_setstate", "reduce_6tuple", "reduce_6tuple_none")},
-        **{f"TestCopy.test_deepcopy_reflexive_{t}": "orders two containers that hold themselves: CPython's RecursionError is a stack overflow here"
-           for t in ("list", "tuple", "dict")},
         **{f"TestCopy.test_{t}": "a class whose methods read a local of the test" for t in ("copy_reduce_ex", "copy_reduce", "deepcopy_reduce_ex", "deepcopy_reduce")},
         **{f"TestCopy.test_{t}": "defines __getattribute__" for t in ("copy_cant", "deepcopy_cant")},
         **{f"TestCopy.test_{t}": "a function read twice is two values: `is` tells them apart" for t in (

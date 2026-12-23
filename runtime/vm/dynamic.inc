@@ -191,6 +191,7 @@ int dicts_equal(Object* a, Object* b)
     auto is_dyn_dict = [](Object* o) { return o->type == &VDictA::gc_type || is_dict_s(o); };
     if (!is_dyn_dict(a) || !is_dyn_dict(b))
         return -1;
+    const CompareDepth depth;
     // both as AnyKey dicts' (key, value) pairs
     auto pairs = [](Object* o) {
         std::vector<std::pair<Word, Word>> out;
@@ -1413,6 +1414,7 @@ bool seq_compare(DOp op, Object* a, Object* b)
     auto size = [](Object* o) { return is_tuple_object(o) ? tuple_size(o) : list_size(o); };
     auto at = [](Object* o, std::int64_t i) { return is_tuple_object(o) ? fields_of(o)[i] : any_of_element(o, i); };
     const std::int64_t n = size(a), m = size(b);
+    const CompareDepth depth;
     for (std::int64_t i = 0; i < n && i < m; i++) {
         const Word x = at(a, i), y = at(b, i);
         if (!any_equal(x, y))

@@ -835,6 +835,7 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 
 
 bool equal(const Any& a, const Any& b);
+bool item_equal(const Any& a, const Any& b);
 
 // -- the classes of dynamic code (dynamic.hpp's ClassTable) --
 
@@ -1290,7 +1291,7 @@ struct AnyKey {
     void trace_fields(Tracer& t) const { trace(t, a); }
 };
 std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.a, "dict key")); }
-bool key_equal(const AnyKey& x, const AnyKey& y) { return equal(x.a, y.a); }
+bool key_equal(const AnyKey& x, const AnyKey& y) { return item_equal(x.a, y.a); }
 std::string repr_text(const AnyKey& k) { return text(k.a, false); }
 Any box(const AnyKey& k) { return k.a; }   // a KeyError's args hold the key itself
 
@@ -1392,7 +1393,7 @@ std::uint64_t set_lookkey(SetObj* s, const Any& key, std::int64_t h)
             const SetSlot& e = s->table[j];
             if (e.state == 0)
                 return j;
-            if (e.state == 1 && e.hash == h && equal(e.key, key))
+            if (e.state == 1 && e.hash == h && item_equal(e.key, key))
                 return j;
             if (probes-- == 0)
                 break;
@@ -1461,7 +1462,7 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
                 break;
             }
             if (e.state == 1 && e.hash == h) {
-                if (equal(e.key, key))
+                if (item_equal(e.key, key))
                     return;   // there already
             } else if (e.state == 2) {
                 freeslot = static_cast<std::int64_t>(j);
@@ -1891,6 +1892,13 @@ list<Any> values_of(const Any& v)
     return out;
 }
 
+// Two items of containers: the same object, or ==, as CPython compares them
+bool item_equal(const Any& a, const Any& b)
+{
+    return (a.object() != nullptr && a.object() == b.object() && a.type() == b.type()) || equal(a, b);
+}
+
+// (a list, a tuple or a dict counts as a call: one that holds itself is a RecursionError)
 bool equal(const Any& a, const Any& b)
 {
     bool r = false;
@@ -1900,19 +1908,21 @@ bool equal(const Any& a, const Any& b)
         const list<Any> x = list_of(a), y = list_of(b);
         if (x.size() != y.size())
             return false;
+        const recursion_guard depth;
         for (std::int64_t i = 0; i < x.size().value(); i++)
-            if (!equal(x[Int(i)], y[Int(i)]))
+            if (!item_equal(x[Int(i)], y[Int(i)]))
                 return false;
         return true;
     }
     if (is_dict(a) && is_dict(b)) {
         if (dict_len(a) != dict_len(b))
             return false;
+        const recursion_guard depth;
         const list<Any> keys = dict_list(a, 0);
         for (const Any& k : keys) {
             const Any* v = dict_find(a, k);
             const Any* w = dict_find(b, k);
-            if (w == nullptr || !equal(*v, *w))
+            if (w == nullptr || !item_equal(*v, *w))
                 return false;
         }
         return true;
@@ -1962,8 +1972,9 @@ bool seq_compare(Op op, const Any& a, const Any& b)
 {
     const list<Any> x = list_of(a), y = list_of(b);
     const std::int64_t n = x.size().value(), m = y.size().value();
+    const recursion_guard depth;
     for (std::int64_t i = 0; i < n && i < m; i++)
-        if (!equal(x[Int(i)], y[Int(i)]))
+        if (!item_equal(x[Int(i)], y[Int(i)]))
             return order(op, x[Int(i)], y[Int(i)]);
     switch (op) {
     case Op::Lt: return n < m;
@@ -2135,7 +2146,7 @@ bool contains_any(const Any& c, const Any& x)
         return in;
     if (is_seq(c)) {
         for (const Any& v : list_of(c))
-            if (equal(v, x))
+            if (item_equal(v, x))
                 return true;
         return false;
     }
@@ -2163,7 +2174,7 @@ bool contains_any(const Any& c, const Any& x)
     }
     if (is_iter(c)) {   // consumed up to the value
         for (Any v; next_of(c, v);)
-            if (equal(v, x))
+            if (item_equal(v, x))
                 return true;
         return false;
     }
@@ -2524,7 +2535,7 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         };
         const std::int64_t stop = n == 3 ? place(2) : size;
         for (std::int64_t i = place(1); i < stop; i++)
-            if (equal(l[Int(i)], args[0]))
+            if (item_equal(l[Int(i)], args[0]))
                 return Any::of_int(i);
         fault(FaultKind::ValueError, "list.index(x): x not in list");
     }
@@ -2533,7 +2544,7 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             argc_error(self, name, "exactly one argument", n);
         std::int64_t count = 0;
         for (std::int64_t i = 0; i < l.size().value(); i++)
-            if (equal(l[Int(i)], args[0])) {
+            if (item_equal(l[Int(i)], args[0])) {
                 if (name == "index")
                     return Any::of_int(i);
                 if (name == "remove") {
@@ -2830,7 +2841,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n)
         std::int64_t count = 0;
         const list<Any> items = list_of(self);
         for (std::int64_t i = 0; i < items.size().value(); i++)
-            if (equal(items[Int(i)], args[0])) {
+            if (item_equal(items[Int(i)], args[0])) {
                 if (name == "index")
                     return Any::of_int(i);
                 count++;

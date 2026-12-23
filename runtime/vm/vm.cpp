@@ -2381,6 +2381,19 @@ Word call_function(const Func* f, Word* args, std::uint32_t n);
 Word call_function_pending(const Func* f, Word* args, std::uint32_t n);
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
+#ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
+#define SNAKEHEAD_VM_C_STACK_MARGIN 3072
+#endif
+// A comparison of two lists, tuples or dicts of Anys, counted as a call: of ones that hold
+// themselves it is a RecursionError, by the depth or by the C stack a microcontroller has left
+struct CompareDepth {
+    const snakehead::recursion_guard depth;
+    CompareDepth()
+    {
+        if (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN) [[unlikely]]
+            snakehead::fault_recursion();
+    }
+};
 bool any_truth(Word w);
 int dunder_equal(Word a, Word b);
 int dunder_truth(Word w);
@@ -3445,6 +3458,7 @@ bool any_equal(Word a, Word b)
         const std::int64_t n = list_size(a.p);
         if (n != list_size(b.p))
             return false;
+        const CompareDepth depth;
         for (std::int64_t i = 0; i < n; i++)
             if (!any_equal(any_of_element(a.p, i), any_of_element(b.p, i)))
                 return false;
@@ -3454,6 +3468,7 @@ bool any_equal(Word a, Word b)
         const std::int64_t n = tuple_size(a.p);
         if (n != tuple_size(b.p))
             return false;
+        const CompareDepth depth;
         for (std::int64_t i = 0; i < n; i++)
             if (!any_equal(fields_of(a.p)[i], fields_of(b.p)[i]))
                 return false;
@@ -6319,9 +6334,6 @@ namespace {
 // where a call in the loop takes none. On a microcontroller the task's stack (12 KiB on the
 // Pico) runs out before the VM's frames (64): RecursionError, as CPython's C recursion limit,
 // once less than SNAKEHEAD_VM_C_STACK_MARGIN bytes are left (open point 13).
-#ifndef SNAKEHEAD_VM_C_STACK_MARGIN
-#define SNAKEHEAD_VM_C_STACK_MARGIN 3072
-#endif
 bool c_stack_low()
 {
     if (&snakehead_stack_left == nullptr || snakehead_stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN) [[likely]]
