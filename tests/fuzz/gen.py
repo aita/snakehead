@@ -921,7 +921,7 @@ class Gen:
         simple: list[tuple[int, Callable[[], bool | None]]] = [
             (9, self.s_new), (6, self.s_assign), (5, self.s_aug), (6, self.s_mutate), (4, self.s_show), (2, self.s_field),
             (1, self.s_unpack), (1, self.s_assert), (1, self.s_swap), (1, self.s_expr), (1, self.s_global), (1, self.s_coro),
-            (1, self.s_fixed), (1, self.s_bytearray), (1, self.s_any), (1, self.s_kind),
+            (1, self.s_fixed), (1, self.s_bytearray), (1, self.s_any), (1, self.s_kind), (2, self.s_special),
         ]
         if self.yields is not None:
             simple.append((9, self.s_yield))
@@ -1147,6 +1147,71 @@ class Gen:
         with self.block():
             self.body(1, 0)
         return None
+
+    def tree(self, d: int) -> str:
+        if d <= 0 or self.p(0.3):
+            return f"Leaf({self.expr(INT, 1)})"
+        return f"Fork({self.tree(d - 1)}, {self.tree(d - 1)}, {self.r.choice(['chr(120)', self.expr(STR, 1)])})"
+
+    def s_special(self) -> None:
+        """The prelude's classes: special methods, a protocol, a TypedDict, class patterns."""
+        i = lambda: self.r.choice([self.r.choice(SMALL_INTS), self.r.choice(SMALL_INTS), self.expr(INT, 1)])     # noqa: E731
+        t = lambda e: self.tr(e) if self.p(0.3) else e       # noqa: E731
+        x = self.r.random()
+        n = self.name("w")
+        if x < 0.4:
+            self.put(f"{n} = [Vec({i()}, {i()}) for _ in range({self.r.randint(1, 3)})] + [Vec({i()}, {i()}), Vec({i()}, {i()})]")
+            v = lambda: f"{n}[{self.r.choice(['0', '1', '-1'])}]"        # noqa: E731
+            for _ in range(self.r.randint(1, 4)):
+                self.put(self.r.choice([
+                    lambda: f"print({t(v())} {self.r.choice(['+', '<', '<=', '>', '>=', '==', '!='])} {t(v())})",
+                    lambda: f"print({t(v())} * {i()}, {t(i())} * {v()}, -{v()})",
+                    lambda: f"{v()} += {t(v())}",
+                    lambda: f"{v()} *= {i()}",
+                    lambda: f"print(f\"{{{v()}:{self.r.choice(['', '5', 'x', '+d', '>4'])}}} {{{v()}!r}} {{{v()}!r:>12}}\")",
+                    lambda: f"print({v()} in {n}, {n}.index({v()}), {n}.count({v()}))",
+                    lambda: f"{n}.remove({v()})\nprint({n})" if self.p(0.3) else f"print({n})",
+                    lambda: f"print(sorted({n}), min({n}), max({n}))",
+                    lambda: f"print(sorted({n}, key=lambda q: q.y, reverse=True))",
+                    lambda: f"print({{{v()}: {i()}, {v()}: {i()}}}, len({{{v()}, {v()}, {v()}}}))",
+                    lambda: f"print({{{v()}: {i()}}}[{v()}])",
+                    lambda: f"print({v()} and {v()}, {v()} or {v()}, not {v()}, bool({v()}), {self.expr(INT, 1)} if {v()} else {i()})",
+                    lambda: f"print({v()}({t(i())}), {v()}({i()}, more={i()}), {v()}(more={t(i())}, k={t(i())}))",
+                    lambda: f"print(({v()}, {i()}) == ({v()}, {i()}), ({v()}, 1) < ({v()}, 2), [{v()}] == [{v()}])",
+                    lambda: f"print(list(map(Vec.__repr__, {n})), any({n}), all({n}), [q for q in {n} if q])",
+                ])().split("\n")[0])
+        elif x < 0.65:
+            self.put(f"{n} = Bag({self.expr(('list', INT), 1)})")
+            for _ in range(self.r.randint(1, 4)):
+                self.put(self.r.choice([
+                    lambda: f"print(len({n}), bool({n}), {n}[{t(i())}])",
+                    lambda: f"{n}[{t(i())}] = {t(i())}",
+                    lambda: f"{n}[{t(i())}] {self.r.choice(['+=', '-=', '*=', '//='])} {t(i())}",
+                    lambda: f"del {n}[{i()}]",
+                    lambda: f"print({i()} in {n}, {i()} not in {n})",
+                    lambda: f"print(list({n}), sorted({n}), sum({n}))",
+                    lambda: f"print([a + b for a in {n} for b in {n} if a < b][:5])",
+                    lambda: f"print(list(zip({n}, {n})), list(enumerate({n}, {i()})))",
+                    lambda: f"print({i()} if {n} else {i()}, not {n})",
+                    lambda: f"print(max({n}, default={i()}), tuple({n}), measure([{n}, Rope({self.expr(STR, 1)})], {n}))",
+                ])())
+        elif x < 0.8:
+            self.put(f"{n}: Info = {{'name': {self.expr(STR, 1)}, 'n': {t(i())}, 'tags': {self.expr(('list', STR), 1)}}}")
+            for _ in range(self.r.randint(1, 3)):
+                self.put(self.r.choice([
+                    lambda: f"{n}['n'] {self.r.choice(['+=', '=', '*='])} {t(i())}",
+                    lambda: f"{n}['tags'].append({self.expr(STR, 1)})",
+                    lambda: f"print({n}['name'], {n}['n'] + 1, len({n}['tags']))",
+                    lambda: f"{n}['name'] = {n}['name'] + {self.expr(STR, 1)}",
+                ])())
+            self.put(f"print({n})")
+        elif x < 0.9:
+            self.put(f"print(biggest({t(i())}, {t(i())}), biggest({self.expr(STR, 1)}, {self.expr(STR, 1)}))")
+            self.put(f"{n} = [Vec({i()}, 1).__add__, Vec({i()}, 2).__add__]")
+            self.put(f"print({n}[{self.r.choice(['0', '1'])}](Vec({i()}, {i()})))")
+        else:
+            self.put(f"print(shape({self.tree(2)}), {self.tree(1)})")
+            self.put(f"print({self.tree(1)} == {self.tree(1)})")
 
     def s_field(self) -> None:
         found = []
@@ -1717,7 +1782,7 @@ from collections.abc import Callable, Generator, Iterator
 from dataclasses import dataclass
 from enum import Enum, IntEnum
 from types import TracebackType
-from typing import Any, Final, NamedTuple
+from typing import Any, Final, NamedTuple, Protocol, TypedDict
 
 from snakehead import i8, i32, i64, u64
 
@@ -1765,6 +1830,135 @@ class Box[T]:
 
     def twice(self) -> list[T]:
         return [self.item, self.item]
+
+
+class Vec:
+    def __init__(self, x: int, y: int) -> None:
+        self.x = x
+        self.y = y
+
+    def __repr__(self) -> str:
+        return f"Vec({self.x}, {self.y})"
+
+    def __format__(self, spec: str) -> str:
+        return f"<{self.x:{spec}}|{self.y:{spec}}>"
+
+    def __eq__(self, other: object) -> bool:
+        return tr(self.x % 100, isinstance(other, Vec) and self.x == other.x)
+
+    def __hash__(self) -> int:
+        return tr(77, hash(self.x))
+
+    def __lt__(self, other: "Vec") -> bool:
+        return tr(78, (self.x, self.y) < (other.x, other.y))
+
+    def __le__(self, other: "Vec") -> bool:
+        return self.x <= other.x
+
+    def __add__(self, other: "Vec") -> "Vec":
+        return Vec(self.x + other.x, self.y + other.y)
+
+    def __iadd__(self, other: "Vec") -> "Vec":
+        self.x += other.x
+        return self
+
+    def __mul__(self, k: int) -> "Vec":
+        return Vec(self.x * k, self.y * k)
+
+    def __rmul__(self, k: int) -> "Vec":
+        return tr(79, Vec(k * self.x, self.y))
+
+    def __neg__(self) -> "Vec":
+        return Vec(-self.x, -self.y)
+
+    def __bool__(self) -> bool:
+        return tr(80, self.x != 0)
+
+    def __call__(self, k: int, more: int = 1) -> int:
+        return self.x * k + more
+
+
+class Bag:
+    def __init__(self, items: list[int]) -> None:
+        self.items = items
+
+    def __len__(self) -> int:
+        return tr(81, len(self.items))
+
+    def __getitem__(self, i: int) -> int:
+        return tr(82, self.items[i])
+
+    def __setitem__(self, i: int, v: int) -> None:
+        tr(83, i)
+        self.items[i] = v
+
+    def __delitem__(self, i: int) -> None:
+        del self.items[i]
+
+    def __contains__(self, v: int) -> bool:
+        return tr(84, v in self.items)
+
+    def __iter__(self) -> Iterator[int]:
+        for v in self.items:
+            tr(85, 0)
+            yield v
+
+    def size(self) -> int:
+        return len(self.items)
+
+
+class Sized2(Protocol):
+    def size(self) -> int: ...
+
+
+class Rope:
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def size(self) -> int:
+        return len(self.text) * 2
+
+
+def measure(xs: list[Sized2], extra: Sized2) -> int:
+    return sum(x.size() for x in xs) + extra.size()
+
+
+class Info(TypedDict):
+    name: str
+    n: int
+    tags: list[str]
+
+
+def biggest[T: (int, str)](a: T, b: T) -> T:
+    return tr(86, a) if a > b else b
+
+
+@dataclass
+class Leaf:
+    v: int
+
+
+@dataclass
+class Fork:
+    left: "Leaf | Fork"
+    right: "Leaf | Fork"
+    label: str
+
+
+def shape(t: Leaf | Fork) -> str:
+    match t:
+        case Leaf(0):
+            return "zero"
+        case Leaf(v=n) if n < 0:
+            return f"neg{n}"
+        case Leaf(n):
+            return str(n)
+        case Fork(Leaf(a), Leaf(b), "x"):
+            return f"x{a}{b}"
+        case Fork(left=Leaf(v=1 | 2 as k), right=r):
+            return f"[{k} {shape(r)}]"
+        case Fork(l, r, name):
+            return f"({shape(l)} {shape(r)} {name!r})"
 
 
 '''
