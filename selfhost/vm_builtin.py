@@ -67,7 +67,6 @@ from vm_expr import (
     is_boxed_type,
     key_there,
     lappend,
-    named_key,
     native,
     read_place,
     to_str,
@@ -548,9 +547,10 @@ def generator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], d: int)
             code.abc(RESUME, base, gen, sent)
             code.word(0)
         case "next_or":
+            # the default is evaluated first, as any argument
+            otherwise = code.temp(line)
+            into(g, code, args[1], otherwise)
             code.abc(LOADNIL, sent, 0, 0)
-            # the default is evaluated before the iterator is asked
-            otherwise = expr(g, code, args[1])
             code.abc(RESUME, base, gen, sent)
             code.word(1)
             j = code.jump(JF, base + 1)
@@ -1005,10 +1005,8 @@ def dict_method(g: Gen, code: Code, x: Expr, name: str, k: Ty, v: Ty, args: list
             code.abx(LOADI, base + 1, type_index(g, x.ty, line) + BIAS)
             native(g, code, base, 2, "dict.popitem")
             code.move(d, base)
-        case "pop" if len(args) == 2 and named_key(g, k):
-            base = code.temps(2, line)
-            into(g, code, args[0], base)
-            into(g, code, args[1], base + 1)
+        case "pop" if len(args) == 2:
+            base = window(g, code, line, args, order)
             key_there(g, code, line, args[0].ty, base, base + 1)
             native(g, code, base, 2, "dict.pop")
             code.move(d, base)

@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from hir import Builtin, Call, CBuiltin, Expr, TBool, TDict, TDictView, TFunc, TGen, TIter, TList, TTuple, Ty
+from hir import Builtin, Call, CBuiltin, Expr, TAny, TBool, TDict, TDictView, TFunc, TGen, TIter, TList, TTuple, Ty
 from image import Unsupported
 from vm_code import BIAS, Code, Frame, HandlerRange, emit_func
 from vm_expr import into, lget, native, window
@@ -13,6 +13,7 @@ from vm_ops import (
     CALL,
     CALLF,
     DLEN,
+    DYNTO,
     GEN,
     JF,
     JFGEI,
@@ -44,15 +45,35 @@ def view_mode(name: str) -> int:
             return 2
 
 
+def is_dict(t: Ty) -> bool:
+    return is_adict(t) or is_typed_dict(t)
+
+
+def walked_item(g: Gen, code: Code, line: int, mode: int, t: Ty, c: int) -> None:
+    """What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type."""
+    match t:
+        case TDict(k, v) if is_adict(t):
+            elt: Ty = TTuple((k, v))
+            if mode == 0:
+                elt = k
+            elif mode == 1:
+                elt = v
+            if base_ty(elt) != TAny():
+                code.abc(DYNTO, c, c, 0)
+                code.word(type_index(g, elt, line))
+        case _:
+            pass
+
+
 def dict_walked(x: Expr) -> tuple[Expr, int] | None:
-    """A for loop's dict walked by position (a typed dict's, not dynamic code's): the dict and what each step
+    """A for loop's dict walked by position: the dict and what each step
     gives (0 its key, 1 its value, 2 the pair), for a dict or a view."""
-    if is_typed_dict(x.ty):
+    if is_dict(x.ty):
         return (x, 0)
     match x.e:
-        case Call(CBuiltin(Builtin("dict_view", view)), [d], _) if is_typed_dict(d.ty):
+        case Call(CBuiltin(Builtin("dict_view", view)), [d], _) if is_dict(d.ty):
             return (d, view_mode(view))
-        case Call(CBuiltin(Builtin("runtime", form="method", cpp=name)), [d], _) if is_typed_dict(d.ty):
+        case Call(CBuiltin(Builtin("runtime", form="method", cpp=name)), [d], _) if is_dict(d.ty):
             if name in ("keys", "values", "items", "keys_view", "values_view", "items_view"):
                 return (d, view_mode(name))
         case _:
@@ -95,6 +116,7 @@ def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, siz
                 pass
     code.abx(LOADI, c + 3, pair + BIAS)
     native(g, code, c, 4, "dict.item_at")
+    walked_item(g, code, line, mode, ty, c)
     return (top, jf, c)
 
 
@@ -380,5 +402,6 @@ def dict_backwards(g: Gen, code: Code, walk: Walk, mode: int, ty: Ty, line: int)
             pass
     code.abx(LOADI, c + 3, pair + BIAS)
     native(g, code, c, 4, "dict.item_at")
+    walked_item(g, code, line, mode, ty, c)
     code.abc(YIELD, c, 0, 0)
     code.jump_to(LOOP, 0, top)

@@ -178,7 +178,6 @@ from vm_ops import (
 from vm_layout import instance_above, link_on, meth_link
 from vm_types import (
     BOUND,
-    class_link,
     generic_class,
     inst,
     request_closure,
@@ -216,6 +215,7 @@ from vm_types import (
     storage_kind,
     tuple_type,
     type_index,
+    typed_inside,
     union_ok,
 )
 
@@ -501,6 +501,14 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
         case Field(o, read, owner):
             read_field(g, code, line, o, read.name, owner, d)
         case BoundMethod(o, m):
+            if generic_of(m.cls).kind == "protocol":
+                stands = receiver_class(g, o)
+                if stands is None:
+                    what = f"a method of a {m.cls.name} value bound as a value (which class's it is is not known)"
+                    raise Unsupported(what, line)
+                own = find_method(stands, m.name)
+                o = Expr(o.e, TClass(stands.index), o.line, o.col)
+                m = m if own is None else own
             r = expr(g, code, o)
             if m.host:
                 raise NotPorted("hosts")
@@ -699,40 +707,33 @@ def object_class(g: Gen, c: Cls, o: Expr) -> tuple[Cls | None, Expr]:
     if generic_of(c).kind != "protocol":
         refuse_hosts(c)
         return (c, o)
-    t = resolve(g, o.ty)
+    t = here_ty(g, o)
     k = class_of(g, t)
     if k is not None and generic_of(k).kind != "protocol":
         return (k, Expr(o.e, t, o.line, o.col))
-    # (the type arguments here that have the field: one class)
-    names = [f.name for f in c.fields]
-    found: list[Cls] = []
-    for u in list(BOUND.values()):
-        b = script_class(g, u)
-        if b is not None and any(f.name in names for f in all_fields(b)):
-            add_instance(g, b, found)
-    if len(found) != 1:
-        return (None, o)
-    one = TClass(found[0].index)
-    match t:
-        case TOptional():
-            return (found[0], Expr(o.e, TOptional(one), o.line, o.col))
-        case _:
-            return (found[0], Expr(o.e, one, o.line, o.col))
+    return (None, o)
 
 
-def script_class(g: Gen, t: Ty) -> Cls | None:
+def is_protocol(g: Gen, t: Ty) -> bool:
     match base_ty(t):
         case TClass(i):
-            c = g.program.classes[i]
-            return None if c.builtin or generic_of(c).kind == "protocol" else c
+            return generic_of(g.program.classes[i]).kind == "protocol"
         case _:
-            return None
+            return False
 
 
-def add_instance(g: Gen, c: Cls, out: list[Cls]) -> None:
-    k = inst(g, c)
-    if all(class_link(g, k) != class_link(g, x) for x in out):
-        out.append(k)
+def here_ty(g: Gen, o: Expr) -> Ty:
+    """The type here of o, which the checker types as a type parameter's bound where it is a name of that
+    parameter's type: a class the parameter stands for. Another expression typed as a Protocol may be a
+    Protocol's value, of any class."""
+    match o.e:
+        case Local(v):
+            t = resolve(g, v.ty)
+            if not is_protocol(g, t):
+                return t
+        case _:
+            pass
+    return resolve(g, o.ty)
 
 
 def get_op(g: Gen, o: Expr, name: str) -> int:
@@ -1034,6 +1035,9 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
     if is_set(ty):
         vm_dyn.set_arith(g, code, line, op, a, b, d)
         return
+    if is_adict(ty) and op == "bitor":
+        into(g, code, vm_dyn.dyn("or", ty, line, [a, b]), d)
+        return
     t = base_ty(ty)
     match t:
         case TInt() | TBool() | TFloat():
@@ -1143,6 +1147,8 @@ def compare(g: Gen, code: Code, line: int, op: str, a: Expr, b: Expr, d: int) ->
         return
     member = op in ("in", "not_in")
     held = is_set(b.ty) or is_adict(b.ty)
+    if is_adict(b.ty) and op in ("eq", "ne") and a.ty == b.ty and typed_inside(g, b.ty):
+        held = False  # (words that only their type explains: compared by it)
     if held or (is_set(a.ty) and not member) or (a.ty == ANY and b.ty == ANY):
         left = any_box(a) if held and member else a
         into(g, code, vm_dyn.dyn(vm_dyn.cmp_op(op), BOOL, line, [left, b]), d)
@@ -1378,20 +1384,13 @@ def call(g: Gen, code: Code, x: Expr, callee: Callee, args: list[Expr], order: l
             code.move(d, base)
 
 
-def receiver_class(g: Gen, t: Ty, name: str) -> Cls | None:
+def receiver_class(g: Gen, x: Expr) -> Cls | None:
     """The class whose method a Protocol's is here: the one the receiver's type parameter stands for."""
-    match base_ty(resolve(g, t)):
-        case TClass(i) if generic_of(g.program.classes[i]).kind != "protocol":
+    match base_ty(here_ty(g, x)):
+        case TClass(i) if generic_of(g.program.classes[i]).kind != "protocol" and not g.program.classes[i].builtin:
             return g.program.classes[i]
         case _:
-            pass
-    # (the type arguments here that have the method: one class)
-    found: list[Cls] = []
-    for u in list(BOUND.values()):
-        c = script_class(g, u)
-        if c is not None and find_method(c, name) is not None:
-            add_instance(g, c, found)
-    return found[0] if len(found) == 1 else None
+            return None
 
 
 def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given: list[Expr], order: list[int], d: int) -> None:
@@ -1400,7 +1399,7 @@ def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given
     if m.host:
         raise NotPorted("hosts")
     if generic_of(m.cls).kind == "protocol":
-        k = receiver_class(g, args[0].ty, m.name)
+        k = receiver_class(g, args[0])
         found = None if k is None else find_method(k, m.name)
         if k is not None and found is not None:
             m = found

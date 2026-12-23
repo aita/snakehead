@@ -92,13 +92,11 @@ class Close:
 
 @dataclass(eq=False)
 class Leave:
-    """A with's __exit__(None, None, None) on its manager; the code ranges it was copied to, which the
-    with's handler leaves out."""
+    """A with's __exit__(None, None, None) on its manager."""
 
     reg: int
     ty: Ty
     exit: Meth
-    holes: list[tuple[int, int]]
     line: int
 
 
@@ -109,7 +107,22 @@ class Handled:
     reg: int
 
 
-Cleanup = Final | Close | Leave | Handled
+@dataclass(eq=False)
+class Nothing:
+    """A try body with except clauses: only left."""
+
+
+Cleanup = Final | Close | Leave | Handled | Nothing
+
+
+@dataclass(eq=False)
+class Region:
+    """A statement around whose code handlers cover: its cleanup, and the ranges of that code which are outside
+    it all the same. A jump leaving it copies its cleanup, and those of the statements around it, to where the
+    jump is: what they raise is not this statement's to handle."""
+
+    cleanup: Cleanup
+    holes: list[tuple[int, int]] = field(default_factory=list)
 
 
 class Code:
@@ -124,7 +137,7 @@ class Code:
         self.line = 0
         self.handlers: list[HandlerRange] = []
         self.loops: list[Loop] = []  # the innermost last
-        self.cleanups: list[Cleanup] = []  # the innermost last
+        self.cleanups: list[Region] = []  # the innermost last
         self.self_reg = 0
         self.yields: Ty = TNone()
         self.rtypes: list[tuple[int, Ty]] = []  # the registers that only ever hold one variable's values
@@ -176,6 +189,23 @@ class Code:
 
     def jump_to(self, op: int, a: int, target: int) -> None:
         self.patch(self.jump(op, a), target)
+
+    # -- handlers --
+
+    def enter_region(self, cleanup: Cleanup) -> None:
+        self.cleanups.append(Region(cleanup))
+
+    def leave_region(self) -> list[tuple[int, int]]:
+        """Its holes."""
+        return self.cleanups.pop().holes
+
+    def add_handler(self, start: int, stop: int, holes: list[tuple[int, int]], cls: int, target: int, reg: int) -> None:
+        """The handler of a region's code from start to stop, its holes left out."""
+        begin = start
+        for a, b in sorted([(a, b) for a, b in holes if a >= start and b <= stop]) + [(stop, stop)]:
+            if a > begin:
+                self.handlers.append(HandlerRange(begin, a, target, cls, reg))
+            begin = b
 
     # -- registers --
 
@@ -324,13 +354,16 @@ class Locals:
 
 def default_word(b: bytearray, d: Expr | None) -> None:
     """A parameter's default, for a call of a function value from dynamic code: 0 none (required), 1 None,
-    2 False, 3 True, 4 an int, 5 a float, 6 a str, 7 another expression."""
+    2 False, 3 True, 4 an int, 5 a float, 6 a str, 7 another expression, 8 NotImplemented (dynamic code's of a
+    default made when the def ran)."""
     if d is None:
         u8(b, 0)
         return
     match d.e:
         case Call(CBuiltin(built), [x]) if built.op == "any_box":
             default_word(b, x)
+        case Call(CBuiltin(built), []) if built.op == "dynamic" and built.name == "builtin:notimplemented":
+            u8(b, 8)
         case Test("to_union" | "widen_union", x):
             default_word(b, x)
         case Leaf("none"):

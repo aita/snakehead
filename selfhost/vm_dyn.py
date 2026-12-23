@@ -39,11 +39,12 @@ from hir import (
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code, HandlerRange
 from vm_expr import any_box, box_reg, compare, expr, full_order, int_expr, into, native, runtime_call, window
-from vm_iter import dict_iterator, item_of, iterator_op
+from vm_iter import dict_iterator, dict_walked, item_of, iterator_op
 from vm_natives import DYN2_OPS, NATIVES_KNOWN, OP_CODES
 from vm_ops import CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
 from vm_types import (
     ANY,
+    BOOL,
     INT,
     NONE,
     Gen,
@@ -122,12 +123,18 @@ def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: lis
 
 def long_dict(g: Gen, code: Code, line: int, ty: Ty, args: list[Expr], d: int) -> None:
     """A display of more items than are put in registers at once."""
+    # in CPython's groups of 17 items, each after the first a dict merged into the first (dict::display)
     t = code.temp(line)
-    into(g, code, dyn("builtin:dict_of", ty, line, []), t)
-    for i in range(0, len(args) - 1, 2):
+    for i in range(0, len(args), 34):
+        group = dyn("builtin:dict_of", ty, line, [any_box(a) for a in args[i : i + 34]])
         saved = code.top
-        store = dyn("setitem", NONE, line, [code.reg_local(t, ty, line), any_box(args[i]), any_box(args[i + 1])])
-        into(g, code, store, code.temp(line))
+        if i == 0:
+            into(g, code, group, t)
+        else:
+            p = code.temp(line)
+            into(g, code, group, p)
+            merge = dyn("ior", ty, line, [code.reg_local(t, ty, line), code.reg_local(p, ty, line)])
+            into(g, code, merge, code.temp(line))
         code.top = saved
     code.abc(MOV, d, t, 0)
 
@@ -252,6 +259,14 @@ def is_values(t: Ty) -> bool:
             return False
 
 
+def is_items(t: Ty) -> bool:
+    match base_ty(t):
+        case TDictView("items"):
+            return True
+        case _:
+            return False
+
+
 def key_value(t: Ty) -> tuple[Ty, Ty]:
     match t:
         case TDict(k, v):
@@ -283,7 +298,7 @@ def keeps_view(b: Builtin) -> bool:
             return b.name == "iter"
         case "runtime":
             return b.cpp in ("snakehead::view_eq", "snakehead::reversed_view", "snakehead::iter_view") or (
-                b.form == "method" and b.cpp == "mapping"
+                b.form == "method" and b.cpp in ("mapping", "contains")
             )
         case _:
             return False
@@ -312,6 +327,8 @@ def special(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
                 long_dict(g, code, line, x.ty, args, d)
             else:
                 into(g, code, dyn("builtin:dict_of", x.ty, line, [any_box(a) for a in args]), d)
+        case "dict_merge" if is_adict(x.ty):
+            into(g, code, dyn("ior", x.ty, line, args), d)  # {**d, ...}: d's entries into the dict being made
         case "dict_set" if adict:
             if len(order) > 0 and order[0] == 0:
                 into(g, code, dyn("setitem", NONE, line, [args[0], any_box(args[1]), any_box(args[2])]), d)
@@ -354,6 +371,19 @@ def special_method(g: Gen, code: Code, x: Expr, cpp: str, given: list[Expr], adi
     line = x.line
     if cpp == "mapping" and live_view(given[0].ty):
         into(g, code, view_dict(given[0]), d)
+        return True
+    walked = dict_walked(given[0]) if cpp in ("mapping", "contains") and len(given) > 0 else None
+    if cpp == "mapping" and walked is not None and walked[1] == 0 and is_adict(walked[0].ty):
+        into(g, code, walked[0], d)
+        return True
+    if cpp == "contains" and is_items(given[0].ty):
+        # (k, v) in d.items(): of a dict of dynamic code's keys, k looked up; of another, whose keys run no code
+        # of the program, the list of its items searched
+        if walked is not None and walked[1] == 2 and is_adict(walked[0].ty):
+            items = dyn("callmethod:items", ANY, line, [walked[0]])
+            into(g, code, dyn("contains", BOOL, line, [any_box(given[1]), items]), d)
+        else:
+            compare(g, code, line, "in", given[1], view_list(given[0]), d)
         return True
     if adict and cpp in VIEWS:
         into(g, code, adict_view(line, view_name(cpp), given[0]), d)

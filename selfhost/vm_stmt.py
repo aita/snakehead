@@ -64,7 +64,7 @@ from hir import (
     exit_returns_truth,
 )
 from image import NotPorted, Unsupported
-from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop
+from vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop, Nothing
 from vm_dyn import adict_view, bytes_native, dyn, is_bytes, key_value, set_inplace, view_list
 from vm_expr import (
     any_box,
@@ -206,6 +206,34 @@ def in_place(g: Gen, code: Code, line: int, op: str, cur: Expr, x: Expr) -> None
     native(g, code, base, 2, name)
 
 
+def changed_in_place(t: Ty, op: str) -> bool:
+    """x op= v that changes the set, list or dict x is, by change()'s natives."""
+    return is_mutable_set(t) or (is_list(t) and op in ("add", "mult")) or (is_typed_dict(t) and op == "bitor")
+
+
+def change(g: Gen, code: Code, line: int, op: str, cur: Expr, x: Expr) -> None:
+    if is_mutable_set(cur.ty):
+        set_inplace(g, code, line, op, cur, x)
+    else:
+        in_place(g, code, line, op, cur, x)
+
+
+def aug_value(g: Gen, code: Code, line: int, op: str, t: int, ty: Ty, x: Expr, r: int) -> None:
+    """The value that `place op= x` stores back, into r: register t holds what was read of it. A set's, a list's,
+    a dict's and a bytearray's own in-place operator changes the object read, which is stored back, as CPython's,
+    even where x changes the place."""
+    cur = code.named_reg(-1000 - t, t, ty, line)
+    if is_adict(ty) and op == "bitor":
+        into(g, code, dyn("ior", ty, line, [cur, x]), r)
+    elif changed_in_place(ty, op):
+        change(g, code, line, op, cur, x)
+        code.abc(MOV, r, t, 0)
+    elif is_bytearray(ty) and op in ("add", "mult"):
+        bytes_native(g, code, line, "b.iadd" if op == "add" else "b.imul", [cur, x], [0, 1], r)
+    else:
+        into(g, code, Expr(Arith(op, cur, x), ty, line), r)
+
+
 def stmt(g: Gen, code: Code, s: Stmt) -> None:
     line = s.line
     code.at_line(line)
@@ -215,7 +243,15 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
             assign(g, code, line, v, x)
         case AugLocal(v, op, x):
             cur = Expr(Local(v), v.ty, line, s.col)
-            if is_mutable_set(v.ty):
+            if (v.is_global or v.boxed) and changed_in_place(v.ty, op):
+                # read once, and the same object stored back, as CPython: code of the program (an __eq__) may
+                # give the variable another meanwhile
+                t = code.temp(line)
+                into(g, code, cur, t)
+                same = code.reg_local(t, v.ty, line)
+                change(g, code, line, op, same, x)
+                assign(g, code, line, v, same)
+            elif is_mutable_set(v.ty):
                 set_inplace(g, code, line, op, cur, x)
             elif is_bytearray(v.ty) and op in ("add", "mult"):
                 # b += x, b *= n: the bytearray itself changed (an alias sees it)
@@ -223,6 +259,8 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
                 assign(g, code, line, v, Expr(Call(CBuiltin(how), [cur, x], [0, 1]), TByteArray(), line))
             elif (is_list(v.ty) and op in ("add", "mult")) or (is_typed_dict(v.ty) and op == "bitor"):
                 in_place(g, code, line, op, cur, x)
+            elif is_adict(v.ty) and op == "bitor":
+                assign(g, code, line, v, dyn("ior", v.ty, line, [cur, x]))
             else:
                 assign(g, code, line, v, Expr(Arith(op, cur, x), v.ty, line))
         case AugIndex(c, i, op, x):
@@ -347,20 +385,8 @@ def aug_field(g: Gen, code: Code, line: int, raw: Expr, f: FieldRec, op: str, x:
     else:
         i = field_index(line, k, f.name)
         code.abc(get_op(g, o, f.name), t, ro, i)
-    cur = code.reg_local(t, f.ty, line)
     r = code.temp(line)
-    if is_mutable_set(f.ty):
-        set_inplace(g, code, line, op, cur, x)
-        code.abc(MOV, r, t, 0)
-    elif is_bytearray(f.ty) and op in ("add", "mult"):
-        bytes_native(g, code, line, "b.iadd" if op == "add" else "b.imul", [cur, x], [0, 1], r)
-    elif (is_list(f.ty) and op in ("add", "mult")) or (is_typed_dict(f.ty) and op == "bitor"):
-        # (a list's and a dict's own in-place operator: the object read, changed, stored back, as
-        # CPython's, even where x rebinds the field)
-        in_place(g, code, line, op, cur, x)
-        code.abc(MOV, r, t, 0)
-    else:
-        into(g, code, Expr(Arith(op, cur, x), f.ty, line), r)
+    aug_value(g, code, line, op, t, f.ty, x, r)
     if k is None:
         to = code.temp(line)
         attr_native(g, code, line, "attr.set", [held, name, code.reg_local(r, f.ty, line)], [0, 1, 2], to)
@@ -396,9 +422,6 @@ def store_item(line: int, code: Code, t: Ty, rc: int, ri: int, rv: int) -> None:
 
 def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr) -> None:
     elt = item_type(c.ty)
-    if elt is not None and is_mutable_set(elt):
-        set_inplace(g, code, line, op, Expr(Index(c, i), elt, line), x)
-        return
     if is_adict(c.ty):
         # d[k] op= x: d and k once, the item read, changed and stored
         rd = expr(g, code, c)
@@ -406,8 +429,10 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
         held = code.reg_local(rd, c.ty, line)
         key = code.reg_local(rk, i.ty, line)
         ty = key_value(c.ty)[1]
+        t = code.temp(line)
+        into(g, code, Expr(Index(held, key), ty, line), t)
         to = code.temp(line)
-        into(g, code, Expr(Arith(op, Expr(Index(held, key), ty, line), x), ty, line), to)
+        aug_value(g, code, line, op, t, ty, x, to)
         value = code.reg_local(to, ty, line)
         into(g, code, dyn("setitem", NONE, line, [held, any_box(key), any_box(value)]), code.temp(line))
         return
@@ -423,17 +448,13 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
         return
     if elt is None:
         raise Unsupported("this[...] op= in the VM", line)
-    if is_list(elt) and op in ("add", "mult"):
-        in_place(g, code, line, op, Expr(Index(c, i), elt, line), x)
-        return
     rc = expr(g, code, c)
     ri = expr(g, code, i)
     key_there(g, code, line, c.ty, rc, ri)
     t = code.temp(line)
     code.abc(lget(elt) if is_list(c.ty) else DGET, t, rc, ri)
-    cur = code.named_reg(-1000 - t, t, elt, line)
     r = code.temp(line)
-    into(g, code, Expr(Arith(op, cur, x), elt, line), r)
+    aug_value(g, code, line, op, t, elt, x, r)
     store_item(line, code, c.ty, rc, ri, r)
 
 
@@ -643,7 +664,7 @@ def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[S
     code.abc(LOADNIL, sent, 0, 0)
     t = code.temps(2, line)
     if owned:
-        code.cleanups.append(Close(gen))
+        code.enter_region(Close(gen))
     top = code.here()
     code.abc(RESUME, t, gen, sent)
     code.word(1)
@@ -656,8 +677,7 @@ def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[S
     code.loops.pop()
     code.patch(jt, code.here())
     end = code.here()
-    if owned:
-        code.cleanups.pop()
+    holes = code.leave_region() if owned else []
     code.patch_here(loop.breaks)
     if owned:
         # a break lands here too: let go of it (nothing to do when it ended)
@@ -666,7 +686,7 @@ def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[S
         # an exception leaving the loop lets go of it too, then goes on
         over = code.jump(JMP, 0)
         e = code.temp(line)
-        code.handlers.append(HandlerRange(top, end, code.here(), -1, e))
+        code.add_handler(top, end, holes, -1, code.here(), e)
         code.abc(RESUME, t, gen, sent)
         code.word(5)
         code.abc(RERAISE, e, 0, 0)
@@ -679,10 +699,12 @@ def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[S
 def run_cleanups(g: Gen, code: Code, n: int) -> None:
     """The innermost n cleanups, innermost first (a return, break or continue leaving them)."""
     saved = code.cleanups
+    starts: list[int] = []
     for k in range(n):
         at = len(saved) - 1 - k
         code.cleanups = saved[:at]
-        match saved[at]:
+        starts.append(code.here())
+        match saved[at].cleanup:
             case Final(body):
                 stmts(g, code, body)
             case Close(reg):
@@ -691,10 +713,13 @@ def run_cleanups(g: Gen, code: Code, n: int) -> None:
                 code.word(5)
             case Handled(reg):
                 handling_leave(g, code, 0, reg)
-            case Leave(reg, ty, leave, holes, line):
-                start = code.here()
+            case Leave(reg, ty, leave, line):
                 with_exit(g, code, line, reg, ty, leave, -1)
-                holes.append((start, code.here()))
+            case Nothing():
+                pass
+    # (its own cleanup and those of the statements around it are outside each)
+    for k, start in enumerate(starts):
+        saved[len(saved) - 1 - k].holes.append((start, code.here()))
     code.cleanups = saved
 
 
@@ -718,7 +743,7 @@ def handling_enter(g: Gen, code: Code, line: int, e: int) -> int:
     code.abc(MOV, w, e, 0)
     native(g, code, w, 1, "exc.enter")
     code.abc(MOV, previous, w, 0)
-    code.cleanups.append(Handled(previous))
+    code.enter_region(Handled(previous))
     return previous
 
 
@@ -726,12 +751,12 @@ def handling_end(g: Gen, code: Code, line: int, previous: int, start: int) -> No
     """What was handled before is again, however the code from `start` is left: at its end, by a jump (a
     cleanup), or by an exception."""
     stop = code.here()
-    code.cleanups.pop()
+    holes = code.leave_region()
     handling_leave(g, code, line, previous)
     if stop > start:
         over = code.jump(JMP, 0)
         again = code.temp(line)
-        code.handlers.append(HandlerRange(start, stop, code.here(), -1, again))
+        code.add_handler(start, stop, holes, -1, code.here(), again)
         handling_leave(g, code, line, previous)
         code.abc(RERAISE, again, 0, 0)
         code.patch(over, code.here())
@@ -740,8 +765,10 @@ def handling_end(g: Gen, code: Code, line: int, previous: int, start: int) -> No
 def try_(g: Gen, code: Code, line: int, body: list[Stmt], hs: list[Handler], orelse: list[Stmt], final: list[Stmt]) -> None:
     start = code.here()
     if len(final) > 0:
-        code.cleanups.append(Final(final))
+        code.enter_region(Final(final))
+    code.enter_region(Nothing())
     stmts(g, code, body)
+    holes = code.leave_region()
     end = code.here()
     to_else = code.jump(JMP, 0)
     ends: list[int] = []
@@ -750,21 +777,21 @@ def try_(g: Gen, code: Code, line: int, body: list[Stmt], hs: list[Handler], ore
         reg = code.temp(line) if h.var is None else code.reg_of(h.var, line)
         for c in h.classes:
             cls = -1 if c.builtin and c.name == "BaseException" else classref(g, c)
-            code.handlers.append(HandlerRange(start, end, target, cls, reg))
+            code.add_handler(start, end, holes, cls, target, reg)
         handling(g, code, line, reg, h.body)
         ends.append(code.jump(JMP, 0))
     code.patch(to_else, code.here())
     stmts(g, code, orelse)
     code.patch_here(ends)
     if len(final) > 0:
-        code.cleanups.pop()
+        outer_holes = code.leave_region()
         region_end = code.here()
         # normal completion: the finally, then on
         stmts(g, code, final)
         over = code.jump(JMP, 0)
         # any exception in the body, the handlers or else: the finally, then raised again
         e = code.temp(line)
-        code.handlers.append(HandlerRange(start, region_end, code.here(), -1, e))
+        code.add_handler(start, region_end, outer_holes, -1, code.here(), e)
         handling(g, code, line, e, final)
         code.abc(RERAISE, e, 0, 0)
         code.patch(over, code.here())
@@ -840,22 +867,16 @@ def with_(g: Gen, code: Code, line: int, x: Expr, target: Var | None, enter: Met
     method_call(g, code, line, enter, enter.is_virtual, [code.reg_local(manager, x.ty, line)], [0], entered)
     if target is not None:
         assign(g, code, line, target, code.reg_local(entered, ety, line))
-    holes: list[tuple[int, int]] = []
-    code.cleanups.append(Leave(manager, x.ty, leave, holes, line))
+    code.enter_region(Leave(manager, x.ty, leave, line))
     start = code.here()
     stmts(g, code, body)
     stop = code.here()
-    code.cleanups.pop()
+    holes = code.leave_region()
     with_exit(g, code, line, manager, x.ty, leave, -1)
     over = code.jump(JMP, 0)
     # an exception leaving the body (not one an __exit__ copied for a jump raises)
     e = code.temp(line)
-    to = code.here()
-    begin = start
-    for a, b in sorted(holes) + [(stop, stop)]:
-        if a > begin:
-            code.handlers.append(HandlerRange(begin, a, to, -1, e))
-        begin = b
+    code.add_handler(start, stop, holes, -1, code.here(), e)
     saved = code.top
     args = exit_args(g, code, line, manager, x.ty, leave, e)
     r = code.temp(line)
