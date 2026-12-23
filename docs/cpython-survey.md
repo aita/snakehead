@@ -68,7 +68,7 @@ result is an error that says what is not supported, which is under (b).
 ### Found and fixed
 
 Each has a regression test: `tests/vm/cases/dynamic_*.py`, which run on both engines, `tests/modules/dyneq`, `tests/rejects`, and in
-`tests/cases` `optional_equals_none.py`, `protocol_in_union.py`, `dict_eval_order.py`, `bigint_exception_args.py`, `bigint_ranges_of_values.py`, `math_log_bigint.py` and
+`tests/cases` `dynamic_genexp_reads.py`, `dynamic_object_identity.py`, `optional_equals_none.py`, `protocol_in_union.py`, `dict_eval_order.py`, `bigint_exception_args.py`, `bigint_ranges_of_values.py`, `math_log_bigint.py` and
 `str_find_periodic.py`.
 
 | What was wrong | Engine |
@@ -114,6 +114,8 @@ Each has a regression test: `tests/vm/cases/dynamic_*.py`, which run on both eng
 | a function or an iterator in an untyped name given to a typed `Callable[[int], int]` or `Iterator[int]`: wrong numbers without an error; refused now | VM |
 | `isinstance(x, C)` was False for a value held as a Protocol and then as a union with `C` (typed code): refused now | C++ |
 | `"{99999999999999999999}".format(x)` ended the process | both |
+| a generator expression read a variable as it was when the expression was made, not as it is when it runs | both |
+| two `object()`s were equal | VM |
 
 ### Left
 
@@ -143,8 +145,8 @@ Each has a regression test: `tests/vm/cases/dynamic_*.py`, which run on both eng
 
 The single ones, on both engines unless said:
 
-- `test_grammar` `test_comprehension_specials`: a generator expression keeps the value a variable had when it
-  was made; CPython reads the variable when the generator runs.
+- `test_grammar` `test_comprehension_specials`: a generator expression kept the value a variable had when it
+  was made. Fixed since these counts: it reads the variable when it runs.
 - `test_generators` `test_send_non_none_to_new_gen`: a generator in an untyped name has no `send`.
 - `test_dataclasses` `test_helper_fields_with_class_instance` (`fields()` makes new `Field` objects at each call, compared by
   identity), `test_field_metadata_default` (`metadata` can be written), `test_frozen_hash` (C++: the error's text),
@@ -154,7 +156,7 @@ The single ones, on both engines unless said:
 - `test_enumerate`: `type(enumerate(x))` is not `enumerate` (VM); `enumerate(iterable=x)`; `type(reversed(range(1)))` is not
   `type(iter(range(1)))` (C++); the text of `reversed()` of an object without `__len__`.
 - `test_class` `testPredefinedAttrs`: `getattr(object, "__init__")` and the other methods of `object` as values.
-- `test_compare` `test_objects` (VM: two `object()`s are equal).
+- `test_compare` `test_objects` (VM: two `object()`s were equal). Fixed since these counts.
 - `test_isinstance` `test_isinstance_with_or_union`: `int | str` of types as values.
 - texts alone: `test_list` `test_reversed` (one iterator class for the built-in sequences) and `test_sort`, `test_range` `test_index`.
 

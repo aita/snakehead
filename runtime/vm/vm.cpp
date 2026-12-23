@@ -2892,9 +2892,8 @@ bool object_equal(Object* a, Object* b, bool direct = false)
         return r != 0;
     if (a == b)
         return true;
-    if (a->type != b->type || a->type->extension == nullptr)
-        return false;
-    if (is_instance(a, &BaseException::descriptor))   // (by identity; a built-in one's type is no VClass's)
+    // (any other object by identity: an object(), a built-in exception, whose type is no VClass's)
+    if (a->type != b->type || a->type->extension == nullptr || !is_script_object(a) || is_instance(a, &BaseException::descriptor))
         return false;
     const VClass* c = class_of(a);
     if (c->keys_slot >= 0) {

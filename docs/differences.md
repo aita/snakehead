@@ -198,6 +198,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython sends); `StopIteration.value`
   (typeshed types it `Any`: it waits on `Any` narrowed where written); a generator nested in
   a method or a generic function, or sharing a variable assigned again or `nonlocal`.
+- In dynamic code, a generator expression that reads a variable of the comprehension around it, unless
+  it is used up at once (`[(x + i for x in xs) for i in r]`; `[tuple(x + i for x in xs) for i in r]`
+  is supported), and one in a generator that reads a parameter the generator changes.
 - Assignment expressions (`x := e`) in a class body, a default value, a decorator or a class's
   bases, and in a form the checker decides when compiling.
 - Coroutines beyond the supported part (each waits on a decision): async generators and `async
