@@ -181,6 +181,12 @@ let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hos
         | Some u -> (n, [ u ])
         | None -> (n, List.assoc n module_imports)) order in
   let closure name = closure_headers ~order ~imports:unit_imports name in
+  (* snakehead cpp --dump-cpp-tree: the trees below, as JSON *)
+  Option.iter (fun path ->
+      Tree_dump.write path
+        (Tree_dump.program ~program:p.name ~root:p.root.mod_name ~modules ~split_members ~order
+           ~cycles:(List.map (fun (u, ms) -> (u, ms, closure u)) cycles)
+           (List.map (fun ((m : Hir.module_), out, imports) -> (m, out, imports, closure m.mod_name)) lowered))) !Tree_dump.path;
   (* What an interface unit's declarations read: every name from another module is written fully
      qualified (Cnames.qualify, "::snk::m::"), so an import whose namespace the interface's text
      does not name is one only its bodies use. Leaving it to the implementation unit is safe by

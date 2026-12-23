@@ -1,0 +1,180 @@
+# SPDX-License-Identifier: MIT
+"""The port of the C++ printer to Snakehead (selfhost/, docs/design/self-hosting.md) against the
+OCaml one: for every program of the corpus (tests/corpus_test.py: tests/cases, tests/modules,
+tests/cycles, tests/corpus, the hosts'...), in the header form and with --modules, `snakehead cpp`
+writes the program's files and its C++ trees (--dump-cpp-tree), the port prints the trees, and each
+file, the source map included, must be byte for byte the same; so must the function digests. The
+interface summaries (.snki) are not the printer's.
+
+Each module's tree is printed by itself too (print_cpp.py --trees), in both forms, with and without
+splitting the member functions from their classes (a release build without link-time optimisation
+does not), and compared with compiler/tests/cpp_tree/replay.ml, which does the same with the OCaml
+printer.
+
+    python tests/selfhost_test.py                # the port under CPython
+    python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
+    python tests/selfhost_test.py --compiled --profile dev
+    python tests/selfhost_test.py --keep DIR     # leave the trees and the files in DIR
+
+The port itself: `snakehead check` accepts it, its stub is current, and mypy --strict passes when
+mypy is installed.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import corpus_test
+from oracle import require_oracle
+
+ROOT = Path(__file__).resolve().parent.parent
+PORT = ROOT / "selfhost"
+FORMS = {"headers": "--no-modules", "modules": "--modules"}
+
+# what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
+MODULES_REJECTED = {"meter", "host_values"}
+
+
+def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env=env, **kw)  # type: ignore[call-overload, no-any-return]
+
+
+def programs() -> list[tuple[str, str]]:
+    """The corpus's programs, a file once."""
+    seen: dict[str, str] = {}
+    for name, _, file, _ in corpus_test.PROGRAMS:
+        seen.setdefault(file, name)
+    return [(name, file) for file, name in seen.items()]
+
+
+def generate(snakehead: Path, out: Path, name: str, file: str, form: str) -> tuple[str, str]:
+    """`snakehead cpp` of a program: its error, if any."""
+    want = out / "want" / form / name
+    want.mkdir(parents=True)
+    r = run([str(snakehead), "cpp", FORMS[form], str(ROOT / file), "-o", str(want), "--dump-cpp-tree", str(out / f"{form}.{name}.json")])
+    return (f"{form} {name}", "" if r.returncode == 0 else r.stderr.strip())
+
+
+def differences(want: Path, got: Path) -> list[str]:
+    """The files that are not the same in the two directories."""
+    out = []
+    names = {p.name for p in want.iterdir() if p.suffix != ".snki"} | {p.name for p in got.iterdir()}
+    for name in sorted(names):
+        a, b = want / name, got / name
+        if not a.exists() or not b.exists():
+            out.append(f"{name}: only in {'got' if b.exists() else 'want'}")
+        elif a.read_bytes() != b.read_bytes():
+            la, lb = a.read_bytes().split(b"\n"), b.read_bytes().split(b"\n")
+            k = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
+            out.append(f"{name}:{k + 1}:\n  want {b''.join(la[k:k + 1])!r}\n  got  {b''.join(lb[k:k + 1])!r}")
+    return out
+
+
+def compare(what: str, port: list[str], out: Path, jobs: list[tuple[str, str]], kind: str, options: list[str]) -> bool:
+    """Run the port on every tree and compare its files (kind: want or trees) with the OCaml's."""
+    listed = out / f"{what}.{kind}.list"
+    dirs = {}
+    lines = []
+    for form, name in jobs:
+        d = out / f"got.{what}.{kind}" / form / name
+        d.mkdir(parents=True)
+        dirs[form, name] = d
+        lines.append(f"{out / f'{form}.{name}.json'} {d}\n")
+    listed.write_text("".join(lines), encoding="utf-8")
+    r = run([*port, *options, str(listed)], cwd=ROOT)
+    if r.returncode != 0:
+        print(f"FAIL {what} {kind}: exit status {r.returncode}\n{r.stdout[-3000:]}{r.stderr[-3000:]}")
+        return False
+    failed = files = 0
+    for (form, name), d in dirs.items():
+        files += len(list(d.iterdir()))
+        diffs = differences(out / kind / form / name, d)
+        if diffs:
+            failed += 1
+            print(f"FAIL {what} {form} {name}: " + "\n".join(diffs))
+    print(f"{what}, {kind}: {files} files of {len(jobs)} trees, {failed} trees differ; {r.stdout.strip()}")
+    return failed == 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--replay", type=Path, default=ROOT / "_build" / "default" / "compiler" / "tests" / "cpp_tree" / "replay.exe")
+    ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
+    ap.add_argument("--profile", choices=["dev", "release"], default="release")
+    ap.add_argument("--keep", type=Path, help="write the trees and the files here (an empty or new directory)")
+    args = ap.parse_args()
+    require_oracle("tests/selfhost_test.py")
+    ok = True
+
+    main_py = str(PORT / "print_cpp.py")
+    r = run([str(args.snakehead), "check", "--no-cpython-may-diff-warnings", main_py])
+    ok &= r.returncode == 0
+    print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
+    r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.build")])
+    ok &= r.returncode == 0
+    if r.returncode != 0:
+        print(f"stale stub: {r.stdout}{r.stderr}")
+    if importlib.util.find_spec("mypy") is None:
+        print("mypy --strict: not run (mypy is not installed)")
+    else:
+        env = {**os.environ, "MYPYPATH": str(ROOT / "cpython-compat")}
+        m = subprocess.run([sys.executable, "-m", "mypy", "--config-file", str(ROOT / "mypy.ini"), "--strict", "--no-incremental",
+                            *sorted(p.name for p in PORT.glob("*.py"))], cwd=PORT, env=env, capture_output=True, text=True)
+        ok &= m.returncode == 0
+        print(f"mypy --strict: {m.stdout.strip()}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        out = (args.keep or Path(tmp)).resolve()
+        out.mkdir(parents=True, exist_ok=True)
+        start = time.perf_counter()
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            tasks = [pool.submit(generate, args.snakehead.resolve(), out, name, file, form) for name, file in programs() for form in FORMS]
+            errors = {k: e for k, e in (t.result() for t in tasks) if e}
+        jobs = []
+        rejected = 0
+        for name, _ in programs():
+            for form in FORMS:
+                e = errors.get(f"{form} {name}")
+                if e is None:
+                    jobs.append((form, name))
+                elif (form == "headers" and name in corpus_test.MODULE_HOSTS and corpus_test.MODULE_HOST_ERROR in e) or (
+                        form == "modules" and name in MODULES_REJECTED):
+                    rejected += 1
+                else:
+                    ok = False
+                    print(f"FAIL snakehead cpp {form} {name}: {e}")
+        print(f"{len(jobs)} programs' trees ({rejected} rejected by design in one form) in {time.perf_counter() - start:.1f} s")
+        ports = {"cpython": [sys.executable, main_py]}
+        if args.compiled:
+            build = ROOT / "build" / "selfhost"
+            r = run([str(args.snakehead), "build", f"--{args.profile}", "--no-cpython-may-diff-warnings", "-o", str(build), main_py], cwd=ROOT)
+            if r.returncode != 0:
+                print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
+                return 1
+            ports["compiled"] = [r.stdout.splitlines()[-1]]
+        for form, name in jobs:
+            (out / "trees" / form / name).mkdir(parents=True)
+        listed = out / "replay.list"
+        listed.write_text("".join(f"{out / f'{f}.{n}.json'} {out / 'trees' / f / n}\n" for f, n in jobs), encoding="utf-8")
+        r = run([str(args.replay), str(listed)])
+        ok &= r.returncode == 0
+        print(f"ocaml replay: {r.stdout.strip()}{r.stderr.strip()}")
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            runs = [pool.submit(compare, what, port, out, jobs, kind, options)
+                    for what, port in ports.items() for kind, options in (("want", []), ("trees", ["--trees"]))]
+            ok &= all([c.result() for c in runs])
+    print("selfhost: the same output" if ok else "selfhost: FAILED")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
