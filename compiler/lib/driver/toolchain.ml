@@ -88,13 +88,45 @@ let modules_supported t = match t.kind with Gcc _ -> false | Clang _ | Msvc _ | 
 
 (* -- processes -------------------------------------------------------------------- *)
 
+(* A signal that ends this process while it runs others: SIGTERM, SIGHUP and SIGINT, on POSIX.
+   Sent to this process alone (kill, timeout), its default action would leave the processes this one
+   started running, and their output files behind. [stoppable f] runs [f got], where [got ()] is
+   the signal received so far, if any: the handler only records it (and calls [wake]), and the
+   blocking call it interrupts returns with EINTR. [f] then ends what it started ([stop_child])
+   and cleans up; once it has returned or raised, the signal is sent again with its previous
+   action back, so that the process still ends by it. A signal that was ignored (nohup, a
+   background job's SIGINT) stays so. On Windows nothing is done: a process ended by another gets
+   no signal there, and a Ctrl+C reaches the whole console. *)
+let stoppable ?(wake = fun () -> ()) f =
+  if Sys.win32 then f (fun () -> None)
+  else begin
+    let got = ref None in
+    let handle s = Sys.Signal_handle (fun _ -> (if Option.is_none !got then got := Some s); wake ()) in
+    let previous = List.map (fun s ->
+        let old = Sys.signal s (handle s) in
+        if old = Sys.Signal_ignore then Sys.set_signal s old;
+        (s, old)) [ Sys.sigterm; Sys.sighup; Sys.sigint ] in
+    Fun.protect ~finally:(fun () ->
+        List.iter (fun (s, old) -> Sys.set_signal s old) previous;
+        Option.iter (fun s -> Unix.kill (Unix.getpid ()) s) !got)
+      (fun () -> f (fun () -> !got))
+  end
+
+let stop_child pid = try Unix.kill pid Sys.sigterm with Unix.Unix_error _ -> ()
+
+(* waitpid, begun again when a signal interrupts it; [interrupted] is called each time it does. *)
+let rec waitpid ?(interrupted = fun () -> ()) pid =
+  try Unix.waitpid [] pid with Unix.Unix_error (Unix.EINTR, _, _) -> interrupted (); waitpid ~interrupted pid
+
 (* [program]: the built program, run by snakehead run: while it runs this process ignores SIGINT
    (on Windows the C runtime's SIGINT, which takes the console's Ctrl+C), so that a Ctrl+C at the
    terminal, which reaches both, leaves the program to raise KeyboardInterrupt, write its report
-   and end, and snakehead run to report its status. *)
+   and end, and snakehead run to report its status. A signal that ends this process ends the
+   one it runs (stoppable). *)
 let run ?env ?(quiet = false) ?(program = false) prog args =
   let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
   Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
+  stoppable @@ fun got ->
   let argv = Array.of_list (prog :: args) in
   let env = match env with Some e -> e | None -> Unix.environment () in
   let out_fd, err_fd =
@@ -105,13 +137,15 @@ let run ?env ?(quiet = false) ?(program = false) prog args =
     else (Unix.stdout, None)
   in
   let pid = Unix.create_process_env prog argv env Unix.stdin out_fd (if quiet then out_fd else Unix.stderr) in
-  let _, status = Unix.waitpid [] pid in
+  let interrupted () = if got () <> None then stop_child pid in
+  interrupted ();   (* (a signal that came before there was a process to end) *)
+  let _, status = waitpid ~interrupted pid in
   (* a program SIGINT ended (an uncaught KeyboardInterrupt ends so, as CPython's): 128 + 2, as a shell says *)
   let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED s when s = Sys.sigint -> 130 | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
   (match err_fd with
    | Some (fd, tmp) ->
      Unix.close fd;
-     if code <> 0 then prerr_string (Syntax.Parse.read_file tmp);
+     if code <> 0 && got () = None then prerr_string (Syntax.Parse.read_file tmp);
      Sys.remove tmp
    | None -> ());
   code
@@ -580,8 +614,13 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
     (c, None, true, extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
-    (* release: emcc's link optimises the WebAssembly too (wasm-opt) *)
-    (e, None, true, emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ extra_link_flags () @ objs @ libraries @ [ "-o"; exe ])
+    (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
+       rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback
+       then named a function twice, or the first line of a frame's region (rep_tb_reread,
+       rep_close_at_exit). With debug information the link stops at -O1, which leaves the
+       compiler's code (-O2) and its DWARF as they are *)
+    let opt = if t.profile <> Release then [] else if t.debug then [ "-O1" ] else [ "-O2" ] in
+    (e, None, true, emscripten_link @ debug @ opt @ extra_link_flags () @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
     let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else [])
@@ -600,14 +639,15 @@ let link_flags_key t ~libraries ~undefined =
   let prog, _, _, args = link_command t ~libraries ~undefined [ "<objects>" ] "<exe>" in
   String.concat "\n" [ "link"; t.name; prog; String.concat " " args ]
 
-(* A runtime module whose entities are attached to the global module (snakehead.cppm, from
-   clang 19): a host header that includes the runtime's headers declares the same entities
+(* A runtime module whose entities are attached to the global module (snakehead.cppm, with
+   clang 19 and 20): a host header that includes the runtime's headers declares the same entities
    again, which the compiler merges, so such a host builds in the module form. Clang 18 fails
-   to merge a class with inline virtual members (measured), and MSVC is not measured. *)
+   to merge a class with inline virtual members (measured), clang 21 with
+   libstdc++ 15 the standard headers' functions (measured), and MSVC is not measured. *)
 let runtime_global (t : t) =
   match t.kind with
   | Clang _ -> (
     match String.split_on_char '-' t.name with
-    | _ :: v :: _ -> (match int_of_string_opt v with Some m -> m >= 19 | None -> false)
+    | _ :: v :: _ -> (match int_of_string_opt v with Some m -> m = 19 || m = 20 | None -> false)
     | _ -> false)
   | _ -> false

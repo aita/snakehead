@@ -36,6 +36,7 @@ void show(snakehead::Int what)
                 snakehead::shadow::safe_point();
                 snakehead::print(tmp_1);
                 snakehead::shadow::root<1>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<1>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else if (what == 1) {
                 // L11: print(bytearray([-big]))
@@ -45,6 +46,7 @@ void show(snakehead::Int what)
                 snakehead::shadow::safe_point();
                 snakehead::print(tmp_2);
                 snakehead::shadow::root<2>(snk_roots_, tmp_2);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::bytearray b;

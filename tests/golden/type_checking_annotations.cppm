@@ -11,7 +11,6 @@
 // parameter or a comprehension variable of the same name is a name of its own.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module type_checking_annotations;

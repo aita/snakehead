@@ -11,7 +11,7 @@
 #pragma once
 
 // Included at the end of core.hpp, which has included what it uses (<cstdint>, <cstring>,
-// <tuple>, <type_traits>, <utility>).
+// <tuple>, <type_traits>, <utility>, <variant>).
 
 SNAKEHEAD_EXPORT namespace snakehead::shadow {
 
@@ -29,6 +29,16 @@ struct is_stack : std::false_type {};
 template <class T>
 struct is_stack<snakehead::stack<T>> : std::true_type {};
 
+// Whether a copy of a T's bytes is a copy of the T: its copy constructor and its destructor are
+// trivial. MSVC's std::tuple<> has a copy constructor written out (it does nothing), so that no
+// std::tuple there says so, nor a union of one (an Optional too): these are asked of their parts.
+template <class T>
+struct copied_as_bytes : std::bool_constant<std::is_trivially_copy_constructible_v<T> && std::is_trivially_destructible_v<T>> {};
+template <class... Ts>
+struct copied_as_bytes<std::tuple<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
+template <class... Ts>
+struct copied_as_bytes<std::variant<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
+
 // A slot of a C++ type: what the collector needs of a local of that type.
 template <class T>
 struct Slot {   // a type that refers to nothing: no storage
@@ -36,6 +46,7 @@ struct Slot {   // a type that refers to nothing: no storage
     SNAKEHEAD_INLINE void set(const U&) noexcept
     {
     }
+    SNAKEHEAD_INLINE void clear() noexcept {}
     SNAKEHEAD_INLINE void trace_slot(Tracer&) const noexcept {}
 };
 
@@ -48,8 +59,7 @@ template <class T>
 struct Slot<T> {
     // (std::pair and std::tuple have assignments of their own, so they are not trivially
     // copyable; their copies are trivial, which the bytes need)
-    static_assert(std::is_trivially_copy_constructible_v<T> && std::is_trivially_destructible_v<T>,
-                  "a local the shadow stack keeps is copied as its bytes");
+    static_assert(copied_as_bytes<T>::value, "a local the shadow stack keeps is copied as its bytes");
     alignas(T) unsigned char bytes[sizeof(T)] = {};
     template <class U>
     SNAKEHEAD_INLINE void set(const U& v) noexcept
@@ -57,6 +67,7 @@ struct Slot<T> {
         const T& x = v;
         std::memcpy(bytes, static_cast<const void*>(&x), sizeof(T));
     }
+    SNAKEHEAD_INLINE void clear() noexcept { std::memset(bytes, 0, sizeof(T)); }
     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { trace(t, *std::launder(reinterpret_cast<const T*>(bytes))); }
 };
 
@@ -98,13 +109,13 @@ struct Slot<ErasedN<N>> {
     {
         using V = std::remove_cvref_t<U>;
         if constexpr (rooted<V> && !is_stack<V>::value) {
-            static_assert(sizeof(V) <= sizeof e.bytes && alignof(V) <= 8 && std::is_trivially_copy_constructible_v<V> &&
-                              std::is_trivially_destructible_v<V>,
+            static_assert(sizeof(V) <= sizeof e.bytes && alignof(V) <= 8 && copied_as_bytes<V>::value,
                           "a local the shadow stack keeps as bytes is one of up to 24 bytes (64 for one the compiler bound), trivially copyable");
             std::memcpy(e.bytes, &v, sizeof(V));
             e.trace = [](const void* p, Tracer& t) noexcept { trace(t, *std::launder(static_cast<const V*>(p))); };
         }
     }
+    SNAKEHEAD_INLINE void clear() noexcept { e.trace = nullptr; }
     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
     {
         if (e.trace != nullptr)
@@ -159,6 +170,14 @@ SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
     return std::forward<T>(v);
 }
 
+// Slot k emptied: its local is not used again, so what it held is no root (the compiler writes
+// it where a collection may still run under the frame).
+template <std::size_t K, class F>
+SNAKEHEAD_INLINE void unroot(F& f) noexcept
+{
+    std::get<K>(f.slots).clear();
+}
+
 // The frames of this thread's shadow stack above `base` (null: all of them).
 inline void trace_frames_until(Tracer& t, const void* base) noexcept
 {
@@ -170,8 +189,9 @@ inline void trace_frames_until(Tracer& t, const void* base) noexcept
 // registers it; a job's heap traces the frames above the job's start, jobs.cpp).
 inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, nullptr); }
 
-// A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one after each
-// statement that calls something, in a function that may allocate). When the allocator asked
+// A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one
+// at the head of each loop's body and on each path that makes a call, in a function that may
+// allocate: compiler/lib/lower/shadow.ml, safe_points). When the allocator asked
 // for a step (snakehead::gc::step_wanted()), step() takes it if every frame under way is
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under

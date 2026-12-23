@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file jobs_ordered.cppm jobs_ordered.py
 0 50 main()
-23 9 class Odd(Exception):
+22 9 class Odd(Exception):
 file jobs_ordered.impl.cpp jobs_ordered.py
 0 50 main()
 23 10 def __init__(self, n: int) -> None:
@@ -23,25 +23,25 @@ f 48 105 15 count
 115 25 print("check", n)
 118 26 if n % 2 == 1:
 120 27 raise Odd(n)
-127 28 return n // 2
-f 109 128 24 check
-131 31 def main() -> None:
-136 32 ex = InterpreterPoolExecutor()
-150 33 print("main", end=": ")
-152 34 a = ex.submit(count, "a", 3)
-159 35 print("submitted a", a.done())
-161 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
-176 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
-197 38 print("all submitted")
-205 39 for c in reversed(cs):
+124 28 return n // 2
+f 109 125 24 check
+128 31 def main() -> None:
+142 32 ex = InterpreterPoolExecutor()
+146 33 print("main", end=": ")
+148 34 a = ex.submit(count, "a", 3)
+155 35 print("submitted a", a.done())
+157 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
+172 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
+196 38 print("all submitted")
+204 39 for c in reversed(cs):
 213 40 try:
 217 41 print("half", c.result())
 l 214 220
 222 43 print("odd", err.n)
 l 221 223
 224 40 try:
-227 39 for c in reversed(cs):
-229 44 for b in bs:
-234 45 print(sum(b.result()))
-241 46 print(a.result())
-f 132 248 31 main
+229 39 for c in reversed(cs):
+230 44 for b in bs:
+235 45 print(sum(b.result()))
+244 46 print(a.result())
+f 129 249 31 main

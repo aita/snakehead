@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file trace_pair_value_structs.cppm trace_pair_value_structs.py
 0 53 main()
-27 9 class Reg:
-39 14 class Move:
+26 9 class Reg:
+38 14 class Move:
 file trace_pair_value_structs.impl.cpp trace_pair_value_structs.py
 0 53 main()
 g 26
@@ -17,26 +17,26 @@ f 42 63 15 __init__
 81 24 self.nested = ((dst, src), self.nested[1] + 1)
 87 25 self.triple = (src, dst, src)
 93 26 self.wide = ((src, dst), self.wide[1] + 1, src.index)
-f 67 100 22 assign
-118 29 def main() -> None:
-123 30 moves: list[Move] = []
-129 31 for i in range(50):
-135 32 m = Move()
-137 33 if i % 2 == 0:
-138 34 m.assign(Reg(1, i), Reg(2, i + 1))
-141 35 moves.append(m)
-145 36 total = 0
-147 37 for m in moves:
-152 38 p = m.pair
-154 39 if p is not None:
-155 40 total += p[0].index + p[1].index
-159 41 total += m.nested[0][1].index + m.nested[1]
-161 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
-163 43 t = m.triple
-165 44 if t is not None:
-166 45 total += t[2].kind
-170 46 print(total)
-173 47 first = moves[0].pair
-175 48 if first is not None:
-176 49 print(first[0], first[1])
-f 119 182 29 main
+f 67 102 22 assign
+120 29 def main() -> None:
+125 30 moves: list[Move] = []
+131 31 for i in range(50):
+137 32 m = Move()
+139 33 if i % 2 == 0:
+140 34 m.assign(Reg(1, i), Reg(2, i + 1))
+143 35 moves.append(m)
+147 36 total = 0
+149 37 for m in moves:
+154 38 p = m.pair
+156 39 if p is not None:
+157 40 total += p[0].index + p[1].index
+162 41 total += m.nested[0][1].index + m.nested[1]
+164 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
+166 43 t = m.triple
+168 44 if t is not None:
+169 45 total += t[2].kind
+175 46 print(total)
+178 47 first = moves[0].pair
+181 48 if first is not None:
+182 49 print(first[0], first[1])
+f 121 189 29 main

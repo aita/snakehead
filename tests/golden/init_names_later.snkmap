@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file init_names_later.cppm init_names_later.py
 0 41 main()
-23 6 class Bag:
-37 15 class Shelf:
-50 26 class Tag:
-63 21 def numbers(n: int, step: int) -> Iterator[int]:
+22 6 class Bag:
+36 15 class Shelf:
+49 26 class Tag:
+62 21 def numbers(n: int, step: int) -> Iterator[int]:
 file init_names_later.impl.cpp init_names_later.py
 0 41 main()
 34 16 def __init__(self) -> None:
-40 17 self.bag = Bag(2)
+41 17 self.bag = Bag(2)
 46 18 self.count = 0
 f 35 47 16 __init__
 63 27 def __init__(self, name: str) -> None:
@@ -19,16 +19,16 @@ f 64 69 27 __init__
 c 87 124 21 numbers
 168 7 def __init__(self, n: int, step: int = 10) -> None:
 177 8 self.items = numbers(n, step)
-184 9 self.tag = Tag("bag")
+186 9 self.tag = Tag("bag")
 f 169 189 7 __init__
 192 11 def take(self) -> int:
-198 12 return next(self.items)
+199 12 return next(self.items)
 f 193 204 11 take
 207 31 def main() -> None:
 216 32 b = Bag(3)
 221 33 print(b.take(), b.take(), b.tag.name)
-233 34 c = Bag(2, step=7)
-238 35 print(c.take(), c.take())
-250 36 s = Shelf()
-255 37 print(s.bag.take(), s.count)
-f 208 262 31 main
+230 34 c = Bag(2, step=7)
+235 35 print(c.take(), c.take())
+244 36 s = Shelf()
+249 37 print(s.bag.take(), s.count)
+f 208 254 31 main

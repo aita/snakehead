@@ -6,49 +6,49 @@ file bytes_codec_names.impl.cpp bytes_codec_names.py
 23 7 def encode(s: str, enc: str, errors: str = "strict") -> None:
 32 8 try:
 36 9 print(enc, s.encode(enc, errors))
-l 33 47
-49 11 print(type(e).__name__)
-l 48 51
-53 13 print(type(e).__name__)
-l 52 55
-57 15 print(type(e).__name__)
-l 56 59
-60 8 try:
-f 24 62 7 encode
-65 18 def decode(b: bytes, enc: str, errors: str = "strict") -> None:
-75 19 try:
-79 20 print(enc, b.decode(enc, errors), bytearray(b).decode(encoding=enc, errors=errors))
-l 76 97
-99 22 print(type(e).__name__)
-l 98 101
-103 24 print(type(e).__name__)
-l 102 105
-107 26 print(type(e).__name__)
-l 106 109
-110 19 try:
-f 66 112 18 decode
-115 29 def main() -> None:
-120 30 names = ["utf-8", "UTF8", "  Utf--8 ", "u8", "cp65001", "ascii", "US-ASCII", "646", "ansi_x3.4_1968",
-132 33 for enc in names:
-137 34 encode("caf\xe9", enc)
-140 35 decode(b"caf\xc3\xa9", enc)
-145 36 for enc in ["ascii", "latin-1"]:
-153 37 encode("caf\u20ac", enc)
-158 38 encode("abc", "ascii", "bogus")         # no error met: the handler is not looked up
-161 39 encode("caf\xe9", "ascii", "bogus")     # met: unknown error handler
-164 40 decode(b"\xff", "utf-8", "bogus")
-168 41 decode(b"\xff", "latin-1", "bogus")
-172 42 encode("abc", "utf\x008")
-176 43 encode("abc", "utf-8", "str\x00ict")
-180 44 enc = "latin-1"
-181 45 try:
-185 46 print(bytes("caf\xe9", enc), bytearray("caf\xe9", enc, "strict"), bytes("x", encoding=enc, errors="strict"))
-209 47 bad = "nope"
-211 48 print(bytes("caf\xe9", bad))
-l 182 218
-220 50 print(type(e).__name__)
-l 219 222
-223 45 try:
-224 51 errs = "strict"
-227 52 print("caf\xe9".encode("utf-8", errs), b"caf\xe9".decode("latin-1", errs))
-f 116 242 29 main
+l 33 48
+50 11 print(type(e).__name__)
+l 49 52
+54 13 print(type(e).__name__)
+l 53 56
+58 15 print(type(e).__name__)
+l 57 60
+64 8 try:
+f 24 66 7 encode
+69 18 def decode(b: bytes, enc: str, errors: str = "strict") -> None:
+79 19 try:
+83 20 print(enc, b.decode(enc, errors), bytearray(b).decode(encoding=enc, errors=errors))
+l 80 103
+105 22 print(type(e).__name__)
+l 104 107
+109 24 print(type(e).__name__)
+l 108 111
+113 26 print(type(e).__name__)
+l 112 115
+119 19 try:
+f 70 121 18 decode
+124 29 def main() -> None:
+129 30 names = ["utf-8", "UTF8", "  Utf--8 ", "u8", "cp65001", "ascii", "US-ASCII", "646", "ansi_x3.4_1968",
+141 33 for enc in names:
+146 34 encode("caf\xe9", enc)
+148 35 decode(b"caf\xc3\xa9", enc)
+153 36 for enc in ["ascii", "latin-1"]:
+161 37 encode("caf\u20ac", enc)
+165 38 encode("abc", "ascii", "bogus")         # no error met: the handler is not looked up
+168 39 encode("caf\xe9", "ascii", "bogus")     # met: unknown error handler
+170 40 decode(b"\xff", "utf-8", "bogus")
+174 41 decode(b"\xff", "latin-1", "bogus")
+178 42 encode("abc", "utf\x008")
+182 43 encode("abc", "utf-8", "str\x00ict")
+186 44 enc = "latin-1"
+187 45 try:
+191 46 print(bytes("caf\xe9", enc), bytearray("caf\xe9", enc, "strict"), bytes("x", encoding=enc, errors="strict"))
+219 47 bad = "nope"
+221 48 print(bytes("caf\xe9", bad))
+l 188 229
+231 50 print(type(e).__name__)
+l 230 233
+235 45 try:
+236 51 errs = "strict"
+239 52 print("caf\xe9".encode("utf-8", errs), b"caf\xe9".decode("latin-1", errs))
+f 125 257 29 main

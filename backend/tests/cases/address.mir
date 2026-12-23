@@ -1,0 +1,17 @@
+; run $address() = 77, 1
+; only wasm: the integer is as wide as wasm32's pointer
+; a pointer through an integer and back (the interpreter finds the object again), and in order
+export fn $address() -> (i32, i8) {
+@entry:
+    %a = slot [2 x i32]
+    memset %a, i8 0, 8
+    %second = ptradd %a, 4
+    store i32 77, %second
+    %n = ptoi i32 %a
+    %n4 = add %n, 4
+    %p = itop ptr %n4
+    %v = load i32 %p
+    %less = icmp ult %a, %p
+    ret %v, %less
+}
+

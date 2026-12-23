@@ -139,6 +139,7 @@ template <class T> void Holder<T>::init_(T item, bool ready)
     SNK_ROOTS(depth_.context(), decltype(item));
     snakehead::shadow::root<0>(snk_roots_, item);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     if (ready) {
         Base::init_(snakehead::len(items));

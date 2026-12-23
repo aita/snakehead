@@ -136,14 +136,12 @@ double _log_int(snakehead::Int x, snakehead::Int which)
     }
     snakehead::Int e = ::snk::math::_bit_length(x);
     snakehead::shadow::root<2>(snk_roots_, e);
-    snakehead::shadow::root<0>(snk_roots_, x);
     if (e <= 1023 || e == 1024 && snakehead::rshift(x,
                                                     snakehead::Int(970)) < std::int64_t{18014398509481983}) {
         snakehead::shadow::root<0>(snk_roots_, x);
         // L118: return _log_by(float(x), which)
         double _log_by_1 = ::snk::math::_log_by(snakehead::to_float(x), which);
         snakehead::shadow::root<0>(snk_roots_, x);
-        snakehead::shadow::root<1>(snk_roots_, which);
         SNK_CHECK(118);
         return _log_by_1;
     } else {
@@ -167,6 +165,7 @@ double _log_int(snakehead::Int x, snakehead::Int which)
     if (lshift_1 != x) {
         snakehead::shadow::root<4>(snk_roots_, m = m | snakehead::Int(1));
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     // L122: return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
     double fpow_1{};
     SNK_REQUIRE(snakehead::fpow(2.0, 64.0, fpow_1), 122);
@@ -174,10 +173,9 @@ double _log_int(snakehead::Int x, snakehead::Int which)
     SNK_REQUIRE(snakehead::div(snakehead::to_float(m), fpow_1, div_1), 122);
     snakehead::shadow::root<4>(snk_roots_, m);
     double _log_by_2 = ::snk::math::_log_by(div_1, which);
-    snakehead::shadow::root<1>(snk_roots_, which);
     SNK_CHECK(122);
     double _log_by_3 = ::snk::math::_log_by(2.0, which);
-    snakehead::shadow::root<1>(snk_roots_, which);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(122);
     return _log_by_2 + _log_by_3 * snakehead::to_float(e);
 }
@@ -201,17 +199,17 @@ double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehea
     if (base.index() == 2) {
         // L145: return _ln(x)
         double _ln_1 = ::snk::math::_ln(x);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(145);
         return _ln_1;
     }
     // L146: return _ln(x) / _ln(base)
     double _ln_2 = ::snk::math::_ln(x);
-    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(146);
     double _ln_3 = ::snk::math::_ln(snakehead::union_cast<std::variant<double,
                                     snakehead::Int>>(base));
     snakehead::shadow::root<1>(snk_roots_, base);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(146);
     double div_1{};
     SNK_REQUIRE(snakehead::div(_ln_2, _ln_3, div_1), 146);

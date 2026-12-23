@@ -7,7 +7,7 @@
    2. raises and fails (Effects.raises_and_fails): what each function may raise, whether it
       may fail, which functions are recursive, which classes are made in two phases;
    3. escapes (Escape.run): which objects live in their function's frame; it needs the
-      recursive functions (their frame budget);
+      recursive functions (their frame budget) and what making an object may raise;
    4. the claims and the rules on effects (Effects.claims_and_rules): an object in the frame is
       no allocation, so it needs the escapes;
    5. side-effect levels (Levels.compute), which the lowering's evaluation order reads;
@@ -85,6 +85,37 @@ let check_hashed (p : program) =
       (try Builtins.printable_check cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
     end in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
+
+(* What generic code does with the classes its type parameters stand for (Type_args): the
+   __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
+   printed through a __repr__ that shows values of its type parameters shows printable ones. *)
+let check_type_args (p : program) =
+  if !Type_args.compared then
+    List.iter (fun (c : cls) ->
+        if (not c.cbuiltin) && c.tparams = [] then
+          if Builtins.eq_comparable (TClass c) then Builtins.mark_compared (TClass c)
+          else if c.dataclass && c.deq then begin
+            enter_mod c.cmod;
+            Syntax.Diag.warn Syntax.Diag.May_diff c.cloc ~hint:"write an __eq__ on it"
+              "%s is held by a generic class or function, where it is compared as the same object: a field of it cannot be compared as CPython does" c.cname
+          end) !Type_args.classes;
+  let seen : cls list ref = ref [] in   (* a class may hold itself: @dataclass class N: c: deque["N"] *)
+  let rec shown () =
+    match !Type_args.printed with
+    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.for_all2 equal_ty k.targs c.targs) !seen ->
+      Type_args.printed := rest;
+      shown ()
+    | [] -> ()
+    | (m, loc, c) :: rest ->
+      Type_args.printed := rest;
+      seen := c :: !seen;
+      if List.memq (generic_of c) !Type_args.showing then begin
+        enter_mod m;
+        List.iter (Builtins.printable_check loc) c.targs
+      end;
+      shown () in
+  shown ();
+  ignore p
 
 (* The differences from CPython (SPEC.md 8.1) the compiler can see at a site, as warnings
    (Syntax.Diag.warn; COMPILER.md, Warnings): after the analyses, which say which functions are
@@ -238,11 +269,13 @@ let cpython_diffs (p : program) =
 
 let analyse (p : program) =
   check_hashed p;
+  check_type_args p;
   definite_assignment p;
   Jobs_check.program p;
   Unset.classes p;
   Effects.raises_and_fails p;
-  Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m);
+  Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
+    ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Effects.claims_and_rules p;
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);

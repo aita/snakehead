@@ -89,14 +89,15 @@ escaping parameters, the unsafe sites, the side-effect levels) run on
   one function is a synthetic node (`Callgraph.S`): a call of a function value, or one passed
   to a built-in (a key function, map()'s), goes to the node of its type, whose edges go to
   every function value of a matching type; next() or send() of a generator known only by its
-  type goes to every generator; a host function that re-enters script code goes to every
-  override of a host class's method and every function value passed to the host. A loop or
+  type goes to every generator, whatever it yields (the one resumed may be behind a zip() or a
+  map(), so its own type is not the one the call sees); a host function that re-enters script
+  code goes to every override of a host class's method and every function value passed to the
+  host. A loop or
   `yield from` over an iterator known only by its type goes to the functions of map() and
   filter() iterators, but not to the generators, as CPython 3.14 does not count a generator
-  resumed that way (100,000 nested ones run). CPython 3.12 does count it (RecursionError at
-  5,000 nested, SIGSEGV at 100,000): the depth is a listed difference (SPEC.md 8.1 item 3). A
-  known gap: generators nested 1,000,000 deep through `for` loops crash Snakehead with SIGSEGV (a
-  native-stack question, not the call graph).
+  resumed that way as a call. The depth does count each such resumption (SPEC.md 4.3): 5,000 or
+  1,000,000 generators nested through `for` loops or `yield from` raise RecursionError, where
+  CPython 3.14 runs them, a listed difference (SPEC.md 8.1 item 3).
 - The fixed points evaluate again only the functions whose inputs changed (their callees'
   results, or the program's shared sets of what generators and function values raise), in
   the order rounds over every function would. They therefore find exactly what those rounds
@@ -405,6 +406,17 @@ are rejected.
   in a method of a generic class, or in a generic method, is a struct template whose
   `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
   Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+- **Objects behind a type parameter** (`semantic/type_args.ml`). `x in xs`, `xs.index(x)`,
+  `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
+  stands for (they compared addresses before), and a generic class's `__repr__` may show values
+  of its type parameters (`f"Box({self.xs!r})"`), which is checked where an instance is printed
+  (`tests/rejects/generic_repr_unprintable.py`). A generic body is checked once, so its effects
+  count the methods of every class the program gives as a type argument. A dataclass one of
+  whose fields cannot be compared is compared as the same object there, with a
+  `cpython-may-diff` warning at the class.
+- A class where a `Callable` is expected (`f: Callable[[], list[int]] = list`, `defaultdict(int)`):
+  the lambda that calls it, for `int`, `float`, `str`, `bool`, `list`, `dict`, `set` and the program's
+  classes.
 
 A generic function becomes a C++ function template; a call names its type arguments
 (`first<snakehead::Int>(xs)`), since deduction would take an int literal as `int`. A generic class

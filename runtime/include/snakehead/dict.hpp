@@ -51,6 +51,7 @@ struct Table {
     HeapVec<Entry> entries;
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
+    std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
 
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
@@ -64,6 +65,8 @@ struct Table {
             const std::int64_t at = index[slot];
             if (at < 0)
                 return -1;
+            if (static_cast<std::size_t>(at) >= entries.size()) [[unlikely]]
+                continue;   // an entry pop_last dropped
             const Entry& e = entries[static_cast<std::size_t>(at)];
             if (e.live && key_equal(e.key, key))
                 return at;
@@ -80,7 +83,7 @@ struct Table {
             entries[static_cast<std::size_t>(at)].value = std::move(value);
             return at;
         }
-        if ((entries.size() + 1) * 3 > index.size() * 2)
+        if (static_cast<std::size_t>(filled + 1) * 3 > index.size() * 2)
             rebuild(used + 1);
         entries.push_back(Entry{key, std::move(value), true});
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
@@ -95,11 +98,26 @@ struct Table {
         used -= 1;
     }
 
+    // Remove the last live entry and the dead ones after it, and give it (used > 0). Their
+    // positions stay in the index, as CPython's popitem leaves dummies there: `filled` counts
+    // them, so that an insertion rebuilds the index in time. A new entry may take such a
+    // position; a lookup that meets it in the old slot compares its key as in any other.
+    Entry pop_last()
+    {
+        while (!entries[entries.size() - 1].live)
+            entries.pop_back();
+        Entry e = entries[entries.size() - 1];
+        entries.pop_back();
+        used -= 1;
+        return e;
+    }
+
     void clear()
     {
         entries.clear();
         index.clear();
         used = 0;
+        filled = 0;
     }
 
 private:
@@ -110,6 +128,7 @@ private:
         while (index[slot] >= 0)
             slot = (slot + 1) & mask;
         index[slot] = position;
+        filled += 1;
     }
 
     // Drop the dead entries and size the index for `need` keys at most a third full.
@@ -120,6 +139,7 @@ private:
         while (size < static_cast<std::size_t>(need) * 3)
             size *= 2;
         index.assign(size, -1);
+        filled = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             place(static_cast<std::int64_t>(i));
     }
@@ -336,6 +356,15 @@ public:
     }
 
     void clear() const { o_->table.clear(); }
+
+    // d.popitem(): the last item, removed; O(1) amortised.
+    SNAKEHEAD_INLINE std::pair<K, V> popitem() const
+    {
+        if (o_->table.used == 0) [[unlikely]]
+            detail::fault_key(str("popitem(): dictionary is empty"));
+        const auto e = o_->table.pop_last();
+        return {e.key, e.value};
+    }
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
     {
@@ -610,13 +639,20 @@ std::string view_text(const char* name, const View& v)
     for (const auto& x : v.list()) {
         if (!first)
             out += ", ";
-        if constexpr (requires { x.first; x.second; })
-            out += "(" + repr_text(x.first) + ", " + repr_text(x.second) + ")";
-        else
+        // (+= and not +: MSVC does not find std::string's operator+ here in the module form)
+        if constexpr (requires { x.first; x.second; }) {
+            out += "(";
+            out += repr_text(x.first);
+            out += ", ";
+            out += repr_text(x.second);
+            out += ")";
+        } else {
             out += repr_text(x);
+        }
         first = false;
     }
-    return out + "])";
+    out += "])";
+    return out;
 }
 
 // A set-like view (keys, items) or a set equal to another: the same size, each element of [a]

@@ -218,11 +218,11 @@ void main()
     static constexpr snakehead::Function fn_{"main", "ne_default_virtual.py", 57};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Sub> sub_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Sub>, snakehead::stack<Base>,
               snakehead::stack<Plain>, snakehead::stack<Base>, snakehead::stack<AnyBase>,
               snakehead::stack<AnyBase>, Base*, Base*, Base*, Base*, Typed*, AnyBase*, Deeper*,
               snakehead::list<AnyBase*>, AnyBase*, AnyBase*, AnyBase*);
+    snakehead::stack<Sub> sub_obj;
     snakehead::shadow::root<0>(snk_roots_, sub_obj);
     snakehead::stack<Base> base_obj;
     snakehead::shadow::root<1>(snk_roots_, base_obj);
@@ -285,34 +285,23 @@ void main()
     snakehead::shadow::safe_point();
     // L62: print(differ(a, b), differ(b, b), differ(p, a))
     bool differ_1 = ::snk::ne_default_virtual::differ(a, b);
-    snakehead::shadow::root<6>(snk_roots_, a);
-    snakehead::shadow::root<7>(snk_roots_, b);
     SNK_CHECK(62);
-    snakehead::shadow::safe_point();
     bool differ_2 = ::snk::ne_default_virtual::differ(b, b);
-    snakehead::shadow::root<7>(snk_roots_, b);
     SNK_CHECK(62);
-    snakehead::shadow::safe_point();
     bool differ_3 = ::snk::ne_default_virtual::differ(p, a);
-    snakehead::shadow::root<8>(snk_roots_, p);
-    snakehead::shadow::root<6>(snk_roots_, a);
     SNK_CHECK(62);
-    snakehead::shadow::safe_point();
     snakehead::print(differ_1, differ_2, differ_3);
     snakehead::shadow::safe_point();
     // L63: xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
     Typed* typed_1 = snakehead::init(snakehead::make<Typed>(), 1);
     snakehead::shadow::root<10>(snk_roots_, typed_1);
     SNK_CHECK(63);
-    snakehead::shadow::safe_point();
     AnyBase* anybase_1 = snakehead::init(snakehead::make<AnyBase>(), 1);
     snakehead::shadow::root<11>(snk_roots_, anybase_1);
     SNK_CHECK(63);
-    snakehead::shadow::safe_point();
     Deeper* deeper_1 = snakehead::init(snakehead::make<Deeper>(), 1);
     snakehead::shadow::root<12>(snk_roots_, deeper_1);
     SNK_CHECK(63);
-    snakehead::shadow::safe_point();
     snakehead::list<AnyBase*> xs{typed_1, anybase_1, deeper_1};
     snakehead::shadow::root<13>(snk_roots_, xs);
     for (AnyBase* x : xs) {
@@ -335,6 +324,8 @@ void main()
                                          [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
         snakehead::shadow::root<14>(snk_roots_, x);
         snakehead::shadow::root<16>(snk_roots_, anybase_3);
+        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::unroot<16>(snk_roots_);
         SNK_CHECK(65);
         snakehead::print(ne_5, ne_6);
     }

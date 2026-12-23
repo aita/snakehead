@@ -31,7 +31,7 @@ or field). A new gap fails the test; a listed gap that no longer occurs is repor
 list can shrink. --print-gaps prints every gap met as a KNOWN_GAPS entry (the problem as its
 reason), to start an edit of the list from.
 
-    python tests/infer_roundtrip_test.py [--snakehead PATH] [--cc clang] [-j N] [-v] [--print-gaps] [FILE ...]
+    python tests/infer_roundtrip_test.py [--snakehead PATH] [--cc clang] [-j N] [-v] [--print-gaps] [--shard K/N] [FILE ...]
 """
 from __future__ import annotations
 
@@ -50,6 +50,7 @@ from pathlib import Path
 from corpus_test import PROGRAMS as CORPUS_PROGRAMS
 from corpus_test import PY_ENV
 from infer_test import code_lines
+import shard
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,6 +71,8 @@ RECURSION = "a recursive function whose every return is a recursive call"
 LINKED_POSITIONS = "the calls need type parameters that link positions (tuples, Callables) in a way inference does not write"
 GENERIC_CLASSES = "generic classes and bounds: methods written in the class's type parameters, or a bound inference cannot write"
 PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
+MODULE_SPELLING = "a class imported both by name and through its module: inference writes module.Class"
+NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
 NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make): it is not inferred (D7)"
@@ -429,12 +432,34 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/sort_key_fault.py::k": FUNCTION_VALUES,
     "tests/cases/sort_key_fault.py::k2": FUNCTION_VALUES,
     "tests/cases/sort_modified_empty.py::add_pop": FUNCTION_VALUES,
+    "tests/cases/special_methods_generic.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__getitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__setitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__contains__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.__iter__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.index": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.count": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Box.same": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Table.__init__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Table.__getitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::Table.__setitem__": GENERIC_CLASSES,
+    "tests/cases/special_methods_generic.py::first": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/special_methods.py::maybe": NONE_CONDITION,
+    "tests/cases/special_methods_truth.py::pick": NONE_CONDITION,
+    "tests/cases/special_methods_truth.py::opt": NONE_CONDITION,
+    "tests/cases/std_collections.py::total": MODULE_SPELLING,
+    "tests/cases/std_collections.py::drain": MODULE_SPELLING,
+    "tests/cases/special_methods_aug.py::get": NONE_CONDITION,
+    "tests/cases/std_collections_more.py::Tree.__init__": GENERIC_CLASSES,
     "tests/cases/std_abc.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Shape.name": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Named.label": BY_DESIGN_ABSTRACT,
     "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
     "tests/cases/std_math.py::sums:empty": STD_ITERABLE_PARTIAL,
     "tests/cases/std_traceback.py::Watch.__exit__": WITH_UNHINTED,
+    "tests/cases/frame_reuse_loop.py::Acc.__init__": PLACEHOLDER_USE,
+    "tests/cases/frame_reuse_loop.py::larger": NARROWED_UNIONS,
+    "tests/cases/frame_reuse_loop.py::Sub.__init__": NARROWED_UNIONS,
     "tests/cases/std_functools_operator.py::main:empty": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:h": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:tasks": PARTIAL_INTO_BOUND,
@@ -527,6 +552,14 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
     "tests/cases/super_init_skipped_protocol.py::rename": BY_DESIGN_PROTOCOL,
     "tests/cases/super_init_skipped_protocol.py::keep": BY_DESIGN_PROTOCOL,
+    "tests/cases/with_field.py::Gate.__enter__": WITH_UNHINTED,
+    "tests/cases/with_field.py::Gate.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Mgr.__enter__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Mgr.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Named.__enter__": WITH_UNHINTED,
+    "tests/cases/shadow_roots.py::Named.__exit__": WITH_UNHINTED,
+    "tests/cases/super_init_late_nested.py::Point.__post_init__": POST_INIT,
     "tests/cases/super_init_skipped_class_default.py::Point.__post_init__": POST_INIT,
     "tests/cases/super_init_skipped_class_default_mro.py::y_of": BY_DESIGN_PROTOCOL,
     "tests/cases/super_init_skipped_wide.py::f100_of": BY_DESIGN_PROTOCOL,
@@ -657,8 +690,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_constrained_default.py::dflt": GENERIC_CLASSES,
     "tests/cases/generic_constrained_default.py::second": GENERIC_CLASSES,
     "tests/cases/list_display_compare.py::g": SUBCLASS_PARAMETER,
-    "tests/cases/list_of_generator_method.py::C.gen": PLACEHOLDER_USE,
-    "tests/cases/list_of_generator_method.py::C.it": PLACEHOLDER_USE,
     "tests/cases/match_subclass_patterns.py::n": NARROWED_UNIONS,
     "tests/cases/match_subclass_patterns.py::m": NARROWED_UNIONS,
     "tests/cases/match_subclass_patterns.py::q": NARROWED_UNIONS,
@@ -1112,9 +1143,10 @@ def main() -> int:
     ap.add_argument("-v", "--verbose", action="store_true", help="print the known gaps met and the notes")
     ap.add_argument("--print-gaps", action="store_true", help="print every gap met as a KNOWN_GAPS entry")
     ap.add_argument("files", nargs="*", type=Path)
+    shard.add_option(ap)
     args = ap.parse_args()
     require_oracle("tests/infer_roundtrip_test.py")
-    files = [f.resolve() for f in args.files] or programs()
+    files = [f.resolve() for f in args.files] or args.shard.of(programs())
     snakehead = str(args.snakehead.resolve())
     with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda p: Program(p, snakehead, args.cc, Path(d)).check(), files))

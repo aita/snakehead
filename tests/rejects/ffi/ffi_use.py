@@ -1,9 +1,9 @@
-# error: 6:9: comes step 2
+# error: 6:9: ffi.typeof is not supported yet
 from _mod import ffi, lib
 
 
 def main() -> None:
-    p = ffi.new("int *")
+    p = ffi.typeof("int *")
     print(p)
 
 

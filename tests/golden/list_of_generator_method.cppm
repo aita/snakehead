@@ -8,7 +8,6 @@
 // module generator's.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module list_of_generator_method;

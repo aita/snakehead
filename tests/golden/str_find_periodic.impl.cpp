@@ -20,6 +20,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "str_find_periodic.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+              std::tuple<snakehead::str, snakehead::str, snakehead::str>, snakehead::Int,
+              snakehead::Int, snakehead::Int);
     ::snk::str_find_periodic::s = snakehead::stored_global<snakehead::str>(snakehead::str("abcab") * 200000 + "da");
     snakehead::shadow::safe_point();
     ::snk::str_find_periodic::n = snakehead::stored_global<snakehead::str>(snakehead::str("abcab") * 100000 + "da");
@@ -35,15 +38,13 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L8: print(len(s.split(n)), len(s.replace(n, "x")), s.partition(n)[2], s.find(n, 10, 900000), s.rfind(n, 5))
     snakehead::list<snakehead::str> tmp_1 = ::snk::str_find_periodic::s.split(::snk::str_find_periodic::n);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
-              std::tuple<snakehead::str, snakehead::str, snakehead::str>, snakehead::Int,
-              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = snakehead::len(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::len(::snk::str_find_periodic::s.replace(::snk::str_find_periodic::n,
                                                                                 "x"));
@@ -59,6 +60,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L9: print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" * 40), s.find("ab" * 40))
     snakehead::Int snk_u_2 = (::snk::str_find_periodic::r + snakehead::str("bacba") * 100000).rfind(::snk::str_find_periodic::r);

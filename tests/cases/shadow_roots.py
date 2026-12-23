@@ -140,8 +140,201 @@ def bigints() -> int:
     return total
 
 
+def dead(n: int, first: Resource) -> int:
+    # locals used no more before the function ends (their slots are emptied), some assigned again
+    total = len(first.name)
+    before = made(n)
+    total += len(before)
+    for i in range(n):
+        a = made(i)
+        if i % 3 == 0:
+            total += len(a)
+            continue
+        b = a
+        a = made(i + 1)
+        total += both(a, b)
+        churn(1)
+        c = b if i % 2 == 0 else a
+        total += churn(1) + len(c)
+    before = made(2)
+    churn(3)
+    return total + len(before)
+
+
+# a with whose body makes no call, in an if before the frame is pushed: the next with's value
+# still has its own slot; and a manager whose local is assigned in the body
+
+
+class Quiet:
+    def __enter__(self) -> str:
+        return "quiet"
+
+    def __exit__(self, a: object, b: object, c: object) -> None:
+        pass
+
+
+class Res:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+
+class Mgr:
+    def __enter__(self) -> Res:
+        return Res("res" + str(1))
+
+    def __exit__(self, a: object, b: object, c: object) -> None:
+        pass
+
+
+def nested(q: Quiet, m: Mgr, flag: bool) -> str:
+    t = 0
+    if flag:
+        with q:
+            t = 1
+    with m as r:
+        churn(20 + t)
+        return r.name
+
+
+
+class Named:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def __enter__(self) -> str:
+        return self.name
+
+    def __exit__(self, a: object, b: object, c: object) -> None:
+        print("exit " + self.name)
+
+
+def text_first(q: Quiet, m: Mgr, flag: bool) -> str:
+    out = ""
+    if flag:
+        with q as x:
+            out = x
+    with m as r:
+        churn(20)
+        return out + r.name
+
+
+def replaced() -> str:
+    m = Named("first" + str(1))
+    with m as n:
+        m = Named("second")
+        churn(20)
+        out = n
+    return out + m.name
+
+
+# what a loop runs over, let go of by its body: a local, a closure's cell, a module variable, a field
+
+
+class Box:
+    def __init__(self) -> None:
+        self.items: list[str] = []
+
+
+GLOBAL: list[str] = []
+
+
+def fresh(k: int) -> list[str]:
+    return ["item" + str(k + i) for i in range(6)]
+
+
+def local() -> str:
+    q = fresh(0)
+    out = ""
+    for e in q:
+        q = ["other"]
+        churn(3)
+        out += e
+    return out + q[0]
+
+
+def closure() -> str:
+    q = fresh(10)
+
+    def swap() -> None:
+        nonlocal q
+        q = ["other"]
+
+    out = ""
+    for e in q:
+        swap()
+        churn(3)
+        out += e
+    return out + q[0]
+
+
+def swap_global() -> None:
+    global GLOBAL
+    GLOBAL = ["other"]
+
+
+def module_var() -> str:
+    global GLOBAL
+    GLOBAL = fresh(20)
+    out = ""
+    for e in GLOBAL:
+        swap_global()
+        churn(3)
+        out += e
+    return out
+
+
+def swap_field(b: Box) -> None:
+    b.items = ["other"]
+
+
+def field(b: Box) -> str:
+    b.items = fresh(30)
+    out = ""
+    for e in b.items:
+        swap_field(b)
+        churn(3)
+        out += e
+    return out
+
+
+def mapping() -> int:
+    d = {"a" + str(i): fresh(i) for i in range(4)}
+    n = 0
+    for k, v in d.items():
+        d = {"z": ["y"]}
+        churn(3)
+        n += len(k) + len(v[0])
+    return n
+
+
+def text() -> str:
+    s = "abc" + str(123456)
+    out = ""
+    for c in s:
+        s = "x"
+        churn(3)
+        out += c
+    return out
+
+
+def numbered() -> str:
+    q = fresh(40)
+    out = ""
+    for i, e in enumerate(q):
+        q = ["other"]
+        churn(3)
+        out += e + str(i)
+    return out
+
+
+print(dead(100, Resource("first")))
 print(generators())
 print(withs())
 print(excepts())
 print(calls())
 print(bigints())
+print(nested(Quiet(), Mgr(), True))
+print(text_first(Quiet(), Mgr(), True))
+print(replaced())
+print(local(), closure(), module_var(), field(Box()))
+print(mapping(), text(), numbered())

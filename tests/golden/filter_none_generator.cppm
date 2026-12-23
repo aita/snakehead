@@ -7,7 +7,6 @@
 // filter(None, gen(...)): a generator call as filter's source (it was a C++ error). Both element types.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module filter_none_generator;

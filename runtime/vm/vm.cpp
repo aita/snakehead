@@ -32,6 +32,17 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#if SNAKEHEAD_VM_JIT
+// (jit/jit.inc's, here before the module form's import)
+#include <sys/mman.h>
+#include <time.h>
+#include <unistd.h>
+
+#include <array>
+#include <bit>
+#include <cstdlib>
+#include <memory>
+#endif
 
 #include "snakehead/gc/mini.hpp"
 #if defined(SNAKEHEAD_VM_MODULES)
@@ -469,6 +480,9 @@ struct TypeDesc {
 
 struct VClass;
 struct Func;
+#if SNAKEHEAD_VM_JIT
+namespace jit { struct FnCode; }
+#endif
 
 // A handler of a try statement: pc in [start, end) and the exception an instance of the class
 // (none: any) -> the exception into register reg, pc = target.
@@ -567,6 +581,13 @@ struct Func {
     };
     InPlace<RegType> rtypes;
     struct Image* image = nullptr;
+#if SNAKEHEAD_VM_JIT
+    // the JIT's (jit/jit.inc): its code and that code's first byte, and what counts towards it
+    mutable const struct jit::FnCode* jit = nullptr;
+    mutable const unsigned char* jit_code = nullptr;
+    mutable std::uint32_t hot = 0;
+    mutable bool jit_never = false;
+#endif
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
     {
@@ -979,6 +1000,9 @@ struct Frame {
     std::uint16_t ret;         // the caller's register (relative to its base) for the result
     ResumeMode mode = M_NEXT;
     GenObj* gen = nullptr;     // a generator's frame: the generator
+#if SNAKEHEAD_VM_JIT
+    void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
+#endif
 };
 Frame frames[SNAKEHEAD_VM_FRAMES];
 int nframes = 0;
@@ -2136,6 +2160,18 @@ const NativeEntry native_table[] = {
         else
             *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), a[2])
                        : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1])); NE},
+    {"dict.popitem", NV(x)   // (d, the tuple's type): the last item, removed
+        Object* t = new_tuple(2, tref_of(native_image, static_cast<std::uint32_t>(iv(a[1]).value())));
+        if (is_dict_s(a[0].p)) {
+            const auto e = dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).popitem();
+            fields_of(t)[0] = of_str(e.first);
+            fields_of(t)[1] = e.second;
+        } else {
+            const auto e = dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).popitem();
+            fields_of(t)[0] = wI(e.first);
+            fields_of(t)[1] = e.second;
+        }
+        *r = wp(t); NE},
     {"dict.copy", NV(x)   // the copy keeps the dict's variant (how its values are traced)
         Object* c = is_dict_s(a[0].p) ? static_cast<Object*>(dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).copy().object())
                                       : static_cast<Object*>(dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).copy().object());
@@ -2207,7 +2243,7 @@ const NativeEntry native_table[] = {
                 return -1;
             }
             std::int64_t i = iv(a[1]).value() - 1;
-            while (i >= 0 && !t.entries[static_cast<std::size_t>(i)].live)
+            while (i >= 0 && (i >= static_cast<std::int64_t>(t.entries.size()) || !t.entries[static_cast<std::size_t>(i)].live))
                 --i;
             return i;
         };
@@ -2242,6 +2278,10 @@ const NativeEntry native_table[] = {
     {"reflect.set", NV(x) reflect_native(5, a, r); NE},
     {"reflect.fields", NV(x) reflect_native(6, a, r); NE},
     {"hash_result", NV(x) *r = iv(a[0]) == Int(-1) ? wi(-2) : a[0]; NE},   // a __hash__'s -1 is -2, as CPython's
+    {"len_result", NV(x)   // a __len__'s: not below 0
+        if (iv(a[0]) < Int(0))
+            return raise_text<ValueError>("__len__() should return >= 0");
+        *r = a[0]; NE},
     {"reflect.tag", NV(x) reflect_native(7, a, r); NE},
     {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
     {"reflect.get", NV(x) reflect_native(9, a, r); NE},
@@ -2447,14 +2487,17 @@ bool is_script_object(const Object* o);
 
 std::string object_text(Object* o, bool as_str)
 {
-    if (!is_script_object(o)) {   // the runtime's own: a built-in exception held in an Any
-        if (o->type->extension != nullptr && is_instance(o, &BaseException::descriptor))
-            return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
-        return snakehead::dyn::text(to_any(wp(o)), as_str);
-    }
-    const VClass* c = class_of(o);
-    if (c->exception)
+    // (a built-in exception's object too, which dynamic code holds: its type is no VClass's)
+    if (is_instance(o, &BaseException::descriptor)) {
+        if (as_str && is_script_object(o) && class_of(o)->str_ != nullptr) {   // its class's __str__
+            Word arg = wp(o);
+            return as_str_text(call_function(class_of(o)->str_, &arg, 1));
+        }
         return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+    }
+    if (!is_script_object(o))   // the runtime's own
+        return snakehead::dyn::text(to_any(wp(o)), as_str);
+    const VClass* c = class_of(o);
     const Func* f = as_str && c->str_ != nullptr ? c->str_ : c->repr;
     if (f != nullptr) {
         Word arg = wp(o);
@@ -2675,6 +2718,8 @@ bool object_equal(Object* a, Object* b, bool direct = false)
         return true;
     if (a->type != b->type || a->type->extension == nullptr)
         return false;
+    if (is_instance(a, &BaseException::descriptor))   // (by identity; a built-in one's type is no VClass's)
+        return false;
     const VClass* c = class_of(a);
     if (c->keys_slot >= 0) {
         // dicts': the same keys, each with an equal value
@@ -2693,7 +2738,7 @@ bool object_equal(Object* a, Object* b, bool direct = false)
         }
         return true;
     }
-    if (!c->dataclass_eq || c->exception)
+    if (!c->dataclass_eq)
         return false;
     // field by field, as CPython 3.13's (self.x == other.x and ...): a field not set raises
     // AttributeError where the comparison reaches it
@@ -5275,6 +5320,18 @@ struct LoopEnd {
     Word value;
 };
 
+#if SNAKEHEAD_VM_JIT
+}  // namespace
+}  // namespace snakehead::vm
+#include "jit/jit.inc"
+namespace snakehead::vm {
+namespace {
+// (after a call, a return or a loop's back edge: whether the frame's function has compiled code)
+#define VM_JIT_HERE() (jit_on = jit::ready(fr->fn))
+#else
+#define VM_JIT_HERE() ((void)0)
+#endif
+
 SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 {
     Frame* fr = &frames[nframes - 1];
@@ -5288,7 +5345,30 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #undef OP
     };
 #endif
+#if SNAKEHEAD_VM_JIT
+    bool jit_on = jit::ready(fr->fn);
+#endif
     for (;;) {
+#if SNAKEHEAD_VM_JIT
+        // compiled code from here on, until an instruction it leaves to this loop: that one runs
+        // below, and the next comes back here
+        if (jit_on) {
+            const jit::FnCode* const code = fr->fn->jit;
+            if (code == nullptr) {
+                jit_on = false;
+            } else if (const jit::FnCode::Entry e = code->entries[static_cast<std::size_t>(ip - fr->fn->code)]; e.at != 0) {
+                const std::uint64_t r = jit::enter(e, R, fr);
+                fr = &frames[nframes - 1];
+                R = fr->base;
+                im = fr->fn->image;
+                ip = fr->fn->code + static_cast<std::uint32_t>(r);
+                if ((r & jit::raised_bit) != 0) {
+                    fr->ip = ip;
+                    return {false, {}};
+                }
+            }
+        }
+#endif
         fr->ip = ip;
         const std::uint32_t ins = *ip++;
         const std::uint32_t a = opA(ins);
@@ -5444,6 +5524,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if ((ins & 0xff) == FORLT ? i < iv(R[opB(ins)]) : i > iv(R[opB(ins)])) {
                 ++loop_count;
                 ip += off;
+                VM_JIT_HERE();
                 if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
                     if (!snakehead::detail::safepoint_slow())
                         return {false, {}};
@@ -5453,6 +5534,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         case LOOP: L_LOOP:
             ++loop_count;
             ip += opsBx(ins);
+            VM_JIT_HERE();
             if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
                 if (!snakehead::detail::safepoint_slow())
                     return {false, {}};
@@ -5476,6 +5558,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_JIT_HERE();
             break;
         }
         case CALLM: L_CALLM: {
@@ -5489,6 +5572,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_JIT_HERE();
             break;
         }
         case CMPIF: L_CMPIF: {
@@ -5566,6 +5650,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_JIT_HERE();
             break;
         }
         case CALLN: L_CALLN: {
@@ -5602,6 +5687,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
+            VM_JIT_HERE();
             if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
                 R[ret] = mode == M_BOXRET ? box_as(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (g != nullptr)
@@ -5652,6 +5738,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
+            VM_JIT_HERE();
             R[ret] = wp(g);
             break;
         }
@@ -5675,6 +5762,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
+            VM_JIT_HERE();
             if (mode == M_CLOSE) {
                 fr->ip = ip - 2;   // the RESUME
                 raise_text<RuntimeError>("generator ignored GeneratorExit");
@@ -5778,6 +5866,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = base;
             im = g->fn->image;
+            VM_JIT_HERE();
             if (throwing || closing) {
                 fr->ip = ip - 1;   // its YIELD: the handlers around the yield see the exception
                 // its context is what the generator handles where it is suspended, never the
@@ -6086,6 +6175,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     ip = fr->ip;
                     R = fr->base;
                     im = f->image;
+                    VM_JIT_HERE();
                     break;
                 }
                 // with keywords: bound here, and the frame pushed here too
@@ -6103,6 +6193,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     ip = fr->ip;
                     R = fr->base;
                     im = g->image;
+                    VM_JIT_HERE();
                     break;
                 }
                 VM_RAISED();

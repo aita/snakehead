@@ -72,8 +72,9 @@ let is_move (s : stmt) = Hashtbl.mem moves s.id
    `a, b = b, a + b` of exclusive locals: every item a new integer (as an assignment's) or
    another target's value, which moves to its new target. Every item is evaluated first, then
    each target stored; a target's old value is given back unless it moved to another target
-   (fib's old b goes to a, its old a back to the heap). Exclusive only together: one target
-   that is not makes none of them so. *)
+   (fib's old b goes to a, its old a back to the heap). A value moves to one target only:
+   `a, b, c = c, c, a + 1` leaves a and b holding the same integer, so neither is exclusive.
+   Exclusive only together: one target that is not makes none of them so. *)
 let parallels : (int, unit) Hashtbl.t = Hashtbl.create 16
 
 let is_parallel (s : stmt) = Hashtbl.mem parallels s.id
@@ -143,6 +144,11 @@ let liveness ~(all : IS.t) (body : stmt list) =
   ignore (block body IS.empty all all);
   dead
 
+(* A local that is a C++ variable of its own: not a closure's shared cell, a module variable or
+   one declared elsewhere, whose stores are lowered another way (a move into one would leave its
+   source holding the integer too). *)
+let plain (v : var) = (not v.boxed) && v.vglobal = None && v.vforward = None
+
 let compute ~(params : var list) ~generator (body : stmt list) =
   if enabled () && not generator then begin
     let cands = Hashtbl.create 16 and bad = Hashtbl.create 16 in
@@ -179,7 +185,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     List.iter (iter_stmt (fun (s : stmt) ->
         match s.s with
         | Assign (v, ({ e = Local w; _ })) when w.vid <> v.vid && w.vty = TInt && v.vty = TInt
-                                               && Hashtbl.find_opt dead s.id = Some true ->
+                                               && plain v && Hashtbl.find_opt dead s.id = Some true ->
           (* a move, if w is exclusive (below) *)
           cand v;
           found := (s, v, w) :: !found
@@ -192,9 +198,10 @@ let compute ~(params : var list) ~generator (body : stmt list) =
         | Return (Some ({ e = Local _; _ } as x)) when not cleanup -> scan true x
         | Unpack (vs, x) when parallel_items vs x <> None ->
           let xs = Option.get (parallel_items vs x) in
+          let once (w : var) = List.length (List.filter (fun (x : expr) -> match x.e with Local u -> u.vid = w.vid | _ -> false) xs) = 1 in
           List.iter2 (fun (v : var) (x : expr) ->
               match x.e with
-              | Local w when w.vid <> v.vid && List.exists (fun (t : var) -> t.vid = w.vid) vs -> cand v
+              | Local w when w.vid <> v.vid && once w && List.exists (fun (t : var) -> t.vid = w.vid) vs -> cand v
               | _ when owned x || literal x -> cand v; scan false x
               | _ -> no v; scan false x) vs xs;
           groups := (s, vs) :: !groups
@@ -205,7 +212,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
         | If (c, _, _) | While (c, _) -> scan true c   (* a condition: a truth test *)
         | _ -> List.iter (scan false) (stmt_exprs s))) body;
     Hashtbl.iter (fun vid (v : var) ->
-        if v.vty = TInt && (not v.raw) && (not v.boxed) && v.vglobal = None && v.vforward = None
+        if v.vty = TInt && (not v.raw) && plain v
            && (not (Hashtbl.mem bad vid)) && not (List.exists (fun (p : var) -> p.vid = vid) params)
         then Hashtbl.replace exclusive_vars vid ()) cands;
     (* a move's target is exclusive only where its source is (the value it takes is then no one
@@ -249,3 +256,100 @@ let hoist (decisions : (int, Semantic.Cpp_shape.decision) Hashtbl.t) (body : stm
 let without_move (s : stmt) f =
   Hashtbl.remove moves s.id;
   Fun.protect ~finally:(fun () -> Hashtbl.replace moves s.id ()) f
+
+(* -- strs that grow -----------------------------------------------------------------
+
+   `s += t` and `s = s + a + b` of a str local make no new str where the local's object is held
+   by nothing else: the text goes into the object, which snakehead::own::append makes with room
+   to spare, so a loop of appends is linear (CPython does the same where the local holds the only
+   reference). Beside the local the function keeps its room (a std::uint64_t, 0 at first): the bytes
+   its object may hold, or 0 where the object is not its alone.
+
+   Whether it is, is seen from the reads. A read that lends the object only while its own
+   expression runs (an operand of + or *, of a comparison, a truth test, an index or a slice, an
+   argument of a built-in that takes and gives plain values: len(), s.find(t), `t in s`) leaves the
+   room as it is. Every other read may keep the object (a store, a return, an argument, a loop over
+   it): it is lowered as snakehead::own::share, which sets the room to 0, and the next append copies.
+   So does an assignment of anything else. The reads not found to lend are shares, so an
+   expression this pass does not know is safe.
+
+   Only a statement of a block appends in place, never one inside an expression (`:=`), where the
+   rest of the expression may hold what it read before. *)
+
+(* the local's room, by vid; and the reads that lend it *)
+let rooms : (int, string) Hashtbl.t = Hashtbl.create 64
+let lent : (int, expr) Hashtbl.t = Hashtbl.create 64
+
+let room (v : var) = Hashtbl.find_opt rooms v.vid
+let lends (v : var) (x : expr) = List.exists (fun y -> y == x) (Hashtbl.find_all lent v.vid)
+
+(* the operands of a chain of str +, in order *)
+let rec pieces (x : expr) =
+  match x.e with
+  | Arith (Syntax.Ast.Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr -> pieces a @ pieces b
+  | _ -> [ x ]
+
+(* what an append statement adds to its local *)
+let appended (s : stmt) =
+  match s.s with
+  | AugLocal (v, Syntax.Ast.Add, x) when v.vty = TStr && x.ty = TStr -> Some (v, pieces x)
+  | Assign (v, x) when v.vty = TStr -> (
+    match pieces x with
+    | { e = Local w; _ } :: (_ :: _ as rest) when w.vid = v.vid -> Some (v, rest)
+    | _ -> None)
+  | _ -> None
+
+(* the room a statement sets to 0: it gives its local another object than an append's (s *= 2
+   too: the room is the old object's) *)
+let resets (s : stmt) =
+  match s.s with
+  | (Assign (v, _) | AugLocal (v, _, _)) when appended s = None -> room v
+  | _ -> None
+
+let grow ~generator ~(name : var -> string) (body : stmt list) =
+  if not generator then begin
+    let grown = Hashtbl.create 8 and bad = Hashtbl.create 8 in
+    let no (v : var) = Hashtbl.replace bad v.vid () in
+    let rec find (s : stmt) =
+      (match appended s with
+       | Some (v, _) when (not v.boxed) && v.vglobal = None && v.vforward = None -> Hashtbl.replace grown v.vid v
+       | _ -> ());
+      List.iter (List.iter find) (stmt_blocks s) in
+    List.iter find body;
+    if Hashtbl.length grown > 0 then begin
+      let plain (x : expr) = match x.ty with TStr | TInt | TBool | TFloat -> true | _ -> false in
+      let lends_children (x : expr) = match x.e with
+        | Arith ((Syntax.Ast.Add | Mult), _, _) -> x.ty = TStr
+        | Compare (_, a, b) -> plain a && plain b
+        | Truth _ -> true
+        | Index (a, _) -> a.ty = TStr
+        | Call (Builtin { bk = StrSlice; _ }, _, _) -> true
+        | Call (Builtin _, xs, _) -> x.ty <> TStr && plain x && List.for_all plain xs
+        | _ -> false in
+      let rec reads ok (x : expr) =
+        (match x.e with
+         | Local v when ok && Hashtbl.mem grown v.vid -> Hashtbl.add lent v.vid x
+         | Closure f -> List.iter no f.captures
+         | _ -> ());
+        List.iter (reads (lends_children x)) (children x) in
+      let targets (s : stmt) = match s.s with
+        | Assign (v, _) | AugLocal (v, _, _) -> [ v ]
+        | Unpack (vs, _) -> vs
+        | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) | With (_, Some v, _, _, _)
+        | Yield (_, Some v) | YieldFrom (_, Some v) | Await (_, Some v) | Raise (_, Some v) -> [ v ]
+        | _ -> [] in
+      (* [inner]: inside an expression *)
+      let rec walk inner (s : stmt) =
+        (match s.s with
+         | (Assign _ | AugLocal _) when not inner -> ()
+         | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter no h.hvar) hs
+         | _ -> List.iter no (targets s));
+        (match appended s with
+         | Some (v, xs) when Hashtbl.mem grown v.vid && not inner -> List.iter (reads true) xs
+         | _ -> List.iter (reads false) (stmt_exprs s));
+        List.iter (List.iter (walk inner)) (stmt_blocks s);
+        List.iter (fun x -> List.iter (List.iter (walk true)) (comp_blocks x)) (stmt_exprs s) in
+      List.iter (walk false) body;
+      Hashtbl.iter (fun vid v -> if not (Hashtbl.mem bad vid) then Hashtbl.replace rooms vid (name v)) grown
+    end
+  end

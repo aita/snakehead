@@ -84,6 +84,17 @@ bool float_binary(Op op, double a, double b, Any& out)
     }
 }
 
+// an int against a float, exactly: -1, 0, 1, or 2 when unordered. (Not cmp3_, which compares a
+// u64 with a float: a negative int was read as a large one.)
+int int_float_cmp(Int i, double d)
+{
+#if SNAKEHEAD_BIGINT
+    return detail::compare_exact(i, d);
+#else
+    return detail::compare_exact(i.value(), d);
+#endif
+}
+
 // -1, 0, 1 for two numbers, 2 when unordered (a nan)
 int num_cmp(const Any& a, const Any& b)
 {
@@ -91,16 +102,11 @@ int num_cmp(const Any& a, const Any& b)
         const Int x = int_val(a), y = int_val(b);
         return x < y ? -1 : (x > y ? 1 : 0);
     }
-    // (by int.hpp's comparisons of an Int with a double, exact for any int; a nan answers no to all)
-    if (is_intlike(a)) {
-        const Int x = int_val(a);
-        const double y = b.float_value();
-        return x == y ? 0 : x < y ? -1 : x > y ? 1 : 2;
-    }
+    if (is_intlike(a))
+        return int_float_cmp(int_val(a), b.float_value());
     if (is_intlike(b)) {
-        const double x = a.float_value();
-        const Int y = int_val(b);
-        return x == y ? 0 : x < y ? -1 : x > y ? 1 : 2;
+        const int r = int_float_cmp(int_val(b), a.float_value());
+        return r == 2 ? 2 : -r;
     }
     const double x = a.float_value(), y = b.float_value();
     if (x != x || y != y)
@@ -3794,8 +3800,8 @@ std::string text(const Any& a, bool as_str)
         return std::string(str_of(a).view());
     if (Any r; as_str && dunder(a, "__str__", nullptr, 0, r))
         return raised() ? std::string() : std::string(str_of(r).view());
-    if (as_str && a.object() != nullptr && a.kind() != Kind::Str && is_instance(a.object(), &BaseException::descriptor))
-        return exception_str(static_cast<const BaseException*>(a.object())).text();
+    if (as_str && any_is_object<BaseException>(a))   // (its message; repr_into's is ValueError('...'))
+        return std::string(exception_str(static_cast<BaseException*>(a.object())).view());
     std::string out;
     repr_into(out, a, nullptr);
     return out;

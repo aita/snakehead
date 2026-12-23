@@ -5,7 +5,7 @@ file math.impl.cpp ../../stdlib/math.py
 51 47 nan: Final = float("nan")
 58 46 inf: Final = float("inf")
 file string.cppm ../../stdlib/string.py
-47 70 class Template:
+46 70 class Template:
 file string.impl.cpp ../../stdlib/string.py
 38 77 def __init__(self, template: str) -> None:
 40 78 self.template = template
@@ -16,52 +16,52 @@ file string.impl.cpp ../../stdlib/string.py
 59 85 lineno = 1
 62 87 colno = i - len("".join(lines[:-1]))
 64 88 lineno = len(lines)
-68 89 raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
-75 91 def _match(self, i: int) -> tuple[str, str, int]:
-77 94 t = self.template
-82 95 n = len(t)
-84 96 if i >= n:
-85 97 return ("invalid", "", i)
-87 98 c = t[i]
-89 99 if c == "$":
-90 100 return ("escaped", "", i + 1)
-94 101 if _is_id_start(c):
-96 102 k = i + 1
-97 103 while k < n and _is_id_cont(t[k]):
-98 104 k += 1
-100 105 return ("named", t[i:k], k)
-104 106 if c == "{":
-105 107 k = i + 1
-106 108 if k < n and _is_id_start(t[k]):
-107 109 m = k + 1
-109 110 while m < n and _is_id_cont(t[m]):
-110 111 m += 1
-112 112 if m < n and t[m] == "}":
-113 113 return ("braced", t[k:m], m + 1)
-117 114 return ("invalid", "", i)
-123 116 def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
-127 119 out: list[str] = []
-132 120 i = 0
-134 121 n = len(self.template)
-135 122 while i < n:
-136 123 j = self.template.find("$", i)
-139 124 if j < 0:
-140 125 out.append(self.template[i:])
-142 126 break
-144 127 out.append(self.template[i:j])
-147 128 kind, name, k = self._match(j + 1)
-149 129 if kind == "escaped":
-150 130 out.append("$")
-151 131 elif kind == "invalid":
-152 132 if safe:
-153 133 out.append("$")
-155 135 self._invalid(j + 1)
-158 136 elif name in mapping:
-159 137 out.append(str(mapping[name]))
-160 138 elif safe:
-161 139 out.append(self.template[j:k])
-164 141 out.append(str(mapping[name]))
-166 142 i = k
+70 89 raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
+77 91 def _match(self, i: int) -> tuple[str, str, int]:
+79 94 t = self.template
+84 95 n = len(t)
+86 96 if i >= n:
+87 97 return ("invalid", "", i)
+89 98 c = t[i]
+91 99 if c == "$":
+92 100 return ("escaped", "", i + 1)
+96 101 if _is_id_start(c):
+97 102 k = i + 1
+98 103 while k < n and _is_id_cont(t[k]):
+99 104 k += 1
+101 105 return ("named", t[i:k], k)
+103 106 if c == "{":
+104 107 k = i + 1
+105 108 if k < n and _is_id_start(t[k]):
+106 109 m = k + 1
+108 110 while m < n and _is_id_cont(t[m]):
+109 111 m += 1
+111 112 if m < n and t[m] == "}":
+112 113 return ("braced", t[k:m], m + 1)
+116 114 return ("invalid", "", i)
+122 116 def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
+126 119 out: list[str] = []
+127 120 i = 0
+133 121 n = len(self.template)
+134 122 while i < n:
+135 123 j = self.template.find("$", i)
+138 124 if j < 0:
+139 125 out.append(self.template[i:])
+141 126 break
+143 127 out.append(self.template[i:j])
+146 128 kind, name, k = self._match(j + 1)
+148 129 if kind == "escaped":
+149 130 out.append("$")
+150 131 elif kind == "invalid":
+151 132 if safe:
+152 133 out.append("$")
+154 135 self._invalid(j + 1)
+157 136 elif name in mapping:
+158 137 out.append(str(mapping[name]))
+159 138 elif safe:
+160 139 out.append(self.template[j:k])
+163 141 out.append(str(mapping[name]))
+165 142 i = k
 168 143 return "".join(out)
 174 145 def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
 180 148 if mapping is None:
@@ -85,7 +85,7 @@ file string.impl.cpp ../../stdlib/string.py
 239 170 return True
 244 172 def get_identifiers(self) -> list[str]:
 247 174 ids: list[str] = []
-250 175 i = 0
+248 175 i = 0
 252 176 n = len(self.template)
 253 177 while i < n:
 254 178 j = self.template.find("$", i)
@@ -102,7 +102,7 @@ file string.impl.cpp ../../stdlib/string.py
 297 66 return _is_id_start(c) or ("0" <= c <= "9")
 file type_checking_annotations.cppm type_checking_annotations.py
 0 42 main()
-26 17 class Page:
+25 17 class Page:
 file type_checking_annotations.impl.cpp type_checking_annotations.py
 0 42 main()
 46 27 def shifted(math: int) -> int:
@@ -112,11 +112,11 @@ f 47 52 27 shifted
 60 32 return [math * math for math in range(4)]
 f 56 68 31 squares
 71 35 def main() -> None:
-80 36 page = Page(None, [])
-84 37 print(page.title is None, len(page.parts), shown is None)
+79 36 page = Page(None, [])
+83 37 print(page.title is None, len(page.parts), shown is None)
 88 38 print(shifted(2), squares())
-f 72 100 35 main
-103 13 shown: Template | None = None
-f 104 109 1 <module>
-131 35 def main() -> None:
-136 42 main()
+f 72 96 35 main
+99 13 shown: Template | None = None
+f 100 105 1 <module>
+127 35 def main() -> None:
+132 42 main()

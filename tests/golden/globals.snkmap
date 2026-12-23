@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file score.cppm score.py
-20 37 class Board:
-36 21 def ticker(n: int) -> Iterator[int]:
-68 29 def bump() -> None:
+19 37 class Board:
+35 21 def ticker(n: int) -> Iterator[int]:
+67 29 def bump() -> None:
 file score.impl.cpp score.py
 29 38 def reset(self) -> None:
 34 40 SCORE = 0
@@ -25,14 +25,14 @@ f 147 154 29 bump
 159 28 def counter() -> int:
 164 29 def bump() -> None:
 167 33 bump()
-170 34 return TICKS
-f 160 171 28 counter
-174 4 SCORE = 0
-180 5 HISTORY: list[int] = []
-182 6 NAME = "none"
-184 7 TICKS = 0
-f 175 185 1 <module>
-188 4 SCORE = 0
+171 34 return TICKS
+f 160 172 28 counter
+175 4 SCORE = 0
+181 5 HISTORY: list[int] = []
+183 6 NAME = "none"
+185 7 TICKS = 0
+f 176 186 1 <module>
+189 4 SCORE = 0
 file globals.cppm globals.py
 0 28 main()
 file globals.impl.cpp globals.py
@@ -43,19 +43,19 @@ f 22 28 9 double
 31 14 def main() -> None:
 41 15 add(3)
 44 16 add(4)
-47 17 score.rename("hero")
-50 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
-53 19 score.Board().reset()
-56 20 print(score.SCORE, score.HISTORY, HISTORY)
-59 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-87 22 double()
-90 23 double()
-93 24 print(LOCAL)
-f 32 95 14 main
-98 3 import score
-106 4 from score import HISTORY, NAME, SCORE, add, ticker
-112 6 LOCAL = 1
-f 99 113 1 <module>
-116 3 import score
-135 14 def main() -> None:
-140 28 main()
+46 17 score.rename("hero")
+48 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
+51 19 score.Board().reset()
+54 20 print(score.SCORE, score.HISTORY, HISTORY)
+57 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
+82 22 double()
+84 23 double()
+86 24 print(LOCAL)
+f 32 88 14 main
+91 3 import score
+99 4 from score import HISTORY, NAME, SCORE, add, ticker
+105 6 LOCAL = 1
+f 92 106 1 <module>
+109 3 import score
+128 14 def main() -> None:
+133 28 main()

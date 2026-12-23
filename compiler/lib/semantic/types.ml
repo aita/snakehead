@@ -48,6 +48,12 @@ let dict_keys_list (x : expr) =
                  (TDictView (VKeys, k, v)) x.loc [ x ])
   | _ -> x
 
+(* d.keys() of a dict: the live view of its keys, which iter(d) walks *)
+let dict_keys_view (x : expr) =
+  match x.ty with
+  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
+  | _ -> x
+
 (* as_seq, also of a dict (its keys) *)
 let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
@@ -61,6 +67,7 @@ let instantiate (g : cls) (args : ty list) : cls =
     | None ->
       let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
+      Type_args.note args;
       i
 
 (* A type with [f] applied to the types directly inside it. *)
@@ -100,6 +107,8 @@ let is_reference = function
   | TClass c -> not c.value
   | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ | TType _ -> true
   | _ -> false
+
+let is_cdata_class = function TClass { chost = Some h; _ } -> String.starts_with ~prefix:"snakehead::ffi::" h | _ -> false
 
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
    union a TUnion of its members in a canonical order. Members isinstance could not tell apart
@@ -144,6 +153,8 @@ let rec union_ty loc (members : (A.loc * ty) list) =
              | TClass c, TClass d when subclass c d ->
                Syntax.Diag.error loc "%s derives from %s: isinstance could not tell them apart in a union" c.cname d.cname
              | TBool, TInt -> Syntax.Diag.error loc "bool derives from int: isinstance could not tell them apart in a union"
+             | _ when is_cdata_class a && is_cdata_class b ->
+               Syntax.Diag.error loc "%s and %s in a union: isinstance could not tell two cdata apart (a \"void *\" takes any pointer)" (ty_name a) (ty_name b)
              | _ -> ());
             match (kind a, kind b) with
             | Some k, Some k' when k = k' ->
@@ -164,11 +175,19 @@ let wrap_of_name n =
     | _ -> None
   else None
 
+(* Whether a type parameter may stand for a class: one without a bound, or bounded by a class. *)
+let param_may_be_object n =
+  match bound_of n with
+  | None | Some (TBound (TClass _)) -> true
+  | Some (TConstraints cs) -> List.exists (function TClass _ -> true | _ -> false) cs
+  | Some _ -> false
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
   | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
@@ -178,6 +197,7 @@ let rec compared_by_eq = function
    error): the runtime call comparing it is then ordered as a call and may fail. *)
 let rec own_eq = function
   | TClass k -> find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t -> own_eq t
   | _ -> false
@@ -246,7 +266,8 @@ let require_hashable ?(decl = false) what loc t =
      if not (generic_of c).hashed then Implicit.touch ();
      (generic_of c).hashed <- true
    | _ -> ());
-  if not (if decl then hashable_decl t else hashable t) then
+  ignore decl;
+  if not (hashable_decl t) then
     match what with
     | `Key -> error loc "dict keys must be %s yet" hashable_kinds
     | `Elt -> error loc "set elements must be %s yet" hashable_kinds
@@ -273,6 +294,23 @@ let annotated_parts menv (e : A.expr) =
 
 (* Whether [n] names snakehead.reflect (`from snakehead import reflect`). *)
 let is_reflect_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "reflect")
+
+(* The class of a cdata's C type by its name (Cdata_check's classes, which come later) *)
+let cdata_class : (string -> cls option) ref = ref (fun _ -> None)
+
+(* The type of `Annotated[ffi.CData, "int *"]`, `ffi` a generated module's (its name), from the C
+   type's text; and back, the C type of a cdata's class where a generated module's `ffi` can
+   name it (Cdata_check) *)
+let cdata_annotation : (string -> A.loc -> string -> ty) ref = ref (fun _ _ _ -> TAny)
+let cdata_c_type : (string -> cls -> string option) ref = ref (fun _ _ -> None)
+
+(* The generated module whose `ffi` a name of the module is *)
+let ffi_module menv r = match Hashtbl.find_opt menv.globals r with Some (GModule (MCffi (cm, false))) -> Some cm | _ -> None
+
+(* A cdata where another C type is expected, taken as cffi takes it: a `void *` (ffi.NULL) as
+   another pointer type or the other way round, an array as a pointer to its items or as one of
+   any length (Cdata_check) *)
+let cdata_converted : (ty -> expr -> expr option) ref = ref (fun _ _ -> None)
 
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
@@ -330,6 +368,9 @@ let rec ann_ty menv (e : A.expr) : ty =
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
       error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
         n (List.assoc n bare_generics)
+    (* a cdata's class (Cdata_check), which a program cannot name: only in a type's own text
+       (ty_name's), which the inference reads back, placed on line 1 *)
+    | None when e.loc.line = 1 && !cdata_class n <> None -> TClass (Option.get (!cdata_class n))
     | _ -> (
       (* a class of a module the program reads but this one does not import (a host stub's) *)
       match List.find_opt (fun (c : cls) -> c.cname = n && c.chost <> None) !all_classes with
@@ -343,6 +384,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name (("dict_keys" | "dict_values" | "dict_items") as n); _ }, { desc = A.Tuple [ k; v ]; _ })
+    when Stdmods.in_std_module () && Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
+    (* a standard module's method giving a view of the dict it holds (_collections_abc's names) *)
+    TDictView ((match n with "dict_keys" -> VKeys | "dict_values" -> VValues | _ -> VItems), ann_ty menv k, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "Iterable"; _ }, t) when Stdmods.in_std_module () ->
     (* a standard module's parameter: an iterator, which a call makes of a list or a str
        (Check.infer_generic), as CPython's C code calls iter() on what it is given *)
@@ -387,8 +432,14 @@ let rec ann_ty menv (e : A.expr) : ty =
     require_hashable ~decl:true `Elt t.loc et;
     TFrozenSet et
   | A.Subscript ({ desc = A.Name "dict"; _ }, _) -> error e.loc "write dict[K, V] or set[T]"
-  | A.Subscript ({ desc = A.Name "Annotated"; _ }, _) when annotated_parts menv e <> None ->
-    ann_ty menv (fst (Option.get (annotated_parts menv e)))
+  | A.Subscript ({ desc = A.Name "Annotated"; _ }, _) when annotated_parts menv e <> None -> (
+    match Option.get (annotated_parts menv e) with
+    (* a cdata: the first extra says its C type (docs/hosts.md, "snakehead.ffi") *)
+    | { desc = A.Attribute ({ desc = A.Name r; _ }, "CData"); _ }, x :: _ when ffi_module menv r <> None -> (
+      match x.desc with
+      | A.Constant (A.Str text) -> !cdata_annotation (Option.get (ffi_module menv r)) x.loc text
+      | _ -> error x.loc "Annotated[%s.CData, ...] takes the C type as a literal string: Annotated[%s.CData, \"int *\"]" r r)
+    | t, _ -> ann_ty menv t)
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
   | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
   | A.Subscript ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("Method0" | "Method1" | "Method2" | "Method3" | "Method4" as m)); _ }, args)
@@ -402,9 +453,14 @@ let rec ann_ty menv (e : A.expr) : ty =
         (match n with 0 -> "no parameter type" | 1 -> "one parameter type" | n -> string_of_int n ^ " parameter types");
     TFunc (List.tl ts, List.hd ts)
   | A.Attribute ({ desc = A.Name r; _ }, n) when is_reflect_module menv r -> error e.loc "snakehead.reflect has no type %s" n
+  | A.Attribute ({ desc = A.Name r; _ }, "CData") when ffi_module menv r <> None ->
+    error e.loc "%s.CData alone does not say the C type: write Annotated[%s.CData, \"int *\"] (from typing import Annotated)" r r
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }
+  | A.Subscript (({ desc = A.Attribute _; _ } as f), args) when W.dotted_name f <> None ->
+    (* module.Class[T], as inference may write a generic class that `import module` gives *)
+    ann_ty menv { e with desc = A.Subscript ({ f with desc = A.Name (Option.get (W.dotted_name f)) }, args) }
   | _ -> error e.loc "unsupported type annotation"
 
 (* Literal[v, ...]: ints, strs, bools or members of one Enum, all of one type (mypy would
@@ -455,6 +511,8 @@ and type_param_bounds menv (tps : A.type_param list) =
         if List.length cs < 2 then error loc "a type parameter needs two constraints or more";
         let ts = List.map plain cs in
         List.iter (fun a -> if List.length (List.filter (equal_ty a) ts) > 1 then error loc "%s is given twice" (ty_name a)) ts;
+        if List.length (List.filter is_cdata_class ts) > 1 then
+          error loc "two cdata as constraints of a type parameter are not supported: write one function for each C type (an array is taken where a pointer to its items is)";
         Some (t.tname, TConstraints ts)
       | Some b -> Some (t.tname, TBound (plain b))) tps
 
@@ -847,6 +905,15 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
       (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+  | TClass { chost = Some _; _ }, _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty target e.ty) && !cdata_converted target e <> None | _ -> false) ->
+    Option.get (!cdata_converted target e)
+  | TOptional (TClass { chost = Some _; _ } as t), _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty t e.ty) && !cdata_converted t e <> None | _ -> false) ->
+    expect_ty loc ~target (Option.get (!cdata_converted t e))
+  | TOptional (TClass { chost = Some _; _ } as t), _
+    when (match e.ty with TOptional (TClass { chost = Some _; _ } as u) -> not (equal_ty t u) && !cdata_converted t { e with ty = u } <> None | _ -> false) ->
+    (* None stays None: both are the same nullable reference *)
+    let u = match e.ty with TOptional u -> u | u -> u in
+    { (Option.get (!cdata_converted t { e with ty = u })) with ty = target }
   | (TClass p | TOptional (TClass p)), _
     when is_protocol p && (match e.ty with TClass c -> c != p | TVar _ -> class_of_value e.ty <> None | _ -> false) -> (
     (* a value of a class (or a type parameter of one) that conforms, stored as the Protocol *)

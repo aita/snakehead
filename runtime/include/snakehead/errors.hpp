@@ -1238,6 +1238,17 @@ bool with_(const Function* fn, std::int32_t line, Manager* manager, Body&& body)
 {
     return detail::with_at(fn, line, manager, body);
 }
+// `with self.gate:`: a field, whose object is taken once, before the body can store another.
+template <class Manager, class Body>
+bool with_(const snakehead::gc::Ref<Manager>& manager, Body&& body)
+{
+    return detail::with_at(nullptr, 0, manager.get(), body);
+}
+template <class Manager, class Body>
+bool with_(const Function* fn, std::int32_t line, const snakehead::gc::Ref<Manager>& manager, Body&& body)
+{
+    return detail::with_at(fn, line, manager.get(), body);
+}
 
 // -- host entries (COMPILER.md "Exceptions", question 5) ------------------------------------
 
@@ -1279,6 +1290,9 @@ void restore_outer(std::uint32_t level);
 // A fatal error's report written and the thread stopped (stopped()), without the jump: for a
 // fatal error where a frame between here and the entry still has to end (jobs.cpp).
 SNAKEHEAD_COLD void fatal_report(Fatal kind, const char* text);
+// Prints an exception nothing can take (a callback's, with C's frames around it) as CPython prints
+// an unraisable one, after [heading]; e is null when its object could not be made.
+SNAKEHEAD_COLD void report_unraisable(const char* heading, BaseException* e);
 // Stops again at the innermost host entry (or ends the process, as fatal()) for the fatal error
 // already reported and stopped: a job run on the caller's thread stopped by one passes it on to
 // the caller's entry once the job's own frames have ended.

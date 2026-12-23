@@ -52,12 +52,13 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "math_log_bigint.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::fn<double(double)>,
+              snakehead::fn<double(double)>, snakehead::shadow::ErasedWide,
+              snakehead::fn<double(double)>);
     ::snk::math::snk_h_init();
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::fn<double(double)>,
-              snakehead::fn<double(double)>, snakehead::fn<double(double)>);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 7, std::int64_t{9007199254740993},
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<35> k{&snakehead::bigint::Big::gc_type, 35, 35, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 560574720u, 244193188u, 517425327u, 426495741u, 625669270u, 966213252u, 822405752u, 222914642u, 947609192u, 912606532u, 237731005u, 406856258u, 209092801u, 761801351u, 918484736u, 924129847u, 17939623u, 565819251u, 281465528u, 560301933u, 712943460u, 365150842u, 507838351u, 966684861u, 8u}}; return snakehead::bigint::constant_int(k); }()),
@@ -106,11 +107,9 @@ void snk_h_top()
     double log2_2 = ::snk::math::log2(std::variant<double,
                                       snakehead::Int>{std::in_place_index<0>, 8.0});
     SNK_CHECK(9);
-    snakehead::shadow::safe_point();
     double log10_2 = ::snk::math::log10(std::variant<double,
                                         snakehead::Int>{std::in_place_index<0>, 1000.0});
     SNK_CHECK(9);
-    snakehead::shadow::safe_point();
     double log2_3 = ::snk::math::log2(std::variant<double,
                                       snakehead::Int>{std::in_place_index<1>, true ? snakehead::Int(1) : snakehead::Int(0)});
     SNK_CHECK(9);
@@ -179,18 +178,22 @@ void snk_h_top()
     ::snk::math_log_bigint::logs = snakehead::stored_global<snakehead::list<snakehead::fn<double(double)>>>(snakehead::list<snakehead::fn<double(double)>>{tmp_1,
                                                                                                                                                            tmp_2});
     snakehead::shadow::safe_point();
-    for (snakehead::fn<double(double)> f_item_1 : ::snk::math_log_bigint::logs) {
-        snakehead::shadow::root<6>(snk_roots_, f_item_1);
-        snakehead::shadow::safe_point();
-        ::snk::math_log_bigint::f = f_item_1;
-        SNK_SAFEPOINT(24);
-        ::snk::math_log_bigint::snk_h_set_f = true;
-        // L25: print(f(8.0), f(1000.0))
-        double result_1 = ::snk::math_log_bigint::f(8.0);
-        SNK_CHECK(25);
-        double result_2 = ::snk::math_log_bigint::f(1000.0);
-        SNK_CHECK(25);
-        snakehead::print(result_1, result_2);
+    {
+        auto&& snk_held_3 = ::snk::math_log_bigint::logs;
+        snakehead::shadow::root<6>(snk_roots_, snk_held_3);
+        for (snakehead::fn<double(double)> f_item_1 : snk_held_3) {
+            snakehead::shadow::root<7>(snk_roots_, f_item_1);
+            snakehead::shadow::safe_point();
+            ::snk::math_log_bigint::f = f_item_1;
+            SNK_SAFEPOINT(24);
+            ::snk::math_log_bigint::snk_h_set_f = true;
+            // L25: print(f(8.0), f(1000.0))
+            double result_1 = ::snk::math_log_bigint::f(8.0);
+            SNK_CHECK(25);
+            double result_2 = ::snk::math_log_bigint::f(1000.0);
+            SNK_CHECK(25);
+            snakehead::print(result_1, result_2);
+        }
     }
     snakehead::try_(
         [&] {

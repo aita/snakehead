@@ -10,7 +10,6 @@
 // main uncaught at the end (Stop).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module raising_values;
@@ -73,7 +72,7 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
     static constexpr snakehead::Function fn_{"first_of", "raising_values.py", 47};
     SNK_FRAME(T);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(test), T, Stop*);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(test), T);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, test);
     for (T x : xs) {
@@ -91,9 +90,7 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
     }
     // L51: raise Stop("none matched")
     Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), "none matched");
-    snakehead::shadow::root<3>(snk_roots_, stop_1);
     SNK_CHECK(51);
-    snakehead::shadow::safe_point();
     SNK_RAISE(stop_1, 51);
 }
 

@@ -48,7 +48,6 @@ bool counter::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         total = snakehead::make<snakehead::Cell<snakehead::Int>>();
-        snakehead::shadow::safe_point();
         total->value = 0;
         add = add_closure_0{total};
         i_from_1 = snakehead::Int(0);
@@ -157,7 +156,6 @@ bool watcher::snk_h_step(snakehead::fn<snakehead::Int()>& out)
         return snakehead::detail::already_running();
     case 0:
         seen = snakehead::make<snakehead::Cell<snakehead::Int>>();
-        snakehead::shadow::safe_point();
         seen->value = 1;
         peek = lambda_closure_1{seen};
         // L22: yield peek
@@ -235,13 +233,12 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int t;
+    ::snk::generator_closures::counter* counter_1 = snakehead::make<::snk::generator_closures::counter>(4);
     SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_closures::counter*,
               snakehead::list<snakehead::fn<snakehead::Int()>>, snakehead::fn<snakehead::Int()>,
               ::snk::generator_closures::watcher*, snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, t);
-    ::snk::generator_closures::counter* counter_1 = snakehead::make<::snk::generator_closures::counter>(4);
     snakehead::shadow::root<1>(snk_roots_, counter_1);
-    snakehead::shadow::safe_point();
     while (counter_1->snk_h_next(t)) {
         snakehead::shadow::root<0>(snk_roots_, t);
         snakehead::shadow::safe_point();
@@ -250,6 +247,7 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, t);
     }
     snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
@@ -258,7 +256,6 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, p);
     ::snk::generator_closures::watcher* watcher_1 = snakehead::make<::snk::generator_closures::watcher>();
     snakehead::shadow::root<4>(snk_roots_, watcher_1);
-    snakehead::shadow::safe_point();
     while (watcher_1->snk_h_next(p)) {
         snakehead::shadow::root<3>(snk_roots_, p);
         snakehead::shadow::safe_point();
@@ -271,8 +268,8 @@ void main()
         snakehead::shadow::root<3>(snk_roots_, p);
     }
     snakehead::shadow::root<3>(snk_roots_, p);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
     for (snakehead::fn<snakehead::Int()> p_item_1 : peeks) {
         snakehead::shadow::root<5>(snk_roots_, p_item_1);
         snakehead::shadow::safe_point();

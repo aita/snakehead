@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file generic_class_constrained.cppm generic_class_constrained.py
 0 104 main()
-24 10 class Box[T: (int, float)]:
-45 23 def label(self) -> str:
-50 24 return "box"
-f 46 51 23 label
-68 27 class Acc[T: (int, float)]:
-86 28 def __init__(self, first: T) -> None:
-93 29 self.items: list[T] = [first]
-f 87 95 28 __init__
+23 10 class Box[T: (int, float)]:
+44 23 def label(self) -> str:
+49 24 return "box"
+f 45 50 23 label
+67 27 class Acc[T: (int, float)]:
+85 28 def __init__(self, first: T) -> None:
+92 29 self.items: list[T] = [first]
+f 86 95 28 __init__
 98 31 def add(self, x: T) -> None:
 103 32 self.items.append(x)
 f 99 105 31 add
@@ -110,30 +110,30 @@ f 245 253 70 twice
 262 71 return self.total() * 2
 f 257 265 70 twice
 268 74 def main() -> None:
-305 75 b = Box(3)
-309 76 b.bump()
-313 77 print(b.x, b.twice(), b.show(), b.label())
-333 78 f: Box[float] = Box(1.5)
-337 79 f.bump()
-341 80 print(f.x, f.twice(), f.show(), f.label())
-357 81 a = Acc(4)
-361 82 a.add(5)
-365 83 print(a.sum2())
-372 84 c: Acc[float] = Acc(0.5)
-376 85 c.add(1.25)
-380 86 print(c.sum2())
-385 87 g = Grid(2, 3)
-390 88 print(g.x, g.y, g.total())
-401 89 h: Grid[float, int] = Grid(0.5, 4)
-406 90 print(h.x, h.y, h.total())
-415 91 p = Pair(2, 3)
-419 92 print(p, p.total(), p.twice())
-435 93 q: Pair[float] = Pair(1.5, 2.5)
-439 94 print(q, q.total(), q.twice())
-451 95 s = Show(-3)
-455 96 s.show()
-459 97 print(s.doubled())
-466 98 t: Show[float] = Show(-1.5)
-470 99 t.show()
-474 100 print(t.doubled())
-f 269 479 74 main
+304 75 b = Box(3)
+308 76 b.bump()
+311 77 print(b.x, b.twice(), b.show(), b.label())
+328 78 f: Box[float] = Box(1.5)
+332 79 f.bump()
+335 80 print(f.x, f.twice(), f.show(), f.label())
+348 81 a = Acc(4)
+352 82 a.add(5)
+355 83 print(a.sum2())
+360 84 c: Acc[float] = Acc(0.5)
+364 85 c.add(1.25)
+367 86 print(c.sum2())
+372 87 g = Grid(2, 3)
+377 88 print(g.x, g.y, g.total())
+388 89 h: Grid[float, int] = Grid(0.5, 4)
+393 90 print(h.x, h.y, h.total())
+402 91 p = Pair(2, 3)
+406 92 print(p, p.total(), p.twice())
+418 93 q: Pair[float] = Pair(1.5, 2.5)
+422 94 print(q, q.total(), q.twice())
+430 95 s = Show(-3)
+434 96 s.show()
+437 97 print(s.doubled())
+442 98 t: Show[float] = Show(-1.5)
+446 99 t.show()
+449 100 print(t.doubled())
+f 269 454 74 main

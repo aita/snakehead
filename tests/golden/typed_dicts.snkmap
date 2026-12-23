@@ -16,24 +16,24 @@ f 162 185 25 describe
 f 189 194 31 make
 197 35 def main() -> None:
 214 36 m: Movie = {"title": "Alien", "year": 1979}
-218 37 print(m, describe(m), len(m))
-227 38 n = make("Heat")
-232 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-243 40 n["year"] = 1995
-247 41 print(n, n.get("year"), n["year"] + 1)
-261 42 del n["year"]
-265 43 print(n, len(n))
-268 44 late: Movie = {"year": 2001, "title": "Late"}
-271 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
-276 46 alias = late
-277 47 alias["title"] = "Later"
-279 48 print(late["title"], late.get("title"))
+217 37 print(m, describe(m), len(m))
+226 38 n = make("Heat")
+230 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
+240 40 n["year"] = 1995
+244 41 print(n, n.get("year"), n["year"] + 1)
+260 42 del n["year"]
+264 43 print(n, len(n))
+267 44 late: Movie = {"year": 2001, "title": "Late"}
+270 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
+275 46 alias = late
+276 47 alias["title"] = "Later"
+278 48 print(late["title"], late.get("title"))
 281 49 o = Options(name="run", level=2)
 284 50 print(o, "verbose" in o)
 287 51 o["verbose"] = True
 290 52 print(o)
-293 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
-298 54 shelf["movies"].append(make("Moon"))
+294 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
+300 54 shelf["movies"].append(make("Moon"))
 307 55 print(shelf, len(shelf["movies"]))
-311 56 print(n["year"])
-f 198 318 35 main
+312 56 print(n["year"])
+f 198 321 35 main

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file zero_products.cppm zero_products.py
 0 26 main()
-21 5 class Counter:
+20 5 class Counter:
 file zero_products.impl.cpp zero_products.py
 0 26 main()
 21 6 def __init__(self, n: int) -> None:
@@ -18,5 +18,5 @@ f 43 60 10 total
 74 19 n = 7
 75 20 c = Counter(9)
 80 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-88 22 print("ab" * 0 == "", len([1] * 0))
-f 64 91 17 main
+86 22 print("ab" * 0 == "", len([1] * 0))
+f 64 89 17 main

@@ -16,7 +16,6 @@
 // the host queued and runs later inside a host entry (the driver's, or flush() from script code).
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

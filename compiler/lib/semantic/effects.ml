@@ -145,6 +145,7 @@ let classes_in (t : ty) =
     | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
+    | TVar _ -> List.iter (fun c -> go (TClass c)) !Type_args.classes   (* any class the program gives a type parameter *)
     | _ -> () in
   go t;
   List.rev !seen
@@ -322,6 +323,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
+  | "snakehead::len_result" -> [ value_error ]   (* a negative __len__ *)
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
@@ -329,6 +331,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
+  | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
   | "snakehead::sorted" | "sort" -> []
@@ -338,6 +341,8 @@ let runtime_raises (call : bcpp) =
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
   | _ when prefix "snakehead::math::" -> [ value_error; overflow ]
+  (* cdata (Cdata_check): an index, a null pointer, an initializer *)
+  | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
      handler (LookupError), a NUL in either (ValueError) *)
   | "decode_named" -> [ unicode_decode; find "LookupError"; value_error ]
@@ -1192,7 +1197,7 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call ((Func f | Generic (f, _)), xs, _) -> (
        match f.extern with
        | None -> add (F f)
-       | Some ext -> if ext.reenters then add (S host_reentry))
+       | Some ext -> if ext.reenters || Ffi.wrapper_calls_back ext.cpp then add (S host_reentry))
      | Call ((Method m | GenericMethod (m, _)), _, _) -> add (V m)
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
@@ -1364,6 +1369,9 @@ let raises_and_fails (p : program) =
             | Some bm when bm.mcls.chost <> None -> Some (Callgraph.V o)
             | _ -> None) meths
         @ List.map value (List.rev !host_fns)
+        (* what C calls: the functions of extern "Python" (snakehead.ffi) *)
+        @ List.filter_map (fun (f : func) ->
+            if List.exists (fun (d : Ffi.defined) -> d.in_module = f.fmod && d.pyname = f.name) !Ffi.defined then Some (Callgraph.F f) else None) funcs
       | S k ->
         let t = Hashtbl.find value_types k in
         List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in

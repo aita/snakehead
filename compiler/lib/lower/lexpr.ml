@@ -812,6 +812,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
                                 (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
     ([], C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); C.Id flag; C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]),
      if v.raw then KRaw else int_k e)
+  | Local v when Eager.room v <> None && not (Eager.lends v e) ->
+    (* a str that grows in place (Eager), read where its object may be kept *)
+    ([], C.Call (C.Id "snakehead::own::share", [ C.Id (var_id v); C.Id (Option.get (Eager.room v)) ]), KNone)
   | Local v -> ([], C.Id (var_id v), if v.raw then KRaw else int_k e)
   | TypeRef t -> ([], C.Id (type_desc t), KNone)
   | TypeOf x -> (
@@ -1661,6 +1664,7 @@ and lcall_args fx sx callee (args : expr list) order =
   let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in
   let arr = Array.of_list args in
   let recv, rest_order = match callee with
+    | Method _ when Semantic.Cpp_shape.receiver_late order -> (None, order)
     | Method _ | GenericMethod _ | Super _ -> (Some arr.(0), List.filter (( <> ) 0) order)
     | _ -> (None, order)
   in
@@ -1671,6 +1675,7 @@ and lcall_args fx sx callee (args : expr list) order =
   let by_param = Array.make (Array.length arr) (C.Id "", KNone) in
   List.iteri (fun k i -> by_param.(i) <- List.nth cargs_eval k) rest_order;
   let pre_recv, recv = match recv with
+    | None when (match callee with Method _ -> true | _ -> false) -> ([], Some (arr.(0), fst by_param.(0)))
     | None -> ([], None)
     | Some r ->
       let p, c = lexpr fx sx r in

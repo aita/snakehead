@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""snakehead.ffi (tier 1 step 1, cffi's API mode), compiled by Snakehead,
+"""snakehead.ffi (tier 1, cffi's API mode), compiled by Snakehead,
 against CPython's cffi.
 
     python tests/ffi_test.py [--cc clang] [--cc msvc] [--cc gcc] [--cc wasm] [--no-modules]
@@ -7,8 +7,8 @@ against CPython's cffi.
 
 Builds tests/ffi/tiny.c as a shared library (build/ffi/, where tests/ffi/snakehead.build's
 ffi_library("tiny", ...) finds it) with clang, or cc on Linux, and, for --cc wasm, as a static
-library with emcc. When cffi is installed, CPython builds the modules of crt_build.py,
-tiny_build.py and helper_build.py with it (build/ffi-cpython/; on Windows with MSVC's environment). Then, for each
+library with emcc. When cffi is installed, CPython builds the modules of the build files both
+sides run (CPYTHON_BUILD_FILES) with it (build/ffi-cpython/; on Windows with MSVC's environment). Then, for each
 toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of tests/ffi with
 `snakehead build` and checks:
 
@@ -18,6 +18,22 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   copied next to it are moved to another directory (desktop);
 - helper.py, a looked-up module's functions outside its library (a static function of
   set_source's code, the C runtime's abs): the same as CPython, on every system;
+- pointers.py (char, char *, pointers, ffi.new, ffi.string, ffi.buffer, ffi.cast) and
+  pointer_errors.py (what cffi raises for an index, a null pointer, an initializer): the same
+  as CPython, the error that ends the second at the same line too; again with a whole
+  collection at every safe point and freed memory poisoned (clang, desktop);
+- constants.py, #define constants and enums, their values the cdef's or the header's: the same
+  as CPython;
+- hints.py, a cdata's hint, Annotated[ffi.CData, "int *"], in every place: the same as CPython, and
+  with collections as above;
+- untyped/untyped.py, functions without hints that take and return cdata: the same as CPython, and
+  inference writes the hints of untyped/annotated.py;
+- edges.py, two generated modules (one calls the other's callback), a literal C writes to, p[i] op=
+  v whose v assigns p or i, casts, constants and slices past 64 bits: the same as CPython, and with
+  collections as above;
+- words.py, intptr_t, uintptr_t, intmax_t and uintmax_t alone: the same as CPython;
+- apart/apart.py, which calls C through another module's functions without hints: the same as
+  CPython;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
   and error line (cffi's OverflowError) at the same line as CPython;
 - missing.py, a function the library does not have: an AttributeError at the line of the call
@@ -26,7 +42,12 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - archive/archive.py, a looked-up function that set_source's library lacks and a static archive
   of the project (build(libraries=)) defines: linked from the archive, as cffi links it
   (desktop);
-- drift.py, a cdef that the header declares otherwise (a typedef, a function's result): the
+- structs.py, structs and unions: their members, arrays of them, by value: the same as
+  CPython, and with a collection at every safe point too;
+- callbacks.py, functions of the program that C calls (extern "Python"), and what their
+  exceptions print: the same as CPython, and with a collection at every safe point too;
+- drift.py, a cdef that the header declares otherwise (a typedef, a function's result, a
+  constant's value, a struct's members): the
   build fails, naming each line of the build file.
 
 Without cffi, the CPython side is tests/ffi/expected.json, which --update-expected writes from a
@@ -53,6 +74,44 @@ BUILD = ROOT / "build" / "ffi"
 # their relative directories (include_dirs, library_dirs) name the same places
 CPYTHON = ROOT / "build" / "ffi-cpython"
 EXPECTED = FFI / "expected.json"
+
+# What a pointer of 4 bytes changes in the output of a CPython of 64 bits (WebAssembly): the sizes
+# of what holds pointers, and the values of the types as wide as one. (text there, text here, how often)
+POINTERS_OF_32_BITS: dict[str, list[tuple[str, str, int]]] = {
+    "pointers": [("<cdata 'char *[4]' owning 32 bytes>", "<cdata 'char *[4]' owning 16 bytes>", 1), ("\n4 8 40 8\n", "\n4 4 40 4\n", 1)],
+    "structs": [("owning 80 bytes", "owning 72 bytes", 3), ("owning 240 bytes", "owning 216 bytes", 1)],
+    "hints": [("<cdata 'struct tiny_point *' owning 80 bytes>", "<cdata 'struct tiny_point *' owning 72 bytes>", 1)],
+    "edges": [("<cdata 'uintptr_t' 18446744073709551615>", "<cdata 'uintptr_t' 4294967295>", 1),
+              ("<cdata 'size_t' 18446744073709551615>", "<cdata 'size_t' 4294967295>", 1)],
+}
+
+
+def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
+    text = str(want["stdout"])
+    for there, here, times in POINTERS_OF_32_BITS.get(program, []):
+        if text.count(there) != times:
+            raise SystemExit(f"tests/ffi_test.py: {program}: {there!r} is {text.count(there)} times in CPython's output, not {times}")
+        text = text.replace(there, here)
+    return {**want, "stdout": text}
+
+# the build files CPython builds with cffi, and the programs whose whole outcome is compared
+CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
+                       "callbacks_build.py", "edges_build.py", "words_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped", "apart")
+# those of them that end with an error, on purpose
+FAILING = ("pointer_errors",)
+# those run again with a collection at every safe point: what the collector frees under C
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges")
+# (and, on every system, with the enums of MSVC's target: ENUMS)
+STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
+
+# What differs where an enum without a negative value is an int (MSVC's target) and not an
+# unsigned int: the line's index in stdout, the lines there with an unsigned int (which
+# expected.json has), and with an int
+ENUMS = {"constants": (7, ["can't convert negative number to unsigned"], ["77"]),
+         "structs": (35, ["can't convert negative number to unsigned"], []),
+         "edges": (59, ["<cdata 'enum edge_color' -3: EDGE_COLD> <cdata 'edge_dir' 4294967293>"],
+                   ["<cdata 'enum edge_color' -3: EDGE_COLD> <cdata 'edge_dir' -3>"])}
 
 # args.py's cases: (what, n)
 ARGS = [("i8", 127), ("i8", 128), ("i8", -129), ("u8", 256), ("u8", -1), ("i16", -40000),
@@ -151,7 +210,7 @@ def have_cffi() -> bool:
 
 
 def build_cpython_modules() -> str | None:
-    """CPython's _crt and _tiny, built with cffi in build/ffi-cpython/: the build files and the
+    """CPython's modules, built with cffi in build/ffi-cpython/: the build files and the
     header copied there, each build file run from there with cffi's default tmpdir (the
     directory it is run from, which its relative directories are read against, as running
     `python tiny_build.py` in tests/ffi would); None, or why they were not built."""
@@ -164,7 +223,7 @@ def build_cpython_modules() -> str | None:
         if menv is None:
             return "MSVC not found: CPython's cffi needs it to build the modules"
         env = menv
-    for build_file in ("crt_build.py", "tiny_build.py", "helper_build.py"):
+    for build_file in CPYTHON_BUILD_FILES:
         code = "import runpy, sys; runpy.run_path(sys.argv[1])['ffibuilder'].compile(verbose=False)"
         r = run([sys.executable, "-c", code, build_file], env=env, cwd=CPYTHON)
         if r.returncode != 0:
@@ -189,14 +248,37 @@ def outcome(r: subprocess.CompletedProcess[str], program: str) -> dict[str, obje
     lines = [l for l in r.stderr.splitlines() if l.strip()]
     error = lines[-1].strip() if r.returncode != 0 and lines else ""
     at = re.findall(rf'File "[^"]*{re.escape(program)}\.py", line (\d+)', r.stderr)
-    return {"stdout": r.stdout, "status": r.returncode, "error": error, "line": int(at[-1]) if at else 0}
+    out: dict[str, object] = {"stdout": r.stdout, "status": r.returncode, "error": error, "line": int(at[-1]) if at and r.returncode != 0 else 0}
+    if program == "callbacks":
+        # what a callback's exceptions print: each heading (without the function's address, which
+        # compiled code leaves out) and the exception
+        kept = re.findall(r'^(?:Exception ignored .*|extern "Python": .*|\w+: .*)$', re.sub(r" at 0x[0-9a-fA-F]+", "", r.stderr), re.M)
+        out["printed"] = kept
+    return out
+
+
+def with_enums(program: str, want: dict[str, object], *, signed: bool) -> dict[str, object]:
+    """want, a program's outcome with either kind of enums, with this one's lines (ENUMS)."""
+    if program not in ENUMS:
+        return want
+    at, unsigned_lines, int_lines = ENUMS[program]
+    old, new = (unsigned_lines, int_lines) if signed else (int_lines, unsigned_lines)
+    lines = str(want["stdout"]).split("\n")
+    if lines[at:at + len(old)] != old or new and lines[at:at + len(new)] == new:
+        return want
+    return {**want, "stdout": "\n".join(lines[:at] + new + lines[at + len(old):])}
+
+
+def source_of(program: str) -> Path:
+    """archive, untyped and apart are programs of a directory (and a project file) of their own."""
+    return FFI / program / f"{program}.py" if program in ("archive", "untyped", "apart") else FFI / f"{program}.py"
 
 
 def cpython_outcomes() -> dict[str, dict[str, object]]:
     env = cpython_env()
     out = {}
-    for program in ("crt", "tiny", "helper"):
-        out[program] = outcome(run([sys.executable, str(FFI / f"{program}.py")], env=env), program)
+    for program in COMPARED:
+        out[program] = outcome(run([sys.executable, str(source_of(program))], env=env), program)
     for what, n in ARGS:
         out[f"args {what} {n}"] = outcome(run([sys.executable, str(FFI / "args.py"), what, str(n)], env=env), "args")
     return out
@@ -245,7 +327,8 @@ def main() -> int:
         if why is not None:
             print(f"FAIL {why}")
             return 1
-        reference = cpython_outcomes()
+        # (expected.json has the outcome with unsigned enums, on every system)
+        reference = {p: with_enums(p, o, signed=False) for p, o in cpython_outcomes().items()}
         source = "CPython"
         if args.update_expected:
             EXPECTED.write_text(json.dumps(reference, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -262,6 +345,10 @@ def main() -> int:
         return 1
     rows.insert(0, f"The CPython side: {source}.\n")
 
+    r = run([str(args.snakehead), "check", "--emit-annotated", str(source_of("untyped"))])
+    good = r.returncode == 0 and r.stdout == (FFI / "untyped" / "annotated.py").read_text(encoding="utf-8")
+    row("untyped (inference)", "-", good, "the hints of annotated.py" if good else "OTHER HINTS", f"--- inferred\n{r.stdout}{r.stderr}\n")
+
     for cc in toolchains:
         out = BUILD / (cc.replace("=", "-").replace("/", "-").replace("\\", "-").replace(":", "") + ("" if args.modules else "-headers"))
         wasm = cc == "wasm"
@@ -276,10 +363,10 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
-        for program in ("crt", "tiny", "helper", "args", "missing", "overflow", "drift", "archive"):
+        for program in (*COMPARED, "args", "missing", "overflow", "drift", "archive"):
             if program == "archive" and wasm:
                 continue
-            src = FFI / "archive" / "archive.py" if program == "archive" else FFI / f"{program}.py"
+            src = source_of(program)
             b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out), *form])
             if program == "missing" and wasm:
                 # linked statically: a function the library does not have does not link (as cffi's)
@@ -290,18 +377,24 @@ def main() -> int:
                 # the C of the module checks the cdef against the header: each line that differs
                 text = b.stdout + b.stderr
                 good = (b.returncode != 0
+                        and "drift_build.py:10: the cdef says TINY_LIMIT is 5" in text
+                        and "drift_build.py:11: struct tiny_stat has other members in the header" in text
+                        and "drift_build.py:12: the cdef declares signed char r in tiny_rgb" in text
                         and "drift_build.py:7: the cdef declares typedef uint64_t tiny_flags" in text
                         and "drift_build.py:9: the cdef declares long (*tiny_load)(void)" in text)
-                row(program, cc, good, "does not build: the typedef's line and the function's" if good else "BUILT", text)
+                row(program, cc, good, "does not build: the lines of the typedef, the function, the constant and the structs" if good else "BUILT", text)
                 continue
             if b.returncode != 0:
                 row(program, cc, False, "BUILD FAILED", b.stdout + b.stderr)
                 continue
             exe = b.stdout.strip().splitlines()[-1]
-            if program in ("crt", "tiny", "helper"):
+            if program in COMPARED:
                 got = outcome(run_exe(exe, src), program)
-                want = reference[program]
-                same = got == want and got["status"] == 0
+                msvc_target = sys.platform == "win32" and not wasm and not cc.startswith("gcc")
+                want = with_enums(program, reference[program], signed=msvc_target)
+                if wasm:
+                    want = with_32_bits(program, want)
+                same = got == want and got["status"] == (1 if program in FAILING else 0)
                 row(program, cc, same, "same as CPython" if same else "DIFFERENT", f"--- CPython\n{want}\n--- compiled\n{got}\n")
                 if program == "tiny" and same and not wasm:
                     # the library is next to the executable, which opens it there: both moved
@@ -315,6 +408,13 @@ def main() -> int:
                     m = outcome(run([str(moved / Path(exe).name)]), program)
                     good = m == want
                     row("tiny (moved)", cc, good, "same, from another directory" if good else "DIFFERENT", f"--- moved: {m}\n")
+                if program in STRESSED and same and cc == "clang":
+                    env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
+                    b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress", *form], env=env)
+                    s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
+                    want = with_enums(program, want, signed=True)
+                    row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
+                        f"--- stress: {s}\n{b.stderr}")
             elif program == "args":
                 bad = []
                 for what, n in ARGS:

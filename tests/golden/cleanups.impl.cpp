@@ -74,7 +74,6 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
     SNK_CHECK(25);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::cleanups

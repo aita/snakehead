@@ -13,7 +13,6 @@
 // with its defaults; a function of the program named like the generator the rewrite makes.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module contextlib_contextmanager;
@@ -675,8 +674,6 @@ template <class T> ::snk::contextlib::GeneratorContextManager_<T>* first(snakehe
     static constexpr snakehead::Function fn_{"first", "contextlib_contextmanager.py", 84};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<T>*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(items));
-    snakehead::shadow::root<0>(snk_roots_, items);
     return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<T>>(),
                            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_first<T>>(items));
 }

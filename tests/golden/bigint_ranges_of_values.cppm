@@ -5,7 +5,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

@@ -7,7 +7,6 @@
 // A program against a host API from a C++ header (counter.hpp).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 #include "counter.hpp"
 

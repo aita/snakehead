@@ -7,7 +7,6 @@
 // str.expandtabs() takes a C int, as CPython's: past its range an OverflowError.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module expandtabs_overflow;

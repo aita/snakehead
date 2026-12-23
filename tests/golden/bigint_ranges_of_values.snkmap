@@ -5,26 +5,26 @@ file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
 27 7 try:
 30 8 if what == 0:
 32 9 print(bytes([1, big]))
-40 10 elif what == 1:
-42 11 print(bytearray([-big]))
-52 12 elif what == 2:
-53 13 b = bytearray(b"ab")
-56 14 b[0] = big
-58 15 elif what == 3:
-60 16 print(int("12", big))
-68 17 elif what == 4:
-70 18 print(int("12", -big))
-78 19 elif what == 5:
-80 20 print(big in b"ab")
-87 22 b = bytearray()
-89 23 b.append(big)
-l 28 94
-96 25 print(what, e)
-l 95 99
-100 7 try:
-f 20 101 6 show
-104 3 big = 2**70
-114 28 for i in range(7):
-122 29 show(i)
-f 105 126 1 <module>
-129 3 big = 2**70
+41 10 elif what == 1:
+43 11 print(bytearray([-big]))
+54 12 elif what == 2:
+55 13 b = bytearray(b"ab")
+58 14 b[0] = big
+60 15 elif what == 3:
+62 16 print(int("12", big))
+70 17 elif what == 4:
+72 18 print(int("12", -big))
+80 19 elif what == 5:
+82 20 print(big in b"ab")
+89 22 b = bytearray()
+91 23 b.append(big)
+l 28 96
+98 25 print(what, e)
+l 97 101
+102 7 try:
+f 20 103 6 show
+106 3 big = 2**70
+116 28 for i in range(7):
+124 29 show(i)
+f 107 128 1 <module>
+131 3 big = 2**70
