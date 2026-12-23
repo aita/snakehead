@@ -451,7 +451,8 @@ let module_ ?(known = []) (m : A.module_) : A.module_ =
   let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
-  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else []) in
+  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else [])
+               @ (if has_genexp m then import "collections.abc" "Callable" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op

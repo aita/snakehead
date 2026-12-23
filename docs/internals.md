@@ -192,9 +192,16 @@ python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found
+python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
+python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
+                                                    # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a
+                                                    # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,
+                                                    # tests/fuzz/coverage.py lists the HIR kinds the programs reach. --kind tables: operations of
+                                                    # dicts and sets whose keys' __hash__ and __eq__ log their calls and change the tables
+                                                    # (tests/fuzz/tables.py). Not in the CI
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package

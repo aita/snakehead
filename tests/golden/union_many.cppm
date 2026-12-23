@@ -97,6 +97,8 @@ struct N0 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N0* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N0* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N0* a, N0* b) { return snakehead::py_eq(a, b); }
 
 // L13: @dataclass(frozen=True)
@@ -124,6 +126,8 @@ struct N1 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N1* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N1* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N1* a, N1* b) { return snakehead::py_eq(a, b); }
 
 // L19: @dataclass(frozen=True)
@@ -151,6 +155,8 @@ struct N2 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N2* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N2* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N2* a, N2* b) { return snakehead::py_eq(a, b); }
 
 // L25: @dataclass(frozen=True)
@@ -178,6 +184,8 @@ struct N3 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N3* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N3* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N3* a, N3* b) { return snakehead::py_eq(a, b); }
 
 // L31: @dataclass(frozen=True)
@@ -205,6 +213,8 @@ struct N4 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N4* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N4* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N4* a, N4* b) { return snakehead::py_eq(a, b); }
 
 // L37: @dataclass(frozen=True)
@@ -232,6 +242,8 @@ struct N5 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N5* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N5* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N5* a, N5* b) { return snakehead::py_eq(a, b); }
 
 // L43: @dataclass(frozen=True)
@@ -259,6 +271,8 @@ struct N6 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N6* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N6* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N6* a, N6* b) { return snakehead::py_eq(a, b); }
 
 // L49: @dataclass(frozen=True)
@@ -286,6 +300,8 @@ struct N7 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N7* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N7* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N7* a, N7* b) { return snakehead::py_eq(a, b); }
 
 // L55: @dataclass(frozen=True)
@@ -313,6 +329,8 @@ struct N8 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N8* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N8* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N8* a, N8* b) { return snakehead::py_eq(a, b); }
 
 // L61: @dataclass(frozen=True)
@@ -340,6 +358,8 @@ struct N9 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N9* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                   o->right); }
+inline std::int64_t tuple_hash(N9* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                        o->right); }
 inline bool key_equal(N9* a, N9* b) { return snakehead::py_eq(a, b); }
 
 // L67: @dataclass(frozen=True)
@@ -367,6 +387,8 @@ struct N10 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N10* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N10* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N10* a, N10* b) { return snakehead::py_eq(a, b); }
 
 // L73: @dataclass(frozen=True)
@@ -394,6 +416,8 @@ struct N11 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N11* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N11* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N11* a, N11* b) { return snakehead::py_eq(a, b); }
 
 // L79: @dataclass(frozen=True)
@@ -421,6 +445,8 @@ struct N12 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N12* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N12* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N12* a, N12* b) { return snakehead::py_eq(a, b); }
 
 // L85: @dataclass(frozen=True)
@@ -448,6 +474,8 @@ struct N13 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N13* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N13* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N13* a, N13* b) { return snakehead::py_eq(a, b); }
 
 // L91: @dataclass(frozen=True)
@@ -475,6 +503,8 @@ struct N14 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N14* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N14* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N14* a, N14* b) { return snakehead::py_eq(a, b); }
 
 // L97: @dataclass(frozen=True)
@@ -502,6 +532,8 @@ struct N15 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N15* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N15* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N15* a, N15* b) { return snakehead::py_eq(a, b); }
 
 // L103: @dataclass(frozen=True)
@@ -529,6 +561,8 @@ struct N16 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N16* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N16* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N16* a, N16* b) { return snakehead::py_eq(a, b); }
 
 // L109: @dataclass(frozen=True)
@@ -556,6 +590,8 @@ struct N17 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N17* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N17* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N17* a, N17* b) { return snakehead::py_eq(a, b); }
 
 // L115: @dataclass(frozen=True)
@@ -583,6 +619,8 @@ struct N18 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N18* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N18* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N18* a, N18* b) { return snakehead::py_eq(a, b); }
 
 // L121: @dataclass(frozen=True)
@@ -610,6 +648,8 @@ struct N19 : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(N19* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); snakehead::recursion_guard recursion_depth_; return snakehead::hash_fields(o->left,
                                                                                                                                                                                    o->right); }
+inline std::int64_t tuple_hash(N19* o) { if (o == nullptr) return snakehead::detail::hash_of_none; snakehead::recursion_guard recursion_depth_; return snakehead::detail::hash_of_fields(o->left,
+                                                                                                                                                                                         o->right); }
 inline bool key_equal(N19* a, N19* b) { return snakehead::py_eq(a, b); }
 
 // L130: def same(a: Node, b: Node) -> bool:

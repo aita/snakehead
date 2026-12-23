@@ -374,7 +374,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | TDict (_, TInt), BitOr -> Some "or"
         | TDict (_, TInt), BitXor -> Some "xor"
         | _ -> None in
-      if key = None && simple && x.ty = elem && not key_runs_code then name else None in
+      if name <> None && key = None && simple && equal_ty x.ty elem && not key_runs_code then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
       else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in
@@ -490,6 +490,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
           let dt = cty d.ty in
           Printf.sprintf (if has_type_var l.ty then "typename %s::template view<typename %s::%s>" else "%s::view<%s::%s>") dt dt
             (match view with "keys" -> "Key" | "values" -> "Value" | _ -> "Item")
+        | Call (Builtin { bk = EnumAll en; _ }, _, _) -> Printf.sprintf "decltype(enum_members_(%s{}))" (enum_cpp en)
         | _ -> cty l.ty in
       split pre
         [ C.s (C.Decl (t, seq, C.Eq cl));
@@ -676,7 +677,10 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
       (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq cx)); check_stmt fx sx ], C.Id t)
     | _ -> lexpr fx sx x
   in
-  let reorder = aug_reorder target_h x in
+  (* (a value evaluated in statements of its own, which may raise: an index out of range or a key
+     that is missing raises before it) *)
+  let reorder = aug_reorder target_h x
+                || (pre_v <> [] && (match target_h.e with Index _ -> Semantic.Effects.expr_fails target_h | _ -> false)) in
   let float = target_h.ty = TFloat in
   let fixed = match target_h.ty with TFixed k when fixed_int_ty target_h.ty -> Some k | _ -> None in
   (* a shift's count is an int, of any size: past 64 bits it is past every width *)
@@ -684,7 +688,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), if Semantic.Check.const_value x <> None then "value" else "clamped"), [])
     else cx in
-  (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset or a
+  (* a set, list, dict or bytearray changes in place (an alias sees it: its operator op=); a frozenset or a
      tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,
      as CPython does *)
   let in_place =
@@ -692,6 +696,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
     | TList _, (Add | Mult) -> true
     | TDict _, BitOr -> true
+    | TByteArray, (Add | Mult) -> true
     | _ -> false in
   let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in
   let combine a b =
