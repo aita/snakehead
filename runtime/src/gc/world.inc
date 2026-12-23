@@ -79,8 +79,8 @@ Status end_region_mark(Heap &h) noexcept
 }
 
 /* fn on each region in turn, its heap current and its frames taken as rooted. */
-template <class F>
-Status each_region(Region *regions, F &&fn) noexcept
+using RegionFn = Status (*)(Heap &h, std::uint32_t *count) noexcept;
+Status each_region(Region *regions, RegionFn fn, std::uint32_t *count) noexcept
 {
     Status st = Status::ok;
     for (Region *r = regions; r != nullptr; r = r->next) {
@@ -90,7 +90,7 @@ Status each_region(Region *regions, F &&fn) noexcept
         r->heap->state.unrooted_frames = 0;
         if (r->enter != nullptr)
             r->enter(r->data);
-        const Status one = fn(*r->heap);
+        const Status one = fn(*r->heap, count);
         if (st == Status::ok)
             st = one;
         if (r->leave != nullptr)
@@ -99,6 +99,23 @@ Status each_region(Region *regions, F &&fn) noexcept
         leave_heap(outer);
     }
     return st;
+}
+
+/* The regions' part of each stop, for each_region(). */
+Status mark_whole(Heap &h, std::uint32_t *) noexcept { return mark_region(h); }
+Status forget_mark(Heap &h, std::uint32_t *) noexcept
+{
+    abandon_mark(h, records(h));
+    h.state.step_at = h.state.allocated_bytes;
+    return Status::ok;
+}
+/* (`owed` counts the regions whose mark was made here) */
+Status end_if_owed(Heap &h, std::uint32_t *owed) noexcept
+{
+    if (!region_owes_mark(h))
+        return Status::ok;
+    *owed += 1;
+    return end_region_mark(h);
 }
 
 std::atomic<LockWaitFn> g_lock_wait{nullptr};
@@ -130,27 +147,54 @@ void lock_pool(Shared &s) noexcept
 void unlock_pool(Shared &s) noexcept { drop_lock(s.pool); }
 
 /* Every page with bits that a cycle marks in, once each. */
-template <class F>
-void each_bits_page(F &&fn) noexcept
+using PageFn = void (*)(PageHeader *pg, bool *missed) noexcept;
+void each_bits_page(PageFn fn, bool *missed) noexcept
 {
-    for_each_owner([&fn](std::uint16_t, Owner &w) {
-        lock_owner(w);
-        for (PageHeader *pg : w.bits_pages)
-            fn(pg);
-        unlock_owner(w);
-    });
+    std::uint32_t id = first_heap_id;
+    while (Owner *w = next_owner(&id)) {
+        lock_owner(*w);
+        for (PageHeader *pg : w->bits_pages)
+            fn(pg, missed);
+        unlock_owner(*w);
+    }
     Shared &s = shared();
     lock_space(s);
     for (PageHeader *pg : s.pages)
         if (pg != nullptr)
-            fn(pg);
+            fn(pg, missed);
     for (PageHeader *pg : s.block_pages)
         if (pg != nullptr)
-            fn(pg);
+            fn(pg, missed);
     for (PageHeader *pg : s.runs)
         if (pg != nullptr)
-            fn(pg);
+            fn(pg, missed);
     unlock_space(s);
+}
+
+/* verify_shared_mark(): a page's marks set aside, and compared with the full mark's. */
+void set_marks_aside(PageHeader *pg, bool *) noexcept
+{
+    Bits *b = bits_of(pg);
+    b->saved = static_cast<std::uint64_t *>(std::malloc(bitmap_words * sizeof(std::uint64_t)));
+    if (b->saved == nullptr)
+        std::abort();
+    for (std::size_t i = 0; i < bitmap_words; ++i)
+        b->saved[i] = b->smark[i].exchange(0, std::memory_order_acq_rel);
+}
+void compare_marks(PageHeader *pg, bool *missed) noexcept
+{
+    Bits *b = bits_of(pg);
+    if (b->saved == nullptr)
+        return;  /* (bits made since, for a region-bound object) */
+    const bool all = (detail::side_entry(page_index(pg)).load(std::memory_order_acquire) & id_mask) == shared_id;
+    for (std::size_t i = 0; i < bitmap_words; ++i) {
+        const std::uint64_t reached = b->smark[i].fetch_or(b->saved[i], std::memory_order_acq_rel);
+        const std::uint64_t of = all ? pg->alloc[i] : b->shared[i].load(std::memory_order_acquire);
+        if ((reached & of & ~b->saved[i]) != 0)
+            *missed = true;
+    }
+    std::free(b->saved);
+    b->saved = nullptr;
 }
 
 /* Test mode: the full stop's mark, and whether all it reaches was marked by the one that
@@ -158,39 +202,21 @@ void each_bits_page(F &&fn) noexcept
 bool verify_shared_mark(Region *regions, Status *st) noexcept
 {
     Shared &s = shared();
-    each_bits_page([](PageHeader *pg) {
-        Bits *b = bits_of(pg);
-        b->saved = static_cast<std::uint64_t *>(std::malloc(bitmap_words * sizeof(std::uint64_t)));
-        if (b->saved == nullptr)
-            std::abort();
-        for (std::size_t i = 0; i < bitmap_words; ++i)
-            b->saved[i] = b->smark[i].exchange(0, std::memory_order_acq_rel);
-    });
-    for_each_owner([](std::uint16_t, Owner &w) {
-        lock_owner(w);
-        w.reached.clear();
-        unlock_owner(w);
-    });
+    bool missed = false;
+    each_bits_page(&set_marks_aside, &missed);
+    std::uint32_t id = first_heap_id;
+    while (Owner *w = next_owner(&id)) {
+        lock_owner(*w);
+        w->reached.clear();
+        unlock_owner(*w);
+    }
     trace_shared_roots(s);
-    *st = each_region(regions, [](Heap &h) noexcept { return mark_region(h); });
+    *st = each_region(regions, &mark_whole, nullptr);
     do {
         shared_collect_until(INT64_MAX);
         gather_grey(s);
     } while (!s.grey.empty());
-    bool missed = false;
-    each_bits_page([&](PageHeader *pg) {
-        Bits *b = bits_of(pg);
-        if (b->saved == nullptr)
-            return;  /* (bits made since, for a region-bound object) */
-        const bool all = (detail::side_entry(page_index(pg)).load(std::memory_order_acquire) & id_mask) == shared_id;
-        for (std::size_t i = 0; i < bitmap_words; ++i) {
-            const std::uint64_t reached = b->smark[i].fetch_or(b->saved[i], std::memory_order_acq_rel);
-            const std::uint64_t of = all ? pg->alloc[i] : b->shared[i].load(std::memory_order_acquire);
-            missed = missed || (reached & of & ~b->saved[i]) != 0;
-        }
-        std::free(b->saved);
-        b->saved = nullptr;
-    });
+    each_bits_page(&compare_marks, &missed);
     return !missed;
 }
 
@@ -259,11 +285,7 @@ void before_shift(const void *p) noexcept { shade_whole(p, true); }
 void shared_mark_begin(Region *regions) noexcept
 {
     shared_boundary_begin(true);
-    (void)each_region(regions, [](Heap &h) noexcept {
-        abandon_mark(h, records(h));
-        h.state.step_at = h.state.allocated_bytes;
-        return Status::ok;
-    });
+    (void)each_region(regions, &forget_mark, nullptr);
 }
 
 namespace {
@@ -406,12 +428,7 @@ Status shared_mark_end(Region *regions, std::uint64_t marks, bool verify, bool *
     *ended = false;
     *in_stop = 0;
     std::uint32_t owed = 0;
-    const Status st = each_region(regions, [&owed](Heap &h) noexcept {
-        if (!region_owes_mark(h))
-            return Status::ok;
-        ++owed;
-        return end_region_mark(h);
-    });
+    const Status st = each_region(regions, &end_if_owed, &owed);
     *in_stop = owed;
     if (st != Status::ok)
         return st;
@@ -440,7 +457,7 @@ Status collect_stopped(Region *regions) noexcept
         std::free(p);
     }
     shared_boundary_begin(true);
-    const Status st = each_region(regions, [](Heap &h) noexcept { return mark_region(h); });
+    const Status st = each_region(regions, &mark_whole, nullptr);
     while (shared_marking()) {
         shared_collect_until(INT64_MAX);
         end_boundary(s, true);

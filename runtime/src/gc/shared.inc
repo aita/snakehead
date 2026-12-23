@@ -1433,6 +1433,20 @@ namespace {
 
 std::int64_t steady_now(void *) noexcept;
 
+/* The owner in use at *id or after it (null: none), *id then past it. */
+Owner *next_owner(std::uint32_t *id) noexcept
+{
+    while (*id <= id_mask) {
+        Owner *w = g_owners[*id].load(std::memory_order_acquire);
+        if (w == nullptr)
+            return nullptr;  /* (ids are given in order: none past the first never used) */
+        *id += 1;
+        if (w->phase.load(std::memory_order_acquire) != owner_free)
+            return w;
+    }
+    return nullptr;
+}
+
 /* The owners in use, in id order. */
 template <class F>
 void for_each_owner(F &&f) noexcept
@@ -1589,16 +1603,17 @@ void release_ended(Shared &s) noexcept
 bool settle_some(Shared &s, std::uint64_t budget) noexcept
 {
     bool done = true;
-    for_each_owner([&](std::uint16_t, Owner &w) {
-        lock_owner(w);
-        while (w.settle_next < w.bits_pages.size() && budget != 0) {
-            settle_page(w, w.bits_pages[w.settle_next]);
-            w.settle_next += 1;
+    std::uint32_t id = first_heap_id;
+    while (Owner *w = next_owner(&id)) {
+        lock_owner(*w);
+        while (w->settle_next < w->bits_pages.size() && budget != 0) {
+            settle_page(*w, w->bits_pages[w->settle_next]);
+            w->settle_next += 1;
             budget -= 1;
         }
-        done = done && w.settle_next >= w.bits_pages.size();
-        unlock_owner(w);
-    });
+        done = done && w->settle_next >= w->bits_pages.size();
+        unlock_owner(*w);
+    }
     if (done)
         s.settling.store(false, std::memory_order_release);
     return done;

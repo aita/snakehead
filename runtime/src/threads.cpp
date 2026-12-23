@@ -374,6 +374,12 @@ void thread_main(Record* r)
     delete r;
 }
 
+// A thread's stack: the main thread's 8 MiB (toolchain.ml's stack_reserve; Linux's usual limit), not
+// what the system gives by default (512 KiB on macOS, 128 KiB with musl, or `ulimit -s`). It holds the
+// recursion limit's 1000 activations (SPEC.md 4.3), up to 2.4 KB each in a dev build, with
+// room for what they call. It is address space: pages are committed as the stack grows.
+constexpr std::size_t thread_stack = std::size_t{8} << 20;
+
 #if defined(_WIN32)
 DWORD WINAPI thread_entry(LPVOID data)
 {
@@ -382,7 +388,7 @@ DWORD WINAPI thread_entry(LPVOID data)
 }
 bool start_native(Record* r)
 {
-    const HANDLE h = CreateThread(nullptr, 0, &thread_entry, r, 0, nullptr);
+    const HANDLE h = CreateThread(nullptr, thread_stack, &thread_entry, r, STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr);
     if (h == nullptr)
         return false;
     CloseHandle(h);
@@ -396,11 +402,15 @@ void* thread_entry(void* data)
 }
 bool start_native(Record* r)
 {
-    pthread_t t;
-    if (pthread_create(&t, nullptr, &thread_entry, r) != 0)
+    pthread_attr_t a;
+    if (pthread_attr_init(&a) != 0)
         return false;
-    pthread_detach(t);
-    return true;
+    pthread_t t;
+    const bool made = pthread_attr_setstacksize(&a, thread_stack) == 0
+                      && pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED) == 0
+                      && pthread_create(&t, &a, &thread_entry, r) == 0;
+    pthread_attr_destroy(&a);
+    return made;
 }
 #endif
 
