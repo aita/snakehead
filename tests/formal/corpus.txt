@@ -1,67 +1,43 @@
-functions accepted: 8502
-of them with opaque parts: 4737
-outside the slice: 959
-of them rejected for what the checker cannot see: 36
-raise sets verified: 2832
-raise sets given the compiler's: 5522
-raise sets not verified: 148
-frame placements verified: 7657
-frame placements given the compiler's: 315
-frame placements not verified: 530
+functions accepted: 8677
+of them with opaque parts: 4878
+outside the slice: 784
+of them rejected for what the checker cannot see: 41
+raise sets verified: 2866
+raise sets given the compiler's: 5811
+raise sets not verified: 0
+frame placements verified: 7810
+frame placements given the compiler's: 329
+frame placements not verified: 538
 reuses in a loop verified: 19
 reuses in a loop not verified: 6
-side-effect levels verified: 1786
-side-effect levels given the compiler's: 1439
+side-effect levels verified: 1785
+side-effect levels given the compiler's: 1440
 side-effect levels not verified: 0
-allocating nothing verified: 928
-allocating nothing given the compiler's: 1039
+allocating nothing verified: 966
+allocating nothing given the compiler's: 1043
 allocating nothing not verified: 0
 classes whose fields are set before they are read: 1211
 functions giving integers back early: 302
-generic functions checked once: 1039
-generic functions checked per instance: 46
+generic functions checked once: 1052
+generic functions checked per instance: 33
 functions with their int ranges verified: 4982
 functions with an assignment expression, their int ranges not checked: 91
 int expressions with a range: 48250
 functions with their int ranges verified, --no-bigint: 4943
 programs run by the interpreter: 724
 of them held to their expect line: 31
-functions inferred the same: 9327
-of them with something to infer: 3036
+functions inferred the same: 9330
+of them with something to infer: 3038
 definitions left to the compiler's inference: 1
 programs of tests/cases: 574
-of them with every function in the slice and every claim verified: 220
-of these with none given the compiler's word: 14
+of them with every function in the slice and every claim verified: 242
+of these with none given the compiler's word: 16
 of these with no opaque part: 14
 tests/cases/assignment_expr_reread.py: g: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/contextlib_suppress.py: $init: raise set not verified
-tests/cases/contextlib_suppress.py: $start: raise set not verified
-tests/cases/dynamic_exception_containers.py: f: raise set not verified
-tests/cases/dynamic_exception_containers.py: $init: raise set not verified
-tests/cases/dynamic_exception_containers.py: $start: raise set not verified
-tests/cases/dynamic_exception_in_args.py: f: raise set not verified
-tests/cases/dynamic_exception_in_args.py: $init: raise set not verified
-tests/cases/dynamic_exception_in_args.py: $start: raise set not verified
-tests/cases/dynamic_repr_cycles.py: f: raise set not verified
-tests/cases/dynamic_repr_cycles.py: $init: raise set not verified
-tests/cases/dynamic_repr_cycles.py: $start: raise set not verified
-tests/cases/exception_args_outlive.py: main: raise set not verified
-tests/cases/exception_args_outlive.py: $init: raise set not verified
-tests/cases/exception_args_outlive.py: $start: raise set not verified
 tests/cases/features_exceptions_generators.py: counter: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/features_match_aliases.py: shape: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/generator_generic_close_raises.py: main: raise set not verified
-tests/cases/generator_regions.py: nested: raise set not verified
-tests/cases/generator_regions.py: raising_finally: raise set not verified
-tests/cases/generators.py: leaky: raise set not verified
+tests/cases/generator_values.py: main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
 tests/cases/hunted.py: narrowed_updates: outside the slice (rejected by the verified checker: a union local's member known from an assignment)
-tests/cases/init_raises_midway.py: build: raise set not verified
-tests/cases/init_raises_midway.py: Part.__init__: raise set not verified
-tests/cases/jump_cancelled.py: main: raise set not verified
-tests/cases/keyboard_interrupt.py: guarded: raise set not verified
-tests/cases/keyboard_interrupt.py: main: raise set not verified
-tests/cases/keyboard_interrupt.py: $init: raise set not verified
-tests/cases/keyboard_interrupt.py: $start: raise set not verified
 tests/cases/match_classes.py: pair_text: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_classes.py: area: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_classes.py: describe: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -81,122 +57,10 @@ tests/cases/match_statements.py: nested: outside the slice (rejected by the veri
 tests/cases/match_statements.py: grid: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/match_subclass_patterns.py: m4: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/narrowing_after_calls.py: n5: outside the slice (rejected by the verified checker: a union local's member known from an assignment)
-tests/cases/protocols.py: describe[Square]: raise set not verified
-tests/cases/protocols.py: describe[Circle]: raise set not verified
-tests/cases/protocols.py: describe[Shape]: raise set not verified
-tests/cases/protocols.py: total: raise set not verified
-tests/cases/protocols.py: main: raise set not verified
-tests/cases/raising_values.py: apply: raise set not verified
-tests/cases/sort_key_fault.py: $init: raise set not verified
-tests/cases/sort_key_fault.py: $start: raise set not verified
-tests/cases/std_calendar.py: monthrange: raise set not verified
-tests/cases/std_calendar.py: _monthlen: raise set not verified
-tests/cases/std_calendar.py: _prevmonth: raise set not verified
-tests/cases/std_calendar.py: _nextmonth: raise set not verified
-tests/cases/std_calendar.py: firstweekday: raise set not verified
-tests/cases/std_calendar.py: monthcalendar: raise set not verified
-tests/cases/std_calendar.py: prweek: raise set not verified
-tests/cases/std_calendar.py: week: raise set not verified
-tests/cases/std_calendar.py: weekheader: raise set not verified
-tests/cases/std_calendar.py: prmonth: raise set not verified
-tests/cases/std_calendar.py: month: raise set not verified
-tests/cases/std_calendar.py: calendar: raise set not verified
-tests/cases/std_calendar.py: prcal: raise set not verified
-tests/cases/std_calendar.py: format: raise set not verified
-tests/cases/std_calendar.py: timegm: raise set not verified
-tests/cases/std_calendar.py: Calendar_iterweekdays: raise set not verified
-tests/cases/std_calendar.py: Calendar_itermonthdays: raise set not verified
-tests/cases/std_calendar.py: Calendar_itermonthdays2: raise set not verified
-tests/cases/std_calendar.py: Calendar_itermonthdays3: raise set not verified
-tests/cases/std_calendar.py: Calendar_itermonthdays4: raise set not verified
-tests/cases/std_calendar.py: _genexpr_405_20_gen: raise set not verified
-tests/cases/std_calendar.py: _genexpr_409_22_gen: raise set not verified
-tests/cases/std_calendar.py: $start: raise set not verified
-tests/cases/std_calendar.py: _Names.__getitem__: raise set not verified
-tests/cases/std_calendar.py: _Names.__len__: raise set not verified
-tests/cases/std_calendar.py: _Names.__iter__: raise set not verified
-tests/cases/std_calendar.py: Calendar.monthdays2calendar: raise set not verified
-tests/cases/std_calendar.py: Calendar.monthdayscalendar: raise set not verified
-tests/cases/std_calendar.py: Calendar.yeardays2calendar: raise set not verified
-tests/cases/std_calendar.py: Calendar.yeardayscalendar: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.prweek: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.formatday: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.formatweek: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.formatweekday: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.formatweekheader: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.formatmonthname: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.prmonth: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.formatmonth: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.formatyear: raise set not verified
-tests/cases/std_calendar.py: TextCalendar.pryear: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatday: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatweek: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatweekday: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatweekheader: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatmonthname: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatmonth: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatyear: raise set not verified
-tests/cases/std_calendar.py: HTMLCalendar.formatyearpage: raise set not verified
-tests/cases/std_calendar.py: IllegalMonthError.__str__: raise set not verified
-tests/cases/std_calendar.py: IllegalWeekdayError.__str__: raise set not verified
-tests/cases/std_copy.py: copy: raise set not verified
-tests/cases/std_copy.py: deepcopy: raise set not verified
-tests/cases/std_copy.py: _deepcopy: raise set not verified
-tests/cases/std_copy.py: _deepcopy_list: raise set not verified
-tests/cases/std_copy.py: _deepcopy_tuple: raise set not verified
-tests/cases/std_copy.py: _deepcopy_dict: raise set not verified
-tests/cases/std_copy.py: _deepcopy_object: raise set not verified
-tests/cases/std_copy.py: _keep_alive: raise set not verified
-tests/cases/std_copy.py: _reconstruct: raise set not verified
-tests/cases/std_copy.py: replace: raise set not verified
-tests/cases/std_copy.py: main: raise set not verified
-tests/cases/std_copy.py: $start: raise set not verified
-tests/cases/std_copy.py: _reconstruct (value): raise set not verified
-tests/cases/std_deepcopy_fields.py: copy: raise set not verified
-tests/cases/std_deepcopy_fields.py: deepcopy: raise set not verified
-tests/cases/std_deepcopy_fields.py: _deepcopy: raise set not verified
-tests/cases/std_deepcopy_fields.py: _deepcopy_list: raise set not verified
-tests/cases/std_deepcopy_fields.py: _deepcopy_tuple: raise set not verified
-tests/cases/std_deepcopy_fields.py: _deepcopy_dict: raise set not verified
-tests/cases/std_deepcopy_fields.py: _deepcopy_object: raise set not verified
-tests/cases/std_deepcopy_fields.py: _keep_alive: raise set not verified
-tests/cases/std_deepcopy_fields.py: _reconstruct: raise set not verified
-tests/cases/std_deepcopy_fields.py: replace: raise set not verified
-tests/cases/std_deepcopy_fields.py: main: raise set not verified
-tests/cases/std_deepcopy_fields.py: $init: raise set not verified
-tests/cases/std_deepcopy_fields.py: $start: raise set not verified
-tests/cases/std_deepcopy_fields.py: _reconstruct (value): raise set not verified
-tests/cases/std_graphlib.py: TopologicalSorter_static_order: raise set not verified
-tests/cases/std_graphlib.py: order: raise set not verified
-tests/cases/std_graphlib.py: $start: raise set not verified
-tests/cases/std_graphlib.py: TopologicalSorter.add: raise set not verified
-tests/cases/std_graphlib.py: TopologicalSorter.get_ready: raise set not verified
-tests/cases/std_graphlib.py: TopologicalSorter.is_active: raise set not verified
-tests/cases/std_graphlib.py: TopologicalSorter.__bool__: raise set not verified
-tests/cases/std_graphlib.py: TopologicalSorter._find_cycle: raise set not verified
-tests/cases/std_json.py: _space: raise set not verified
-tests/cases/std_json.py: _number: raise set not verified
-tests/cases/std_json.py: _scan_once: raise set not verified
-tests/cases/std_json.py: $init: raise set not verified
-tests/cases/std_json.py: JSONEncoder_iterencode: raise set not verified
-tests/cases/std_json.py: dump: raise set not verified
-tests/cases/std_json.py: dumps: raise set not verified
-tests/cases/std_json.py: load: raise set not verified
-tests/cases/std_json.py: $init: raise set not verified
-tests/cases/std_json.py: $init: raise set not verified
-tests/cases/std_json.py: $start: raise set not verified
-tests/cases/std_json.py: JSONEncoder.default: raise set not verified
-tests/cases/std_json.py: JSONEncoder._indent_text: raise set not verified
-tests/cases/std_json.py: JSONEncoder._plain: raise set not verified
-tests/cases/std_json.py: JSONEncoder.encode: raise set not verified
-tests/cases/std_json.py: JSONEncoder._chunks: raise set not verified
-tests/cases/std_json.py: _Writer.__init__: raise set not verified
-tests/cases/std_json.py: _Writer.string: raise set not verified
-tests/cases/std_json.py: _Writer.floatstr: raise set not verified
-tests/cases/std_json.py: _Writer.mark: raise set not verified
-tests/cases/std_json.py: _Writer.unmark: raise set not verified
+tests/cases/std_json.py: Scanner.string: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_json.py: Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_json.py: Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/stop_iteration_value.py: main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
-tests/cases/super_init_branches.py: Checked.__init__: raise set not verified
 tests/cases/super_init_skipped_class_default_mro.py: y_of[B]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
 tests/cases/super_init_skipped_pattern.py: of_any: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/super_init_skipped_protocol.py: show[Lazy]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
@@ -205,15 +69,8 @@ tests/cases/super_init_skipped_wide.py: f100_of[Lazy]: outside the slice (reject
 tests/cases/typing_self.py: Vec.__add__: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
 tests/cases/typing_self.py: Vec.times: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
 tests/cases/typing_self.py: Tree.copy: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/typing_self_more.py: main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
 tests/cases/typing_self_more.py: P.swap: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
 tests/cases/unpack_other_types.py: f: outside the slice (rejected by the verified checker: a union local's member known from an assignment)
 tests/cases/unpack_other_types.py: h: outside the slice (rejected by the verified checker: a union local's member known from an assignment)
-tests/expect/exceptions/raise_of_exception.py: $start: raise set not verified
 tests/expect/init/protocol_unset_param.py: show[Lazy]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
-tests/expect/noraise_host/noraise_host.py: main: raise set not verified
-tests/expect/stdlib/statistics_empty_fmean.py: main: raise set not verified
-tests/expect/stdlib/statistics_empty_fmean.py: $start: raise set not verified
-tests/expect/stdlib/statistics_empty_median.py: main: raise set not verified
-tests/expect/stdlib/statistics_empty_median.py: $start: raise set not verified
-tests/expect/stdlib/statistics_empty_mode.py: main: raise set not verified
-tests/expect/stdlib/statistics_empty_mode.py: $start: raise set not verified

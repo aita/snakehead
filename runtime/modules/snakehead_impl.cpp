@@ -13,6 +13,7 @@ module;
 #include <cfloat>
 #include <charconv>
 #include <chrono>
+#include <climits>
 #include <cmath>
 #include <csetjmp>
 #include <csignal>
@@ -56,6 +57,8 @@ module;
 #elif defined(__linux__)
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <sys/resource.h>   // errors.cpp: the bounds of the native stack
+#include <sys/syscall.h>
 #include <unistd.h>
 #include <unwind.h>
 #elif !defined(_WIN32)

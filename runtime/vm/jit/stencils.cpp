@@ -36,7 +36,8 @@ extern int J_nframes;
 extern u32 J_interrupt;
 extern u32 J_return_count;
 extern W* J_regs_used;
-extern char J_regs_end[], J_frames_last[], J_list_word_type[];
+extern char J_regs_end[], J_list_word_type[];
+extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_fill(W* R, u32 ins, const u32* ip, Cell* cell);
 u64 J_new(void* cls);
@@ -239,7 +240,7 @@ AI void clear(W* from, W* to)
 // and on to its code; the interpreter does it where there is no code or no room
 #define PUSH(RET, CLEAR) \
     const Code code = *reinterpret_cast<const Code*>(callee + H(FN_JIT)); \
-    if (unlikely(code == nullptr || reinterpret_cast<u64>(fr) >= NEAR(J_frames_last) || reinterpret_cast<u64>(end) > NEAR(J_regs_end))) \
+    if (unlikely(code == nullptr || fr >= J_frames_last || reinterpret_cast<u64>(end) > NEAR(J_regs_end))) \
         EXIT; \
     if (end > J_regs_used) \
         J_regs_used = end; \

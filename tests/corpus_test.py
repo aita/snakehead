@@ -179,6 +179,7 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # classes below another module's generic one, keyed by a third module's classes
@@ -537,6 +538,9 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
 # prints another number. Each side starts with its pinned text; the rest of the two is the same.
 KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
+    # a limit past 200 changes nothing there
+    "recursion_limit_deep": ("past the default\npast what this target holds\n",
+                             "past the default\n550725 True False 1\n34603\n551775\n"),
 }
 
 
@@ -620,6 +624,7 @@ MINI_ARENA_NEEDS = {
     # or off; a large-object arena out of the same 1 MiB does not help). --gc-mini-grow runs
     # it, as it runs the others here
     "int_divide_big": 2 << 20,
+    "dynamic_equal_raises": 4 << 20,   # a tuple nested 80,000 deep
 }
 
 # (-Wno-reserved-module-identifier: a module of the program may be named _scan)

@@ -1,0 +1,14 @@
+items: noraise; may allocate: line 10 makes an int that has no range (`total` is a module variable), which may be a big int, which allocates
+Box.__init__: noraise; may allocate: line 16 allocates a list
+Box.changing: noraise; may allocate: line 21 makes an int that has no range (`total` is a module variable), which may be a big int, which allocates
+Box.fresh: noraise; may allocate: line 25 allocates a list
+fail: may raise StopIteration; noalloc
+fail_list: may raise StopIteration; may allocate: line 37 allocates a list
+fail_gen: may raise IndexError, RuntimeError; may allocate: line 40 is a generator, whose call allocates its frame
+say: noraise; noalloc
+pick: noraise; may allocate: line 50 allocates a list
+S.__init__: noraise; noalloc
+defaults: noraise; may allocate: line 69 allocates a list
+main: may raise ValueError, IndexError, RuntimeError; may allocate: line 76 allocates a S object (it escapes: stored in a literal at line 76)
+$init: may raise ValueError, IndexError, RuntimeError; may allocate: line 53 calls items, which makes an int that has no range (`total` is a module variable), which may be a big int, which allocates (line 10)
+$start: may raise ValueError, IndexError, RuntimeError; may allocate: line 5 calls $init, which calls items, which makes an int that has no range (`total` is a module variable), which may be a big int, which allocates (line 10)

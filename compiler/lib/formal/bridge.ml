@@ -42,27 +42,21 @@ let exc_of (c : cls) =
   | Some (_, x, bs) when c.cbuiltin && bases c = bs -> x
   | _ -> outside "the exception class %s" c.cname
 
-(* A class of the compiler's raise set, if the slice has it (the others, RecursionError and so
-   on, the slice never raises: leaving them out of a claim only makes the check stricter). *)
-let exc_opt (c : cls) = match exc_of c with x -> Some x | exception Outside _ -> None
-
-(* The program's own exception classes, which the slice has no rules for. Where a function is held to
-   the compiler's word ([own_classes]: check's reading of what it does itself, no theorem's), a raise
-   set names them: an object of the class, with the classes above it; a claim, the class. *)
-let own_classes = ref false
+(* The program's own exception classes, by number. An exception's class as a raise set, a claim, a
+   `raise` and an `except` clause name it: a built-in one, or any object of the program's class and of
+   those below it (XClass: its own classes, itself first, and its built-in base). *)
 let user_excs : cls list ref = ref []
 let user_exc (c : cls) =
   match List.find_index (( == ) c) !user_excs with
   | Some i -> i
   | None -> user_excs := !user_excs @ [ c ]; List.length !user_excs - 1
-let raised_exc (c : cls) =
+let class_exc (c : cls) =
   let rec up (c : cls) = match exc_of c with
     | x -> ([], x)
     | exception Outside _ ->
       let ids, b = (match c.base with Some b -> up b | None -> ([], F.XB 0)) in
       (user_exc c :: ids, b) in
-  match up c with [], x -> x | ids, b -> F.XObj (ids, b, 0)
-let claimed_exc (c : cls) = match exc_of c with x -> x | exception Outside _ -> F.XUser (user_exc c)
+  match up c with [], x -> x | ids, b -> F.XClass (ids, b)
 
 let index_of eq x l =
   let rec go i = function [] -> None | y :: r -> if eq x y then Some i else go (i + 1) r in
@@ -972,11 +966,7 @@ let of_exception (x : expr) =
 
 let slice_raises cs =
   let cs = Semantic.Effects.claimed_raises cs in
-  if !own_classes then List.sort_uniq compare (List.map raised_exc cs)
-  else
-    match List.map exc_of cs with
-    | xs -> List.sort_uniq compare xs
-    | exception Outside _ -> [ exc_of Semantic.Exceptions.base_exc ]
+  List.sort_uniq compare (List.map class_exc cs)
 
 let opaque_raises (x : expr) = slice_raises (Semantic.Effects.expr_raises x)
 
@@ -1463,6 +1453,8 @@ and expr_slice env ls (x : expr) : F.expr =
   | Or l when x.ty = TBool -> chain env ls (fun a b -> F.Or (a, b)) l
   | IfExp (c, a, b) -> F.IfExp (expr env ls c, expr env ls a, expr env ls b)
   | IsNone (a, is_) -> F.IsNone (expr env ls a, is_)
+  | NotNone (a, Passed) when env.opq > 0 && (match[@warning "-4"] ty env a.ty with F.TOptional _ -> false | _ -> true) ->
+    outside "a narrowed read of a type outside the slice"
   | NotNone (a, Passed) -> F.NotNone (expr env ls a)
   (* None read for an attribute raises AttributeError, not the TypeError NotNone raises *)
   | NotNone (_, (Attr _ | AttrStore _)) -> outside "a narrowed field read for an attribute"
@@ -1755,8 +1747,7 @@ let rec stmt env ls (s : stmt) : F.stmt =
           let t = ty env v.vty in
           [ F.Assign (local env ls v, F.X (F.XOpaque (t, [], [], []), [])) ]
         | Some _ -> outside "a handler binding the exception" in
-      let caught c = try exc_of c with Outside _ when env.opq = 3 -> exc_of Semantic.Exceptions.base_exc in
-      (List.map caught h.hclasses, bound @ block env ls h.hbody)
+      (List.map class_exc h.hclasses, bound @ block env ls h.hbody)
     in
     F.Try (block env ls b, List.map handler hs, block env ls o, block env ls f)
   | ForIter _ -> outside "a for over a generator"
@@ -1867,6 +1858,17 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     let rs = if env.opq = 2 then slice_raises (List.concat_map Semantic.Effects.expr_raises args) else [ exc_of Semantic.Exceptions.base_exc ] in
     ignore loc;
     [ F.ExprStmt (part env ls TNone rs args); F.Raise (exc_of c) ]
+  (* any other: what it evaluates, then an object of the class, or of one below it ([part] raises
+     any of them) *)
+  | Raise (x, hv) when not types_only && env.opq > 0 && (match stmt env ls s with _ -> false | exception Outside _ -> true) ->
+    let c = match x, hv with
+      | Some { ty = TClass c; _ }, _ | None, Some { vty = TClass c; _ } -> c
+      | _ -> Semantic.Exceptions.base_exc in
+    let made = match[@warning "-4"] x with
+      | Some { e = Call (Ctor _, args, order); _ } when in_order order -> args
+      | x -> Option.to_list x in
+    let rs = if env.opq = 2 then slice_raises (List.concat_map Semantic.Effects.expr_raises (Option.to_list x)) else [ exc_of Semantic.Exceptions.base_exc ] in
+    [ F.ExprStmt (part env ls TNone (List.sort_uniq compare (class_exc c :: rs)) made); F.Raise (class_exc c) ]
   | Raise (x, _) when types_only ->
     (match x with Some x -> [ F.ExprStmt (expr env ls x) ] | None -> []) @ [ F.Raise (exc_of Semantic.Exceptions.base_exc) ]
   | ForIter (v, it, body) when env.opq > 0 -> any_loop v it body
@@ -2223,8 +2225,8 @@ let unit_fn env (u : unit_) : F.func =
        finish env ls (F.TClass k :: ps) (ty env g.fsig.ret) [ F.Return (Some (F.Call (F.Func gi, args))) ])
 
 let rec exc_name (x : F.exc) = match[@warning "-4"] x with
-  | F.XUser i | F.XObj (i :: _, _, _) -> (match List.nth_opt !user_excs i with Some c -> c.cname | None -> "?")
-  | F.XObj ([], b, _) | F.XMsg (b, _) -> exc_name b
+  | F.XUser i | F.XObj (i :: _, _, _) | F.XClass (i :: _, _) -> (match List.nth_opt !user_excs i with Some c -> c.cname | None -> "?")
+  | F.XObj ([], b, _) | F.XMsg (b, _) | F.XClass ([], b) -> exc_name b
   | x -> match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
 
 (* The allocation sites of a translated body. *)
@@ -2832,7 +2834,7 @@ let check (p : program) : (unit_ * verdict * effects) list =
   let unit_raises u = match[@warning "-4"] !mutation with
     | Some (No_raise (i, k)) when number u = i -> List.filteri (fun n _ -> n <> k) (unit_raises u)
     | Some _ | None -> unit_raises u in
-  let claims = List.map (fun u -> List.filter forgotten (List.filter_map exc_opt (unit_raises u))) inside in
+  let claims = List.map (fun u -> List.filter forgotten (List.map class_exc (unit_raises u))) inside in
   let borrowed = List.map (fun u -> let l = unit_borrowed u in if !lend_all then List.map (fun _ -> true) l
       else match[@warning "-4"] !mutation with
         | Some (Lent (i, k)) when number u = i -> List.mapi (fun n b -> b || n = k) l
@@ -2850,15 +2852,9 @@ let check (p : program) : (unit_ * verdict * effects) list =
   let frames_worst, _, lent_worst = settle_frames frame borrowed makers fp.funcs in
   let frames_given, _, lent_given = settle_frames (frame_of trusted.fp) borrowed makers trusted.fp.funcs in
   let how worst given i = if worst.(i) then Worst else if given.(i) then Trusted else Unverified in
-  (* what the function does itself: with the compiler's own raise sets for the opaque parts, the
-     program's classes named *)
-  let own_claims = List.map (fun u -> List.filter forgotten (List.map claimed_exc (unit_raises u))) inside in
-  let own_funcs =
-    own_classes := true;
-    Fun.protect ~finally:(fun () -> own_classes := false) (fun () -> List.map (fun u -> mutated_func (number u) (unit_fn trusted.env u)) trusted.inside) in
+  (* what the function does itself: with the compiler's own raise sets for the opaque parts *)
   let raises i =
-    let claims = own_claims in
-    let fn = List.nth own_funcs i in
+    let fn = List.nth trusted.fp.funcs i in
     if F.func_raises_ok claims i fn then Raises (how raises_worst raises_given i)
     else
       let own = snd (F.rss claims (List.init (List.length fn.fparams) Fun.id) fn.fbody) in

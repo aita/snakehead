@@ -1979,6 +1979,7 @@ type exc =
 | XUser of int
 | XObj of int list * exc * int
 | XMsg of exc * int list
+| XClass of int list * exc
 
 (** val builtin_bases : int list list **)
 
@@ -2531,6 +2532,10 @@ let rec exc_beq x y =
     (match y with
      | XMsg (b', m') -> (&&) (exc_beq b b') (nats_beq m m')
      | _ -> false)
+  | XClass (ms, b) ->
+    (match y with
+     | XClass (ms', b') -> (&&) (nats_beq ms ms') (exc_beq b b')
+     | _ -> false)
 
 (** val builtin_mro : int -> exc list **)
 
@@ -2539,14 +2544,21 @@ let builtin_mro n0 =
   | Some bs -> (XB n0) :: (map (fun x -> XB x) bs)
   | None -> (XB n0) :: ((XB 0) :: [])
 
+(** val user_mro : int list -> exc -> exc list -> exc list **)
+
+let rec user_mro ms b l =
+  match ms with
+  | [] -> l
+  | c :: ms' -> (XClass (ms, b)) :: ((XUser c) :: (user_mro ms' b l))
+
 (** val exc_mro : exc -> exc list **)
 
 let rec exc_mro = function
 | XB n0 -> builtin_mro n0
 | XUser c -> (XUser c) :: ((XB 0) :: [])
-| XObj (ms, b, l) ->
-  (XObj (ms, b, l)) :: (app (map (fun x0 -> XUser x0) ms) (exc_mro b))
+| XObj (ms, b, l) -> (XObj (ms, b, l)) :: (user_mro ms b (exc_mro b))
 | XMsg (b, m) -> (XMsg (b, m)) :: (exc_mro b)
+| XClass (ms, b) -> (XClass (ms, b)) :: (user_mro ms b (exc_mro b))
 
 type callee =
 | Func of int
