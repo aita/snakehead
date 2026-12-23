@@ -52,7 +52,8 @@ class Options:
     heap_pages: int = 16  # past the globals
     shared: bool = False
     data_at: int = NOBODY  # where the globals start, if shared
-    table_at: int = 1
+    table_at: int = 1  # 0 is the null function pointer
+    table_room: int = 0  # places in the table for the modules that share it
     names: bool = True  # the name section
 
 
@@ -261,7 +262,7 @@ class ModuleWriter:
         put_section(out, 3, len(own), indexes)
         if not o.shared:
             tables = bytearray([w.FUNCREF, 0])
-            put_u(tables, o.table_at + len(taken))
+            put_u(tables, o.table_at + len(taken) + o.table_room)
             put_section(out, 4, 1, tables)
             memory = bytearray([0])
             put_u(memory, round_up(heap, PAGE) // PAGE + o.heap_pages)

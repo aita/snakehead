@@ -6,7 +6,7 @@
     ; trap $f(1)                a call that traps
     ; undefined $f(1): WORDS    a call the interpreter stops, its report holding WORDS
     ; wrong: WORDS              the whole module is refused, with WORDS
-    ; only interp: WHY          the module is not for the compiled backends
+    ; only wasm: WHY            the module is for this backend alone (or for `interp`)
 
 Every module is read, verified, printed and read back; its calls run on the interpreter, and those
 that are defined on each backend, whose outcome has to be the interpreter's.
@@ -60,8 +60,8 @@ def show_want(module: Module, name: str, text: str) -> str:
     return f"{name} = " + ", ".join(out)
 
 
-def check(path: Path, table: Table) -> tuple[Module | None, list[Call], list[str], bool]:
-    """Checks a case on the interpreter; its defined calls and their outcome, for the backends."""
+def check(path: Path, table: Table) -> tuple[Module | None, list[Call], list[str], list[str]]:
+    """Checks a case on the interpreter; its defined calls, their outcome, and the backends it is for."""
     text = path.read_text()
     notes = [x[1:].strip() for x in text.splitlines() if x.startswith(";")]
     wrong = [x.removeprefix("wrong:").strip() for x in notes if x.startswith("wrong:")]
@@ -70,7 +70,7 @@ def check(path: Path, table: Table) -> tuple[Module | None, list[Call], list[str
         verify(module, table)
     except MirError as e:
         if len(wrong) == 1 and wrong[0] in str(e):
-            return None, [], [], False
+            return None, [], [], []
         raise SystemExit(f"{path.name}: {e}") from None
     if wrong:
         raise SystemExit(f"{path.name}: accepted, but it should say: {wrong[0]}")
@@ -110,8 +110,8 @@ def check(path: Path, table: Table) -> tuple[Module | None, list[Call], list[str
     have = interpret(again, table, calls)
     if have != want:
         raise SystemExit(f"{path.name}: the interpreter gives\n{have}\nnot\n{want}")
-    only = any(x.startswith("only interp") for x in notes)
-    return module, calls, want, not only and bool(calls)
+    only = [x.split()[1].rstrip(":") for x in notes if x.startswith("only ")]
+    return module, calls, want, only if only else ["wasm", "c"]
 
 
 def main() -> None:
@@ -122,22 +122,22 @@ def main() -> None:
     backends = opts.backend or ["wasm", "c"]
     table = full_table()
     paths = sorted((HERE / "cases").glob("*.mir"))
-    ready: list[harness.Program] = []
+    ready: dict[str, list[harness.Program]] = {"wasm": [], "c": [], "interp": []}
     for path in paths:
         if opts.names and path.stem not in opts.names:
             continue
         module, calls, want, compiled = check(path, table)
-        if module is not None and compiled:
-            ready.append(harness.Program(path.stem, path.read_text(), calls, want))
+        for backend in compiled if module is not None else []:
+            ready[backend].append(harness.Program(path.stem, path.read_text(), calls, want))
     print(f"interpreter: {len(opts.names) or len(paths)} modules as they say")
     with tempfile.TemporaryDirectory() as tmp:
         for backend in backends:
-            bad = harness.compare(backend, ready, table, Path(tmp))
+            bad = harness.compare(backend, ready[backend], table, Path(tmp))
             for line in bad:
                 print(line)
             if bad:
                 raise SystemExit(1)
-            print(f"{backend}: {len(ready)} modules agree with the interpreter")
+            print(f"{backend}: {len(ready[backend])} modules agree with the interpreter")
 
 
 if __name__ == "__main__":

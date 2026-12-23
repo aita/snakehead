@@ -34,7 +34,7 @@ from snkbe.ir import (
     Zero,
     type_of,
 )
-from snkbe.layout import Array, Layout, Leaf, MirError, Named
+from snkbe.layout import Array, Layout, MirError, Named
 from snkbe.lexer import plain_name
 from snkbe.lower import lowering
 from snkbe.passes import run_passes

@@ -1,0 +1,44 @@
+# MIR and its backends (an experiment)
+
+A first build of the language-neutral part of the backend note (`backend.md`, a draft
+that is not in this tree yet), made ahead of the plan to test the design; [the report](../docs/design/backend-experiment.md)
+says what it found. Nothing in the compiler uses it, and it imports nothing of the compiler.
+`snkbe` is the note's working name.
+
+| | |
+|---|---|
+| `snkbe/ty.py`, `layout.py`, `ir.py` | types; the data layout and typed layouts; modules, functions, blocks, instructions, a builder |
+| `snkbe/table.py` | the table of instructions: text, operand types, rule, meaning, of each |
+| `snkbe/ext.py` | two sample extensions: `gc.shade`, `sat.add` |
+| `snkbe/lexer.py`, `parser.py`, `printer.py` | the text form |
+| `snkbe/verify.py` | the verifier: what every pass may take for granted |
+| `snkbe/bits.py`, `machine.py`, `interp.py` | the interpreter: arithmetic, checked memory, the walk |
+| `snkbe/cfg.py`, `passes.py` | the flow graph; the pass manager |
+| `snkbe/lower.py`, `split.py`, `reducible.py` | the passes |
+| `snkbe/wasm/` | the WebAssembly writer |
+| `snkbe/cgen.py` | the C writer |
+
+The tool (CPython 3.14, from this directory):
+
+```
+python -m snkbe check tests/cases/sum_to.mir           # verify, and print it back
+python -m snkbe run tests/cases/control.mir fib 12     # on the interpreter
+python -m snkbe wasm tests/cases/sum_to.mir -o sum_to.wasm
+python -m snkbe c tests/cases/sum_to.mir -o sum_to.c
+```
+
+The tests need node, clang and gcc on the path:
+
+```
+python tests/bits_test.py           # the arithmetic against CPython's integers and struct
+python tests/cases_test.py          # hand-written modules, whose comments say what they do
+python tests/conformance.py         # every computing instruction, type and edge value, from the table
+python tests/fuzz.py --seeds 0:400  # random programs: interpreter, WebAssembly and C agree
+python tests/reduce.py SEED         # makes a random program that fails small
+python tests/linking_test.py        # layering, two modules, line table, deep graphs, same bytes
+python bench/measure.py             # sizes and times
+mypy --strict -p snkbe
+```
+
+`tests/subset_main.py` is the library as one program of Snakehead's subset. With `snkbe/` copied
+beside it, `snakehead check` accepts it, and `snakehead run` prints what CPython prints.
