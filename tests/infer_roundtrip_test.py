@@ -887,6 +887,16 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/decorators_shadowing.py::h": DECORATORS,
     "tests/cases/decorators_shadowing.py::say": DECORATORS,
     "tests/cases/decorators_shadowing.py::two": DECORATORS,
+    "tests/cases/protocol_two_ways.py::Bag.size": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocol_two_ways.py::Rope.size": PROTOCOL_CONFORMANCE,
+    "tests/cases/protocol_two_ways.py::measure": "a list of two classes of one Protocol: inference does not write the Protocol",
+    "tests/cases/protocol_two_ways.py::units": "a list of two classes of one Protocol: inference does not write the Protocol",
+    "tests/cases/protocol_called_early.py::measure": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_called_early.py::both": BY_DESIGN_PROTOCOL,
+    "tests/cases/dict_dunder_calls.py": MODULE_VAR_UNTYPED,
+    "tests/cases/aug_stores_back.py::places": MODULE_VAR_UNTYPED,
+    "tests/cases/taken_after_arguments.py::bad": BY_DESIGN_RAISE_ONLY,
+    "tests/cases/taken_after_arguments.py::down": FUNCTION_VALUES,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

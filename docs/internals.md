@@ -177,6 +177,10 @@ python tests/cli_test.py                            # errors of no place (a miss
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
+python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
+                                                    # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a
+                                                    # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,
+                                                    # tests/fuzz/coverage.py lists the HIR kinds the programs reach. Not in the CI
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives

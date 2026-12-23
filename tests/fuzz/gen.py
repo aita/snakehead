@@ -161,6 +161,7 @@ class Gen:
         self.budget = 0
         self.yields: Ty | None = None
         self.no_calls = 0
+        self.target = ""        # the variable a statement assigns: its value reads it often
         self.consts: list[tuple[str, Ty]] = []
         self.globals: list[tuple[str, Ty]] = []
         self.coros: list[Func] = []         # generators that are sent to: result ("gen", Y, S, R)
@@ -345,6 +346,8 @@ class Gen:
         return self.expr(t, d)
 
     def expr(self, t: Ty, d: int) -> str:
+        if self.target and self.p(0.2 if d < 3 else 0.0) and self.target in self.readable(t):
+            return self.target
         """An expression of exactly the type (or a subclass, or a member of the union)."""
         e = self.expr_(t, d)
         if self.p(0.06) and t[0] not in ("fn", "None", "union") and not (t[0] in ("list", "dict", "set") and e in ("[]", "{}", "set()")):
@@ -595,6 +598,8 @@ class Gen:
 
     def atom(self, t: Ty, d: int) -> str:
         """An expression that may be followed by `.` or `[`."""
+        if self.target and self.p(0.4) and self.target in self.readable(t):
+            return self.target
         names = self.readable(t)
         if names and self.p(0.75):
             return self.r.choice(names)
@@ -772,7 +777,7 @@ class Gen:
             r = self.r.choice([f"range({self.r.randint(0, 6)})", f"range({self.r.randint(-3, 3)}, {self.r.randint(0, 6)})",
                                f"range({self.r.randint(0, 9)}, {self.r.randint(-3, 3)}, {self.r.choice(['-1', '-2', '-3'])})",
                                f"range({self.expr(INT, 0)} % 5)",
-                               f"range(2**{self.r.choice(['62', '63'])} - 3, 2**{self.r.choice(['62', '63'])} - 1)",
+                               self.r.choice(["range(2**62 - 3, 2**62 - 1)", "range(2**63 - 3, 2**63 - 1)", "range(2**63 - 1, 2**62)"]),
                                f"range(-2**63, -2**63 + 3, {self.r.choice('12')})"])
             return a, [(a, INT)], f"reversed({r})" if self.p(0.15) else r
         if x < 0.55:
@@ -998,7 +1003,9 @@ class Gen:
         if not vs:
             return self.s_new()
         v = self.r.choice(vs)
+        self.target = v.name
         e = self.expr(v.now if v.narrowed and self.p(0.8) else v.type, 3)
+        self.target = ""
         self.put(f"{v.name} = {e}")
         return None
 

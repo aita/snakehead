@@ -43,7 +43,9 @@ class Ran:
         if self.code != 1:
             return f"exit {self.code}"
         # (not the library's own: which of them a traceback shows is SPEC.md 8.1 item 3)
-        frames = re.findall(r'^  File "[^"]*\bp\.py", line (\d+), in (\S+)', self.err, re.M)
+        # (nor those of an exception a generator's close() dropped, reported and ignored)
+        err = re.sub(r"^Exception ignored .*\n(Traceback .*\n(?: .*\n)*\S.*\n)?", "", self.err, flags=re.M)
+        frames = re.findall(r'^  File "[^"]*\bp\.py", line (\d+), in (\S+)', err, re.M)
         # (known: a generator expression any() or all() takes is a loop here, with no frame of its own)
         frames = [f for f in frames if f[1] != "<genexpr>"]
         lines = [x for x in self.err.splitlines() if x.strip()]
