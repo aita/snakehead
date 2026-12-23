@@ -163,6 +163,8 @@ public:
     list(std::initializer_list<T> items) : o_(make<ListObject<T>>()) { o_->items.assign(items.begin(), items.end()); }
 
     Int size() const { return Int::of_size(o_->items.size()); }
+    // the storage, for a host call that sees it in place (host_items)
+    const typename Slot::type* slots() const { return o_->items.begin(); }
 
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.

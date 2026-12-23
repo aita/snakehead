@@ -1,0 +1,6 @@
+"""A stub written by hand (no handmade_below.cppm exists): a container below a class that is none."""
+stubgen(
+    module_interface="handmade_below.cppm",
+    output="handmade_below.pyi",
+    module="handmade_below",
+)

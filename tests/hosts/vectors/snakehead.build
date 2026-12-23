@@ -1,0 +1,2 @@
+"""The vectors test (tests/corpus_test.py, tests/vm_test.py): host classes with operators."""
+stubgen_files("vectors.snkstub")

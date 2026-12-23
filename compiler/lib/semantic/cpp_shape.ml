@@ -108,6 +108,7 @@ and recv_ordered (r : expr) (rest : expr list) =
    others in source order; a receiver evaluated after an argument (o in `x in o` and
    `o[k] = v`, which call a method of o) is an operand like the others. *)
 and args_need_pre callee (args : expr list) order =
+  let args, order = match Host_spans.flatten callee args order with Some (xs, o, _) -> (xs, o) | None -> (args, order) in
   let arr = Array.of_list args in
   match callee with
   | Method _ when receiver_late order -> seq_needs_pre (List.map (fun i -> arr.(i)) order)

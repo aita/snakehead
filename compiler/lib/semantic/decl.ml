@@ -85,6 +85,9 @@ let check_builtin_default (d : A.expr) =
     when dynamic_now () -> error d.loc "the built-in %s as a default value is not supported yet" n
   | _ -> ()
 
+(* while a host's stub is read *)
+let host_stub = ref false
+
 let check_default (d : A.expr) =
   match d.desc with
   | A.List _ | A.Dict _ | A.Set _ | A.ListComp _ | A.DictComp _ | A.SetComp _ ->
@@ -294,6 +297,12 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
     if ty = TNone && not none_params then error x.aloc "a parameter of type None is not supported";
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
+    (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)
+    let empty = match (d, ty) with
+      | Some { desc = A.List []; loc }, TUnion ts when !host_stub ->
+        Option.map (fun t -> expect_ty loc ~target:ty (mk (ListLit []) t loc)) (List.find_opt (function TList _ -> true | _ -> false) ts)
+      | _ -> None in
+    if empty <> None then { pname = x.name; pty = ty; pdefault = empty; pvar = new_var x.name ty; pkind = kind } else begin
     Option.iter check_default d;
     let pdefault = Option.map (fun d -> at_def_time (fun () ->
         if Implicit.is_placeholder ty then const menv d
@@ -309,7 +318,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
                   error d.A.loc "expected %s, got %s (the default of a parameter of type %s is a value of each of its constraints)" (ty_name c) (ty_name x.ty) n) cs;
             x
           | _ -> expect_ty d.A.loc ~target:ty (const menv d))) d in
-    { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
+    { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } end in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
         let d = if i >= npos - ndefaults then Some (List.nth a.defaults (i - (npos - ndefaults))) else None in
@@ -1065,6 +1074,20 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
        { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
     end else (msig, f) in
   check_special_method cls s f msig;
+  (if List.mem f.fname Dunders.host_container_own then
+     match Option.bind cls.base (fun b -> Dunders.host_container (TClass b)) with
+     | Some (_, _, at) ->
+       error s.sloc "%s.%s: %s derives from the host container %s, whose items a loop reads through its C++: a %s of its own is not supported"
+         cls.cname f.fname cls.cname at.mcls.cname f.fname
+     | None -> ());
+  (match (cls.base, List.find_opt (List.mem f.fname) Dunders.host_groups) with
+   | Some b, Some group -> (
+     match List.find_map (Dunders.host_special (TClass b)) group with
+     | Some m when m.mname <> f.fname ->
+       error s.sloc "%s.%s: the host class %s has a %s, and a call through it would not come here: a %s in a class deriving from it is not supported"
+         cls.cname f.fname m.mcls.cname m.mname f.fname
+     | _ -> ())
+   | _ -> ());
   (* overriding a host class's function: only a virtual one, with the same signature *)
   (match Option.bind cls.base (fun b -> find_method b f.fname) with
    | Some bm when bm.mcls.chost <> None && f.fname <> "__init__" ->
