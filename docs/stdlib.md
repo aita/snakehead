@@ -225,8 +225,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       move any), indexing O(1) anywhere (CPython's O(n) in the middle), and no removed item is
       kept alive. `d.extend(d)` takes the items d had (the compiler calls `_iter_of` for an
       argument of the receiver's class). Not yet: `< <= > >=`.
-      `bench/collections/deque_bench.py` (nanoseconds per operation, best of 3, release build,
-      clang 18, against CPython 3.14.6 on the same machine): @@TABLE@@
+      `bench/collections/deque_bench.py` times it against CPython.
     - `defaultdict`, `Counter` and `OrderedDict` are dicts in CPython; here each is a class that
       holds one, since a class cannot derive from `dict[K, V]` yet. What the class does not
       define (`get`, `keys`, `items`, `pop`, `setdefault`...) is called on the dict it holds, through
