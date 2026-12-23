@@ -2637,6 +2637,13 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         }
         return x[0];
     }
+    if (name == "free") {   // the same read in a closure
+        if (x[0].type() == &unbound_desc) {
+            free_var_unbound(std::string(str_of(x[1]).view()).c_str(), false);
+            return Any();
+        }
+        return x[0];
+    }
     if (name == "getattr" || name == "hasattr") {   // an object's attribute by name
         only({});
         if (name == "getattr")

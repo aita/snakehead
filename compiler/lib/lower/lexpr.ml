@@ -818,7 +818,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
-    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny e.loc
+    let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, e.loc) in
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny e.loc
                      [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)

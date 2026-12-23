@@ -59,9 +59,17 @@ let unbound_by : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
 
 (* Dynamic code's: a local's first value, "unbound" (Dynamic.local_declaration), is no assignment;
    a read that may come before one is recorded (by its variable and place) for the VM to check,
-   where typed code's is an error *)
+   where typed code's is an error: true for a local the function captured (a free variable, whose
+   error is a NameError) *)
 let dynamic_fn = ref false
-let maybe_unbound : (int * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 8
+let captured_here = ref S.empty
+let maybe_unbound : (int * Syntax.Ast.loc, bool) Hashtbl.t = Hashtbl.create 8
+
+(* Dynamic code's locals that a closure may read while they are "unbound": not assigned on every
+   path to where the closure is made, or unbound by an except clause. Filled as the functions
+   making the closures are checked (Passes.definite_assignment checks them until it stands);
+   the closure's reads of them are in maybe_unbound too, and raise CPython's NameError. *)
+let maybe_free : (int, unit) Hashtbl.t = Hashtbl.create 8
 let is_unbound_value (e : expr) = match e.e with Call (Builtin { bk = Dyn "builtin:unbound"; _ }, [], _) -> true | _ -> false
 
 (* The locals the except clauses of a body unbind at their ends, with the clauses' lines, for the
@@ -108,7 +116,8 @@ let note_unbound_globals (init : func) =
 let rec expr (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
-  | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> Hashtbl.replace maybe_unbound (v.vid, e.loc) ()
+  | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) -> 
+    Hashtbl.replace maybe_unbound (v.vid, e.loc) (S.mem v.vid !captured_here)
   | Local v when v.vglobal <> None && v.vglobal <> !init_of ->
     (match Hashtbl.find_opt unbound_globals v.vid with
      | Some (loc : Syntax.Ast.loc) when not !dynamic_fn ->
@@ -128,7 +137,11 @@ let rec expr (set : S.t) (e : expr) =
       Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
   | Closure f ->
     (* read when it is made; a nested function calling itself reads its own cell later *)
-    List.iter (fun (v : var) -> if not (v.boxed && (v.vname = f.name || v.vforward <> None)) then expr set (mk (Local v) v.vty e.loc)) f.captures
+    if !dynamic_fn then
+      List.iter (fun (v : var) -> if v.vglobal = None && v.vty = TAny && not (S.mem v.vid set) then Hashtbl.replace maybe_free v.vid ()) f.captures;
+    List.iter (fun (v : var) ->
+        if not ((v.boxed && (v.vname = f.name || v.vforward <> None)) || Hashtbl.mem maybe_free v.vid) then
+          expr set (mk (Local v) v.vty e.loc)) f.captures
   | Comp (b, _) -> ignore (block [ (set, []) ] b)
   | _ -> List.iter (expr set) (children e)
 
@@ -214,9 +227,15 @@ let check_end ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
   if st <> [] && ret <> TNone then
     Syntax.Diag.error loc "%s can reach its end without returning a %s" what (ty_name ret)
 
+let note_free md (body : stmt list) =
+  if Hashtbl.mem Types.dynamic_mods md then
+    List.iter (fun ((v : var), _) -> if v.vglobal = None && v.vty = TAny then Hashtbl.replace maybe_free v.vid ()) (unbinds ~leaving:true body)
+
 let check_func (f : func) =
   (* a closure's captures were assigned when it was made *)
-  let assigned = List.fold_left (fun s (v : var) -> S.add v.vid s) (params f.fsig.params) f.captures in
+  let assigned = List.fold_left (fun s (v : var) -> if Hashtbl.mem maybe_free v.vid then s else S.add v.vid s) (params f.fsig.params) f.captures in
+  note_free f.fmod f.body;
+  captured_here := List.fold_left (fun s (v : var) -> S.add v.vid s) S.empty f.captures;
   init_of := (if f.name = Names.hidden "init" then Some f.fmod else None);
   dynamic_fn := Hashtbl.mem Types.dynamic_mods f.fmod;
   let st = Fun.protect ~finally:(fun () -> init_of := None; dynamic_fn := false) (fun () -> block [ (assigned, []) ] f.body) in
@@ -225,6 +244,8 @@ let check_func (f : func) =
 let check_meth (m : meth) =
   if m.mcls.ckind = CKProtocol then () else
   let () = dynamic_fn := Hashtbl.mem Types.dynamic_mods m.mcls.cmod in
+  note_free m.mcls.cmod m.mbody;
+  captured_here := S.empty;
   let st = Fun.protect ~finally:(fun () -> dynamic_fn := false) (fun () -> block [ (params m.msig.params, []) ] m.mbody) in
   (* __exit__ -> bool too, as mypy asks (a missing return): its end returns None, a false *)
   if m.mname <> "__init__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st

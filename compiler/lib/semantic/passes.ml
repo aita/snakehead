@@ -29,14 +29,21 @@ let definite_assignment (p : program) =
       List.iter (function
           | IFunc f when f.name = Names.hidden "init" -> Defassign.note_unbound_globals f
           | _ -> ()) m.items) p.modules;
-  List.iter (fun (m : module_) ->
+  Hashtbl.reset Defassign.maybe_free;
+  let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function
           | IFunc f -> Defassign.check_func f
           | IClass c -> List.iter Defassign.check_meth c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((c : func), _) -> Defassign.check_func c) m.closures;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules
+      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules in
+  (* again while a function shows one more local its closures may read unbound (dynamic code's) *)
+  let rec go known =
+    check ();
+    let n = Hashtbl.length Defassign.maybe_free in
+    if n > known then go n in
+  go 0
 
 (* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
    value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,
