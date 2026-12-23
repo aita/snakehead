@@ -394,7 +394,7 @@ file calendar.impl.cpp ../../stdlib/calendar.py
 4234 0 
 file std_calendar.cppm std_calendar.py
 0 33 main()
-25 7 class Marked(calendar.TextCalendar):
+24 7 class Marked(calendar.TextCalendar):
 file std_calendar.impl.cpp std_calendar.py
 0 33 main()
 40 11 def main() -> None:

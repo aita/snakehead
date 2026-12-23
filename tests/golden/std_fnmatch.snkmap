@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file fnmatch.cppm ../../stdlib/fnmatch.py
-51 69 class _Piece:
-70 93 class _Pattern:
+50 69 class _Piece:
+69 93 class _Pattern:
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 39 73 def __init__(self, kind: str, text: str, negated: bool, ranges: list[tuple[str, str]]) -> None:
 42 74 self.kind = kind

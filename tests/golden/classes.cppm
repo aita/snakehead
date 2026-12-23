@@ -16,7 +16,6 @@
 // - a parameter named like a field: the field is this->x.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module classes;

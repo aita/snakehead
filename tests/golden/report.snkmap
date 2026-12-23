@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file totals.cppm totals.py
-21 5 class Tally:
+20 5 class Tally:
 file totals.impl.cpp totals.py
 21 6 def __init__(self, name: str) -> None:
 26 7 self.name = name

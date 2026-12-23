@@ -8,7 +8,6 @@
 // by tests/cpython_lib_test.py).
 module;
 
-#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

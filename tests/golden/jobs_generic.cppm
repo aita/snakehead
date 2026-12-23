@@ -9,7 +9,6 @@
 // concurrent.futures's two names imported `as` others.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module jobs_generic;

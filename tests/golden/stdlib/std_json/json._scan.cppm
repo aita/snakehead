@@ -19,7 +19,6 @@
 // error is a ScanError, which json.decoder raises as a JSONDecodeError.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

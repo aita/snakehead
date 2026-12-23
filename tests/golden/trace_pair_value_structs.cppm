@@ -10,7 +10,6 @@
 // must find the pair's and the tuple's overloads, declared after them.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>

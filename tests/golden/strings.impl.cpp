@@ -8,6 +8,7 @@
 // repetition, membership, methods, conversions, repr in f-strings.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -61,12 +62,13 @@ void main()
     static constexpr snakehead::Function fn_{"main", "strings.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
+    std::uint64_t acc_room = 0;
     snakehead::stack<Named> named_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Named>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::str, snakehead::str,
               snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::dict<snakehead::str, snakehead::str>,
-              snakehead::list<snakehead::str>);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::dict<snakehead::str,
+              snakehead::str>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, named_obj);
     snakehead::str s = "héllo, world";
     snakehead::shadow::root<1>(snk_roots_, s);
@@ -135,25 +137,32 @@ void main()
         snakehead::shadow::root<8>(snk_roots_, t);
     }
     snakehead::shadow::safe_point();
+    acc_room = 0;
     snakehead::str acc = "";
     snakehead::shadow::root<9>(snk_roots_, acc);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "b", "c"};
         snakehead::shadow::root<10>(snk_roots_, snk_held_1);
         for (snakehead::str part : snk_held_1) {
+            snakehead::shadow::root<11>(snk_roots_, part);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
-            snakehead::shadow::root<9>(snk_roots_, acc += part);
+            snakehead::shadow::root<9>(snk_roots_,
+                                       acc = snakehead::own::append(acc, acc_room, part));
+            snakehead::shadow::root<9>(snk_roots_, acc);
+            snakehead::shadow::root<11>(snk_roots_, part);
         }
     }
+    acc_room = 0;
     snakehead::shadow::root<9>(snk_roots_, acc *= 2);
     snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k",
                                                                                                             "x"}};
-    snakehead::shadow::root<11>(snk_roots_, tags);
+    snakehead::shadow::root<12>(snk_roots_, tags);
     tags.update("k", snakehead::aug_add{}, "y");
     snakehead::shadow::safe_point();
-    snakehead::print(acc, tags);
+    snakehead::print(snakehead::own::share(acc, acc_room), tags);
     snakehead::shadow::root<9>(snk_roots_, acc);
-    snakehead::shadow::root<11>(snk_roots_, tags);
+    snakehead::shadow::root<12>(snk_roots_, tags);
     snakehead::shadow::safe_point();
     snakehead::print(nullptr, "None", "None", snakehead::format("<", nullptr, ">"),
                      snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2})),
@@ -163,11 +172,11 @@ void main()
     snakehead::shadow::safe_point();
     // L33: print("x".split(""))
     snakehead::list<snakehead::str> tmp_4 = snakehead::str("x").split("");
-    snakehead::shadow::root<12>(snk_roots_, tmp_4);
+    snakehead::shadow::root<13>(snk_roots_, tmp_4);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_4);
-    snakehead::shadow::root<12>(snk_roots_, tmp_4);
+    snakehead::shadow::root<13>(snk_roots_, tmp_4);
     snakehead::shadow::safe_point();
 }
 

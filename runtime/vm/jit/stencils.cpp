@@ -1,0 +1,713 @@
+// SPDX-License-Identifier: MIT
+// The baseline JIT's stencils (docs/design/jit.md): one function per VM instruction (and per
+// place its operands are in), compiled by clang when the VM is built and cut out of the assembly
+// by build_stencils.py into bytes and holes. jit.inc copies them one after another at run time.
+//
+// A stencil does an instruction's fast path only. Whatever it does not handle (a big integer, an
+// index out of range, an overflow, a type it does not know) it leaves before it has changed
+// anything: `EXIT` answers the instruction's own pc, and the interpreter runs that instruction
+// whole, its slow path and its errors included. So a stencil and the interpreter cannot disagree.
+//
+// Holes are the addresses of symbols nobody defines (J_A, ...): the assembler leaves a relocation
+// for each, which jit.inc fills in.
+//
+// Registers across stencils (the arguments every stencil has and passes on):
+//   R   the frame's registers             fr  the frame's record
+//   t   the word of the VM register the compiler says (jit.inc: Cached), f the same for a float
+// The VM's registers in memory are always written as well, so that leaving needs nothing.
+#include "abi.hpp"
+
+using namespace snakehead::vm::jit;
+using i64 = std::int64_t;
+using u64 = std::uint64_t;
+using u32 = std::uint32_t;
+
+extern "C" {
+// operands: the byte offsets of registers A, B, C; a constant's word; the pc
+extern char J_A[], J_B[], J_C[], J_KI[], J_PC[], J_N[], J_N2[], J_M[], J_SH[];
+extern char J_OFS[];          // a field's place, in bytes
+extern char J_FIELD_OFFSET[]; // VClass::field_offset's place in a VClass
+extern char J_VTABLE[], J_SLOT[], J_FN_NREGS[], J_FN_NPARAMS[], J_FN_JIT[];
+u64 J_CONT(W*, F*, i64, double);     // the next instruction's code
+u64 J_TARGET(W*, F*, i64, double);   // a jump's
+u64 J_SLOW(W*, F*, i64, double);     // this instruction's second stencil (HELPER, FILL), put with the cold code
+// the VM's variables and functions, within 2 GiB of the code cache
+extern int J_nframes;
+extern u32 J_interrupt;
+extern u32 J_return_count;
+extern W* J_regs_used;
+extern char J_regs_end[], J_frames_last[], J_list_word_type[];
+u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
+u64 J_fill(W* R, u32 ins, const u32* ip, Cell* cell);
+u64 J_new(void* cls);
+}
+
+#define STENCIL(name) extern "C" u64 name(W* R, F* fr, i64 t, double f)
+#define H(x) reinterpret_cast<u64>(&J_##x)
+#define REG(x) (*reinterpret_cast<W*>(reinterpret_cast<char*>(R) + H(x)))
+#define NEXT [[clang::musttail]] return J_CONT(R, fr, t, f)
+#define JUMP [[clang::musttail]] return J_TARGET(R, fr, t, f)
+#define EXIT return H(PC)
+#define likely(x) __builtin_expect(!!(x), 1)
+#define unlikely(x) __builtin_expect(!!(x), 0)
+#define AI [[gnu::always_inline]] static inline
+
+// a 64-bit hole
+#define H64(sym) ({ u64 v_; __asm__("movabsq $" #sym ", %0" : "=r"(v_)); v_; })
+// the address of a symbol near the code cache
+#define NEAR(sym) ({ u64 v_; __asm__("leaq " #sym "(%%rip), %0" : "=r"(v_)); v_; })
+// (t and f hold nothing any more: whatever is in their registers)
+#define FORGET() __asm__("" : "=d"(t), "=x"(f))
+
+// where an int operand is: M in its register's memory, T in t, K a constant (its word)
+#define I_M(x) REG(x).i
+#define I_T(x) t
+#define I_K(x) static_cast<i64>(H(KI))
+// a float's: M, or F in f
+#define F_M(x) REG(x).f
+#define F_F(x) f
+
+#define VARIANTS_BC(X, ...) X(M, M, __VA_ARGS__) X(M, T, __VA_ARGS__) X(M, K, __VA_ARGS__) X(T, M, __VA_ARGS__) X(T, T, __VA_ARGS__) X(T, K, __VA_ARGS__)
+#define VARIANTS_F(X, ...) X(M, M, __VA_ARGS__) X(M, F, __VA_ARGS__) X(F, M, __VA_ARGS__) X(F, F, __VA_ARGS__)
+
+// (whether an operand is a big int: a constant never is, jit.inc sees to it)
+#define G_M(w) (w)
+#define G_T(w) (w)
+#define G_K(w) i64{0}
+#define BOTH_SMALL(b, c) likely((((b) | (c)) & 1) == 0)
+
+// (through a zeroed register: cvtsi2sd keeps the upper half, a false dependency on what was there)
+AI double to_double(i64 v)
+{
+    double z = 0;
+    __asm__("cvtsi2sdq %1, %0" : "+x"(z) : "r"(v));
+    return z;
+}
+
+// -- moves, constants, globals ------------------------------------------------------------------
+
+STENCIL(NOP) { NEXT; }
+STENCIL(EXIT_HERE) { EXIT; }
+STENCIL(MOV_M) { t = REG(B).i; REG(A).i = t; NEXT; }
+STENCIL(MOV_T) { REG(A).i = t; NEXT; }
+STENCIL(MOV_F) { REG(A).f = f; NEXT; }
+STENCIL(MOV_MF) { f = REG(B).f; REG(A).f = f; NEXT; }
+STENCIL(LOADK) { t = *reinterpret_cast<i64*>(H64(J_P)); REG(A).i = t; NEXT; }
+STENCIL(LOADKF) { f = *reinterpret_cast<double*>(H64(J_P)); REG(A).f = f; NEXT; }
+STENCIL(LOADI) { __asm__ volatile("movq $J_KI, J_A(%0)" : : "r"(R) : "memory"); NEXT; }
+STENCIL(SETG_M) { *reinterpret_cast<i64*>(H64(J_P)) = REG(A).i; NEXT; }
+STENCIL(SETG_T) { *reinterpret_cast<i64*>(H64(J_P)) = t; NEXT; }
+
+// -- integers: small words (twice the value) ----------------------------------------------------
+
+#define BINARY(B_, C_, NAME, ...) \
+    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); i64 r; if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) EXIT; __VA_ARGS__; t = r; REG(A).i = r; NEXT; }
+VARIANTS_BC(BINARY, ADDI, if (unlikely(__builtin_add_overflow(b, c, &r))) EXIT)
+VARIANTS_BC(BINARY, SUBI, if (unlikely(__builtin_sub_overflow(b, c, &r))) EXIT)
+VARIANTS_BC(BINARY, MULI, if (unlikely(__builtin_mul_overflow(b >> 1, c, &r))) EXIT)
+VARIANTS_BC(BINARY, BAND, r = b & c)
+VARIANTS_BC(BINARY, BOR, r = b | c)
+VARIANTS_BC(BINARY, BXOR, r = b ^ c)
+
+// % and // of two ints of the same sign bit clear; the 32-bit division where both fit
+AI bool div_small(i64 b, i64 c, u64* q, u64* m)
+{
+    if (unlikely(c <= 0 || b < 0))
+        return false;
+    const u64 x = static_cast<u64>(b) >> 1, y = static_cast<u64>(c) >> 1;
+    if (likely(((x | y) >> 32) == 0)) {
+        *q = static_cast<u32>(x) / static_cast<u32>(y);
+        *m = static_cast<u32>(x) % static_cast<u32>(y);
+    } else {
+        *q = x / y;
+        *m = x % y;
+    }
+    return true;
+}
+VARIANTS_BC(BINARY, MODI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) EXIT; r = static_cast<i64>(m << 1))
+VARIANTS_BC(BINARY, FDIVI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) EXIT; r = static_cast<i64>(q << 1))
+// by a power of two: a mask or a shift, floored as Python's for a negative one too
+#define BY_POWER(B_) \
+    STENCIL(MODI_P32_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H(M)); REG(A).i = t; NEXT; } \
+    STENCIL(MODI_P64_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H64(J_P)); REG(A).i = t; NEXT; }
+BY_POWER(M) BY_POWER(T)
+VARIANTS_BC(BINARY, SHR, if (unlikely(static_cast<u64>(c) > 126)) EXIT; r = (b >> (c >> 1)) & ~i64{1})
+VARIANTS_BC(BINARY, SHL, if (unlikely(static_cast<u64>(c) > 122)) EXIT; r = static_cast<i64>(static_cast<u64>(b) << (c >> 1)); if (unlikely((r >> (c >> 1)) != b)) EXIT)
+
+#define UNARY(B_) \
+    STENCIL(NEGI_##B_) { const i64 b = I_##B_(B); i64 r; if (unlikely(b & 1)) EXIT; if (unlikely(__builtin_sub_overflow(i64{0}, b, &r))) EXIT; t = r; REG(A).i = r; NEXT; } \
+    STENCIL(INVI_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = ~b ^ 1; REG(A).i = t; NEXT; } \
+    STENCIL(ABSI_##B_) { const i64 b = I_##B_(B); i64 r = b; if (unlikely(b & 1)) EXIT; if (b < 0 && unlikely(__builtin_sub_overflow(i64{0}, b, &r))) EXIT; t = r; REG(A).i = r; NEXT; } \
+    STENCIL(NOT_##B_) { t = i64{I_##B_(B) == 0} << 1; REG(A).i = t; NEXT; } \
+    STENCIL(ISNONE_##B_) { t = i64{I_##B_(B) == 0} << 1; REG(A).i = t; NEXT; } \
+    STENCIL(I2F_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; f = to_double(b >> 1); REG(A).f = f; NEXT; }
+UNARY(M) UNARY(T)
+
+#define COMPARE(B_, C_, NAME, OP) \
+    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) EXIT; t = i64{b OP c} << 1; REG(A).i = t; NEXT; }
+VARIANTS_BC(COMPARE, EQI, ==) VARIANTS_BC(COMPARE, NEI, !=) VARIANTS_BC(COMPARE, LTI, <)
+VARIANTS_BC(COMPARE, LEI, <=) VARIANTS_BC(COMPARE, GTI, >) VARIANTS_BC(COMPARE, GEI, >=)
+
+// -- floats -------------------------------------------------------------------------------------
+
+#define FBINARY(B_, C_, NAME, ...) \
+    STENCIL(NAME##_##B_##C_) { const double b = F_##B_(B), c = F_##C_(C); __VA_ARGS__; REG(A).f = f; NEXT; }
+VARIANTS_F(FBINARY, ADDF, f = b + c)
+VARIANTS_F(FBINARY, SUBF, f = b - c)
+VARIANTS_F(FBINARY, MULF, f = b * c)
+VARIANTS_F(FBINARY, DIVF, if (unlikely(c == 0.0)) EXIT; f = b / c)
+#define FUNARY(B_) \
+    STENCIL(NEGF_##B_) { f = -F_##B_(B); REG(A).f = f; NEXT; } \
+    STENCIL(ABSF_##B_) { f = __builtin_fabs(F_##B_(B)); REG(A).f = f; NEXT; } \
+    STENCIL(F2I_##B_) { const double b = F_##B_(B); if (!likely(b > -2305843009213693952.0 && b < 2305843009213693952.0)) EXIT; t = static_cast<i64>(b) * 2; REG(A).i = t; NEXT; }
+FUNARY(M) FUNARY(F)
+#define FCOMPARE(B_, C_, NAME, OP) \
+    STENCIL(NAME##_##B_##C_) { t = i64{F_##B_(B) OP F_##C_(C)} << 1; REG(A).i = t; NEXT; }
+VARIANTS_F(FCOMPARE, EQF, ==) VARIANTS_F(FCOMPARE, NEF, !=) VARIANTS_F(FCOMPARE, LTF, <)
+VARIANTS_F(FCOMPARE, LEF, <=) VARIANTS_F(FCOMPARE, GTF, >) VARIANTS_F(FCOMPARE, GEF, >=)
+// math.sqrt(R[A]) into R[A]
+#define SQRT(B_) \
+    STENCIL(SQRT_##B_) \
+    { \
+        const double x = F_##B_(A); \
+        if (unlikely(!(x >= 0.0))) \
+            EXIT; \
+        double r; \
+        __asm__("sqrtsd %1, %0" : "=x"(r) : "x"(x)); \
+        f = r; \
+        REG(A).f = f; \
+        NEXT; \
+    }
+SQRT(M) SQRT(F)
+// an int / an int: exact doubles (below 2**53) divided once
+STENCIL(DIVI)
+{
+    const i64 b = REG(B).i, c = REG(C).i;
+    constexpr i64 most = i64{1} << 54;
+    if (!BOTH_SMALL(b, c) || unlikely(c == 0 || b > most || b < -most || c > most || c < -most))
+        EXIT;
+    f = to_double(b >> 1) / to_double(c >> 1);
+    REG(A).f = f;
+    NEXT;
+}
+
+// -- jumps --------------------------------------------------------------------------------------
+
+STENCIL(JMP) { JUMP; }
+STENCIL(LOOP) { if (unlikely(J_interrupt != 0)) EXIT; JUMP; }
+STENCIL(JT_M) { if (REG(A).i != 0) JUMP; NEXT; }
+STENCIL(JT_T) { if (t != 0) JUMP; NEXT; }
+STENCIL(JF_M) { if (REG(A).i == 0) JUMP; NEXT; }
+STENCIL(JF_T) { if (t == 0) JUMP; NEXT; }
+// (registers A and B: the holes J_B and J_C, as the binary operations')
+#define JCOMPARE(B_, C_, NAME, OP) \
+    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) EXIT; if (likely(b OP c)) NEXT; JUMP; }
+VARIANTS_BC(JCOMPARE, JFEQI, ==) VARIANTS_BC(JCOMPARE, JFNEI, !=) VARIANTS_BC(JCOMPARE, JFLTI, <)
+VARIANTS_BC(JCOMPARE, JFLEI, <=) VARIANTS_BC(JCOMPARE, JFGTI, >) VARIANTS_BC(JCOMPARE, JFGEI, >=)
+#define JFCOMPARE(B_, C_, NAME, OP) \
+    STENCIL(NAME##_##B_##C_) { if (likely(F_##B_(B) OP F_##C_(C))) NEXT; JUMP; }
+VARIANTS_F(JFCOMPARE, JFEQF, ==) VARIANTS_F(JFCOMPARE, JFNEF, !=) VARIANTS_F(JFCOMPARE, JFLTF, <)
+VARIANTS_F(JFCOMPARE, JFLEF, <=) VARIANTS_F(JFCOMPARE, JFGTF, >) VARIANTS_F(JFCOMPARE, JFGEF, >=)
+// R[A] += R[C]; if R[A] < R[B] go on in the loop (t: R[A]). An interrupt pending: the
+// interpreter does the whole instruction, its safe point included.
+#define FORSTEP(NAME, OP) \
+    STENCIL(NAME) \
+    { \
+        const i64 a = REG(A).i, b = REG(B).i, c = REG(C).i; \
+        i64 r; \
+        if (unlikely(((a | b | c) & 1) != 0 || J_interrupt != 0 || __builtin_add_overflow(a, c, &r))) \
+            EXIT; \
+        t = r; \
+        REG(A).i = r; \
+        if (likely(r OP b)) \
+            JUMP; \
+        NEXT; \
+    }
+FORSTEP(FORLT, <)
+FORSTEP(FORGT, >)
+
+// -- calls --------------------------------------------------------------------------------------
+
+AI void clear(W* from, W* to)
+{
+    for (W* w = from; w < to; w++) {
+        w->u = 0;
+        __asm__("" : : : "memory");   // (a plain loop: no call of memset)
+    }
+}
+// `callee`'s frame pushed as push_frame does (its arguments at `base`, its registers up to `end`),
+// and on to its code; the interpreter does it where there is no code or no room
+#define PUSH(RET, CLEAR) \
+    const Code code = *reinterpret_cast<const Code*>(callee + H(FN_JIT)); \
+    if (unlikely(code == nullptr || reinterpret_cast<u64>(fr) >= NEAR(J_frames_last) || reinterpret_cast<u64>(end) > NEAR(J_regs_end))) \
+        EXIT; \
+    if (end > J_regs_used) \
+        J_regs_used = end; \
+    fr->ip = reinterpret_cast<const u32*>(H64(J_IPN)); \
+    J_nframes++; \
+    fr++; \
+    fr->fn = callee; \
+    fr->base = base; \
+    *reinterpret_cast<u32*>(&fr->ret) = RET; /* (and mode: M_NEXT) */ \
+    fr->gen = nullptr; \
+    fr->jret = reinterpret_cast<void*>(NEAR(J_CONT)); \
+    CLEAR; \
+    R = base; \
+    FORGET(); \
+    [[clang::musttail]] return code(R, fr, t, f)
+
+// a call of a function known when this code is made (its record J_P, its registers J_N)
+#define CALL_KNOWN(NAME, CLEAR) \
+    STENCIL(NAME) \
+    { \
+        W* const base = &REG(B); \
+        const char* const callee = reinterpret_cast<const char*>(H64(J_P)); \
+        W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + H(N)); \
+        PUSH(static_cast<u32>(H(SLOT)), CLEAR); \
+    }
+#define CLEARED(i) reinterpret_cast<W*>(reinterpret_cast<char*>(base) + H(N2))[i].u = 0
+CALL_KNOWN(CALL_0, (void)0)
+CALL_KNOWN(CALL_1, CLEARED(0))
+CALL_KNOWN(CALL_2, CLEARED(0); CLEARED(1))
+CALL_KNOWN(CALL_3, CLEARED(0); CLEARED(1); CLEARED(2))
+CALL_KNOWN(CALL_4, CLEARED(0); CLEARED(1); CLEARED(2); CLEARED(3))
+CALL_KNOWN(CALL_5, CLEARED(0); CLEARED(1); CLEARED(2); CLEARED(3); CLEARED(4))
+CALL_KNOWN(CALL_6, CLEARED(0); CLEARED(1); CLEARED(2); CLEARED(3); CLEARED(4); CLEARED(5))
+CALL_KNOWN(CALL_7, CLEARED(0); CLEARED(1); CLEARED(2); CLEARED(3); CLEARED(4); CLEARED(5); CLEARED(6))
+CALL_KNOWN(CALL_8, CLEARED(0); CLEARED(1); CLEARED(2); CLEARED(3); CLEARED(4); CLEARED(5); CLEARED(6); CLEARED(7))
+CALL_KNOWN(CALL_N, clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + H(N2)), end))
+// a method by its slot in the object's class
+STENCIL(CALLV)
+{
+    W* const base = &REG(B);
+    const char* const cls = *static_cast<const char* const*>(base->p);
+    const char* const callee = (*reinterpret_cast<const char* const* const*>(cls + H(VTABLE)))[H(SLOT)];
+    W* const end = base + *reinterpret_cast<const std::uint16_t*>(callee + H(FN_NREGS));
+    PUSH(static_cast<u32>(H(N)), clear(base + *reinterpret_cast<const std::uint16_t*>(callee + H(FN_NPARAMS)), end));
+}
+
+// a return to compiled code (a frame CALL pushed: M_NEXT, no generator); every 64th to the
+// interpreter, which takes its collection step there
+#define RETURN(NAME, VALUE) \
+    STENCIL(NAME) \
+    { \
+        if (unlikely(fr->jret == nullptr)) \
+            EXIT; \
+        const u32 count = J_return_count + 1; \
+        if (unlikely((count & 63) == 0)) \
+            EXIT; \
+        J_return_count = count; \
+        J_nframes--; \
+        t = VALUE; \
+        const auto code = reinterpret_cast<Code>(fr->jret); \
+        const u64 ret = fr->ret; \
+        fr--; \
+        R = fr->base; \
+        R[ret].i = t; \
+        [[clang::musttail]] return code(R, fr, t, f); \
+    }
+RETURN(RET_M, REG(A).i)
+RETURN(RET_T, t)
+RETURN(RET_0, 0)
+
+// -- an instruction done by a function of the VM's ------------------------------------------------
+
+// J_helper does the whole instruction with the interpreter's own functions: 0; 1 with an exception
+// pending; 2 having done nothing, for the interpreter to do it. A fault inside jumps to the dispatch loop's entry over this code's frame.
+STENCIL(HELPER)
+{
+    const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
+    fr->ip = ip;
+    const u64 r = J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, reinterpret_cast<Cell*>(H64(J_CELL)));
+    if (unlikely(r != 0))
+        return r == 1 ? H64(J_RAISED) : H(PC);
+    __asm__("" : "=x"(f));
+    t = REG(A).i;
+    NEXT;
+}
+// a call whose frame J_helper pushes (a function value, a Protocol's method): it answers the
+// callee's code; 0 having done nothing (the interpreter makes the call), 1 when the callee is not
+// compiled (the interpreter runs the new frame, from its pc 0), 2 with an exception pending
+STENCIL(PUSHED)
+{
+    const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
+    fr->ip = ip;
+    const u64 r = J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, reinterpret_cast<Cell*>(NEAR(J_CONT)));
+    if (unlikely(r <= 2)) {
+        if (r == 0)
+            EXIT;
+        return r == 1 ? 0 : H64(J_RAISED);
+    }
+    fr++;
+    R = fr->base;
+    FORGET();
+    [[clang::musttail]] return reinterpret_cast<Code>(r)(R, fr, t, f);
+}
+STENCIL(NEW)
+{
+    fr->ip = reinterpret_cast<const u32*>(H64(J_IP));
+    t = static_cast<i64>(J_new(reinterpret_cast<void*>(H64(J_P))));
+    REG(A).i = t;
+    __asm__("" : "=x"(f));
+    NEXT;
+}
+
+// -- objects and lists ----------------------------------------------------------------------------
+
+AI W* fields(void* o)
+{
+    const char* const cls = *static_cast<const char* const*>(o);
+    return reinterpret_cast<W*>(static_cast<char*>(o) + *reinterpret_cast<const u32*>(cls + H(FIELD_OFFSET)) + H(OFS));
+}
+#define P_M(x) REG(x).p
+#define P_T(x) reinterpret_cast<void*>(t)
+#define FIELD(B_) \
+    STENCIL(GETF_##B_) { t = fields(P_##B_(B))->i; REG(A).i = t; NEXT; } \
+    STENCIL(GETFF_##B_) { f = fields(P_##B_(B))->f; REG(A).f = f; NEXT; }
+FIELD(M) FIELD(T)
+// (the same, the fields' place in the object known when the code is made: J_OFS from the object)
+#define FIELD_AT(B_) \
+    STENCIL(GETFK_##B_) { t = *reinterpret_cast<i64*>(static_cast<char*>(P_##B_(B)) + H(OFS)); REG(A).i = t; NEXT; } \
+    STENCIL(GETFFK_##B_) { f = *reinterpret_cast<double*>(static_cast<char*>(P_##B_(B)) + H(OFS)); REG(A).f = f; NEXT; }
+FIELD_AT(M) FIELD_AT(T)
+STENCIL(SETFK_M) { const i64 v = REG(C).i; *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = v; NEXT; }
+STENCIL(SETFK_T) { *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = t; NEXT; }
+STENCIL(SETFK_F) { *reinterpret_cast<double*>(static_cast<char*>(REG(A).p) + H(OFS)) = f; NEXT; }
+STENCIL(SETF_M) { const i64 v = REG(C).i; fields(REG(A).p)->i = v; NEXT; }
+STENCIL(SETF_T) { fields(REG(A).p)->i = t; NEXT; }
+STENCIL(SETF_F) { fields(REG(A).p)->f = f; NEXT; }
+
+// an index's word into the elements' offset (its word is twice the index); false: leave
+AI bool place(const L* l, i64 w, i64* at)
+{
+    if (unlikely(w & 1))
+        return false;
+    const i64 n = static_cast<i64>(l->size) * 2;
+    if (unlikely(static_cast<u64>(w) >= static_cast<u64>(n))) {
+        w += n;
+        if (unlikely(static_cast<u64>(w) >= static_cast<u64>(n)))
+            return false;
+    }
+    *at = w;
+    return true;
+}
+// (a list from memory or t, an index from memory, t or a constant)
+#define LISTGET(B_, C_, NAME, LOAD) \
+    STENCIL(NAME##_##B_##C_) \
+    { \
+        const L* const l = static_cast<const L*>(P_##B_(B)); \
+        i64 at; \
+        if (unlikely(!place(l, I_##C_(C), &at))) \
+            EXIT; \
+        const char* const d = static_cast<const char*>(l->data); \
+        LOAD; \
+        NEXT; \
+    }
+VARIANTS_BC(LISTGET, LGET, t = *reinterpret_cast<const i64*>(d + at * 4); REG(A).i = t)
+VARIANTS_BC(LISTGET, LGETF, f = *reinterpret_cast<const double*>(d + at * 4); REG(A).f = f)
+VARIANTS_BC(LISTGET, LGETB, t = i64{*reinterpret_cast<const std::uint8_t*>(d + (at >> 1))} * 2; REG(A).i = t)
+// R[A][R[B]] = R[C] (the holes: list J_A, index J_B, value J_C)
+#define LISTSET(NAME, INDEX, STORE) \
+    STENCIL(NAME) \
+    { \
+        const L* const l = static_cast<const L*>(REG(A).p); \
+        i64 at; \
+        if (unlikely(!place(l, INDEX, &at))) \
+            EXIT; \
+        char* const d = static_cast<char*>(l->data); \
+        STORE; \
+        NEXT; \
+    }
+LISTSET(LSET_MM, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET(LSET_MT, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = t)
+LISTSET(LSET_MF, REG(B).i, *reinterpret_cast<double*>(d + at * 4) = f)
+LISTSET(LSET_TM, t, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET(LSET_TF, t, *reinterpret_cast<double*>(d + at * 4) = f)
+LISTSET(LSETB_MM, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
+LISTSET(LSETB_TM, t, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
+LISTSET(LSETB_MT, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = t != 0)
+#define LISTAPPEND(NAME, STORE) \
+    STENCIL(NAME) \
+    { \
+        L* const l = static_cast<L*>(REG(A).p); \
+        const std::size_t n = l->size; \
+        if (unlikely(n == l->capacity)) \
+            EXIT; \
+        char* const d = static_cast<char*>(l->data); \
+        STORE; \
+        l->size = n + 1; \
+        NEXT; \
+    }
+LISTAPPEND(LAPPEND_M, reinterpret_cast<i64*>(d)[n] = REG(B).i)
+LISTAPPEND(LAPPEND_T, reinterpret_cast<i64*>(d)[n] = t)
+LISTAPPEND(LAPPEND_F, reinterpret_cast<double*>(d)[n] = f)
+LISTAPPEND(LAPPENDB_M, d[n] = REG(B).i != 0)
+STENCIL(LLEN_M) { t = static_cast<i64>(static_cast<const L*>(REG(B).p)->size) * 2; REG(A).i = t; NEXT; }
+STENCIL(LLEN_T) { t = static_cast<i64>(reinterpret_cast<const L*>(t)->size) * 2; REG(A).i = t; NEXT; }
+
+// -- dynamic code: Anys (vm.cpp, anyw) --------------------------------------------------------------
+
+constexpr u64 int_tag = 0xFFFFull << 48, float_offset = 1ull << 49;
+AI bool both_int48(u64 b, u64 c) { return (b & c) >= int_tag; }
+AI bool is_int48(u64 b) { return b >= int_tag; }
+AI bool is_float(u64 b) { return b >= float_offset && b < int_tag; }
+AI bool is_ref(u64 b) { return b > 7 && b < (1ull << 48); }
+AI i64 high(u64 b) { return static_cast<i64>(b << 16); }        // the payload, 65536 times it
+AI i64 payload(u64 b) { return static_cast<i64>(b << 16) >> 16; }
+AI u64 int_word(i64 h) { return (static_cast<u64>(h) >> 16) | int_tag; }   // from high()'s form
+AI double as_double(u64 b) { W w; w.u = b - float_offset; return w.f; }
+AI u64 float_word(double d)
+{
+    if (unlikely(d != d))
+        return 0x7ff8000000000000ull + float_offset;
+    W w;
+    w.f = d;
+    return w.u + float_offset;
+}
+// a float, or an int as a double (exact); false for anything else
+AI bool number(u64 b, double* out)
+{
+    if (likely(is_float(b))) {
+        *out = as_double(b);
+        return true;
+    }
+    if (is_int48(b)) {
+        *out = to_double(payload(b));
+        return true;
+    }
+    return false;
+}
+#define U_M(x) REG(x).u
+#define U_T(x) static_cast<u64>(t)
+// (C a constant: K an int's word, F a float's value; else in a register)
+#define DYN2_ANY(B_, C_, NAME, INT, FLOAT) \
+    STENCIL(NAME##_##B_##C_) \
+    { \
+        const u64 b = U_##B_(B), c = U_##C_(C); \
+        u64 r; \
+        if (likely(both_int48(b, c))) { \
+            const i64 x = high(b), y = high(c); \
+            INT; \
+        } else { \
+            double x, y; \
+            if (unlikely(!number(b, &x) || !number(c, &y))) \
+                EXIT; \
+            FLOAT; \
+        } \
+        t = static_cast<i64>(r); \
+        REG(A).u = r; \
+        NEXT; \
+    }
+#define DYN2_K(B_, NAME, INT, FLOAT) \
+    STENCIL(NAME##_##B_##K) \
+    { \
+        const u64 b = U_##B_(B); \
+        u64 r; \
+        const i64 y = static_cast<i64>(H64(J_P)); \
+        if (likely(is_int48(b))) { \
+            const i64 x = high(b); \
+            INT; \
+        } else { \
+            const i64 k = y; \
+            double x; \
+            if (unlikely(!is_float(b))) \
+                EXIT; \
+            x = as_double(b); \
+            { const double y = to_double(k >> 16); FLOAT; } \
+        } \
+        t = static_cast<i64>(r); \
+        REG(A).u = r; \
+        NEXT; \
+    }
+#define DYN2_F(B_, NAME, FLOAT) \
+    STENCIL(NAME##_##B_##F) \
+    { \
+        const u64 b = U_##B_(B); \
+        u64 r; \
+        double x; \
+        W k; \
+        k.u = H64(J_P); \
+        const double y = k.f; \
+        if (unlikely(!number(b, &x))) \
+            EXIT; \
+        FLOAT; \
+        t = static_cast<i64>(r); \
+        REG(A).u = r; \
+        NEXT; \
+    }
+#define DYN2(NAME, INT, FLOAT) \
+    DYN2_ANY(M, M, NAME, INT, FLOAT) DYN2_ANY(M, T, NAME, INT, FLOAT) DYN2_ANY(T, M, NAME, INT, FLOAT) DYN2_ANY(T, T, NAME, INT, FLOAT) \
+    DYN2_K(M, NAME, INT, FLOAT) DYN2_K(T, NAME, INT, FLOAT) DYN2_F(M, NAME, FLOAT) DYN2_F(T, NAME, FLOAT)
+DYN2(DADD, i64 s; if (unlikely(__builtin_add_overflow(x, y, &s))) EXIT; r = int_word(s), r = float_word(x + y))
+DYN2(DSUB, i64 s; if (unlikely(__builtin_sub_overflow(x, y, &s))) EXIT; r = int_word(s), r = float_word(x - y))
+DYN2(DMUL, i64 s; if (unlikely(__builtin_mul_overflow(x >> 16, y, &s))) EXIT; r = int_word(s), r = float_word(x * y))
+DYN2(DTRUEDIV, if (unlikely(y == 0)) EXIT; r = float_word(to_double(x >> 16) / to_double(y >> 16)),
+     if (unlikely(y == 0.0)) EXIT; r = float_word(x / y))
+#define DDIVIDE(WHAT) \
+    if (unlikely(x < 0 || y <= 0)) EXIT; \
+    const u64 p = static_cast<u64>(x) >> 16; const u64 q = static_cast<u64>(y) >> 16; \
+    if (likely(((p | q) >> 32) == 0)) r = int_tag | (static_cast<u32>(p) WHAT static_cast<u32>(q)); \
+    else r = int_tag | (p WHAT q)
+DYN2(DMOD, DDIVIDE(%), (void)x; (void)y; EXIT)
+DYN2(DFLOORDIV, DDIVIDE(/), (void)x; (void)y; EXIT)
+DYN2(DEQ, r = u64{x == y} << 1, r = u64{x == y} << 1)
+DYN2(DNE, r = u64{x != y} << 1, r = u64{x != y} << 1)
+DYN2(DLT, r = u64{x < y} << 1, r = u64{x < y} << 1)
+DYN2(DLE, r = u64{x <= y} << 1, r = u64{x <= y} << 1)
+DYN2(DGT, r = u64{x > y} << 1, r = u64{x > y} << 1)
+DYN2(DGE, r = u64{x >= y} << 1, r = u64{x >= y} << 1)
+STENCIL(DTRUTH)
+{
+    const u64 b = REG(B).u;
+    if (is_int48(b))
+        t = i64{(b << 16) != 0} << 1;
+    else if (likely(b <= 7))
+        t = i64{b == 7} << 1;
+    else
+        EXIT;
+    REG(A).i = t;
+    NEXT;
+}
+
+// x[i] and x[i] = v of a list of Anys, i an int within its bounds
+AI L* any_list(u64 b, u64 i, i64* at)
+{
+    if (unlikely(!is_ref(b) || !is_int48(i)))
+        return nullptr;
+    L* const l = reinterpret_cast<L*>(b);
+    if (unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type)))
+        return nullptr;
+    i64 k = payload(i);
+    const i64 n = static_cast<i64>(l->size);
+    if (unlikely(k < 0))
+        k += n;
+    if (unlikely(static_cast<u64>(k) >= static_cast<u64>(n)))
+        return nullptr;
+    *at = k;
+    return l;
+}
+#define DGETITEM(B_, C_) \
+    STENCIL(DGETITEM_##B_##C_) \
+    { \
+        i64 at; \
+        const L* const l = any_list(U_##B_(B), U_##C_(C), &at); \
+        if (unlikely(l == nullptr)) \
+            EXIT; \
+        t = static_cast<const i64*>(l->data)[at]; \
+        REG(A).i = t; \
+        NEXT; \
+    }
+DGETITEM(M, M) DGETITEM(M, T) DGETITEM(T, M)
+// (a window: the list R[B], the index R[B+1], the value R[B+2])
+STENCIL(DSETITEM)
+{
+    const W* const x = &REG(B);
+    i64 at;
+    const L* const l = any_list(x[0].u, x[1].u, &at);
+    if (unlikely(l == nullptr))
+        EXIT;
+    static_cast<u64*>(l->data)[at] = x[2].u;
+    t = 0;
+    REG(A).i = 0;
+    NEXT;
+}
+// xs.append(v) of a list of Anys with room (a window: the list, the value)
+STENCIL(DAPPEND)
+{
+    const W* const x = &REG(B);
+    if (unlikely(!is_ref(x[0].u)))
+        EXIT;
+    L* const l = static_cast<L*>(x[0].p);
+    const std::size_t n = l->size;
+    if (unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type) || n == l->capacity))
+        EXIT;
+    static_cast<u64*>(l->data)[n] = x[1].u;
+    l->size = n + 1;
+    t = 0;
+    REG(A).i = 0;
+    NEXT;
+}
+// o.name and o.name = v of an object of the class the instruction's cell holds, a field of type
+// Any; else the helper, which fills the cell
+#define DGETATTR(B_) \
+    STENCIL(DGETATTR_##B_) \
+    { \
+        const Cell* const cell = reinterpret_cast<const Cell*>(H64(J_CELL)); \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls)) { \
+            [[clang::musttail]] return J_SLOW(R, fr, t, f); \
+        } \
+        t = *reinterpret_cast<const i64*>(b + cell->ofs); \
+        REG(A).i = t; \
+        NEXT; \
+    }
+DGETATTR(M) DGETATTR(T)
+STENCIL(DSETATTR)
+{
+    Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls)) {
+        [[clang::musttail]] return J_SLOW(R, fr, t, f);
+    }
+    *reinterpret_cast<i64*>(b + cell->ofs) = REG(C).i;
+    REG(A).i = 0;
+    t = 0;
+    NEXT;
+}
+// DCALL's second: the cell filled for the object in its window, then the call tried again
+// (J_CONT is DCALL itself)
+STENCIL(FILL)
+{
+    if (J_fill(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const u32*>(H64(J_IP)), reinterpret_cast<Cell*>(H64(J_CELL))) == 0)
+        EXIT;
+    FORGET();
+    NEXT;
+}
+// o.m(args) of an object of the class the cell holds, a method that takes its arguments as they
+// are (J_fill says so and fills the cell; else the interpreter makes the call)
+STENCIL(DCALL)
+{
+    Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
+    W* const base = &REG(B);
+    const u64 b = base->u;
+    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls))
+        [[clang::musttail]] return J_SLOW(R, fr, t, f);
+    const char* const callee = static_cast<const char*>(cell->callee);
+    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + cell->end);
+    PUSH(static_cast<u32>(H(N)), clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + cell->args), end));
+}
+
+// an int, a float or a bool into an Any, and back
+#define BOXES(B_) \
+    STENCIL(BOX_INT_##B_) \
+    { \
+        const i64 b = I_##B_(B); \
+        i64 h; \
+        if (unlikely((b & 1) != 0 || __builtin_mul_overflow(b, i64{1} << 15, &h))) \
+            EXIT; \
+        t = static_cast<i64>(int_word(h)); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(BOX_BOOL_##B_) { t = 6 + (I_##B_(B) != 0); REG(A).i = t; NEXT; } \
+    STENCIL(TO_INT_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_int48(b))) \
+            EXIT; \
+        t = payload(b) * 2; \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(TO_FLOAT_##B_) \
+    { \
+        double x; \
+        if (unlikely(!number(U_##B_(B), &x))) \
+            EXIT; \
+        f = x; \
+        REG(A).f = f; \
+        NEXT; \
+    }
+BOXES(M) BOXES(T)
+STENCIL(BOX_FLOAT_M) { t = static_cast<i64>(float_word(REG(B).f)); REG(A).i = t; NEXT; }
+STENCIL(BOX_FLOAT_F) { t = static_cast<i64>(float_word(f)); REG(A).i = t; NEXT; }

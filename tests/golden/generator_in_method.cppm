@@ -7,7 +7,6 @@
 // A generator nested in a method: it may read self, as a closure does.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_in_method;

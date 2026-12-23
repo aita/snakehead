@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file generator_in_method.cppm generator_in_method.py
 0 29 main()
-24 11 def g() -> Iterator[int]:
-30 16 def g(start: int) -> Iterator[int]:
-37 6 class Box:
-60 11 def g() -> Iterator[int]:
-82 16 def g(start: int) -> Iterator[int]:
+23 11 def g() -> Iterator[int]:
+29 16 def g(start: int) -> Iterator[int]:
+36 6 class Box:
+59 11 def g() -> Iterator[int]:
+81 16 def g(start: int) -> Iterator[int]:
 file generator_in_method.impl.cpp generator_in_method.py
 0 29 main()
 27 7 def __init__(self, n: int) -> None:

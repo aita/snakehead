@@ -1617,7 +1617,7 @@ std::string detail::uncaught_message(const BaseException* e)
     else if (any_is_bool(a))
         arg = unbox_bool(a) ? "True" : "False";
     else if (any_is_int(a))
-        arg = std::to_string(unbox_int(a).value());
+        arg = to_text(unbox_int(a));
     else if (any_is_float(a))
         arg = to_text(unbox_float(a));
     else if (a.is_none())

@@ -9,7 +9,6 @@
 // catches it (SPEC.md 4.3).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module constant_raises;

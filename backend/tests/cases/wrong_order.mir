@@ -1,0 +1,10 @@
+; wrong: %x is used above its definition
+fn $f() -> i32 {
+@entry:
+    br @b
+@c:
+    ret %x
+@b:
+    %x = add i32 1, 2
+    br @c
+}

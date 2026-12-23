@@ -25,7 +25,6 @@
 // this repository). Changes: type annotations; the matching by hand; strs alone.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

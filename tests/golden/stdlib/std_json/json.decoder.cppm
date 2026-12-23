@@ -17,7 +17,6 @@
 // the parts of it they use.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

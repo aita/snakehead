@@ -11,7 +11,6 @@
 // method that calls a specialised one instantiates it for the combination's types.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_class_constrained;

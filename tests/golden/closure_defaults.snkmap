@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file closure_defaults.cppm closure_defaults.py
 0 58 main()
-24 15 def g(k: int, m: int = n * 10) -> int:
-34 25 def scaled(x: int, by: int = i + 1) -> int:
-44 32 def add(k: int, extra: int = base * 2) -> int:
-51 35 def later() -> int:
-63 42 def three(a: int, b: int, c: int = 0) -> int:
+23 15 def g(k: int, m: int = n * 10) -> int:
+33 25 def scaled(x: int, by: int = i + 1) -> int:
+43 32 def add(k: int, extra: int = base * 2) -> int:
+50 35 def later() -> int:
+62 42 def three(a: int, b: int, c: int = 0) -> int:
 file closure_defaults.impl.cpp closure_defaults.py
 0 58 main()
 21 7 def trace(label: str, n: int) -> int:

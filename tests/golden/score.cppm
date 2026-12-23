@@ -7,7 +7,6 @@
 // Module variables that functions rebind with `global` (tests/modules/globals).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module score;

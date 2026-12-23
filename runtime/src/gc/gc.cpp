@@ -1365,6 +1365,7 @@ void start_mark(Heap &h, Records &r) noexcept
     /* which shared cycle this mark answers, if one is marking */
     r.mark_cycle = detail::shared_marking.load(std::memory_order_acquire) ? g_cycle.load(std::memory_order_acquire) : 0;
     h.state.marking = true;
+    h.state.mark_asked = false;
     Tracer t = marker(h);
     mark_roots(h, r, t);
 }
@@ -1585,7 +1586,7 @@ std::uint64_t live_floor(const Records &r) noexcept
  * while the shared cycle under way waits for one of this heap. */
 bool mark_due(const Heap &h, const Records &r) noexcept
 {
-    return r.test_mode || h.state.allocated_bytes - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
+    return r.test_mode || h.state.mark_asked || h.state.allocated_bytes - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
 }
 
 std::int64_t steady_now(void *) noexcept

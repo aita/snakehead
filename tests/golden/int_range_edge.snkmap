@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file int_range_edge.cppm int_range_edge.py
-24 34 def gen(a: int, b: int) -> Iterator[int]:
+23 34 def gen(a: int, b: int) -> Iterator[int]:
 file int_range_edge.impl.cpp int_range_edge.py
 34 35 for i in range(a, b):
 43 36 yield i

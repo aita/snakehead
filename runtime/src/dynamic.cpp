@@ -84,6 +84,17 @@ bool float_binary(Op op, double a, double b, Any& out)
     }
 }
 
+// an int against a float, exactly: -1, 0, 1, or 2 when unordered. (Not cmp3_, which compares a
+// u64 with a float: a negative int was read as a large one.)
+int int_float_cmp(Int i, double d)
+{
+#if SNAKEHEAD_BIGINT
+    return detail::compare_exact(i, d);
+#else
+    return detail::compare_exact(i.value(), d);
+#endif
+}
+
 // -1, 0, 1 for two numbers, 2 when unordered (a nan)
 int num_cmp(const Any& a, const Any& b)
 {
@@ -92,9 +103,11 @@ int num_cmp(const Any& a, const Any& b)
         return x < y ? -1 : (x > y ? 1 : 0);
     }
     if (is_intlike(a))
-        return cmp3_(int_val(a), b.float_value());
-    if (is_intlike(b))
-        return cmp3_(a.float_value(), int_val(b));
+        return int_float_cmp(int_val(a), b.float_value());
+    if (is_intlike(b)) {
+        const int r = int_float_cmp(int_val(b), a.float_value());
+        return r == 2 ? 2 : -r;
+    }
     const double x = a.float_value(), y = b.float_value();
     if (x != x || y != y)
         return 2;
@@ -243,7 +256,7 @@ bool unary(Op op, const Any& a, Any& out)
         out = Any::of_bool(k == Kind::None ? false
                            : k == Kind::Float ? a.float_value() != 0.0
                            : k == Kind::Str ? str_of(a).size().value() != 0
-                           : int_of(a) != 0);
+                           : int_val(a) != Int(0));
         return true;
     case Op::Str:
     case Op::Repr:
@@ -464,19 +477,19 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
         case 'd':
         case 'i':
         case 'u': {
-            std::int64_t x = 0;
+            Int x;
             if (is_intlike(v))
-                x = int_of(v);
+                x = int_val(v);
             else if (v.kind() == Kind::Float) {
                 const double f = v.float_value();
                 if (std::isnan(f))
                     fault(FaultKind::ValueError, "cannot convert float NaN to integer");
                 if (std::isinf(f))
                     fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
-                x = static_cast<std::int64_t>(f);
+                x = snakehead::to_int(f);
             } else
                 type_error(std::string("%") + conv + " format: a real number is required, not " + type_name(v));
-            out += std::string(format_int(Int(x), numeric_spec('d')).view());
+            out += std::string(format_int(x, numeric_spec('d')).view());
             break;
         }
         case 'x':
@@ -3229,7 +3242,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any::of_int(digits ? round_int_digits(int_val(x[0]), Int(need_int(nd))) : int_val(x[0]));
         if (x[0].kind() == Kind::Float)
             return digits ? Any::of_float(round_float_digits(x[0].float_value(), Int(need_int(nd))))
-                          : Any::of_int(round_float(x[0].float_value()).value());
+                          : Any::of_int(round_float(x[0].float_value()));
         if (Any r; dunder(x[0], "__round__", &nd, given ? 1 : 0, r))
             return r;
         type_error(std::string("type ") + type_name(x[0]) + " doesn't define __round__ method");
@@ -3264,7 +3277,9 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (name == "hex" || name == "oct" || name == "bin") {
         only({});
         arity(1, 1);
-        return of_str(format_int(Int(need_int(x[0])), name == "hex" ? "#x" : name == "oct" ? "#o" : "#b"));
+        if (!is_intlike(x[0]))
+            (void)need_int(x[0]);   // (its TypeError)
+        return of_str(format_int(int_val(x[0]), name == "hex" ? "#x" : name == "oct" ? "#o" : "#b"));
     }
     not_yet("the built-in " + std::string(name) + "() of dynamic code");
 }
@@ -3277,8 +3292,8 @@ std::string text(const Any& a, bool as_str)
         return std::string(str_of(a).view());
     if (Any r; as_str && dunder(a, "__str__", nullptr, 0, r))
         return raised() ? std::string() : std::string(str_of(r).view());
-    if (as_str && !known(a) && a.object() != nullptr && is_subtype(a.type(), &BaseException::descriptor))
-        return std::string(exception_str(static_cast<const BaseException*>(a.object())).view());
+    if (as_str && any_is_object<BaseException>(a))   // (its message; repr_into's is ValueError('...'))
+        return std::string(exception_str(static_cast<BaseException*>(a.object())).view());
     std::string out;
     repr_into(out, a, 0);
     return out;

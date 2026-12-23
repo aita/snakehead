@@ -336,6 +336,7 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
+    std::uint64_t separator_room = 0;
     snakehead::list<snakehead::str> out_ = this->out_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(items), decltype(level),
               snakehead::list<snakehead::str>, snakehead::str, std::variant<snakehead::str,
@@ -359,6 +360,7 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
     }
     out_.append("[");
     snakehead::shadow::safe_point();
+    separator_room = 0;
     snakehead::str separator = item_separator;
     snakehead::shadow::root<4>(snk_roots_, separator);
     std::variant<snakehead::str, std::monostate> indent = this->indent;
@@ -368,7 +370,11 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
         snakehead::shadow::root<6>(snk_roots_, newline);
         snakehead::shadow::root<5>(snk_roots_, indent);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, separator += newline);
+        snakehead::shadow::root<4>(snk_roots_,
+                                   separator = snakehead::own::append(separator, separator_room, newline));
+        snakehead::shadow::root<6>(snk_roots_, newline);
+        snakehead::shadow::root<4>(snk_roots_, separator);
+        snakehead::shadow::safe_point();
         out_.append(newline);
         snakehead::shadow::root<6>(snk_roots_, newline);
         snakehead::shadow::safe_point();
@@ -382,7 +388,7 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
         if (first) {
             first = false;
         } else {
-            out_.append(separator);
+            out_.append(snakehead::own::share(separator, separator_room));
             snakehead::shadow::root<4>(snk_roots_, separator);
         }
         value(o, level + 1);
@@ -405,6 +411,7 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
+    std::uint64_t separator_room = 0;
     snakehead::list<snakehead::str> out_ = this->out_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(items), decltype(level),
               snakehead::list<snakehead::str>, snakehead::str, std::variant<snakehead::str,
@@ -429,6 +436,7 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
     }
     out_.append("{");
     snakehead::shadow::safe_point();
+    separator_room = 0;
     snakehead::str separator = item_separator;
     snakehead::shadow::root<4>(snk_roots_, separator);
     std::variant<snakehead::str, std::monostate> indent = this->indent;
@@ -438,7 +446,11 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
         snakehead::shadow::root<6>(snk_roots_, newline);
         snakehead::shadow::root<5>(snk_roots_, indent);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<4>(snk_roots_, separator += newline);
+        snakehead::shadow::root<4>(snk_roots_,
+                                   separator = snakehead::own::append(separator, separator_room, newline));
+        snakehead::shadow::root<6>(snk_roots_, newline);
+        snakehead::shadow::root<4>(snk_roots_, separator);
+        snakehead::shadow::safe_point();
         out_.append(newline);
         snakehead::shadow::root<6>(snk_roots_, newline);
         snakehead::shadow::safe_point();
@@ -472,7 +484,7 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
             if (first) {
                 first = false;
             } else {
-                out_.append(separator);
+                out_.append(snakehead::own::share(separator, separator_room));
                 snakehead::shadow::root<4>(snk_roots_, separator);
             }
             string(k);

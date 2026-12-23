@@ -14,7 +14,6 @@
 // a nan in a small list: corpus_test skips it under an older CPython (the oracle's 3.12).
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

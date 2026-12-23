@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file type_aliases.cppm type_aliases.py
 0 83 main()
-52 5 class Ship:
-64 10 class Box[T]:
-77 11 def __init__(self, item: T) -> None:
-82 12 self.item = item
-f 78 83 11 __init__
+51 5 class Ship:
+63 10 class Box[T]:
+76 11 def __init__(self, item: T) -> None:
+81 12 self.item = item
+f 77 82 11 __init__
 file type_aliases.impl.cpp type_aliases.py
 0 83 main()
 24 6 def __init__(self, name: str) -> None:

@@ -123,7 +123,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   (`tests/corpus_test.py`, `RESERVED_FLAGS`), and the golden test fails on such an identifier in
   a golden file (`tests/golden_test.py`, `reserved_identifiers`). The scheme, all in
   `Semantic.Names`: the C++ names that begin with `snk_` are the compiler's (`snk_h_`, its own
-  names; `snk_u_`, escaped Python names) and the runtime's (`snk_ret_`, `snk_fn_`, `snk_onward_` of
+  names; `snk_u_`, escaped Python names) and the runtime's (`snk_ret_`, `snk_fn_`, `snk_named_`, `snk_onward_` of
   `snakehead/check.hpp`'s frame macros), and every Python name beginning with `snk_` is escaped,
   so none of them meets a program's name. `Names.spell` writes a name without `__` and without a
   leading underscore, one to one: an underscore after a letter or digit stays, any other is `Zu`,

@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file arcade.cppm arcade/__init__.py
 file arcade.impl.cpp arcade/__init__.py
 file arcade.board.cppm arcade/board.py
-20 5 class Board:
+19 5 class Board:
 file arcade.board.impl.cpp arcade/board.py
 21 6 def __init__(self) -> None:
 28 7 self.cells: list[int] = []

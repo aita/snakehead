@@ -14,7 +14,6 @@
 // this repository). Changes: type annotations; unescape() by hand.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

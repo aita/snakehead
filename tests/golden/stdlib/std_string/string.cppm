@@ -23,7 +23,6 @@
 // dict-only positional signature, and the subclass recompilation left out.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"

@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file keyboard_interrupt.cppm keyboard_interrupt.py
-22 6 class Stop(KeyboardInterrupt):
+21 6 class Stop(KeyboardInterrupt):
 file keyboard_interrupt.impl.cpp keyboard_interrupt.py
 34 10 def work(n: int) -> int:
 39 11 total = 0

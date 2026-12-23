@@ -63,10 +63,12 @@ def main() -> int:
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
     groups.append(("tests/ranges", sorted((ROOT / "tests" / "ranges").glob("*.py")), ROOT / "tests" / "ranges", []))
-    # snakehead.ffi's programs, against stubs of the modules cffi generates (tests/ffi/typing;
+    # snakehead.ffi's programs, against stubs of the modules cffi generates (tests/ffi/stubs;
     # the build files are CPython's, read by the compiler, not programs)
     ffi_dir = ROOT / "tests" / "ffi"
-    groups.append(("tests/ffi", sorted(p for p in ffi_dir.glob("*.py") if not p.name.endswith("_build.py")), ffi_dir, [ffi_dir / "typing"]))
+    groups.append(("tests/ffi", sorted(p for p in ffi_dir.glob("*.py") if not p.name.endswith("_build.py")), ffi_dir, [ffi_dir / "stubs"]))
+    # and one written without hints, with those inference writes
+    groups.append(("tests/ffi/untyped", [ffi_dir / "untyped" / "annotated.py"], ffi_dir / "untyped", [ffi_dir / "stubs"]))
     # the programs that must stop with a fault: valid programs too, each from its own directory,
     # against the stubs their .snkstub files write (which may be another test's)
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):

@@ -7,7 +7,6 @@
 // bytes and bytearray: literals, constructors, operators, iteration and printing.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 

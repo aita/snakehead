@@ -8,7 +8,6 @@
 // decision; each a small function.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>

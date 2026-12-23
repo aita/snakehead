@@ -113,6 +113,12 @@ module Hidden = struct
   let is_reflect_value name =
     List.exists (fun p -> String.starts_with ~prefix:(h p) name) [ "rmeth_value_"; "ftype_value_"; "tcall_value_" ]
 
+  (* local [k] of an operation on a cdata (Cdata_check): the values of an initializer, what they
+     are stored into *)
+  let cdata k (loc : A.loc) = h (Printf.sprintf "cdata%d_%d_%d" k loc.line loc.col)
+
+  let cdata_cpp k (loc : A.loc) = Names.cpp (cdata k loc)
+
   (* argument [k] of "...".format(...), evaluated once before the formatting *)
   let arg k = h (Printf.sprintf "arg%d" k)
 
@@ -290,9 +296,12 @@ let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8
    in full are gone, as mypy narrows it. *)
 let match_narrowing : (A.expr * (int * ty) list) list ref = ref []
 
-(* The C functions of the generated modules the module imports (snakehead.ffi): host functions
-   of the module, by the generated module's name and the function's (Check.import_cffi). *)
-let cffi_funcs : (string * string, func) Hashtbl.t = Hashtbl.create 8
+(* The C functions of the generated modules each module imports (snakehead.ffi): host functions
+   of the importing module, by its C++ name, the generated module's and the function's
+   (Check.import_cffi). A body is checked with its own module's ([cur_mod]), also where another
+   module's call asks for it (an unhinted function's instance). A module's are made anew each
+   time its check starts (Check.module_phases). *)
+let cffi_funcs : (string * string * string, func) Hashtbl.t = Hashtbl.create 8
 
 (* In an import cycle, the method closures of a class another module's check followed
    (Check.ensure_fields) before the class's own module checked its bodies: they belong to the
@@ -300,7 +309,6 @@ let cffi_funcs : (string * string, func) Hashtbl.t = Hashtbl.create 8
 let foreign_method_closures : (string, (func * cls) list) Hashtbl.t = Hashtbl.create 4
 
 let reset_module () =
-  Hashtbl.reset cffi_funcs;
   mctx.closures <- [];
   mctx.method_closures <- [];
   mctx.lifted <- [];

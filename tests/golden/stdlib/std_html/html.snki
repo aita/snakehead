@@ -7,4 +7,4 @@ def _name(s: str) -> str: may raise KeyError; may allocate; escapes s
 def _digits(s: str, start: int, base: int) -> tuple[int, int]: may raise IndexError; may allocate; escapes start
 def unescape(s: str) -> str: may raise IndexError, KeyError, ValueError; may allocate; escapes s
 def $init() -> None: may raise RuntimeError, ValueError; may allocate
-cpp-interface 063dd69b78075e8011d1921385812493
+cpp-interface 52ca5c3d999db7055bcd0041bf549e0b

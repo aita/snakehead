@@ -8,7 +8,6 @@
 // tests of it are run by tests/cpython_lib_test.py).
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

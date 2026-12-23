@@ -53,15 +53,15 @@ l 207 211
 212 98 try:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 file features_exceptions_generators.cppm features_exceptions_generators.py
-56 12 class AppError(Exception):
-64 16 class NotFound(AppError):
-76 22 class Session:
-100 37 @contextmanager
-141 89 def counter(n: int) -> Generator[int, int, str]:
-166 100 def cleanup(n: int) -> Generator[int, None, None]:
-207 108 def inner(n: int) -> Iterator[int]:
-234 113 def outer(n: int) -> Iterator[int]:
-258 119 def throwing() -> Generator[int, None, None]:
+55 12 class AppError(Exception):
+63 16 class NotFound(AppError):
+75 22 class Session:
+99 37 @contextmanager
+140 89 def counter(n: int) -> Generator[int, int, str]:
+165 100 def cleanup(n: int) -> Generator[int, None, None]:
+206 108 def inner(n: int) -> Iterator[int]:
+233 113 def outer(n: int) -> Iterator[int]:
+257 119 def throwing() -> Generator[int, None, None]:
 file features_exceptions_generators.impl.cpp features_exceptions_generators.py
 40 17 def __init__(self, key: str) -> None:
 48 18 super().__init__("missing " + key)

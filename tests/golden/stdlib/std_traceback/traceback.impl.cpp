@@ -245,6 +245,8 @@ namespace snk::traceback {
 // StackSummary.format_frame_summary, without colours or carets.
 snakehead::str _format_frame(FrameSummary* frame)
 {
+    std::uint64_t row_room = 0;
+    row_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(frame), snakehead::str, std::variant<snakehead::str,
               std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, frame);
@@ -256,12 +258,13 @@ snakehead::str _format_frame(FrameSummary* frame)
     if (line.index() != 1 && (*std::get_if<0>(&line)).strip() != "") {
         snakehead::shadow::root<2>(snk_roots_, line);
         snakehead::shadow::root<1>(snk_roots_,
-                                   row += snakehead::format("    ", (*std::get_if<0>(&line)).strip(), "\n"));
+                                   row = snakehead::own::append(row, row_room, snakehead::format("    ", (*std::get_if<0>(&line)).strip(), "\n")));
         snakehead::shadow::root<2>(snk_roots_, line);
+        snakehead::shadow::root<1>(snk_roots_, row);
     } else {
         snakehead::shadow::root<2>(snk_roots_, line);
     }
-    return row;
+    return snakehead::own::share(row, row_room);
 }
 
 // L161: def _repeated(count: int) -> str:
