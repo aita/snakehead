@@ -3488,7 +3488,12 @@ and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
   | _ -> error loc "frozenset.%s() is not supported" attr
 
 and builtin_sorted fs loc args kws =
-  match List.map as_seq_keys (simple_args fs loc "sorted" (List.map (as_list_arg fs) args) [] 1) with
+  match args with
+  | [ a ] when kws <> [] -> taken_after fs loc a (List.map (fun (k : A.keyword) -> k.value) kws) (fun a -> sorted_of fs loc [ a ] kws)
+  | _ -> sorted_of fs loc (List.map (as_list_arg fs) args) kws
+
+and sorted_of fs loc args kws =
+  match List.map as_seq_keys (simple_args fs loc "sorted" args [] 1) with
   | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
   | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
@@ -3539,7 +3544,12 @@ and builtin_sum fs loc args (kws : A.keyword list) =
     | [ a ], [ { arg = Some "start"; value; _ } ] -> [ a; value ]
     | _, [] -> args
     | _ -> error loc "sum() takes only start=... as a keyword" in
-  match List.map (fun a -> as_seq (check_expr fs a)) (match args with a :: rest -> as_list_arg fs a :: rest | [] -> []) with
+  match args with
+  | a :: rest -> taken_after fs loc a rest (fun a -> sum_of fs loc (a :: rest))
+  | [] -> sum_of fs loc []
+
+and sum_of fs loc args =
+  match List.map (fun a -> as_seq (check_expr fs a)) args with
   | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime (CFunc "snakehead::list_sum")) TInt loc [ x ]
   | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x); ({ ty = TFloat; _ } as s) ] ->
@@ -5596,7 +5606,8 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
      | A.GeneratorExp _, Some _ ->
        error a.loc "%s() of a generator expression with key= is not supported yet: CPython calls the key between the elements (pass a list comprehension)" which
      | _ -> ());
-    let xs = as_seq (check_expr fs (as_list_arg fs a)) in
+    taken_after fs loc a (List.map (fun (k : A.keyword) -> k.value) kws) @@ fun a ->
+    let xs = as_seq (check_expr fs a) in
     let t = match xs.ty with TList t -> t | t -> error a.loc "%s() of a %s is not supported yet" which (ty_name t) in
     let key_x = Option.map (fun (k : A.keyword) -> key_fn fs t k.value) !key in
     let default_x, ty = match !default with
@@ -8657,6 +8668,48 @@ and as_list_arg fs (e : A.expr) =
     let v = A.mk (A.Name Hidden.elt) e.loc in
     { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
   | _ -> e
+
+(* The elements of a builtin's argument [e] that it takes at once (as_list_arg), where [others],
+   its other arguments, are evaluated before it takes them, as CPython evaluates a call's
+   arguments first: max(gen(), default=f()). Gives [build] the argument and its position in the
+   order of evaluation's; the iterable is made first, held where making it may have an effect. *)
+and taken_after fs loc (e : A.expr) (others : A.expr list) (build : A.expr -> expr) : expr =
+  let rec quiet (x : A.expr) = match x.desc with
+    | A.Constant _ | A.Name _ | A.Lambda _ -> true
+    | A.Attribute (o, _) -> quiet o
+    | A.Tuple xs | A.List xs | A.Set xs -> List.for_all quiet xs
+    | A.UnaryOp (_, x) -> quiet x
+    | A.Call ({ desc = A.Name n; _ }, xs, kws) ->
+      builtin_name fs n && List.mem n [ "range"; "enumerate"; "zip"; "reversed"; "map"; "filter"; "iter"; "len" ]
+      && List.for_all quiet xs && List.for_all (fun (k : A.keyword) -> quiet k.value) kws
+    | A.Call ({ desc = A.Attribute (o, ("items" | "keys" | "values")); _ }, [], []) -> quiet o
+    | _ -> false in
+  let constant (x : A.expr) = match x.desc with A.Constant _ | A.Lambda _ | A.UnaryOp (_, { desc = A.Constant _; _ }) -> true | _ -> false in
+  let taken = match e.desc with A.GeneratorExp _ -> true | _ -> iterator_arg fs e in
+  if (not taken) || List.for_all constant others then build (as_list_arg fs e)
+  else begin
+    let last (c : expr) = match c.e with
+      | Call (f, args, order) -> { c with e = Call (f, args, List.filter (fun i -> i <> 0) order @ [ 0 ]) }
+      | _ -> c in
+    let source = match e.desc with A.GeneratorExp (_, g :: _) -> g.A.iter | _ -> e in
+    if quiet source then last (build (as_list_arg fs e))
+    else begin
+      let x = check_expr fs source in
+      let name = Hidden.taken loc in
+      Hashtbl.replace fs.local_names name ();
+      let var = new_var name x.ty in
+      Hashtbl.replace fs.vars name var;
+      let first = mk_stmt (Assign (var, x)) loc in   (* (made first: a statement's id is in the program's order) *)
+      let held = a_name name source.loc in
+      let e = match e.desc with
+        | A.GeneratorExp (v, g :: gs) -> { e with desc = A.GeneratorExp (v, { g with iter = held } :: gs) }
+        | _ -> held in
+      let call = last (build (as_list_arg fs e)) in
+      let res = new_var (Hidden.taken_items loc) call.ty in
+      Hashtbl.replace fs.vars (Hidden.taken_items loc) res;
+      { call with e = Comp ([ first; mk_stmt (Assign (res, call)) loc ], res) }
+    end
+  end
 
 (* A tuple display whose items a builtin takes at once, list((a, b)), as the list display *)
 and display_as_list (e : A.expr) =
