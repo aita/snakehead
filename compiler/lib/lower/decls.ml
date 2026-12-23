@@ -1659,6 +1659,14 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
         | _ -> []) m.items with
     | [] -> pieces
     | ts -> pieces @ [ (true, C.DBlank :: List.concat_map (fun t -> [ C.DText t; C.DBlank ]) ts) ] in
+  (* what C calls of the module's functions (snakehead.ffi's extern "Python"), after them *)
+  let pieces =
+    let cpp_name n = match List.find_map (function IFunc f when f.name = n -> Some (func_cpp f) | _ -> None) m.items with
+      | Some c -> c
+      | None -> failwith "internal error: a callback's function" in
+    match Ffi_cpp.callbacks m.mod_name ~cpp_name with
+    | [] -> pieces
+    | ds -> pieces @ [ (false, ds) ] in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function
     | [] -> []
