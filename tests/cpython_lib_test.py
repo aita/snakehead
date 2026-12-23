@@ -139,6 +139,22 @@ SUITES: dict[str, Suite] = {
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    "pprint": Suite(["test_pprint.py"], changes=[
+        (r"\bio\.StringIO\b", "unittest.StringIO"), (r"(?m)^ +self.*\beval\(.*$", ""), (r"(?m)^    @cpython_only$", ""),
+        (r" 2j, | -6\.-6\.j,|b\"def\",|bytearray\(b\"ghi\"\), | \.\.\.,", " "), (r"int, pprint, pprint\.isrecursive", "int, pprint.isrecursive"),
+        (r'(?s)expected = """\\\n([^"]*)"""\n        o = eval\(expected\)', r'expected = """\\\n\1"""\n        o = (\1)')], not_run={
+        **{f"QueryTestCase.test_{t}": COLLECTIONS for t in (
+            "ordered_dict", "mapping_proxy", "default_dict", "counter", "chainmap", "deque", "user_dict", "user_list", "user_string")},
+        **{f"QueryTestCase.test_{t}": "lays out a dataclass, which is its repr() here" for t in (
+            "empty_dataclass", "small_dataclass", "larger_dataclass", "dataclass_with_repr", "dataclass_no_repr", "recursive_dataclass", "cyclic_dataclass")},
+        **{f"QueryTestCase.test_{t}": "types.SimpleNamespace" for t in (
+            "empty_simple_namespace", "small_simple_namespace", "simple_namespace", "simple_namespace_subclass")},
+        **{f"QueryTestCase.test_{t}": "derives a class from a built-in type" for t in (
+            "container_repr_override_called", "basic_line_wrap", "integer", "set_reprs", "sort_unorderable_values", "width")},
+        "QueryTestCase.test_bytes_wrap": BYTES, "QueryTestCase.test_bytearray_wrap": BYTES,
+        "QueryTestCase.test_lazy_import": "starts CPython as a process", "QueryTestCase.test_same_as_repr": "a module as a value",
+        "QueryTestCase.test_stdout_is_None": "needs contextlib.redirect_stdout()", "QueryTestCase.test_init": "a call that is an error when compiling",
+    }),
     "shlex": Suite(["test_shlex.py"], changes=[(r"\bio\.StringIO\b", "unittest.StringIO"),
                                                 (r"(?ms)^if not getattr\(shlex.*(?=^if __name__)", "")], not_run={
         "ShlexTest.testSplitNone": "split() takes a str: the error is Snakehead's TypeError",

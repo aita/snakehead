@@ -3496,7 +3496,8 @@ void not_supported(const char* what) { not_yet(what); }
 
 bool repr_dynamic(std::string& out, const Any& a)
 {
-    if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !is_native_bound(a) && !is_func(a) && !has_table(a))
+    if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !is_native_bound(a) && !is_func(a)
+        && !(has_table(a) && find_member(a, "__repr__").method != nullptr))   // (object's own repr is the caller's)
         return false;
     repr_into(out, a, 0);
     return true;

@@ -1154,7 +1154,7 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   C++ tables leave out those of immutable types). `x.__class__` is `type(x)`.
 - **`__eq__`, `__hash__` and `__repr__` that raise** exceptions of the program's, in dynamic code.
 - **`"%(name)s" % d`**, `self.x = x = {}` (one new container for several targets), `a, _, _, b = v`,
-  `range()` of a step known when it runs, typed strs, lists and tuples sliced by Anys, objects
+  `range()` of a step known when it runs, a loop over a tuple of several types, typed strs, lists and tuples sliced by Anys, objects
   with `__iter__` unpacked, generator functions as values, and defaults of `int | None`.
 - **`s.format(...)` and `s.format_map(d)`** of a format known when it runs, class attributes read
   through the class (`C.x`, a module's `m.C.x`), and a class attribute's value that reads the ones

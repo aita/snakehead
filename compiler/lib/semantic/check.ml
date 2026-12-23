@@ -7073,6 +7073,7 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
         match List.find_opt (fun c -> List.for_all (fun u -> assignable ~target:c u) some) some with
         | Some c when List.mem TNone tys ->
           if is_reference c then TOptional c else union_ty iter.loc [ (iter.loc, c); (iter.loc, TNone) ]
+        | _ when dyn_boxable xs -> TAny
         | _ ->
           error iter.loc
             "iterating a tuple whose items have no one type (%s): the loop variable needs one; write the items as a list of a declared type (CPython would run it)"

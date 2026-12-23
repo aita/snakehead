@@ -1,0 +1,11 @@
+snakehead-interface 1
+module std_pprint (std_pprint.py)
+imports pprint
+class Lines: heap
+  field parts: list[str]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def write(text: str) -> int: may raise RecursionError; may allocate; escapes text
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+cpp-interface c2faa510b4a323a7670dd27cf9ef546e

@@ -268,6 +268,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   running it (or takes them from `--lib DIR`), makes a program of dynamic code of each test
   method, with the assertions of `tests/cpython_lib/unittest.py`, and runs it on the register VM
   and, with `--cpp`, through the C++ path. A test that is not run is named there with its reason.
+- **Modules that wait for others**: `configparser` (`re`, `ChainMap`), `tomllib` (`re`, `datetime`),
+  `argparse` (`re`; it also reads `os` and `gettext`), `urllib.parse` (`namedtuple`, bytes as Anys,
+  `re` in a few functions), `html.parser` and `textwrap.wrap` (`re`), and the dates of `calendar`
+  (`datetime`).
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
@@ -362,6 +366,7 @@ module was the root.
 | `difflib` | `SequenceMatcher`, `Match`, `Differ`, `ndiff`, `unified_diff`, `context_diff`, `restore`, `get_close_matches`, `HtmlDiff` and the junk tests (dynamic tier: CPython's own code; 27 of its 38 tests, the others named with their reasons in `tests/cpython_lib_test.py`) | `get_opcodes` and `get_matching_blocks` give typed code a copy each time; a `Match` is an object of its own, not a tuple; `get_close_matches` takes strs; the charsets of `make_file` are utf-8, us-ascii and iso-8859-1 | indexing or unpacking a `Match` in typed code (read `a`, `b` and `size`) | `diff_bytes` (bytes as Anys) |
 | `fractions` | `Fraction` of ints, floats, strs and Fractions: its operators, comparisons, hash, formats and `limit_denominator` (dynamic tier: CPython's own code; 25 of its 50 tests, most others need `decimal`, `complex`, the `numbers` module's classes or classes derived from `int`) | an operator's result to typed code is an Any (`narrow(Fraction, a + b)`); `from_float` and `from_number` are reached by dynamic code alone; no `__slots__` | overloaded methods (the operators' types); class methods | `numbers`, `decimal` |
 | `html` | `escape`, `unescape`, `html.entities` (typed; `unescape` without `re`; all of `test_html`) | | | `html.parser` (it reads with `re`) |
+| `pprint` | `pprint`, `pp`, `pformat`, `saferepr`, `isreadable`, `isrecursive`, `PrettyPrinter` (dynamic tier: CPython's own code; 13 of its 45 tests, most others print `collections`, dataclasses or classes derived from built-in types) | dicts, lists, tuples, sets and strs are laid out; a dataclass is its `repr()` on one line; no stream is `print()` | what no Any holds (a `dict[str, int]`: build it as a `dict[str, Any]`) | the types of `collections` |
 | `shlex` | `split`, `join`, `quote`, `shlex` (dynamic tier: CPython's own code; 15 of its 19 tests) | `split` and `quote` take a str; no standard input to read by default; `sourcehook` opens no file (override it) | a loop over a `shlex` in typed code (objects with `__iter__`: call `get_token()`) | |
 | `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
 | `statistics` | `median_low`, `median_high`, `mode`, `multimode`, `fmean`, `StatisticsError` (a `stdlib/` module) | `mode` and `multimode` take the values a dict keys on (ints, floats, strs, bools), not every hashable value; `fmean` has no weights | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `median` (an int or a float result: overloads), `quantiles` (a type by the arguments) | |
