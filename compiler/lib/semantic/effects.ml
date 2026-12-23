@@ -1062,10 +1062,11 @@ let int_held_or_small bk (c : bcpp) =
 
 (* the operations that make a new int: 2.3's table, int(), round(), sum(), divmod(), abs(),
    pow(), an int of a fixed-width value, a host function's int; not min, max, a conditional
-   expression, a copy, a read or a comparison *)
+   expression, a copy, a read or a comparison, nor a constant expression, whose value is in the
+   program's data (Lexpr.big_literal, int_constant) *)
 let makes_int (e : expr) =
   match e.e with
-  | Arith _ | Neg _ -> is_int_result e.ty
+  | Arith _ | Neg _ -> is_int_result e.ty && not (Types.int_folded e)
   | Widen y -> is_int_result e.ty && not (is_int_result y.ty)
   | Call (Builtin { bk = DivMod TInt; _ }, _, _) -> true
   | Call (Builtin { bk; info = { bcall; _ } }, _, _) -> is_int_result e.ty && not (int_held_or_small bk bcall)
@@ -1093,6 +1094,47 @@ let big_int_site (e : expr) =
       | Call (Builtin { info = { bcall = CFunc ("snakehead::math::floor" | "snakehead::math::ceil" | "snakehead::math::trunc"); _ }; _ }, _, _) -> true
       | _ -> false in
     Option.map (fun why -> site e.loc (if of_float then "makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)" else why)) (big_range r)
+
+(* A local held as a machine integer whose range goes past the small ints: an int of any size made
+   of its value is a big one where the value is (C9b), so it is not the read of the local that makes one but the
+   store, the call or the return that takes it as an int *)
+let boxed_local (x : expr) =
+  match x.e, !cur_ranges with
+  | Local v, Some r when !Syntax.Int_mode.bigint && v.vty = TInt -> (
+    match Ranges.local (Lazy.force r) v with
+    | Some { Ranges.held = Ranges.H64; range; _ } when not (Ranges.in_small range) ->
+      Some (site x.loc (Printf.sprintf "makes a big int, which allocates, of `%s`, held as a machine integer whose range ([%s, %s]) goes past the small ints"
+                          v.vname (Ranges.show_bound range.lo) (Ranges.show_bound range.hi)))
+    | _ -> None)
+  | _ -> None
+
+(* ... what an expression or a statement takes as an int (the operands of an operator and of a comparison are
+   the machine integer) *)
+let boxed_in (e : expr) =
+  match e.e with
+  | IfExp (_, a, b) -> first_of boxed_local [ a; b ]
+  | Call ((Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
+          | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod _; _ }; _ }), xs, _) -> first_of boxed_local xs
+  | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, xs, _) when List.exists (fun p -> String.starts_with ~prefix:("snakehead::" ^ p) f) [ "min"; "max" ] ->
+    first_of boxed_local xs
+  | _ -> None
+
+let boxed_by (s : stmt) =
+  match s.s with
+  | SetField _ | SetIndex _ | Return _ -> first_of boxed_local (stmt_exprs s)
+  | Assign (v, x) when (match !cur_ranges with
+      | Some r -> (match Ranges.local (Lazy.force r) v with Some { Ranges.held = Ranges.H64; _ } -> false | _ -> true)
+      | None -> true) -> boxed_local x
+  | _ -> None
+
+(* Whether a loop over a range may give ints past the small ones, which its own step makes: from a small start and
+   by a step of 32 bits it would have to run 2**30 times first. (@noalloc does not count them: SPEC.md 4.5.) *)
+let range_makes (s : stmt) =
+  match s.s, !cur_ranges with
+  | ForRange (_, a, b, step, _), Some r when !Syntax.Int_mode.bigint ->
+    let small x = Ranges.in_small (Ranges.of_expr (Lazy.force r) x) in
+    not (small a && (small b || Int64.abs step < 0x1_0000_0000L))
+  | _ -> false
 
 (* The type parameters in scope where a body is looked at. *)
 let cur_tparams : Syntax.Ast.type_param list ref = ref []
@@ -1157,7 +1199,7 @@ let rec printed_plainly (t : ty) =
 let rec expr_unsafe (e : expr) : unsafe option =
   first (expr_unsafe_ e) (lazy (first (runtime_calls_unsafe e) (lazy (match e.e with
       | Arith _ | Neg _ -> first (big_int_site e) (lazy (constrained_site e.loc e.ty))
-      | _ -> big_int_site e))))
+      | _ -> first (boxed_in e) (lazy (big_int_site e))))))
 
 and expr_unsafe_ (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
@@ -1228,7 +1270,7 @@ and stmt_unsafe (s : stmt) =
     in
     Option.bind x (fun x -> first_of (fun y -> Option.bind (expr_unsafe y) (fun u -> if not_allocation u then Some u else None)) (children x))
   | _ ->
-    first (first_of expr_unsafe (stmt_exprs s)) (lazy (
+    first (first (first_of expr_unsafe (stmt_exprs s)) (lazy (boxed_by s))) (lazy (
       match s.s with
       | AugLocal (v, _, _) -> aug_site s v.vty
       | AugField (_, _, f, _, _) -> aug_site s f.fty
@@ -2021,7 +2063,10 @@ and stmt_calls_step (s : stmt) =
 
 (* Whether a statement's own operation, not the statements in it, may allocate something other than an int
    (which the lowering marks itself): what the shadow stack's pass asks of a loop's step. *)
-let stmt_makes (s : stmt) =
+let stmt_makes ranges (s : stmt) =
+  let saved_ranges = !cur_ranges in
+  cur_ranges := Some ranges;
+  Fun.protect ~finally:(fun () -> cur_ranges := saved_ranges) @@ fun () ->
   let own () = first_of expr_unsafe (stmt_exprs s) <> None in
   let saved = !for_steps in
   for_steps := true;
@@ -2034,18 +2079,21 @@ let stmt_makes (s : stmt) =
 
 (* Whether a call may allocate, an int too: what the lowering reads of a callee beside the steps *)
 let func_allocates (f : func) =
-  let r = f.unsafe <> None in
+  let r = f.unsafe <> None || func_steps f in
   Facts.note "allocates" (fact_func_key f) (fun () -> fact_bool r); r
 let virtual_allocates (m : meth) =
-  let r = meth_unsafe Syntax.Ast.no_loc m <> None in
+  let r = meth_unsafe Syntax.Ast.no_loc m <> None || virtual_steps m in
   Facts.note "allocates" (meth_key m) (fun () -> fact_bool r); r
+
+(* (a loop over a range in it too) *)
+let rec loop_makes (s : stmt) = range_makes s || List.exists (List.exists loop_makes) (stmt_blocks s)
 
 let rec stmt_reaches_step (s : stmt) =
   stmt_calls_step s
   || match s.s with
   | While _ | ForRange _ | ForList _ | ForIter _ ->
     for_steps := false;
-    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None)
+    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None || loop_makes s)
   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | Return _ | Break | Continue
   | Pass | Raise _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ ->
     stmt_unsafe s <> None || List.exists (List.exists stmt_reaches_step) (stmt_blocks s)

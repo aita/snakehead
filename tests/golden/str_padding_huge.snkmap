@@ -20,18 +20,18 @@ file str_padding_huge.impl.cpp str_padding_huge.py
 f 19 135 3 run
 138 21 def main() -> None:
 145 22 for w in (-(2**63), -(2**62), -(2**70), 0, 5, 2**62, 2**63 - 1, 2**63 - 40, 2**63, 2**70):
-160 23 for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
-168 24 if k == 8 and w < -(2**62):
-169 25 continue   # (which of two errors of the spec comes first)
-171 26 if k == 12 and w == -(2**63):
-172 27 continue   # (its negation has no 64 bits: CPython 3.14.6 pads nothing, 3.14.11 raises)
-174 28 try:
-177 29 r = run(k, w)
-180 30 print(k, w, len(r), r[:20])
-l 175 183
-185 32 print(k, w, type(e).__name__, str(e))
-l 184 189
-190 28 try:
-f 139 195 21 main
-198 35 main()
-f 199 206 1 <module>
+161 23 for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
+169 24 if k == 8 and w < -(2**62):
+170 25 continue   # (which of two errors of the spec comes first)
+172 26 if k == 12 and w == -(2**63):
+173 27 continue   # (its negation has no 64 bits: CPython 3.14.6 pads nothing, 3.14.11 raises)
+175 28 try:
+178 29 r = run(k, w)
+181 30 print(k, w, len(r), r[:20])
+l 176 184
+186 32 print(k, w, type(e).__name__, str(e))
+l 185 190
+191 28 try:
+f 139 196 21 main
+199 35 main()
+f 200 207 1 <module>

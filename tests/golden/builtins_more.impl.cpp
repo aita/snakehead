@@ -632,8 +632,10 @@ void rounding()
                      snakehead::round_int_digits(1234567, -3),
                      snakehead::round_int_digits(-1250, -2));
     // L77: print(round(9223372036854775807, -18), round(4999999999999999999, -19), round(Level.HIGH), round(2.5, None))
-    snakehead::Int snk_u = snakehead::round_int_digits(std::int64_t{9223372036854775807}, -18);
-    snakehead::Int snk_u_1 = snakehead::round_int_digits(std::int64_t{4999999999999999999}, -19);
+    snakehead::Int snk_u = snakehead::round_int_digits(snakehead::int_constant<std::int64_t{9223372036854775807}>(),
+                                                       -18);
+    snakehead::Int snk_u_1 = snakehead::round_int_digits(snakehead::int_constant<std::int64_t{4999999999999999999}>(),
+                                                         -19);
     snakehead::Int snk_u_2 = enum_value_(Level::HIGH);
     snakehead::Int tmp_19 = snakehead::round_float(2.5);
     SNK_CHECK(77);
@@ -806,9 +808,9 @@ void arithmetic()
     snakehead::shadow::root<20>(snk_roots_, tmp_20);
     snakehead::shadow::safe_point();
     // L88: print(pow(9223372036854775807, 9223372036854775807, 9223372036854775806), pow(-1, -1, 5))
-    snakehead::Int tmp_21 = snakehead::pow_mod(std::int64_t{9223372036854775807},
-                                               std::int64_t{9223372036854775807},
-                                               std::int64_t{9223372036854775806});
+    snakehead::Int tmp_21 = snakehead::pow_mod(snakehead::int_constant<std::int64_t{9223372036854775807}>(),
+                                               snakehead::int_constant<std::int64_t{9223372036854775807}>(),
+                                               snakehead::int_constant<std::int64_t{9223372036854775806}>());
     snakehead::shadow::root<21>(snk_roots_, tmp_21);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
@@ -881,12 +883,11 @@ void hashing()
                      snakehead::hash_int(std::int64_t{2305843009213693951}),
                      snakehead::hash_int(std::int64_t{2305843009213693952}),
                      snakehead::hash_int(-std::int64_t{2305843009213693952}),
-                     snakehead::hash_int(std::int64_t{9223372036854775807}));
+                     snakehead::hash_int(snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     snakehead::shadow::safe_point();
     // L100: print(hash(-9223372036854775807 - 1), hash(True), hash(False), hash(1.0), hash(1.5), hash(-1.5), hash(0.1), hash(-0.0))
-    snakehead::Int snk_u = snakehead::hash_int((-std::int64_t{9223372036854775807} - 1));
+    snakehead::Int snk_u = snakehead::hash_int(snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
     snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::hash_bool(true);
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();

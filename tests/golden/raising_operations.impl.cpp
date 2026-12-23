@@ -700,9 +700,9 @@ void snk_h_top()
                                                                                                                                                   45,
                                                                                                                                                   45,
                                                                                                                                                   {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::safe_point();
     ::snk::raising_operations::main();
     SNK_CHECK(124);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (raising_operations.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -96,7 +96,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
 and lstmt_ fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
-  Shadow.note_makes s;
+  Shadow.note_makes fx.place.ranges s;
   let comment () = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
   (* statements split into several get the Python line above them *)
   let split pre body =

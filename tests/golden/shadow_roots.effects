@@ -16,7 +16,7 @@ withs: may raise IndexError; may allocate: line 92 allocates a str
 excepts: may raise MemoryError, OverflowError; may allocate: line 108 calls inner, which calls churn, which allocates a str (line 16)
 calls: may raise IndexError; may allocate: line 122 allocates a list
 big: noraise; may allocate: line 129 calls churn, which allocates a str (line 16)
-bigints: noraise; may allocate: line 136 may make an int outside the small range ([2**100, 2**100]), a big int, which allocates
+bigints: noraise; may allocate: line 136 may make an int outside the small range ([2**100, 2**100 + 199]), a big int, which allocates
 dead: may raise IndexError; may allocate: line 146 calls made, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 70)
 Quiet.__enter__: noraise; noalloc
 Quiet.__exit__: noraise; noalloc

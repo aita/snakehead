@@ -669,7 +669,7 @@ void snk_h_top()
     // L74: for x, y in zip(nodes, nodes[1:]):
     //          x.next = y
     snakehead::Iterator<std::pair<Node*, Node*>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(::snk::class_attribute_narrowed::nodes),
-                                                                                    snakehead::iter_list(::snk::class_attribute_narrowed::nodes.slice(1, std::int64_t{9223372036854775807})));
+                                                                                    snakehead::iter_list(::snk::class_attribute_narrowed::nodes.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>())));
     snakehead::shadow::root<16>(snk_roots_, generator_1);
     snakehead::shadow::safe_point();
     while (generator_1->next(snk_h_item74_4)) {

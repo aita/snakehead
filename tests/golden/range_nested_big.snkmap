@@ -37,11 +37,11 @@ f 19 79 3 up
 275 24 return out
 f 83 276 13 down
 279 27 def main() -> None:
-287 28 values = [0, 5, 2**63 - 2, 2**63, -(2**63) - 1, 10**30]
-293 29 for a in values:
-297 30 for b in values:
-301 31 for c in values:
-306 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
-f 280 326 27 main
-329 35 main()
-f 330 337 1 <module>
+284 28 values = [0, 5, 2**63 - 2, 2**63, -(2**63) - 1, 10**30]
+292 29 for a in values:
+296 30 for b in values:
+300 31 for c in values:
+305 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
+f 280 325 27 main
+328 35 main()
+f 329 336 1 <module>

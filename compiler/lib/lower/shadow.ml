@@ -85,6 +85,13 @@ let is_held n = String.length n > String.length held_prefix && String.sub n 0 (S
 let as_prefix = "snk_as_"
 let is_as n = String.length n > String.length as_prefix && String.sub n 0 (String.length as_prefix) = as_prefix
 
+(* A name with a parenthesis in it is code the lowering wrote as text (a lambda), counted as a call of anything; but an
+   int's constant (Lexpr.big_literal, int_constant), which reads the program's data. *)
+let opaque s =
+  String.contains s '('
+  && not (starts "snakehead::int_constant<" s
+          || starts "([]() noexcept { static constexpr snakehead::bigint::Constant<" s && String.ends_with ~suffix:"; return snakehead::bigint::constant_int(k); }())" s)
+
 (* The slot's C++ type for a local declared as [t]: [t] itself (the frame drops cv and
    references), or Erased where the compiler did not spell it. *)
 let slot_type t =
@@ -183,7 +190,7 @@ let roomless (g : C.expr) =
 let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   let go = calls_but skip in
   match e with
-  | C.Id s -> String.contains s '('
+  | C.Id s -> opaque s
   | C.Line _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
   | C.Call (C.Id f, xs) when is_access f -> List.exists go xs
@@ -206,17 +213,8 @@ let calls = calls_but (function C.Lined (k, _) -> k = C.mark_int | _ -> false)
 let in_roots = ref false
 let rec allocates_any (e : C.expr) =
   let go = allocates_any in
-  (* An int's literal past the small ints is a big int each time (a str's is made once: snakehead::str::of_literal) *)
-  let literal = function
-    | C.Id s when starts "std::int64_t{" s ->
-      (match Int64.of_string_opt (String.sub s 13 (String.length s - 14)) with
-       | Some v -> Int64.compare v 0x3FFFFFFFFFFFFFFFL > 0 || Int64.compare v (-0x4000000000000000L) < 0
-       | None -> false)
-    | _ -> false in
   match e with
-  | C.Id s -> String.contains s '(' || literal e
-  (* (one compared is read where it is) *)
-  | C.Bin (("==" | "!=" | "<" | "<=" | ">" | ">="), a, b) -> (not (literal a) && go a) || (not (literal b) && go b)
+  | C.Id s -> opaque s
   | C.Line _ -> false
   | C.Call (C.Id f, xs) when is_root_fn f -> !in_roots && List.exists go xs
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
@@ -232,8 +230,8 @@ let rec allocates_any (e : C.expr) =
 (* The program's statements whose own operation allocates something other than an int, by id
    (Effects.stmt_makes): noted as they are lowered, so that a form this pass does not see in the C++ counts *)
 let makes : (int, unit) Hashtbl.t = Hashtbl.create 64
-let note_makes (s : Hir.stmt) =
-  if enabled () then if Semantic.Effects.stmt_makes s then Hashtbl.replace makes s.id () else Hashtbl.remove makes s.id
+let note_makes ranges (s : Hir.stmt) =
+  if enabled () then if Semantic.Effects.stmt_makes ranges s then Hashtbl.replace makes s.id () else Hashtbl.remove makes s.id
 (* whether a collection may run in it: any call but those that reach no safe point *)
 let collects = calls_but (fun g -> reach_of g = Quiet)
 (* whether it calls something that may allocate any amount: not the program's functions and
@@ -251,7 +249,7 @@ let mentions x s =
 
 let rec uses x (e : C.expr) =
   match e with
-  | C.Id s -> s = x || String.contains s '(' || mentions x s  (* text with a call: maybe *)
+  | C.Id s -> s = x || opaque s || mentions x s  (* text with a call: maybe *)
   | C.Line _ -> false
   | C.Call (g, xs) -> uses x g || List.exists (uses x) xs
   | C.Bin (_, a, b) | C.Index (a, b) -> uses x a || uses x b
@@ -306,7 +304,7 @@ let passed_only v (x : C.stmt) =
   && (let rec ncalls (e : C.expr) = match e with
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
-      | C.Id s -> if String.contains s '(' then 2 else 0
+      | C.Id s -> if opaque s then 2 else 0
       | C.Line _ -> 0
       | C.Bin (_, a, b) | C.Index (a, b) -> ncalls a + ncalls b
       | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> ncalls a

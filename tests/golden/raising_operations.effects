@@ -32,5 +32,5 @@ op: may raise OverflowError, ZeroDivisionError, IndexError, KeyError, ValueError
 mid: may raise OverflowError, ZeroDivisionError, IndexError, KeyError, ValueError, MemoryError, TypeError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 79 allocates a list
 direct: may raise OverflowError, ValueError, IndexError, KeyError; may allocate: line 94 allocates a list
 main: may raise KeyError, ValueError, IndexError; may allocate: line 112 calls mid, which allocates a list (line 79)
-$init: may raise ValueError, KeyError, IndexError; may allocate: line 6 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
-$start: may raise ValueError, KeyError, IndexError; may allocate: line 4 calls $init, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 6)
+$init: may raise ValueError, KeyError, IndexError; may allocate: line 124 calls main, which calls mid, which allocates a list (line 79)
+$start: may raise ValueError, KeyError, IndexError; may allocate: line 4 calls $init, which calls main, which calls mid, which allocates a list (line 79)

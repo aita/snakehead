@@ -13,6 +13,6 @@ through_base: may raise TypeError; may allocate: line 77 makes an int that has n
 chain: noraise; may allocate: line 84 allocates a Node object (it escapes: passed to Node(), which keeps it at line 86)
 in_a_branch: noraise; may allocate: line 91 allocates a list
 grids: may raise IndexError, TypeError; may allocate: line 104 allocates a list
-big_locals: may raise ZeroDivisionError; may allocate: line 116 may make an int outside the small range ([717897987691852588770249, 717897987691852588770249]), a big int, which allocates
-replaced: noraise; may allocate: line 126 may make an int outside the small range ([42391158275216203514294433201, 42391158275216203514294433201]), a big int, which allocates
+big_locals: may raise ZeroDivisionError; may allocate: line 116 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+replaced: noraise; may allocate: line 128 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 main: may raise TypeError, IndexError, ZeroDivisionError; may allocate: line 138 allocates a Counter object (it escapes: stored in a literal at line 138)

@@ -687,10 +687,10 @@ void integers()
             snk_h_comp_69_10.append(isqrt_1);
         }
     }
-    snakehead::Int isqrt_2 = ::snk::math::isqrt(std::int64_t{4611686018427387904});
+    snakehead::Int isqrt_2 = ::snk::math::isqrt(snakehead::int_constant<std::int64_t{4611686018427387904}>());
     snakehead::shadow::root<10>(snk_roots_, isqrt_2);
     SNK_CHECK(69);
-    snakehead::Int isqrt_3 = ::snk::math::isqrt(std::int64_t{9223372036854775807});
+    snakehead::Int isqrt_3 = ::snk::math::isqrt(snakehead::int_constant<std::int64_t{9223372036854775807}>());
     SNK_CHECK(69);
     snakehead::print(snk_h_comp_69_10, isqrt_2, isqrt_3);
     snakehead::shadow::root<10>(snk_roots_, isqrt_2);

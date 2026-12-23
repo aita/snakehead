@@ -15,12 +15,12 @@ first: noraise; may allocate: line 42 allocates a list
 counted: noraise; may allocate: line 56 is a generator, whose call allocates its frame
 wide: noraise; may allocate: line 61 is a generator, whose call allocates its frame
 down: noraise; may allocate: line 69 allocates a list
-ranges: noraise; may allocate: line 76 may make an int outside the small range ([2**70, 2**70]), a big int, which allocates
-main: may raise ZeroDivisionError, ValueError, OverflowError, IndexError, KeyError, MemoryError; may allocate: line 103 may make an int outside the small range ([2**64, 2**64]), a big int, which allocates
+ranges: noraise; may allocate: line 76 calls first, which allocates a list (line 42)
+main: may raise ZeroDivisionError, ValueError, OverflowError, IndexError, KeyError, MemoryError; may allocate: line 103 may make an int outside the small range ([370370367037037036703703703670, 370370367037037036703703703670]), a big int, which allocates
 walk: noraise; may allocate: line 136 appends to a list, which can allocate
 walk_down: noraise; may allocate: line 144 appends to a list, which can allocate
 leap: noraise; may allocate: line 151 allocates a list
 first_past: noraise; noalloc
 edges: noraise; may allocate: line 166 allocates a list
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, KeyError, MemoryError; may allocate: line 181 calls main, which may make an int outside the small range ([2**64, 2**64]), a big int, which allocates (line 103)
+$start: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, KeyError, MemoryError; may allocate: line 181 calls main, which may make an int outside the small range ([370370367037037036703703703670, 370370367037037036703703703670]), a big int, which allocates (line 103)

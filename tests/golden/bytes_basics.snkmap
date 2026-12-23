@@ -40,42 +40,42 @@ f 39 54 8 total
 252 40 print(list(b"abc"), f"{a!r}", f"[{a.decode()}]")
 273 42 ba = bytearray(b"abc")
 277 43 print(ba, len(ba), ba[1], ba[1:], ba == b"abc", b"abc" == ba)
-282 44 ba.append(100)
-284 45 ba.extend(b"ef")
-286 46 ba.extend([103, 104])
-289 47 ba[0] = 65
-290 48 ba[1] += 1
-291 49 print(ba)
-295 50 print(ba.pop(), ba.pop(0), ba)
-308 51 ba.insert(0, 122)
-311 52 ba.insert(100, 121)
-314 53 ba.insert(-1, 120)
-317 54 print(ba)
-320 55 ba.remove(122)
-323 56 ba.reverse()
-325 57 print(ba)
-328 58 c = ba.copy()
-331 59 c.clear()
-333 60 print(c, ba)
-338 61 ba += b"!!"
-340 62 print(ba)
-343 63 ba *= 2
-345 64 print(ba)
-348 65 del ba[0]
-351 66 del ba[1:3]
-354 67 del ba[::2]
-357 68 print(ba)
-360 69 ba[0:2] = b"XYZ"
-363 70 print(ba)
-367 71 ba[::2] = bytes(len(ba[::2]))
-381 72 print(ba)
-384 73 ba[:] = b""
-388 74 print(ba, bytearray(3), bytearray([1, 2]), bytearray("ü", "utf-8"))
-410 75 print(ba + b"x", bytes(b"q") + bytearray(b"r"))
-414 76 for x in bytearray(b"AB"):
-423 77 print(x)
-427 78 s = b"x"
-430 79 s += b"y"
-432 80 s *= 3
-433 81 print(s)
-f 58 437 15 main
+283 44 ba.append(100)
+285 45 ba.extend(b"ef")
+287 46 ba.extend([103, 104])
+290 47 ba[0] = 65
+291 48 ba[1] += 1
+292 49 print(ba)
+296 50 print(ba.pop(), ba.pop(0), ba)
+309 51 ba.insert(0, 122)
+312 52 ba.insert(100, 121)
+315 53 ba.insert(-1, 120)
+318 54 print(ba)
+321 55 ba.remove(122)
+324 56 ba.reverse()
+326 57 print(ba)
+329 58 c = ba.copy()
+332 59 c.clear()
+334 60 print(c, ba)
+339 61 ba += b"!!"
+341 62 print(ba)
+344 63 ba *= 2
+346 64 print(ba)
+349 65 del ba[0]
+352 66 del ba[1:3]
+355 67 del ba[::2]
+358 68 print(ba)
+361 69 ba[0:2] = b"XYZ"
+364 70 print(ba)
+368 71 ba[::2] = bytes(len(ba[::2]))
+382 72 print(ba)
+385 73 ba[:] = b""
+389 74 print(ba, bytearray(3), bytearray([1, 2]), bytearray("ü", "utf-8"))
+411 75 print(ba + b"x", bytes(b"q") + bytearray(b"r"))
+415 76 for x in bytearray(b"AB"):
+424 77 print(x)
+428 78 s = b"x"
+431 79 s += b"y"
+433 80 s *= 3
+434 81 print(s)
+f 58 438 15 main

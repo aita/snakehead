@@ -274,7 +274,8 @@ void main()
                                                                                               3)));
     snakehead::shadow::root<23>(snk_roots_, ba);
     snakehead::shadow::safe_point();
-    snakehead::print(ba, snakehead::len(ba), ba[1], ba.slice(1, std::int64_t{9223372036854775807}),
+    snakehead::print(ba, snakehead::len(ba), ba[1],
+                     ba.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                      ba == snakehead::bytes(std::string_view("abc", 3)),
                      snakehead::bytes(std::string_view("abc", 3)) == ba);
     snakehead::shadow::root<23>(snk_roots_, ba);

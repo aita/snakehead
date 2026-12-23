@@ -144,7 +144,7 @@ every heap class
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
   spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
-  character and a program's literals are made once and lie outside the heap. The collector counts it
+  character and a program's literals are made once and lie outside the heap, as an int constant past the small ints does. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are
@@ -514,10 +514,12 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`b.n -= 1`), which allocates only when its result is a big int, it follows the statement, for a big one
   (`safe_point_big(x)`). Otherwise it is at the step's head. So every allocation of a step has a safe point of that step
   before it, or right after it, which is what bounds the bytes allocated between two (`tests/memory_test.py`:
-  garbage made in forty-eight ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
+  garbage made in fifty-one ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
   A function with such a try steps, for its callers too. What `Effects` says rests on what each built-in is registered
   with: `Builtin_facts.fact` has no default for what it allocates, nor has a standard module's `@cpp` that takes or gives more than
   numbers (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
+  Two ints are made where there is no operator: one past 2**62 of a machine integer, where a store or a call takes it
+  (`Effects.boxed_local`), and those of a loop over a range past 2**62 (`Effects.range_makes`).
   The claim is tested: in the code `SNAKEHEAD_SHADOW_STACK=check` makes, each statement said to allocate nothing is put
   between two readings of the count of allocations (`Shadow.quiet_checks`, `shadow::said_quiet`), and the stress mode
   ends the program where it moved with no exception pending. It covers what the corpus runs: not a generator's body, nor what

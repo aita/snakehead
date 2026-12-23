@@ -109,13 +109,13 @@ Key.__init__: noraise; noalloc
 Key.__hash__: may raise ValueError; noalloc
 Key.__eq__: noraise; noalloc
 missing: noraise; noalloc
-values: may raise ValueError; may allocate: line 36 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
+values: may raise ValueError; may allocate: line 36 allocates a dict
 objects: noraise; may allocate: line 62 allocates a Box object (it escapes: passed to a built-in at line 62)
 with_none: noraise; may allocate: line 69 allocates a dict
 defaults: noraise; may allocate: line 77 allocates a dict
 keys: may raise ValueError; may allocate: line 82 allocates a Key object (it escapes: passed to a built-in at line 82)
 collections: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 94 makes a function value, which allocates
-main: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 114 calls values, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 36)
-$init: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 122 calls main, which calls values, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 36)
-$start: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 2 calls $init, which calls main, which calls values, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 36)
+main: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 114 calls values, which allocates a dict (line 36)
+$init: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 122 calls main, which calls values, which allocates a dict (line 36)
+$start: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 2 calls $init, which calls main, which calls values, which allocates a dict (line 36)
 lambda (line 94): noraise; noalloc

@@ -1253,7 +1253,7 @@ void errors()
     SNK_PASS
     // L129: print(sum(1, 2**62))
     std::int64_t sum_3 = snakehead::host_call(controls::sum, 1, snakehead::host_array<std::int64_t,
-                                              1>{{std::int64_t{4611686018427387904}}}.span());
+                                              1>{{snakehead::host_int(snakehead::int_constant<std::int64_t{4611686018427387904}>())}}.span());
     SNK_CHECK(129);
     snakehead::shadow::safe_point();
     snakehead::print(sum_3);

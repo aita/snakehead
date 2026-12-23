@@ -108,7 +108,8 @@ template <> snakehead::Int Acc<snakehead::Int>::sum2()
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, t);
     {
-        auto&& snk_held_3 = items.slice(1, std::int64_t{9223372036854775807});
+        auto&& snk_held_3 = items.slice(1,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<1>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
         for (snakehead::Int x : snk_held_3) {
@@ -130,7 +131,8 @@ template <> double Acc<double>::sum2()
     double t = items[0] * 2.0;
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     {
-        auto&& snk_held_4 = items.slice(1, std::int64_t{9223372036854775807});
+        auto&& snk_held_4 = items.slice(1,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<0>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (double x : snk_held_4) {
