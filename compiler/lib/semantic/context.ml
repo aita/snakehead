@@ -190,6 +190,8 @@ module Hidden = struct
 
   (* the value of `a and b` / `a or b` of dynamic code: an operand, as CPython gives it *)
   let boolop = h "boolop"
+  let walrus = h "walrus"
+  let walrus_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "walrus_%d_%d" loc.line loc.col))
 
   let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
 

@@ -1,0 +1,5 @@
+snakehead-interface 1
+module html.entities (../../stdlib/html/entities.py)
+imports 
+def $init() -> None: may raise RuntimeError, ValueError; may allocate
+cpp-interface 8fb7001d23f325e657fc8c8d35c10fae

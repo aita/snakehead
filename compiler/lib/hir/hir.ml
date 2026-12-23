@@ -242,8 +242,9 @@ and param = { pname : string; pty : ty; pdefault : expr option; pvar : var; pkin
 
 (** How a call passes a parameter: by position or keyword; only by position (before /); only by
     keyword (after * or *args); or *args itself, whose value (a tuple[T, ...]) collects the
-    extra positional arguments *)
-and pkind = Positional | PosOnly | KwOnly | VarArgs
+    extra positional arguments; or **kwargs (dynamic code only), a dict[str, T] of the keyword
+    arguments no parameter names *)
+and pkind = Positional | PosOnly | KwOnly | VarArgs | KwArgs
 
 (* -- variables -------------------------------------------------------------------- *)
 

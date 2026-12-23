@@ -601,11 +601,12 @@ let rec const_value (e : A.expr) : const option =
     if List.length vs = List.length xs then Some (CTuple vs) else None
   | _ -> None
 
-(* A set display that CPython keeps as one frozenset constant: three elements or more, each a
-   constant. Its key, what is left in it whatever the order, with those elements, and the ones
-   equal to an element before them, which are not in it. *)
+(* A set display that CPython keeps as one frozenset constant: three to thirty elements, each a
+   constant (a longer one's are added in turn: codegen.c's STACK_USE_GUIDELINE). Its key, what is
+   left in it whatever the order, with those elements, and the ones equal to an element before
+   them, which are not in it. *)
 let constant_set (elts : A.expr list) : (string list * A.expr list * A.expr list) option =
-  if List.length elts < 3 then None
+  if List.length elts < 3 || List.length elts > 30 then None
   else
     let vs = List.map const_value elts in
     if List.mem None vs then None

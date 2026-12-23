@@ -108,6 +108,7 @@ REFLECTION_ONLY = "a method reached only by name through reflection (reflect.met
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
 BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
 
+INTO_DYNAMIC = "a value given to a dynamic module's Any parameter: only its hint says that its items are boxed (dict[str, Any], list[Any]), so inference types it by its items, which no Any holds"
 LOOPED_FUNCTIONS = "functions called through a loop over a tuple or a list of them: the loop's element type is asked for before their results are inferred"
 SELF_HINT = "a Self hint: inference writes the class the method is written in, which a use of a subclass's result (`Circle(1).set_scale(2).set_radius(3)`), or a result of another method with a written Self, does not fit"
 PROPERTY_SETTER = "a property with a setter: an assignment to it is no call inference follows, so its setter needs hints, and its getter is not inferred apart from it"
@@ -267,6 +268,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generator_expressions.py::calls": GENERATOR_KINDS,
     "tests/cases/generator_fault_inside.py::Scope.__exit__": WITH_UNHINTED,
     "tests/cases/generator_fault_outside.py::Scope.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_in_method.py::Box.items.g": NESTED_FUNCTIONS,
+    "tests/cases/generator_in_method.py::Box.below.g": NESTED_FUNCTIONS,
+    "tests/cases/std_copy.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/std_copy.py::Counted.__deepcopy__": "called by copy.deepcopy() alone, by name from dynamic code: no call of it types it",
+    "tests/cases/std_graphlib.py::order": INTO_DYNAMIC,
+    "tests/cases/std_json.py::total": BY_DESIGN_ANY,
+    "tests/cases/std_json.py::main:loop": INTO_DYNAMIC,
     "tests/cases/generator_generic.py::each": LINKED_POSITIONS,
     "tests/cases/generator_generic.py::last_of": GENERATOR_KINDS,
     "tests/cases/generator_generic.py::tagged": BY_DESIGN_ONE_INSTANCE,

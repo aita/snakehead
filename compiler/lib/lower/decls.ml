@@ -699,7 +699,7 @@ let method_prefix (c : cls) (me : meth) =
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
-  let is_exit = me.mname = "__exit__" in
+  let is_exit = me.mname = "__exit__" && not (Semantic.Types.is_dyn_exit me) in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
@@ -1723,9 +1723,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
   let pieces =
-    let default_of (p : param) = match p.pdefault with
+    let default_of = function
       | None | Some { e = Local _; _ } -> None
-      | Some d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e) in
+      | Some d -> (match lexpr (const_fctx ()) top_sx d with
+          | [], e -> Some (Cppgen.Emit.expr e)
+          | _ -> None) in   (* (statements before it) *)
     match List.concat_map (function
         | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
         | _ -> []) m.items with

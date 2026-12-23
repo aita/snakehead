@@ -244,6 +244,8 @@ PROGRAMS += [
     # `global` in functions, methods, a generator and a nested function; `from m import x` of a
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
+    ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
+    ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
     # importing its own submodule (from . import inner), and names.kin's submodule importing
     # its sibling while the package is still loading (from . import b, import names.kin.b)
@@ -458,6 +460,9 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # dynamic code reads a typed field's list as a copy, whose change is refused (docs/stdlib.md)
+    "dyntyped_refusals": ("append() here would change a copy: dynamic code reads the typed list of an object's field as a copy "
+                          "(change it in typed code, or assign the field a new list)\n10 [3, 2, 9] True\n", "0 [3, 2, 9] True\n"),
     # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
     "nan_elements_dynamic": (
         "False none gone False False\n"
