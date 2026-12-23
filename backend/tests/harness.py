@@ -18,6 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
+from snkbe.cgen import COptions, mangle, write_c
 from snkbe.interp import Host, Interpreter
 from snkbe.ir import Module
 from snkbe.machine import Machine, Ptr, Scalar, Trap
@@ -160,5 +161,88 @@ def compile_wasm(programs: list[Program], table: Table, folder: Path) -> dict[st
     return run_node(folder, entries)
 
 
+# clang at -O2; and gcc, whose program stops at any undefined behaviour the C itself has
+C_COMPILERS = [
+    ["clang", "-std=c11", "-O2", "-ffp-contract=off", "-w"],
+    ["gcc", "-std=c11", "-O1", "-ffp-contract=off", "-w", "-fsanitize=undefined,float-cast-overflow,address"]
+    + ["-fno-sanitize-recover=all"],
+]
+
+C_HOST = """
+#include <inttypes.h>
+#include <stdio.h>
+static double of_bits(uint64_t n) { double x; memcpy(&x, &n, 8); return x; }
+static void show_float(double x) {
+    uint64_t n;
+    memcpy(&n, &x, 8);
+    if (x != x) printf("nan"); else printf("f%016" PRIx64, n);
+}
+void out_i64(uint64_t x) { printf("out %" PRId64 "\\n", (int64_t)x); fflush(stdout); }
+void out_f64(double x) { printf("out "); show_float(x); printf("\\n"); fflush(stdout); }
+void *alloc(uint32_t n) { return aligned_alloc(16, (n + 15) / 16 * 16); }
+uint64_t snk_int_add_big(uint64_t a, uint64_t b) { return a + b; }
+void snk_gc_shade(void *p) { (void)p; printf("shade\\n"); fflush(stdout); }
+"""
+
+
+def c_main(module: Module, calls: list[Call]) -> str:
+    """The host functions, and a `main` that makes the calls and writes what they return."""
+    lines = [C_HOST, "int main(void) {"]
+    for c in calls:
+        fn = module.function(c.name)
+        assert fn is not None
+        args: list[str] = []
+        for v in c.args:
+            if isinstance(v, float):
+                args.append("of_bits(0x" + struct.pack(">d", v).hex() + "u)")
+            else:
+                assert isinstance(v, int)
+                args.append(f"UINT64_C({v % (1 << 64)})")
+        lines.append("{")
+        call = f"x_{mangle(c.name)}({', '.join(args)});"
+        names = [f"r.r{i}" for i in range(len(fn.results))] if len(fn.results) > 1 else ["r"]
+        lines.append((f"__auto_type r = {call}" if fn.results else call))
+        lines.append(f'printf("%s = ", {json.dumps(c.name)});')
+        for i in range(len(fn.results)):
+            if i:
+                lines.append('printf(", ");')
+            if is_float(fn.results[i]):
+                lines.append(f"show_float({names[i]});")
+            else:
+                lines.append(f'printf("%" PRId64, (int64_t)(int{fn.results[i].bits}_t){names[i]});')
+        lines.append('printf("\\n"); fflush(stdout); }')
+    return "\n".join(lines) + "\nreturn 0; }\n"
+
+
 def compile_c(programs: list[Program], table: Table, folder: Path) -> dict[str, list[str]]:
-    raise SystemExit("no C backend yet")
+    """Each program through both compilers; where they differ, a line `error ...` says so."""
+    out: dict[str, list[str]] = {}
+    for p in programs:
+        text = p.text.replace("ptr<code>=32 ptr=32", "ptr<code>=64 ptr=64")
+        if "layout" not in text:
+            text = text.replace("mir 0", "mir 0\nlayout ptr=64 ptr<code>=64") if "mir 0" in text else (
+                "layout ptr=64 ptr<code>=64\n" + text
+            )
+        module = parse(text, table)
+        source = write_c(module, table, COptions(prefix="x_"), check=True) + c_main(module, p.calls)
+        path = folder / f"{p.id}.c"
+        path.write_text(source)
+        for cc in C_COMPILERS:
+            exe = folder / f"{p.id}.{cc[0]}"
+            built = subprocess.run([*cc, "-o", str(exe), str(path), "-lm"], capture_output=True, text=True)
+            if built.returncode != 0:
+                out[p.id] = [f"error {cc[0]}: {built.stderr[:2000]}"]
+                break
+            done = subprocess.run(
+                ["bash", "-c", 'ulimit -s unlimited; exec "$0"', str(exe)],
+                capture_output=True, text=True, timeout=60,
+            )
+            lines = done.stdout.splitlines()
+            if done.returncode == -6 and not done.stderr:
+                lines.append("trap")
+            elif done.returncode != 0:
+                lines.append(f"error {cc[0]}: exit {done.returncode}: {done.stderr[:1500]}")
+            out[p.id] = lines
+            if lines != p.want:
+                break
+    return out

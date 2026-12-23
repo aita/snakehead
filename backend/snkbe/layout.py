@@ -70,7 +70,7 @@ class Named:
     name: str  # of a struct of the module
 
 
-type Layout = Leaf | Array | Named
+Layout = Leaf | Array | Named
 
 
 @dataclass

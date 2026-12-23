@@ -13,6 +13,7 @@ options say.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Final
 
 from snkbe.bits import float_bits
 from snkbe.ir import (
@@ -40,7 +41,7 @@ from snkbe.wasm import encode as w
 from snkbe.wasm.encode import put_name, put_s, put_section, put_sized, put_u, value_type
 from snkbe.wasm.function import Body, Names, Writer, native, sig_key
 
-NOBODY = 1024  # the lowest address of any object
+NOBODY: Final = 1024  # the lowest address of any object
 PAGE = 65536
 
 

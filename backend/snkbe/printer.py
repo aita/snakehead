@@ -24,11 +24,12 @@ from snkbe.ir import (
     Text,
     Value,
     Zero,
+    is_number,
 )
 from snkbe.layout import DataLayout, Struct, show_data_layout, show_layout
 from snkbe.lexer import plain_name, quote
 from snkbe.table import Arg, InstDef, Part, Table
-from snkbe.ty import DATA, FNPTR, I8, PTR, Kind, Type, is_ptr, show_type
+from snkbe.ty import DATA, FNPTR, I8, PTR, Kind, Type, is_ptr, is_type, show_type
 
 VERSION = "mir 0"
 
@@ -71,9 +72,9 @@ def show_operand(o: Operand, known: Type | None) -> str:
             return show_symbol(name)
         case IntConst(t, value):
             word = "null" if is_ptr(t) else str(value)
-            return word if known == t else f"{show_type(t)} {word}"
+            return word if is_type(known, t) else f"{show_type(t)} {word}"
         case FloatConst(t, x):
-            return show_float(x) if known == t else f"{show_type(t)} {show_float(x)}"
+            return show_float(x) if is_type(known, t) else f"{show_type(t)} {show_float(x)}"
 
 
 def show_results(results: list[Type]) -> str:
@@ -118,9 +119,11 @@ class Printer:
     def inst(self, fn: Function, inst: Inst) -> str:
         d = self.table.get(inst.op)
         # T is known without a constant's help if it is written, or if another operand has it
-        known = inst.type if Part.TYPE in d.syntax else None
+        known: Type | None = None
+        if Part.TYPE in d.syntax:
+            known = inst.type
         for i in range(len(inst.args)):
-            if arg_kind(d, i) == Arg.T and not isinstance(inst.args[i], (IntConst, FloatConst)):
+            if arg_kind(d, i) == Arg.T and not is_number(inst.args[i]):
                 known = inst.type
         shown: list[str] = []
         for i in range(len(inst.args)):

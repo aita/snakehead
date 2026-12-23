@@ -122,7 +122,7 @@ def choose_inline(plan: Plan, table: Table, insts: list[Inst]) -> None:
     writes = [0]
     for inst in insts:
         writes.append(writes[-1] + (1 if table.defs[inst.op].effect == Effect.WRITE else 0))
-    place = list(range(len(insts)))  # where an instruction's work is really done
+    place = [i for i in range(len(insts))]  # where an instruction's work is really done
     height = [0] * len(insts)
     for i in range(len(insts) - 1, -1, -1):
         inst = insts[i]
@@ -230,7 +230,7 @@ def allocate(plan: Plan) -> None:
                         after.add(v.name)
             dying.append(gone)
         dying.reverse()
-        busy = {plan.local[name] for name in live[i]}
+        busy = {plan.local[name] for name in sorted(live[i])}
         for p in b.params:
             pick(p, busy)
         for p in b.params:
@@ -251,8 +251,8 @@ def allocate(plan: Plan) -> None:
                 if v.name in made or late:
                     busy.discard(plan.local[v.name])
     # the parameters keep their places; the others are grouped by type
-    order = sorted(range(len(fn.params), len(types)), key=lambda n: (types[n], n))
-    place = list(range(len(types)))
+    order = sorted([i for i in range(len(fn.params), len(types))], key=lambda n: (types[n], n))
+    place = [i for i in range(len(types))]
     for i in range(len(order)):
         place[order[i]] = len(fn.params) + i
     for name in plan.local:

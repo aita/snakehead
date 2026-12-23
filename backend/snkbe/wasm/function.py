@@ -13,11 +13,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from snkbe.bits import float_bits, low_mask
+from snkbe.bits import float_bits, log2, low_mask
 from snkbe.cfg import Cfg
-from snkbe.ir import FloatConst, Function, Inst, IntConst, Operand, Sig, Sym, Target, Value
+from snkbe.ir import FloatConst, Function, Inst, IntConst, Operand, Sig, Sym, Target, Value, type_of
 from snkbe.layout import Array, Layouts, round_up
-from snkbe.table import Table, natural
+from snkbe.table import Table, layout_of, natural
 from snkbe.ty import CODE, Kind, Type
 from snkbe.wasm import encode as w
 from snkbe.wasm.encode import put_s, put_u, value_type
@@ -46,6 +46,14 @@ def sig_key(sig: Sig) -> str:
 class Body:
     code: bytearray = field(default_factory=bytearray)  # with its locals' declaration
     lines: list[tuple[int, int]] = field(default_factory=list)  # offset in `code`, line
+
+
+@dataclass
+class Hop:
+    """A step of an access chain: an index times a size, or a field's offset."""
+
+    index: Operand | None
+    size: int
 
 
 # ---- the walk's steps
@@ -88,7 +96,7 @@ class Else:
     pass
 
 
-type Step = Tree | Node | Edge | Open | Close | Else
+Step = Tree | Node | Edge | Open | Close | Else
 
 
 class Writer:
@@ -107,34 +115,30 @@ class Writer:
         self.set_name = ""
         self.repeated = False  # inside an instruction that reads its operands more than once
         self.jump_at = -1  # where a `br 0` starts that is the last instruction
-        self.offsets: dict[str, int] = {}
+        self.offsets: dict[str, int] = {}  # of the slots, in the frame
         self.frame = 0
+        self.extra: list[int] = []  # the types of the locals the plan has not
+        self.base = -1  # the local that holds the frame's address
+        self.scratch = -1
+        self.merges = self.cfg.reached_often()
         for name in self.plan.slots:
-            lay = self.plan.slots[name].layout
-            if lay is not None and self.plan.uses[name] > 0:
-                p = layouts.place(lay)
+            if self.plan.uses[name] > 0:
+                p = layouts.place(layout_of(self.plan.slots[name]))
                 self.offsets[name] = round_up(self.frame, p.align)
                 self.frame = self.offsets[name] + p.size
         self.frame = round_up(self.frame, 16)
-        self.extra: list[int] = []
-        self.base = self.new_local(w.I32) if self.frame else -1
-        self.scratch = -1
-        self.merges = self.find_merges()
+        if self.frame:
+            self.base = self.new_local(w.I32)
+        for i in self.cfg.order:
+            last = fn.blocks[i].insts[-1]
+            if last.op == "switch":  # a jump table's labels are blocks to break out of
+                for t in last.targets:
+                    if not self.cfg.back_edge(i, self.cfg.index[t.block]):
+                        self.merges[self.cfg.index[t.block]] = True
 
     def new_local(self, kind: int) -> int:
         self.extra.append(kind)
         return len(self.fn.params) + len(self.plan.types) + len(self.extra) - 1
-
-    def find_merges(self) -> list[bool]:
-        """The blocks reached by several forward edges, or by a `switch`'s."""
-        count = [0] * len(self.fn.blocks)
-        for i in self.cfg.order:
-            last = self.fn.blocks[i].insts[-1]
-            for t in last.targets:
-                j = self.cfg.index[t.block]
-                if not self.cfg.back_edge(i, j):
-                    count[j] += 2 if last.op == "switch" else 1
-        return [n > 1 for n in count]
 
     # ---- writing
 
@@ -206,33 +210,33 @@ class Writer:
         if o.name not in self.plan.inline:
             return 0
         inst = self.plan.inline[o.name]
-        by = inst.args[1] if len(inst.args) > 1 else None
         if inst.op == "ptradd":
+            by = inst.args[1]
             return self.offset(inst.args[0]) + (by.value if isinstance(by, IntConst) else 0)
         if inst.op != "addr":
             return 0
         total = self.offset(inst.args[0])
-        for index, size, fixed in self.steps(inst):
+        for step in self.steps(inst):
+            index = step.index
             if index is None:
-                total += fixed
+                total += step.size
             elif isinstance(index, IntConst):
-                total += index.value * size
+                total += index.value * step.size
         return total
 
-    def steps(self, inst: Inst) -> list[tuple[Operand | None, int, int]]:
-        """An access chain's: an index and its element's size, or a field's offset."""
-        out: list[tuple[Operand | None, int, int]] = []
-        at = inst.layout
+    def steps(self, inst: Inst) -> list[Hop]:
+        """An access chain's."""
+        out: list[Hop] = []
+        at = layout_of(inst)
         k = 1
         for step in inst.path:
-            assert at is not None
             if step != "":
                 f = self.layouts.field(at, step)
-                out.append((None, 0, self.layouts.offset(at, step)))
+                out.append(Hop(None, self.layouts.offset(at, step)))
                 at = f.layout
             else:
                 assert isinstance(at, Array)
-                out.append((inst.args[k], self.layouts.place(at.element).size, 0))
+                out.append(Hop(inst.args[k], self.layouts.place(at.element).size))
                 at = at.element
                 k += 1
         return out
@@ -242,7 +246,9 @@ class Writer:
         if isinstance(o, Value) and o.name in self.plan.slots:
             self.op_u(w.LOCAL_GET, self.base)
             return
-        inst = self.plan.inline[o.name] if isinstance(o, Value) and o.name in self.plan.inline else None
+        inst: Inst | None = None
+        if isinstance(o, Value) and o.name in self.plan.inline:
+            inst = self.plan.inline[o.name]
         if inst is None or inst.op not in ["ptradd", "addr"]:
             self.operand(o)
             return
@@ -251,18 +257,19 @@ class Writer:
             if not isinstance(inst.args[1], IntConst):
                 self.scaled(inst.args[1], 1)
             return
-        for index, size, _ in self.steps(inst):
+        for step in self.steps(inst):
+            index = step.index
             if index is not None and not isinstance(index, IntConst):
-                self.scaled(index, size)
+                self.scaled(index, step.size)
 
     def scaled(self, index: Operand, size: int) -> None:
         """Adds an index times a size to the address on the stack."""
         self.operand(index)
-        if value_type(index.type) == w.I64:
+        if value_type(type_of(index)) == w.I64:
             self.op(w.WRAP)
         if size != 1:
             power = size > 0 and size & (size - 1) == 0
-            self.const(w.I32, size.bit_length() - 1 if power else size)
+            self.const(w.I32, log2(size) if power else size)
             self.op(w.INT_BINARY["shl" if power else "mul"])
         self.op(w.INT_BINARY["add"])
 
@@ -404,7 +411,7 @@ class Writer:
         self.op(w.ICMP[inst.pred] + (w.ICMP_STEP if wide else 0))
 
     def convert(self, inst: Inst, t: Type) -> None:
-        source = inst.args[0].type
+        source = type_of(inst.args[0])
         big = value_type(t) == w.I64
         self.operand(inst.args[0])
         match inst.op:
@@ -469,15 +476,15 @@ class Writer:
     def memarg(self, inst: Inst, code: int, offset: int) -> None:
         assert inst.type is not None
         most = self.layouts.data.size(inst.type)  # what WebAssembly lets a hint say
-        self.op_u(code, min(natural(self.layouts, inst), most).bit_length() - 1)
+        self.op_u(code, log2(min(natural(self.layouts, inst), most)))
         put_u(self.out, offset)
 
     def size(self, o: Operand) -> None:
         """A count of bytes, unsigned, as the i32 the memory instructions take."""
         self.operand(o)
-        if value_type(o.type) == w.I64:
+        if value_type(type_of(o)) == w.I64:
             self.op(w.WRAP)
-        self.low(o.type)
+        self.low(type_of(o))
 
     def compute(self, inst: Inst) -> None:
         """Leaves the instruction's one result on the stack."""

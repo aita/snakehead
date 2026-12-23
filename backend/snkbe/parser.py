@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from snkbe.bits import f32_round, wrap
+from snkbe.bits import f32_round, fits, wrap
 from snkbe.ir import (
     ATTRIBUTES,
     CONVENTIONS,
@@ -30,6 +30,7 @@ from snkbe.ir import (
     Text,
     Value,
     Zero,
+    type_of,
 )
 from snkbe.layout import Array, DataLayout, Field, Layout, Leaf, MirError, Named, Struct
 from snkbe.lexer import Tok, Token, lex
@@ -99,7 +100,9 @@ class Parser:
 
     def maybe_type(self) -> Type | None:
         t = self.toks[self.at]
-        named = type_named(t.text) if t.kind == Tok.WORD else None
+        if t.kind != Tok.WORD:
+            return None
+        named = type_named(t.text)
         if named is None:
             return None
         self.at += 1
@@ -357,7 +360,7 @@ class Parser:
         if t.kind == Kind.PTR and raw.word == "null":
             return IntConst(t, 0)
         n = whole(raw.word)
-        if n is None or t.kind != Kind.INT or not -(1 << (t.bits - 1)) <= n < 1 << t.bits:
+        if n is None or t.kind != Kind.INT or not fits(n, t.bits):
             raise MirError(f"line {raw.line}: '{raw.word}' is no {show_type(t)}")
         return IntConst(t, wrap(n, t.bits))
 
@@ -479,7 +482,7 @@ class Parser:
                         raise MirError(f"line {line}: ${inst.callee} is no function")
                 case Part.ARGS:
                     rest = self.raws()
-                    rest_types = (inst.sig or self.sigs[inst.callee]).params
+                    rest_types = self.sig_of(inst).params
                 case Part.LIST:
                     if self.operand_next():
                         rest.append(self.raw())
@@ -502,7 +505,7 @@ class Parser:
         for i in range(len(raws)):
             value = raws[i].value
             if inst.type is None and value is not None and arg_kind(d, i) == Arg.T:
-                inst.type = value.type
+                inst.type = type_of(value)
         if inst.type is None and d.of == Class.PTR:
             inst.type = ptr(DATA)
         for i in range(len(raws)):
@@ -518,7 +521,7 @@ class Parser:
             inst.line = int(self.take(Tok.LINE))
         types: list[Type] = []
         if inst.sig is not None or inst.callee != "":
-            types = (inst.sig or self.sigs[inst.callee]).results
+            types = self.sig_of(inst).results
         for r in d.results:
             types.append(I8 if r == Arg.COND or inst.type is None else inst.type)
         if len(names) != len(types):
@@ -528,6 +531,10 @@ class Parser:
             self.define(v)
             inst.results.append(v)
         return inst
+
+    def sig_of(self, inst: Inst) -> Sig:
+        """A call's: written, or its callee's."""
+        return inst.sig if inst.sig is not None else self.sigs[inst.callee]
 
     def chain(self, inst: Inst, raws: list[Raw]) -> None:
         while True:
@@ -542,19 +549,21 @@ class Parser:
 
 
 def whole(word: str) -> int | None:
+    """A decimal or `0x` integer; made digit by digit with its sign, so the least i64 is one."""
     sign = -1 if word.startswith("-") else 1
-    digits = word.removeprefix("-")
-    if digits.startswith("0x") and len(digits) > 2:
-        n = 0
-        for c in digits[2:].lower():
-            if c not in "0123456789abcdef":
-                return None
-            n = n * 16 + "0123456789abcdef".index(c)
-        return sign * n
-    return sign * int(digits) if digits.isdigit() else None
+    digits = word.removeprefix("-").lower()
+    base = 10
+    if digits.startswith("0x"):
+        digits = digits[2:]
+        base = 16
+    n = 0
+    for c in digits:
+        k = "0123456789abcdef".find(c)
+        if k < 0 or k >= base:
+            return None
+        n = n * base + sign * k
+    return n if digits else None
 
 
 def parse(text: str, table: Table) -> Module:
     return Parser(text, table).parse()
-
-
