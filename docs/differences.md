@@ -191,10 +191,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
   property's deleter, a setter of another type than the getter's, a property in a Protocol, and
   `setattr()` with a computed name of a property with a setter. A class's
-  constants are not assigned (`C.count += 1`, a class attribute as an instance's default), bound
+  attributes are assigned only through the class that binds them (`C.count += 1`; not `B.count = v`
+  below it, `cls.count = v` or an instance's own `self.count = v`), and are not bound
   twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, a bare `x = None`, or a method in a base or
   a subclass; one holding a function is not read through an object (CPython binds it), and a test
-  of one (`if self.limit is not None`) does not narrow it. `typing.Self` inside another type (`list[Self]`, `Box[Self]`) or as a field's type is read on
+  of one that a subclass gives another value (`if self.limit is not None`) does not narrow it. `typing.Self` inside another type (`list[Self]`, `Box[Self]`) or as a field's type is read on
   objects of the class that names it only, not of a subclass; it is not supported in a Protocol, an
   Enum or a parameter of an overridden method.
 - Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the

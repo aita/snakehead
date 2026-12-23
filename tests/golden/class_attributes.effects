@@ -1,0 +1,14 @@
+Counter.__init__: noraise; may allocate: line 17 makes an int that has no range (`$class_Counter_made` is a module variable), which may be a big int, which allocates
+Counter.count: noraise; noalloc
+Counter.reset: noraise; may allocate: line 28 allocates a str
+Counter.$get0_label: noraise; noalloc
+Counter.$get0_made: noraise; noalloc
+Own.__init__: noraise; may allocate: line 40 calls Counter.__init__, which makes an int that has no range (`$class_Counter_made` is a module variable), which may be a big int, which allocates (line 17)
+Own.$get0_made: noraise; noalloc
+Cell.__init__: noraise; may allocate: line 67 makes an int that has no range (`$class_Cell_made` is a module variable), which may be a big int, which allocates
+Low.show: noraise; noalloc
+Low.$get0_label: noraise; noalloc
+clear: noraise; noalloc
+kept: noraise; may allocate: line 83 allocates a Counter object (its __init__ keeps self)
+$init: may raise AttributeError; may allocate: line 11 allocates a list
+$start: may raise AttributeError; may allocate: line 8 calls $init, which allocates a list (line 11)

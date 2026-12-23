@@ -1,12 +1,14 @@
-# error: 9:9: made is a constant of the class Counter: assigning it is not supported
-"""A constant of a class is not assigned, through an object or the class."""
+# error: 13:1: Sub.made = ... would give Sub an attribute of its own (made is bound in the class Counter): not supported yet; bind it in the body of Sub too
+"""CPython gives the subclass an attribute of its own, which the base's later value does not change."""
 
 
 class Counter:
     made = 0
 
-    def __init__(self) -> None:
-        Counter.made += 1
+
+class Sub(Counter):
+    pass
 
 
-Counter()
+Sub.made += 1
+print(Counter.made)

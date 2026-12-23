@@ -1,5 +1,6 @@
-# error: 10:20: unsupported operand types int | None and int
-"""A test of a class constant read through an object does not narrow the next read: use a local."""
+# error: 11:20: unsupported operand types int | None and int
+"""A test of a constant a subclass gives another value does not narrow the next read through the
+object: use a local."""
 
 
 class A:
@@ -11,4 +12,8 @@ class A:
         return 0
 
 
-print(A().f())
+class B(A):
+    limit = None
+
+
+print(A().f(), B().f())

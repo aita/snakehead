@@ -1425,7 +1425,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     need "cstdint";
     (test pre (C.Call (C.Id "snakehead::fits_int", [ c ])), C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
-  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
+  | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
     (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),

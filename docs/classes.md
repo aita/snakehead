@@ -279,14 +279,20 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     (`Check.const_getter`), so a base class reads what a subclass of another module binds. A `Final`,
     and a name bound by one class, is read directly.
   - A subclass's value has the type of the base's, or part of it (mypy's rule); a `Final` is not
-    given another. They are constants: assigning one (`C.X = v`, `self.X = v`, `C.X += 1`) is
-    rejected, so a class attribute used as a counter or as an instance's default is not supported
-    yet. Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
+    given another.
+  - `C.X = v` and `C.X += v` (`tests/cases/class_attributes.py`, `tests/modules/classattrs`) assign an
+    attribute C's own body binds, from any module: it is a variable of C's module then, a number too
+    (no `static constexpr` member, so the module's interface says it), and a module variable to the
+    analyses. The program is loaded again once such an assignment is found
+    (`Class_consts.found_assigned`). Subclasses and objects read it as above.
+  - Not yet, and rejected: `B.X = v` where only a base of B binds X (CPython gives B its own), `cls.X = v`
+    and `type(self).X = v`, and `self.X = v` (an instance's own over the class's default). Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
     value, `x = None` without a type (write `x: T | None = None`), and one that is a method in the
     base or the subclass.
   - One that holds a function is read and called on the class (`C.key(3)`, `cls.key`); reading it
     through an object is rejected, where CPython binds it to the object as a method (mypy's types do
-    not say so). `if self.limit is not None` does not narrow a constant: read it into a local.
+    not say so). `if self.limit is not None` narrows a constant that no subclass gives another
+    value; of another, read it into a local.
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the fatal error of row 18 for another value.
 - **Static and class methods, properties** (`tests/cases/class_level_methods.py`,

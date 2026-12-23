@@ -621,6 +621,13 @@ let mod_private : (string, string list) Hashtbl.t = Hashtbl.create 8
 let rebound_vars : (string * string, unit) Hashtbl.t = Hashtbl.create 8
 let is_rebound (v : var) = match v.vglobal with Some m -> Hashtbl.mem rebound_vars (m, v.vname) | None -> false
 
+(* A place a call may change between a test of it and a read: a field, a local a nested function
+   assigns, a module variable a function rebinds. A narrowed read of one is checked again. *)
+let may_change (x : expr) = match x.e with
+  | Field _ -> true
+  | Local v -> v.boxed || is_rebound v
+  | _ -> false
+
 (* Each module's Python name, for its exceptions' type names (CPython prints
    inventory.StockError); not the first module's, which runs as __main__. *)
 let mod_pynames : (string, string) Hashtbl.t = Hashtbl.create 8

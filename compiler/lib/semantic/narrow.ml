@@ -342,8 +342,13 @@ let read_as_subclass (x : expr) (i, c, d) = mk (NarrowedAs (mk (UnionGet (x, i))
 (* An Any narrowed to [t] by isinstance, read as a [t]. *)
 let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
 
+(* Whether a variable of the module's top being checked is one a function rebinds (Check: it is no
+   module variable, vglobal, until the top is checked) *)
+let top_rebound : (var -> bool) ref = ref (fun _ -> false)
+
 (* A read of local [v]: as what a test narrowed it to. *)
 let local_expr fs (v : var) loc =
+  let shared = v.boxed || is_rebound v || !top_rebound v in
   let ty = match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty in
   match (v.vty, ty) with
   | TUnion _, TUnion _ ->
@@ -356,11 +361,12 @@ let local_expr fs (v : var) loc =
     (* narrowed to one member: that member's value *)
     mk (UnionGet (mk (Local v) v.vty loc, member_index ts ty)) ty loc
   | TAny, t when t <> TAny -> any_get (mk (Local v) TAny loc) t
-  (* a local in a cell that a nested function assigns (nonlocal): a call may have changed it, so
+  (* a local in a cell that a nested function assigns (nonlocal), or a module variable a function
+     rebinds: a call may have changed it, so
      it is read again with a check, as a narrowed field is (SPEC.md 4.3 rows 10, 11) *)
-  | (TClass b | TOptional (TClass b)), TClass d when v.boxed && d != b && not d.value ->
+  | (TClass b | TOptional (TClass b)), TClass d when shared && d != b && not d.value ->
     mk (NarrowedAs (mk (Local v) v.vty loc, d, None, Passed)) ty loc
-  | TOptional (TClass b), TClass d when v.boxed && d == b -> mk (NotNone (mk (Local v) v.vty loc, Passed)) ty loc
+  | TOptional (TClass b), TClass d when shared && d == b -> mk (NotNone (mk (Local v) v.vty loc, Passed)) ty loc
   | _ -> mk (Local v) ty loc
 
 (* A field read where a test narrowed it: as the member left (an `is not None` one checked

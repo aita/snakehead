@@ -40,6 +40,51 @@ let note_binder md (c : A.classdef) n =
   let k = (md, c.cname, c.bases <> []) in
   if not (List.mem k l) then Hashtbl.replace binders n (k :: l)
 
+(* -- the class attributes the program assigns (`C.count += 1`) --
+
+   Any module may assign one, and the module of the class has to know it: such a number is a
+   variable too, no member of the class. So a program is loaded again once an assignment of an
+   attribute held otherwise is found (Front.load_program). Lifetime of the four: one program. *)
+
+(* the attributes to hold as variables: module, class, name *)
+let assigned : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+(* the assignments found, `N.x = v`, as (N, x), and what `from m import C as D` calls C *)
+let targets : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+let aliases : (string, string) Hashtbl.t = Hashtbl.create 8
+(* the constants that are not Final *)
+let changeable : (string * string * string) list ref = ref []
+
+let reset ~again =
+  if not again then Hashtbl.reset assigned;
+  Hashtbl.reset binders; Hashtbl.reset targets; Hashtbl.reset aliases; changeable := []
+
+let note_assignments (m : A.module_) =
+  let rec target (t : A.expr) = match t.desc with
+    | A.Attribute ({ desc = A.Name n | A.Attribute (_, n); _ }, x) -> Hashtbl.replace targets (n, x) ()
+    | A.Tuple xs | A.List xs -> List.iter target xs
+    | A.Starred x -> target x
+    | _ -> () in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.Assign (ts, _) -> List.iter target ts
+     | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> target t
+     | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter target it.optional_vars) items
+     | A.ImportFrom (_, names, _) ->
+       List.iter (fun (a : A.alias) -> Option.iter (fun n -> Hashtbl.add aliases n a.aname) a.asname) names
+     | A.FunctionDef f -> List.iter stmt f.body
+     | A.ClassDef c -> List.iter stmt c.cbody
+     | _ -> ());
+    List.iter (List.iter stmt) (W.blocks s) in
+  List.iter stmt m.body
+
+(* Whether an assignment was found of an attribute not held as a variable yet *)
+let found_assigned () =
+  let more = List.filter (fun ((_, c, x) as k) ->
+      not (Hashtbl.mem assigned k)
+      && (Hashtbl.mem targets (c, x) || Hashtbl.fold (fun n a acc -> acc || (a = c && Hashtbl.mem targets (n, x))) aliases false)) !changeable in
+  List.iter (fun k -> Hashtbl.replace assigned k ()) more;
+  more <> []
+
 (* The class and the constant a hidden name holds. Lifetime: the process. *)
 let constant_of : (string, string * string) Hashtbl.t = Hashtbl.create 16
 
@@ -130,6 +175,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
     | A.UnaryOp (o, x) -> { e with desc = A.UnaryOp (o, written x) }
     | A.BinOp (a, o, b) -> { e with desc = A.BinOp (written a, o, written b) }
     | _ -> e in
+  let is_assigned n = !open_ended || Hashtbl.mem assigned (md, c.cname, n) in
   let scalar_ann (a : A.expr) = match a.desc with A.Name ("int" | "float" | "bool") -> true | _ -> false in
   (* [ann]: its type as annotated, if one is *)
   let constant (st : A.stmt) n nloc ~final ann (v : A.expr) =
@@ -139,7 +185,9 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
     bound := n :: !bound;
     note_binder md c n;
     let target = A.mk (A.Name n) nloc in
-    if c.ctype_params = [] && number v && (match ann with None -> true | Some a -> scalar_ann a) && not (W.always_raises v) then begin
+    if not final then changeable := (md, c.cname, n) :: !changeable;
+    let varies = not final && is_assigned n in
+    if (not varies) && c.ctype_params = [] && number v && (match ann with None -> true | Some a -> scalar_ann a) && not (W.always_raises v) then begin
       let value = written v in
       numbers := (n, value) :: !numbers;
       let mark = match ann with Some t -> A.mk (A.Subscript (mark, t)) nloc | None -> mark in
@@ -156,7 +204,9 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
       let var = A.mk (A.Name h) nloc in
       let reads_class = value != v && W.exists_expr (fun (x : A.expr) -> match x.desc with
           | A.Attribute ({ desc = A.Name k; _ }, m) -> k = c.cname && List.mem m !bound | _ -> false) value in
+      if varies then Hashtbl.replace Hir.rebound_vars (md, h) ();
       let assign = match ann with
+        | None when varies -> A.Assign ([ var ], value)
         | Some a -> A.AnnAssign (var, a, Some value, true)
         (* (not a module constant where it reads the class, whose constants are declared after those) *)
         | None when reads_class -> A.Assign ([ var ], value)
@@ -191,7 +241,8 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
         | Some ("ClassVar", Some t) -> (
           match wrapped t with
           | Some ("Final", t) -> constant st n loc ~final:true t v
-          | _ when kept_classvar t v ->
+          | _ when kept_classvar t v && not (is_assigned n) ->
+            changeable := (md, c.cname, n) :: !changeable;
             bound := n :: !bound;
             note_binder md c n;
             { st with s = A.AnnAssign (A.mk (A.Name n) loc, ann, Some (written v), true) }
@@ -208,6 +259,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
    classes whose bodies are read otherwise (an Enum's members, a NamedTuple's, a TypedDict's and a
    Protocol's names). *)
 let module_ ~const_shape ~md (m : A.module_) : A.module_ =
+  note_assignments m;
   let taken = Hashtbl.create 8 in
   let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, c) | _ -> None) m.body in
   (* what a name the module imports is in its module (`from enum import Enum as E`) *)

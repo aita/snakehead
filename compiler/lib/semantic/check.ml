@@ -1191,13 +1191,16 @@ and constant_value fs loc (k : cls) attr =
     let started = match !top_scope with
       | Some t when k.cmod = !cur_mod && not (Hashtbl.mem fs.menv.globals h) -> Hashtbl.find_opt t.vars h
       | _ -> None in
-    if started <> None then let v = Option.get started in mk (Local v) v.vty loc
-    else if k.cmod = !cur_mod then check_expr fs (A.mk (A.Name h) loc)
+    if started <> None then local_expr fs (Option.get started) loc
+    else if k.cmod = !cur_mod then
+      match Hashtbl.find_opt fs.menv.globals h with
+      | Some (GVar v) when lookup_local fs h = None && not !Decl.in_def_time -> local_expr fs v loc
+      | _ -> check_expr fs (A.mk (A.Name h) loc)
     else
       match Option.bind (Hashtbl.find_opt pctx.module_globals k.cmod) (fun g -> Hashtbl.find_opt g h) with
       | Some (GConst { kty = TStr; kvalue = { e = Str _; _ } as v; _ }) -> { v with loc }
       | Some (GConst x) -> mk (Const x) x.kty loc
-      | Some (GVar v) -> mk (Local v) v.vty loc
+      | Some (GVar v) -> local_expr fs v loc
       | _ -> error loc "%s.%s is not known yet here: annotate it (%s: ClassVar[T] = ...)" k.cname attr attr
 
 (* [attr], a constant of [c]'s chain, read on the class ([recv] None) or through an object: the
@@ -6892,11 +6895,38 @@ and no_const_target fs loc (target : A.expr) =
         | _ -> None)
       | _ -> None in
     match owner with
-    | Some o -> error loc "%s is a constant of the class %s: assigning it is not supported" f o.cname
+    | Some o when List.mem f o.finals -> error loc "Cannot assign to final attribute \"%s\" of the class %s" f o.cname
+    | Some o ->
+      (match global_of fs n with
+       | Some (GClass c) when lookup_local fs n = None ->
+         if generic_of c == o then error loc "assigning %s.%s here is not supported yet" n f
+         else error loc "%s.%s = ... would give %s an attribute of its own (%s is bound in the class %s): not supported yet; bind it in the body of %s too" n f n f o.cname n
+       | _ when class_name fs n -> error loc "assigning %s.%s, an attribute of the class the method is called on, is not supported yet: name the class (%s.%s)" n f o.cname f
+       | _ -> error loc "%s is a constant of the class %s: assigning it through an object is not supported yet (name the class, %s.%s)" f o.cname o.cname f)
     | None -> ())
   | _ -> ()
 
+(* `C.x` as a target, x a constant of C's own body: the variable of the module that holds it, as
+   a name of the scope (as `global` makes one) *)
+and class_attr_target fs (t : A.expr) =
+  match t.desc with
+  | A.Attribute ({ desc = A.Name n; _ }, f) when lookup_local fs n = None -> (
+    match global_of fs n with
+    | Some (GClass c) when c.ckind = CKPlain && List.mem_assoc f c.moved && not (List.mem f c.finals) -> (
+      match (constant_value fs t.loc c f).e with
+      | Local v ->   (* (of the module's top scope while its initialisation is checked) *)
+        let h = List.assoc f c.moved in
+        let h = if c.cmod = !cur_mod then h else h ^ "$" ^ c.cmod in
+        Hashtbl.replace Syntax.Diag.shown_names h (c.cname ^ "." ^ f);
+        Hashtbl.remove fs.local_names h;
+        Hashtbl.replace fs.vars h v;
+        Some { t with desc = A.Name h }
+      | _ -> None)
+    | _ -> None)
+  | _ -> None
+
 and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
+  let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match dyn_class_target fs target with
   | Some var ->
@@ -8427,6 +8457,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   ({ s = Assign (res, empty); id = init_id; sloc = loc } :: stmts, name)
 
 and check_assign fs loc (target : A.expr) (value : A.expr) =
+  let target = Option.value (class_attr_target fs target) ~default:target in
   match dyn_class_target fs target with
   | Some v -> [ mk_stmt (Assign (v, to_any loc (as_bound (check_expr fs value)))) loc ]
   | None ->
@@ -9499,6 +9530,11 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
   List.iter (fun n -> match Hashtbl.find_opt menv.globals n with Some (GVar v) -> Hashtbl.replace fs.vars n v | _ -> ()) names;
   let saved_top = !top_scope in
   top_scope := Some fs;
+  let saved_rebound = !Narrow.top_rebound in
+  let rebound = lazy (W.rebound_globals !W.module_body) in
+  Narrow.top_rebound := (fun v ->
+      (match Hashtbl.find_opt fs.vars v.vname with Some x -> x == v | None -> false)
+      && (Hashtbl.mem rebound_vars (mod_name, v.vname) || List.mem v.vname (Lazy.force rebound)));
   let saved = mctx.closures in
   mctx.closures <- [];
   let body = with_body_context menv [] (fun () ->
@@ -9512,6 +9548,7 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
   let closures = mctx.closures in
   mctx.closures <- saved;
   top_scope := saved_top;
+  Narrow.top_rebound := saved_rebound;
   Hashtbl.reset pending_vars;
   let vars = List.sort_uniq (fun (a : var) b -> compare a.vid b.vid) (List.filter_map (Hashtbl.find_opt fs.vars) names) in
   (* a closure of the initialisation that shares one boxed it while the top was checked: a

@@ -2222,9 +2222,9 @@ let search_dirs ~(project : Project.t) source =
   let std = Stdmods.search_dirs () in
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
-let load_program ?(project : Project.t = Project.empty) source : program =
+let rec load_program ?(again = false) ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
-  Hashtbl.reset Class_consts.binders;
+  Class_consts.reset ~again;
   closing := [];
   cycle_rejected := None;
   Guards.reset ();
@@ -2266,6 +2266,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
+  if Class_consts.found_assigned () then load_program ~again:true ~project source else
   let cycles = cycles st.order in
   (* a package's name and its submodule's would be one C++ namespace *)
   List.iter (fun (u : unit_) ->

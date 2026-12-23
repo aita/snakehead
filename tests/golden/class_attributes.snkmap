@@ -1,0 +1,94 @@
+snakehead-sourcemap 1
+file class_attributes.cppm class_attributes.py
+22 7 class Counter:
+41 32 class Sub(Counter):
+49 36 class Own(Counter):
+61 62 class Cell[T]:
+88 70 class Low(Counter):
+117 65 def __init__(self, v: T) -> None:
+122 66 self.v = v
+124 67 Cell.made += 1
+f 118 127 65 __init__
+file class_attributes.impl.cpp class_attributes.py
+73 15 def __init__(self, n: int) -> None:
+81 16 self.n = n
+85 17 Counter.made += 1
+88 18 Counter.total += n
+91 19 Counter.last = self
+f 74 94 15 __init__
+97 22 def count(cls) -> int:
+103 23 return cls.made
+f 98 106 22 count
+109 26 def reset() -> None:
+114 27 Counter.made = 0
+115 28 Counter.label = Counter.label + "!"
+117 29 Counter.names = ["r"]
+f 110 119 26 reset
+122 7 class Counter:
+f 123 128 7 $get0_label
+f 132 137 7 $get0_made
+140 39 def __init__(self) -> None:
+145 40 super().__init__(3)
+148 41 Own.made += 10
+f 141 151 39 __init__
+154 36 class Own(Counter):
+f 155 160 36 $get0_made
+163 73 def show(self) -> str:
+169 74 return self.label
+f 164 172 73 show
+175 70 class Low(Counter):
+f 176 181 70 $get0_label
+184 77 def clear() -> None:
+189 78 Counter.last = None
+190 79 Low.label = "changed"
+f 185 191 77 clear
+194 82 def kept() -> str:
+200 83 Counter.last = Counter(1)
+209 84 text = "none"
+211 85 if Counter.last is not None:
+212 86 clear()
+215 87 try:
+219 88 text = str(Counter.last.n)
+l 216 225
+227 90 text = str(e)
+l 226 229
+230 87 try:
+233 91 return text
+f 195 234 82 kept
+237 8 made = 0
+254 9 total: ClassVar[float] = 0.5
+255 10 last: "Counter | None" = None
+257 11 names: list[str] = []
+259 12 label = "x"
+261 13 big = made + 1
+263 37 made = 100
+264 44 print(Counter.made, Counter.big)
+268 45 c = Counter(4)
+277 46 s = Sub(5)
+288 47 print(
+292 48 Counter.made, Sub.made, s.made, c.made, Counter.count(), Sub.count(), Counter.total
+296 47 print(
+309 48 Counter.made, Sub.made, s.made, c.made, Counter.count(), Sub.count(), Counter.total
+317 50 o = Own()
+326 51 print(Own.made, o.made, Own.count(), Counter.made)
+342 52 if Counter.last is not None:
+344 53 print(Counter.last.n)
+350 54 Counter.reset()
+354 55 print(Counter.made, Counter.label, Counter.names, Own.made, o.label)
+373 56 Counter.names.append("q")
+375 57 for i in range(3):
+379 58 Counter.made += i
+382 59 print(s.names, Counter.made)
+385 63 made = 0
+386 71 label = "low"
+388 94 Cell(1)
+391 95 Cell("a")
+394 96 print(Cell.made)
+397 97 low = Low(1)
+406 98 print(low.show(), kept(), low.show(), Counter.label, Low.count())
+431 99 Counter.made = Counter.total = 3
+433 100 print(Counter.made, Counter.total > 2.5)
+436 101 first, Counter.label = "f", "g"
+443 102 print(first, Counter.label)
+f 238 446 1 <module>
+449 8 made = 0
