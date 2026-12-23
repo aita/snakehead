@@ -58,6 +58,18 @@ WAYS = {
     "raised_here": ("", 'try:\n    raise ValueError("v" * (1000000 + i))\nexcept ValueError:\n    t += 1'),
     "raised_and_caught_in_a_call": ("def caught(n: int) -> int:\n    try:\n        raise ValueError(\"v\" * (1000000 + n))\n    except ValueError:\n        return 1\n", "t += caught(i)"),
     "with_statement": ("class Guard:\n    def __init__(self) -> None:\n        self.n = 0\n\n    def __enter__(self) -> None:\n        self.n += len(\"e\" * (1000000 + self.n % 2))\n\n    def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None) -> None:\n        self.n += len(\"x\" * (1000000 + self.n % 2))\n", "with g:\n    t += 1"),
+    # operators of every container, directly and in a function that calls nothing (its call allocates)
+    "bytes_operator": ("", "u = blob + blob\nt += len(u) % 2"),
+    "bytes_repeat": ("", "u = blob * (2 + i % 2)\nt += len(u) % 2"),
+    "bytes_in_a_function": ("def twice(x: bytes) -> bytes:\n    return x + x\n", "t += len(twice(blob)) % 2"),
+    "bytearray_in_a_function": ("def joined(x: bytearray, y: bytearray) -> bytearray:\n    return x + y\n", "t += len(joined(room, room)) % 2"),
+    "bytearray_repeat": ("def repeated(x: bytearray, n: int) -> bytearray:\n    return x * n\n", "t += len(repeated(room, 2)) % 2"),
+    "dict_in_a_function": ("def merge(x: dict[int, int], y: dict[int, int]) -> dict[int, int]:\n    return x | y\n", "t += len(merge(table, table)) % 2"),
+    "tuple_in_a_function": ("def chained(x: tuple[int, ...], y: tuple[int, ...]) -> tuple[int, ...]:\n    return x + y\n", "t += len(chained(row, row)) % 2"),
+    "set_in_a_function": ("def either(x: set[int], y: set[int]) -> set[int]:\n    return x | y\n", "t += len(either(group, group)) % 2"),
+    "list_in_a_function": ("def both(x: list[int], y: list[int]) -> list[int]:\n    return x + y\n", "t += len(both(line, line)) % 2"),
+    "str_in_a_function": ("def said(x: str) -> str:\n    return x + x\n", "t += len(said(tail)) % 2"),
+    "list_grown_in_a_function": ("def grown(n: int) -> int:\n    xs = [n]\n    xs *= 131072\n    return len(xs) % 2\n", "t += grown(i)"),
     "big_int_function": ("def plus(a: int, b: int) -> int:\n    return a + b\n", "t += plus(huge, i) & 7"),
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
@@ -67,7 +79,9 @@ WAYS = {
 
 MANY = {"field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
 # what a step uses that is made before the loop
-MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()"}
+MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()",
+        "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
+        "group": "group = {k for k in range(8000)}", "line": "line = [k for k in range(65536)]"}
 
 
 def program() -> str:

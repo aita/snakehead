@@ -868,9 +868,31 @@ let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) (meth_site m))
     (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) (meth_site o)) (all_overrides m)))
 
-(* x op= y on a str or a set makes a new one *)
+(* What an operator that gives a value of the type [ty] makes: a new container, text or tuple[T, ...]; a number's
+   and an Enum's none (an int's is big_int_site's to say, a type parameter's constrained_site's), nor a tuple of
+   fixed length, a value. No `_`: a new type must be judged here; one no operator gives today counts. *)
+let rec operator_makes (ty : ty) =
+  match ty with
+  | TStr -> Some "allocates a str"
+  | TBytes -> Some "allocates a bytes"
+  | TByteArray -> Some "allocates a bytearray"
+  | TList _ -> Some "allocates a list"
+  | TTupleOf _ -> Some "allocates a tuple"
+  | TDict _ -> Some "allocates a dict"
+  | TSet _ -> Some "allocates a set"
+  | TFrozenSet _ -> Some "allocates a frozenset"
+  | TInt | TFloat | TBool | TNone | TFixed _ | TEnum _ | TTuple _ | TVar _ -> None
+  | TLiteral (t, _) -> operator_makes t
+  | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFunc _ | TUnion _ | TAny
+  | TType _ -> Some "may allocate"
+
+(* x op= y: a list, a bytearray, a set or a dict grows in place, the others are made anew *)
 let aug_unsafe loc ty =
-  match ty with TStr -> Some (site loc "allocates a str") | TBytes -> Some (site loc "allocates a bytes") | TByteArray -> Some (site loc "grows a bytearray, which can allocate") | TSet _ -> Some (site loc "allocates a set") | TFrozenSet _ -> Some (site loc "allocates a frozenset") | _ -> None
+  Option.map (site loc) (match ty with
+      | TList _ -> Some "grows a list, which can allocate"
+      | TByteArray -> Some "grows a bytearray, which can allocate"
+      | TDict _ -> Some "grows a dict, which can allocate"
+      | _ -> operator_makes ty)
 
 (* What the constructor of a dataclass allocates itself: the value of a field outside __init__
    (init=False) made by a default_factory. *)
@@ -1020,6 +1042,8 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call (c, xs, _) ->
     first (subs xs) (lazy (
       match c with
+      | Builtin { info = { bcall = CFunc ("snakehead::exception_report_str" | "snakehead::exception_type_name" | "snakehead::traceback_name"
+                                         | "snakehead::traceback_filename" | "snakehead::traceback_source"); _ }; _ } -> here (Some "allocates a str")
       | Builtin b -> here b.info.balloc
       | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
@@ -1047,15 +1071,17 @@ and expr_unsafe_ (e : expr) : unsafe option =
     first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
       (lazy (here (Some "allocates a str")))
   | Arith (_, a, b) ->
-    first (subs [ a; b ]) (lazy (here (
-      match e.ty with TStr -> Some "allocates a str" | TSet _ -> Some "allocates a set" | TFrozenSet _ -> Some "allocates a frozenset" | TList _ -> Some "allocates a list" | _ -> None)))
+    first (subs [ a; b ]) (lazy (here (operator_makes e.ty)))
   | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
   | Closure _ | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
   | BoundMethod (x, _) -> first (expr_unsafe x) (lazy (here (Some "makes a function value, which allocates")))
   | CallValue (c, xs, order) -> first (subs (c :: List.map (List.nth xs) order)) (lazy (here (Some "calls a function value, which may do anything")))
   | Comp (b, _) -> block_unsafe b
-  | _ -> subs (children e)
+  (* (no `_`: a new form must be judged here) *)
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | EnumMember _ | TypeRef _ | TypeOf _ | Local _ | Const _ | Self | Field _
+  | HasField _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Truth _ | IsNone _ | TupleLit _ | ToFloat _ | Widen _
+  | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | NotNone _ -> subs (children e)
 
 and block_unsafe body = first_of stmt_unsafe body
 

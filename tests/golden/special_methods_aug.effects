@@ -83,7 +83,7 @@ Bag.__init__: noraise; noalloc
 Bag.__len__: noraise; noalloc
 Bag.__getitem__: may raise IndexError; noalloc
 Bag.__setitem__: may raise IndexError; noalloc
-Bag.__iadd__: noraise; noalloc
+Bag.__iadd__: noraise; may allocate: line 39 grows a list, which can allocate
 Holder.__init__: may raise RuntimeError, IndexError, ValueError; may allocate: line 45 allocates a V object (it escapes: stored in a field at line 45)
 Holder.p: noraise; noalloc
 Holder.opt: noraise; noalloc

@@ -411,8 +411,11 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`b.n -= 1`), which allocates only when its result is a big int, it follows the statement, for a big one
   (`safe_point_big(x)`). Otherwise it is at the step's head. So every allocation of a step has a safe point of that step
   before it, or right after it, which is what bounds the bytes allocated between two (`tests/memory_test.py`:
-  garbage made in thirty-two ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
+  garbage made in forty-three ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
   A function with such a try steps, for its callers too.
+  **Not collected yet: garbage made under a frame of the runtime that runs script code** (`sorted(xs, key=f)`, `min(xs, key=f)`): that
+  frame holds references in no root, so every safe point in `f` declines, and what the calls make is freed after the last of
+  them: 661 MB for 3000 items whose key makes 100 KB each.
   Tried and taken back: a safe point once a block of 4096 steps of a `range()` loop; 4096 values of 1 MB are 4 GB.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such

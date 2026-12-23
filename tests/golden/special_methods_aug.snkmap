@@ -455,112 +455,112 @@ f 114 119 32 __getitem__
 127 36 self.xs[i] = v
 f 123 128 35 __setitem__
 131 38 def __iadd__(self, other: list[int]) -> "Bag":
-136 39 self.xs += other
-137 40 return self
-f 132 138 38 __iadd__
-153 44 def __init__(self) -> None:
-159 45 self.v = V(1)
-164 46 self.c = Counter("ab")
-174 47 self.bag = Bag([1])
-178 48 self.maybe: Bag | None = Bag([1, 2])
-f 154 181 44 __init__
-184 51 def p(self) -> Counter[str]:
-189 52 print("p")
-190 53 return self.c
-f 185 191 51 p
-194 56 def opt(self) -> Bag | None:
-199 57 print("opt")
-200 58 return self.maybe
-f 195 201 56 opt
-219 62 def __init__(self) -> None:
-226 63 self.h = Holder()
-f 220 231 62 __init__
-246 71 def bump() -> int:
-251 73 i += 1
-253 74 return 1
-f 247 254 71 bump
-257 77 def swap(h: Holder) -> int:
-265 78 h.c = Counter()
-274 79 return 5
-f 258 275 77 swap
-278 82 def replace(h: Holder) -> list[int]:
-284 83 h.bag = Bag([100])
-287 84 return [7]
-f 279 288 82 replace
-291 87 def drop() -> None:
-296 89 g = None
-297 90 q = None
-f 292 298 87 drop
-301 93 def truth() -> str:
-307 94 a = "g" if g else "no g"
-330 95 if q:
-334 96 a += " q"
-340 97 if not g:
-356 98 a += " not g"
-360 99 return a
-f 302 361 93 truth
-364 102 def get(b: Bag | None) -> Bag | None:
-369 103 print("get")
-370 104 return b
-f 365 371 102 get
-374 107 def once() -> None:
-387 109 h = Holder()
-391 110 old = h.c
-393 111 h.c["a"] += swap(h)
-406 112 print(old, h.c)
-414 113 b = Bag([0, 0, 0])
-418 114 b[i] += bump()
-427 115 print(b.xs, i)
-430 116 h.p["z"] += 1
-440 117 print(h.c)
-444 118 bag = h.bag
-446 119 h.bag += replace(h)
-456 120 print(bag.xs, h.bag.xs, bag is h.bag)
-f 375 460 107 once
-463 123 def plain() -> None:
-493 124 a = V(1)
-497 125 b = a
-500 126 a += V(2)
-508 127 print(a.n, b.n, (-a).n, (+V(-4)).n, (~a).n)
-536 128 o = Outer()
-540 129 o.h.v += V(4)
-556 130 o.h.bag += [2]
-564 131 print(o.h.v.n, o.h.bag.xs)
-568 132 vs = [V(1), V(2)]
-574 133 vs[-1] += V(10)
-588 134 ds = {"a": V(1)}
-592 135 ds["a"] += V(5)
-606 136 print([v.n for v in vs], ds["a"].n)
-621 137 d = deque([1])
-628 138 m = [d]
-630 139 m[0] += deque([3])
-648 140 k = {"x": d}
-651 141 k["x"] += [4]
-660 142 print(d, m[0] is d, k["x"] is d)
-f 464 669 123 plain
-672 145 def main() -> None:
-682 146 once()
-685 147 plain()
-688 148 print(truth())
-692 149 drop()
-695 150 print(truth())
-699 151 h = Holder()
-705 152 if h.opt:
-722 153 print("some")
-726 154 h.maybe = Bag([])
-733 155 print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
-790 156 n = 0
-794 157 while get(Bag([1, 1][n:])):
-818 158 n += 1
-820 159 print(n)
-823 160 if h.maybe is not None:
-825 161 h.maybe += [5]
-835 162 print(len(h.maybe))
-f 673 847 145 main
-850 5 from collections import Counter, deque
-855 66 i = 0
-857 67 g: Bag | None = Bag([1])
-863 68 q: deque[int] | None = deque([1])
-873 165 main()
-f 851 875 1 <module>
-878 5 from collections import Counter, deque
+139 39 self.xs += other
+142 40 return self
+f 132 143 38 __iadd__
+158 44 def __init__(self) -> None:
+164 45 self.v = V(1)
+169 46 self.c = Counter("ab")
+179 47 self.bag = Bag([1])
+183 48 self.maybe: Bag | None = Bag([1, 2])
+f 159 186 44 __init__
+189 51 def p(self) -> Counter[str]:
+194 52 print("p")
+195 53 return self.c
+f 190 196 51 p
+199 56 def opt(self) -> Bag | None:
+204 57 print("opt")
+205 58 return self.maybe
+f 200 206 56 opt
+224 62 def __init__(self) -> None:
+231 63 self.h = Holder()
+f 225 236 62 __init__
+251 71 def bump() -> int:
+256 73 i += 1
+258 74 return 1
+f 252 259 71 bump
+262 77 def swap(h: Holder) -> int:
+270 78 h.c = Counter()
+279 79 return 5
+f 263 280 77 swap
+283 82 def replace(h: Holder) -> list[int]:
+289 83 h.bag = Bag([100])
+292 84 return [7]
+f 284 293 82 replace
+296 87 def drop() -> None:
+301 89 g = None
+302 90 q = None
+f 297 303 87 drop
+306 93 def truth() -> str:
+312 94 a = "g" if g else "no g"
+335 95 if q:
+339 96 a += " q"
+345 97 if not g:
+361 98 a += " not g"
+365 99 return a
+f 307 366 93 truth
+369 102 def get(b: Bag | None) -> Bag | None:
+374 103 print("get")
+375 104 return b
+f 370 376 102 get
+379 107 def once() -> None:
+392 109 h = Holder()
+396 110 old = h.c
+398 111 h.c["a"] += swap(h)
+411 112 print(old, h.c)
+419 113 b = Bag([0, 0, 0])
+423 114 b[i] += bump()
+432 115 print(b.xs, i)
+435 116 h.p["z"] += 1
+445 117 print(h.c)
+449 118 bag = h.bag
+451 119 h.bag += replace(h)
+461 120 print(bag.xs, h.bag.xs, bag is h.bag)
+f 380 465 107 once
+468 123 def plain() -> None:
+498 124 a = V(1)
+502 125 b = a
+505 126 a += V(2)
+513 127 print(a.n, b.n, (-a).n, (+V(-4)).n, (~a).n)
+541 128 o = Outer()
+545 129 o.h.v += V(4)
+561 130 o.h.bag += [2]
+571 131 print(o.h.v.n, o.h.bag.xs)
+575 132 vs = [V(1), V(2)]
+581 133 vs[-1] += V(10)
+595 134 ds = {"a": V(1)}
+599 135 ds["a"] += V(5)
+613 136 print([v.n for v in vs], ds["a"].n)
+628 137 d = deque([1])
+635 138 m = [d]
+637 139 m[0] += deque([3])
+655 140 k = {"x": d}
+658 141 k["x"] += [4]
+667 142 print(d, m[0] is d, k["x"] is d)
+f 469 676 123 plain
+679 145 def main() -> None:
+689 146 once()
+692 147 plain()
+695 148 print(truth())
+699 149 drop()
+702 150 print(truth())
+706 151 h = Holder()
+712 152 if h.opt:
+729 153 print("some")
+733 154 h.maybe = Bag([])
+740 155 print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
+797 156 n = 0
+801 157 while get(Bag([1, 1][n:])):
+825 158 n += 1
+827 159 print(n)
+830 160 if h.maybe is not None:
+832 161 h.maybe += [5]
+842 162 print(len(h.maybe))
+f 680 854 145 main
+857 5 from collections import Counter, deque
+862 66 i = 0
+864 67 g: Bag | None = Bag([1])
+870 68 q: deque[int] | None = deque([1])
+880 165 main()
+f 858 882 1 <module>
+885 5 from collections import Counter, deque

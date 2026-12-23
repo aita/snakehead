@@ -313,7 +313,12 @@ Bag* Bag::snk_u_ZuZuiadd_Zu(Bag* other)
     static constexpr snakehead::Function fn_{"__iadd__", "special_methods.py", 41};
     SNK_FRAME(Bag*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     xs += other->xs;
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     return this;
 }
 
