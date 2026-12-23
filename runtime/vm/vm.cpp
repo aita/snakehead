@@ -1964,6 +1964,8 @@ const NativeEntry native_table[] = {
     {"time.perf_counter_ns", NV(x) *r = wI(snakehead::time::perf_counter_ns()); NE},
     {"time.time", NV(x) *r = wf(snakehead::time::time()); NE},
     {"time.time_ns", NV(x) *r = wI(snakehead::time::time_ns()); NE},
+    {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
+    {"time.local_name", NV(x) *r = of_str(snakehead::time::local_name_of(iv(a[0]))); NE},
     {"time.sleep", NV(x) snakehead::time::sleep_float(a[0].f); *r = wp(nullptr); NE},
     // time.sleep(secs) of an int | float (an Any word)
     {"time.sleep_any", NV(x)
