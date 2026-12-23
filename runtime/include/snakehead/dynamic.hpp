@@ -137,9 +137,9 @@ struct Method {
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
 struct DataField {
     const char* name;
-    std::uint8_t in;   // DataMethod's: repr, eq, hash
+    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
-enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4 };
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };
 
 struct ClassTable {
     const Descriptor* type;
@@ -156,8 +156,8 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
-    // the methods @dataclass generates for it (DataMethod's; the order methods are not among them
-    // yet, on the VM neither), which the runtime runs over these fields, its bases' among them
+    // the methods @dataclass generates for it (DataMethod's), which the runtime runs over these
+    // fields, its bases' among them
     std::uint8_t generated = 0;
     const DataField* data = nullptr;
     std::uint16_t ndata = 0;

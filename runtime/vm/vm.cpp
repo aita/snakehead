@@ -628,6 +628,7 @@ struct VClass {
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
+    bool dataclass_order = false;  // the generated __lt__ and the others: eq_fields in order
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
     // answer, else a TypeError), slots (vars() is a TypeError), vars()'s order where every
     // object has every field, and its other members by name (1 a method, 2 a ClassVar, 3 an
@@ -4392,7 +4393,8 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         c->dataclass_hash = (flags & 32) != 0;
         for (int which = 0; which < 2; which++)
             if ((flags & (1 << which)) != 0) {
-                const std::uint32_t n = r.u32();
+                const std::uint32_t head = r.u32(), n = which == 1 ? head & 0x7fffffff : head;
+                c->dataclass_order = n != head;
                 for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
                     const std::uint32_t k = r.u32();
                     if (k >= nfl)

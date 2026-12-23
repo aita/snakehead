@@ -10,7 +10,7 @@
      runtime (an omitted one missing(): its default here), converted to their types, and its
      result boxed;
    - class attributes (class C: x = 1): the module variables _dyncls_C__x (Semantic.Dynamic);
-   - what @dataclass generates (__repr__, __eq__, __hash__): which it has, and the
+   - what @dataclass generates (__repr__, __eq__, the order methods, __hash__): which it has, and the
      fields each takes, for the runtime to run (its own of the same name are among the methods);
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
      the attributes set after __init__ (`p.y = 5`), as the VM's "<attrs>" field.
@@ -152,7 +152,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
-    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash) ] in
+    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
         Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in

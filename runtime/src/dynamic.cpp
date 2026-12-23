@@ -990,6 +990,7 @@ Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::stri
 }
 
 std::int64_t py_hash(const Any& a, const char* as);
+bool seq_compare(Op op, const Any& a, const Any& b);
 
 // The table of the class whose generated method (DataMethod) is v's `name`: the nearest class up
 // that has one, written (null) or generated.
@@ -1050,12 +1051,19 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
             out = Any::of_int(py_hash(data_tuple(v, t, data_hash), "dict key"));
         return t != nullptr;
     }
-    if (name != "__eq__")
+    const bool eq = name == "__eq__";
+    if (!eq && name != "__lt__" && name != "__le__" && name != "__gt__" && name != "__ge__")
         return false;
-    const ClassTable* t = generated_by(v, name, data_eq);
+    const ClassTable* t = generated_by(v, name, eq ? data_eq : data_order);
     if (t == nullptr || rest->type() != v.type())
         return false;
-    out = Any::of_bool(rest->object() == v.object() || equal(data_tuple(v, t, data_eq), data_tuple(*rest, t, data_eq)));
+    if (eq && rest->object() == v.object()) {
+        out = Any::of_bool(true);
+        return true;
+    }
+    const Any a = data_tuple(v, t, data_eq), b = data_tuple(*rest, t, data_eq);
+    out = Any::of_bool(eq ? equal(a, b)
+                          : seq_compare(name == "__lt__" ? Op::Lt : name == "__le__" ? Op::Le : name == "__gt__" ? Op::Gt : Op::Ge, a, b));
     return true;
 }
 

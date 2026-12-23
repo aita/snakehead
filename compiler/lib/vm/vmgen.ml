@@ -3941,7 +3941,9 @@ let emit_class (c : cls) =
                       lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
                       lor (if facts_needed then 128 else 0));
   if repr_gen then (let l = gen_fields (fun f -> f.fopts.frepr) in u32 b (List.length l); List.iter (u32 b) l);
-  if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in u32 b (List.length l); List.iter (u32 b) l);
+  (* (its count's top bit: the order methods too, @dataclass(order=True)) *)
+  let order_gen = eq_gen && (match dc with Some x -> (generic_of x).dorder | None -> false) in
+  if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in u32 b (List.length l lor (if order_gen then 0x80000000 else 0)); List.iter (u32 b) l);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
   (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
      none) and whether its class body annotates it (a dataclass's field) *)
