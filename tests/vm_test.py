@@ -20,9 +20,11 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import statistics
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
@@ -342,6 +344,48 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
     return 0
 
 
+def repl_speed(cmd: list[str], env: dict[str, str], out: Path) -> int:
+    """The time to the first prompt and that of a line, at the start and after 200 chunks: printed, and an
+    error where a line after them takes much longer than one before (docs/design/repl.md, 8), whatever
+    the machine. The session is a module's import, functions, variables and classes."""
+    begun = time.perf_counter()
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=out, env=env)
+    assert p.stdin is not None and p.stdout is not None
+
+    def line(text: str, last: str) -> float:
+        """The seconds until `last` is printed for what is typed."""
+        assert p.stdin is not None and p.stdout is not None
+        at = time.perf_counter()
+        p.stdin.write(text)
+        p.stdin.flush()
+        for got in p.stdout:
+            if got.rstrip().endswith(last):
+                return time.perf_counter() - at
+        raise AssertionError(f"the REPL ended: {text!r}")
+
+    line("print('ready')\n", "ready")
+    start = time.perf_counter() - begun
+    line("import json\ndef twice(a): return a * 2\n\nprint('defined')\n", "defined")
+    lines = {"1 + 1\n": "2", "twice(21)\n": "42", "json.dumps([1])\n": "'[1]'"}
+
+    def times() -> list[float]:
+        for text, last in lines.items():
+            line(text, last)
+        return [statistics.median(line(text, last) for _ in range(15)) for text, last in lines.items()]
+
+    before = times()
+    for i in range(50):
+        line(f"def f{i}(a, b):\n    c = a + b\n    return c * {i}\n\nv{i} = f{i}(1, 2)\nclass C{i}:\n    def m(self): return {i}\n\n"
+             f"o{i} = C{i}()\nprint('chunk', {i})\n", f"chunk {i}")
+    after = times()
+    p.stdin.close()
+    p.wait(timeout=60)
+    shown = ", ".join(f"{text.strip()} {1000 * a:.1f} and {1000 * b:.1f}" for text, a, b in zip(lines, before, after))
+    slow = any(b > 3 * a + 0.005 for a, b in zip(before, after))
+    print(f"{'FAIL' if slow else 'ok  '} repl speed: {1000 * start:.0f} ms to the first line's answer; ms a line at the start and after 200 chunks: {shown}")
+    return 1 if slow else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -449,6 +493,7 @@ def main() -> int:
     if not args.device:   # (a board has no file's arguments, and one session)
         failures += repl_files(cmd, env)
         failures += repl_reload(cmd, env)
+        failures += repl_speed(cmd, env, out)
 
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1

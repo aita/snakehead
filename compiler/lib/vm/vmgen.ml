@@ -4558,8 +4558,8 @@ let compile (p : program) : string =
    [shows]. [place]: the file and the line a traceback shows for a line of the first module's;
    [lines]: each of those files' text, whose lines the image carries ([]: no source lines, which take
    room on a board). [first]: the chunk's first line. The image, the links it adds to [on_device],
-   and what the code takes the words of the first module's variables and of its objects' fields
-   for: their types, by the names the device has for them. *)
+   and what the code takes the device's words for, by the names the device has: the types of the first
+   module's variables, and each class's fields and method slots. *)
 let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk : string * string list * (string * string) list =
   img := new_img ();
   reflect_records := false;
@@ -4625,9 +4625,13 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
         | Semantic.Context.GVar v when v.vglobal = Some m.mod_name -> (global_link v, link_ty v.vty) :: acc
         | _ -> acc) globals []
     | None -> [] in
-  let fields = List.concat_map (fun (_, (c : cls)) ->
-      List.map (fun (f : field) -> (class_link c ^ "." ^ f.fname, link_ty f.fty)) (generic_of c).fields) (own_classes m) in
-  (image, Hashtbl.fold (fun l () acc -> l :: acc) requested_instances !added, variables @ fields)
+  let layouts = List.filter_map (fun (_, (c : cls)) ->
+      if is_generic_def c then None
+      else
+        let own = List.map (fun (f : field) -> f.fname ^ ": " ^ link_ty f.fty) (all_fields c) in
+        let hidden = if tracked c then [ "(fields that may not be set)" ] else [] in
+        Some (class_link c, Printf.sprintf "class of %s; %s" (String.concat ", " (own @ hidden)) (String.concat " " (vtable_names c)))) all_classes in
+  (image, Hashtbl.fold (fun l () acc -> l :: acc) requested_instances !added, variables @ layouts)
 
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue

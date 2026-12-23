@@ -148,6 +148,8 @@ type cell = {
   numbers : (string * int) list;   (* every name's number when it was typed, its own included *)
   stmt : A.stmt;
   first : int; last : int;   (* its chunk's lines in the session's text *)
+  reads : (string, unit) Hashtbl.t Lazy.t;   (* the names it reads of its module (module_names) *)
+  names : (string, unit) Hashtbl.t Lazy.t;   (* all the names in it (names_in) *)
   stubs : (A.loc * string) list;
       (* its functions that do not check any more against what was bound since (f takes another
          argument now): each raises the error when it is called, as CPython's would *)
@@ -169,16 +171,32 @@ let replaced (st : state) c = c.name <> "" && c.number <> number st.numbers c.na
 let tree_name (st : state) c = if replaced st c then Printf.sprintf "%s$%d" c.name c.number else c.name
 let import_name (a : A.alias) = match a.asname with Some n -> n | None -> List.hd (String.split_on_char '.' a.aname)
 
+(* All the names in a statement, its functions' own, its types' and those in strings that are types *)
+let names_in (s : A.stmt) =
+  let acc = Hashtbl.create 16 in
+  W.names_in_stmt acc s;
+  (* (which leaves out what the checker refuses elsewhere: a lambda's defaults) *)
+  ignore (Syntax.Ctxmgr.map_stmt (fun e -> (match e.desc with A.Name n -> Hashtbl.replace acc n () | _ -> ()); e) s);
+  let rec globals (s : A.stmt) =
+    (match s.s with
+     | A.Global ns | A.Nonlocal ns -> List.iter (fun n -> Hashtbl.replace acc n ()) ns
+     | A.FunctionDef f -> List.iter globals f.body
+     | A.ClassDef c -> List.iter globals c.cbody
+     | _ -> ());
+    List.iter (List.iter globals) (W.blocks s) in
+  globals s;
+  acc
+
 (* The names a statement reads of its module: a function's own variables and parameters are not
    (a name too many is only a cell compiled again for nothing). *)
 let module_names (s : A.stmt) =
+  let add acc s = Hashtbl.iter (Hashtbl.replace acc) (names_in s) in
   let rec free (s : A.stmt) =
     let acc = Hashtbl.create 16 in
     (match s.s with
      | A.FunctionDef f ->
        let a = f.fargs in
-       W.names_in_stmt acc { s with s = A.FunctionDef { f with body = [] } };
-       List.iter (Option.iter (W.names_in_expr acc)) a.kw_defaults;
+       add acc { s with s = A.FunctionDef { f with body = [] } };
        let inner = Hashtbl.create 16 in
        List.iter (fun b -> Hashtbl.iter (Hashtbl.replace inner) (free b)) f.body;
        let own = Hashtbl.copy (W.assigned_names f.body) in
@@ -190,10 +208,10 @@ let module_names (s : A.stmt) =
        List.iter globals f.body;
        Hashtbl.iter (fun n () -> if not (Hashtbl.mem own n) then Hashtbl.replace acc n ()) inner
      | A.ClassDef c ->
-       W.names_in_stmt acc { s with s = A.ClassDef { c with cbody = [] } };
+       add acc { s with s = A.ClassDef { c with cbody = [] } };
        List.iter (fun b -> Hashtbl.iter (Hashtbl.replace acc) (free b)) c.cbody
      | _ ->
-       W.names_in_stmt acc s;
+       add acc s;
        List.iter (List.iter (fun b -> Hashtbl.iter (Hashtbl.replace acc) (free b))) (W.blocks s));
     acc in
   free s
@@ -347,13 +365,6 @@ let cell_stmt (st : state) c =
   | A.ImportFrom (m, names, level) -> (match List.filter still names with [] -> None | names -> Some { s with s = A.ImportFrom (m, names, level) })
   | _ -> Some s
 
-(* The names in a statement, its functions' own and its types' too *)
-let names_in (s : A.stmt) =
-  let acc = Hashtbl.create 16 in
-  W.names_in_stmt acc s;
-  (match s.s with A.FunctionDef f -> List.iter (Option.iter (W.names_in_expr acc)) f.fargs.kw_defaults | _ -> ());
-  acc
-
 (* -- a chunk's place in the session ----------------------------------------------------- *)
 
 type plan = {
@@ -428,7 +439,8 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
         | _ -> bind n) vars;
   List.iter bind deleted;
   let numbers = !numbers and changed = !changed in
-  let cell kind name stmt = { kind; name; number = number numbers name; numbers; stmt; first; last; stubs = [] } in
+  let cell kind name stmt = { kind; name; number = number numbers name; numbers; stmt; first; last; stubs = [];
+                              reads = lazy (module_names stmt); names = lazy (names_in stmt) } in
   (* the chunk's own statements: what they evaluate before they bind (a base, a decorator, a
      default, the right side of `f = cache(f)`) means the definition before *)
   let before n = match current n with
@@ -503,7 +515,7 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
   let rec closure names redo =
     let more = List.filter (fun c ->
         c.kind <> Import && c.kind <> Typed_var && (c.kind <> Code || keeps_code c.stmt) && not (List.memq c redo)
-        && (let reads = module_names c.stmt in List.exists (Hashtbl.mem reads) names)) cells in
+        && List.exists (Hashtbl.mem (Lazy.force c.reads)) names) cells in
     if more = [] then redo
     else
       let generic = List.filter_map (fun c -> match c.stmt.s with
@@ -514,23 +526,52 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
   { after; own; body = start @ prelude @ stmts; redo = closure changed [];
     loose_here = List.filter (fun n -> not (List.mem n looped)) (st.loose @ unbound_first); reloads = [] }
 
-(* The program to check: what is still defined, then the chunk. *)
-let program ~dynamic (p : plan) =
+(* The program to check: the chunk, and what it needs of what is still defined: the cells it names,
+   those they name and so on, and the classes derived from a class among them, on which it depends
+   how the class's methods are called. So a line costs what it uses, not what the session holds.
+   Also the variables among those names, which the program declares. [whole]: all of it. *)
+let program ~dynamic ~whole (p : plan) =
   let st = p.after in
   let earlier = List.filter (fun c -> not (List.memq c p.own)) st.cells in
   let redone c = List.exists (fun d -> d.first = c.first && d.stmt == c.stmt) p.redo in
-  let shown = List.filter_map (fun c -> Option.map (fun s -> (c, s)) (cell_stmt st c)) earlier in
-  let always (c, _) = redone c || (not (replaced st c) && (c.kind <> Code || not dynamic)) in
-  (* and the replaced definitions that those name, and theirs *)
-  let rec add wanted stmts =
-    let named = List.map names_in stmts in
-    let more = List.filter (fun ((c, _) as x) ->
-        replaced st c && not (List.memq x wanted) && List.exists (fun names -> Hashtbl.mem names (tree_name st c)) named) shown in
-    if more = [] then wanted else add (wanted @ more) (List.map snd more) in
-  let first = List.filter always shown in
-  let wanted = add first (p.body @ List.map snd first) in
+  let by_name = Hashtbl.create 64 in   (* the cells that define or import a name of the program's *)
+  let derived = Hashtbl.create 16 in   (* and the classes with a base of a name *)
+  List.iter (fun c ->
+      match c.stmt.s with
+      | A.Import names | A.ImportFrom (_, names, _) -> List.iter (fun (a : A.alias) -> Hashtbl.add by_name (import_name a) c) names
+      | _ ->
+        if c.name <> "" then Hashtbl.add by_name (tree_name st c) c
+        else if not dynamic then Hashtbl.iter (fun n () -> Hashtbl.add by_name n c) (W.assigned_names [ c.stmt ]);
+        match c.stmt.s with
+        | A.ClassDef k ->
+          List.iter (fun (b : A.expr) ->
+              let acc = Hashtbl.create 4 in
+              W.names_in_expr acc b;
+              Hashtbl.iter (fun n () -> Hashtbl.add derived n c) acc) k.bases
+        | _ -> ()) earlier;
+  let wanted = ref [] and seen = Hashtbl.create 64 in
+  let rec want c =
+    if not (List.exists (fun (d, _) -> d == c) !wanted) then
+      Option.iter (fun s ->
+          wanted := (c, s) :: !wanted;
+          (* (as the program has it: an earlier definition as `f$1`) *)
+          need (if s == c.stmt then Lazy.force c.names else names_in s);
+          if c.kind = Class then List.iter want (Hashtbl.find_all derived c.name)) (cell_stmt st c)
+  and need names =
+    Hashtbl.iter (fun n () ->
+        if not (Hashtbl.mem seen n) then begin
+          Hashtbl.replace seen n ();
+          List.iter want (Hashtbl.find_all by_name n)
+        end) names in
+  let always c = match c.stmt.s with
+    | A.ImportFrom (_, [ { A.aname = "*"; _ } ], _) -> true
+    | _ -> whole && not (replaced st c) && (c.kind <> Code || not dynamic) in
+  List.iter (fun c -> if redone c || always c then want c) earlier;
+  List.iter (fun s -> need (names_in s)) (p.body @ p.reloads);
+  let shown = List.filter_map (fun c -> Option.map snd (List.find_opt (fun (d, _) -> d == c) !wanted)) earlier in
   (* (a statement before them all, so that a str typed first is no docstring) *)
-  { A.body = { A.s = A.Pass; sloc = A.no_loc } :: p.reloads @ List.map snd (List.filter (fun x -> List.memq x wanted) shown) @ p.body }
+  ({ A.body = { A.s = A.Pass; sloc = A.no_loc } :: p.reloads @ shown @ p.body },
+   if whole then st.vars else List.filter (Hashtbl.mem seen) st.vars)
 
 (* -- the device ----------------------------------------------------------------------- *)
 
@@ -661,11 +702,27 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
        | _ -> ());
       Printf.eprintf "%s: %s\n" kind msg
     end in
+  let module_files = Hashtbl.create 16 in   (* the modules met, by the compiler's names: the file, Python's name *)
+  (* a module's tree without the bodies the device has (Interface): made again as it gets more *)
+  let interfaces = Hashtbl.create 16 in
+  let known_module path (src, (tree : A.module_)) =
+    match Hashtbl.fold (fun c (p, _) acc -> if p = path then Some c else acc) module_files None with
+    | None -> (src, tree)
+    | Some md ->
+      let have = Hashtbl.length Vmgen.on_device in
+      match Hashtbl.find_opt interfaces path with
+      | Some (n, t, known) when n = have && t == tree -> (src, known)
+      | _ ->
+        let link n = Vmgen.device_module md ^ "." ^ n in
+        let known = { A.body = Interface.of_module ~on_device:(fun n -> Hashtbl.mem Vmgen.on_device (link n)) tree.body } in
+        Hashtbl.replace interfaces path (have, tree, known);
+        (src, known) in
   (* the modules' files as they were when they were first imported: the device has their code *)
   let loaded : (string, string * A.module_) Hashtbl.t = Hashtbl.create 16 in
-  let module_as_loaded path =
+  let module_as_loaded ~whole path =
     match Hashtbl.find_opt loaded path with
-    | Some m -> Some m
+    | Some m when whole -> Some m
+    | Some m -> Some (known_module path m)
     | None ->
       Diag.file := path;
       let src = Syntax.Parse.read_file path in
@@ -675,7 +732,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   let loads = Hashtbl.create 4 in   (* how often each was loaded: a name of the device is not used twice, a failed %reload's neither *)
   let made = Hashtbl.create 64 in   (* the types of the device's variables and fields, by its names *)
   let has_last (st : state) = dynamic && !shown && List.mem "shown" device.features && number st.numbers "_" = 0 in
-  let compile (p : plan) ~first ~last =
+  let compile_with ~whole (p : plan) ~first ~last =
     Hashtbl.reset Vmgen.device_names;
     List.iter (fun (n, k) -> if k > 1 then Hashtbl.replace Vmgen.device_names n (Printf.sprintf "%s$%d" n k);
                 (* (the first definition is the plain name there, whatever the tree calls it) *)
@@ -684,13 +741,16 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     if last_shown then Hashtbl.replace Vmgen.device_names "_" "$last";
     let in_chunk (l : A.loc) = l.line >= first && l.line <= last in
     Vmgen.maybe_undefined := (fun n l -> (n = "_" && last_shown) || List.mem n (if in_chunk l then p.loose_here else p.after.loose));
-    Semantic.Dynamic.known := (if last_shown then "_" :: p.after.vars else p.after.vars);
-    let whole = (Buffer.contents text, program ~dynamic p) in
-    Semantic.Front.given := (fun path -> if path = file then Some whole else module_as_loaded path);
+    Semantic.Dynamic.late := [];
+    let tree, vars = program ~dynamic ~whole p in
+    Semantic.Dynamic.known := (if last_shown then "_" :: vars else vars);
+    let given = (Buffer.contents text, tree) in
+    Semantic.Front.given := (fun path -> if path = file then Some given else module_as_loaded ~whole path);
     (* (what differs from CPython is of interest in a program, and what always raises is about to) *)
     Diag.warning_view := (fun _ -> None);
     Diag.file := "";
     let program = Semantic.Front.load_program ~project file in
+    Hashtbl.iter (fun md path -> Hashtbl.replace module_files md (path, Option.value (Hashtbl.find_opt Hir.mod_pynames md) ~default:md)) Hir.mod_files;
     let within cells (l : A.loc) = List.exists (fun c -> l.line >= c.first && l.line <= c.last) cells in
     incr sent;
     let rec values (s : A.stmt) =
@@ -705,6 +765,17 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
         List.filter_map (fun c -> if List.memq c used then Some (c.name, c.text) else None) !chunks
       else [] in
     Vmgen.compile_chunk program ~fresh:in_chunk ~again:(within p.redo) ~shows:(fun l -> List.mem l values) ~place ~lines:sources ~first ~chunk:!sent in
+  (* What the chunk does not name is not in the program ([program]), and of the modules the bodies the
+     device has are not (Interface). Where that is seen to matter, all is: a name the session binds is
+     met as one that nothing does; an error; a class laid out as the device's is not. *)
+  let differs (n, t) = match Hashtbl.find_opt made n with Some before -> before <> t | None -> false in
+  let compile (p : plan) ~first ~last =
+    let bound n = List.mem n p.after.vars || List.exists (fun (c : cell) -> c.name = n && not (replaced p.after c)) p.after.cells in
+    match compile_with ~whole:false p ~first ~last with
+    | exception (Diag.Error _ | Vmgen.Unsupported _) -> compile_with ~whole:true p ~first ~last
+    | _ when List.exists bound !Semantic.Dynamic.late -> compile_with ~whole:true p ~first ~last
+    | _, _, types when List.exists differs types -> compile_with ~whole:true p ~first ~last
+    | compiled -> compiled in
   (* the chunk compiled, an earlier function that no longer checks against it made one that raises
      the error when it is called. Error: what is wrong with the chunk itself, and where. *)
   let rec attempt (p : plan) ~first ~last =
@@ -727,7 +798,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       (* a variable or a field made before, whose type the program would now have another of (typed
          code: `x = f()`, and f typed again with another result): its word on the device is what it
          was *)
-      match List.find_opt (fun (n, t) -> match Hashtbl.find_opt made n with Some before -> before <> t | None -> false) types with
+      match List.find_opt differs types with
       | Some (n, t) ->
         let name = String.sub n (String.index n '.' + 1) (String.length n - String.index n '.' - 1) in
         Error (List.hd (List.map (fun (s : A.stmt) -> s.sloc) p.body @ [ A.no_loc ]),
@@ -999,18 +1070,18 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       let changed = names @ List.map (fun (c : cell) -> c.name) gone in
       let cells = List.filter (fun c -> not (List.memq c gone)) st.cells in
       let redo = List.filter (fun (c : cell) ->
-          (c.kind = Def || c.kind = Class || (c.kind = Code && keeps_code c.stmt)) && (let r = module_names c.stmt in List.exists (Hashtbl.mem r) changed)) cells in
+          (c.kind = Def || c.kind = Class || (c.kind = Code && keeps_code c.stmt)) && List.exists (Hashtbl.mem (Lazy.force c.reads)) changed) cells in
       let fresh = List.map (fun c -> (c, { c with stubs = [] })) redo in
       let after = { st with numbers; cells = List.map (fun c -> match List.assq_opt c fresh with Some d -> d | None -> c) cells } in
       let modules = List.filter_map (fun f ->
           Hashtbl.remove loaded f;
-          match Hashtbl.fold (fun c d acc -> if d = f then Some c else acc) Hir.mod_files None with
+          match Hashtbl.fold (fun c (path, py) acc -> if path = f then Some (c, py) else acc) module_files None with
           | None -> None
-          | Some md ->
+          | Some (md, py) ->
             let k = 1 + Option.value (Hashtbl.find_opt loads md) ~default:1 in
             Hashtbl.replace loads md k;
             Hashtbl.replace Vmgen.device_modules md (Printf.sprintf "%s$%d" md k);
-            Some (Option.value (Hashtbl.find_opt Hir.mod_pynames md) ~default:md)) again in
+            Some py) again in
       let first, last = add_text (Printf.sprintf "<stdin>-%d" !count) ("import " ^ m) in
       incr count;
       let l = { A.line = first; col = 0; end_line = last; end_col = 7 + String.length m } in

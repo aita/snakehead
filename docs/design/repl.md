@@ -7,8 +7,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
 does is meant.
 
-Status: sections 1 to 7 are built, but for `interrupt` and holding a value of any type (the Windows
-console's part of section 4 is written and not run yet); the others are in the order they are built in.
+Status: built, but for `interrupt` and holding a value of any type. The Windows console's part of
+section 4 is written and not run yet.
 
 ## 1. What a session is
 
@@ -161,26 +161,39 @@ address of CPython's documentation, whose texts are not copied.
 
 ## 8. Speed
 
-The aim is a first prompt within 100 ms and a line within 30 ms, also after 200 chunks. Measured
-before this work (x86-64, a cloud machine of four cores): the whole of a session of one line, 45 ms;
-a line after 200 chunks (100 functions, 100 variables), 38 ms; a line in a session that imported
-`json`, 50 ms, since the module is checked again each time. So:
+The aim was a first prompt within 100 ms and a line within 30 ms, also after 200 chunks. Measured on
+x86-64 Linux (a cloud machine of four cores), the best of several runs:
 
-- **Only what a chunk mentions is checked with it**: the cells it names, those they name, and the
-  subclasses of the classes among them (whether a method is overridden depends on them). A line then
-  costs what it uses, not what the session holds.
-- **A definition's body is checked once.** A cell that is not compiled again counts by its interface
-  alone: its signature or its class with the bodies left out. This also takes the modules' cost away
-  from each later line.
-- **The VM's tables by name** (`find_named`) are searched from their end; they get an index when the
-  measurement asks for it. Boards keep the search.
+| | before | now |
+|---|---|---|
+| start, one line, end | 226 ms | 16 ms |
+| a line in an empty session | 0.3 ms | 0.3 ms |
+| a line after 200 chunks (100 functions, 100 variables) | 18 ms | 0.6 ms |
+| a line that calls the last of a chain of 100 functions | 7.3 ms | 6.5 ms |
+| a line after `import json` that does not use it | 26 ms | 0.3 ms |
+| `json.dumps([1])` | 26 ms | 6.7 ms |
 
-`tests/vm_test.py` prints the times; a line's time after 200 chunks must stay within twice a first
-line's, which fails for growth without depending on the machine.
+- **Start**: `runtime/vm/build.py` ran each time to find that the VM was built. It notes what it built
+  (`shvm.made`), and the driver compares that and the sources' times itself.
+- **Only what a chunk mentions is checked with it** (`program` in repl.ml): the cells it names, those
+  they name, and the classes derived from a class among them, since whether a method is overridden
+  depends on them. A line costs what it uses, not what the session holds.
+- **A module's function bodies are left out** once the device has their code (`interface.ml`): what a
+  chunk sees of a module is its signatures and classes. A body stays where something outside depends
+  on it (a generator's, a generic's, one that sets fields or module variables). Modules are read and
+  parsed once.
+- **What was left out may matter.** The whole program is checked instead when an error is found, when a
+  name the session binds is met as one nothing binds, and when a class is laid out otherwise than the
+  device's (its fields' types, its methods' order).
+- The session's own functions keep their bodies, which are few; the VM's tables by name are searched
+  from their end. Neither shows in the figures.
 
 ## 9. Tests
 
 - `tests/vm/repl_sessions.txt`: sessions whose output must be CPython's, typed into both.
 - `tests/vm/repl.txt`: what differs, with the output expected. Both also run against a board.
+- `tests/vm/repl_files`: programs run before the prompt, as `python -i` runs them; and `%reload`, in
+  `tests/vm_test.py`, which also prints the times of section 8 and fails where a line takes much
+  longer after 200 chunks than before them.
 - `tests/repl_tty_test.py`: a pseudo-terminal. Keys go in; what is compared is the screen, by a small
   terminal in the test that knows the sequences the editor writes. Not on Windows.

@@ -35,6 +35,8 @@ let known : string list ref = ref []
 (* Whether a name nothing binds is left to the run in such a file, where reading it raises
    NameError: at the REPL's prompt, where a function is often typed before the ones it calls *)
 let late_names = ref false
+(* the names so left, since it was emptied *)
+let late : string list ref = ref []
 
 (* Whether a function of [body] has a parameter without a hint (self and cls apart) *)
 let rec lacks_hints (body : A.stmt list) =
@@ -152,6 +154,9 @@ let unbound_name = "<unbound>"
 (* The prompt's own built-ins (late_names): dir(x), and the names it completes `x.` with, a method's
    with "(" after it *)
 let members_name = "<members>"
+(* a value of whatever type is expected: the result of a function whose body is left out, since the
+   device has it (the REPL's Interface) *)
+let stub_name = "<stub>"
 (* whether a variable is bound: <bound>(x), the read of x at a line below 0, which is not tested *)
 let bound_name = "<bound>"
 let local_declaration loc n =
