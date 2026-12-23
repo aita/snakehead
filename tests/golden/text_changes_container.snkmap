@@ -1,0 +1,132 @@
+snakehead-sourcemap 1
+file text_changes_container.cppm text_changes_container.py
+22 3 class World:
+39 34 class Item:
+65 69 return str([x.n for x in sorted(xs, key=lambda x: x.key())])
+72 71 return str(max(xs, key=lambda x: x.key()).n)
+79 73 return str([y for y in map(lambda x: x.key(), xs)])
+86 75 return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
+93 79 xs.sort(key=lambda x: x.key())
+file text_changes_container.impl.cpp text_changes_container.py
+g 36
+54 4 def __init__(self) -> None:
+61 5 self.xs: list[Item] = []
+64 6 self.d: dict[int, Item] = {}
+69 7 self.k: dict[Item, int] = {}
+73 8 self.how = 0
+74 9 self.calls = 0
+f 55 75 4 __init__
+78 11 def act(self) -> None:
+83 12 self.calls += 1
+84 13 if self.calls != 2:
+85 14 return
+89 15 if self.how == 1:
+90 16 self.xs.clear()
+92 17 elif self.how == 2:
+94 18 self.xs.extend([Item(50 + i) for i in range(40)])
+114 19 elif self.how == 3:
+115 20 del self.xs[2:]
+118 21 elif self.how == 4:
+120 22 raise ValueError("text")
+122 23 elif self.how == 5:
+124 24 self.d[77] = Item(1)
+131 25 elif self.how == 6:
+132 26 self.k.clear()
+135 27 junk = [Item(i) for i in range(300)]
+152 28 assert len(junk) == 300
+f 79 161 11 act
+164 35 def __init__(self, n: int) -> None:
+169 36 self.n = n
+f 165 170 35 __init__
+173 38 def __repr__(self) -> str:
+180 39 W.act()
+183 40 return f"<{self.n}>"
+f 174 184 38 __repr__
+187 42 def __hash__(self) -> int:
+193 43 return self.n
+f 188 194 42 __hash__
+197 45 def __eq__(self, other: object) -> bool:
+203 46 return isinstance(other, Item) and self.n == other.n
+f 198 204 45 __eq__
+207 48 def key(self) -> int:
+212 49 W.act()
+215 50 return -self.n
+f 208 216 48 key
+218 69 return str([x.n for x in sorted(xs, key=lambda x: x.key())])
+f 219 231 69 <lambda>
+235 71 return str(max(xs, key=lambda x: x.key()).n)
+f 236 248 71 <lambda>
+252 73 return str([y for y in map(lambda x: x.key(), xs)])
+f 253 265 73 <lambda>
+269 75 return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
+f 270 282 75 <lambda>
+286 79 xs.sort(key=lambda x: x.key())
+f 287 299 79 <lambda>
+304 53 def attempt(k: int) -> str:
+309 54 xs = W.xs
+326 55 if k == 0:
+327 56 return str(xs)
+329 57 if k == 1:
+330 58 return f"{xs}"
+332 59 if k == 2:
+333 60 return str(W.d)
+335 61 if k == 3:
+336 62 return repr([xs, xs])
+338 63 if k == 4:
+339 64 return str((1, xs, "a"))
+343 65 if k == 5:
+344 66 print(xs, W.d, xs)
+347 67 return "printed"
+349 68 if k == 6:
+351 69 return str([x.n for x in sorted(xs, key=lambda x: x.key())])
+367 70 if k == 7:
+369 71 return str(max(xs, key=lambda x: x.key()).n)
+376 72 if k == 8:
+378 73 return str([y for y in map(lambda x: x.key(), xs)])
+403 74 if k == 9:
+405 75 return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
+428 76 if k == 10:
+430 77 return ",".join([str(x) for x in xs])
+443 78 if k == 11:
+444 79 xs.sort(key=lambda x: x.key())
+447 80 return str(len(xs))
+449 81 if k == 12:
+451 82 return str({x.key(): x.n for x in xs})
+464 83 if k == 13:
+466 84 return str(any(x.key() == -3 for x in xs))
+481 85 if k == 14:
+482 86 return "%s %r" % (xs, xs)
+484 87 if k == 15:
+485 88 return str(W.k)
+487 89 if k == 16:
+489 90 return str(sum([x.key() for x in xs]))
+502 91 if k == 17:
+504 92 return str([(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b in zip(xs, xs)])
+560 93 if k == 18:
+562 94 ys = [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
+601 95 return str(ys)
+603 96 return "?"
+f 305 604 53 attempt
+607 99 def main() -> None:
+615 100 for how in range(7):
+621 101 for k in range(19):
+627 102 if (how == 5 and k == 2) or (how == 6 and k == 15):
+628 103 continue   # (a dict's repr: "changed size during iteration" here, CPython goes on)
+630 104 W.xs = [Item(i + 1) for i in range(5)]
+650 105 W.d = {i: Item(i) for i in range(5)}
+671 106 W.k = {Item(i): i for i in range(4)} if k == 15 else {}
+699 107 W.how = how
+701 108 W.calls = 0
+704 109 try:
+708 110 r = attempt(k)
+l 705 711
+713 112 r = f"{type(e).__name__} {e}"
+l 712 715
+716 109 try:
+717 113 W.calls = 99
+718 114 print(how, k, r[:300], len(W.xs), len(W.d))
+f 608 725 99 main
+728 31 W = World()
+743 117 main()
+f 729 746 1 <module>
+749 31 W = World()
