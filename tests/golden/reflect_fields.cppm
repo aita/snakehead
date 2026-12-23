@@ -139,7 +139,7 @@ struct Drone : snakehead::Object {
                std::int32_t armour, snakehead::list<snakehead::Any> cargo);
 
     // L32: def describe(self) -> str:
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -226,7 +226,7 @@ struct Point : snakehead::Object {
     snakehead::str note{};
 
     // L43: def __init__(self, x: int, y: int) -> None:
-    void init_(snakehead::Int x, snakehead::Int y);
+    SNK_SMALL void init_(snakehead::Int x, snakehead::Int y);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -257,7 +257,7 @@ struct Point3 : Point {
     snakehead::str tag{};
 
     // L50: def __init__(self, x: int, y: int, z: int) -> None:
-    void init_(snakehead::Int x, snakehead::Int y, snakehead::Int z);
+    SNK_SMALL void init_(snakehead::Int x, snakehead::Int y, snakehead::Int z);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -287,10 +287,10 @@ struct Secret : snakehead::Object {
     snakehead::str _hint{};
 
     // L57: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L61: def pin(self) -> int:
-    snakehead::Int pin();
+    SNK_SMALL snakehead::Int pin();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

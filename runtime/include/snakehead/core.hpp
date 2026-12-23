@@ -11,6 +11,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <bit>
+#include <concepts>
 #include <cmath>
 #include <compare>
 #include <csetjmp>
@@ -397,6 +398,21 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return o;
 }
 
+// The class T itself, as the object its static and class methods run on when they are called on
+// the class (`C.m()`): one for the class, of static storage, that no __init__ ever ran on. They
+// read its type alone (`cls` is its class, a virtual call goes to T's own method), and its
+// fields hold nothing, so the collector, which passes by memory outside the heap, need not know it.
+template <class T>
+T* class_object()
+{
+    alignas(T) static unsigned char storage[sizeof(T)];
+    static T* const object = [] {
+        detail::typed_cell<T>(storage);
+        return detail::construct_typed<T>(static_cast<void*>(storage));
+    }();
+    return object;
+}
+
 // -- the collector -----------------------------------------------------------------------
 //
 // Snakehead's collector (snakehead::gc, gc/): incremental, non-moving mark-and-sweep. It runs only at an idle point
@@ -600,6 +616,15 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
     }
     return v;
 }
+#if SNAKEHEAD_BIGINT
+// a small int refers to nothing: tested first, as it is nearly always one and often known to be
+SNAKEHEAD_INLINE const Int& shaded(const Int& v)
+{
+    if (!v.is_small()) [[unlikely]]
+        return shaded<Int>(v);
+    return v;
+}
+#endif
 
 // T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise shaded(v)): v,
 // stored into `holder` (the address of the holder object or of anything inside it: a field, a
@@ -648,6 +673,10 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
 // nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
 bool collect_step();
+// The same for a host with a time to give, a part of a frame: about `ns` nanoseconds at most, however much
+// is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
+// grow); then the closes of the generators it found dropped.
+bool collect_within(std::int64_t ns);
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.
 // Both close the generators the collector handed over afterwards (close_dropped_generators).
@@ -1176,6 +1205,13 @@ template <class T, class R, class... A>
 BoundValueMethod<T, R, A...> bind_method(const T& self, R (T::*method)(A...) const)
 {
     return {self, method};
+}
+
+// A static method: the function alone (the object only chose it)
+template <class O, class R, class... A>
+auto bind_method(const O&, R (*method)(A...)) -> R (*)(A...)
+{
+    return method;
 }
 
 // A union value narrowed to some of its members (by isinstance() or `is None`) as the union of
@@ -1861,6 +1897,14 @@ template <class T>
 SNAKEHEAD_INLINE const T& not_none(const std::variant<T, std::monostate>& v) { return *std::get_if<0>(&v); }
 template <class F>
 SNAKEHEAD_INLINE const fn<F>& not_none(const fn<F>& f) { return f; }
+// (a function value, whose call of None is the TypeError)
+template <class F>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const fn<F>& f, const char* where, const char* expected)
+{
+    if (f == nullptr) [[unlikely]]
+        return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType"), false;
+    return true;
+}
 template <class T>
 SNAKEHEAD_INLINE T* not_none(T* p) { return p; }
 template <class T>

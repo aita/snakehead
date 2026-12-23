@@ -1,6 +1,6 @@
 snakehead-interface 1
 module initorder (initorder.py)
-imports sizes state_ flaky
+imports sizes state_ flaky late
 class Box: heap
   field name: str
   def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
@@ -15,8 +15,9 @@ def helper() -> int: may raise RecursionError; noalloc
 def no_later() -> int: may raise RecursionError; noalloc
 class Later: heap
 def load() -> int: may raise RecursionError, state.Flaky; may allocate
+def late_count() -> int: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate
 def log(what: str) -> int: may raise RecursionError; noalloc
-def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, state.Flaky; may allocate
+def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, state.Flaky, ValueError; may allocate
 def $init() -> None: may raise RecursionError, ValueError, KeyError, IndexError, KeyboardInterrupt, state.Flaky; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyError, IndexError, KeyboardInterrupt, state.Flaky; may allocate
-cpp-interface 58bfc839a3a292d213d5f87f2bc57daf
+cpp-interface fea3c077a196c7afad22277ae8212e3e

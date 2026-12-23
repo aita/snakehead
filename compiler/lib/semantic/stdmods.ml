@@ -110,6 +110,7 @@ let is_abstractmethod (g : Context.global option) =
    those whose nearest definition, from [c] up, is abstract. *)
 let unimplemented (c : Hir.cls) =
   let rec walk seen acc (k : Hir.cls) =
+    let k = Hir.generic_of k in
     let own = List.map (fun (m : Hir.meth) -> m.mname) k.methods in
     let acc = acc @ List.filter (fun n -> not (List.mem n seen) && Hashtbl.mem abstract (abstract_key k n)) own in
     let seen = seen @ own in
@@ -118,14 +119,20 @@ let unimplemented (c : Hir.cls) =
 
 (* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
    As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)
-let check_instantiable loc (c : Hir.cls) =
+let missing_abstract (c : Hir.cls) =
   let c = match c.origin with Some g -> g | None -> c in
   match unimplemented c with
-    | [] -> ()
-    | [ m ] -> Syntax.Diag.error loc "Can't instantiate abstract class %s without an implementation for abstract method '%s'" c.cname m
+    | [] -> None
+    | [ m ] -> Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract method '%s'" c.cname m)
     | ms ->
-      Syntax.Diag.error loc "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
-        (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms))
+      Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
+              (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms)))
+
+let check_instantiable loc (c : Hir.cls) = Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
+
+(* Whether CPython checks it too: [c] derives from abc.ABC. *)
+let rec checks_abstract (c : Hir.cls) =
+  (c.cname = "ABC" && is_std_module c.cmod) || (match c.base with Some b -> checks_abstract b | None -> false)
 
 (* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
    NotImplementedError[(message)]. Gives the message the error reports when it runs. *)

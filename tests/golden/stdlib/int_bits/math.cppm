@@ -45,15 +45,15 @@ inline double nan{};
 
 namespace snk::math {
 
-// L675: def _bit_length(n: int) -> int:
+// L710: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-snakehead::Int _bit_length(snakehead::Int n);
+SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L680: def isqrt(n: int, /) -> int:
+// L715: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n);
 

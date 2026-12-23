@@ -35,30 +35,22 @@ namespace snk::re::_constants {
 void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snakehead::str,
                          std::monostate> pattern, std::variant<snakehead::Int, std::monostate> pos)
 {
+    this->msg = snakehead::stored<snakehead::str>(this, msg);
+    this->pattern = snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
+                                                                                                      pattern);
+    this->pos = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, pos);
+    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                                   std::variant<snakehead::Int,
+                                                                                   std::monostate>{std::in_place_index<1>});
+    this->colno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                                  std::variant<snakehead::Int,
+                                                                                  std::monostate>{std::in_place_index<1>});
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(pattern), decltype(pos),
               snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, msg);
     snakehead::shadow::root<2>(snk_roots_, pattern);
     snakehead::shadow::root<3>(snk_roots_, pos);
-    this->msg = snakehead::stored<snakehead::str>(this, msg);
-    snakehead::shadow::root<1>(snk_roots_, msg);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    this->pattern = snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
-                                                                                                      pattern);
-    snakehead::shadow::root<2>(snk_roots_, pattern);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    this->pos = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, pos);
-    snakehead::shadow::root<3>(snk_roots_, pos);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                                                                                   std::variant<snakehead::Int,
-                                                                                   std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, this);
-    this->colno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                                                                                  std::variant<snakehead::Int,
-                                                                                  std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<0>(snk_roots_, this);
     if (pattern.index() != 2 && pos.index() != 1) {
         snakehead::shadow::root<1>(snk_roots_,
                                    msg = snakehead::format(msg, " at position ", *std::get_if<0>(&pos)));
@@ -76,11 +68,9 @@ void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snak
         this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                                        std::variant<snakehead::Int,
                                                                                        std::monostate>{std::in_place_index<0>, lineno});
-        snakehead::shadow::root<0>(snk_roots_, this);
         this->colno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                                       std::variant<snakehead::Int,
                                                                                       std::monostate>{std::in_place_index<0>, colno});
-        snakehead::shadow::root<0>(snk_roots_, this);
         if (text.contains("\n")) {
             snakehead::shadow::root<1>(snk_roots_,
                                        msg = snakehead::format(msg, " (line ", lineno, ", column ", colno, ")"));
@@ -94,7 +84,6 @@ void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snak
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::set_exception_args(this, snakehead::box(msg));
     snakehead::shadow::root<1>(snk_roots_, msg);
-    snakehead::shadow::root<0>(snk_roots_, this);
 }
 
 void PatternError::trace_fields(snakehead::Tracer& t) const
@@ -119,7 +108,7 @@ const snakehead::Descriptor PatternError::descriptor{"re.PatternError",
                                                      snakehead::Exception>};
 
 // L156: def opnames() -> list[str]:
-snakehead::list<snakehead::str> opnames()
+SNK_SMALL snakehead::list<snakehead::str> opnames()
 {
     return snakehead::list<snakehead::str>{"FAILURE", "SUCCESS", "ANY", "ANY_ALL", "ASSERT",
                                            "ASSERT_NOT", "AT", "BRANCH", "CATEGORY", "CHARSET",
@@ -138,7 +127,7 @@ snakehead::list<snakehead::str> opnames()
 }
 
 // L168: def atnames() -> list[str]:
-snakehead::list<snakehead::str> atnames()
+SNK_SMALL snakehead::list<snakehead::str> atnames()
 {
     return snakehead::list<snakehead::str>{"AT_BEGINNING", "AT_BEGINNING_LINE",
                                            "AT_BEGINNING_STRING", "AT_BOUNDARY", "AT_NON_BOUNDARY",
@@ -148,7 +137,7 @@ snakehead::list<snakehead::str> atnames()
 }
 
 // L174: def chnames() -> list[str]:
-snakehead::list<snakehead::str> chnames()
+SNK_SMALL snakehead::list<snakehead::str> chnames()
 {
     return snakehead::list<snakehead::str>{"CATEGORY_DIGIT", "CATEGORY_NOT_DIGIT", "CATEGORY_SPACE",
                                            "CATEGORY_NOT_SPACE", "CATEGORY_WORD",
@@ -162,25 +151,25 @@ snakehead::list<snakehead::str> chnames()
 }
 
 // L185: def op_ignore(op: int) -> int:
-snakehead::Int op_ignore(snakehead::Int op)
+SNK_SMALL snakehead::Int op_ignore(snakehead::Int op)
 {
     return op == LITERAL ? snakehead::Int(LITERAL_IGNORE) : snakehead::Int(NOT_LITERAL_IGNORE);
 }
 
 // L189: def op_locale_ignore(op: int) -> int:
-snakehead::Int op_locale_ignore(snakehead::Int op)
+SNK_SMALL snakehead::Int op_locale_ignore(snakehead::Int op)
 {
     return op == LITERAL ? snakehead::Int(LITERAL_LOC_IGNORE) : snakehead::Int(NOT_LITERAL_LOC_IGNORE);
 }
 
 // L193: def op_unicode_ignore(op: int) -> int:
-snakehead::Int op_unicode_ignore(snakehead::Int op)
+SNK_SMALL snakehead::Int op_unicode_ignore(snakehead::Int op)
 {
     return op == LITERAL ? snakehead::Int(LITERAL_UNI_IGNORE) : snakehead::Int(NOT_LITERAL_UNI_IGNORE);
 }
 
 // L197: def at_multiline(at: int) -> int:
-snakehead::Int at_multiline(snakehead::Int at)
+SNK_SMALL snakehead::Int at_multiline(snakehead::Int at)
 {
     if (at == AT_BEGINNING) {
         return AT_BEGINNING_LINE;
@@ -192,7 +181,7 @@ snakehead::Int at_multiline(snakehead::Int at)
 }
 
 // L205: def at_locale(at: int) -> int:
-snakehead::Int at_locale(snakehead::Int at)
+SNK_SMALL snakehead::Int at_locale(snakehead::Int at)
 {
     if (at == AT_BOUNDARY) {
         return AT_LOC_BOUNDARY;
@@ -204,7 +193,7 @@ snakehead::Int at_locale(snakehead::Int at)
 }
 
 // L213: def at_unicode(at: int) -> int:
-snakehead::Int at_unicode(snakehead::Int at)
+SNK_SMALL snakehead::Int at_unicode(snakehead::Int at)
 {
     if (at == AT_BOUNDARY) {
         return AT_UNI_BOUNDARY;
@@ -216,7 +205,7 @@ snakehead::Int at_unicode(snakehead::Int at)
 }
 
 // L221: def ch_locale(ch: int) -> int:
-snakehead::Int ch_locale(snakehead::Int ch)
+SNK_SMALL snakehead::Int ch_locale(snakehead::Int ch)
 {
     if (ch == CATEGORY_WORD) {
         return CATEGORY_LOC_WORD;
@@ -228,15 +217,15 @@ snakehead::Int ch_locale(snakehead::Int ch)
 }
 
 // L229: def ch_unicode(ch: int) -> int:
-snakehead::Int ch_unicode(snakehead::Int ch)
+SNK_SMALL snakehead::Int ch_unicode(snakehead::Int ch)
 {
     return ch < CATEGORY_LOC_WORD ? CATEGORY_UNI_DIGIT + ch : ch;
 }
 
 // L234: def ch_negate(ch: int) -> int:
-snakehead::Int ch_negate(snakehead::Int ch)
+SNK_SMALL snakehead::Int ch_negate(snakehead::Int ch)
 {
-    return ch % 2 == 0 ? ch + 1 : ch - 1;
+    return static_cast<std::int64_t>(ch.low_bits() & 1ULL) == 0 ? ch + 1 : ch - 1;
 }
 
 }  // namespace snk::re::_constants

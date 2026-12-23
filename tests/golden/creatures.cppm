@@ -25,7 +25,7 @@ struct Animal : snakehead::Object {
     snakehead::str name{};
 
     // L8: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L11: def sound(self) -> str:
     virtual snakehead::str sound();
@@ -40,10 +40,10 @@ struct Dog : Animal {
     snakehead::Int tricks{};
 
     // L16: def __init__(self, name: str, tricks: int) -> None:
-    void init_(snakehead::str name, snakehead::Int tricks);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int tricks);
 
     // L20: def sound(self) -> str:
-    snakehead::str sound() override;
+    SNK_SMALL snakehead::str sound() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -55,7 +55,7 @@ struct Puppy : Dog {
     snakehead::Int age_weeks{};
 
     // L25: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -119,9 +119,9 @@ inline bool key_equal(const Spot& a,
                       const Spot& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L46: def tricks_of(a: Animal) -> int:
-snakehead::Int tricks_of(Animal* a);
+SNK_SMALL snakehead::Int tricks_of(Animal* a);
 
 // L53: def kind(a: Animal) -> str:
-snakehead::str kind(Animal* a);
+SNK_SMALL snakehead::str kind(Animal* a);
 
 }  // namespace snk::creatures

@@ -30,7 +30,7 @@ struct Point : snakehead::Object {
 };
 
 // L4: def pair(s: str) -> tuple[str, ...]:
-snakehead::tuple_of<snakehead::str> pair(snakehead::str s);
+SNK_SMALL snakehead::tuple_of<snakehead::str> pair(snakehead::str s);
 
 // L13: def main() -> None:
 void main();

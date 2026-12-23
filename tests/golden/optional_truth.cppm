@@ -55,29 +55,30 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L6: def __init__(self, name: str, next: "Node | None") -> None:
-    void init_(snakehead::str name, Node* next);
+    SNK_SMALL void init_(snakehead::str name, Node* next);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: def give(s: str | None) -> str | None:
-std::variant<snakehead::str, std::monostate> give(std::variant<snakehead::str, std::monostate> s);
+SNK_SMALL std::variant<snakehead::str, std::monostate> give(std::variant<snakehead::str,
+                                                            std::monostate> s);
 
 // L16: def names(n: Node | None) -> list[str]:
 snakehead::list<snakehead::str> names(Node* n);
 
 // L24: def second(n: Node | None) -> str:
-snakehead::str second(Node* n);
+SNK_SMALL snakehead::str second(Node* n);
 
 // L30: def text(s: str | None) -> str:
-snakehead::str text(std::variant<snakehead::str, std::monostate> s);
+SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s);
 
 // L35: def size(s: str | None) -> int:
-snakehead::Int size(std::variant<snakehead::str, std::monostate> s);
+SNK_SMALL snakehead::Int size(std::variant<snakehead::str, std::monostate> s);
 
 // L39: def early(s: str | None, k: int | None) -> int:
-snakehead::Int early(std::variant<snakehead::str, std::monostate> s, std::variant<snakehead::Int,
-                     std::monostate> k);
+SNK_SMALL snakehead::Int early(std::variant<snakehead::str, std::monostate> s,
+                               std::variant<snakehead::Int, std::monostate> k);
 
 // L45: def picked(xs: list[str | None]) -> list[str]:
 snakehead::list<snakehead::str> picked(snakehead::list<std::variant<snakehead::str,

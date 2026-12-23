@@ -35,10 +35,16 @@ struct Calc : snakehead::Object {
         static constexpr snakehead::Function fn_{"total", "generic_constrained_methods.py", 17};
         SNK_FRAME(T);
         SNK_ENTER();
+        SNK_ROOTS(depth_.context(), decltype(xs), T, T);
+        snakehead::shadow::root<0>(snk_roots_, xs);
         T t = xs[0] - xs[0];
+        snakehead::shadow::root<1>(snk_roots_, t);
+        snakehead::shadow::safe_point();
         for (T x : xs) {
+            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);
-            t = t + x;
+            snakehead::shadow::root<1>(snk_roots_, t = t + x);
         }
         return t;
     }
@@ -55,7 +61,7 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L28: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     template <class T> T add(T x);
 
@@ -84,9 +90,6 @@ template <> inline double Calc::scale<snakehead::Int, snakehead::Int>(snakehead:
     static constexpr snakehead::Function fn_{"scale", "generic_constrained_methods.py", 11};
     SNK_FRAME(double);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, k);
     return snakehead::to_float(x * k) * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
@@ -119,6 +122,8 @@ template <> inline snakehead::str Calc::label<snakehead::str>(snakehead::str x)
     static constexpr snakehead::Function fn_{"label", "generic_constrained_methods.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     return x + "!";
 }
 // L14: def label[S: (str, int)](self, x: S) -> str:
@@ -161,10 +166,7 @@ template <> inline snakehead::Int Counter::add<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"add", "generic_constrained_methods.py", 31};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     n = snakehead::stored<snakehead::Int>(this, n + 1);
-    snakehead::shadow::safe_point();
     return x * 2;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
@@ -174,7 +176,6 @@ template <> inline double Counter::add<double>(double x)
     SNK_FRAME(double);
     SNK_ENTER();
     n = snakehead::stored<snakehead::Int>(this, n + 1);
-    snakehead::shadow::safe_point();
     return x * 2.0;
 }
 

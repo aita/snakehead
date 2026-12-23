@@ -16,13 +16,13 @@ f 31 38 10 __str__
 59 17 return 1
 f 54 60 15 g
 63 20 def main() -> None:
-74 21 q = P(7)
-76 22 print()
-77 23 print("one")
-79 24 print(P(1))
-85 25 print(P(1), g())
-93 26 print(P(2), q.n)
-100 27 print(P(3), g(), sep="-")
-108 28 print(P(4), g(), end="!")
-115 29 print()
-f 64 116 20 main
+83 21 q = P(7)
+87 22 print()
+89 23 print("one")
+92 24 print(P(1))
+102 25 print(P(1), g())
+114 26 print(P(2), q.n)
+126 27 print(P(3), g(), sep="-")
+138 28 print(P(4), g(), end="!")
+149 29 print()
+f 64 151 20 main

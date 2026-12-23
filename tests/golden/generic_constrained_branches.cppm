@@ -117,13 +117,11 @@ template <> inline snakehead::str ends<snakehead::str>(snakehead::str s)
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::str cut_2 = ::snk::generic_constrained_branches::cut<snakehead::str>(s,
-                                                                                    snakehead::len(s).value() - 1,
+                                                                                    snakehead::small(snakehead::len(s).value() - 1),
                                                                                     1000);
     snakehead::shadow::root<2>(snk_roots_, cut_2);
-    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(24);
-    snakehead::shadow::safe_point();
     return cut_1 + cut_2;
 }
 
@@ -140,13 +138,11 @@ template <> inline snakehead::bytes ends<snakehead::bytes>(snakehead::bytes s)
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::bytes cut_2 = ::snk::generic_constrained_branches::cut<snakehead::bytes>(s,
-                                                                                        snakehead::len(s).value() - 1,
+                                                                                        snakehead::small(snakehead::len(s).value() - 1),
                                                                                         1000);
     snakehead::shadow::root<2>(snk_roots_, cut_2);
-    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(24);
-    snakehead::shadow::safe_point();
     return cut_1 + cut_2;
 }
 

@@ -24,11 +24,11 @@ struct C : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* gen();
+    SNK_SMALL snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* gen();
 
-    snakehead::Iterator<snakehead::str>* it();
+    SNK_SMALL snakehead::Iterator<snakehead::str>* it();
 
     snakehead::list<snakehead::Int> both();
 

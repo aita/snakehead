@@ -151,39 +151,39 @@ struct PatternError : snakehead::Exception {
 };
 
 // L156: def opnames() -> list[str]:
-snakehead::list<snakehead::str> opnames();
+SNK_SMALL snakehead::list<snakehead::str> opnames();
 
 // L168: def atnames() -> list[str]:
-snakehead::list<snakehead::str> atnames();
+SNK_SMALL snakehead::list<snakehead::str> atnames();
 
 // L174: def chnames() -> list[str]:
-snakehead::list<snakehead::str> chnames();
+SNK_SMALL snakehead::list<snakehead::str> chnames();
 
 // L185: def op_ignore(op: int) -> int:
-snakehead::Int op_ignore(snakehead::Int op);
+SNK_SMALL snakehead::Int op_ignore(snakehead::Int op);
 
 // L189: def op_locale_ignore(op: int) -> int:
-snakehead::Int op_locale_ignore(snakehead::Int op);
+SNK_SMALL snakehead::Int op_locale_ignore(snakehead::Int op);
 
 // L193: def op_unicode_ignore(op: int) -> int:
-snakehead::Int op_unicode_ignore(snakehead::Int op);
+SNK_SMALL snakehead::Int op_unicode_ignore(snakehead::Int op);
 
 // L197: def at_multiline(at: int) -> int:
-snakehead::Int at_multiline(snakehead::Int at);
+SNK_SMALL snakehead::Int at_multiline(snakehead::Int at);
 
 // L205: def at_locale(at: int) -> int:
-snakehead::Int at_locale(snakehead::Int at);
+SNK_SMALL snakehead::Int at_locale(snakehead::Int at);
 
 // L213: def at_unicode(at: int) -> int:
-snakehead::Int at_unicode(snakehead::Int at);
+SNK_SMALL snakehead::Int at_unicode(snakehead::Int at);
 
 // L221: def ch_locale(ch: int) -> int:
-snakehead::Int ch_locale(snakehead::Int ch);
+SNK_SMALL snakehead::Int ch_locale(snakehead::Int ch);
 
 // L229: def ch_unicode(ch: int) -> int:
-snakehead::Int ch_unicode(snakehead::Int ch);
+SNK_SMALL snakehead::Int ch_unicode(snakehead::Int ch);
 
 // L234: def ch_negate(ch: int) -> int:
-snakehead::Int ch_negate(snakehead::Int ch);
+SNK_SMALL snakehead::Int ch_negate(snakehead::Int ch);
 
 }  // namespace snk::re::_constants

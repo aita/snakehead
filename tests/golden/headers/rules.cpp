@@ -11,7 +11,7 @@
 namespace snk::rules {
 
 // L8: def rule_count() -> int:
-snakehead::Int rule_count()
+SNK_SMALL snakehead::Int rule_count()
 {
     static constexpr snakehead::Function fn_{"rule_count", "rules.py", 8};
     SNK_FRAME(snakehead::Int);
@@ -30,13 +30,11 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::rules::RULES = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
                                                                                                     snakehead::Int>{{"levels", snakehead::len(::snk::registry::LEVELS)}, {"players", snakehead::len(::snk::registry::REGISTRY)}});
-    snakehead::shadow::safe_point();
     // L5: DONE = registry.log("rules")
     snakehead::Int log_1 = ::snk::registry::log("rules");
     SNK_CHECK(5);
     ::snk::rules::DONE = snakehead::stored_global<snakehead::Int>(log_1);
     SNK_CHECK(5);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (rules.py's top): it runs once, at the first import of the module (again after one that raised).

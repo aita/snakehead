@@ -206,7 +206,7 @@ struct Account : snakehead::Object {
     bool eq_(const Account* snk_h_other) const;
 
     // L74: def __post_init__(self, rate: float, bonus: int) -> None:
-    void post_init_(double rate, snakehead::Int bonus);
+    SNK_SMALL void post_init_(double rate, snakehead::Int bonus);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -231,7 +231,7 @@ struct Size : snakehead::Object {
     snakehead::str str_();
 
     // L85: def scaled(self) -> float:
-    double scaled();
+    SNK_SMALL double scaled();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -285,7 +285,7 @@ struct Seg {
 };
 
 // L21: def starter_items() -> list[Item]:
-snakehead::list<Item*> starter_items();
+SNK_SMALL snakehead::list<Item*> starter_items();
 
 // L109: def main() -> None:
 void main();

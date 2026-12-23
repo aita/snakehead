@@ -151,7 +151,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              snakehead::object_offset_of<Base>};
 
 // L41: def get(self) -> str | Any:
-std::variant<snakehead::str, std::monostate> Sub::get()
+SNK_SMALL std::variant<snakehead::str, std::monostate> Sub::get()
 {
     static constexpr snakehead::Function fn_{"get", "maybe_none_places.py", 41};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
@@ -173,7 +173,7 @@ const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_t
                                             snakehead::ancestors<Base>};
 
 // L30: def setname(s: str) -> None:
-void setname(snakehead::str s)
+SNK_SMALL void setname(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"setname", "maybe_none_places.py", 30};
     SNK_FRAME(void);
@@ -223,13 +223,10 @@ void main()
                                                                                   std::monostate>{std::in_place_index<0>, "z"})->t;
     snakehead::shadow::root<5>(snk_roots_, value_1);
     SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "upper"), 49);
-    snakehead::shadow::root<5>(snk_roots_, value_1);
-    snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
     snakehead::print(n, ::snk::maybe_none_places::union_text_(snk_u), snk_u_1,
                      snakehead::not_none(value_1).upper());
     snakehead::shadow::root<3>(snk_roots_, n);
-    snakehead::shadow::root<5>(snk_roots_, value_1);
     snakehead::shadow::safe_point();
     D* t = snakehead::make<D>(snakehead::KeyOrder<2>{0, 1}, std::variant<snakehead::str,
                               std::monostate>{std::in_place_index<1>}, 1);
@@ -269,7 +266,6 @@ void main()
     SNK_CHECK(54);
     // L55: print(NAME.upper(), len(NAME))
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::maybe_none_places::NAME, "upper"), 55);
-    snakehead::shadow::safe_point();
     snakehead::str snk_u_2 = snakehead::not_none(::snk::maybe_none_places::NAME).upper();
     snakehead::shadow::root<10>(snk_roots_, snk_u_2);
     SNK_REQUIRE(snakehead::not_none_or(::snk::maybe_none_places::NAME, "object of type 'NoneType' has no len()"),
@@ -287,10 +283,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, get_1);
     SNK_CHECK(57);
     SNK_REQUIRE(snakehead::not_none_attr_ok(get_1, "upper"), 57);
-    snakehead::shadow::root<12>(snk_roots_, get_1);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::not_none(get_1).upper());
-    snakehead::shadow::root<12>(snk_roots_, get_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -300,11 +293,8 @@ void main()
             snakehead::shadow::root<13>(snk_roots_, get_2);
             SNK_CHECK(59);
             SNK_REQUIRE(snakehead::not_none_attr_ok(get_2, "upper"), 59);
-            snakehead::shadow::root<13>(snk_roots_, get_2);
-            snakehead::shadow::safe_point();
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::not_none(get_2).upper());
-            snakehead::shadow::root<13>(snk_roots_, get_2);
             snakehead::shadow::unroot<13>(snk_roots_);
             snakehead::shadow::safe_point();
         },
@@ -331,7 +321,6 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> x = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                   "q"};
     snakehead::shadow::root<14>(snk_roots_, x);
@@ -341,7 +330,6 @@ void main()
         snakehead::shadow::root<14>(snk_roots_, x = std::variant<snakehead::str,
                                     std::monostate>{std::in_place_index<0>, "w"});
     }
-    snakehead::shadow::safe_point();
     snakehead::print((*std::get_if<0>(&x)).upper());
     snakehead::shadow::root<14>(snk_roots_, x);
     snakehead::shadow::unroot<14>(snk_roots_);

@@ -32,13 +32,13 @@ struct Resource : snakehead::Object {
     snakehead::Int closed{};
 
     // L40: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L44: def __enter__(self) -> list[str]:
-    snakehead::list<snakehead::str> enter_();
+    SNK_SMALL snakehead::list<snakehead::str> enter_();
 
     // L47: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -50,7 +50,7 @@ struct Boom : snakehead::Exception {
     snakehead::str tag{};
 
     // L53: def __init__(self, tag: str) -> None:
-    void init_(snakehead::str tag);
+    SNK_SMALL void init_(snakehead::str tag);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -61,10 +61,10 @@ struct Quiet : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L169: def __enter__(self) -> str:
-    snakehead::str enter_();
+    SNK_SMALL snakehead::str enter_();
 
     // L172: def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -76,7 +76,7 @@ struct Res : snakehead::Object {
     snakehead::str name{};
 
     // L177: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -87,10 +87,10 @@ struct Mgr : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L182: def __enter__(self) -> Res:
-    Res* enter_();
+    SNK_SMALL Res* enter_();
 
     // L185: def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -102,13 +102,13 @@ struct Named : snakehead::Object {
     snakehead::str name{};
 
     // L201: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L204: def __enter__(self) -> str:
-    snakehead::str enter_();
+    SNK_SMALL snakehead::str enter_();
 
     // L207: def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -120,7 +120,7 @@ struct Box : snakehead::Object {
     snakehead::list<snakehead::str> items{};
 
     // L234: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -191,10 +191,10 @@ snakehead::Int churn(snakehead::Int n);
 snakehead::Int inner(snakehead::Int i);
 
 // L65: def both(a: list[int], b: list[int]) -> int:
-snakehead::Int both(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> b);
+SNK_SMALL snakehead::Int both(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> b);
 
 // L69: def made(i: int) -> list[int]:
-snakehead::list<snakehead::Int> made(snakehead::Int i);
+SNK_SMALL snakehead::list<snakehead::Int> made(snakehead::Int i);
 
 // L75: def generators() -> int:
 snakehead::Int generators();
@@ -209,7 +209,7 @@ snakehead::Int excepts();
 snakehead::Int calls();
 
 // L128: def big(i: int) -> int:
-snakehead::Int big(snakehead::Int i);
+SNK_SMALL snakehead::Int big(snakehead::Int i);
 
 // L133: def bigints() -> int:
 snakehead::Int bigints();
@@ -244,13 +244,13 @@ struct swap_closure_0 {
 snakehead::str closure();
 
 // L270: def swap_global() -> None:
-void swap_global();
+SNK_SMALL void swap_global();
 
 // L275: def module_var() -> str:
 snakehead::str module_var();
 
 // L286: def swap_field(b: Box) -> None:
-void swap_field(Box* b);
+SNK_SMALL void swap_field(Box* b);
 
 // L290: def field(b: Box) -> str:
 snakehead::str field(Box* b);

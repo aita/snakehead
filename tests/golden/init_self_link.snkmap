@@ -25,17 +25,17 @@ f 59 68 21 __init__
 91 28 out: list[int] = []
 92 29 at = ring.next
 97 30 while at is not ring:
-102 31 out.append(at.value)
-103 32 at = at.next
-110 33 return out
-f 87 111 27 values
-114 36 ring = Link(0)
-128 37 print(values(ring), ring.next is ring)
-136 38 for i in range(5):
-144 39 ring.prev.add(i * i)
-149 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
-155 42 named = Named("n")
-160 43 named.add(7)
-163 44 print(named.owner is named, named.name, values(named), values(named.owner))
-f 115 198 1 <module>
-201 36 ring = Link(0)
+100 31 out.append(at.value)
+101 32 at = at.next
+103 33 return out
+f 87 104 27 values
+107 36 ring = Link(0)
+120 37 print(values(ring), ring.next is ring)
+129 38 for i in range(5):
+137 39 ring.prev.add(i * i)
+142 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
+148 42 named = Named("n")
+152 43 named.add(7)
+155 44 print(named.owner is named, named.name, values(named), values(named.owner))
+f 108 181 1 <module>
+184 36 ring = Link(0)

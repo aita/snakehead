@@ -17,55 +17,55 @@ f 31 48 47 size
 76 9 return f"bytes {x!r} {len(x)}"
 91 10 if isinstance(x, bytearray):
 94 11 x.append(33)
-104 12 return f"bytearray {x!r}"
-114 13 if isinstance(x, tuple):
-117 14 return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
-155 15 if isinstance(x, str):
-158 16 return "str " + x
-168 17 if isinstance(x, bool):
-170 18 return "bool"
-175 19 if isinstance(x, int):
-178 20 return f"int {x + 1}"
-188 21 return "None" if x is None else "other"
-f 64 189 7 kind
-192 24 def matched(x: Any) -> str:
-200 26 case bytes():
-203 27 return "b" + x.hex()
-211 28 case bytearray():
-214 29 return f"ba{len(x)}"
-222 30 case tuple():
-225 31 return f"t{len(x)}"
-233 33 return "?"
-f 193 237 24 matched
-240 36 def parts(n: int) -> list[Any]:
-245 37 out: list[Any] = []
-252 38 for i in range(n):
-278 39 out.append((str(i), b"x" * i))
-286 38 for i in range(n):
-290 39 out.append((str(i), b"x" * i))
-295 40 return out
-f 241 296 36 parts
-299 55 def main() -> None:
-320 56 ba = bytearray(b"xy")
-324 57 some: tuple[int, ...] = (1, 2, 3)
-326 58 maybe: tuple[str | None, int] = (None, 4)
-331 59 print(kind(b"a\x00"), "|", kind(b""), "|", kind(ba), "|", ba)
-356 60 print(kind((1, "a")), "|", kind(("a", b"b")), "|", kind(some), "|", kind(maybe), "|", kind(((1, 2), "z")))
-397 61 print(kind("s"), "|", kind(3), "|", kind(True), "|", kind(None), "|", kind([1.5]))
-430 62 print(matched(b"az"), matched(ba), matched((1, 2)), matched("t"))
-464 63 for p in parts(3):
-471 64 if isinstance(p, tuple):
-474 65 a, b = p[0], p[1]
-487 66 print(kind(a), kind(b))
-501 67 print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
-530 68 d: dict[str, Any] = {"b": b"1", "t": (1, 2)}
-535 69 print(kind(d["b"]), kind(d["t"]))
-544 70 try:
-547 71 narrow(bytes, d["t"])
-l 545 550
-552 73 print(e)
-l 551 554
-555 70 try:
-f 300 556 55 main
-559 76 main()
-f 560 567 1 <module>
+103 12 return f"bytearray {x!r}"
+113 13 if isinstance(x, tuple):
+116 14 return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
+153 15 if isinstance(x, str):
+156 16 return "str " + x
+166 17 if isinstance(x, bool):
+168 18 return "bool"
+173 19 if isinstance(x, int):
+176 20 return f"int {x + 1}"
+186 21 return "None" if x is None else "other"
+f 64 187 7 kind
+190 24 def matched(x: Any) -> str:
+198 26 case bytes():
+201 27 return "b" + x.hex()
+209 28 case bytearray():
+212 29 return f"ba{len(x)}"
+220 30 case tuple():
+223 31 return f"t{len(x)}"
+231 33 return "?"
+f 191 235 24 matched
+238 36 def parts(n: int) -> list[Any]:
+243 37 out: list[Any] = []
+246 38 for i in range(n):
+270 39 out.append((str(i), b"x" * i))
+278 38 for i in range(n):
+282 39 out.append((str(i), b"x" * i))
+287 40 return out
+f 239 288 36 parts
+291 55 def main() -> None:
+312 56 ba = bytearray(b"xy")
+316 57 some: tuple[int, ...] = (1, 2, 3)
+318 58 maybe: tuple[str | None, int] = (None, 4)
+323 59 print(kind(b"a\x00"), "|", kind(b""), "|", kind(ba), "|", ba)
+348 60 print(kind((1, "a")), "|", kind(("a", b"b")), "|", kind(some), "|", kind(maybe), "|", kind(((1, 2), "z")))
+389 61 print(kind("s"), "|", kind(3), "|", kind(True), "|", kind(None), "|", kind([1.5]))
+422 62 print(matched(b"az"), matched(ba), matched((1, 2)), matched("t"))
+456 63 for p in parts(3):
+463 64 if isinstance(p, tuple):
+466 65 a, b = p[0], p[1]
+479 66 print(kind(a), kind(b))
+493 67 print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
+522 68 d: dict[str, Any] = {"b": b"1", "t": (1, 2)}
+527 69 print(kind(d["b"]), kind(d["t"]))
+536 70 try:
+539 71 narrow(bytes, d["t"])
+l 537 542
+544 73 print(e)
+l 543 546
+547 70 try:
+f 292 548 55 main
+551 76 main()
+f 552 559 1 <module>

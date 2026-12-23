@@ -417,6 +417,27 @@ void release_pages(PageHeader *pg, std::size_t n, bool run, std::uint32_t commit
     add_free(s, static_cast<std::uint32_t>(index), static_cast<std::uint32_t>(n));
 }
 
+/* A part of what a run about to be released has committed, `most` bytes of its end, back to the
+ * system ahead of it, when release_pages() would not keep the run: a discard takes the time of what
+ * was there (about 0.1 ms a megabyte), and that one holds the space's lock. False: nothing to do. */
+bool trim_run(PageHeader *pg, std::size_t n, std::uint32_t *committed, std::size_t most) noexcept
+{
+    const auto part = static_cast<std::uint32_t>(most / os_page);
+    if (*committed <= part)
+        return false;
+    {
+        Space &s = space();
+        std::lock_guard<std::mutex> g(s.lock);
+        if (s.cached_pages + n <= run_cache)
+            return false;
+    }
+    *committed -= part;
+    char *from = reinterpret_cast<char *>(pg) + std::size_t{*committed} * os_page;
+    unpoison(from, most);
+    os_discard(from, most);
+    return true;
+}
+
 #else  /* no range to reserve: the whole address space, pages from the standard allocator */
 
 void *aligned_pages(std::size_t n) noexcept
@@ -488,6 +509,8 @@ void release_pages(PageHeader *pg, std::size_t n, bool, std::uint32_t = 0) noexc
     std::free(pg);
 #endif
 }
+
+bool trim_run(PageHeader *, std::size_t, std::uint32_t *, std::size_t) noexcept { return false; }
 
 #endif
 

@@ -23,13 +23,13 @@ struct Item : snakehead::Object {
     snakehead::Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: def show(item: Item) -> str:
-snakehead::str show(Item* item);
+SNK_SMALL snakehead::str show(Item* item);
 
 // L15: def main() -> None:
 void main();

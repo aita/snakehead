@@ -154,10 +154,9 @@ template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_m
     static constexpr snakehead::Function fn_{"bump", "boxes.py", 15};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    x = snakehead::stored<snakehead::Int>(this, x + 1);
     SNK_ROOTS(depth_.context(), decltype(u));
     snakehead::shadow::root<0>(snk_roots_, u);
-    x = snakehead::stored<snakehead::Int>(this, x + 1);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -169,10 +168,9 @@ template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snak
     static constexpr snakehead::Function fn_{"bump", "boxes.py", 15};
     SNK_FRAME(double);
     SNK_ENTER();
+    x = snakehead::stored<double>(this, x + 1.0);
     SNK_ROOTS(depth_.context(), decltype(u));
     snakehead::shadow::root<0>(snk_roots_, u);
-    x = snakehead::stored<double>(this, x + 1.0);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();

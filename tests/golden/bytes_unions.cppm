@@ -52,10 +52,10 @@ struct Box : snakehead::Object {
     std::variant<snakehead::bytes, snakehead::str, std::monostate> v{};
 
     // L5: def __init__(self, v: str | bytes | None) -> None:
-    void init_(std::variant<snakehead::bytes, snakehead::str, std::monostate> v);
+    SNK_SMALL void init_(std::variant<snakehead::bytes, snakehead::str, std::monostate> v);
 
     // L8: def size(self) -> int:
-    snakehead::Int size();
+    SNK_SMALL snakehead::Int size();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -98,8 +98,11 @@ template <class S> Text<S>* Text<S>::twice()
     SNK_FRAME(Text<S>*);
     SNK_ENTER();
     // L83: return Text(self.s + self.s)
+    SNK_ROOTS(depth_.context(), Text<S>*);
     Text<S>* text_1 = snakehead::init(snakehead::make<Text<S>>(), s + s);
+    snakehead::shadow::root<0>(snk_roots_, text_1);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     return text_1;
 }
 
@@ -135,23 +138,23 @@ snakehead::str kind(std::variant<snakehead::bytearray, snakehead::bytes, snakehe
                     snakehead::str, std::monostate> x);
 
 // L29: def either(x: str | bytes) -> bool:
-bool either(std::variant<snakehead::bytes, snakehead::str> x);
+SNK_SMALL bool either(std::variant<snakehead::bytes, snakehead::str> x);
 
 // L33: def flip(x: str | bytes) -> str | bytes:
-std::variant<snakehead::bytes, snakehead::str> flip(std::variant<snakehead::bytes,
-                                                    snakehead::str> x);
+SNK_SMALL std::variant<snakehead::bytes, snakehead::str> flip(std::variant<snakehead::bytes,
+                                                              snakehead::str> x);
 
 // L39: def matched(x: int | bytes | bytearray | str) -> str:
-snakehead::str matched(std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int,
-                       snakehead::str> x);
+SNK_SMALL snakehead::str matched(std::variant<snakehead::bytearray, snakehead::bytes,
+                                 snakehead::Int, snakehead::str> x);
 
 // L51: def default(x: bytes | None = None) -> int:
-snakehead::Int default_(std::variant<snakehead::bytes,
-                        std::monostate> x = std::variant<snakehead::bytes,
-                        std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::Int default_(std::variant<snakehead::bytes,
+                                  std::monostate> x = std::variant<snakehead::bytes,
+                                  std::monostate>{std::in_place_index<1>});
 
 // L55: def optional(n: int) -> bytes | None:
-std::variant<snakehead::bytes, std::monostate> optional(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::bytes, std::monostate> optional(snakehead::Int n);
 
 // L59: def join[T: (str, bytes)](a: T, b: T) -> T:
 template <class T> T join(T a, T b)
@@ -159,6 +162,9 @@ template <class T> T join(T a, T b)
     static constexpr snakehead::Function fn_{"join", "bytes_unions.py", 59};
     SNK_FRAME(T);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 

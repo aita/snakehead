@@ -14,11 +14,11 @@ f 42 49 11 show
 58 16 xs = [Item(1), Item(2)]
 64 17 ys = [Item(3), Item(4)]
 75 18 for item in xs + ys:
-84 19 print(show(item))
-89 20 for item in xs * 2:
-98 21 print(show(item))
-103 22 for item in xs if len(ys) > 5 else ys + xs:
-114 23 print(show(item))
-120 24 for name in sorted({"a", "b"} | {"c"}):
-129 25 print(name + "!")
-f 53 132 15 main
+85 19 print(show(item))
+90 20 for item in xs * 2:
+100 21 print(show(item))
+105 22 for item in xs if len(ys) > 5 else ys + xs:
+115 23 print(show(item))
+121 24 for name in sorted({"a", "b"} | {"c"}):
+130 25 print(name + "!")
+f 53 133 15 main

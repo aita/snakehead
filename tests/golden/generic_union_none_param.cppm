@@ -56,7 +56,7 @@ struct Node : snakehead::Object {
     snakehead::Int v{};
 
     // L51: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -86,7 +86,7 @@ template <class T> T lst(std::variant<snakehead::list<T>, std::monostate> xs, T 
 }
 
 // L20: def maybe(n: int) -> int | None:
-std::variant<snakehead::Int, std::monostate> maybe(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::Int, std::monostate> maybe(snakehead::Int n);
 
 // L26: def first[T](x: T | None) -> T | None:
 template <class T> std::variant<T, std::monostate> first(std::variant<T, std::monostate> x)
@@ -110,16 +110,16 @@ template <class T> T later(T d, std::variant<T, std::monostate> x)
 }
 
 // L36: def is_or_s(n: int) -> int | str:
-std::variant<snakehead::Int, snakehead::str> is_or_s(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> is_or_s(snakehead::Int n);
 
 // L42: def is_s_or_none(n: int) -> int | str | None:
-std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none(snakehead::Int n);
 
 // L55: def maybe_node(n: int) -> Node | None:
-Node* maybe_node(snakehead::Int n);
+SNK_SMALL Node* maybe_node(snakehead::Int n);
 
 // L61: def node_text(n: Node | None) -> str:
-snakehead::str node_text(Node* n);
+SNK_SMALL snakehead::str node_text(Node* n);
 
 // L67: def main() -> None:
 void main();

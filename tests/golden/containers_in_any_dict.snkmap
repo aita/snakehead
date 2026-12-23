@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file containers_in_any_dict.cppm containers_in_any_dict.py
+file containers_in_any_dict.impl.cpp containers_in_any_dict.py
+27 12 def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
+34 13 return (xs, n) if n else None
+f 29 37 12 t
+40 16 def f(
+49 19 if n == 0:
+50 20 return None
+52 21 if n == 1:
+53 22 return [(E.A,), (E.A, E.B)]
+56 23 return (xs, m)
+f 44 60 16 f
+63 26 def values() -> None:
+68 27 xs = [1]
+69 28 p = t(1, xs)
+81 29 if p is not None:
+82 30 p[0].append(2)
+85 31 ys, k = p
+90 32 ys.append(3)
+92 33 print(xs, p)
+97 34 d: dict[E, list[E]] = {E.A: [E.B]}
+100 35 print(d, d == {E.A: [E.B]}, d[E.A], list(d.values()), list(d.items()))
+106 36 e: dict[tuple[int, int], list[tuple[int, str]]] = {(1, 2): [(3, "x")]}
+111 37 print(e, e == {(1, 2): [(3, "x")]}, e.get((1, 2)))
+117 38 f: dict[E, dict[str, E]] = {E.A: {"k": E.B}}
+121 39 print(f, f == {E.A: {"k": E.B}}, f[E.A])
+127 40 g: dict[float, tuple[E, bool]] = {1.5: (E.A, True)}
+130 41 print(g, g[1.5], [g], {"a": g})
+134 42 s = {(E.A, 1), (E.B, 2)}
+140 43 print(len(s), (E.A, 1) in s, frozenset([E.A]) == frozenset([E.A]))
+158 44 i: dict[E, list[int]] = {E.A: [1]}
+160 45 i[E.A].append(2)
+161 46 print(i)
+f 64 163 26 values
+166 49 def tuples() -> None:
+171 50 d: dict[E, tuple[dict[str, int], list[E], int]] = {E.A: ({"k": 1}, [E.B], 2)}
+176 51 x = d[E.A]
+194 52 x[0]["j"] = 3
+197 53 x[1].append(E.A)
+200 54 print(d, x)
+205 55 for k, v in d.items():
+212 56 v[1].append(E.B)
+213 57 print(k, v)
+216 58 print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
+220 59 ys = [E.A]
+222 60 m = {1: E.B}
+224 61 r = f(2, ys, m)
+229 62 if isinstance(r, tuple):
+230 63 r[0].append(E.B)
+233 64 r[1][2] = E.A
+240 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+245 65 print(
+269 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+f 167 282 49 tuples
+285 70 values()
+293 71 tuples()
+f 286 295 1 <module>
+298 70 values()

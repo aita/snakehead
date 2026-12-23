@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::or_nested {
 
 // L2: def pick(s: str) -> str:
-snakehead::str pick(snakehead::str s)
+SNK_SMALL snakehead::str pick(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"pick", "or_nested.py", 2};
     SNK_FRAME(snakehead::str);
@@ -464,8 +464,13 @@ void main()
     snakehead::str snk_h_part_operand_result_8_13 = value_1;
     snakehead::str pick_40 = ::snk::or_nested::pick(snk_h_part_operand_result_8_13);
     SNK_CHECK(8);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, pick_40);
     snakehead::print(
             snakehead::line_arg(pick_40));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // or_nested.py's top, which the initialisation runs.
@@ -476,6 +481,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::or_nested::main();
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (or_nested.py's top): it runs once, at the first import of the module (again after one that raised).

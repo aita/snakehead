@@ -24,7 +24,7 @@ import re;
 namespace snk::std_re_types {
 
 // L11: def shout(s: str) -> str:
-snakehead::str shout(snakehead::str s)
+SNK_SMALL snakehead::str shout(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"shout", "std_re_types.py", 11};
     SNK_FRAME(snakehead::str);
@@ -35,14 +35,13 @@ snakehead::str shout(snakehead::str s)
 }
 
 // L15: def parse(line: str) -> tuple[str, str] | None:
-std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(snakehead::str line)
+SNK_SMALL std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(snakehead::str line)
 {
     static constexpr snakehead::Function fn_{"parse", "std_re_types.py", 15};
     SNK_FRAME(std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, std::variant<snakehead::str, std::monostate>,
-              snakehead::str);
+              std::monostate>, snakehead::str, std::variant<snakehead::str, std::monostate>);
     ::snk::re::Match<snakehead::str>* m = ::snk::std_re_types::LINE->match(line, 0,
                                                                            std::int64_t{4611686018427387903});
     snakehead::shadow::root<0>(snk_roots_, m);
@@ -61,9 +60,7 @@ std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(sn
     snakehead::shadow::safe_point();
     snakehead::str tmp_1 = snakehead::not_none(group_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, group_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> _getitem_1 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
                                                                                       snakehead::str>{std::in_place_index<1>, "value"});
     snakehead::shadow::root<3>(snk_roots_, _getitem_1);
@@ -73,10 +70,6 @@ std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(sn
     snakehead::shadow::root<3>(snk_roots_, _getitem_1);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::not_none(_getitem_1);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, _getitem_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
     return std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>,
                                                                                    std::pair<snakehead::str,
                                                                                    snakehead::str>{tmp_1, tmp_2}};
@@ -103,7 +96,6 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
         ::snk::re::Match<snakehead::str>* m = ::snk::std_re_types::LINE->match(line, 0,
                                                                                std::int64_t{4611686018427387903});
         snakehead::shadow::root<3>(snk_roots_, m);
-        snakehead::shadow::root<2>(snk_roots_, line);
         SNK_CHECK(25);
         if (m == nullptr) {
             continue;
@@ -113,20 +105,14 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
         snakehead::shadow::root<4>(snk_roots_, snk_h_unpacked28_8);
         SNK_CHECK(28);
         if (snakehead::len(snk_h_unpacked28_8) < 3) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_unpacked28_8);
             // L28: key, value, note = m.groups()
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 3, got ", snakehead::len(snk_h_unpacked28_8), ")"))),
                       28);
-        } else {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_unpacked28_8);
         }
         if (snakehead::len(snk_h_unpacked28_8) > 3) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_unpacked28_8);
             // L28: key, value, note = m.groups()
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 3, got ", snakehead::len(snk_h_unpacked28_8), ")"))),
                       28);
-        } else {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_unpacked28_8);
         }
         snakehead::shadow::unroot<3>(snk_roots_);
         std::variant<snakehead::str, std::monostate> key = snk_h_unpacked28_8[0];
@@ -144,8 +130,6 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
             SNK_REQUIRE(snakehead::not_none_key(key), 30);
             snakehead::shadow::root<5>(snk_roots_, key);
             out_.set(snakehead::not_none(key), snk_u);
-            snakehead::shadow::root<5>(snk_roots_, key);
-            snakehead::shadow::root<8>(snk_roots_, snk_u);
             snakehead::shadow::unroot<8>(snk_roots_);
         } else if (value.index() != 1 && snakehead::len(*std::get_if<0>(&value)) != 0) {
             snakehead::shadow::root<6>(snk_roots_, value);
@@ -153,7 +137,6 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
             SNK_REQUIRE(snakehead::not_none_key(key), 32);
             snakehead::shadow::root<5>(snk_roots_, key);
             out_.set(snakehead::not_none(key), "=" + *std::get_if<0>(&value));
-            snakehead::shadow::root<5>(snk_roots_, key);
             snakehead::shadow::root<6>(snk_roots_, value);
         } else {
             snakehead::shadow::root<6>(snk_roots_, value);
@@ -166,7 +149,7 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
 }
 
 // L36: def number(m: re.Match[str]) -> str:
-snakehead::str number(::snk::re::Match<snakehead::str>* m)
+SNK_SMALL snakehead::str number(::snk::re::Match<snakehead::str>* m)
 {
     static constexpr snakehead::Function fn_{"number", "std_re_types.py", 36};
     SNK_FRAME(snakehead::str);
@@ -217,7 +200,6 @@ snakehead::Int total(snakehead::str text)
                 snakehead::Int tmp_1 = snakehead::parse_int(m->_whole());
                 SNK_CHECK(43);
                 snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, tmp_1));
-                snakehead::shadow::root<0>(snk_roots_, n);
             }
             snakehead::shadow::root<1>(snk_roots_, m);
         },
@@ -245,8 +227,7 @@ void groups()
               snakehead::list<std::variant<snakehead::str, std::monostate>>,
               ::snk::re::Match<snakehead::bytes>*, snakehead::bytes, snakehead::bytes,
               snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>,
-              snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>,
-              std::variant<snakehead::bytes, std::monostate>);
+              snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>);
     ::snk::re::Match<snakehead::str>* m = ::snk::re::match<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                            snakehead::str>{std::in_place_index<1>, "(?P<y>\\d+)-(?P<m>\\d+)(-(?P<d>\\d+))?"},
                                                                            "2026-12", 0);
@@ -284,23 +265,15 @@ void groups()
     snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked52_4);
     SNK_CHECK(52);
     if (snakehead::len(snk_h_unpacked52_4) < 2) {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked52_4);
         // L52: y, mo = m.group("y", "m")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked52_4), ")"))),
                   52);
-    } else {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked52_4);
     }
-    snakehead::shadow::safe_point();
     if (snakehead::len(snk_h_unpacked52_4) > 2) {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked52_4);
         // L52: y, mo = m.group("y", "m")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked52_4), ")"))),
                   52);
-    } else {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked52_4);
     }
-    snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> y = snk_h_unpacked52_4[0];
     snakehead::shadow::root<8>(snk_roots_, y);
     std::variant<snakehead::str, std::monostate> mo = snk_h_unpacked52_4[1];
@@ -322,7 +295,6 @@ void groups()
                      _several_1, ::snk::std_re_types::union_text_(group_1),
                      snakehead::len(_several_2));
     snakehead::shadow::root<10>(snk_roots_, _several_1);
-    snakehead::shadow::root<12>(snk_roots_, _several_2);
     snakehead::shadow::safe_point();
     ::snk::re::Match<snakehead::bytes>* b = ::snk::re::match<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
                                                                                snakehead::bytes>{std::in_place_index<1>, snakehead::bytes(std::string_view("(a)(b)\?", 7))},
@@ -360,11 +332,8 @@ void groups()
         snakehead::shadow::safe_point();
         std::variant<snakehead::bytes, std::monostate> group_2 = b->group(std::variant<snakehead::Int,
                                                                           snakehead::str>{std::in_place_index<0>, 2});
-        snakehead::shadow::root<18>(snk_roots_, group_2);
         SNK_CHECK(56);
         bool snk_u_3 = group_2.index() == 1;
-        snakehead::shadow::unroot<18>(snk_roots_);
-        snakehead::shadow::safe_point();
         snakehead::print(snk_u_1, snk_u_2, _several_3, groups_1, snk_u_3);
         snakehead::shadow::root<16>(snk_roots_, _several_3);
         snakehead::shadow::root<17>(snk_roots_, groups_1);
@@ -543,9 +512,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str shout_1 = ::snk::std_re_types::shout(snakehead::not_none(group_3));
     snakehead::shadow::root<10>(snk_roots_, shout_1);
-    snakehead::shadow::root<9>(snk_roots_, group_3);
     SNK_CHECK(70);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> group_4 = m->group(std::variant<snakehead::Int,
                                                                     snakehead::str>{std::in_place_index<0>, 2});
     snakehead::shadow::root<11>(snk_roots_, group_4);
@@ -556,7 +523,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_u = snakehead::not_none(group_4) + "!";
     snakehead::shadow::root<12>(snk_roots_, snk_u);
-    snakehead::shadow::root<11>(snk_roots_, group_4);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> _getitem_1 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
                                                                                       snakehead::str>{std::in_place_index<0>, 2});
@@ -567,8 +533,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::len(snakehead::not_none(_getitem_1));
     snakehead::shadow::root<14>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<13>(snk_roots_, _getitem_1);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::std_re_types::union_text_(group_1),
                      ::snk::std_re_types::union_text_(group_2), shout_1, snk_u, snk_u_1);
     snakehead::shadow::root<10>(snk_roots_, shout_1);
@@ -596,10 +560,7 @@ void main()
             snakehead::shadow::root<17>(snk_roots_, group_5);
             SNK_CHECK(74);
             SNK_REQUIRE(snakehead::not_none_attr_ok(group_5, "upper"), 74);
-            snakehead::shadow::root<17>(snk_roots_, group_5);
-            snakehead::shadow::safe_point();
             snakehead::print(snakehead::not_none(group_5).upper());
-            snakehead::shadow::root<17>(snk_roots_, group_5);
             snakehead::shadow::unroot<17>(snk_roots_);
             snakehead::shadow::safe_point();
         },
@@ -621,7 +582,6 @@ void main()
             snakehead::shadow::root<18>(snk_roots_, group_6);
             snakehead::shadow::safe_point();
             snakehead::print("x" + snakehead::not_none(group_6));
-            snakehead::shadow::root<18>(snk_roots_, group_6);
             snakehead::shadow::unroot<18>(snk_roots_);
             snakehead::shadow::safe_point();
         },
@@ -645,9 +605,7 @@ void main()
                                                           snakehead::str>{std::in_place_index<1>, snakehead::not_none(group_7)},
                                                           "axa", 0, 0);
     snakehead::shadow::root<20>(snk_roots_, sub_2);
-    snakehead::shadow::root<19>(snk_roots_, group_7);
     SNK_CHECK(81);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> _getitem_2 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
                                                                                       snakehead::str>{std::in_place_index<0>, 2});
     snakehead::shadow::root<21>(snk_roots_, _getitem_2);
@@ -657,9 +615,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str escape_1 = ::snk::re::escape<snakehead::str>(snakehead::not_none(_getitem_2));
     snakehead::shadow::root<22>(snk_roots_, escape_1);
-    snakehead::shadow::root<21>(snk_roots_, _getitem_2);
     SNK_CHECK(81);
-    snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> _getitem_3 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
                                                                                       snakehead::str>{std::in_place_index<0>, 2});
     snakehead::shadow::root<23>(snk_roots_, _getitem_3);
@@ -673,9 +629,7 @@ void main()
                                                           snakehead::str>{std::in_place_index<1>, "-"},
                                                           "abc", 0, 0);
     snakehead::shadow::root<24>(snk_roots_, sub_3);
-    snakehead::shadow::root<23>(snk_roots_, _getitem_3);
     SNK_CHECK(81);
-    snakehead::shadow::safe_point();
     snakehead::print(sub_2, escape_1, sub_3);
     snakehead::shadow::root<22>(snk_roots_, escape_1);
     snakehead::shadow::root<20>(snk_roots_, sub_2);
@@ -712,10 +666,7 @@ void main()
         snakehead::shadow::root<29>(snk_roots_, group_10);
         SNK_CHECK(85);
         SNK_REQUIRE(snakehead::not_none_attr_ok(group_10, "upper"), 85);
-        snakehead::shadow::root<29>(snk_roots_, group_10);
-        snakehead::shadow::safe_point();
         snakehead::print("two", snakehead::not_none(group_10).upper());
-        snakehead::shadow::root<29>(snk_roots_, group_10);
         snakehead::shadow::unroot<29>(snk_roots_);
         snakehead::shadow::safe_point();
     }
@@ -785,7 +736,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(94);
         snk_h_comp_94_71.append(snk_h_v_p_94_71);
-        snakehead::shadow::root<40>(snk_roots_, snk_h_v_p_94_71);
     }
     snakehead::str snk_u_3 = snakehead::str("-").join(snk_h_comp_94_71);
     snakehead::shadow::root<41>(snk_roots_, snk_u_3);
@@ -871,20 +821,14 @@ void main()
         snakehead::tuple_of<snakehead::str> snk_h_unpacked100_32 = snk_h_part_settled2_100_32;
         snakehead::shadow::root<55>(snk_roots_, snk_h_unpacked100_32);
         if (snakehead::len(snk_h_unpacked100_32) < 2) {
-            snakehead::shadow::root<55>(snk_roots_, snk_h_unpacked100_32);
             // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked100_32), ")"))),
                       100);
-        } else {
-            snakehead::shadow::root<55>(snk_roots_, snk_h_unpacked100_32);
         }
         if (snakehead::len(snk_h_unpacked100_32) > 2) {
-            snakehead::shadow::root<55>(snk_roots_, snk_h_unpacked100_32);
             // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked100_32), ")"))),
                       100);
-        } else {
-            snakehead::shadow::root<55>(snk_roots_, snk_h_unpacked100_32);
         }
         snakehead::shadow::unroot<54>(snk_roots_);
         snakehead::str snk_h_unpacked100_32_0_100_32 = snk_h_unpacked100_32[0];
@@ -922,20 +866,14 @@ void main()
         snakehead::tuple_of<snakehead::str> snk_h_unpacked102_8 = snk_h_item102_8;
         snakehead::shadow::root<61>(snk_roots_, snk_h_unpacked102_8);
         if (snakehead::len(snk_h_unpacked102_8) < 2) {
-            snakehead::shadow::root<61>(snk_roots_, snk_h_unpacked102_8);
             // L102: for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked102_8), ")"))),
                       102);
-        } else {
-            snakehead::shadow::root<61>(snk_roots_, snk_h_unpacked102_8);
         }
         if (snakehead::len(snk_h_unpacked102_8) > 2) {
-            snakehead::shadow::root<61>(snk_roots_, snk_h_unpacked102_8);
             // L102: for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked102_8), ")"))),
                       102);
-        } else {
-            snakehead::shadow::root<61>(snk_roots_, snk_h_unpacked102_8);
         }
         snakehead::str k = snk_h_unpacked102_8[0];
         snakehead::str v = snk_h_unpacked102_8[1];
@@ -981,8 +919,6 @@ void main()
     // L108: print(len(anys), [a for a in anys if isinstance(a, str)])
     snakehead::Int snk_u_4 = snakehead::len(anys);
     snakehead::shadow::root<68>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<67>(snk_roots_, anys);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_comp_108_21;
     snakehead::shadow::root<69>(snk_roots_, snk_h_comp_108_21);
     for (snakehead::Any snk_h_v_a_108_21 : anys) {
@@ -1020,20 +956,14 @@ void main()
         snakehead::tuple_of<snakehead::str> snk_h_unpacked109_25 = snk_h_item109_25_109_10;
         snakehead::shadow::root<74>(snk_roots_, snk_h_unpacked109_25);
         if (snakehead::len(snk_h_unpacked109_25) < 2) {
-            snakehead::shadow::root<74>(snk_roots_, snk_h_unpacked109_25);
             // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked109_25), ")"))),
                       109);
-        } else {
-            snakehead::shadow::root<74>(snk_roots_, snk_h_unpacked109_25);
         }
         if (snakehead::len(snk_h_unpacked109_25) > 2) {
-            snakehead::shadow::root<74>(snk_roots_, snk_h_unpacked109_25);
             // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked109_25), ")"))),
                       109);
-        } else {
-            snakehead::shadow::root<74>(snk_roots_, snk_h_unpacked109_25);
         }
         snakehead::str snk_h_v_k_109_10 = snk_h_unpacked109_25[0];
         snakehead::shadow::root<75>(snk_roots_, snk_h_v_k_109_10);
@@ -1043,7 +973,6 @@ void main()
         snakehead::Int tmp_3 = snakehead::parse_int(snk_h_v_v_109_10);
         SNK_CHECK(109);
         snk_h_comp_109_10.set(snk_h_v_k_109_10, tmp_3);
-        snakehead::shadow::root<75>(snk_roots_, snk_h_v_k_109_10);
         snakehead::shadow::unroot<75>(snk_roots_);
     }
     snakehead::shadow::unroot<59>(snk_roots_);
@@ -1160,7 +1089,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(111);
                 snk_h_comp_111_17.append(snk_h_elt_111_17);
-                snakehead::shadow::root<82>(snk_roots_, snk_h_elt_111_17);
             }
             snakehead::shadow::root<82>(snk_roots_, snk_h_elt_111_17);
         },
@@ -1203,9 +1131,7 @@ void snk_h_top()
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
     ::snk::std_re_types::LINE = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_1);
-    snakehead::shadow::root<0>(snk_roots_, compile_1);
     SNK_CHECK(7);
-    snakehead::shadow::safe_point();
     // L8: PAIR = re.compile(r"(\w)-(\d)")
     ::snk::re::Pattern<snakehead::str>* compile_2 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                        snakehead::str>{std::in_place_index<1>, "(\\w)-(\\d)"},
@@ -1215,10 +1141,7 @@ void snk_h_top()
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     ::snk::std_re_types::PAIR = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_2);
-    snakehead::shadow::root<1>(snk_roots_, compile_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(8);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (std_re_types.py's top): it runs once, at the first import of the module (again after one that raised).

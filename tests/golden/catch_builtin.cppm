@@ -34,13 +34,13 @@ struct Manager : snakehead::Object {
     bool swallow{};
 
     // L13: def __init__(self, name: str, swallow: bool) -> None:
-    void init_(snakehead::str name, bool swallow);
+    SNK_SMALL void init_(snakehead::str name, bool swallow);
 
     // L17: def __enter__(self) -> "Manager":
-    Manager* enter_();
+    SNK_SMALL Manager* enter_();
 
     // L21: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
-    bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,7 +49,7 @@ struct Manager : snakehead::Object {
 snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
 
 // L34: def element(xs: list[int], i: int) -> int:
-snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+SNK_SMALL snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
 // L38: def nested(xs: list[int], i: int) -> int:
 snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i);

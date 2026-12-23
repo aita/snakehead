@@ -23,10 +23,10 @@ struct Box : snakehead::Object {
     snakehead::Any v{};
 
     // L44: def __init__(self, v: Any) -> None:
-    void init_(snakehead::Any v);
+    SNK_SMALL void init_(snakehead::Any v);
 
     // L47: def size(self) -> int:
-    snakehead::Int size();
+    SNK_SMALL snakehead::Int size();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -6,8 +6,8 @@ file or_nested.impl.cpp or_nested.py
 f 18 23 2 pick
 26 6 def main() -> None:
 34 8 pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
-467 7 print(
-468 8 pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
-f 27 469 6 main
-472 12 main()
-f 473 479 1 <module>
+470 7 print(
+471 8 pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+f 27 474 6 main
+477 12 main()
+f 478 485 1 <module>

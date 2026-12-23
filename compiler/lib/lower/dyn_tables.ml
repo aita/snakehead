@@ -46,9 +46,10 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
     | None -> "nullptr" in
   Printf.sprintf "    {%s, %s, %s}," (c_string name) get set
 
-(* Whether a method is a plain instance method (no @staticmethod, @classmethod, @property): the
+(* Whether a method is called on the object with its arguments (a @staticmethod or @classmethod
+   too, whose class is the object's; not a @property): the
    others are listed, and calling them stops as not run yet *)
-let plain_method (me : meth) = me.mast.decorators = []
+let plain_method (me : meth) = me.mast.decorators = [] || is_class_level me
 
 (* A class's table; [default_of] a parameter's default as C++ (Decls.default_text's) *)
 let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string option) (mod_vars : var list) (c : cls) =
@@ -79,7 +80,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
     let attrs = props @ attrs in
-    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Hir.is_user_property me)) c.methods in
+    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in
     let param_tables = List.concat (List.mapi (fun i (me : meth) ->
@@ -106,7 +107,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
                 | None -> None) ps in
       let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) (String.concat ", " (List.filter_map Fun.id args)) in
       let body =
-        if List.mem None args || not (plain_method me) then None
+        (* (__exit__ takes the exception alone where it reads no more: with statements call it) *)
+        if List.mem None args || not (plain_method me) || me.mname = "__exit__" then None
         else if me.msig.ret = TNone then Some (call ^ "; return snakehead::Any();")
         else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in
       let fn = match body with
@@ -152,7 +154,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
-    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash) ] in
+    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
         Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in

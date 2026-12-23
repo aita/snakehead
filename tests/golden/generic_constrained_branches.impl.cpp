@@ -22,15 +22,8 @@ template <> snakehead::Int Text<snakehead::str>::code(snakehead::Int i)
     SNK_ENTER();
     snakehead::str s = this->s;
     // L20: return ord(s[i])
-    SNK_ROOTS(depth_.context(), decltype(i), snakehead::str, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, i);
-    snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::Int tmp_1 = snakehead::ord(s[i]);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     return tmp_1;
 }
 

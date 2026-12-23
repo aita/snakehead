@@ -84,38 +84,39 @@ struct B : snakehead::Object {
 };
 
 // L17: def dicts(n: dict[str, int] | None, m: dict[str, int] | None) -> bool:
-bool dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> n,
-           std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> m);
+SNK_SMALL bool dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                     std::monostate> n, std::variant<snakehead::dict<snakehead::str,
+                     snakehead::Int>, std::monostate> m);
 
 // L21: def several(n: list[int] | dict[str, int] | None, m: list[int] | dict[str, int] | None) -> bool:
-bool several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-             snakehead::list<snakehead::Int>, std::monostate> n,
-             std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-             snakehead::list<snakehead::Int>, std::monostate> m);
+SNK_SMALL bool several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                       snakehead::list<snakehead::Int>, std::monostate> n,
+                       std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                       snakehead::list<snakehead::Int>, std::monostate> m);
 
 // L27: def of_class(n: dict[str, A] | A, m: dict[str, A] | A) -> bool:
-bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n, std::variant<A*,
-              snakehead::dict<snakehead::str, A*>> m);
+SNK_SMALL bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n, std::variant<A*,
+                        snakehead::dict<snakehead::str, A*>> m);
 
 // L31: def tuples(n: tuple[int, str] | int, m: tuple[int, str] | int) -> bool:
-bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> n,
-            std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> m);
+SNK_SMALL bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> n,
+                      std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> m);
 
 // L35: def nested(n: list[tuple[int, dict[int, str]]] | None, m: list[tuple[int, dict[int, str]]] | None,) -> bool:
-bool nested(std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int,
-            snakehead::str>>>, std::monostate> n,
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int,
-            snakehead::str>>>, std::monostate> m);
+SNK_SMALL bool nested(std::variant<snakehead::list<std::pair<snakehead::Int,
+                      snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate> n,
+                      std::variant<snakehead::list<std::pair<snakehead::Int,
+                      snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate> m);
 
 // L42: def partial(a: A | B, b: A | None) -> bool:
-bool partial(std::variant<A*, B*> a, A* b);
+SNK_SMALL bool partial(std::variant<A*, B*> a, A* b);
 
 // L46: def differ(a: A | None, b: A | B) -> bool:
-bool differ(A* a, std::variant<A*, B*> b);
+SNK_SMALL bool differ(A* a, std::variant<A*, B*> b);
 
 // L50: def one_shared(a: int | A, b: str | A | None) -> bool:
-bool one_shared(std::variant<A*, snakehead::Int> a, std::variant<A*, snakehead::str,
-                std::monostate> b);
+SNK_SMALL bool one_shared(std::variant<A*, snakehead::Int> a, std::variant<A*, snakehead::str,
+                          std::monostate> b);
 
 // L54: def main() -> None:
 void main();

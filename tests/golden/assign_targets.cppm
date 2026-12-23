@@ -29,19 +29,20 @@ struct Body : snakehead::Object {
     snakehead::Int hits{};
 
     // L7: def __init__(self, x: float, y: float) -> None:
-    void init_(double x, double y);
+    SNK_SMALL void init_(double x, double y);
 
     // L12: def push(self, d: tuple[float, float]) -> None:
-    void push(std::pair<double, double> d);
+    SNK_SMALL void push(std::pair<double, double> d);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def pairs() -> list[tuple[int, tuple[str, float]]]:
-snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs();
+SNK_SMALL snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs();
 
 // L21: def noted(calls: list[str], s: str, v: int) -> int:
-snakehead::Int noted(snakehead::list<snakehead::str> calls, snakehead::str s, snakehead::Int v);
+SNK_SMALL snakehead::Int noted(snakehead::list<snakehead::str> calls, snakehead::str s,
+                               snakehead::Int v);
 
 // L26: def scoped() -> None:
 void scoped();

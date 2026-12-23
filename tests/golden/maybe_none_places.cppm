@@ -131,7 +131,7 @@ struct Sub : Base {
     static const snakehead::Descriptor descriptor;
 
     // L41: def get(self) -> str | Any:
-    std::variant<snakehead::str, std::monostate> get() override;
+    SNK_SMALL std::variant<snakehead::str, std::monostate> get() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -148,7 +148,7 @@ template <class T> T give(std::variant<T, std::monostate> x, T d)
 }
 
 // L30: def setname(s: str) -> None:
-void setname(snakehead::str s);
+SNK_SMALL void setname(snakehead::str s);
 
 // L45: def main() -> None:
 void main();

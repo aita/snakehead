@@ -5,10 +5,14 @@ exp: may raise ValueError, OverflowError; noalloc
 exp2: may raise ValueError, OverflowError; noalloc
 expm1: may raise ValueError, OverflowError; noalloc
 _log: may raise ValueError, OverflowError; noalloc
-_ln: may raise ValueError, OverflowError; noalloc
-log: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
-log2: may raise ValueError, OverflowError; noalloc
-log10: may raise ValueError, OverflowError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+log2: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 156 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+log10: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 167 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
 log1p: may raise ValueError, OverflowError; noalloc
 pow: may raise ValueError, OverflowError; noalloc
 sin: may raise ValueError, OverflowError; noalloc
@@ -26,8 +30,8 @@ acosh: may raise ValueError, OverflowError; noalloc
 atanh: may raise ValueError, OverflowError; noalloc
 degrees: noraise; noalloc
 radians: noraise; noalloc
-hypot: noraise; may allocate: line 273 allocates a list
-dist: may raise ValueError, OverflowError, IndexError; may allocate: line 294 allocates a list
+hypot: noraise; may allocate: line 308 allocates a list
+dist: may raise ValueError, OverflowError, IndexError; may allocate: line 329 allocates a list
 _vector_norm: noraise; noalloc
 erf: noraise; noalloc
 erfc: noraise; noalloc
@@ -58,15 +62,15 @@ isnan: noraise; noalloc
 isinf: noraise; noalloc
 isfinite: noraise; noalloc
 isclose: may raise ValueError; noalloc
-fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 568 allocates a list
-factorial: may raise ValueError; may allocate: line 641 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 603 allocates a list
+factorial: may raise ValueError; may allocate: line 676 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 _gcd2: noraise; noalloc
 gcd: noraise; noalloc
-lcm: may raise ZeroDivisionError; may allocate: line 670 allocates the tuple of *args
+lcm: may raise ZeroDivisionError; may allocate: line 705 allocates the tuple of *args
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 686 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 716 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-perm: may raise ValueError; may allocate: line 761 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 641)
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 721 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 751 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+perm: may raise ValueError; may allocate: line 796 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 676)
 $init: may raise ValueError; noalloc
 [std_math.py]
 show: noraise; may allocate: line 10 allocates a str
@@ -75,7 +79,7 @@ trigonometry: may raise ValueError, OverflowError, IndexError; may allocate: lin
 special: may raise ValueError, OverflowError; may allocate: line 35 calls show, which allocates a str (line 10)
 parts: may raise ValueError, OverflowError; noalloc
 sums: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 58 allocates a list
-integers: may raise ValueError, ZeroDivisionError, MemoryError, IndexError; may allocate: line 66 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 641)
+integers: may raise ValueError, ZeroDivisionError, MemoryError, IndexError; may allocate: line 66 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 676)
 arguments: may raise ValueError, IndexError, OverflowError, MemoryError, ZeroDivisionError; may allocate: line 76 allocates a list
 values: may raise ValueError, OverflowError; may allocate: line 93 makes a function value, which allocates
 main: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, MemoryError; may allocate: line 98 calls powers, which calls show, which allocates a str (line 10)

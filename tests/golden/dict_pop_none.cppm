@@ -119,7 +119,7 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L13: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -131,13 +131,13 @@ struct Key : snakehead::Object {
     snakehead::Int n{};
 
     // L18: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L21: def __hash__(self) -> int:
     snakehead::Int hash_();
 
     // L26: def __eq__(self, other: object) -> bool:
-    bool eq_(Key* other);
+    SNK_SMALL bool eq_(Key* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -145,7 +145,7 @@ inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); 
 inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
 // L30: def missing() -> str:
-snakehead::str missing();
+SNK_SMALL snakehead::str missing();
 
 // L35: def values() -> None:
 void values();
@@ -157,7 +157,7 @@ void objects();
 void with_none();
 
 // L75: def defaults() -> None:
-void defaults();
+SNK_SMALL void defaults();
 
 // L81: def keys() -> None:
 void keys();

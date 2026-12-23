@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::jobs_generic {
 
 // L24: def sq(n: int) -> int:
-snakehead::Int sq(snakehead::Int n)
+SNK_SMALL snakehead::Int sq(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"sq", "jobs_generic.py", 24};
     SNK_FRAME(snakehead::Int);
@@ -28,7 +28,7 @@ snakehead::Int sq(snakehead::Int n)
 }
 
 // L28: def label(n: int) -> str:
-snakehead::str label(snakehead::Int n)
+SNK_SMALL snakehead::str label(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"label", "jobs_generic.py", 28};
     SNK_FRAME(snakehead::str);

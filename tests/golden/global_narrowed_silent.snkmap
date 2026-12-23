@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file global_narrowed_silent.cppm global_narrowed_silent.py
+21 7 class N:
+file global_narrowed_silent.impl.cpp global_narrowed_silent.py
+22 8 def __init__(self, n: int) -> None:
+27 9 self.n = n
+28 10 self.hits = 0
+29 11 self.name = "nm"
+30 12 self.xs = [1, 2, 3]
+f 23 32 8 __init__
+50 18 def set_cur() -> None:
+57 20 cur = N(3)
+f 51 63 18 set_cur
+67 24 def f1(a: N) -> int:
+75 26 if cur is not None:
+76 27 a.hits += 1
+77 28 k = 1 if a.hits > 0 else 2
+78 29 t = len(a.xs) + len(a.name)
+80 30 if a.xs:
+81 31 t += 1
+83 32 ys = [1, k]
+85 33 p = (k, t)
+88 34 s = str(k) + f"{t}-{k:3}"
+93 35 m = min(k, t) + max(1, k, 3)
+95 36 if 0 < k < 10:
+96 37 t += m
+98 38 print(k, t, s, len(ys), p[0])
+106 39 return cur.n + t
+108 40 return 0
+f 68 109 24 f1
+113 44 def f2(a: N) -> int:
+121 46 if cur is not None:
+122 47 t = 0
+124 48 for i in range(3):
+126 49 t += i * cur.n
+129 50 for x in a.xs:
+136 51 t += x + cur.n
+140 52 while t < 100:
+143 53 t += cur.n
+145 54 a.hits += 1
+147 55 return cur.n + t
+149 56 return 0
+f 114 150 44 f2
+153 15 cur: N | None = None
+160 59 set_cur()
+164 60 a = N(1)
+172 61 print(f1(a), f2(a), a.hits)
+f 154 180 1 <module>
+183 15 cur: N | None = None

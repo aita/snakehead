@@ -16,19 +16,19 @@ import snakehead;
 export namespace snk::maybe_none_locals {
 
 // L6: def lst(k: int) -> list[int] | Any:
-std::variant<snakehead::list<snakehead::Int>, std::monostate> lst(snakehead::Int k);
+SNK_SMALL std::variant<snakehead::list<snakehead::Int>, std::monostate> lst(snakehead::Int k);
 
 // L10: def dct() -> dict[str, int] | Any:
-std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> dct();
+SNK_SMALL std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> dct();
 
 // L14: def tup() -> tuple[int, str] | Any:
-std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> tup();
+SNK_SMALL std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> tup();
 
 // L18: def num() -> int | Any:
-std::variant<snakehead::Int, std::monostate> num();
+SNK_SMALL std::variant<snakehead::Int, std::monostate> num();
 
 // L22: def flo() -> float | Any:
-std::variant<double, std::monostate> flo();
+SNK_SMALL std::variant<double, std::monostate> flo();
 
 // L26: def main() -> None:
 void main();

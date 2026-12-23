@@ -10,6 +10,6 @@ f 42 49 11 f
 59 16 return xs != [b, b]
 f 53 60 15 g
 63 19 b = B()
-71 20 print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
+70 20 print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
 f 64 85 1 <module>
 88 19 b = B()

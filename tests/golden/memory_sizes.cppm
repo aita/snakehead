@@ -22,10 +22,10 @@ export namespace snk::memory_sizes {
 
 // L9: @noraise
 // L10: def small_repeats() -> int:
-snakehead::Int small_repeats();
+SNK_SMALL snakehead::Int small_repeats();
 
 // L16: def show(what: str, e: Exception) -> None:
-void show(snakehead::str what, snakehead::Exception* e);
+SNK_SMALL void show(snakehead::str what, snakehead::Exception* e);
 
 // L20: def lists(n: int) -> None:
 void lists(snakehead::Int n);

@@ -125,7 +125,7 @@ let rec field_type (t : ty) : string * int * bool * string * int =
   | TLiteral (b, _) -> let k, w, o, c, f = field_type b in (k, w, o, c, f lor ft_literal)
   | TClass c when c.value -> ("Value", 0, false, "&" ^ cls_cpp c ^ "::descriptor", ft_opaque)
   | TClass c when is_typeddict c -> ("Dict", 0, false, "nullptr", ft_opaque)
-  | TClass c when is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c ->
+  | TClass c when is_protocol c || c.chost <> None || is_instance_cls c || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c ->
     ("Class", 0, false, "nullptr", ft_opaque)
   | TClass c -> ("Class", 0, false, "&" ^ desc_owner c ^ "::descriptor", 0)
   | TMaybe t -> field_type (or_none t)
@@ -258,9 +258,12 @@ let members (c : cls) =
          one; one past 64 bits is a snakehead::Int *)
       let mtype = match (k.kty, k.kvalue.e) with TInt, BigInt _ -> TInt | TInt, _ -> TFixed I64 | t, _ -> t in
       { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some mtype; moffset = "0"; mtags = []; mmeta = [];
-        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
+        mvalue = "&" ^ cn ^ "::" ^ const_member c k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars
+    (* the constants kept in module variables: not read by name yet *)
+    @ List.map (fun (n, _) -> { mname_ = n; mkind = "ClassVar"; mflags = 0; mtype = Some (TFunc ([], TNone)); moffset = "0"; mtags = []; mmeta = [];
+                                mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None }) c.moved in
   let methods = List.filter_map (fun m ->
-      if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
+      if is_dunder m.mname || Semantic.Names.is_hidden m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars || List.mem_assoc m.mname c.moved then None
       else if is_user_property m then
         (* a property: its getter (property_access) *)
         Some { mname_ = m.mname; mkind = "Property"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = [];
@@ -279,7 +282,7 @@ let property_access (c : cls) (m : meth) =
   let boxed, readable = match m.msig.ret with
     | TInt | TFloat | TBool | TStr | TAny | TList TAny | TDict (TStr, TAny) -> (Printf.sprintf "return snakehead::box(%s);" call, true)
     | TNone -> (Printf.sprintf "%s; return {};" call, true)
-    | TClass k | TOptional (TClass k) when not (k.value || is_typeddict k || is_protocol k || k.chost <> None || k.origin <> None || k.cbuiltin || Semantic.Reflect_types.is_runtime_class k) ->
+    | TClass k | TOptional (TClass k) when not (k.value || is_typeddict k || is_protocol k || k.chost <> None || is_instance_cls k || k.cbuiltin || Semantic.Reflect_types.is_runtime_class k) ->
       (Printf.sprintf "return snakehead::box(static_cast<const snakehead::Object*>(%s));" call, true)
     | TFixed (F32 | F64) -> (Printf.sprintf "return snakehead::Any::of_float(static_cast<double>(%s));" call, true)
     | TFixed U64 -> (Printf.sprintf "(void)%s; return {};" call, false)

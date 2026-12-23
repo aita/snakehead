@@ -104,26 +104,26 @@ struct Item : snakehead::Object {
     std::variant<snakehead::list<SubPattern*>, std::monostate> branches{};
     std::variant<snakehead::list<snakehead::Int>, std::monostate> data{};
 
-    void init_(snakehead::Int op, snakehead::Int arg = 0, snakehead::Int lo = 0,
-               snakehead::Int hi = 0, std::variant<snakehead::list<Item*>,
-               std::monostate> items = std::variant<snakehead::list<Item*>,
-               std::monostate>{std::in_place_index<1>}, SubPattern* sub = nullptr,
-               SubPattern* other = nullptr, std::variant<snakehead::list<SubPattern*>,
-               std::monostate> branches = std::variant<snakehead::list<SubPattern*>,
-               std::monostate>{std::in_place_index<1>},
-               std::variant<snakehead::list<snakehead::Int>,
-               std::monostate> data = std::variant<snakehead::list<snakehead::Int>,
-               std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void init_(snakehead::Int op, snakehead::Int arg = 0, snakehead::Int lo = 0,
+                         snakehead::Int hi = 0, std::variant<snakehead::list<Item*>,
+                         std::monostate> items = std::variant<snakehead::list<Item*>,
+                         std::monostate>{std::in_place_index<1>}, SubPattern* sub = nullptr,
+                         SubPattern* other = nullptr, std::variant<snakehead::list<SubPattern*>,
+                         std::monostate> branches = std::variant<snakehead::list<SubPattern*>,
+                         std::monostate>{std::in_place_index<1>},
+                         std::variant<snakehead::list<snakehead::Int>,
+                         std::monostate> data = std::variant<snakehead::list<snakehead::Int>,
+                         std::monostate>{std::in_place_index<1>});
 
     bool same(Item* o);
 
-    snakehead::list<Item*> get_items();
+    SNK_SMALL snakehead::list<Item*> get_items();
 
-    snakehead::list<SubPattern*> get_branches();
+    SNK_SMALL snakehead::list<SubPattern*> get_branches();
 
-    SubPattern* get_sub();
+    SNK_SMALL SubPattern* get_sub();
 
-    snakehead::list<snakehead::Int> get_data();
+    SNK_SMALL snakehead::list<snakehead::Int> get_data();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -140,15 +140,15 @@ struct State : snakehead::Object {
     snakehead::Int lookbehindgroups{};
     snakehead::dict<snakehead::Int, snakehead::Int> grouprefpos{};
 
-    void init_();
+    SNK_SMALL void init_();
 
-    snakehead::Int groups();
+    SNK_SMALL snakehead::Int groups();
 
     snakehead::Int opengroup(std::variant<snakehead::str, std::monostate> name);
 
-    void closegroup(snakehead::Int gid, SubPattern* p);
+    SNK_SMALL void closegroup(snakehead::Int gid, SubPattern* p);
 
-    bool checkgroup(snakehead::Int gid);
+    SNK_SMALL bool checkgroup(snakehead::Int gid);
 
     void checklookbehindgroup(snakehead::Int gid, Tokenizer* source);
 
@@ -166,7 +166,7 @@ struct SubPattern : snakehead::Object {
     snakehead::Int hi{};
 
     // L247: def __init__(self, state: State, data: list[Item]) -> None:
-    void init_(State* state_, snakehead::list<Item*> data);
+    SNK_SMALL void init_(State* state_, snakehead::list<Item*> data);
 
     // L253: def dump(self, level: int = 0) -> None:
     void dump(snakehead::Int level = 0);
@@ -189,24 +189,24 @@ struct Tokenizer : snakehead::Object {
     std::variant<snakehead::str, std::monostate> next{};
 
     // L366: def __init__(self, string: str, istext: bool) -> None:
-    void init_(snakehead::str string, bool istext);
+    SNK_SMALL void init_(snakehead::str string, bool istext);
 
     // L373: def _advance(self) -> None:
     void _advance();
 
     // L388: def match(self, char: str) -> bool:
-    bool match(snakehead::str char_);
+    SNK_SMALL bool match(snakehead::str char_);
 
     // L394: def next_in(self, charset: str) -> bool:
     // Whether there is a next token and it is one of these characters.
-    bool next_in(snakehead::str charset);
+    SNK_SMALL bool next_in(snakehead::str charset);
 
     // L399: def get(self) -> str | None:
-    std::variant<snakehead::str, std::monostate> get();
+    SNK_SMALL std::variant<snakehead::str, std::monostate> get();
 
     // L404: def take(self) -> str:
     // The next token, which there is.
-    snakehead::str take();
+    SNK_SMALL snakehead::str take();
 
     // L411: def getwhile(self, n: int, charset: str) -> str:
     snakehead::str getwhile(snakehead::Int n, snakehead::str charset);
@@ -215,10 +215,10 @@ struct Tokenizer : snakehead::Object {
     snakehead::str getuntil(snakehead::str terminator, snakehead::str name);
 
     // L435: def tell(self) -> int:
-    snakehead::Int tell();
+    SNK_SMALL snakehead::Int tell();
 
     // L439: def seek(self, index: int) -> None:
-    void seek(snakehead::Int index);
+    SNK_SMALL void seek(snakehead::Int index);
 
     // L443: def error(self, msg: str, offset: int = 0) -> PatternError:
     ::snk::re::_constants::PatternError* error(snakehead::str msg, snakehead::Int offset = 0);
@@ -234,7 +234,7 @@ struct Tokenizer : snakehead::Object {
 namespace snk::re::_parser {
 
 // L42: def _is_repeat(op: int) -> bool:
-bool _is_repeat(snakehead::Int op);
+SNK_SMALL bool _is_repeat(snakehead::Int op);
 
 // L46: def _escape_char(c: str) -> int:
 // The character \c stands for, -1 where it stands for none (CPython's ESCAPES).
@@ -246,7 +246,7 @@ Item* _category(snakehead::str c);
 
 // L94: def _flag(c: str) -> int:
 // The flag an inline flag's letter sets (CPython's FLAGS).
-snakehead::Int _flag(snakehead::str c);
+SNK_SMALL snakehead::Int _flag(snakehead::str c);
 
 }  // namespace snk::re::_parser
 
@@ -261,21 +261,22 @@ namespace snk::re::_parser {
 
 // L237: def _times(width: int, count: int) -> int:
 // width * count, at most MAXWIDTH, with no product larger than 64 bits.
-snakehead::Int _times(snakehead::Int width, snakehead::Int count);
+SNK_SMALL snakehead::Int _times(snakehead::Int width, snakehead::Int count);
 
 // L349: def _shown(item: Item) -> str:
 // str() of the av of a pair without a subpattern.
 snakehead::str _shown(Item* item);
 
 // L455: def _ascii(text: str) -> str:
-snakehead::str _ascii(snakehead::str text);
+SNK_SMALL snakehead::str _ascii(snakehead::str text);
 
 // L459: def _hex_escape(source: Tokenizer, escape: str, digits: int) -> tuple[str, int]:
 std::pair<snakehead::str, snakehead::Int> _hex_escape(Tokenizer* source, snakehead::str escape,
                                                       snakehead::Int digits);
 
 // L467: def _octal_error(source: Tokenizer, escape: str) -> PatternError:
-::snk::re::_constants::PatternError* _octal_error(Tokenizer* source, snakehead::str escape);
+SNK_SMALL ::snk::re::_constants::PatternError* _octal_error(Tokenizer* source,
+                                                            snakehead::str escape);
 
 // L471: def _coded_escape(source: Tokenizer, escape: str, c: str) -> int:
 // The character of \x, \u, \U or \N, -1 for another escape.

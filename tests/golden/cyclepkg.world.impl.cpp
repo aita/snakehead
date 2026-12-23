@@ -17,7 +17,7 @@ import cyclepkg;
 namespace snk::cyclepkg::world {
 
 // L7: def __init__(self) -> None:
-void World::init_()
+SNK_SMALL void World::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "cyclepkg/world.py", 7};
     SNK_FRAME(void);
@@ -26,22 +26,20 @@ void World::init_()
     snakehead::shadow::root<0>(snk_roots_, this);
     units = snakehead::stored<snakehead::list<::snk::cyclepkg::units::Unit*>>(this,
                                                                               snakehead::list<::snk::cyclepkg::units::Unit*>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
 // L10: def add(self, u: Unit) -> None:
-void World::add(::snk::cyclepkg::units::Unit* u)
+SNK_SMALL void World::add(::snk::cyclepkg::units::Unit* u)
 {
     static constexpr snakehead::Function fn_{"add", "cyclepkg/world.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
     units.append(u);
-    snakehead::shadow::safe_point();
 }
 
 // L13: def spawn(self, name: str) -> Unit:
-::snk::cyclepkg::units::Unit* World::spawn(snakehead::str name)
+SNK_SMALL ::snk::cyclepkg::units::Unit* World::spawn(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"spawn", "cyclepkg/world.py", 13};
     SNK_FRAME(::snk::cyclepkg::units::Unit*);

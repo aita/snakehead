@@ -1,0 +1,6 @@
+f: noraise; may allocate: line 11 allocates a str
+g: noraise; may allocate: line 16 makes an int that has no range (`n` is a module variable), which may be a big int, which allocates
+h: noraise; may allocate: line 21 allocates a list
+inner: noraise; may allocate: line 34 makes an int that has no range (`n` is a module variable), which may be a big int, which allocates
+$init: noraise; may allocate: line 6 allocates a list
+$start: noraise; may allocate: line 3 calls $init, which allocates a list (line 6)

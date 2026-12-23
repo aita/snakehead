@@ -151,19 +151,19 @@ struct V {
 };
 
 // L27: def color(k: int) -> Color | Any:
-std::variant<Color, std::monostate> color(snakehead::Int k);
+SNK_SMALL std::variant<Color, std::monostate> color(snakehead::Int k);
 
 // L31: def val(k: int) -> V | Any:
-std::variant<V, std::monostate> val(snakehead::Int k);
+SNK_SMALL std::variant<V, std::monostate> val(snakehead::Int k);
 
 // L35: def pair(k: int) -> tuple[int, str] | Any:
-std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> pair(snakehead::Int k);
+SNK_SMALL std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> pair(snakehead::Int k);
 
 // L39: def fl(k: int) -> float | Any:
-std::variant<double, std::monostate> fl(snakehead::Int k);
+SNK_SMALL std::variant<double, std::monostate> fl(snakehead::Int k);
 
 // L43: def boolean(k: int) -> bool | Any:
-std::variant<bool, std::monostate> boolean(snakehead::Int k);
+SNK_SMALL std::variant<bool, std::monostate> boolean(snakehead::Int k);
 
 // L48: lambda x:
 struct lambda_closure_0 {
@@ -177,19 +177,21 @@ struct lambda_closure_0 {
 snakehead::fn<snakehead::Int(snakehead::Int)> fn(snakehead::Int k);
 
 // L51: def text(k: int) -> str | Any:
-std::variant<snakehead::str, std::monostate> text(snakehead::Int k);
+SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int k);
 
 // L55: def kind(k: int) -> str:
-snakehead::str kind(snakehead::Int k);
+SNK_SMALL snakehead::str kind(snakehead::Int k);
 
 // L64: def many(*xs: str | Any) -> int:
 snakehead::Int many(snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> xs);
 
 // L68: def kwargs(a: str | Any = None, b: int | Any = 3) -> str:
-snakehead::str kwargs(std::variant<snakehead::str, std::monostate> a = std::variant<snakehead::str,
-                      std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int,
-                      std::monostate> b = std::variant<snakehead::Int,
-                      std::monostate>{std::in_place_index<0>, 3});
+SNK_SMALL snakehead::str kwargs(std::variant<snakehead::str,
+                                std::monostate> a = std::variant<snakehead::str,
+                                std::monostate>{std::in_place_index<1>},
+                                std::variant<snakehead::Int,
+                                std::monostate> b = std::variant<snakehead::Int,
+                                std::monostate>{std::in_place_index<0>, 3});
 
 // L100: def inner() -> str:
 struct inner_closure_1 {
@@ -210,6 +212,6 @@ struct lambda_closure_2 {
 void run(snakehead::Int k);
 
 // L126: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::maybe_none_kinds

@@ -20,7 +20,7 @@ struct Board : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    void reset();
+    SNK_SMALL void reset();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -58,10 +58,10 @@ struct ticker final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 };
 
 // L10: def add(n: int) -> None:
-void add(snakehead::Int n);
+SNK_SMALL void add(snakehead::Int n);
 
 // L16: def rename(s: str) -> None:
-void rename(snakehead::str s);
+SNK_SMALL void rename(snakehead::str s);
 
 // L29: def bump() -> None:
 struct bump_closure_0 {

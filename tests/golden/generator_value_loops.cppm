@@ -36,7 +36,7 @@ struct Square : Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Iterator<snakehead::Int>* corners() override;
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* corners() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -9,56 +9,56 @@ file optional_truth.impl.cpp optional_truth.py
 30 8 self.next = next
 f 25 31 6 __init__
 47 11 def give(s: str | None) -> str | None:
-52 12 print("give", s)
-53 13 return s
-f 48 54 11 give
-57 16 def names(n: Node | None) -> list[str]:
-62 17 out: list[str] = []
-66 18 while n:
-69 19 out.append(n.name)
-70 20 n = n.next
-72 21 return out
-f 58 73 16 names
-76 24 def second(n: Node | None) -> str:
-83 25 if n and n.next and n.next.name:
-93 26 return n.next.name
-96 27 return "none"
-f 77 97 24 second
-100 30 def text(s: str | None) -> str:
-107 31 assert s
-116 32 return s.upper()
-f 101 117 30 text
-120 35 def size(s: str | None) -> int:
-125 36 return len(s) if s else -1
-f 121 127 35 size
-130 39 def early(s: str | None, k: int | None) -> int:
-139 40 if not s or not k:
-142 41 return 0
-148 42 return len(s) * k
-f 132 149 39 early
-152 45 def picked(xs: list[str | None]) -> list[str]:
-158 46 return [x.upper() for x in xs if x]
-f 154 176 45 picked
-179 49 def main() -> None:
-195 50 n = Node("a", Node("b", None))
-204 51 print(names(n), names(None), second(n), second(n.next), second(None))
-230 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
-272 53 try:
-275 54 text("")
-l 273 278
-280 56 print("assert")
-l 279 282
-283 53 try:
-285 57 print(picked(["a", None, "", "b"]))
-290 58 r = "old"
-293 59 r = give(None) or r
-306 60 r = give("new") or r
-318 61 print(r)
-322 62 k = 3
-324 63 k = k and k - 1
-326 64 k = 0 or k
-331 65 print(k)
-334 66 last: str | None = "z"
-338 67 last = last and give(last + "!")
-357 68 print(last)
-f 180 360 49 main
+53 12 print("give", s)
+54 13 return s
+f 49 55 11 give
+58 16 def names(n: Node | None) -> list[str]:
+63 17 out: list[str] = []
+67 18 while n:
+70 19 out.append(n.name)
+71 20 n = n.next
+73 21 return out
+f 59 74 16 names
+77 24 def second(n: Node | None) -> str:
+84 25 if n and n.next and n.next.name:
+94 26 return n.next.name
+97 27 return "none"
+f 78 98 24 second
+101 30 def text(s: str | None) -> str:
+108 31 assert s
+117 32 return s.upper()
+f 102 118 30 text
+121 35 def size(s: str | None) -> int:
+126 36 return len(s) if s else -1
+f 122 128 35 size
+131 39 def early(s: str | None, k: int | None) -> int:
+137 40 if not s or not k:
+138 41 return 0
+140 42 return len(s) * k
+f 133 141 39 early
+144 45 def picked(xs: list[str | None]) -> list[str]:
+150 46 return [x.upper() for x in xs if x]
+f 146 168 45 picked
+171 49 def main() -> None:
+185 50 n = Node("a", Node("b", None))
+194 51 print(names(n), names(None), second(n), second(n.next), second(None))
+211 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
+240 53 try:
+243 54 text("")
+l 241 246
+248 56 print("assert")
+l 247 250
+251 53 try:
+253 57 print(picked(["a", None, "", "b"]))
+258 58 r = "old"
+261 59 r = give(None) or r
+274 60 r = give("new") or r
+286 61 print(r)
+290 62 k = 3
+292 63 k = k and k - 1
+294 64 k = 0 or k
+297 65 print(k)
+300 66 last: str | None = "z"
+304 67 last = last and give(last + "!")
+323 68 print(last)
+f 172 326 49 main

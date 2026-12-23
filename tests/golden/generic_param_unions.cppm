@@ -72,7 +72,6 @@ template <class S> Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
     if (p.index() == 0) {
         return *std::get_if<0>(&p);
     }
-    snakehead::shadow::safe_point();
     // L18: return Pattern(p)
     Pattern<S>* pattern_1 = snakehead::init(snakehead::make<Pattern<S>>(), *std::get_if<1>(&p));
     snakehead::shadow::root<1>(snk_roots_, pattern_1);
@@ -128,18 +127,14 @@ template <> inline snakehead::str first<snakehead::str>(std::variant<Pattern<sna
     static constexpr snakehead::Function fn_{"first", "generic_param_unions.py", 25};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, other);
     if (p.index() == 2) {
         return other;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(p));
+    snakehead::shadow::root<0>(snk_roots_, p);
     if (p.index() == 0) {
         return (*std::get_if<0>(&p))->text.slice(0, 1);
     }
-    snakehead::shadow::safe_point();
     return (*std::get_if<1>(&p)).slice(0, 1);
 }
 
@@ -150,24 +145,20 @@ template <> inline snakehead::bytes first<snakehead::bytes>(std::variant<Pattern
     static constexpr snakehead::Function fn_{"first", "generic_param_unions.py", 25};
     SNK_FRAME(snakehead::bytes);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, other);
     if (p.index() == 2) {
         return other;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(p));
+    snakehead::shadow::root<0>(snk_roots_, p);
     if (p.index() == 0) {
         return (*std::get_if<0>(&p))->text.slice(0, 1);
     }
-    snakehead::shadow::safe_point();
     return (*std::get_if<1>(&p)).slice(0, 1);
 }
 
 // L33: def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-snakehead::Int plain(std::variant<Pattern<snakehead::bytes>*, Pattern<snakehead::str>*,
-                     snakehead::bytes, snakehead::str> x);
+SNK_SMALL snakehead::Int plain(std::variant<Pattern<snakehead::bytes>*, Pattern<snakehead::str>*,
+                               snakehead::bytes, snakehead::str> x);
 
 // L41: def main() -> None:
 void main();

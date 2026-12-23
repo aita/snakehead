@@ -23,10 +23,10 @@ struct Manager : snakehead::Object {
     snakehead::str name{};
 
     // L8: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L11: def __enter__(self) -> "Manager":
-    Manager* enter_();
+    SNK_SMALL Manager* enter_();
 
     // L14: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
     bool exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException* exc,
@@ -41,10 +41,11 @@ struct Quiet : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L26: def __enter__(self) -> "Quiet":
-    Quiet* enter_();
+    SNK_SMALL Quiet* enter_();
 
     // L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(const snakehead::Descriptor*, snakehead::BaseException*, snakehead::Traceback* tb);
+    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                         snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };

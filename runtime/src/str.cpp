@@ -461,12 +461,15 @@ inline void copy_text(char* to, const char* from, std::size_t n)
     }
 }
 
+std::size_t search(std::string_view t, std::string_view s, bool last = false);
+std::size_t search_from(std::string_view t, std::string_view s, std::size_t from);
+
 // The next place of s in t from `from`: of one byte (a separator, mostly) by a look at the first
 // few bytes before memchr is called.
 inline std::size_t find_next(std::string_view t, std::string_view s, std::size_t from)
 {
     if (s.size() != 1)
-        return t.find(s, from);
+        return search_from(t, s, from);
     const char c = s[0];
     for (const std::size_t close = (std::min)(t.size(), from + 12); from < close; ++from)
         if (t[from] == c)
@@ -656,13 +659,72 @@ str str::slice_stepped(Bound start, Bound stop, Int step) const
     return str(std::move(out));
 }
 
-bool str::contains(const str& part) const { return view().find(part.view()) != std::string_view::npos; }
+namespace {
+// Where s is in t (its last place with `last`), as std::string_view finds it, in linear time:
+// the plain search takes the product of the two lengths on a text that nearly matches at every
+// place ("abcab" * n), so past a budget of compared bytes the search goes on by the needle's
+// borders (Knuth, Morris and Pratt).
+std::size_t search(std::string_view t, std::string_view s, bool last)
+{
+    constexpr std::size_t npos = std::string_view::npos;
+    const std::size_t n = t.size(), m = s.size();
+    if (m > n)
+        return npos;
+    if (m < 32 || n - m < 64)
+        return last ? t.rfind(s) : t.find(s);
+    // (from the end, both are read backwards)
+    auto at_t = [&](std::size_t i) { return last ? t[n - 1 - i] : t[i]; };
+    auto at_s = [&](std::size_t i) { return last ? s[m - 1 - i] : s[i]; };
+    std::size_t budget = 8 * n + 256, i = 0;
+    for (; i <= n - m && budget != 0; i++) {
+        if (!last) {
+            const void* p = std::memchr(t.data() + i, s[0], n - m - i + 1);
+            if (p == nullptr)
+                return npos;
+            i = static_cast<std::size_t>(static_cast<const char*>(p) - t.data());
+        }
+        std::size_t k = 0;
+        while (k < m && at_t(i + k) == at_s(k))
+            k++;
+        if (k == m)
+            return last ? n - m - i : i;
+        budget -= std::min(budget, k + 1);
+    }
+    if (i > n - m)
+        return npos;
+    std::vector<std::size_t> border(m, 0);   // of each prefix, its longest border
+    for (std::size_t j = 1, k = 0; j < m; j++) {
+        while (k > 0 && at_s(j) != at_s(k))
+            k = border[k - 1];
+        if (at_s(j) == at_s(k))
+            k++;
+        border[j] = k;
+    }
+    for (std::size_t k = 0; i < n; i++) {
+        while (k > 0 && at_t(i) != at_s(k))
+            k = border[k - 1];
+        if (at_t(i) == at_s(k))
+            k++;
+        if (k == m)
+            return last ? n - 1 - i : i + 1 - m;
+    }
+    return npos;
+}
+// the same from a place on
+std::size_t search_from(std::string_view t, std::string_view s, std::size_t from)
+{
+    const std::size_t at = search(t.substr(from), s);
+    return at == std::string_view::npos ? at : from + at;
+}
+}  // namespace
+
+bool str::contains(const str& part) const { return search(view(), part.view()) != std::string_view::npos; }
 bool str::startswith(const str& prefix) const { return view().starts_with(prefix.view()); }
 bool str::endswith(const str& suffix) const { return view().ends_with(suffix.view()); }
 
 Int str::find(const str& part) const
 {
-    const std::size_t at = view().find(part.view());
+    const std::size_t at = search(view(), part.view());
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
@@ -672,7 +734,7 @@ Int str::count(const str& part) const
     if (p.empty())
         return size().value() + 1;
     std::int64_t n = 0;
-    for (std::size_t at = t.find(p); at != std::string_view::npos; at = t.find(p, at + p.size()))
+    for (std::size_t at = search(t, p); at != std::string_view::npos; at = search_from(t, p, at + p.size()))
         ++n;
     return n;
 }
@@ -1196,7 +1258,7 @@ str str::zfill(Int width) const
 
 Int str::rfind(const str& part) const
 {
-    const auto at = view().rfind(part.view());
+    const auto at = search(view(), part.view(), true);
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
@@ -1236,7 +1298,7 @@ Int str::find(const str& part, Bound start, Bound end) const
         return -1;
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
-    const std::size_t at = t.substr(from, to - from).find(part.view());
+    const std::size_t at = search(t.substr(from, to - from), part.view());
     return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
 }
 
@@ -1249,7 +1311,7 @@ Int str::rfind(const str& part, Bound start, Bound end) const
         return -1;
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
-    const std::size_t at = t.substr(from, to - from).rfind(part.view());
+    const std::size_t at = search(t.substr(from, to - from), part.view(), true);
     return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
 }
 
@@ -1266,7 +1328,7 @@ Int str::count(const str& part, Bound start, Bound end) const
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
     const std::string_view w = t.substr(from, to - from), p = part.view();
     std::int64_t k = 0;
-    for (std::size_t at = w.find(p); at != std::string_view::npos; at = w.find(p, at + p.size()))
+    for (std::size_t at = search(w, p); at != std::string_view::npos; at = search_from(w, p, at + p.size()))
         ++k;
     return k;
 }
@@ -1358,7 +1420,7 @@ str str::replace(const str& old, const str& replacement, Int count) const
 std::tuple<str, str, str> str::partition_on(const str& separator, bool from_right) const
 {
     const std::string_view t = view(), s = separator.view();
-    const std::size_t at = from_right ? t.rfind(s) : t.find(s);
+    const std::size_t at = search(t, s, from_right);
     if (at == std::string_view::npos)
         return from_right ? std::tuple<str, str, str>{str(""), str(""), *this} : std::tuple<str, str, str>{*this, str(""), str("")};
     return {str(t.substr(0, at)), separator, str(t.substr(at + s.size()))};
@@ -1371,7 +1433,7 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
     std::vector<std::string_view> parts;
     if (!from_right) {
         std::size_t from = 0;
-        for (std::size_t at = t.find(s); at != std::string_view::npos && left > 0; at = t.find(s, from), --left) {
+        for (std::size_t at = search(t, s); at != std::string_view::npos && left > 0; at = search_from(t, s, from), --left) {
             parts.push_back(t.substr(from, at - from));
             from = at + s.size();
         }
@@ -1379,7 +1441,7 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
     } else {
         std::size_t to = t.size();
         while (left > 0 && to >= s.size()) {
-            const std::size_t at = t.substr(0, to).rfind(s);
+            const std::size_t at = search(t.substr(0, to), s, true);
             if (at == std::string_view::npos)
                 break;
             parts.push_back(t.substr(at + s.size(), to - at - s.size()));

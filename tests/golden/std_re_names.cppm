@@ -55,13 +55,13 @@ inline ::snk::re::Pattern<snakehead::str>* q{};
 snakehead::str shown(snakehead::list<snakehead::Any> xs);
 
 // L16: def param(s: str, P: str) -> None:
-void param(snakehead::str s, snakehead::str P);
+SNK_SMALL void param(snakehead::str s, snakehead::str P);
 
 // L22: def default(s: str, P: str = "") -> None:
-void default_(snakehead::str s, snakehead::str P = "");
+SNK_SMALL void default_(snakehead::str s, snakehead::str P = "");
 
 // L28: def pattern(s: str, p: re.Pattern[str], again: bool) -> None:
-void pattern(snakehead::str s, ::snk::re::Pattern<snakehead::str>* p, bool again);
+SNK_SMALL void pattern(snakehead::str s, ::snk::re::Pattern<snakehead::str>* p, bool again);
 
 // L34: def comp(s: str) -> None:
 void comp(snakehead::str s);

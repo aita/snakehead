@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::generic_constrained_collected {
 
 // L6: def __init__(self, text: str, next: "Node | None") -> None:
-void Node::init_(snakehead::str text, Node* next)
+SNK_SMALL void Node::init_(snakehead::str text, Node* next)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_collected.py", 6};
     SNK_FRAME(void);
@@ -66,7 +66,6 @@ template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snak
         SNK_SAFEPOINT(36);
         snakehead::shadow::root<1>(snk_roots_,
                                    n = snakehead::own::add<1>(n, snakehead::len(node->text)));
-        snakehead::shadow::root<1>(snk_roots_, n);
         snakehead::shadow::root<2>(snk_roots_, node = node->next);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -78,7 +77,6 @@ template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snak
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
         snk_h_comp_39_23.append(snakehead::len(snk_h_v_y_39_23));
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_39_23);
     }
     return n + snakehead::list_sum(snk_h_comp_39_23);
 }
@@ -107,7 +105,6 @@ template <> snakehead::Int Joiner<snakehead::bytes>::length(snakehead::bytes x, 
         SNK_SAFEPOINT(36);
         snakehead::shadow::root<1>(snk_roots_,
                                    n = snakehead::own::add<1>(n, snakehead::len(node->text)));
-        snakehead::shadow::root<1>(snk_roots_, n);
         snakehead::shadow::root<2>(snk_roots_, node = node->next);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -119,7 +116,6 @@ template <> snakehead::Int Joiner<snakehead::bytes>::length(snakehead::bytes x, 
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
         snk_h_comp_39_23.append(snakehead::len(snk_h_v_y_39_23));
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_39_23);
     }
     return n + snakehead::list_sum(snk_h_comp_39_23);
 }
@@ -133,22 +129,18 @@ snakehead::Int churn(snakehead::Int n)
     snakehead::list<Node*> kept;
     // L13: for i in range(n):
     //          kept.append(Node("n" + str(i), None))
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<Node*>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, kept);
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = n;
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<Node*>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, kept);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::root<4>(snk_roots_, i_range_1);
@@ -185,12 +177,11 @@ snakehead::Int churn(snakehead::Int n)
             }
         }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::len(kept);
 }
 
 // L42: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "generic_constrained_collected.py", 42};
     SNK_FRAME(void);

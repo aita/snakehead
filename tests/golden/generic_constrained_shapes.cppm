@@ -198,10 +198,9 @@ template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_m
     static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    x = snakehead::stored<snakehead::Int>(this, x + 1);
     SNK_ROOTS(depth_.context(), decltype(u));
     snakehead::shadow::root<0>(snk_roots_, u);
-    x = snakehead::stored<snakehead::Int>(this, x + 1);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(snakehead::list<U>{u}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -213,10 +212,9 @@ template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snak
     static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(double);
     SNK_ENTER();
+    x = snakehead::stored<double>(this, x + 1.0);
     SNK_ROOTS(depth_.context(), decltype(u));
     snakehead::shadow::root<0>(snk_roots_, u);
-    x = snakehead::stored<double>(this, x + 1.0);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(snakehead::list<U>{u}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -282,7 +280,6 @@ template <class U> bool doubles<snakehead::Int, U>::snk_h_step(snakehead::Int& o
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L51: yield x * 3
         snakehead::shadow::root<1>(snk_roots_, out = x_1 * 3);
         state = 2;
@@ -294,7 +291,6 @@ template <class U> bool doubles<snakehead::Int, U>::snk_h_step(snakehead::Int& o
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -404,7 +400,6 @@ template <class U> bool doubles<double, U>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L51: yield x * 3
         snakehead::shadow::root<1>(snk_roots_, out = x_2 * 3.0);
         state = 2;
@@ -416,7 +411,6 @@ template <class U> bool doubles<double, U>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;

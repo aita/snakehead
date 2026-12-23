@@ -23,13 +23,10 @@ snakehead::Int plus_one(std::variant<snakehead::Int, std::monostate> v)
     static constexpr snakehead::Function fn_{"plus_one", "system_exit_alias.py", 6};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
-    snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 1) {
         // L8: s.exit(4)
         SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(4))), 8);
     }
-    snakehead::shadow::safe_point();
     return *std::get_if<0>(&v) + 1;
 }
 
@@ -40,23 +37,16 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L12: print(plus_one(1))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int plus_one_1 = ::snk::system_exit_alias::plus_one(std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<0>, 1});
-    snakehead::shadow::root<0>(snk_roots_, plus_one_1);
     SNK_CHECK(12);
-    snakehead::shadow::safe_point();
     snakehead::print(plus_one_1);
-    snakehead::shadow::root<0>(snk_roots_, plus_one_1);
-    snakehead::shadow::safe_point();
     // L13: print(plus_one(None))
     snakehead::Int plus_one_2 = ::snk::system_exit_alias::plus_one(std::variant<snakehead::Int,
                                                                    std::monostate>{std::in_place_index<1>});
     SNK_CHECK(13);
     snakehead::print(plus_one_2);
-    snakehead::shadow::safe_point();
     snakehead::print("not reached");
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (system_exit_alias.py's top): it runs once, at the first import of the module (again after one that raised).

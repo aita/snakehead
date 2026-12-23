@@ -48,7 +48,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_re {
 
 // L5: def shown(m: re.Match[str] | None) -> str:
-snakehead::str shown(::snk::re::Match<snakehead::str>* m);
+SNK_SMALL snakehead::str shown(::snk::re::Match<snakehead::str>* m);
 
 // L11: def functions() -> None:
 void functions();

@@ -14,13 +14,13 @@ import snakehead;
 export namespace snk::fault_continuation_arg {
 
 // L7: def join(a: str, b: str) -> str:
-snakehead::str join(snakehead::str a, snakehead::str b);
+SNK_SMALL snakehead::str join(snakehead::str a, snakehead::str b);
 
 // L11: def total(a: int, b: int) -> int:
-snakehead::Int total(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int total(snakehead::Int a, snakehead::Int b);
 
 // L15: def pick(xs: list[str], i: int) -> str:
-snakehead::str pick(snakehead::list<snakehead::str> xs, snakehead::Int i);
+SNK_SMALL snakehead::str pick(snakehead::list<snakehead::str> xs, snakehead::Int i);
 
 // L20: def main() -> None:
 void main();

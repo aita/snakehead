@@ -23,10 +23,10 @@ struct Link : snakehead::Object {
     snakehead::Int value{};
 
     // L6: def __init__(self, value: int) -> None:
-    void init_(snakehead::Int value);
+    SNK_SMALL void init_(snakehead::Int value);
 
     // L11: def add(self, value: int) -> "Link":
-    Link* add(snakehead::Int value);
+    SNK_SMALL Link* add(snakehead::Int value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -40,7 +40,7 @@ struct Named : Link {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L21: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

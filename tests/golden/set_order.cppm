@@ -23,10 +23,10 @@ struct Rng : snakehead::Object {
     snakehead::Int x{};
 
     // L5: def __init__(self, seed: int) -> None:
-    void init_(snakehead::Int seed);
+    SNK_SMALL void init_(snakehead::Int seed);
 
     // L8: def below(self, n: int) -> int:
-    snakehead::Int below(snakehead::Int n);
+    SNK_SMALL snakehead::Int below(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -9,16 +9,16 @@ f 57 62 19 __init__
 65 22 def parts(self, x: T, k: int) -> tuple[list[T], Node]:
 70 23 out: list[T] = []
 71 24 chain = Node("first", None)
-83 25 for i in range(k):
-109 26 chain = Node("link" + str(i), chain)
-113 27 out.append(x + self.sep)
-114 28 churn(20)
-121 25 for i in range(k):
-125 26 chain = Node("link" + str(i), chain)
-128 27 out.append(x + self.sep)
-129 28 churn(20)
-134 29 return out, chain
-f 66 135 22 parts
+77 25 for i in range(k):
+103 26 chain = Node("link" + str(i), chain)
+107 27 out.append(x + self.sep)
+108 28 churn(20)
+115 25 for i in range(k):
+119 26 chain = Node("link" + str(i), chain)
+122 27 out.append(x + self.sep)
+123 28 churn(20)
+128 29 return out, chain
+f 66 129 22 parts
 file generic_constrained_collected.impl.cpp generic_constrained_collected.py
 0 48 main()
 23 6 def __init__(self, text: str, next: "Node | None") -> None:
@@ -32,28 +32,28 @@ f 24 30 6 __init__
 62 35 node: Node | None = chain
 64 36 while node is not None:
 67 37 n += len(node.text)
-70 38 node = node.next
-74 39 return n + sum([len(y) for y in out])
-f 47 84 31 length
-87 31 def length(self, x: T, k: int) -> int:
-94 32 out, chain = self.parts(x, k)
-99 33 churn(20)
-101 34 n = 0
-103 35 node: Node | None = chain
-105 36 while node is not None:
-108 37 n += len(node.text)
-111 38 node = node.next
-115 39 return n + sum([len(y) for y in out])
-f 88 125 31 length
-128 11 def churn(n: int) -> int:
-133 12 kept: list[Node] = []
-140 13 for i in range(n):
-166 14 kept.append(Node("n" + str(i), None))
-176 13 for i in range(n):
-181 14 kept.append(Node("n" + str(i), None))
-189 15 return len(kept)
-f 129 190 11 churn
-193 42 def main() -> None:
-206 43 print(Joiner("-").length("abc", 12))
-216 44 print(Joiner(b"-").length(b"abc", 12))
-f 194 229 42 main
+69 38 node = node.next
+73 39 return n + sum([len(y) for y in out])
+f 47 82 31 length
+85 31 def length(self, x: T, k: int) -> int:
+92 32 out, chain = self.parts(x, k)
+97 33 churn(20)
+99 34 n = 0
+101 35 node: Node | None = chain
+103 36 while node is not None:
+106 37 n += len(node.text)
+108 38 node = node.next
+112 39 return n + sum([len(y) for y in out])
+f 86 121 31 length
+124 11 def churn(n: int) -> int:
+129 12 kept: list[Node] = []
+132 13 for i in range(n):
+158 14 kept.append(Node("n" + str(i), None))
+168 13 for i in range(n):
+173 14 kept.append(Node("n" + str(i), None))
+180 15 return len(kept)
+f 125 181 11 churn
+184 42 def main() -> None:
+197 43 print(Joiner("-").length("abc", 12))
+207 44 print(Joiner(b"-").length(b"abc", 12))
+f 185 220 42 main

@@ -20,7 +20,7 @@ struct Box : snakehead::Object {
     snakehead::Int a{};
 
     // L6: def __init__(self, a: int) -> None:
-    void init_(snakehead::Int a);
+    SNK_SMALL void init_(snakehead::Int a);
 
     // L9: def get(self, limit: int) -> int:
     snakehead::Int get(snakehead::Int limit);

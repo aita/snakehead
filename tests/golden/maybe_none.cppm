@@ -61,10 +61,10 @@ struct Node : snakehead::Object {
     snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L12: def shout(self) -> str:
-    snakehead::str shout();
+    SNK_SMALL snakehead::str shout();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -76,10 +76,10 @@ struct Holder : snakehead::Object {
     std::variant<snakehead::str, std::monostate> value{};
 
     // L17: def __init__(self, value: str | Any) -> None:
-    void init_(std::variant<snakehead::str, std::monostate> value);
+    SNK_SMALL void init_(std::variant<snakehead::str, std::monostate> value);
 
     // L20: def show(self) -> str:
-    snakehead::str show();
+    SNK_SMALL snakehead::str show();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -113,22 +113,22 @@ struct names final : snakehead::Generator<std::variant<snakehead::str, std::mono
 };
 
 // L24: def text(x: int) -> str | Any:
-std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
+SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
 
 // L28: def number(x: int) -> int | Any:
-std::variant<snakehead::Int, std::monostate> number(snakehead::Int x);
+SNK_SMALL std::variant<snakehead::Int, std::monostate> number(snakehead::Int x);
 
 // L32: def node(x: int) -> Node | Any:
-Node* node(snakehead::Int x);
+SNK_SMALL Node* node(snakehead::Int x);
 
 // L36: def words(x: int) -> list[str] | Any:
-std::variant<snakehead::list<snakehead::str>, std::monostate> words(snakehead::Int x);
+SNK_SMALL std::variant<snakehead::list<snakehead::str>, std::monostate> words(snakehead::Int x);
 
 // L40: def length(s: str) -> int:
-snakehead::Int length(snakehead::str s);
+SNK_SMALL snakehead::Int length(snakehead::str s);
 
 // L44: def pick(x: int) -> str:
-snakehead::str pick(snakehead::Int x);
+SNK_SMALL snakehead::str pick(snakehead::Int x);
 
 // L53: def same[T](x: T) -> T:
 template <class T> T same(T x)
@@ -145,6 +145,9 @@ template <class S> S twice(S a, S b)
     static constexpr snakehead::Function fn_{"twice", "maybe_none.py", 57};
     SNK_FRAME(S);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 

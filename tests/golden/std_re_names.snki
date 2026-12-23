@@ -11,4 +11,4 @@ def loop(s: str) -> None: may raise ValueError, KeyboardInterrupt, IndexError, r
 def star(s: str, P: tuple[str, ...]) -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate; escapes s
 def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, AttributeError, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, AttributeError, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
-cpp-interface 612e87f03054e37e852ab202a898d5de
+cpp-interface 996b4ef561941a5ef4b32cc72493dccc

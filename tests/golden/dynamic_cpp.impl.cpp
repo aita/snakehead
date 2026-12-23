@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_cpp {
 
 // L7: def area(w, h):
-snakehead::Any area(snakehead::Any w, snakehead::Any h)
+SNK_SMALL snakehead::Any area(snakehead::Any w, snakehead::Any h)
 {
     static constexpr snakehead::Function fn_{"area", "dynamic_cpp.py", 7};
     SNK_FRAME(snakehead::Any);
@@ -35,7 +35,7 @@ snakehead::Any area(snakehead::Any w, snakehead::Any h)
 }
 
 // L11: def describe(v):
-snakehead::Any describe(snakehead::Any v)
+SNK_SMALL snakehead::Any describe(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"describe", "dynamic_cpp.py", 11};
     SNK_FRAME(snakehead::Any);
@@ -408,7 +408,7 @@ void main()
     snakehead::shadow::root<32>(snk_roots_, tmp_19);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_20 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29), "",
+    snakehead::str tmp_20 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(33), "",
                                                                         {x}));
     snakehead::shadow::root<33>(snk_roots_, tmp_20);
     SNK_CHECK(43);
@@ -542,7 +542,6 @@ void main()
     snakehead::Int tmp_38 = snakehead::to_int(3.9);
     snakehead::shadow::root<48>(snk_roots_, tmp_38);
     SNK_CHECK(49);
-    snakehead::shadow::safe_point();
     snakehead::Any value_2;
     snakehead::shadow::root<49>(snk_roots_, value_2);
     if (false) {
@@ -570,7 +569,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = tmp_40 ? snakehead::Int(1) : snakehead::Int(2);
     snakehead::shadow::root<51>(snk_roots_, snk_u_1);
-    snakehead::shadow::safe_point();
     bool tmp_41 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(19), "",
                                                                {snakehead::box(snakehead::str("a")), s}));
     SNK_CHECK(51);

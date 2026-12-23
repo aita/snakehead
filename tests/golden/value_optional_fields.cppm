@@ -82,7 +82,7 @@ struct Mem : snakehead::Object {
     bool eq_(const Mem* snk_h_other) const;
 
     // L20: def with_base(self, base: Reg | None) -> "Mem":
-    Mem* with_base(std::variant<Reg, std::monostate> base);
+    SNK_SMALL Mem* with_base(std::variant<Reg, std::monostate> base);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -108,7 +108,7 @@ struct Slot : snakehead::Object {
 };
 
 // L29: def describe(m: Mem) -> str:
-snakehead::str describe(Mem* m);
+SNK_SMALL snakehead::str describe(Mem* m);
 
 // L35: def main() -> None:
 void main();

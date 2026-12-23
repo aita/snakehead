@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::or_nested {
 
 // L2: def pick(s: str) -> str:
-snakehead::str pick(snakehead::str s);
+SNK_SMALL snakehead::str pick(snakehead::str s);
 
 // L6: def main() -> None:
 void main();

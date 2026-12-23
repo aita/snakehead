@@ -75,8 +75,9 @@ const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
                                           snakehead::object_offset_of<B>};
 
 // L17: def dicts(n: dict[str, int] | None, m: dict[str, int] | None) -> bool:
-bool dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> n,
-           std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> m)
+SNK_SMALL bool dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                     std::monostate> n, std::variant<snakehead::dict<snakehead::str,
+                     snakehead::Int>, std::monostate> m)
 {
     static constexpr snakehead::Function fn_{"dicts", "union_containers_equal.py", 17};
     SNK_FRAME(bool);
@@ -85,10 +86,10 @@ bool dicts(std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::mo
 }
 
 // L21: def several(n: list[int] | dict[str, int] | None, m: list[int] | dict[str, int] | None) -> bool:
-bool several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-             snakehead::list<snakehead::Int>, std::monostate> n,
-             std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-             snakehead::list<snakehead::Int>, std::monostate> m)
+SNK_SMALL bool several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                       snakehead::list<snakehead::Int>, std::monostate> n,
+                       std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                       snakehead::list<snakehead::Int>, std::monostate> m)
 {
     static constexpr snakehead::Function fn_{"several", "union_containers_equal.py", 21};
     SNK_FRAME(bool);
@@ -97,8 +98,8 @@ bool several(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
 }
 
 // L27: def of_class(n: dict[str, A] | A, m: dict[str, A] | A) -> bool:
-bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n, std::variant<A*,
-              snakehead::dict<snakehead::str, A*>> m)
+SNK_SMALL bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n, std::variant<A*,
+                        snakehead::dict<snakehead::str, A*>> m)
 {
     static constexpr snakehead::Function fn_{"of_class", "union_containers_equal.py", 27};
     SNK_FRAME(bool);
@@ -107,8 +108,8 @@ bool of_class(std::variant<A*, snakehead::dict<snakehead::str, A*>> n, std::vari
 }
 
 // L31: def tuples(n: tuple[int, str] | int, m: tuple[int, str] | int) -> bool:
-bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> n,
-            std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> m)
+SNK_SMALL bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> n,
+                      std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::str>> m)
 {
     static constexpr snakehead::Function fn_{"tuples", "union_containers_equal.py", 31};
     SNK_FRAME(bool);
@@ -117,10 +118,10 @@ bool tuples(std::variant<snakehead::Int, std::pair<snakehead::Int, snakehead::st
 }
 
 // L35: def nested(n: list[tuple[int, dict[int, str]]] | None, m: list[tuple[int, dict[int, str]]] | None,) -> bool:
-bool nested(std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int,
-            snakehead::str>>>, std::monostate> n,
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::dict<snakehead::Int,
-            snakehead::str>>>, std::monostate> m)
+SNK_SMALL bool nested(std::variant<snakehead::list<std::pair<snakehead::Int,
+                      snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate> n,
+                      std::variant<snakehead::list<std::pair<snakehead::Int,
+                      snakehead::dict<snakehead::Int, snakehead::str>>>, std::monostate> m)
 {
     static constexpr snakehead::Function fn_{"nested", "union_containers_equal.py", 35};
     SNK_FRAME(bool);
@@ -129,7 +130,7 @@ bool nested(std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::di
 }
 
 // L42: def partial(a: A | B, b: A | None) -> bool:
-bool partial(std::variant<A*, B*> a, A* b)
+SNK_SMALL bool partial(std::variant<A*, B*> a, A* b)
 {
     static constexpr snakehead::Function fn_{"partial", "union_containers_equal.py", 42};
     SNK_FRAME(bool);
@@ -141,7 +142,7 @@ bool partial(std::variant<A*, B*> a, A* b)
 }
 
 // L46: def differ(a: A | None, b: A | B) -> bool:
-bool differ(A* a, std::variant<A*, B*> b)
+SNK_SMALL bool differ(A* a, std::variant<A*, B*> b)
 {
     static constexpr snakehead::Function fn_{"differ", "union_containers_equal.py", 46};
     SNK_FRAME(bool);
@@ -153,8 +154,8 @@ bool differ(A* a, std::variant<A*, B*> b)
 }
 
 // L50: def one_shared(a: int | A, b: str | A | None) -> bool:
-bool one_shared(std::variant<A*, snakehead::Int> a, std::variant<A*, snakehead::str,
-                std::monostate> b)
+SNK_SMALL bool one_shared(std::variant<A*, snakehead::Int> a, std::variant<A*, snakehead::str,
+                          std::monostate> b)
 {
     static constexpr snakehead::Function fn_{"one_shared", "union_containers_equal.py", 50};
     SNK_FRAME(bool);
@@ -220,7 +221,6 @@ void main()
                                                         snakehead::Int>,
                                                         std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});
     SNK_CHECK(57);
-    snakehead::shadow::safe_point();
     bool dicts_2 = ::snk::union_containers_equal::dicts(std::variant<snakehead::dict<snakehead::str,
                                                         snakehead::Int>,
                                                         std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},

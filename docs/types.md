@@ -308,7 +308,12 @@ P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wra
 decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
 a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
 None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
-nested function's parameter).
+nested function's parameter), or read by a
+nested function whose def comes before the call.
+
+A wrapper written into several functions is as many copies of its code, whose places in the file are
+told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
+by its place. Messages and comments give the place as written.
 
 A wrapper written into several functions is as many copies of its code, whose places in the file are
 told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
@@ -329,11 +334,41 @@ parameter is a parameter's or a result's type for this (its `__name__`, a store 
 expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since its call has no `T` to
 infer.
 
-Not yet: decorators of methods, of generator and async functions (which are not function values),
-of generic functions with a `ParamSpec`, on overloaded functions;
-`functools.cache` and the others of the standard library.
+**A method** of a class at the module's top takes the decorators that have the expanded form
+(`ParamSpec` ones, and `Callable[[C, int], int]` ones, whose first parameter is `self`). The def is a
+method of its own, `_decorated_<file>_C_m`, and `m` the wrapper, which calls it as `self._decorated_...(x)`:
+the name is the class's own, so an override of `m`, decorated or not, and `super().m(x)` run what CPython
+runs. `@property` and `@abstractmethod` go above such decorators, `@override` and `@final` anywhere.
+The application is checked after the class, of a lambda that calls the method
+(`Decorate.decorated_method`). Rejected, each by name: a decorator that keeps something (its value would
+be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
+decorator, `__init__`, generic, generator and async methods, classes inside functions.
 
-`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/vm/cases/dynamic_decorators.py`,
+**`__exit__`'s parameters** are hinted `type[BaseException] | None`, `BaseException | None` and
+`TracebackType | None`, or `object`: an object made of what the `with` gives. `super().__exit__(...)`
+gives a base's `object` parameter None, an exception's class, an exception or a traceback, or, in an
+`__exit__`, its own parameter if it does not assign it; any other object is rejected.
+
+**`functools.cache` and `lru_cache`** (`maxsize`, an int written there or None; `@lru_cache` alone keeps
+128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict
+keyed by the arguments and by how the call gives them, as CPython's key is (`f(1)` and `f(x=1)` are
+two entries); the checker makes each call of `f` one of that lookup (`Check.memo_call`), which has
+no frame in a traceback and counts no recursion depth. The parameters are of types a dict's key can
+have. `f.cache_info()` and `f.cache_clear()` work, from another module too. **On a method** of a class at the
+module's top `self` is the first of the arguments, as in CPython: the class needs a `__hash__`, or no
+`__eq__` either (then an object is known by its identity), the cache is one for all the objects and keeps them alive, and
+`C.m.cache_info()` reads it. A bound method as a value, and a call through a Protocol, are calls that
+give every argument by position, with a frame of their own. Rejected, each by name:
+`typed=True`, `__wrapped__`, `cache_parameters()`, `*args`, an override of or by a cached method,
+`super().m()` of one, methods of generic classes, nested, generic, generator and
+async functions, another decorator beside it, `cache(f)` as a call. `tests/cases/functools_cache*.py`,
+`tests/modules/cachemain`.
+
+Not yet: decorators of generator and async functions (which are not function values),
+of generic functions with a `ParamSpec`, on overloaded functions;
+the other decorators of the standard library.
+
+`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/modules/methmain`, `tests/vm/cases/dynamic_decorators.py`,
 `tests/rejects/decorator_*.py`.
 
 ## Generics
@@ -360,6 +395,12 @@ are rejected.
   (when each type is ordered) and printing. Where the constraints are `int` and `float`, two
   values of `T` also take `/` (a float: `snakehead::param_truediv`, an overload for each), `//` and
   `%` (a `T`, with CPython's floor semantics for each type), and one takes unary `-`.
+- On a cycle of calls a type parameter may be passed on, swapped with another or replaced by a type
+  that does not name it, but not made larger: `def f[T](x: T): f([x])` needs `f<Int>`,
+  `f<list<Int>>` and so on with no end, where CPython, which has no instances, runs it
+  (`instances.ml`, `tests/rejects/generic_no_end.py`). A generic function nothing calls is not
+  instantiated, so it may. An unannotated function on such a cycle is rejected while its instances are
+  inferred (`tests/rejects/infer_no_end.py`).
 - A function whose type parameters are all constrained and whose body does not check with them
   left as they are (an operator with a constant, `x * 2` on `T: (int, float)`; a built-in or
   method of each type) is checked once per combination of its constraints, as mypy checks it
@@ -463,7 +504,22 @@ are rejected.
   (reference fields, a base class): the checker rejects assignments to its fields. A closure
   in a method of a generic class, or in a generic method, is a struct template whose
   `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
-  Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+  A class may derive from an instance (below).
+- **Deriving from an instance of a generic class** (`tests/cases/generic_base.py`,
+  `generic_base_match.py`, `generic_base_members.py`, `tests/modules/genericbase`): `class IntBox(Box[int])`,
+  `class Pairs[K, V](Box[tuple[K, V]])`, a class below either. In C++ the base is the instance
+  (`struct IntBox : Box<Int>`). The class's base in the HIR is that instance (`cls.base`,
+  `Decl.generic_base`; an instance of a generic class has its base's in its own arguments,
+  `Types.instance_base`), and `Types.member_ty` reads an inherited member's type through the
+  instances of the chain. An `IntBox` is a `Box[int]`; an override has the base's signature with
+  `int` for `T` and is virtual in the template, so a method of `Box` calls it; `super()`, constants,
+  static and class methods, properties, generators, `isinstance` and `match` work as below an
+  ordinary class. An `IntBox` passed for a `Box[T]` of a generic function gives `int` for `T`.
+  Not yet: a dataclass deriving from a generic dataclass (an ordinary class may), `==` on objects of
+  a class below a generic dataclass, a type parameter that has the name of a base's and stands for
+  another type (`class Lists[T](Box[list[T]])`: name it U), `isinstance` or a class pattern of
+  a `Box[T]` with `IntBox` inside generic code, and reflection that needs the inherited fields (`vars()`,
+  `getattr` with a computed name): an instance has no table, so it is the TypeError of row 18.
 - **Objects behind a type parameter** (`semantic/type_args.ml`). `x in xs`, `xs.index(x)`,
   `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
   stands for (they compared addresses before), and a generic class's `__repr__` may show values
@@ -523,6 +579,17 @@ instead, converted at the call ("The host API and the project file").
   its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
   the member held (an object's own class), the text built by one cold function
   (`detail::narrowed_type_fault`) at the caller's line.
+- `if x is None: x = N()` leaves x an `N` after the if, for a local, a module variable and a class
+  attribute: where paths meet, an assignment of a narrower value stands for the other path's test
+  (`Narrow.meet`). An assignment alone does not narrow a variable, as it does a field.
+- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+  function assigns are read again with the same check. For an optional reference (`N | None`) the
+  check is left out where only forms known to run no code of the program stand between the test and the
+  read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
+  comparisons of int, float, bool and str, `len()` and the truth of built-in containers, list and tuple
+  literals, `str()`, `int()`, `min()`, `max()`, `print()` and f-strings of such values, and loops over
+  `range()` or a list whose body holds nothing else); any other form counts as running code
+  (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an

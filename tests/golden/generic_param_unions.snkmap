@@ -7,28 +7,28 @@ f 35 40 6 __init__
 65 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
 72 16 if isinstance(p, Pattern):
 73 17 return p
-77 18 return Pattern(p)
-f 66 84 15 compiled
-88 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-97 22 return len(compiled(p).text) * 100 + len(s)
-f 90 103 21 size
-105 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-114 22 return len(compiled(p).text) * 100 + len(s)
-f 107 120 21 size
-124 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-134 26 if p is None:
-135 27 return other
-139 28 if isinstance(p, Pattern):
-140 29 return p.text[:1]
-143 30 return p[:1]
-f 127 144 25 first
-146 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-156 26 if p is None:
-157 27 return other
-161 28 if isinstance(p, Pattern):
-162 29 return p.text[:1]
-165 30 return p[:1]
-f 149 166 25 first
+76 18 return Pattern(p)
+f 66 83 15 compiled
+87 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+96 22 return len(compiled(p).text) * 100 + len(s)
+f 89 102 21 size
+104 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+113 22 return len(compiled(p).text) * 100 + len(s)
+f 106 119 21 size
+123 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+130 26 if p is None:
+131 27 return other
+135 28 if isinstance(p, Pattern):
+136 29 return p.text[:1]
+138 30 return p[:1]
+f 126 139 25 first
+141 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+148 26 if p is None:
+149 27 return other
+153 28 if isinstance(p, Pattern):
+154 29 return p.text[:1]
+156 30 return p[:1]
+f 144 157 25 first
 file generic_param_unions.impl.cpp generic_param_unions.py
 19 9 def same(self, other: "S | Pattern[S]") -> bool:
 25 10 if isinstance(other, Pattern):
@@ -51,12 +51,12 @@ f 47 58 33 plain
 74 42 a = compiled("xy")
 79 43 b = compiled(b"xyz")
 85 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
-107 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
-136 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
-157 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
-194 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
-224 49 u: str | Pattern[str] = a
-227 50 print(compiled(u) is a)
-f 62 236 41 main
-239 53 main()
-f 240 247 1 <module>
+105 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
+134 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
+155 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
+192 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
+220 49 u: str | Pattern[str] = a
+223 50 print(compiled(u) is a)
+f 62 230 41 main
+233 53 main()
+f 234 241 1 <module>

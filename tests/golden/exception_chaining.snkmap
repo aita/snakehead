@@ -67,45 +67,45 @@ l 193 198
 207 57 raise KeyError("k")
 l 204 209
 212 59 fail_inside()
-l 210 215
-216 56 try:
-l 201 217
-220 61 describe(r)
-l 218 223
-224 55 try:
-225 62 try:
-228 63 try:
-232 64 raise KeyError("in try")
-l 229 234
-238 66 raise ValueError("in finally")
-l 235 240
-241 63 try:
-l 226 242
-245 68 describe(v)
-l 243 248
-249 62 try:
-250 69 try:
-253 70 with Exit():
-259 71 raise KeyError("in with")
-l 256 261
-263 70 with Exit():
-l 251 264
-267 73 describe(e)
-l 265 270
-271 69 try:
-272 74 try:
-275 75 try:
-279 76 raise KeyError("k")
-l 276 281
-285 78 raise k from k
-l 282 286
-287 75 try:
-l 273 288
-290 80 print(again.__cause__ is again, again.__context__)
-l 289 293
-294 74 try:
-296 81 plain = ValueError("never raised")
-299 82 describe(plain)
-f 80 301 23 main
-304 85 main()
-f 305 312 1 <module>
+l 210 214
+215 56 try:
+l 201 216
+219 61 describe(r)
+l 217 222
+223 55 try:
+224 62 try:
+227 63 try:
+231 64 raise KeyError("in try")
+l 228 233
+237 66 raise ValueError("in finally")
+l 234 239
+240 63 try:
+l 225 241
+244 68 describe(v)
+l 242 247
+248 62 try:
+249 69 try:
+252 70 with Exit():
+258 71 raise KeyError("in with")
+l 255 260
+262 70 with Exit():
+l 250 263
+266 73 describe(e)
+l 264 269
+270 69 try:
+271 74 try:
+274 75 try:
+278 76 raise KeyError("k")
+l 275 280
+284 78 raise k from k
+l 281 285
+286 75 try:
+l 272 287
+289 80 print(again.__cause__ is again, again.__context__)
+l 288 292
+293 74 try:
+295 81 plain = ValueError("never raised")
+298 82 describe(plain)
+f 80 300 23 main
+303 85 main()
+f 304 311 1 <module>

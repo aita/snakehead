@@ -42,8 +42,8 @@ template <> bool Pattern<snakehead::bytes>::same(std::variant<Pattern<snakehead:
 }
 
 // L33: def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-snakehead::Int plain(std::variant<Pattern<snakehead::bytes>*, Pattern<snakehead::str>*,
-                     snakehead::bytes, snakehead::str> x)
+SNK_SMALL snakehead::Int plain(std::variant<Pattern<snakehead::bytes>*, Pattern<snakehead::str>*,
+                               snakehead::bytes, snakehead::str> x)
 {
     static constexpr snakehead::Function fn_{"plain", "generic_param_unions.py", 33};
     SNK_FRAME(snakehead::Int);
@@ -67,7 +67,7 @@ void main()
               Pattern<snakehead::bytes>*, snakehead::str, snakehead::bytes,
               Pattern<snakehead::bytes>*, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, Pattern<snakehead::str>*, snakehead::str, snakehead::str,
-              snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::Int,
               Pattern<snakehead::str>*);
     snakehead::stack<Pattern<snakehead::str>> pattern_obj;
     snakehead::shadow::root<0>(snk_roots_, pattern_obj);
@@ -90,8 +90,6 @@ void main()
                                                                                                 snakehead::str>{std::in_place_index<0>, a});
     SNK_CHECK(44);
     bool snk_u_2 = snakehead::same_object(compiled_1, a);
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     Pattern<snakehead::bytes>* compiled_2 = ::snk::generic_param_unions::compiled<snakehead::bytes>(std::variant<Pattern<snakehead::bytes>*,
                                                                                                     snakehead::bytes>{std::in_place_index<0>, b});
     snakehead::shadow::root<5>(snk_roots_, compiled_2);
@@ -208,7 +206,6 @@ void main()
                                                                 Pattern<snakehead::str>*,
                                                                 snakehead::bytes,
                                                                 snakehead::str>{std::in_place_index<1>, a});
-    snakehead::shadow::root<17>(snk_roots_, plain_3);
     SNK_CHECK(48);
     snakehead::Int plain_4 = ::snk::generic_param_unions::plain(std::variant<Pattern<snakehead::bytes>*,
                                                                 Pattern<snakehead::str>*,
@@ -219,19 +216,16 @@ void main()
     snakehead::print(plain_1, plain_2, plain_3, plain_4);
     snakehead::shadow::root<15>(snk_roots_, plain_1);
     snakehead::shadow::root<16>(snk_roots_, plain_2);
-    snakehead::shadow::root<17>(snk_roots_, plain_3);
     snakehead::shadow::safe_point();
     std::variant<Pattern<snakehead::str>*, snakehead::str> u = std::variant<Pattern<snakehead::str>*, snakehead::str>{std::in_place_index<0>,
                                                                                                                       a};
     // L50: print(compiled(u) is a)
     Pattern<snakehead::str>* compiled_3 = ::snk::generic_param_unions::compiled<snakehead::str>(u);
-    snakehead::shadow::root<18>(snk_roots_, compiled_3);
+    snakehead::shadow::root<17>(snk_roots_, compiled_3);
     SNK_CHECK(50);
     snakehead::print(snakehead::same_object(compiled_3, a));
-    snakehead::shadow::root<1>(snk_roots_, a);
-    snakehead::shadow::root<18>(snk_roots_, compiled_3);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -1,0 +1,10 @@
+[../../stdlib/time.py]
+perf_counter: noraise; noalloc
+[set_of_objects_hashes.py]
+Known.__init__: noraise; noalloc
+Hashed.__init__: noraise; noalloc
+Hashed.__hash__: noraise; noalloc
+Hashed.__eq__: noraise; noalloc
+main: noraise; may allocate: line 32 allocates a list
+$init: noraise; may allocate: line 42 calls main, which allocates a list (line 32)
+$start: noraise; may allocate: line 4 calls $init, which calls main, which allocates a list (line 32)

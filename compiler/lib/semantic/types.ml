@@ -57,21 +57,33 @@ let dict_keys_view (x : expr) =
 (* as_seq, also of a dict (its keys) *)
 let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
-(* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. *)
-let instantiate (g : cls) (args : ty list) : cls =
+(* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. Its base
+   is [g]'s, in the instance's arguments (`class Pair[T](Box[list[T]])`: Pair[int]'s is
+   Box[list[int]]). *)
+let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
   else
     match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
     | Some i -> i
     | None ->
-      let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
+      let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
       Type_args.note args;
       i
 
+and instance_base (g : cls) args =
+  let sub = List.combine (List.map (fun (p : A.type_param) -> p.tname) g.tparams) args in
+  let rec go = function
+    | TVar n as t -> Option.value (List.assoc_opt n sub) ~default:t
+    | t -> map_ty go t in
+  match g.base with
+  | Some ({ origin = Some b; _ } as i) -> Some (instantiate b (List.map go i.targs))
+  | b -> b
+
 (* A type with [f] applied to the types directly inside it. *)
-let map_ty f = function
+and map_ty f = function
+  | TClass { cself = true; _ } as t -> t
   | TClass ({ origin = Some g; targs; _ }) -> TClass (instantiate g (List.map f targs))
   | TList t -> TList (f t)
   | TTupleOf t -> TTupleOf (f t)
@@ -91,17 +103,37 @@ let map_ty f = function
   | TFunc (ps, r) -> TFunc (List.map f ps, f r)
   | t -> t
 
+(* typing.Self in class [c]'s body: one record, an instance of [c] deriving from it (so that a Self
+   is a [c], and a [c] is no Self), whose fields and methods are [c]'s. *)
+let self_class (c : cls) : cls =
+  let g = generic_of c in
+  match g.selfty with
+  | Some s -> s
+  | None ->
+    let s = { g with targs = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams; origin = Some g; cself = true;
+                     base = Some g; fields = []; methods = []; tparams = [] } in
+    g.selfty <- Some s;
+    s
+
 (* A type of a generic class's member (a field's, a parameter's) as an instance [c] has it:
    its type parameters replaced by the instance's type arguments. *)
-let rec member_ty (c : cls) (t : ty) =
-  match c.origin with
-  | None -> t
-  | Some g -> (
-    let sub = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs in
-    match t with
-    | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
-    | TClass d when d == g -> TClass (instantiate g c.targs)   (* Box[T] in Box's own members *)
-    | t -> map_ty (member_ty c) t)
+let member_ty (c : cls) (t : ty) =
+  (* the instances of the chain: c itself, and the generic classes it derives from *)
+  let rec chain (k : cls) = (if is_instance_cls k then [ k ] else []) @ (match k.base with Some b -> chain b | None -> []) in
+  let instances = chain c in
+  if instances = [] && not (mentions_self t) then t
+  else
+    let sub = List.concat_map (fun (k : cls) ->
+        List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) (generic_of k).tparams) k.targs) instances in
+    let rec go t =
+      match t with
+      | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
+      | TClass d when d.cself -> TClass c   (* Self: the class of the object *)
+      | TClass d when d.tparams <> [] && List.exists (fun k -> generic_of k == d) instances ->
+        (* Box[T] in Box's own members *)
+        TClass (List.find (fun k -> generic_of k == d) instances)
+      | t -> map_ty go t in
+    go t
 
 let is_cdata_class = function TClass { chost = Some h; _ } -> String.starts_with ~prefix:"snakehead::ffi::" h | _ -> false
 
@@ -212,6 +244,8 @@ let rec compared_by_eq = function
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t | TMaybe t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
+  (* a container in a list: compared item by item, which only the runtime's py_eq does *)
+  | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true
   | _ -> false
 
 (* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
@@ -221,12 +255,14 @@ let rec own_eq = function
   | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t | TMaybe t -> own_eq t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t -> own_eq t
+  | TDict (k, v) -> own_eq k || own_eq v
   | _ -> false
 
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)
 let gen_eq (c : cls) =
   let c = generic_of c in
-  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") c.methods)
+  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") (generic_of c).methods)
 
 (* The topmost class above [c] (or [c]) with a generated eq_: the one whose objects eq_ takes,
    virtual there where a dataclass below generates its own. *)
@@ -264,6 +300,21 @@ let plain_union ts = List.for_all (function TInt | TStr | TBool | TNone | TEnum 
 let hashed_by_fields (c : cls) =
   (generic_of c).dhash && find_method c "__hash__" = None && find_method c "__eq__" = None && not (is_namedtuple c)
 
+(* An object hashed and compared by its identity, as CPython does where no class of it has a
+   __hash__ or an __eq__: a plain class of the program's, whose subclasses have none either
+   (require_hashable). The class at the top of its bases, which has the hash_key of them all. *)
+let rec identity_root (c : cls) =
+  let g = generic_of c in
+  if g.dataclass || g.value || g.cbuiltin || g.chost <> None || g.ckind <> CKPlain
+  || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") g.methods then None
+  else match g.base with
+    | None -> Some g
+    | Some b -> identity_root b
+
+let rec hash_or_eq_below (c : cls) =
+  List.exists (fun (k : cls) -> k.dataclass || hash_or_eq_below k
+                                || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") k.methods) (generic_of c).subclasses
+
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
    runtime compares (a float nan, which CPython finds only as the same object, fails); a
    tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
@@ -285,7 +336,7 @@ let rec hashable = function
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
     List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
-  | TClass c -> find_method c "__hash__" <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
+  | TClass c -> find_method c "__hash__" <> None || identity_root c <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   (* of those values and of frozen dataclasses, each hashed by its fields *)
   | TUnion ts -> List.for_all (function TClass c -> hashed_by_fields c | t -> plain_union [ t ]) ts
   | TOptional (TClass c) -> hashed_by_fields c
@@ -293,7 +344,7 @@ let rec hashable = function
 
 (* What [hashable] accepts, for the messages. *)
 let hashable_kinds =
-  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
+  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)
@@ -308,6 +359,13 @@ let require_hashable ?(decl = false) what loc t =
     | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
       if not (generic_of c).hashed then Implicit.touch ();
       (generic_of c).hashed <- true
+    | TClass c when find_method c "__hash__" = None && identity_root c <> None ->
+      let root = Option.get (identity_root c) in
+      if not root.hashed then Implicit.touch ();
+      root.hashed <- true;
+      Closed_world.check ("identity key:" ^ c.cmod ^ "." ^ c.cname) (fun () ->
+          if hash_or_eq_below root then
+            error loc "%s as a dict key or a set element, by its identity, is not supported yet where a class of the same family has a __hash__ or an __eq__: write them in %s" c.cname root.cname)
     | TTuple ts | TUnion ts -> List.iter mark ts
     | TTupleOf t | TOptional t | TMaybe t -> mark t
     | _ -> () in
@@ -363,6 +421,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
   | A.Name n when String.length n > 0 && n.[0] = '?' -> TVar n   (* an inference run's placeholder (Implicit) *)
   | A.Name "int" -> TInt
+  | A.Name n when n = Syntax.Decorate.any_name -> TAny
   | A.Name "float" -> TFloat
   | A.Name "bool" -> TBool
   | A.Name "str" -> TStr
@@ -371,6 +430,12 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (W.parse_string_annotation e.loc s)
   | A.Name n when List.mem n fctx.type_vars -> TVar n
+  | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Self") -> (
+    match (if fctx.self_of <> None then fctx.self_of else fctx.cls) with
+    | None -> error e.loc "Self type is only allowed in annotations within class definition (in an Enum's method it is not supported yet)"
+    | Some _ when fctx.self_ann = `Static -> error e.loc "Static methods cannot use Self type"
+    | Some c when c.ckind = CKProtocol -> error e.loc "Self in a Protocol is not supported yet"
+    | Some c -> TClass (self_class c))
   (* concurrent.futures's (jobs, SPEC.md 5.3) *)
   | A.Subscript ({ desc = A.Name n; _ }, t) when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") -> TJob (ann_ty menv t)
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
@@ -466,6 +531,17 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
     union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
+  | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Tuple [ k; v ]; _ }) when n = Syntax.Memo.table ->
+    (* functools.cache's: a tuple of the arguments, each of a type that can be a key itself *)
+    let kt = ann_ty menv k in
+    (match kt with
+     | TTuple ts ->
+       List.iter (fun t ->
+           if not (hashable t) then
+             error k.loc "a cached function's parameters are its key, and a %s is not hashable or not supported in one yet" (ty_name t);
+           require_hashable `Key k.loc t) ts
+     | _ -> ());
+    TDict (kt, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "dict"; _ }, { desc = A.Tuple [ k; v ]; _ }) ->
     let kt = ann_ty menv k in
     require_hashable ~decl:true `Key k.loc kt;
@@ -610,6 +686,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let field_err (pf : field) =
       match find_field c pf.fname with
       | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
+      | Some _ when has_class_value c pf.fname -> Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pf.fname)
       | Some f ->
         let t = member_ty c f.fty in
         if equal_ty t pf.fty then None
@@ -735,7 +812,7 @@ let rec unboxable (t : ty) =
       Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
     else if c.value then
       Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
-    else if c.origin <> None || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
+    else if is_instance_cls c || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
     else None in
   match t with
@@ -990,7 +1067,7 @@ let rec items_settle ~target (t : ty) =
   | _ -> false
 
 (* Whether None may be stored where a [target] is expected. *)
-let takes_none = function
+let takes_none t = match base_ty t with
   | TNone | TOptional _ | TMaybe _ | TAny -> true
   | TUnion ts -> List.mem TNone ts
   | _ -> false
@@ -1151,6 +1228,9 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   | (TMaybe p, t | p, TMaybe t) when p <> t -> unify (or_none p) (match t with TMaybe t -> or_none t | t -> t)
   | TClass { origin = Some g; targs = ps; _ }, TClass j when j == g ->
     List.iter2 unify ps (List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams)
+  (* an object of a class below an instance of it: IntBox(Box[int]) for Box[T] *)
+  | TClass { origin = Some g; cself = false; _ }, TClass j when generic_of j != g && is_instance_cls (as_seen_from j g) ->
+    unify p (TClass (as_seen_from j g))
   | _ -> leaf p t
 
 (* -- constants ---------------------------------------------------------------------- *)
@@ -1218,7 +1298,10 @@ let rec const_value (e : expr) : int64 option =
   | Neg x when !Syntax.Int_mode.bigint -> (match const_value x with Some v when v <> Int64.min_int -> Some (Int64.neg v) | _ -> None)
   | Neg x -> Option.map Int64.neg (const_value x)   (* -(min_int) wraps to itself *)
   | Arith (op, a, b) -> (
-    match (const_value a, const_value b) with
+    (* (the right operand first: in a chain, n + m + ..., it is the short one, and one that is no
+       constant ends the walk) *)
+    let y = const_value b in
+    match ((if y = None then None else const_value a), y) with
     | Some x, Some y when !Syntax.Int_mode.bigint -> (
       (* with big integers a value past 64 bits is not folded: computed when the program runs *)
       match fold_int_wrapped e.loc op x y with Some (v, false) -> Some v | _ -> None)
@@ -1241,7 +1324,8 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
   | Const k -> (match (k.kint, k.kvalue.e) with Some n, _ -> Some (B.of_int64 n) | None, BigInt b -> Some b | _ -> None)
   | Neg x -> Option.map B.neg (const_big x)
   | Arith (op, a, b) -> (
-    match (const_big a, const_big b) with
+    let y = const_big b in   (* (first, as const_value's) *)
+    match ((if y = None then None else const_big a), y) with
     | Some x, Some y -> (
       let small_count y = match B.to_int y with Some k when k >= 0 -> Some k | _ -> None in
       match op with

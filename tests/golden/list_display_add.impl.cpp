@@ -69,7 +69,7 @@ const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
                                           snakehead::object_offset_of<B>};
 
 // L36: def __init__(self) -> None:
-void H::init_()
+SNK_SMALL void H::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "list_display_add.py", 36};
     SNK_FRAME(void);
@@ -79,7 +79,6 @@ void H::init_()
     xs = snakehead::stored<snakehead::list<std::variant<A, B*>>>(this,
                                                                  snakehead::list<std::variant<A,
                                                                  B*>>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -96,17 +95,19 @@ const snakehead::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
                                           snakehead::object_offset_of<H>};
 
 // L17: def f(xs: list[A | B]) -> list[A | B]:
-snakehead::list<std::variant<A, B*>> f(snakehead::list<std::variant<A, B*>> xs)
+SNK_SMALL snakehead::list<std::variant<A, B*>> f(snakehead::list<std::variant<A, B*>> xs)
 {
     static constexpr snakehead::Function fn_{"f", "list_display_add.py", 17};
     SNK_FRAME(snakehead::list<std::variant<A, B*>>);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs));
+    snakehead::shadow::root<0>(snk_roots_, xs);
     return xs + snakehead::list<std::variant<A, B*>>{std::variant<A,
                                                      B*>{std::in_place_index<0>, A{1}}};
 }
 
 // L21: def g(xs: list[A | B]) -> list[A | B]:
-snakehead::list<std::variant<A, B*>> g(snakehead::list<std::variant<A, B*>> xs)
+SNK_SMALL snakehead::list<std::variant<A, B*>> g(snakehead::list<std::variant<A, B*>> xs)
 {
     static constexpr snakehead::Function fn_{"g", "list_display_add.py", 21};
     SNK_FRAME(snakehead::list<std::variant<A, B*>>);
@@ -123,17 +124,17 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "list_display_add.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::list_display_add::xs = snakehead::stored_global<snakehead::list<std::variant<A, B*>>>(snakehead::list<std::variant<A,
+                                                                                                 B*>>{std::variant<A, B*>{std::in_place_index<0>, A{0}}});
+    // L26: print(f(xs), g(xs))
     SNK_ROOTS(depth_.context(), snakehead::list<std::variant<A, B*>>,
               snakehead::list<snakehead::Int>, snakehead::list<std::variant<snakehead::Int,
               std::monostate>>, snakehead::list<std::variant<A, B*>>, H*,
               snakehead::list<std::variant<A, B*>>);
-    ::snk::list_display_add::xs = snakehead::stored_global<snakehead::list<std::variant<A, B*>>>(snakehead::list<std::variant<A,
-                                                                                                 B*>>{std::variant<A, B*>{std::in_place_index<0>, A{0}}});
-    snakehead::shadow::safe_point();
-    // L26: print(f(xs), g(xs))
     snakehead::list<std::variant<A, B*>> f_1 = ::snk::list_display_add::f(::snk::list_display_add::xs);
     snakehead::shadow::root<0>(snk_roots_, f_1);
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     snakehead::list<std::variant<A, B*>> g_1 = ::snk::list_display_add::g(::snk::list_display_add::xs);
     SNK_CHECK(26);
     snakehead::print(f_1, g_1);
@@ -144,13 +145,11 @@ void snk_h_top()
                                                                         B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "z")}};
     snakehead::shadow::safe_point();
     ::snk::list_display_add::xs = snakehead::stored_global<snakehead::list<std::variant<A, B*>>>(::snk::list_display_add::xs);
-    snakehead::shadow::safe_point();
     ::snk::list_display_add::xs.extend(snakehead::list<std::variant<A,
                                        B*>>{std::variant<A, B*>{std::in_place_index<0>, A{4}}});
     snakehead::shadow::safe_point();
     ::snk::list_display_add::ys = snakehead::stored_global<snakehead::list<std::variant<snakehead::Int, std::monostate>>>(snakehead::list<std::variant<snakehead::Int,
                                                                                                                           std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}});
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::list_display_add::xs,
                      ::snk::list_display_add::ys + snakehead::list<std::variant<snakehead::Int,
                      std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}},
@@ -162,6 +161,7 @@ void snk_h_top()
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{1,
                                                                             2} + snakehead::list<snakehead::Int>{::snk::list_display_add::n};
     snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     snakehead::list<std::variant<snakehead::Int, std::monostate>> snk_u_1 = ::snk::list_display_add::ys + (::snk::list_display_add::n > 2 ? snakehead::list<std::variant<snakehead::Int,
                                                                                                            std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}} : snakehead::list<std::variant<snakehead::Int,
                                                                                                            std::monostate>>());
@@ -189,12 +189,11 @@ void snk_h_top()
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     ::snk::list_display_add::h = snakehead::stored_global<H*>(h_1);
-    snakehead::shadow::root<4>(snk_roots_, h_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(40);
-    snakehead::shadow::safe_point();
     ::snk::list_display_add::h->xs += snakehead::list<std::variant<A, B*>>{std::variant<A,
                                                                            B*>{std::in_place_index<0>, A{1}}};
+    snakehead::shadow::safe_point();
     ::snk::list_display_add::h->xs = snakehead::stored<snakehead::list<std::variant<A, B*>>>(::snk::list_display_add::h,
                                                                                              snakehead::list<std::variant<A,
                                                                                              B*>>{std::variant<A, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "q")}} + ::snk::list_display_add::h->xs);
@@ -210,9 +209,7 @@ void snk_h_top()
                                B*>>{std::variant<A, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "v")}});
     snakehead::shadow::safe_point();
     ::snk::list_display_add::d.set("k", old_1);
-    snakehead::shadow::root<5>(snk_roots_, old_1);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
     ::snk::list_display_add::zs = snakehead::stored_global<snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>>>(snakehead::list<std::pair<snakehead::str,
                                                                                                                                                      std::variant<snakehead::Int,
                                                                                                                                                      std::monostate>>>());
@@ -220,8 +217,8 @@ void snk_h_top()
     ::snk::list_display_add::zs += snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>>{std::pair<snakehead::str,
                                                                                                                             std::variant<snakehead::Int,
                                                                                                                             std::monostate>>{"a", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};
-    ::snk::list_display_add::zs = snakehead::stored_global<snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>>>(::snk::list_display_add::zs);
     snakehead::shadow::safe_point();
+    ::snk::list_display_add::zs = snakehead::stored_global<snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>>>(::snk::list_display_add::zs);
     ::snk::list_display_add::zs = snakehead::stored_global<snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>>>(::snk::list_display_add::zs + snakehead::list<std::pair<snakehead::str,
                                                                                                                                                      std::variant<snakehead::Int,
                                                                                                                                                      std::monostate>>>{std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>{"b", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}}});

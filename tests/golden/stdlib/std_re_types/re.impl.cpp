@@ -147,6 +147,8 @@ template <> Match<snakehead::str>* Pattern<snakehead::str>::_found(snakehead::st
                                                                    ::snk::re::_engine::State* st)
 {
     SNK_LIB_FRAME(Match<snakehead::str>*);
+    std::int64_t n = snakehead::len(string).value();
+    // L400: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(string), decltype(pos), decltype(endpos),
               decltype(st));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -154,16 +156,11 @@ template <> Match<snakehead::str>* Pattern<snakehead::str>::_found(snakehead::st
     snakehead::shadow::root<2>(snk_roots_, pos);
     snakehead::shadow::root<3>(snk_roots_, endpos);
     snakehead::shadow::root<4>(snk_roots_, st);
-    std::int64_t n = snakehead::len(string).value();
-    snakehead::shadow::root<1>(snk_roots_, string);
-    // L400: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
     Match<snakehead::str>* match_1 = snakehead::init_rooted(snakehead::make<Match<snakehead::str>>(),
                                                             this, string,
                                                             snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)),
                                                             snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(endpos, n)),
                                                             st);
-    snakehead::shadow::root<2>(snk_roots_, pos);
-    snakehead::shadow::root<3>(snk_roots_, endpos);
     SNK_CHECK(400);
     return match_1;
 }
@@ -175,6 +172,8 @@ template <> Match<snakehead::bytes>* Pattern<snakehead::bytes>::_found(snakehead
                                                                        ::snk::re::_engine::State* st)
 {
     SNK_LIB_FRAME(Match<snakehead::bytes>*);
+    std::int64_t n = snakehead::len(string).value();
+    // L400: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(string), decltype(pos), decltype(endpos),
               decltype(st));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -182,16 +181,11 @@ template <> Match<snakehead::bytes>* Pattern<snakehead::bytes>::_found(snakehead
     snakehead::shadow::root<2>(snk_roots_, pos);
     snakehead::shadow::root<3>(snk_roots_, endpos);
     snakehead::shadow::root<4>(snk_roots_, st);
-    std::int64_t n = snakehead::len(string).value();
-    snakehead::shadow::root<1>(snk_roots_, string);
-    // L400: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
     Match<snakehead::bytes>* match_1 = snakehead::init_rooted(snakehead::make<Match<snakehead::bytes>>(),
                                                               this, string,
                                                               snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)),
                                                               snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(endpos, n)),
                                                               st);
-    snakehead::shadow::root<2>(snk_roots_, pos);
-    snakehead::shadow::root<3>(snk_roots_, endpos);
     SNK_CHECK(400);
     return match_1;
 }
@@ -218,9 +212,6 @@ template <> snakehead::list<snakehead::Any> Pattern<snakehead::str>::findall(sna
         //           out.append(text)
         snakehead::list<snakehead::str> _findall_texts_1 = _findall_texts(string, pos, endpos);
         snakehead::shadow::root<5>(snk_roots_, _findall_texts_1);
-        snakehead::shadow::root<1>(snk_roots_, string);
-        snakehead::shadow::root<2>(snk_roots_, pos);
-        snakehead::shadow::root<3>(snk_roots_, endpos);
         SNK_CHECK(443);
         for (snakehead::str text : _findall_texts_1) {
             snakehead::shadow::root<6>(snk_roots_, text);
@@ -234,9 +225,6 @@ template <> snakehead::list<snakehead::Any> Pattern<snakehead::str>::findall(sna
                                                                                                  pos,
                                                                                                  endpos);
         snakehead::shadow::root<7>(snk_roots_, _findall_groups_1);
-        snakehead::shadow::root<1>(snk_roots_, string);
-        snakehead::shadow::root<2>(snk_roots_, pos);
-        snakehead::shadow::root<3>(snk_roots_, endpos);
         SNK_CHECK(446);
         for (snakehead::tuple_of<snakehead::str> groups : _findall_groups_1) {
             snakehead::shadow::root<8>(snk_roots_, groups);
@@ -269,9 +257,6 @@ template <> snakehead::list<snakehead::Any> Pattern<snakehead::bytes>::findall(s
         //           out.append(text)
         snakehead::list<snakehead::bytes> _findall_texts_1 = _findall_texts(string, pos, endpos);
         snakehead::shadow::root<5>(snk_roots_, _findall_texts_1);
-        snakehead::shadow::root<1>(snk_roots_, string);
-        snakehead::shadow::root<2>(snk_roots_, pos);
-        snakehead::shadow::root<3>(snk_roots_, endpos);
         SNK_CHECK(443);
         for (snakehead::bytes text : _findall_texts_1) {
             snakehead::shadow::root<6>(snk_roots_, text);
@@ -285,9 +270,6 @@ template <> snakehead::list<snakehead::Any> Pattern<snakehead::bytes>::findall(s
                                                                                                    pos,
                                                                                                    endpos);
         snakehead::shadow::root<7>(snk_roots_, _findall_groups_1);
-        snakehead::shadow::root<1>(snk_roots_, string);
-        snakehead::shadow::root<2>(snk_roots_, pos);
-        snakehead::shadow::root<3>(snk_roots_, endpos);
         SNK_CHECK(446);
         for (snakehead::tuple_of<snakehead::bytes> groups : _findall_groups_1) {
             snakehead::shadow::root<8>(snk_roots_, groups);
@@ -323,7 +305,6 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
     }
     ::snk::re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);
     snakehead::shadow::root<4>(snk_roots_, st);
-    snakehead::shadow::root<1>(snk_roots_, string);
     SNK_CHECK(529);
     snakehead::list<snakehead::str> out_;
     snakehead::shadow::root<5>(snk_roots_, out_);
@@ -369,8 +350,6 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<snakehead::str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                 snakehead::shadow::root<7>(snk_roots_, _found_1);
-                snakehead::shadow::root<1>(snk_roots_, string);
-                snakehead::shadow::root<4>(snk_roots_, st);
                 SNK_CHECK(540);
                 snakehead::str result_1 = (*std::get_if<0>(&repl))(_found_1);
                 snakehead::shadow::root<0>(snk_roots_, repl);
@@ -456,7 +435,6 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                                                     snakehead::fixed_sub<std::int64_t>(st->end, st->begin)));
     }
     _left(st);
-    snakehead::shadow::root<4>(snk_roots_, st);
     snakehead::shadow::unroot<4>(snk_roots_);
     // L557: return _joined(string, out), n
     snakehead::str _joined_1 = ::snk::re::_joined<snakehead::str>(string, out_);
@@ -489,7 +467,6 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
     }
     ::snk::re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);
     snakehead::shadow::root<4>(snk_roots_, st);
-    snakehead::shadow::root<1>(snk_roots_, string);
     SNK_CHECK(529);
     snakehead::list<snakehead::bytes> out_;
     snakehead::shadow::root<5>(snk_roots_, out_);
@@ -535,8 +512,6 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<snakehead::bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                 snakehead::shadow::root<7>(snk_roots_, _found_1);
-                snakehead::shadow::root<1>(snk_roots_, string);
-                snakehead::shadow::root<4>(snk_roots_, st);
                 SNK_CHECK(540);
                 out_.append((*std::get_if<0>(&repl))(_found_1));
                 snakehead::shadow::root<7>(snk_roots_, _found_1);
@@ -622,7 +597,6 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                                                       snakehead::fixed_sub<std::int64_t>(st->end, st->begin)));
     }
     _left(st);
-    snakehead::shadow::root<4>(snk_roots_, st);
     snakehead::shadow::unroot<4>(snk_roots_);
     // L557: return _joined(string, out), n
     snakehead::bytes _joined_1 = ::snk::re::_joined<snakehead::bytes>(string, out_);
@@ -653,14 +627,12 @@ template <> bool Pattern<snakehead::bytes>::eq_(Pattern<snakehead::bytes>* other
 // L575: def __hash__(self) -> int:
 template <> snakehead::Int Pattern<snakehead::str>::hash_()
 {
-    snakehead::Unrooted unrooted_;
     return snakehead::hash_str(pattern) ^ flags;
 }
 
 // L575: def __hash__(self) -> int:
 template <> snakehead::Int Pattern<snakehead::bytes>::hash_()
 {
-    snakehead::Unrooted unrooted_;
     return snakehead::hash_bytes(pattern) ^ flags;
 }
 
@@ -672,16 +644,34 @@ namespace snk::re {
 snakehead::str _flags_text(snakehead::Int flags)
 {
     snakehead::list<snakehead::str> names;
-    SNK_ROOTS(snakehead::ctx(), decltype(flags), snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, flags);
-    snakehead::shadow::root<1>(snk_roots_, names);
-    for (auto [value, name] : snakehead::list<std::pair<snakehead::Int,
-         snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{2, "re.IGNORECASE"}, std::pair<snakehead::Int, snakehead::str>{4, "re.LOCALE"}, std::pair<snakehead::Int, snakehead::str>{8, "re.MULTILINE"}, std::pair<snakehead::Int, snakehead::str>{16, "re.DOTALL"}, std::pair<snakehead::Int, snakehead::str>{32, "re.UNICODE"}, std::pair<snakehead::Int, snakehead::str>{64, "re.VERBOSE"}, std::pair<snakehead::Int, snakehead::str>{128, "re.DEBUG"}, std::pair<snakehead::Int, snakehead::str>{256, "re.ASCII"}}) {
-        if ((flags & value) != 0) {
-            names.append(name);
-            snakehead::shadow::root<0>(snk_roots_, flags = flags & snakehead::Int(value ^ -1));
+    {
+        auto&& snk_held_24 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
+                                                                                        snakehead::str>{2, "re.IGNORECASE"},
+                                                                                        std::pair<snakehead::Int,
+                                                                                        snakehead::str>{4, "re.LOCALE"},
+                                                                                        std::pair<snakehead::Int,
+                                                                                        snakehead::str>{8, "re.MULTILINE"},
+                                                                                        std::pair<snakehead::Int,
+                                                                                        snakehead::str>{16, "re.DOTALL"},
+                                                                                        std::pair<snakehead::Int,
+                                                                                        snakehead::str>{32, "re.UNICODE"},
+                                                                                        std::pair<snakehead::Int,
+                                                                                        snakehead::str>{64, "re.VERBOSE"},
+                                                                                        std::pair<snakehead::Int,
+                                                                                        snakehead::str>{128, "re.DEBUG"},
+                                                                                        std::pair<snakehead::Int,
+                                                                                        snakehead::str>{256, "re.ASCII"}};
+        for (auto [value, name] : snk_held_24) {
+            if ((flags & value) != 0) {
+                names.append(name);
+                flags = flags & snakehead::Int(value ^ -1);
+            }
         }
     }
+    SNK_ROOTS(snakehead::ctx(), decltype(flags), snakehead::list<snakehead::str>,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, flags);
+    snakehead::shadow::root<1>(snk_roots_, names);
     if (flags != 0) {
         names.append(snakehead::format(snakehead::format_int(flags, "#x")));
         snakehead::shadow::root<0>(snk_roots_, flags);

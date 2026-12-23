@@ -162,24 +162,43 @@ inline Any box(const tuple_of<T>& xs)
 // A tuple, or a tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
 // KeyError keeps the key itself and not its repr text. An element Any cannot box (a
 // frozenset) gives no box, and dict.hpp's key_args falls back to the repr.
+// (BoxOf: a tuple within a tuple too, which a box() would not find in its own declaration)
+namespace detail {
+template <class T>
+struct BoxOf {
+    static constexpr bool ok = requires (const T& x) { box(x); };
+    static Any make(const T& x) { return box(x); }
+};
 template <class... Ts>
-    requires ((requires (const Ts& x) { box(x); }) && ...)
-inline Any box(const std::tuple<Ts...>& t)
-{
-    tuple_of<Any> items;
-    std::apply([&](const auto&... xs) { (items.append(box(xs)), ...); }, t);
-    return Any::of_object(&tuple_type, items.object());
-}
+struct BoxOf<std::tuple<Ts...>> {
+    static constexpr bool ok = (BoxOf<Ts>::ok && ...);
+    static Any make(const std::tuple<Ts...>& t)
+    {
+        tuple_of<Any> items;
+        std::apply([&](const auto&... xs) { (items.append(BoxOf<std::remove_cvref_t<decltype(xs)>>::make(xs)), ...); }, t);
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
 // a two-element tuple is a std::pair in the generated C++
 template <class A, class B>
-    requires ((requires (const A& x) { box(x); }) && (requires (const B& y) { box(y); }))
-inline Any box(const std::pair<A, B>& p)
-{
-    tuple_of<Any> items;
-    items.append(box(p.first));
-    items.append(box(p.second));
-    return Any::of_object(&tuple_type, items.object());
-}
+struct BoxOf<std::pair<A, B>> {
+    static constexpr bool ok = BoxOf<A>::ok && BoxOf<B>::ok;
+    static Any make(const std::pair<A, B>& p)
+    {
+        tuple_of<Any> items;
+        items.append(BoxOf<A>::make(p.first));
+        items.append(BoxOf<B>::make(p.second));
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
+}  // namespace detail
+
+template <class... Ts>
+    requires (detail::BoxOf<std::tuple<Ts...>>::ok)
+inline Any box(const std::tuple<Ts...>& t) { return detail::BoxOf<std::tuple<Ts...>>::make(t); }
+template <class A, class B>
+    requires (detail::BoxOf<std::pair<A, B>>::ok)
+inline Any box(const std::pair<A, B>& p) { return detail::BoxOf<std::pair<A, B>>::make(p); }
 
 // x is obj: the box holds that very object (or both are None).
 inline bool any_is(const Any& a, const Any& b)
@@ -434,8 +453,10 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // str(e) and repr(e) of an exception, by CPython's rules from its args (BaseException's and
 // KeyError's __str__, BaseException's __repr__), and the same of an exception or None. A value
 // in args is shown as CPython shows it for None, bool, int, float, str, list, dict and an
-// exception; an object of another class as object.__repr__ does, with its address: a __repr__ of
-// its own is not called (the runtime cannot reach it through the box).
+// exception (by its class's own __str__ or __repr__ where it has one, whose raise is left
+// pending: Effects.exception_texts names those methods); an object of another class as
+// object.__repr__ does, with its address: a __repr__ of its own is not called (the runtime cannot
+// reach it through the box).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
@@ -444,6 +465,14 @@ str format_exception(const BaseException* e);
 // each exception class that defines __str__, a function calling it, beside its descriptor.
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
+// str(e) and repr(e) by the object's class: its own __str__ (__repr__) where it has one, called as
+// any function of the program is (its raise goes on); by its args otherwise. For a use whose
+// static class has none, a class below it, maybe in a module that imports the use's, having one.
+SNAKEHEAD_RAISES str exception_own_str(BaseException* e);
+SNAKEHEAD_RAISES str exception_own_repr(BaseException* e);
+SNAKEHEAD_RAISES inline str exception_own_str_or_none(BaseException* e) { return e != nullptr ? exception_own_str(e) : str("None"); }
+SNAKEHEAD_RAISES inline str exception_own_repr_or_none(BaseException* e) { return e != nullptr ? exception_own_repr(e) : str("None"); }
 // str(e) as the report of an uncaught exception and the traceback module write it: the class's
 // own __str__ where it has one (registered), "<exception str() failed>" when that raises;
 // exception_str otherwise (traceback._safe_string).

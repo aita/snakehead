@@ -28,7 +28,7 @@ import snakehead;
 namespace snk::vars_assignment_order {
 
 // L13: def __init__(self) -> None:
-void Base::init_()
+SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 13};
     SNK_FRAME(void);
@@ -62,7 +62,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              &Base_table_};
 
 // L22: def __init__(self) -> None:
-void Child::init_()
+SNK_SMALL void Child::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 22};
     SNK_FRAME(void);
@@ -75,11 +75,7 @@ void Child::init_()
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 2;
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) = 3;
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 // L27: def hook(self) -> None:
@@ -88,25 +84,21 @@ void Child::hook()
     static constexpr snakehead::Function fn_{"hook", "vars_assignment_order.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>,
-              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_,
                          2) = 30;
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names;
-    snakehead::shadow::root<1>(snk_roots_, names);
     // L30: for k, v in vars(self).items():
     //          names.append(k)
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::dict<snakehead::str,
+              snakehead::Any>, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(this);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = tmp_1.items();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (auto [k, v] : snk_held_1) {
             snakehead::shadow::safe_point();
@@ -115,8 +107,8 @@ void Child::hook()
         }
     }
     snakehead::print("in hook", names);
-    snakehead::shadow::root<1>(snk_roots_, names);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<0>(snk_roots_, names);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -136,7 +128,7 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
                                               snakehead::ancestors<Base>, &Child_table_};
 
 // L36: def __init__(self, x: int) -> None:
-void Point::init_(snakehead::Int x)
+SNK_SMALL void Point::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 36};
     SNK_FRAME(void);
@@ -165,7 +157,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
                                               &Point_table_};
 
 // L43: def __init__(self, ready: bool) -> None:
-void Lazy::init_(bool ready)
+SNK_SMALL void Lazy::init_(bool ready)
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 43};
     SNK_FRAME(void);
@@ -192,7 +184,7 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Point::descriptor, &Lazy::
                                              snakehead::ancestors<Point>, &Lazy_table_};
 
 // L50: def __init__(self, k: int) -> None:
-void Twice::init_(snakehead::Int k)
+SNK_SMALL void Twice::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 50};
     SNK_FRAME(void);
@@ -225,7 +217,7 @@ const snakehead::Descriptor Twice::descriptor{"Twice", &Point::descriptor, &Twic
                                               snakehead::ancestors<Point>, &Twice_table_};
 
 // L61: def __init__(self) -> None:
-void Early::init_()
+SNK_SMALL void Early::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 61};
     SNK_FRAME(void);
@@ -252,7 +244,7 @@ const snakehead::Descriptor Early::descriptor{"Early", &Point::descriptor, &Earl
                                               snakehead::ancestors<Point>, &Early_table_};
 
 // L68: def __init__(self) -> None:
-void Root::init_()
+SNK_SMALL void Root::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 68};
     SNK_FRAME(void);
@@ -275,7 +267,7 @@ const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "_
                                              &Root_table_};
 
 // L73: def __init__(self) -> None:
-void Mid::init_()
+SNK_SMALL void Mid::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 73};
     SNK_FRAME(void);
@@ -301,7 +293,7 @@ const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_t
                                             snakehead::ancestors<Root>, &Mid_table_};
 
 // L79: def __init__(self, go: bool) -> None:
-void Leaf::init_(bool go)
+SNK_SMALL void Leaf::init_(bool go)
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 79};
     SNK_FRAME(void);
@@ -368,70 +360,60 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
                 snakehead::shadow::root<2>(snk_roots_, k = values_1.first);
                 snakehead::shadow::root<3>(snk_roots_, v = values_1.second);
                 out_.append(k);
-                snakehead::shadow::root<2>(snk_roots_, k);
+            }
+        }
+    } else if (o.index() == 1) {
+        // L91: for k, v in vars(o).items():
+        //          out.append(k)
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(*std::get_if<1>(&o));
+        snakehead::shadow::root<7>(snk_roots_, tmp_2);
+        snakehead::shadow::root<0>(snk_roots_, o);
+        SNK_CHECK(91);
+        snakehead::shadow::safe_point();
+        {
+            auto&& snk_held_3 = tmp_2.items();
+            snakehead::shadow::root<8>(snk_roots_, snk_held_3);
+            snakehead::shadow::safe_point();
+            for (std::pair<snakehead::str, snakehead::Any> snk_h_item91_12 : snk_held_3) {
+                snakehead::shadow::root<9>(snk_roots_, snk_h_item91_12);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(91);
+                // L91: for k, v in vars(o).items():
+                std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item91_12;
+                snakehead::shadow::root<2>(snk_roots_, k = values_2.first);
+                snakehead::shadow::root<3>(snk_roots_, v = values_2.second);
+                out_.append(k);
             }
         }
     } else {
-        if (o.index() == 1) {
-            // L91: for k, v in vars(o).items():
-            //          out.append(k)
-            snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(*std::get_if<1>(&o));
-            snakehead::shadow::root<7>(snk_roots_, tmp_2);
-            snakehead::shadow::root<0>(snk_roots_, o);
-            SNK_CHECK(91);
+        // L94: for k, v in vars(o).items():
+        //          out.append(k)
+        snakehead::dict<snakehead::str, snakehead::Any> tmp_3 = snakehead::reflect::vars(*std::get_if<2>(&o));
+        snakehead::shadow::root<10>(snk_roots_, tmp_3);
+        snakehead::shadow::root<0>(snk_roots_, o);
+        SNK_CHECK(94);
+        snakehead::shadow::safe_point();
+        {
+            auto&& snk_held_4 = tmp_3.items();
+            snakehead::shadow::root<11>(snk_roots_, snk_held_4);
             snakehead::shadow::safe_point();
-            {
-                auto&& snk_held_3 = tmp_2.items();
-                snakehead::shadow::root<8>(snk_roots_, snk_held_3);
+            for (std::pair<snakehead::str, snakehead::Any> snk_h_item94_12 : snk_held_4) {
+                snakehead::shadow::root<12>(snk_roots_, snk_h_item94_12);
                 snakehead::shadow::safe_point();
-                for (std::pair<snakehead::str, snakehead::Any> snk_h_item91_12 : snk_held_3) {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_item91_12);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(91);
-                    // L91: for k, v in vars(o).items():
-                    std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item91_12;
-                    snakehead::shadow::root<2>(snk_roots_, k = values_2.first);
-                    snakehead::shadow::root<3>(snk_roots_, v = values_2.second);
-                    out_.append(k);
-                    snakehead::shadow::root<2>(snk_roots_, k);
-                }
-            }
-        } else {
-            // L94: for k, v in vars(o).items():
-            //          out.append(k)
-            snakehead::dict<snakehead::str, snakehead::Any> tmp_3 = snakehead::reflect::vars(*std::get_if<2>(&o));
-            snakehead::shadow::root<10>(snk_roots_, tmp_3);
-            snakehead::shadow::root<0>(snk_roots_, o);
-            SNK_CHECK(94);
-            snakehead::shadow::safe_point();
-            {
-                auto&& snk_held_4 = tmp_3.items();
-                snakehead::shadow::root<11>(snk_roots_, snk_held_4);
-                snakehead::shadow::safe_point();
-                for (std::pair<snakehead::str, snakehead::Any> snk_h_item94_12 : snk_held_4) {
-                    snakehead::shadow::root<12>(snk_roots_, snk_h_item94_12);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(94);
-                    // L94: for k, v in vars(o).items():
-                    std::pair<snakehead::str, snakehead::Any> values_3 = snk_h_item94_12;
-                    snakehead::shadow::root<2>(snk_roots_, k = values_3.first);
-                    snakehead::shadow::root<3>(snk_roots_, v = values_3.second);
-                    out_.append(k);
-                    snakehead::shadow::root<2>(snk_roots_, k);
-                }
+                SNK_SAFEPOINT(94);
+                // L94: for k, v in vars(o).items():
+                std::pair<snakehead::str, snakehead::Any> values_3 = snk_h_item94_12;
+                snakehead::shadow::root<2>(snk_roots_, k = values_3.first);
+                snakehead::shadow::root<3>(snk_roots_, v = values_3.second);
+                out_.append(k);
             }
         }
-        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
     return out_;
 }
 
 // L99: def show(name: str, o: Base | Point | Root) -> None:
-void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
+SNK_SMALL void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
 {
     static constexpr snakehead::Function fn_{"show", "vars_assignment_order.py", 99};
     SNK_FRAME(void);
@@ -483,12 +465,8 @@ void main()
                                        Root*>{std::in_place_index<1>, b});
     SNK_CHECK(107);
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
                          1) = snakehead::stored<snakehead::str>(b, "late");
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     ::snk::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                        Root*>{std::in_place_index<1>, b});
     SNK_CHECK(110);
@@ -501,8 +479,6 @@ void main()
                                        Root*>{std::in_place_index<1>, b});
     SNK_CHECK(112);
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 8;
-    snakehead::shadow::root<2>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     ::snk::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                        Root*>{std::in_place_index<1>, b});
     snakehead::shadow::unroot<2>(snk_roots_);

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::any_bytes_tuples {
 
 // L44: def __init__(self, v: Any) -> None:
-void Box::init_(snakehead::Any v)
+SNK_SMALL void Box::init_(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_bytes_tuples.py", 44};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void Box::init_(snakehead::Any v)
 }
 
 // L47: def size(self) -> int:
-snakehead::Int Box::size()
+SNK_SMALL snakehead::Int Box::size()
 {
     static constexpr snakehead::Function fn_{"size", "any_bytes_tuples.py", 47};
     SNK_FRAME(snakehead::Int);
@@ -42,7 +42,7 @@ snakehead::Int Box::size()
         // L51: return -len(self.v)
         snakehead::bytes tmp_2 = snakehead::unbox_bytes(v, "field 'v' of 'Box'");
         SNK_CHECK(51);
-        return -snakehead::len(tmp_2).value();
+        return snakehead::small(-snakehead::len(tmp_2).value());
     }
     return 0;
 }
@@ -99,7 +99,6 @@ snakehead::str kind(snakehead::Any x)
         tmp_3.append(33);
         snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(11);
-        snakehead::shadow::safe_point();
         // L12: return f"bytearray {x!r}"
         snakehead::bytearray tmp_4 = snakehead::unbox_bytearray(x, nullptr);
         snakehead::shadow::root<4>(snk_roots_, tmp_4);
@@ -121,7 +120,6 @@ snakehead::str kind(snakehead::Any x)
         snakehead::shadow::safe_point();
         snakehead::str tmp_6 = snakehead::format("tuple of ", snakehead::len(tmp_5), ": ");
         snakehead::shadow::root<6>(snk_roots_, tmp_6);
-        snakehead::shadow::root<5>(snk_roots_, tmp_5);
         snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::list<snakehead::str> snk_h_comp_14_50;
@@ -245,39 +243,33 @@ snakehead::list<snakehead::Any> parts(snakehead::Int n)
     snakehead::list<snakehead::Any> out_;
     // L38: for i in range(n):
     //          out.append((str(i), b"x" * i))
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Any>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = n;
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Any>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, out_);
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
+    snakehead::shadow::root<2>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::root<3>(snk_roots_, i_range_1);
+        snakehead::shadow::root<1>(snk_roots_, i_from_1);
+        snakehead::shadow::root<2>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root<4>(snk_roots_, i_big_1);
+            snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(38);
             out_.append(snakehead::box(std::pair<snakehead::str,
                                        snakehead::bytes>{snakehead::to_str(i_big_1), snakehead::bytes(std::string_view("x", 1)) * i_big_1}));
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_big_1);
         }
         snakehead::shadow::safe_point();
     } else {

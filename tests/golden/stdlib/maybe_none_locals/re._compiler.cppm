@@ -65,7 +65,7 @@ struct Prefix_ : snakehead::Object {
     bool got_all{};
 
     // L521: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,13 +81,13 @@ struct Dis_ : snakehead::Object {
     snakehead::Int offset_width{};
 
     // L683: def __init__(self, code: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> code);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> code);
 
     // L689: def line(self, start: int, text: str, to: int = -1) -> None:
     void line(snakehead::Int start, snakehead::str text, snakehead::Int to = -1);
 
     // L696: def more(self, text: str) -> None:
-    void more(snakehead::str text);
+    SNK_SMALL void more(snakehead::str text);
 
     // L699: def dis(self, start: int, end: int) -> None:
     void dis(snakehead::Int start, snakehead::Int end);
@@ -100,30 +100,30 @@ struct Dis_ : snakehead::Object {
 export namespace snk::re::_compiler {
 
 // L34: def unicode_tolower(c: int, /) -> int:
-snakehead::Int unicode_tolower(snakehead::Int c);
+SNK_SMALL snakehead::Int unicode_tolower(snakehead::Int c);
 
 // L38: def unicode_iscased(c: int, /) -> bool:
-bool unicode_iscased(snakehead::Int c);
+SNK_SMALL bool unicode_iscased(snakehead::Int c);
 
 }  // namespace snk::re::_compiler
 
 namespace snk::re::_compiler {
 
 // L41: def _tolower(mode: int, c: int) -> int:
-snakehead::Int snk_u_Zutolower(snakehead::Int mode, snakehead::Int c);
+SNK_SMALL snakehead::Int snk_u_Zutolower(snakehead::Int mode, snakehead::Int c);
 
 // L47: def _iscased(mode: int, c: int) -> bool:
-bool _iscased(snakehead::Int mode, snakehead::Int c);
+SNK_SMALL bool _iscased(snakehead::Int mode, snakehead::Int c);
 
 // L53: def _case_mode(flags: int) -> int:
-snakehead::Int _case_mode(snakehead::Int flags);
+SNK_SMALL snakehead::Int _case_mode(snakehead::Int flags);
 
 // L60: def _is_charset_all(charset: list[Item]) -> bool:
-bool _is_charset_all(snakehead::list<::snk::re::_parser::Item*> charset);
+SNK_SMALL bool _is_charset_all(snakehead::list<::snk::re::_parser::Item*> charset);
 
 // L64: def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int:
-snakehead::Int _combine_flags(snakehead::Int flags, snakehead::Int add_flags,
-                              snakehead::Int del_flags);
+SNK_SMALL snakehead::Int _combine_flags(snakehead::Int flags, snakehead::Int add_flags,
+                                        snakehead::Int del_flags);
 
 // L70: def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
 void _compile_literal(snakehead::list<snakehead::Int> code, snakehead::Int op, snakehead::Int av,
@@ -139,7 +139,7 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
               snakehead::Int flags);
 
 // L255: def _category_code(ch: int, flags: int) -> int:
-snakehead::Int _category_code(snakehead::Int ch, snakehead::Int flags);
+SNK_SMALL snakehead::Int _category_code(snakehead::Int ch, snakehead::Int flags);
 
 // L263: def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
 void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int flags,
@@ -181,7 +181,7 @@ snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehea
 Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, snakehead::Int flags);
 
 // L556: def _ignore_mode(flags: int) -> int:
-snakehead::Int _ignore_mode(snakehead::Int flags);
+SNK_SMALL snakehead::Int _ignore_mode(snakehead::Int flags);
 
 // L563: def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
 std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_charset_prefix(::snk::re::_parser::SubPattern* pattern,
@@ -197,7 +197,8 @@ export namespace snk::re::_compiler {
 
 // L660: def make_code(p: SubPattern, flags: int) -> list[int]:
 // The code of a pattern (CPython's _code).
-snakehead::list<snakehead::Int> make_code(::snk::re::_parser::SubPattern* p, snakehead::Int flags);
+SNK_SMALL snakehead::list<snakehead::Int> make_code(::snk::re::_parser::SubPattern* p,
+                                                    snakehead::Int flags);
 
 }  // namespace snk::re::_compiler
 
@@ -207,14 +208,14 @@ namespace snk::re::_compiler {
 snakehead::str _hex_code(snakehead::list<snakehead::Int> code);
 
 // L819: def _count(n: int) -> str:
-snakehead::str _count(snakehead::Int n);
+SNK_SMALL snakehead::str _count(snakehead::Int n);
 
 }  // namespace snk::re::_compiler
 
 export namespace snk::re::_compiler {
 
 // L823: def dis(code: list[int]) -> None:
-void dis(snakehead::list<snakehead::Int> code);
+SNK_SMALL void dis(snakehead::list<snakehead::Int> code);
 
 // ../../stdlib/re/_compiler.py's top, which the initialisation runs.
 void snk_h_top();

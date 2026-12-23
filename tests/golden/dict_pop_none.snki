@@ -20,4 +20,4 @@ def collections() -> None: may raise ValueError, KeyError, IndexError, RuntimeEr
 def main() -> None: may raise RecursionError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate
-cpp-interface 60fc1779814ee939b690dcf29ecfb4bd
+cpp-interface 504b6d14469dc64225cc6f240baf5bad

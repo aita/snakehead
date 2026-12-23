@@ -1,0 +1,17 @@
+A.__enter__: noraise; noalloc
+A.__exit__: noraise; noalloc
+B.__exit__: noraise; noalloc
+C.__enter__: noraise; noalloc
+C.__exit__: noraise; may allocate: line 32 allocates a str
+F.__exit__: noraise; may allocate: line 43 calls C.__exit__, which allocates a str (line 32)
+D.__exit__: may raise TypeError, AttributeError; may allocate: line 51 allocates a str
+E.__exit__: noraise; noalloc
+Typed.__enter__: noraise; noalloc
+Typed.__exit__: noraise; may allocate: line 75 allocates a str
+made: noraise; noalloc
+Closing.close: noraise; may allocate: line 87 calls Typed.__exit__, which allocates a str (line 75)
+ClosingObjects.close: noraise; may allocate: line 93 calls D.__exit__, which allocates a str (line 51)
+f: noraise; may allocate: line 99 calls D.__exit__, which allocates a str (line 51)
+g: noraise; may allocate: line 108 calls C.__exit__, which allocates a str (line 32)
+$init: noraise; may allocate: line 114 calls g, which allocates a str (line 111)
+$start: noraise; may allocate: line 114 calls $init, which calls g, which allocates a str (line 111)

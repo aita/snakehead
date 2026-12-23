@@ -70,8 +70,9 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 
 // L10: def power(base, exp=2, *, scale=1):
-snakehead::Any power(snakehead::Any base, snakehead::Any exp = snakehead::box(snakehead::Int(2)),
-                     snakehead::Any scale = snakehead::box(snakehead::Int(1)));
+SNK_SMALL snakehead::Any power(snakehead::Any base,
+                               snakehead::Any exp = snakehead::box(snakehead::Int(2)),
+                               snakehead::Any scale = snakehead::box(snakehead::Int(1)));
 
 // L15: def both(x):
 struct both_closure_0 {

@@ -1,0 +1,8 @@
+Goes.go: noraise; noalloc
+Named.label: noraise; noalloc
+distance: noraise; may allocate: line 15 calls Car.go, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+both: noraise; may allocate: line 19 calls distance, which calls Car.go, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+Trip.__init__: noraise; may allocate: line 24 calls distance, which calls Car.go, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+Car.go: noraise; may allocate: line 30 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Car.label: noraise; noalloc
+main: noraise; may allocate: line 37 allocates a Car object (it escapes: passed to Goes_of(), which keeps it at line 37)

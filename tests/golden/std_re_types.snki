@@ -10,4 +10,4 @@ def groups() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.Pa
 def main() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, AttributeError, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
-cpp-interface ec00d3fe6b6a785cb4ed97a6b382a7eb
+cpp-interface 0cfa2ef41d016601acb4e651bb551166

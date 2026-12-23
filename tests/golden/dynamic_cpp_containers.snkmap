@@ -95,10 +95,10 @@ l 1237 1240
 1241 84 try:
 1243 88 words = "to be or not".split()
 1248 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
-f 951 1376 71 walks
-1379 92 pairs()
-1387 93 tables()
-1389 94 groups()
-1391 95 walks()
-f 1380 1393 1 <module>
-1396 92 pairs()
+f 951 1370 71 walks
+1373 92 pairs()
+1381 93 tables()
+1383 94 groups()
+1385 95 walks()
+f 1374 1387 1 <module>
+1390 92 pairs()

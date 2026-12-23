@@ -29,10 +29,10 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L13: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L16: def bump(self, by: int) -> int:
-    snakehead::Int bump(snakehead::Int by);
+    SNK_SMALL snakehead::Int bump(snakehead::Int by);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -46,10 +46,10 @@ struct Empty : snakehead::Exception {
 };
 
 // L25: def trace(label: str, v: int) -> int:
-snakehead::Int trace(snakehead::str label, snakehead::Int v);
+SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v);
 
 // L30: def pair(first: int, second: int) -> int:
-snakehead::Int pair(snakehead::Int first, snakehead::Int second);
+SNK_SMALL snakehead::Int pair(snakehead::Int first, snakehead::Int second);
 
 // L34: def must(v: int) -> int:
 snakehead::Int must(snakehead::Int v);

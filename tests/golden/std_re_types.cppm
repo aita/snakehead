@@ -54,16 +54,16 @@ inline ::snk::re::Pattern<snakehead::str>* LINE{};
 inline ::snk::re::Pattern<snakehead::str>* PAIR{};
 
 // L11: def shout(s: str) -> str:
-snakehead::str shout(snakehead::str s);
+SNK_SMALL snakehead::str shout(snakehead::str s);
 
 // L15: def parse(line: str) -> tuple[str, str] | None:
-std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(snakehead::str line);
+SNK_SMALL std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(snakehead::str line);
 
 // L22: def notes(lines: list[str]) -> dict[str, str]:
 snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead::str> lines);
 
 // L36: def number(m: re.Match[str]) -> str:
-snakehead::str number(::snk::re::Match<snakehead::str>* m);
+SNK_SMALL snakehead::str number(::snk::re::Match<snakehead::str>* m);
 
 // L40: def total(text: str) -> int:
 snakehead::Int total(snakehead::str text);

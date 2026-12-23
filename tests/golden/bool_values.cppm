@@ -53,7 +53,7 @@ struct Named : snakehead::Object {
     std::variant<snakehead::str, std::monostate> name{};
 
     // L7: def __init__(self, name: str | None) -> None:
-    void init_(std::variant<snakehead::str, std::monostate> name);
+    SNK_SMALL void init_(std::variant<snakehead::str, std::monostate> name);
 
     // L10: def label(self) -> str:
     snakehead::str label();
@@ -68,23 +68,23 @@ struct Tree : snakehead::Object {
     snakehead::member<Named> leaf{};
 
     // L34: def __init__(self, leaf: Named | None) -> None:
-    void init_(Named* leaf);
+    SNK_SMALL void init_(Named* leaf);
 
     // L37: def text(self) -> str:
-    snakehead::str text();
+    SNK_SMALL snakehead::str text();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L14: def said(s: str) -> str:
-snakehead::str said(snakehead::str s);
+SNK_SMALL snakehead::str said(snakehead::str s);
 
 // L19: def first(xs: list[int] | None) -> list[int]:
-snakehead::list<snakehead::Int> first(std::variant<snakehead::list<snakehead::Int>,
-                                      std::monostate> xs);
+SNK_SMALL snakehead::list<snakehead::Int> first(std::variant<snakehead::list<snakehead::Int>,
+                                                std::monostate> xs);
 
 // L23: def limit(n: int | None) -> int:
-snakehead::Int limit(std::variant<snakehead::Int, std::monostate> n);
+SNK_SMALL snakehead::Int limit(std::variant<snakehead::Int, std::monostate> n);
 
 // L43: def found(n: Named | None, s: str | None, k: int | None) -> str:
 snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,

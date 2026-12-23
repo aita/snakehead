@@ -71,7 +71,7 @@ let rec walrus_names (e : A.expr) =
   | A.Constant _ | A.Name _ -> []
 
 (* What a block assigns, what it annotates, and what it declares global or nonlocal or binds
-   otherwise (def, class, import, except ... as): not entering nested functions or classes. *)
+   otherwise (def, class, import): not entering nested functions or classes. *)
 type scan = { mutable assigned : string list; mutable kept : string list }
 
 let rec scan_block (sc : scan) (body : A.stmt list) = List.iter (scan_stmt sc) body
@@ -96,7 +96,12 @@ and scan_stmt sc (s : A.stmt) =
     scan_block sc body
   | A.Try (body, handlers, orelse, final) ->
     scan_block sc body;
-    List.iter (fun (h : A.handler) -> Option.iter (fun n -> keep [ n ]) h.hname; scan_block sc h.hbody) handlers;
+    (* an except clause's `as` name is the clause's own; one the function also assigns elsewhere is
+       declared as any other, and unbound where the clause ends (Check.check_try); so is one that a
+       clause inside this one binds again *)
+    List.iter (fun (h : A.handler) ->
+        Option.iter (fun n -> if Hashtbl.mem (Syntax.Ast_walk.handler_names h.hbody) n then assign [ n ]) h.hname;
+        scan_block sc h.hbody) handlers;
     scan_block sc orelse;
     scan_block sc final
   | A.Import aliases ->
@@ -217,16 +222,44 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
 
+(* An __exit__ that returns values, as one that returns a bool: a with statement asks only for the
+   result's truth, `return e` is `return not not e`, and a path without a return gives False *)
+let exit_as_bool (body : A.stmt list) =
+  let const loc b = A.mk (A.Constant (A.Bool b)) loc in
+  let rec block b = List.map stmt b
+  and stmt (s : A.stmt) =
+    match s.s with
+    | A.Return (None | Some { desc = A.Constant (A.None_ | A.Bool false); _ }) -> { s with s = A.Return (Some (const s.sloc false)) }
+    | A.Return (Some { desc = A.Constant (A.Bool true); _ }) -> s
+    | A.Return (Some e) -> { s with s = A.Return (Some (A.mk (A.UnaryOp (A.Not, A.mk (A.UnaryOp (A.Not, e)) e.loc)) e.loc)) }
+    | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
+    | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
+    | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
+    | A.With (items, a) -> { s with s = A.With (items, block a) }
+    | A.Try (a, hs, b, c) -> { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block c) }
+    | A.Match (e, cases) -> { s with s = A.Match (e, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
+    | _ -> s in
+  let last = List.nth_opt (List.rev body) 0 in
+  block body
+  @ (match last with
+      | Some { s = A.Return _ | A.Raise _; _ } | None -> []
+      | Some s -> [ { A.s = A.Return (Some (const s.sloc false)); sloc = s.sloc } ])
+
 let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
+  let f = if is_method && f.fname = "__exit__" && f.returns = None && returns_value f.body
+    then { f with body = exit_as_bool f.body; returns = Some (A.mk (A.Name "bool") { A.no_loc with line = 0 }) } else f in
   let ann (x : A.arg) = match x.annotation with Some _ -> x | None -> { x with annotation = Some (any_ann x.aloc) } in
   let a = f.fargs in
   let posonly, args =
     match (is_method, a.posonlyargs, a.args) with
     | true, self :: rest, args -> (self :: List.map ann rest, List.map ann args)
+    | true, [], [ self; spec ] when f.fname = "__format__" && spec.annotation = None ->
+      ([], [ self; { spec with annotation = Some (A.mk (A.Name "str") spec.aloc) } ])
     | true, [], self :: rest -> ([], self :: List.map ann rest)
     | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
   let fargs = { a with posonlyargs = posonly; args; vararg = Option.map ann a.vararg; kwonlyargs = List.map ann a.kwonlyargs;
                        kwarg = Option.map ann a.kwarg } in
+  let falls = ref [] in
   let returns = match f.returns with
     | Some r -> Some r
     | None ->
@@ -234,6 +267,10 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
         | None -> if returns_value ~only_yield:true f.body then "Iterator" else if returns_value f.body then "Any" else "None" in
+      (* a path past the end of a function that returns values elsewhere returns None *)
+      (match List.rev f.body with
+       | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
+       | last :: _ -> if t = "Any" then falls := [ { A.s = A.Return (Some (none last.sloc)); sloc = last.sloc } ]);
       Some (match t with
           | "None" -> none loc
           | "Iterator" -> A.mk (A.Subscript (A.mk (A.Name "Iterator") loc, any_ann loc)) loc   (* a generator *)
@@ -246,7 +283,7 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
-  { f with fargs; returns; body = decls @ body }
+  { f with fargs; returns; body = decls @ body @ !falls }
 
 (* the functions and classes inside a block *)
 and nested (body : A.stmt list) = List.map nested_stmt body
@@ -304,6 +341,10 @@ let class_attrs (body : A.stmt list) =
       | A.ClassDef c ->
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
+            (* (looked up as a method it would not be found, and the operation go on without it) *)
+            | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Constant A.None_; _ })
+              when String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n && n <> "__doc__" ->
+              Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
         if attrs = [] then [ s ]
@@ -337,4 +378,15 @@ let ops =
     [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
       "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot";
       "neg"; "pos"; "invert"; "abs"; "truth"; "len"; "str"; "repr"; "int"; "float";
-      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin"; "iadd" ]
+      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin";
+      "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
+
+(* An augmented assignment's operation as a call in the syntax tree, <isub>(x, v), which the
+   checker makes of `x[k] -= v` *)
+(* an Any where an int or a float is expected (Check.overload_by_kind) *)
+let to_int_name = "<int>"
+let to_float_name = "<float>"
+
+let inplace_name op = "<i" ^ op ^ ">"
+let inplace_op n =
+  if String.length n > 3 && String.starts_with ~prefix:"<i" n then Some (String.sub n 1 (String.length n - 2)) else None

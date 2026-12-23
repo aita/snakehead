@@ -102,7 +102,7 @@ struct ParseError : snakehead::Exception {
     snakehead::list<snakehead::str> expected{};
 
     // L20: def __init__(self, pos: Pos, expected: list[str]) -> None:
-    void init_(const Pos& pos, snakehead::list<snakehead::str> expected);
+    SNK_SMALL void init_(const Pos& pos, snakehead::list<snakehead::str> expected);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -114,7 +114,7 @@ struct KindError : snakehead::Exception {
     Kind kind{};
 
     // L26: def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
-    void init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where);
+    SNK_SMALL void init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

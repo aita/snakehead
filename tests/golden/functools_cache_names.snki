@@ -1,0 +1,24 @@
+snakehead-interface 1
+module functools_cache_names (functools_cache_names.py)
+imports functools
+def _decorated_f(len: int, int_: str) -> int: may raise RecursionError; may allocate
+def $cached_f($how: int, len: int, int_: str) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes $how, len, int_
+def $value_f(len: int, int_: str) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes len, int_
+def f(len: int, int_: str) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes len, int_
+def $info_f() -> CacheInfo: may allocate
+def $clear_f() -> None: noalloc
+def _decorated_h(x: str) -> int: may raise RecursionError; noalloc
+def $cached_h($how: int, x: str) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, x
+def $value_h(x: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x
+def h(x: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x
+def $info_h() -> CacheInfo: may allocate
+def $clear_h() -> None: noalloc
+def len(x: str) -> int: may raise RecursionError; noalloc
+def g(cache: dict[int, int], k: int) -> int: may raise KeyError, RecursionError; noalloc
+def local() -> int: may raise KeyboardInterrupt, IndexError, RecursionError; may allocate
+class C: heap
+  field cache: int
+  def __init__(cache: int) -> None: may raise RecursionError; noalloc; escapes cache
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+cpp-interface 099d0f623f6c2e3f29c8872e345b521d

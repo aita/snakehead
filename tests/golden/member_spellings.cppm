@@ -31,16 +31,16 @@ struct W : snakehead::Object {
     snakehead::str str_();
 
     // L11: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L17: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L20: def repr_(self) -> str:
-    snakehead::str snk_u_repr_();
+    SNK_SMALL snakehead::str snk_u_repr_();
 
     // L23: def str_(self) -> str:
-    snakehead::str snk_u_str_();
+    SNK_SMALL snakehead::str snk_u_str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -62,7 +62,7 @@ struct K : snakehead::Object {
     snakehead::Int n{};
 
     // L28: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L31: def make(self) -> Callable[[], int]:
     snakehead::fn<snakehead::Int()> make();
@@ -76,7 +76,7 @@ struct NoInit : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L40: def init_(self) -> str:
-    snakehead::str snk_u_init_();
+    SNK_SMALL snakehead::str snk_u_init_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -101,7 +101,7 @@ struct P : snakehead::Object {
     bool eq_(const P* snk_h_other) const;
 
     // L50: def format_(self) -> str:
-    snakehead::str snk_u_format_();
+    SNK_SMALL snakehead::str snk_u_format_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

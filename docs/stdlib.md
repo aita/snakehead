@@ -152,9 +152,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     of a function written in the module (`fsum`, `factorial`, `floor` of a float) is reported at
     its line in `stdlib/`, as for heapq; so is a fault of an `@cpp` function used as a value
     (`f = math.sqrt; f(-1.0)`), at its `def` line in `stdlib/math.py`, where called directly
-    it is reported at the caller's line. `log`, `log2` and `log10` of a number not above zero
-    name it as of a float (`expected a positive input, got 0.0`), also for an int, where
-    CPython's text of an int has no value (`math.log(0)`: the int is converted at the call).
+    it is reported at the caller's line. `log`, `log2` and `log10` take an int of any size, one
+    no float holds too, and an int not above zero is CPython's `expected a positive input`,
+    without its value; `log2` and `log10` as values are their float forms.
   - `time`: `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns` (one monotonic
     clock, C++'s steady_clock, as CPython's on Linux), `time`, `time_ns` (the system clock) and
     `sleep` (blocking, with CPython's errors: a ValueError for a nan or negative length, an
@@ -394,7 +394,7 @@ module was the root.
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
 | `itertools` | `count`, `cycle`, `repeat`, `chain`, `islice`, `accumulate`, `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee` (indexed: unpacking `tuple[Iterator[T], ...]` waits on the compiler), `permutations`, `combinations`, `combinations_with_replacement`, `product` (one element type) | `groupby` (key of the elements' type), `zip_longest` (two iterables of one type), `starmap` (a function of two arguments) | `chain.from_iterable` (an attribute of a function), `starmap` and `zip_longest` of other arities (variadic types), `product` of several element types, `groupby` with a key of another type (generic overloads), `filterfalse(None, ...)` (truth of a type parameter), `count` of floats | |
-| `functools` | `reduce` | | `reduce` with an initial value of another type (generic overloads), `partial` (ParamSpec), `cache`, `lru_cache`, `wraps` but as `@wraps(f)` on a nested function (types.md, "Decorators"), `total_ordering` (class decorators), `cmp_to_key` (a sort key that is an object with `__lt__`) | |
+| `functools` | `reduce`, `cache` and `lru_cache` (types.md, "Decorators") | | `reduce` with an initial value of another type (generic overloads), `partial` (ParamSpec), `wraps` but as `@wraps(f)` on a nested function (types.md, "Decorators"), `total_ordering` (class decorators), `cmp_to_key` (a sort key that is an object with `__lt__`) | |
 | `abc` | `ABC`, `abstractmethod` | | abstract properties (method decorators), `ABCMeta`, `register()` | |
 | `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem`, `setitem`, `delitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
 | `string` | the constants, `capwords`, `Template` (the default pattern) | `Template`'s pattern is fixed (it is `@final`, so a subclass overriding `delimiter`, `idpattern`, `braceidpattern`, `flags` or `pattern` is a compile-time error) and its mapping a positional `dict[str, str]` (no `**kws`) | | |

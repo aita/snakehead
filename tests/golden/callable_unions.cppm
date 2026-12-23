@@ -25,13 +25,13 @@ struct Adder : snakehead::Object {
     std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> show{};
 
     // L25: def __init__(self, by: int) -> None:
-    void init_(snakehead::Int by);
+    SNK_SMALL void init_(snakehead::Int by);
 
     // L29: def text(self, n: int) -> str:
-    snakehead::str text(snakehead::Int n);
+    SNK_SMALL snakehead::str text(snakehead::Int n);
 
     // L32: def shown(self, n: int) -> str:
-    snakehead::str shown(snakehead::Int n);
+    SNK_SMALL snakehead::str shown(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -83,19 +83,20 @@ template <> snakehead::bytes Holder<snakehead::bytes>::put(std::variant<snakehea
                                                            snakehead::bytes> r);
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
-snakehead::str sub(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> repl,
-                   snakehead::Int n);
+SNK_SMALL snakehead::str sub(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
+                             snakehead::str> repl, snakehead::Int n);
 
 // L12: def opt(f: str | Callable[[int], str] | None = None) -> str:
-snakehead::str opt(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str,
-                   std::monostate> f = std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                   snakehead::str, std::monostate>{std::in_place_index<2>});
+SNK_SMALL snakehead::str opt(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
+                             snakehead::str,
+                             std::monostate> f = std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
+                             snakehead::str, std::monostate>{std::in_place_index<2>});
 
 // L20: def hexa(n: int) -> str:
-snakehead::str hexa(snakehead::Int n);
+SNK_SMALL snakehead::str hexa(snakehead::Int n);
 
 // L47: def twice(h: Holder[str]) -> str:
-snakehead::str twice(Holder<snakehead::str>* h);
+SNK_SMALL snakehead::str twice(Holder<snakehead::str>* h);
 
 // L53: lambda i:
 struct lambda_closure_0 {

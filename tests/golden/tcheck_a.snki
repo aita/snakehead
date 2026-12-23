@@ -4,4 +4,4 @@ imports tcheck_shapes tcheck_b
 def describe(s: Shape) -> str: may raise RecursionError; may allocate
 def named(x: B) -> str: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface d36b5fdc978b18e1bfe8cf897916d7e7
+cpp-interface d8e6c2e9b0fe04019babb96423bc9588

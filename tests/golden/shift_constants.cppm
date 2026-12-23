@@ -30,10 +30,10 @@ constexpr std::int64_t P = 1024;
 constexpr std::int64_t Q = 256;
 
 // L20: def hash32(x: int, n: int) -> int:
-snakehead::Int hash32(snakehead::Int x, snakehead::Int n);
+SNK_SMALL snakehead::Int hash32(snakehead::Int x, snakehead::Int n);
 
 // L24: def masked(x: int) -> int:
-snakehead::Int masked(snakehead::Int x);
+SNK_SMALL snakehead::Int masked(snakehead::Int x);
 
 // L28: def main() -> None:
 void main();

@@ -24,7 +24,7 @@ struct Strict : snakehead::Object {
     snakehead::Int v{};
 
     // L8: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L11: def __eq__(self, other: object) -> bool:
     bool eq_(Strict* other);
@@ -36,7 +36,7 @@ struct Strict : snakehead::Object {
 };
 
 // L24: def check(a: Strict, b: Strict) -> bool:
-bool check(Strict* a, Strict* b);
+SNK_SMALL bool check(Strict* a, Strict* b);
 
 // L28: def main() -> None:
 void main();

@@ -31,17 +31,17 @@ struct wrapper_closure_0 {
 snakehead::fn<void()> show(snakehead::fn<void()> f);
 
 // L16: def first(f: Callable[[], None]) -> Callable[[], None]:
-snakehead::fn<void()> first(snakehead::fn<void()> f);
+SNK_SMALL snakehead::fn<void()> first(snakehead::fn<void()> f);
 
 }  // namespace snk::decorated_main
 
 namespace snk::decorated_main {
 
 // L21: @first def main() -> None:
-void _decorated_main();
+SNK_SMALL void _decorated_main();
 
 // L26: @first def other() -> None:
-void _decorated_other();
+SNK_SMALL void _decorated_other();
 
 }  // namespace snk::decorated_main
 
