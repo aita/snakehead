@@ -142,8 +142,8 @@ PROGRAMS = [
     ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
     # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
     ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
-    # the worked example of docs/hosts.md, whose host has main() (tests/hosts/stage)
-    ("bounce", "tests/hosts/stage/run.py", "tests/hosts/stage/bounce.py", []),
+    # the worked example of docs/hosts.md, whose host has main() (tests/hosts/arena)
+    ("bounce", "tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)

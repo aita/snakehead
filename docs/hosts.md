@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 A host is a C++ program that runs scripts: it describes some of its classes and functions to them, and the
 script's module is compiled into it. This section builds a small one from end to end. Its files are
-`tests/hosts/stage`, a test that is built and run as shown, so everything here compiles. The sections after
+`tests/hosts/arena`, a test that is built and run as shown, so everything here compiles. The sections after
 this one are the reference.
 
 The host has a vector `Vec`, a `Node` with a position, and a `Scene` of nodes that it updates every frame. The
@@ -14,7 +14,7 @@ script writes nodes of its own:
 
 ```python
 # bounce.py
-from stage import Node, Scene, Vec, show
+from arena import Node, Scene, Vec, show
 
 class Ball(Node):
     def __init__(self, name: str, pos: Vec, vel: Vec) -> None:
@@ -33,10 +33,10 @@ class Ball(Node):
 
 | File | Written by | What it is |
 |---|---|---|
-| `stage.hpp` | you | the host's classes and functions |
-| `stage.snkstub` | you | what the C++ does not say: which functions allocate, which methods are properties |
-| `stage.pyi`, `stage_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
-| `stage.py` | you | the same API in Python, so that a script also runs under CPython |
+| `arena.hpp` | you | the host's classes and functions |
+| `arena.snkstub` | you | what the C++ does not say: which functions allocate, which methods are properties |
+| `arena.pyi`, `arena_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
+| `arena.py` | you | the same API in Python, so that a script also runs under CPython |
 | `snakehead.build` | you | how the program is built |
 
 ### A class with operators
@@ -167,32 +167,32 @@ private:
 ### The stub
 
 ```python
-# stage.snkstub
+# arena.snkstub
 stubgen(
-    header="stage.hpp",
-    namespace="stage",
-    output="stage.pyi",
-    trace_output="stage_trace.cpp",
+    header="arena.hpp",
+    namespace="arena",
+    output="arena.pyi",
+    trace_output="arena_trace.cpp",
     descriptors=True,
     attributes=True,
-    module="stage",
-    exclude=["stage::shown", "stage::run_frames", "stage::run_program"],
+    module="arena",
+    exclude=["arena::shown", "arena::run_frames", "arena::run_program"],
     functions={
-        "stage::Node::pos": function(property=True, setter="set_pos", allocates=True),
-        "stage::Scene::place": function(args="nodes", allocates=True),
+        "arena::Node::pos": function(property=True, setter="set_pos", allocates=True),
+        "arena::Scene::place": function(args="nodes", allocates=True),
     },
 )
 ```
 
-`snakehead stubgen stage.snkstub` writes the stub (it needs clang). For `Scene`:
+`snakehead stubgen arena.snkstub` writes the stub (it needs clang). For `Scene`:
 
 ```python
-@cpp("stage::Scene")
+@cpp("arena::Scene")
 class Scene:
-    @cpp("stage::Scene::len")
+    @cpp("arena::Scene::len")
     def __len__(self) -> int: ...
 
-    @cpp("stage::Scene::at")
+    @cpp("arena::Scene::at")
     def __getitem__(self, index: int) -> Node: ...
 
     def __iter__(self) -> Iterator[Node]: ...
@@ -285,21 +285,21 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
 
 ```python
 # snakehead.build
-build(runner="stage::run_program")
-stubgen_files("stage.snkstub")
+build(runner="arena::run_program")
+stubgen_files("arena.snkstub")
 ```
 
 ```
-snakehead stubgen stage.snkstub
+snakehead stubgen arena.snkstub
 snakehead run bounce.py
 ```
 
 `runner=` names the host's function that the generated `main` calls. A host with a `main` of its own uses `main=`, and
 one that is a library links it with `libraries=` (below).
 
-`stage.py` is the same API as ordinary Python classes, with `__add__`, `__len__` and the rest written out. Under CPython
-`from stage import Vec` finds it, so a script can be run and debugged without the C++, and the two outputs
-compared: `tests/hosts/stage/run.py` does that for this example. The twin must raise and round as the C++ does.
+`arena.py` is the same API as ordinary Python classes, with `__add__`, `__len__` and the rest written out. Under CPython
+`from arena import Vec` finds it, so a script can be run and debugged without the C++, and the two outputs
+compared: `tests/hosts/arena/run.py` does that for this example. The twin must raise and round as the C++ does.
 
 ## The host API and the project file
 
@@ -326,7 +326,7 @@ implemented and tested.
   functions) and MSVC (not measured), `snakehead build --modules` builds it in the header form,
   with a note, as it does for `--cc gcc`; `snakehead cpp --modules` reports it
   (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner=` or `main=`) is
-  built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/stage`).
+  built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/arena`).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
   call stands, after every argument is evaluated and before the host function is entered
   (`snakehead::host_int`): an int past 64 bits is `OverflowError: int too big to convert`
