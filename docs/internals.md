@@ -100,6 +100,8 @@ compiles one program, or `snakehead build` one program per run):
 | `Narrow.path_ids`, `path_info` | field narrowings' ids | the program, as variable ids |
 | `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
+| `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
+| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
@@ -190,10 +192,11 @@ python .github/ci/ci.py run corpus-gcc --shard 1/3  # what the CI's job "corpus-
 python .github/ci/ci.py run runtime-clang --repeat 20
 ```
 
-- **Two sets.** Every push runs the fast set (the front end, the runtime's tests, the corpus and
-  the expected stops with clang in the header form, the build cache, `snakehead.ffi`). A push to
-  `main` or `0.2`, and the nightly schedule, run the full set. GitHub schedules only the default
-  branch's workflow, and offers a run by hand only for a workflow the default branch has.
+- **When it runs.** A push to `main` or `0.2`, and the nightly schedule, run the full set. A push to
+  another branch runs nothing unless its last commit asks (below): `CI-Jobs: fast` for the front end,
+  the runtime's tests, the corpus and the expected stops with clang in the header form, the build
+  cache and `snakehead.ffi`. GitHub schedules only the default branch's workflow, and offers a run by
+  hand only for a workflow the default branch has.
 - **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
   (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
   does a line of the pushed commit's message, on any branch but `main` and `0.2`:

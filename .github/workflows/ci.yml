@@ -5,7 +5,7 @@ name: CI
 
 on:
   push:
-    branches: ["**"]      # the fast set; main and 0.2: the full one
+    branches: ["**"]      # main and 0.2: the full set; any other: what a CI-Jobs line asks for
   schedule:
     - cron: "23 18 * * *" # the full set, of the default branch (GitHub schedules no other)
   workflow_dispatch:
@@ -35,6 +35,7 @@ env:
 jobs:
   plan:
     name: Plan
+    if: github.event_name != 'push' || github.ref_name == 'main' || github.ref_name == '0.2' || contains(github.event.head_commit.message, 'CI-Jobs:')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -79,7 +80,7 @@ jobs:
           name: compiler-${{ matrix.os }}
           path: _build/default/compiler/bin/main.exe
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
       - run: opam exec -- dune test
 
   test:
@@ -182,7 +183,7 @@ jobs:
   result:
     name: CI result
     needs: [plan, compiler, test]
-    if: always()
+    if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

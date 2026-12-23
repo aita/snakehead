@@ -10,10 +10,10 @@ JOBS is the one list: a new suite, toolchain or option is one more entry of it, 
 
     Job("runtime-clang-tsan", FULL, LLVM, [py("tests/runtime_test.py", "--tsan")]),
 
-Which jobs run: the fast set on a push, the full set on a push to a branch of FULL_BRANCHES and on
-the schedule. A run by hand (workflow_dispatch) names a set, or jobs by a pattern, and how
-many times to repeat them; so does a line of the pushed commit's message, on any branch but those, for a branch whose
-workflow cannot be run by hand (GitHub offers that only once the default branch has it):
+Which jobs run: the full set on a push to a branch of FULL_BRANCHES and on the schedule; on a push
+to another branch none, unless the last commit asks. A run by hand (workflow_dispatch) names a set,
+or jobs by a pattern, and how many times to repeat them; so does a line of the last commit's message,
+on any branch but those (GitHub offers a run by hand only once the default branch has the workflow):
 
     CI-Jobs: full
     CI-Jobs: corpus-clang-stress runtime-* x20
