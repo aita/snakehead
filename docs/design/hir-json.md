@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 5**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 7**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -52,7 +52,8 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 2: the document has `type_arguments`.
 - Version 3: a method has `traceback_name`, as a function.
 - Version 4: `called_by_c`.
-- Version 5: `arith` and `to_float` have `overflows`.
+- Version 5: a function has `exceptions_pass`.
+- Version 7: `arith` and `to_float` have `overflows`. (6 is a change of another branch.)
 
 ## The document
 
@@ -62,7 +63,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `5` |
+| `version` | `7` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -231,7 +232,8 @@ up: the compiler finds them again when it compiles a document (and with `--analy
 
 A function also has `module`: str (`""` for a host's); `cpp_name`: str?, its C++ name where that is not made from
 `name`; `yields`: type?, a generator's element type; `traceback_name`: str?, the name tracebacks show in
-place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
+place of its own; `exceptions_pass`: bool, a `@contextmanager` function none of whose handlers around its
+`yield` stops an exception, so that a `with` of a call of it swallows nothing; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
@@ -476,7 +478,7 @@ version.
    decorator named `property`), `factory_syntax`, `tags_syntax`, `metadata_syntax`. Checked forms would let a reader
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
-   `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
+   `init`, `rebound`, `flag`, `traceback_name`, `exceptions_pass`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
    `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.

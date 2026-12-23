@@ -1465,6 +1465,7 @@ Word exception_with_cause(Word* a)
 
 std::int64_t py_hash(Word w, const char* as);   // dynamic.inc
 std::string exc_repr(BaseException* e);
+std::string exc_own_text(BaseException* e, bool to_str);
 
 // vars(), hasattr(), getattr(), getattr() with a default, setattr() by name (op 0 to 4)
 void reflect_native(int op, Word* a, Word* r);
@@ -2199,6 +2200,12 @@ const NativeEntry native_table[] = {
         if (a[0].i == 0)
             snakehead::free_var_unbound(as_str(a[1]).text().c_str(), a[2].i != 0);
         *r = wi(0); NE},
+    {"module_var", NV(x)   // (flag, name, module): AttributeError where the module's top has not set it
+        if (a[0].i == 0) {
+            const std::string text = "module '" + as_str(a[2]).text() + "' has no attribute '" + as_str(a[1]).text() + "'";
+            snakehead::raise_kind(snakehead::FaultKind::AttributeError, text.data(), text.size());
+        }
+        *r = wi(0); NE},
     {"dict.clear", NV(x)
         if (is_dict_s(a[0].p)) dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).clear();
         else dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).clear();
@@ -2391,6 +2398,8 @@ const NativeEntry native_table[] = {
         *r = wp(e); NE},
     {"exc.repr", NV(x) *r = of_str(str(std::string_view(exc_repr(static_cast<BaseException*>(a[0].p))))); NE},
     {"exc.repr_or_none", NV(x) *r = of_str(exception_repr_or_none(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.own_str", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), true)))); NE},
+    {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
@@ -2435,8 +2444,9 @@ const snakehead::gc::Type& gen_class_gctype();
 const snakehead::gc::Type& fn_class_gctype();
 
 Word from_any(const snakehead::Any& a);
+bool is_tuple_object(const Object* o);
 
-// str(e), or the inside of repr(e), where an argument is a list of the VM's own (a list of Anys,
+// str(e), or the inside of repr(e), where an argument is a list or a tuple of the VM's own (of Anys,
 // which the runtime does not print): printed as the VM prints it, as BaseException.__str__
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
@@ -2446,8 +2456,8 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
-        if (a.object() != nullptr && a.object()->type == &ListObject<Word>::gc_type)   // a list of Anys
-            own = true;
+        if (a.object() != nullptr && (a.object()->type == &ListObject<Word>::gc_type || is_tuple_object(a.object())))
+            own = true;   // a list of Anys, or a tuple dynamic code made
     if (!own)
         return false;
     const std::size_t n = items.size();
@@ -2482,6 +2492,23 @@ std::string exc_repr(BaseException* e)
     return exception_repr(e).text();
 }
 
+// str(e) or repr(e) by the object's class (exc.own_str, exc.own_repr): its own method, whose raise
+// is left pending, or its args; of None too
+std::string exc_own_text(BaseException* e, bool to_str)
+{
+    if (e == nullptr)
+        return "None";
+    if (e->type->trace == trace_vobj) {
+        const Func* f = to_str ? class_of(e)->str_ : class_of(e)->repr;
+        if (f != nullptr) {
+            Word arg = wp(e);
+            const Word w = call_function(f, &arg, 1);
+            return snakehead::raised() ? std::string() : as_str(w).text();
+        }
+    }
+    return to_str ? exc_text(e) : exc_repr(e);
+}
+
 // The generated __repr__ and __eq__ read each field: one not set is CPython's AttributeError
 void unset_field_check(Object* o, const std::uint32_t* fields, std::size_t n)
 {
@@ -2512,15 +2539,21 @@ snakehead::str vm_exception_str(BaseException* e)
     return as_str(w);
 }
 
+// repr(e) of one whose script class has its own __repr__ (snakehead::exception_own_repr)
+snakehead::str vm_exception_repr(BaseException* e)
+{
+    Word arg = wp(e);
+    const Word w = call_function(class_of(e)->repr, &arg, 1);
+    if (snakehead::raised())
+        return snakehead::str("");
+    return as_str(w);
+}
+
 std::string object_text(Object* o, bool as_str)
 {
     // (a built-in exception's object too, which dynamic code holds: its type is no VClass's)
     if (is_instance(o, &BaseException::descriptor)) {
-        if (as_str && o->type->trace == trace_vobj && class_of(o)->str_ != nullptr) {   // its class's __str__
-            Word arg = wp(o);
-            return as_str_text(call_function(class_of(o)->str_, &arg, 1));
-        }
-        return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+        return exc_own_text(static_cast<BaseException*>(o), as_str);
     }
     const VClass* c = class_of(o);
     const Func* f = as_str && c->str_ != nullptr ? c->str_ : c->repr;
@@ -2676,7 +2709,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         return s + "])";
     }
     case T_EXC:
-        return as_str_ ? exc_text(static_cast<BaseException*>(w.p)) : exc_repr(static_cast<BaseException*>(w.p));
+        return exc_own_text(static_cast<BaseException*>(w.p), as_str_);
     case T_CLASS:
         if (w.p == nullptr)
             return "None";
@@ -4506,8 +4539,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             }
             c->vtable.push_back(f);
         }
-        if (!reprf.empty())
+        if (!reprf.empty()) {
             c->repr = find_named(linker.funcs, reprf);
+            if (c->exception && c->repr != nullptr)
+                snakehead::register_exception_repr(c->descp, vm_exception_repr);
+        }
         if (!strf.empty()) {
             c->str_ = find_named(linker.funcs, strf);
             if (c->exception && c->str_ != nullptr)

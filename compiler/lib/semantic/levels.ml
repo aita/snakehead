@@ -61,6 +61,7 @@ and own_level (e : expr) : level =
   match e.e with
   | Call (Builtin _, xs, _) when List.exists (fun (x : expr) -> match x.ty with TFunc _ -> true | _ -> false) xs ->
     Heap   (* a key function: whatever it does *)
+  | Call (Builtin _, _, _) when Effects.exception_texts e <> [] -> Heap   (* a __str__ of the program's *)
   | Call (c, xs, _) -> max_level (callee_level c) (sub xs)
   | Operator (_, _, m, a, b) -> max_level (callee_level (Method m)) (sub [ a; b ])
   | CallValue _ | Closure _ -> Heap   (* whatever the function value does *)

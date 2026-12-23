@@ -277,6 +277,8 @@ type fscope = {
   mutable scoped : (string * var) list;  (** handler variables *)
   mutable unbound : string list;  (** names an except clause bound, unbound at its end (for the error) *)
   mutable narrowed : (int * ty) list;  (** var id -> narrowed type *)
+  mutable seen : (int * ty) list list option;
+      (** in a with whose __exit__ may swallow an exception: [narrowed] around each statement of its body *)
   mutable loops : int;
   mutable in_finally : int option;
       (** inside a finally clause: the loops around it then (a break or continue of a loop inside the clause stays in it) *)

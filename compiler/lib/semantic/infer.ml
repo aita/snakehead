@@ -917,6 +917,20 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
            && List.mem fi.idef.fname fi.iu.reachable then
           error fi.iu fi.istmt.sloc "%s is never called in the program, which a host or another program may call: its callers are not here, so it needs written hints"
             fi.iqual;
+        (* one that overrides a method the program calls: an object of its class may be the one
+           called, in a module checked before its own *)
+        (match Option.bind fi.icls (fun c -> class_def units fi.iu c) with
+         | Some (v, c) when fi.idef.fname <> "__init__" ->
+           let rec called_above (u : unit_in) (c : A.classdef) =
+             match Option.bind (match c.bases with b :: _ -> W.dotted_name b | [] -> None) (fun n -> class_def units u n) with
+             | Some (v, b) ->
+               List.exists (fun fj -> fj.iu == v && fj.icls = Some b.cname && fj.idef.fname = fi.idef.fname && Hashtbl.mem Implicit.called fj.ikey) fns
+               || called_above v b
+             | None -> false in
+           if called_above v c then
+             error fi.iu fi.istmt.sloc "%s overrides a method called in a module checked before this one, which does not see it: its types cannot be inferred there yet, so it needs written hints"
+               fi.iqual
+         | _ -> ());
         prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
                          fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual)) uncalled;
     (* each function's hints *)

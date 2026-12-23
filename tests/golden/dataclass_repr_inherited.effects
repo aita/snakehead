@@ -1,0 +1,4 @@
+V.__repr__: noraise; noalloc
+show: noraise; may allocate: line 39 allocates a str
+$init: noraise; may allocate: line 42 allocates a P object (it escapes: stored in a literal at line 42)
+$start: noraise; may allocate: line 42 calls $init, which allocates a P object (it escapes: stored in a literal at line 42) (line 42)

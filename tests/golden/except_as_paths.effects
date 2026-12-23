@@ -1,0 +1,10 @@
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+Swallow.__enter__: noraise; noalloc
+Swallow.__exit__: noraise; noalloc
+Node.__init__: noraise; noalloc
+assigned_each_pass: noraise; may allocate: line 29 allocates a str
+quiet: may raise AssertionError; noalloc
+swallowed: may raise ValueError; noalloc
+$init: may raise AssertionError, ValueError; may allocate: line 51 allocates a list
+$start: may raise AssertionError, ValueError; may allocate: line 51 calls $init, which allocates a list (line 51)

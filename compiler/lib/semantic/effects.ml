@@ -698,12 +698,54 @@ let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
     dunders_raises (cmp_dunders op) a
   | _ -> []
 
+(* The __str__ and __repr__ methods of the program's exception classes, when the program makes an
+   exception whose args may hold another (`raise B(e)`), whose text is part of the first one's;
+   [] when it makes none. Lifetime: one program (raises_and_fails). *)
+let held_texts : meth list ref = ref []
+
+let rec holds_any = function
+  | TAny -> true
+  | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t -> holds_any t
+  | TDict (k, v) | TDictView (_, k, v) -> holds_any k || holds_any v
+  | TTuple ts | TUnion ts -> List.exists holds_any ts
+  | _ -> false
+
+let note_held_texts (bodies : stmt list list) =
+  let is_exc (c : cls) = subclass c Exceptions.base_exc in
+  let holds (x : expr) = holds_any x.ty || List.exists is_exc (classes_in x.ty) in
+  let made (x : expr) = match x.e with
+    | Call (Ctor (c, _), xs, _) -> is_exc (generic_of c) && List.exists holds xs
+    | _ -> false in
+  let found = List.exists (List.exists (exists_stmt (fun s ->
+      (match s.s with BaseInit (m, xs, _) -> is_exc m.mcls && List.exists holds xs | _ -> false)
+      || List.exists (exists_expr made) (stmt_exprs s)))) bodies in
+  held_texts :=
+    if not found then []
+    else List.concat_map (fun (k : cls) ->
+        if k.cbuiltin || not (is_exc k) then [] else List.filter (fun (m : meth) -> m.mname = "__str__" || m.mname = "__repr__") k.methods) !all_classes
+
+(* str(e) or repr(e) of an exception by its args (Builtins.exc_text), where a class of the program
+   below the static one, in whichever module, has its own __str__ or __repr__: the methods the
+   runtime then finds by the object's class (snakehead::exception_own_str); and those of the
+   exceptions its args may hold (held_texts). *)
+let exception_texts (e : expr) : meth list =
+  match e.e with
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::exception_str" | "snakehead::exception_repr" | "snakehead::exception_str_or_none"
+                                           | "snakehead::exception_repr_or_none" as n); _ }; _ }, [ { ty = TClass c | TOptional (TClass c); _ } ], _) ->
+    let name = if String.starts_with ~prefix:"snakehead::exception_str" n then "__str__" else "__repr__" in
+    let below = List.concat_map (fun (k : cls) ->
+        if k.cbuiltin || k == c || not (subclass k c) then [] else List.filter (fun (m : meth) -> m.mname = name) k.methods) !all_classes in
+    below @ List.filter (fun m -> not (List.memq m below)) !held_texts
+  | _ -> []
+
 (* What the runtime runs of the program's code inside the operation [e] itself raises: those
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
   match e.e with
   | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) ->
     List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
+  | Call (Builtin _, _, _) when exception_texts e <> [] ->
+    List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
   | Call (Builtin _, xs, _) ->
     List.fold_left (fun acc (x : expr) ->
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
@@ -1300,6 +1342,7 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+     | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
@@ -1354,6 +1397,7 @@ let reads_of body =
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter (dunders text_dunders) xs
+     | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps
@@ -1385,6 +1429,7 @@ let raises_and_fails (p : program) =
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
   Hashtbl.reset generated_of;
+  note_held_texts (List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) meths);
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
   (* the function values the program makes: their types, and what they may raise *)
   let value_sites = ref [] in
