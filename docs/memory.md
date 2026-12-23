@@ -591,6 +591,18 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   tracing, each prefetched as it enters: marks 0.542 s to 0.693 s on bintrees (+28%), and no gain
   on words or interp. The stack visits a tree in the order it was allocated, which the
   caches and the hardware's prefetcher already follow; the queue only breaks that order.
+- **Large objects: fewer system calls, hardly any time.** Each run of pages past the range's
+  frontier was made writable by an `mprotect` of its own. It is now done 4 MiB at a time
+  (`commit_frontier`, POSIX), and a released run up to twice as long as what is asked is cut to
+  serve it (`take_kept`; before, only one of the exact length). A program that keeps 12,000 strs of
+  up to 96 KB (591 MB): 10,033 calls to 231, the time within the noise (1.680 s to 1.651 s; system
+  0.29 to 0.32 s), as here the system's time is the first touch of each page, 150,000 faults, which
+  memory that is kept must pay.
+- **Rejected: a cell whose payload is not zeroed**, for an object that ends in bytes the collector
+  never reads (a big int's digits, a str's bytes): an entry that zeroes the header alone. A spigot
+  of pi's digits: -9.6% instructions, but 0.549 s to 0.556 s; 12,000 strs of up to 96 KB, -1 to
+  -3%, within the noise; short strs, +1% instructions. The zeroing is of memory the program writes
+  next, which it brings into the cache.
 - **Not taken: a later mark.** What is left is mostly the marks of what lives. Starting one at 1.5
   times what is live instead of once gave 1.902 s against 1.985 s in one series (1.4% over 0.1;
   2.4% under it in another) with a peak of 102 MB instead of 80; at 2 times, 1.805 s (3.7% under 0.1) and

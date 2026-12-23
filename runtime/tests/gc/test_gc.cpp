@@ -1061,3 +1061,35 @@ TEST(gc_a_vacant_page_taken_before_the_next_sweep_reaches_it)
     full_collection();
     CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
 }
+
+/* Runs of pages go back to the range and are taken again at other lengths: a kept run is cut for
+ * a shorter object and its rest serves another. Each object's memory is zero when it is made and
+ * is no other live object's. */
+TEST(gc_kept_runs_serve_shorter_objects)
+{
+    constexpr std::size_t held = 40;
+    unsigned seed = 1;
+    for (int round = 0; round < 12; ++round) {
+        snakehead::gc::Heap heap;  /* (its end gives every run back) */
+        snakehead::gc::Heap::Scope here(heap);
+        unsigned char *at[held];
+        std::size_t size[held];
+        for (std::size_t i = 0; i < held; ++i) {
+            seed = seed * 1103515245u + 12345u;
+            size[i] = 20000 + (seed >> 8) % 600000;
+            void *p = nullptr;
+            CHECK(snakehead::gc::allocate(size[i], &p) == Status::ok);
+            at[i] = static_cast<unsigned char *>(p);
+            bool zero = true;
+            for (std::size_t k = 0; k < size[i]; ++k)
+                zero = zero && at[i][k] == 0;
+            CHECK(zero);
+            std::memset(p, static_cast<int>(i + 1), size[i]);
+        }
+        bool own = true;
+        for (std::size_t i = 0; i < held; ++i)
+            for (std::size_t k = 0; k < size[i]; ++k)
+                own = own && at[i][k] == i + 1;
+        CHECK(own);
+    }
+}
