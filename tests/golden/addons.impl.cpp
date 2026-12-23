@@ -30,7 +30,7 @@ snakehead::str Plugin::run()
     static constexpr snakehead::Function fn_{"run", "addons.py", 9};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "plugin " + snakehead::to_str(n);
+    return snakehead::format("plugin ", n);
 }
 
 void Plugin::trace_fields(snakehead::Tracer& t) const
@@ -51,7 +51,7 @@ snakehead::str Upper::run()
     static constexpr snakehead::Function fn_{"run", "addons.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "UPPER " + snakehead::to_str(n);
+    return snakehead::format("UPPER ", n);
 }
 
 // L17: def shout(self, word: str) -> str:

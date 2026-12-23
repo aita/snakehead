@@ -30,6 +30,9 @@ struct BytesObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     std::size_t size = 0;
+    BytesObject() = default;
+    // one in static storage (a literal's, below)
+    inline constexpr BytesObject(const GcType* type, std::size_t n) noexcept : Object(type), size(n) {}
     inline const unsigned char* data() const { return reinterpret_cast<const unsigned char*>(this + 1); }
     inline unsigned char* data() { return reinterpret_cast<unsigned char*>(this + 1); }
 };
@@ -267,7 +270,7 @@ private:
 class bytes : public ByteMethods<bytes> {
 public:
     inline bytes() : o_(nullptr) {}
-    explicit bytes(std::string_view raw);   // a literal (with its length: it may hold NULs)
+    explicit bytes(std::string_view raw);   // a copy of these bytes
     inline explicit bytes(ByteView b) : bytes(b.view()) {}
     static inline bytes from(std::string_view raw) { return bytes(raw); }
 
@@ -352,6 +355,43 @@ private:
     static bytes make_ints(const list<Int>& xs);
     BytesObject* o_;
 };
+
+namespace detail {
+// The bytes of a literal as a template argument: an array of N - 1 bytes (they may be NULs) and
+// the literal's own NUL.
+template <std::size_t N>
+struct ByteText {
+    char text[N];
+    inline consteval ByteText(const char (&s)[N])
+    {
+        for (std::size_t i = 0; i < N; i++)
+            text[i] = s[i];
+    }
+};
+// A literal's object in static storage, laid out as new_bytes_object lays one out: outside every
+// heap, so that the collector ignores it, as it does the one-character strs (str.cpp).
+template <std::size_t N>
+struct BytesConstant {
+    BytesObject o;
+    ByteText<N> text;   // right after the header (bytes_literal checks it)
+};
+template <ByteText Text>
+inline constinit const BytesConstant<sizeof(Text.text)> bytes_constant{{&BytesObject::gc_type, sizeof(Text.text) - 1}, Text};
+}  // namespace detail
+
+// b"...": the literal's one object, made when the program is compiled.
+template <detail::ByteText Text>
+inline bytes bytes_literal()
+{
+    constexpr std::size_t n = sizeof(Text.text);
+    static_assert(sizeof(detail::BytesConstant<n>) == (sizeof(BytesObject) + n + alignof(BytesObject) - 1) / alignof(BytesObject) * alignof(BytesObject)
+                      && alignof(detail::ByteText<n>) == 1,
+                  "a literal's bytes are right after its header");
+    if constexpr (n == 1)
+        return bytes();
+    else
+        return bytes::of_object(const_cast<BytesObject*>(&detail::bytes_constant<Text>.o));
+}
 
 class bytearray : public ByteMethods<bytearray> {
 public:

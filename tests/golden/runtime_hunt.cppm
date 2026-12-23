@@ -12,7 +12,6 @@
 // UnicodeEncodeError over its positions; and a str literal holding surrogates.
 module;
 
-#include <string_view>
 #include <tuple>
 #include "snakehead/check.hpp"
 

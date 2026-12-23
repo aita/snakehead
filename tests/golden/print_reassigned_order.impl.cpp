@@ -35,7 +35,7 @@ snakehead::str P::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "P" + snakehead::to_str(n);
+    return snakehead::format("P", n);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const

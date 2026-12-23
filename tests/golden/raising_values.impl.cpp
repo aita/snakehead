@@ -103,7 +103,7 @@ snakehead::Int check_positive(snakehead::Int x)
     if (x <= 0) {
         // L20: raise Stop("not positive: " + str(x))
         Stop* stop_1 = snakehead::init(snakehead::make<Stop>(),
-                                       "not positive: " + snakehead::to_str(x));
+                                       snakehead::format("not positive: ", x));
         snakehead::shadow::root<1>(snk_roots_, stop_1);
         snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(20);

@@ -674,7 +674,7 @@ snakehead::str two_closures()
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    return before + " / " + snakehead::to_str(result_2 + result_3);
+    return snakehead::format(before, " / ", result_2 + result_3);
 }
 
 snakehead::Int lambda_closure_13::operator()()
@@ -761,7 +761,7 @@ snakehead::str called_in_loop()
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(109);
     snakehead::shadow::safe_point();
-    return out_ + snakehead::to_str(result_2);
+    return snakehead::format(out_, result_2);
 }
 
 snakehead::Int early_closure_14::operator()()
@@ -819,7 +819,7 @@ snakehead::str via_global()
     snakehead::shadow::root<3>(snk_roots_, result_1);
     SNK_CHECK(131);
     snakehead::shadow::safe_point();
-    return msg + " / " + snakehead::to_str(result_1);
+    return snakehead::format(msg, " / ", result_1);
 }
 
 snakehead::Int lambda_closure_15::operator()()
@@ -882,7 +882,7 @@ snakehead::str via_attribute()
     snakehead::Int result_1 = obj->cb();
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(143);
-    return msg + " / " + snakehead::to_str(result_1);
+    return snakehead::format(msg, " / ", result_1);
 }
 
 snakehead::Int get_closure_16::operator()()
@@ -1026,7 +1026,7 @@ snakehead::str narrowed()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(176);
     snakehead::shadow::safe_point();
-    return out_ + " " + snakehead::to_str(result_2);
+    return snakehead::format(out_, " ", result_2);
 }
 
 // closure_forward_reference.py's top, which the initialisation runs.

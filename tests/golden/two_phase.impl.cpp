@@ -117,7 +117,7 @@ void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    title = snakehead::stored<snakehead::str>(this, this->label + " " + snakehead::to_str(w * h));
+    title = snakehead::stored<snakehead::str>(this, snakehead::format(this->label, " ", w * h));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
@@ -172,7 +172,7 @@ void Square::init_(double size)
     this->size = size;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    Shape::init_("square of " + snakehead::to_str(this->size), 4);
+    Shape::init_(snakehead::format("square of ", this->size), 4);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }

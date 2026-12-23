@@ -278,7 +278,7 @@ void main()
             snakehead::shadow::safe_point();
             kept.append(snakehead::init_rooted(snakehead::make<Labelled>(), i,
                                                static_cast<double>(i) * 0.25,
-                                               "l" + snakehead::to_str(snakehead::Int(i))));
+                                               snakehead::format("l", i)));
             if (snakehead::mod64(i, 3) != 2) {
                 // L64: kept.append(Skipping())
                 Skipping* skipping_1 = snakehead::init(snakehead::make<Skipping>());

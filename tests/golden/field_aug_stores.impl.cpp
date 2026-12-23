@@ -9,7 +9,6 @@
 // mutable one (a list, a bytearray) changes in place, so an alias sees the change.
 module;
 
-#include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -30,7 +29,7 @@ void Box::init_()
     s = snakehead::stored<snakehead::str>(this, "a");
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
-    b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes(std::string_view("x", 1)));
+    b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"x">());
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     t = snakehead::stored<snakehead::tuple_of<snakehead::Int>>(this,
@@ -48,7 +47,7 @@ void Box::init_()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     ba = snakehead::stored<snakehead::bytearray>(this,
-                                                 snakehead::bytearray::of_view(snakehead::bytes(std::string_view("q", 1))));
+                                                 snakehead::bytearray::of_view(snakehead::bytes_literal<"q">()));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     l = snakehead::stored<snakehead::list<snakehead::Int>>(this,
@@ -81,7 +80,7 @@ void grow_closure_0::operator()()
     SNK_ENTER();
     text->value = snakehead::stored<snakehead::str>(text, text->value + "!");
     snakehead::shadow::safe_point();
-    data->value += snakehead::bytes(std::string_view("e", 1));
+    data->value += snakehead::bytes_literal<"e">();
     snakehead::shadow::safe_point();
 }
 
@@ -118,8 +117,7 @@ void main()
     box->s = snakehead::stored<snakehead::str>(box, box->s + snakehead::str("b") * 2);
     snakehead::shadow::root<3>(snk_roots_, box);
     snakehead::shadow::safe_point();
-    box->b = snakehead::stored<snakehead::bytes>(box,
-                                                 box->b + snakehead::bytes(std::string_view("y", 1)));
+    box->b = snakehead::stored<snakehead::bytes>(box, box->b + snakehead::bytes_literal<"y">());
     snakehead::shadow::root<3>(snk_roots_, box);
     snakehead::shadow::safe_point();
     box->t = snakehead::stored<snakehead::tuple_of<snakehead::Int>>(box,
@@ -135,7 +133,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, box);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    box->ba += snakehead::bytes(std::string_view("r", 1));
+    box->ba += snakehead::bytes_literal<"r">();
     snakehead::shadow::safe_point();
     box->l += snakehead::list<snakehead::Int>{2};
     snakehead::print(box->s, box->b, box->t, box->fs.sorted());
@@ -154,7 +152,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::safe_point();
     data->value = snakehead::stored<snakehead::bytearray>(data,
-                                                          snakehead::bytearray::of_view(snakehead::bytes(std::string_view("d", 1))));
+                                                          snakehead::bytearray::of_view(snakehead::bytes_literal<"d">()));
     snakehead::shadow::root<1>(snk_roots_, data);
     snakehead::shadow::safe_point();
     snakehead::bytearray alias = data->value;

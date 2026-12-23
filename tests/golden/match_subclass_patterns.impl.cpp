@@ -51,7 +51,7 @@ snakehead::str B::name()
     static constexpr snakehead::Function fn_{"name", "match_subclass_patterns.py", 16};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "B" + snakehead::to_str(k);
+    return snakehead::format("B", k);
 }
 
 void B::trace_fields(snakehead::Tracer& t) const
@@ -144,8 +144,8 @@ snakehead::str n(std::variant<A*, snakehead::Int> v)
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::safe_point();
         snakehead::shadow::safe_point();
-        snakehead::str tmp_1 = "B " + snakehead::to_str(snakehead::narrowed_cast<B,
-                                                        A>(value_1)->k) + " ";
+        snakehead::str tmp_1 = snakehead::format("B ", snakehead::narrowed_cast<B, A>(value_1)->k,
+                                                 " ");
         snakehead::shadow::root<2>(snk_roots_, tmp_1);
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::unroot<1>(snk_roots_);
@@ -178,7 +178,7 @@ snakehead::str n(std::variant<A*, snakehead::Int> v)
         return name_2;
     }
     snakehead::shadow::safe_point();
-    return "int " + snakehead::to_str(*std::get_if<1>(&v));
+    return snakehead::format("int ", *std::get_if<1>(&v));
 }
 
 // L38: def m(v: A | int) -> str:
@@ -218,7 +218,7 @@ snakehead::str m(std::variant<A*, snakehead::Int> v)
         snakehead::shadow::root<2>(snk_roots_, value_2);
         snakehead::shadow::safe_point();
         snakehead::shadow::safe_point();
-        return "B " + snakehead::to_str(snakehead::narrowed_cast<B, A>(value_2)->k);
+        return snakehead::format("B ", snakehead::narrowed_cast<B, A>(value_2)->k);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
         if (v.index() == 0) {

@@ -33,9 +33,10 @@ snakehead::str Greeter::greet(snakehead::str name, bool loud)
     static constexpr snakehead::Function fn_{"greet", "features_params_calls.py", 89};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    snakehead::str text = prefix + " " + name;
     SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str text = snakehead::format(prefix, " ", name);
     snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::safe_point();
     return loud ? text.upper() : text;
 }
 
@@ -142,7 +143,7 @@ snakehead::str tag(snakehead::str name, snakehead::tuple_of<snakehead::str> valu
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_v_31_42);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    return prefix + name + sep + sep.join(snk_h_comp_31_42) + end;
+    return snakehead::format(prefix, name, sep, sep.join(snk_h_comp_31_42), end);
 }
 
 // L34: def divide(a: int, b: int, /, mode: str = "text") -> str:
@@ -164,7 +165,7 @@ snakehead::str divide(snakehead::Int a, snakehead::Int b, snakehead::str mode)
     auto& [q, r] = snk_held_1;
     SNK_CHECK(35);
     if (mode == "text") {
-        return snakehead::to_str(q) + "r" + snakehead::to_str(r);
+        return snakehead::format(q, "r", r);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     // L38: return str(a / b)

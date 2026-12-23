@@ -61,47 +61,47 @@ f 313 359 57 lookups
 362 70 def percent() -> None:
 367 71 d: dict[str, float] = {"w": 2.5, "h": 10.0}
 376 72 print("%(w)s x %(h)6.2f" % d)
-379 73 print("%(w)r|%(w)-6s|" % d)
-384 74 print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
-415 75 print("%*d|" % (-5, 3))
-432 76 print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
-449 77 print("%.*f|" % (-1, 1.5))
-466 78 print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
-489 79 width = 7
-491 80 print("[%*s]" % (width, label(1)))
-511 81 t = (1, 2.5)
-513 82 print("%d and %.1f" % t)
-518 83 names = ("ann", "bob", "cy")
-522 84 print("%s, %s and %s" % names)
-528 85 print("%d:%s" % pair(4))
-f 363 542 70 percent
-544 95 ps.sort(key=lambda q: (q[0], q[1]))
-f 545 550 95 <lambda>
-554 97 print(sorted(ps, key=lambda q: -q[1]))
-f 555 560 97 <lambda>
-564 100 best = max(ps, key=lambda q: q[0] * q[1])
-f 565 570 100 <lambda>
-575 88 def indexing() -> None:
-580 89 t = (1, "a", 2.5)
-590 90 print(t[0], t[1], t[2], t[-1], t[-3])
-595 91 u = (10, 20, 30)
-599 92 for i in range(-3, 3):
-602 93 print(i, u[i])
-607 94 ps = [(1.5, 2), (0.5, 3), (1.5, 1)]
-612 95 ps.sort(key=lambda q: (q[0], q[1]))
-615 96 print(ps)
-619 97 print(sorted(ps, key=lambda q: -q[1]))
-631 98 print(sorted(ps), min(ps), max(ps))
-653 99 print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
-657 100 best = max(ps, key=lambda q: q[0] * q[1])
-663 101 print(best[0] + best[1])
-667 102 k = 2
-669 103 print(u[k] + u[k - 3])
-f 576 682 88 indexing
-685 106 def main() -> None:
-690 107 translating()
-693 108 mapping()
-695 109 lookups()
-697 110 percent()
-699 111 indexing()
-f 686 701 106 main
+378 73 print("%(w)r|%(w)-6s|" % d)
+383 74 print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
+414 75 print("%*d|" % (-5, 3))
+431 76 print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
+448 77 print("%.*f|" % (-1, 1.5))
+465 78 print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
+488 79 width = 7
+490 80 print("[%*s]" % (width, label(1)))
+510 81 t = (1, 2.5)
+512 82 print("%d and %.1f" % t)
+517 83 names = ("ann", "bob", "cy")
+521 84 print("%s, %s and %s" % names)
+527 85 print("%d:%s" % pair(4))
+f 363 541 70 percent
+543 95 ps.sort(key=lambda q: (q[0], q[1]))
+f 544 549 95 <lambda>
+553 97 print(sorted(ps, key=lambda q: -q[1]))
+f 554 559 97 <lambda>
+563 100 best = max(ps, key=lambda q: q[0] * q[1])
+f 564 569 100 <lambda>
+574 88 def indexing() -> None:
+579 89 t = (1, "a", 2.5)
+589 90 print(t[0], t[1], t[2], t[-1], t[-3])
+594 91 u = (10, 20, 30)
+598 92 for i in range(-3, 3):
+601 93 print(i, u[i])
+606 94 ps = [(1.5, 2), (0.5, 3), (1.5, 1)]
+611 95 ps.sort(key=lambda q: (q[0], q[1]))
+614 96 print(ps)
+618 97 print(sorted(ps, key=lambda q: -q[1]))
+630 98 print(sorted(ps), min(ps), max(ps))
+652 99 print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
+656 100 best = max(ps, key=lambda q: q[0] * q[1])
+662 101 print(best[0] + best[1])
+666 102 k = 2
+668 103 print(u[k] + u[k - 3])
+f 575 681 88 indexing
+684 106 def main() -> None:
+689 107 translating()
+692 108 mapping()
+694 109 lookups()
+696 110 percent()
+698 111 indexing()
+f 685 700 106 main

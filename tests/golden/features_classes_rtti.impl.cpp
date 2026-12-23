@@ -50,16 +50,13 @@ snakehead::str Shape::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L21: return self.name + " " + str(self.area())
-    snakehead::str tmp_1 = name + " ";
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    snakehead::str tmp_1 = name;
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     double area_1 = area();
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_2 = snakehead::to_str(area_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(tmp_1, " ", area_1);
 }
 
 // L23: def __str__(self) -> str:
@@ -72,7 +69,7 @@ snakehead::str Shape::str_()
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "Shape(" + name + ")";
+    return snakehead::format("Shape(", name, ")");
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -178,7 +175,7 @@ snakehead::str Counter::repr_()
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "Counter(" + snakehead::to_str(n) + ")";
+    return snakehead::format("Counter(", n, ")");
 }
 
 // L54: def __format__(self, spec: str) -> str:

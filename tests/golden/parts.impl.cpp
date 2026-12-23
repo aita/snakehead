@@ -61,8 +61,8 @@ snakehead::str Part::describe()
     SNK_REQUIRE(snakehead::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
-    return "part " + snakehead::to_str(snakehead::get_field(this, &Part::n, &Part::fields_set_, 0,
-                                                            "n"));
+    return snakehead::format("part ",
+                             snakehead::get_field(this, &Part::n, &Part::fields_set_, 0, "n"));
 }
 
 void Part::trace_fields(snakehead::Tracer& t) const
@@ -90,15 +90,15 @@ snakehead::str show(Part* p)
     SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = snakehead::get_field(p, &Part::label, &Part::fields_set_, 1,
-                                                "label") + " / ";
+    snakehead::str tmp_1 = snakehead::get_field(p, &Part::label, &Part::fields_set_, 1, "label");
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, p);
     SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
-    return tmp_1 + snakehead::to_str(snakehead::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
+    return snakehead::format(tmp_1, " / ",
+                             snakehead::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
 }
 
 }  // namespace snk::parts

@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <string_view>
 #include "snakehead/check.hpp"
 
 module item_aug_values;
@@ -135,8 +134,7 @@ void main()
     tags.set("t", old_4);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
-                                                                                             3)));
+    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<12>(snk_roots_, b);
     snakehead::shadow::safe_point();
     b.set(0, 65);

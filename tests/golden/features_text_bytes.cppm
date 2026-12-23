@@ -10,7 +10,6 @@
 // remove, item and slice assignment, del, +=, *=).
 module;
 
-#include <string_view>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

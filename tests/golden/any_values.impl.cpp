@@ -234,7 +234,9 @@ snakehead::str describe(snakehead::Any v)
             snakehead::shadow::root<13>(snk_roots_, describe_2);
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(42);
-            snk_h_comp_42_35.append(snk_h_v_k_42_35 + "=" + describe_2);
+            snk_h_comp_42_35.append(snakehead::format(snk_h_v_k_42_35, "=", describe_2));
+            snakehead::shadow::root<13>(snk_roots_, describe_2);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_v_k_42_35);
             snakehead::shadow::unroot<13>(snk_roots_);
         }
         snakehead::shadow::unroot<10>(snk_roots_);

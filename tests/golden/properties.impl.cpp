@@ -84,7 +84,7 @@ snakehead::str Square::label()
     static constexpr snakehead::Function fn_{"label", "properties.py", 25};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "square " + snakehead::to_str(w);
+    return snakehead::format("square ", w);
 }
 
 void Square::trace_fields(snakehead::Tracer& t) const

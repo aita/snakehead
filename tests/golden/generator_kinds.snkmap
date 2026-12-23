@@ -56,36 +56,36 @@ c 760 792 61 wrapper
 847 66 a = yield "ready"
 865 67 while True:
 872 68 a = yield a.name + " says " + a.sound()
-c 835 897 65 greeter
-954 73 yield from greeter()
-c 941 978 71 dog_greeter
-1018 76 def main() -> None:
-1023 77 g = count(2)
-1035 78 a = next(g, None)
-1042 79 b = next(g, None)
-1049 80 c = next(g, None)
-1057 81 print(a, b, c)
-1061 82 if a is not None:
-1062 83 print("first", a + 1)
-1068 84 if c is None:
-1069 85 print("finished")
-1074 86 w = words()
-1077 87 print(next(w, 0), next(w, 0))
-1098 88 for an in animals():
-1105 89 print(an.name, an.sound())
-1116 88 for an in animals():
-1119 90 for m in mixed():
-1125 91 print("mixed", m)
-1130 90 for m in mixed():
-1133 92 for v in maybe():
-1139 93 print("maybe", v)
-1144 92 for v in maybe():
-1145 94 dg = dog_greeter()
-1148 95 print(next(dg))
-1158 96 print(dg.send(Dog("rex")))
-1170 97 print(dg.send(Dog("max")))
-1182 98 wr = wrapper()
-1185 99 print(next(wr).name)
-1193 100 wr.close()
-1198 101 print("closed")
-f 1019 1200 76 main
+c 835 898 65 greeter
+955 73 yield from greeter()
+c 942 979 71 dog_greeter
+1019 76 def main() -> None:
+1024 77 g = count(2)
+1036 78 a = next(g, None)
+1043 79 b = next(g, None)
+1050 80 c = next(g, None)
+1058 81 print(a, b, c)
+1062 82 if a is not None:
+1063 83 print("first", a + 1)
+1069 84 if c is None:
+1070 85 print("finished")
+1075 86 w = words()
+1078 87 print(next(w, 0), next(w, 0))
+1099 88 for an in animals():
+1106 89 print(an.name, an.sound())
+1117 88 for an in animals():
+1120 90 for m in mixed():
+1126 91 print("mixed", m)
+1131 90 for m in mixed():
+1134 92 for v in maybe():
+1140 93 print("maybe", v)
+1145 92 for v in maybe():
+1146 94 dg = dog_greeter()
+1149 95 print(next(dg))
+1159 96 print(dg.send(Dog("rex")))
+1171 97 print(dg.send(Dog("max")))
+1183 98 wr = wrapper()
+1186 99 print(next(wr).name)
+1194 100 wr.close()
+1199 101 print("closed")
+f 1020 1201 76 main

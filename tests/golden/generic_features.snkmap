@@ -22,55 +22,55 @@ f 92 107 104 pick
 f 114 132 34 largest
 135 42 def describe[S: Shape](s: S) -> str:
 141 43 return s.name + " " + str(s.area())
-f 136 153 42 describe
-156 46 def total[N: int](xs: list[N]) -> int:
-161 47 t = 0
-165 48 for x in xs:
-169 49 t += x
-173 50 return t
-f 157 174 46 total
-177 53 def twice[T: (int, str)](x: T) -> T:
-182 54 return x + x
-f 178 183 53 twice
-186 57 def biggest[T: (int, float, str)](a: T, b: T) -> T:
-191 58 return a if a > b else b
-f 187 192 57 biggest
-195 61 def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:
-200 62 out: list[T] = []
-206 63 for x in xs:
-210 64 out.append(x)
-214 65 while len(out) < n:
-218 66 out.append(fill)
-225 67 return out
-f 196 226 61 pad
-229 70 def first[T](xs: list[T]) -> T:
-234 71 return xs[0]
-f 230 235 70 first
-238 74 def apply[T, U](f: Callable[[T], U], x: T) -> U:
-246 75 return f(x)
-f 239 252 74 apply
-255 79 def count(y: T) -> int:
-271 80 return len(pad(xs, y, len(xs) + 2))
-f 264 278 79 count
-286 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
-291 79 def count(y: T) -> int:
-292 81 return count
-f 287 293 78 counter_of
-296 87 step: Callable[[T], T] = lambda v: f(v)
-f 305 316 87 <lambda>
-324 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
-330 85 out: list[T] = []
-338 86 for x in xs:
-342 87 step: Callable[[T], T] = lambda v: f(v)
-344 88 y = x
-348 89 for _ in range(times):
-371 90 y = step(y)
-379 89 for _ in range(times):
-384 90 y = step(y)
-392 91 out.append(y)
-396 92 return out
-f 326 397 84 map_with
-400 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+f 136 150 42 describe
+153 46 def total[N: int](xs: list[N]) -> int:
+158 47 t = 0
+162 48 for x in xs:
+166 49 t += x
+170 50 return t
+f 154 171 46 total
+174 53 def twice[T: (int, str)](x: T) -> T:
+179 54 return x + x
+f 175 180 53 twice
+183 57 def biggest[T: (int, float, str)](a: T, b: T) -> T:
+188 58 return a if a > b else b
+f 184 189 57 biggest
+192 61 def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:
+197 62 out: list[T] = []
+203 63 for x in xs:
+207 64 out.append(x)
+211 65 while len(out) < n:
+215 66 out.append(fill)
+222 67 return out
+f 193 223 61 pad
+226 70 def first[T](xs: list[T]) -> T:
+231 71 return xs[0]
+f 227 232 70 first
+235 74 def apply[T, U](f: Callable[[T], U], x: T) -> U:
+243 75 return f(x)
+f 236 249 74 apply
+252 79 def count(y: T) -> int:
+268 80 return len(pad(xs, y, len(xs) + 2))
+f 261 275 79 count
+283 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
+288 79 def count(y: T) -> int:
+289 81 return count
+f 284 290 78 counter_of
+293 87 step: Callable[[T], T] = lambda v: f(v)
+f 302 313 87 <lambda>
+321 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
+327 85 out: list[T] = []
+335 86 for x in xs:
+339 87 step: Callable[[T], T] = lambda v: f(v)
+341 88 y = x
+345 89 for _ in range(times):
+368 90 y = step(y)
+376 89 for _ in range(times):
+381 90 y = step(y)
+389 91 out.append(y)
+393 92 return out
+f 323 394 84 map_with
+397 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 0 133 main()
 24 9 def __init__(self, name: str) -> None:

@@ -132,7 +132,7 @@ snakehead::str describe(Mem* m)
     SNK_REQUIRE(snakehead::holds_member<0>(m->base, "field 'base' of 'Mem'", "Reg", "Reg|NoneType"),
                 32);
     snakehead::shadow::safe_point();
-    return "base " + snakehead::to_str((*std::get_if<0>(&m->base)).num);
+    return snakehead::format("base ", (*std::get_if<0>(&m->base)).num);
 }
 
 // L35: def main() -> None:

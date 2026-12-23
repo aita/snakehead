@@ -81,7 +81,7 @@ snakehead::str Shape::describe()
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return name + " with " + snakehead::to_str(sides) + " sides";
+    return snakehead::format(name, " with ", sides, " sides");
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const

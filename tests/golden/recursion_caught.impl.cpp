@@ -89,7 +89,7 @@ snakehead::str Deep::repr_()
     } else {
         snakehead::shadow::root<0>(snk_roots_, value_1 = n);
     }
-    return "Deep" + snakehead::to_str(value_1);
+    return snakehead::format("Deep", value_1);
 }
 
 // L118: def __eq__(self, other: object) -> bool:

@@ -12,7 +12,6 @@
 module;
 
 #include <cstdint>
-#include <string_view>
 #include "snakehead/check.hpp"
 
 module memory_sizes;
@@ -31,8 +30,8 @@ snakehead::Int small_repeats()
     snakehead::list<double> row = snakehead::list<double>{0.5} * 4;
     SNK_ROOTS(depth_.context(), snakehead::list<double>);
     snakehead::shadow::root<0>(snk_roots_, row);
-    return snakehead::len(row).value() + snakehead::len(snakehead::str("-") * 3).value() + snakehead::len(2 * snakehead::bytes(std::string_view("ab",
-                                                                                                                                                2))).value();
+    return snakehead::len(row).value() + snakehead::len(snakehead::str("-") * 3).value() +
+           snakehead::len(2 * snakehead::bytes_literal<"ab">()).value();
 }
 
 // L16: def show(what: str, e: Exception) -> None:
@@ -249,7 +248,7 @@ void byte_seqs(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::len(snakehead::bytes(std::string_view("a", 1)) * n));
+            snakehead::print(snakehead::len(snakehead::bytes_literal<"a">() * n));
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
@@ -261,8 +260,7 @@ void byte_seqs(snakehead::Int n)
     SNK_PASS
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::len(snakehead::bytes(std::string_view("ab",
-                                                                              2)) * std::int64_t{4611686018427387904}));
+            snakehead::print(snakehead::len(snakehead::bytes_literal<"ab">() * std::int64_t{4611686018427387904}));
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
@@ -274,8 +272,7 @@ void byte_seqs(snakehead::Int n)
     SNK_PASS
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::len(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab",
-                                                                                                            2))) * std::int64_t{4611686018427387904}));
+            snakehead::print(snakehead::len(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()) * std::int64_t{4611686018427387904}));
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
@@ -285,8 +282,7 @@ void byte_seqs(snakehead::Int n)
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("xyz",
-                                                                                              3)));
+    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"xyz">());
     snakehead::shadow::root<1>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -299,8 +295,7 @@ void byte_seqs(snakehead::Int n)
             SNK_CHECK(98);
         }));
     SNK_PASS
-    snakehead::print(ba,
-                     snakehead::bytes(std::string_view("", 0)) * n == snakehead::bytes(std::string_view("", 0)));
+    snakehead::print(ba, snakehead::bytes_literal<"">() * n == snakehead::bytes_literal<"">());
     snakehead::shadow::root<1>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     snakehead::try_(

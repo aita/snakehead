@@ -47,11 +47,11 @@ snakehead::str Node::describe()
     SNK_ROOTS(depth_.context(), snakehead::str);
     if (next != nullptr) {
         // L23: return self.name + "->" + self.next.name
-        snakehead::str tmp_1 = name + "->";
+        snakehead::str tmp_1 = name;
         snakehead::shadow::root<0>(snk_roots_, tmp_1);
         SNK_REQUIRE(snakehead::not_none_attr_ok(next, "name"), 23);
         snakehead::shadow::safe_point();
-        return tmp_1 + snakehead::not_none(next)->name;
+        return snakehead::format(tmp_1, "->", snakehead::not_none(next)->name);
     }
     return name + "->end";
 }
@@ -67,7 +67,7 @@ snakehead::str Node::value_text()
         SNK_REQUIRE(snakehead::holds_member<0>(value, "field 'value' of 'Node'", "int", "int|str|NoneType"),
                     28);
         snakehead::shadow::safe_point();
-        return "int " + snakehead::to_str(*std::get_if<0>(&value) + 1);
+        return snakehead::format("int ", *std::get_if<0>(&value) + 1);
     } else {
         if (value.index() == 1) {
             // L30: return "str " + self.value.upper()
@@ -149,7 +149,7 @@ snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 0) {
-        return "number " + snakehead::to_str(*std::get_if<0>(&x));
+        return snakehead::format("number ", *std::get_if<0>(&x));
     }
     snakehead::shadow::safe_point();
     return "text " + *std::get_if<1>(&x);

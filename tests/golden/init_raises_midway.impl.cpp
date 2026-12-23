@@ -287,7 +287,7 @@ void main()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::snk::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
+                    ::snk::init_raises_midway::build(snakehead::format("s", i),
                                                      snakehead::mod64(i, 40), seen);
                     SNK_CHECK(65);
                 },

@@ -421,25 +421,19 @@ snakehead::str named_text(Named* x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L44: return str(x) + " " + f"{x}" + " " + format(x, "")
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::str _str_1 = x->str_();
     snakehead::shadow::root<1>(snk_roots_, _str_1);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     snakehead::str _format_1 = x->format_("");
+    snakehead::shadow::root<2>(snk_roots_, _format_1);
     SNK_CHECK(44);
-    snakehead::str tmp_1 = _str_1 + " " + snakehead::format(_format_1) + " ";
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::str _format_2 = x->format_("");
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(44);
-    snakehead::str tmp_2 = snakehead::format(_format_2);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(_str_1, " ", _format_1, " ", _format_2);
 }
 
 // L47: def tagged_text(x: Tagged) -> str:
@@ -450,16 +444,15 @@ snakehead::str tagged_text(Tagged* x)
     SNK_ENTER();
     // L48: return str(x) + " " + repr(x) + " " + f"{x!r} {x!s} {x}"
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::str _str_1 = x->str_();
     snakehead::shadow::root<1>(snk_roots_, _str_1);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = _str_1 + " " + snakehead::str(repr_text(x)) + " ";
+    snakehead::str tmp_1 = snakehead::str(repr_text(x));
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::str(repr_text(x));
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
@@ -471,14 +464,7 @@ snakehead::str tagged_text(Tagged* x)
     snakehead::str _format_2 = x->format_("");
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(48);
-    snakehead::str tmp_3 = snakehead::format(tmp_2, " ", _format_1, " ", _format_2);
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<4>(snk_roots_, _format_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_3;
+    return snakehead::format(_str_1, " ", tmp_1, " ", tmp_2, " ", _format_1, " ", _format_2);
 }
 
 // L67: def root_text(x: Root) -> str:
@@ -489,7 +475,7 @@ snakehead::str root_text(Root* x)
     SNK_ENTER();
     // L68: return f"{x} {x!r} {x!s} " + str(x) + " " + repr(x) + " " + format(x, "")
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::str _format_1 = x->format_("");
     snakehead::shadow::root<1>(snk_roots_, _format_1);
@@ -500,30 +486,20 @@ snakehead::str root_text(Root* x)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
     snakehead::str _format_2 = x->format_("");
+    snakehead::shadow::root<3>(snk_roots_, _format_2);
     SNK_CHECK(68);
-    snakehead::str tmp_2 = snakehead::format(_format_1, " ", tmp_1, " ", _format_2, " ");
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<1>(snk_roots_, _format_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::str _str_1 = x->str_();
     snakehead::shadow::root<4>(snk_roots_, _str_1);
     SNK_CHECK(68);
-    snakehead::str tmp_3 = tmp_2 + _str_1 + " " + snakehead::str(repr_text(x)) + " ";
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::str tmp_2 = snakehead::str(repr_text(x));
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str _format_3 = x->format_("");
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(68);
-    snakehead::str tmp_4 = snakehead::format(_format_3);
-    snakehead::shadow::root<6>(snk_roots_, tmp_4);
-    snakehead::shadow::safe_point();
-    return tmp_3 + tmp_4;
+    return snakehead::format(_format_1, " ", tmp_1, " ", _format_2, " ", _str_1, " ", tmp_2, " ",
+                             _format_3);
 }
 
 // L71: def show_root(x: Root) -> None:
@@ -555,33 +531,22 @@ snakehead::str money_text(Money* x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L96: return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::str _format_1 = x->format_("");
     snakehead::shadow::root<1>(snk_roots_, _format_1);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = snakehead::format(_format_1, "|");
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, _format_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::str _format_2 = x->format_("");
+    snakehead::shadow::root<2>(snk_roots_, _format_2);
     SNK_CHECK(96);
-    snakehead::str tmp_2 = snakehead::format(_format_2);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
     snakehead::str _format_3 = x->format_("");
+    snakehead::shadow::root<3>(snk_roots_, _format_3);
     SNK_CHECK(96);
-    snakehead::str tmp_3 = tmp_1 + tmp_2 + "|" + snakehead::format(_format_3) + "|";
-    snakehead::shadow::root<4>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::str _str_1 = x->str_();
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(96);
-    return tmp_3 + _str_1;
+    return snakehead::format(_format_1, "|", _format_2, "|", _format_3, "|", _str_1);
 }
 
 // L99: def euros_text(x: Euros, spec: str) -> str:
@@ -592,7 +557,7 @@ snakehead::str euros_text(Euros* x, snakehead::str spec)
     SNK_ENTER();
     // L100: return f"{x:.2f}|{x:>10.1f}|" + format(x, ".3f") + "|" + format(x, spec) + f"|{x:{spec}}|{x}"
     SNK_ROOTS(depth_.context(), decltype(x), decltype(spec), snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, spec);
     snakehead::str _format_1 = x->format_(".2f");
@@ -600,31 +565,18 @@ snakehead::str euros_text(Euros* x, snakehead::str spec)
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::str _format_2 = x->format_(">10.1f");
+    snakehead::shadow::root<3>(snk_roots_, _format_2);
     SNK_CHECK(100);
-    snakehead::str tmp_1 = snakehead::format(_format_1, "|", _format_2, "|");
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<2>(snk_roots_, _format_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::str _format_3 = x->format_(".3f");
+    snakehead::shadow::root<4>(snk_roots_, _format_3);
     SNK_CHECK(100);
-    snakehead::str tmp_2 = tmp_1 + snakehead::format(_format_3) + "|";
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::str _format_4 = x->format_(snakehead::format(spec));
     snakehead::shadow::root<5>(snk_roots_, _format_4);
     snakehead::shadow::root<1>(snk_roots_, spec);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_3 = tmp_2 + snakehead::format(_format_4);
-    snakehead::shadow::root<6>(snk_roots_, tmp_3);
-    snakehead::shadow::root<5>(snk_roots_, _format_4);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::str _format_5 = x->format_(snakehead::format(spec));
-    snakehead::shadow::root<7>(snk_roots_, _format_5);
+    snakehead::shadow::root<6>(snk_roots_, _format_5);
     snakehead::shadow::root<1>(snk_roots_, spec);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(100);
@@ -632,7 +584,8 @@ snakehead::str euros_text(Euros* x, snakehead::str spec)
     snakehead::str _format_6 = x->format_("");
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(100);
-    return tmp_3 + snakehead::format("|", _format_5, "|", _format_6);
+    return snakehead::format(_format_1, "|", _format_2, "|", _format_3, "|", _format_4, "|",
+                             _format_5, "|", _format_6);
 }
 
 // L115: def point_text(p: Point) -> str:
@@ -642,24 +595,20 @@ snakehead::str point_text(Point* p)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L116: return str(p) + " / " + repr(p) + " / " + f"{p}"
-    SNK_ROOTS(depth_.context(), decltype(p), snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(p), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::str _str_1 = p->str_();
     snakehead::shadow::root<1>(snk_roots_, _str_1);
     SNK_CHECK(116);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = _str_1 + " / " + snakehead::str(repr_text(p)) + " / ";
+    snakehead::str tmp_1 = snakehead::str(repr_text(p));
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str _format_1 = p->format_("");
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(116);
-    snakehead::str tmp_2 = snakehead::format(_format_1);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    return tmp_1 + tmp_2;
+    return snakehead::format(_str_1, " / ", tmp_1, " / ", _format_1);
 }
 
 // L135: def maybe(x: Root | None) -> None:
@@ -1038,7 +987,7 @@ snakehead::str Color_repr_(Color self)
     static constexpr snakehead::Function fn_{"Color_repr_", "str_repr_family.py", 124};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "<color " + snakehead::str(enum_name_(self)).lower() + ">";
+    return snakehead::format("<color ", snakehead::str(enum_name_(self)).lower(), ">");
 }
 
 // L131: def __str__(self) -> str:

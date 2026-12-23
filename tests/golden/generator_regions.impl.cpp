@@ -724,7 +724,7 @@ bool in_clauses::body_1(snakehead::str& out)
             e = snakehead::take_raised<Stop>();
             snakehead::generator_handle(this, e, hprev_2);
             // L84: yield "except " + str(e.code)
-            out = "except " + snakehead::to_str(e->code);
+            out = snakehead::format("except ", e->code);
             tstate_1 = 2;
             return true;
         case 2:;

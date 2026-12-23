@@ -36,7 +36,7 @@ snakehead check --opts app.py                 # what they rewrite, and what they
 Before it writes C++ or bytecode, the compiler rewrites the checked program where that is cheaper and
 does the same ([design/hir-opt.md](design/hir-opt.md)), in every profile: `sum([x * x for x in xs])`
 builds no list, a branch no constant condition reaches is dropped. `--no-opt` turns the rewrites off,
-`--no-opt=NAME,...` the named ones (`simplify`, `fuse`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
+`--no-opt=NAME,...` the named ones (`simplify`, `fuse`, `concat`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
 same in the environment, and `build(opt=False)`, or `build(opt=["simplify"])` for some alone, in
 `snakehead.build`. The command line is over the environment, which is over the project file.
 Neither the output of a program nor whether it is accepted (`@noalloc` and `@noraise` judge it as

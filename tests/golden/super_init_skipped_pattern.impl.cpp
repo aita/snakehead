@@ -236,7 +236,7 @@ snakehead::str first(std::variant<Say*, snakehead::Int> v)
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
-        return "say " + snakehead::to_str(m);
+        return snakehead::format("say ", m);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
         if (v.index() == 1) {
@@ -268,7 +268,7 @@ snakehead::str last(Say* v)
             snakehead::shadow::root<1>(snk_roots_, m);
             snakehead::shadow::root<0>(snk_roots_, v);
             snakehead::shadow::safe_point();
-            return "say " + snakehead::to_str(m);
+            return snakehead::format("say ", m);
         } else {
             snakehead::shadow::root<0>(snk_roots_, v);
         }
@@ -309,7 +309,7 @@ snakehead::str again(Say* v)
         snakehead::shadow::root<1>(snk_roots_, m);
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
-        return "say " + snakehead::to_str(m);
+        return snakehead::format("say ", m);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
         return "a Say all the same";
@@ -345,7 +345,7 @@ snakehead::str of_any(snakehead::Any v)
             snakehead::shadow::root<1>(snk_roots_, snk_h_part_object_64_13);
             snakehead::shadow::safe_point();
             snk_h_matched_63_4 = true;
-            return "say " + snakehead::to_str(m);
+            return snakehead::format("say ", m);
         } else {
             snakehead::shadow::root<1>(snk_roots_, snk_h_part_object_64_13);
         }

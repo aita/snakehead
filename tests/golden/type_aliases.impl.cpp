@@ -97,7 +97,7 @@ snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.index() == 0) {
-        return "int " + snakehead::to_str(*std::get_if<0>(&x));
+        return snakehead::format("int ", *std::get_if<0>(&x));
     }
     snakehead::shadow::safe_point();
     return "str " + *std::get_if<1>(&x);

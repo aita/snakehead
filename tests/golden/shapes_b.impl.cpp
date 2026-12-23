@@ -57,7 +57,7 @@ snakehead::str label(::snk::shapes_a::Shape* s)
     static constexpr snakehead::Function fn_{"label", "shapes_b.py", 17};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "shape #" + snakehead::to_str(::snk::shapes_a::count);
+    return snakehead::format("shape #", ::snk::shapes_a::count);
 }
 
 // shapes_b.py's top, which the initialisation runs.

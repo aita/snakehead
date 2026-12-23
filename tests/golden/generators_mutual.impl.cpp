@@ -168,7 +168,7 @@ bool walk_group::body_1(snakehead::str& out)
     switch (tstate_1) {
     case 0:
         // L32: yield "  " * depth + "group " + g.name
-        out = snakehead::str("  ") * depth + "group " + g->name;
+        out = snakehead::format(snakehead::str("  ") * depth, "group ", g->name);
         tstate_1 = 1;
         return true;
     case 1:;
@@ -446,7 +446,7 @@ bool walk_item::snk_h_step(snakehead::str& out)
     case 0:
         // L41: yield "  " * depth + "item " + it.name
         snakehead::shadow::root<1>(snk_roots_,
-                                   out = snakehead::str("  ") * depth + "item " + it->name);
+                                   out = snakehead::format(snakehead::str("  ") * depth, "item ", it->name));
         snakehead::shadow::safe_point();
         state = 1;
         return true;

@@ -23,38 +23,38 @@ f 57 69 14 describe
 f 86 99 19 __init__
 102 24 def describe(self) -> str:
 110 25 return "maybe " + str(self.n) + " " + str(self.ready)
-f 103 115 24 describe
-132 29 def __init__(self, tries: int) -> None:
-140 30 self.tries = tries
-145 31 for i in range(tries):
-171 32 super().__init__(i * 10)
-178 31 for i in range(tries):
-182 32 super().__init__(i * 10)
-f 133 187 29 __init__
-190 34 def describe(self) -> str:
-198 35 return "retry " + str(self.n)
-f 191 203 34 describe
-220 39 def __init__(self) -> None:
-225 40 self.n = 7
-f 221 226 39 __init__
-242 44 def __init__(self) -> None:
-247 45 self.extra = 1
-f 243 248 44 __init__
-265 48 def show(b: Base) -> str:
-273 49 return b.label + " / " + str(b.n)
-f 266 285 48 show
-288 52 def main() -> None:
-308 53 m = Maybe(3, True)
-313 54 print(show(m), m.ready)
-319 55 print(Maybe(4, False).ready)
-326 56 r = Retry(3)
-331 57 print(show(r), r.tries)
-337 58 print(show(Base(5)))
-346 59 b = Bare()
-351 60 print(b.n)
-357 61 b.label = "set later"
-362 62 print(show(b))
-367 63 nv = Never()
-371 64 print(nv.extra)
-374 65 print(nv.n)
-f 289 381 52 main
+f 103 116 24 describe
+133 29 def __init__(self, tries: int) -> None:
+141 30 self.tries = tries
+146 31 for i in range(tries):
+172 32 super().__init__(i * 10)
+179 31 for i in range(tries):
+183 32 super().__init__(i * 10)
+f 134 188 29 __init__
+191 34 def describe(self) -> str:
+199 35 return "retry " + str(self.n)
+f 192 204 34 describe
+221 39 def __init__(self) -> None:
+226 40 self.n = 7
+f 222 227 39 __init__
+243 44 def __init__(self) -> None:
+248 45 self.extra = 1
+f 244 249 44 __init__
+266 48 def show(b: Base) -> str:
+274 49 return b.label + " / " + str(b.n)
+f 267 286 48 show
+289 52 def main() -> None:
+309 53 m = Maybe(3, True)
+314 54 print(show(m), m.ready)
+320 55 print(Maybe(4, False).ready)
+327 56 r = Retry(3)
+332 57 print(show(r), r.tries)
+338 58 print(show(Base(5)))
+347 59 b = Bare()
+352 60 print(b.n)
+358 61 b.label = "set later"
+363 62 print(show(b))
+368 63 nv = Never()
+372 64 print(nv.extra)
+375 65 print(nv.n)
+f 290 382 52 main

@@ -364,7 +364,7 @@ snakehead::str Named::repr_()
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "Named(" + n + ")";
+    return snakehead::format("Named(", n, ")");
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const
@@ -470,7 +470,7 @@ snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate>
             return "never";
         }
         snakehead::shadow::safe_point();
-        return s + snakehead::to_str(*std::get_if<0>(&n) + *std::get_if<0>(&u));
+        return snakehead::format(s, *std::get_if<0>(&n) + *std::get_if<0>(&u));
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);

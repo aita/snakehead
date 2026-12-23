@@ -9,23 +9,23 @@ file protocols.cppm protocols.py
 202 67 class Scene:
 218 76 def describe(s: Shape) -> str:
 224 77 return s.name + " " + str(s.area())
-f 219 236 76 describe
-239 80 def label(n: Named) -> str:
-244 81 return "<" + n.name + ">"
-f 240 245 80 label
-248 84 def grow(s: Shape) -> Shape:
-255 85 s.scale(2.0)
-258 86 s.name = s.name.upper()
-261 87 return s
-f 249 262 84 grow
-268 97 def safe_area(s: Shape) -> float:
-274 98 try:
-278 99 return s.area()
-l 275 281
-283 101 return -1.0
-l 282 284
-285 98 try:
-f 269 287 97 safe_area
+f 219 233 76 describe
+236 80 def label(n: Named) -> str:
+243 81 return "<" + n.name + ">"
+f 237 244 80 label
+247 84 def grow(s: Shape) -> Shape:
+254 85 s.scale(2.0)
+257 86 s.name = s.name.upper()
+260 87 return s
+f 248 261 84 grow
+267 97 def safe_area(s: Shape) -> float:
+273 98 try:
+277 99 return s.area()
+l 274 280
+282 101 return -1.0
+l 281 283
+284 98 try:
+f 268 286 97 safe_area
 file protocols.impl.cpp protocols.py
 0 122 main()
 30 24 def __init__(self, side: float) -> None:

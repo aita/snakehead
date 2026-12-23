@@ -204,7 +204,8 @@ void Named::init_()
     snakehead::shadow::root<1>(snk_roots_, _str_1);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
-    text = snakehead::stored<snakehead::str>(this, "<" + _str_1 + ">");
+    text = snakehead::stored<snakehead::str>(this, snakehead::format("<", _str_1, ">"));
+    snakehead::shadow::root<1>(snk_roots_, _str_1);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();

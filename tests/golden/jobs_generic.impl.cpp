@@ -33,7 +33,7 @@ snakehead::str label(snakehead::Int n)
     static constexpr snakehead::Function fn_{"label", "jobs_generic.py", 28};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "n" + snakehead::to_str(n);
+    return snakehead::format("n", n);
 }
 
 // L32: def main() -> None:

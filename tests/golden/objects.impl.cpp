@@ -36,7 +36,7 @@ snakehead::str Shape::describe()
     static constexpr snakehead::Function fn_{"describe", "objects.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return name + " with " + snakehead::to_str(sides) + " sides";
+    return snakehead::format(name, " with ", sides, " sides");
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -111,7 +111,7 @@ snakehead::str Labelled::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "<" + label + ">";
+    return snakehead::format("<", label, ">");
 }
 
 // L35: def __repr__(self) -> str:
@@ -124,7 +124,7 @@ snakehead::str Labelled::repr_()
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return "Labelled(" + snakehead::repr(label) + ")";
+    return snakehead::format("Labelled(", snakehead::repr(label), ")");
 }
 
 void Labelled::trace_fields(snakehead::Tracer& t) const

@@ -205,7 +205,7 @@ void plain()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_,
-                                       a = snakehead::init(snakehead::make<Acc>(), snakehead::own::add<1>(a->n * 2, snakehead::Int(i)), a->name + snakehead::to_str(snakehead::Int(i))));
+                                       a = snakehead::init(snakehead::make<Acc>(), snakehead::own::add<1>(a->n * 2, snakehead::Int(i)), snakehead::format(a->name, i)));
             SNK_CHECK(48);
             snakehead::print(a->n, a->name);
         }

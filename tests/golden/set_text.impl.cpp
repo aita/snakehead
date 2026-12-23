@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <string_view>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -154,7 +153,7 @@ void main()
     snakehead::print(snakehead::set_constant<double>({1.5, 2.0, -0.0, 1e300}),
                      snakehead::set_constant<bool>({true, false, true}),
                      snakehead::set_constant<snakehead::str>({"b", "a", "cc", "é"}),
-                     snakehead::set_constant<snakehead::bytes>({snakehead::bytes(std::string_view("x", 1)), snakehead::bytes(std::string_view("yy", 2)), snakehead::bytes(std::string_view("z", 1))}));
+                     snakehead::set_constant<snakehead::bytes>({snakehead::bytes_literal<"x">(), snakehead::bytes_literal<"yy">(), snakehead::bytes_literal<"z">()}));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::set_constant<std::pair<snakehead::Int,
                      snakehead::str>>({std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{2, "b"}, std::pair<snakehead::Int, snakehead::str>{0, "c"}}),

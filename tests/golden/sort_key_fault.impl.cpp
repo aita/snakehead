@@ -81,7 +81,7 @@ snakehead::str lambda_closure_1::operator()(snakehead::str v)
     SNK_REQUIRE(snakehead::floordiv64(10, snakehead::len(v).value() - 2, floordiv64_1), 37);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::safe_point();
-    return v + snakehead::to_str(snakehead::Int(floordiv64_1));
+    return snakehead::format(v, floordiv64_1);
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}

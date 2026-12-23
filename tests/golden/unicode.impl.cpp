@@ -109,8 +109,10 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
             SNK_CHECK(32);
             {
                 auto&& snk_held_2 = snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ",
-                                                                    "AΣ" + ch, "a" + ch + "b"};
+                                                                    "AΣ" + ch,
+                                                                    snakehead::format("a", ch, "b")};
                 snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+                snakehead::shadow::root<3>(snk_roots_, ch);
                 for (snakehead::str s : snk_held_2) {
                     snakehead::shadow::root<5>(snk_roots_, s);
                     snakehead::shadow::safe_point();

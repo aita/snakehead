@@ -347,7 +347,7 @@ snakehead::str shape_name(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(72);
         snakehead::shadow::safe_point();
-        snakehead::str tmp_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1)) + " ";
+        snakehead::str tmp_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1));
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<1>(snk_roots_);
@@ -357,7 +357,7 @@ snakehead::str shape_name(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(72);
         snakehead::shadow::safe_point();
-        return tmp_2 + tmp_3->name;
+        return snakehead::format(tmp_2, " ", tmp_3->name);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }

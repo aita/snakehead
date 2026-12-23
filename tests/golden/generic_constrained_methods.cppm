@@ -124,7 +124,7 @@ template <> inline snakehead::str Calc::label<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"label", "generic_constrained_methods.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::to_str(x) + "!";
+    return snakehead::format(x, "!");
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
 template <> inline snakehead::Int Calc::last_of<snakehead::Int>(snakehead::list<snakehead::Int> xs)

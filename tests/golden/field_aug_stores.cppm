@@ -9,7 +9,6 @@
 // mutable one (a list, a bytearray) changes in place, so an alias sees the change.
 module;
 
-#include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
 

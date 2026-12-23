@@ -124,7 +124,7 @@ snakehead::str enum_case()
     snakehead::shadow::root<0>(snk_roots_, Suit_str_1);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    return Suit_str_1 + " " + snakehead::to_str(snakehead::Int(Suit_str_));
+    return snakehead::format(Suit_str_1, " ", Suit_str_);
 }
 
 // L27: def generator_case() -> int:

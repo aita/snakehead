@@ -438,7 +438,8 @@ snakehead::str Color_mix(Color self, Color other)
     static constexpr snakehead::Function fn_{"Color_mix", "enum_features.py", 46};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::str(enum_name_(self)) + "+" + snakehead::str(enum_name_(other));
+    return snakehead::format(snakehead::str(enum_name_(self)), "+",
+                             snakehead::str(enum_name_(other)));
 }
 
 // L54: def __str__(self) -> str:
@@ -456,7 +457,7 @@ snakehead::str Suit_repr_(Suit self)
     static constexpr snakehead::Function fn_{"Suit_repr_", "enum_features.py", 57};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "Suit(" + enum_value_(self) + ")";
+    return snakehead::format("Suit(", enum_value_(self), ")");
 }
 
 }  // namespace snk::enum_features

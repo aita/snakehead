@@ -26,18 +26,18 @@ file skipped.impl.cpp skipped.py
 f 25 37 10 __init__
 40 15 def describe(self) -> str:
 48 16 return "maybe " + str(self.n)
-f 41 54 15 describe
-73 20 def __init__(self) -> None:
-78 21 self.n = 3
-f 74 79 20 __init__
-96 24 def main() -> None:
-113 25 print(show(Maybe(2, True)), show(Part(1)))
-132 26 m = Maybe(5, False)
-136 27 print(m.ready)
-138 28 m.label = "set later"
-142 29 m.n = 6
-146 30 print(show(m))
-151 31 o = Own()
-156 32 print(o.n)
-164 33 print(show(o))
-f 97 169 24 main
+f 41 53 15 describe
+72 20 def __init__(self) -> None:
+77 21 self.n = 3
+f 73 78 20 __init__
+95 24 def main() -> None:
+112 25 print(show(Maybe(2, True)), show(Part(1)))
+131 26 m = Maybe(5, False)
+135 27 print(m.ready)
+137 28 m.label = "set later"
+141 29 m.n = 6
+145 30 print(show(m))
+150 31 o = Own()
+155 32 print(o.n)
+163 33 print(show(o))
+f 96 168 24 main

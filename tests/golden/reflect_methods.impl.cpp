@@ -50,10 +50,9 @@ snakehead::str Shape::describe(snakehead::str prefix, snakehead::Int n)
     static constexpr snakehead::Function fn_{"describe", "reflect_methods.py", 18};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(prefix), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, prefix);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    return prefix + snakehead::to_str(n * size);
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
+    return snakehead::format(prefix, n * size);
 }
 
 // L21: def reset(self) -> None:
@@ -144,39 +143,39 @@ void call0(Shape* s, snakehead::str name)
                 snakehead::shadow::safe_point();
             } else if (snk_h_rmeth_name_39_12 == "describe") {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' is not a () -> int"))),
                           39);
             } else if (snk_h_rmeth_name_39_12 == "double") {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'double' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'double' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' is not a method"))),
                           39);
             } else if (snk_h_rmeth_name_39_12 == "reset") {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' is not a () -> int"))),
                           39);
             } else if (snk_h_rmeth_name_39_12 == "scaled") {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'scaled' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'scaled' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' is not a () -> int"))),
                           39);
             } else if (snk_h_rmeth_name_39_12 == "size") {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'size' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'size' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' is not a method"))),
                           39);
             } else if (snk_h_rmeth_name_39_12 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_39_12)) {
                     snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_obj_39_12);
                     // L39: reflect.method(s, name, int)
-                    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' is not a () -> int")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'diagonal' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' is not a () -> int"))),
                               39);
                 } else {
                     snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_obj_39_12);
                     // L39: reflect.method(s, name, int)
-                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' object has no attribute '" + snk_h_rmeth_name_39_12 + "'")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' object has no attribute '", snk_h_rmeth_name_39_12, "'"))),
                               39);
                 }
             } else {
                 // L39: reflect.method(s, name, int)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' object has no attribute '" + snk_h_rmeth_name_39_12 + "'")),
+                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)), "' object has no attribute '", snk_h_rmeth_name_39_12, "'"))),
                           39);
             }
             snakehead::shadow::unroot<4>(snk_roots_);
@@ -237,19 +236,19 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_name_49_35);
     if (snk_h_rmeth_name_49_35 == "area") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'area' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' is not a (int) -> int")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'area' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' is not a (int) -> int"))),
                   49);
     } else if (snk_h_rmeth_name_49_35 == "describe") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' is not a (int) -> int")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' is not a (int) -> int"))),
                   49);
     } else if (snk_h_rmeth_name_49_35 == "double") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'double' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' is not a method")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'double' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' is not a method"))),
                   49);
     } else if (snk_h_rmeth_name_49_35 == "reset") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' is not a (int) -> int")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' is not a (int) -> int"))),
                   49);
     } else if (snk_h_rmeth_name_49_35 == "scaled") {
         snakehead::shadow::root<1>(snk_roots_,
@@ -258,23 +257,23 @@ void main()
         snakehead::shadow::safe_point();
     } else if (snk_h_rmeth_name_49_35 == "size") {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'size' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' is not a method")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'size' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' is not a method"))),
                   49);
     } else if (snk_h_rmeth_name_49_35 == "diagonal") {
         if (snakehead::is<Square>(snk_h_rmeth_obj_49_35)) {
             snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_obj_49_35);
             // L49: reflect.method(s, "scaled", int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' is not a (int) -> int")),
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'diagonal' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' is not a (int) -> int"))),
                       49);
         } else {
             snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_obj_49_35);
             // L49: reflect.method(s, "scaled", int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' object has no attribute '" + snk_h_rmeth_name_49_35 + "'")),
+            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' object has no attribute '", snk_h_rmeth_name_49_35, "'"))),
                       49);
         }
     } else {
         // L49: reflect.method(s, "scaled", int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' object has no attribute '" + snk_h_rmeth_name_49_35 + "'")),
+        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)), "' object has no attribute '", snk_h_rmeth_name_49_35, "'"))),
                   49);
     }
     snakehead::fn<snakehead::Int(snakehead::Int)> f = snk_h_rmeth_value_49_35;
@@ -296,7 +295,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_h_rmeth_name_51_8);
     if (snk_h_rmeth_name_51_8 == "area") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'area' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' is not a (str, int) -> str")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'area' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' is not a (str, int) -> str"))),
                   51);
     } else if (snk_h_rmeth_name_51_8 == "describe") {
         snakehead::shadow::root<6>(snk_roots_,
@@ -305,35 +304,35 @@ void main()
         snakehead::shadow::safe_point();
     } else if (snk_h_rmeth_name_51_8 == "double") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'double' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' is not a method")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'double' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' is not a method"))),
                   51);
     } else if (snk_h_rmeth_name_51_8 == "reset") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' is not a (str, int) -> str")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' is not a (str, int) -> str"))),
                   51);
     } else if (snk_h_rmeth_name_51_8 == "scaled") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'scaled' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' is not a (str, int) -> str")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'scaled' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' is not a (str, int) -> str"))),
                   51);
     } else if (snk_h_rmeth_name_51_8 == "size") {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'size' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' is not a method")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'size' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' is not a method"))),
                   51);
     } else if (snk_h_rmeth_name_51_8 == "diagonal") {
         if (snakehead::is<Square>(snk_h_rmeth_obj_51_8)) {
             snakehead::shadow::root<7>(snk_roots_, snk_h_rmeth_obj_51_8);
             // L51: reflect.method(s, "describe", str, str, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' is not a (str, int) -> str")),
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'diagonal' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' is not a (str, int) -> str"))),
                       51);
         } else {
             snakehead::shadow::root<7>(snk_roots_, snk_h_rmeth_obj_51_8);
             // L51: reflect.method(s, "describe", str, str, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' object has no attribute '" + snk_h_rmeth_name_51_8 + "'")),
+            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' object has no attribute '", snk_h_rmeth_name_51_8, "'"))),
                       51);
         }
     } else {
         // L51: reflect.method(s, "describe", str, str, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' object has no attribute '" + snk_h_rmeth_name_51_8 + "'")),
+        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)), "' object has no attribute '", snk_h_rmeth_name_51_8, "'"))),
                   51);
     }
     snakehead::fn<snakehead::str(snakehead::str, snakehead::Int)> d = snk_h_rmeth_value_51_8;
@@ -370,27 +369,27 @@ void main()
             snakehead::shadow::root<15>(snk_roots_, snk_h_rmeth_name_56_12);
             if (snk_h_rmeth_name_56_12 == "area") {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'area' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'area' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' is not a () -> float"))),
                           56);
             } else if (snk_h_rmeth_name_56_12 == "describe") {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' is not a () -> float"))),
                           56);
             } else if (snk_h_rmeth_name_56_12 == "double") {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'double' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'double' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' is not a method"))),
                           56);
             } else if (snk_h_rmeth_name_56_12 == "reset") {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' is not a () -> float"))),
                           56);
             } else if (snk_h_rmeth_name_56_12 == "scaled") {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'scaled' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'scaled' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' is not a () -> float"))),
                           56);
             } else if (snk_h_rmeth_name_56_12 == "size") {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'size' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'size' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' is not a method"))),
                           56);
             } else if (snk_h_rmeth_name_56_12 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_56_12)) {
@@ -407,13 +406,13 @@ void main()
                 } else {
                     snakehead::shadow::root<14>(snk_roots_, snk_h_rmeth_obj_56_12);
                     // L56: reflect.method(s, "diagonal", float)
-                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' object has no attribute '" + snk_h_rmeth_name_56_12 + "'")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' object has no attribute '", snk_h_rmeth_name_56_12, "'"))),
                               56);
                 }
                 snakehead::shadow::safe_point();
             } else {
                 // L56: reflect.method(s, "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' object has no attribute '" + snk_h_rmeth_name_56_12 + "'")),
+                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)), "' object has no attribute '", snk_h_rmeth_name_56_12, "'"))),
                           56);
             }
             snakehead::shadow::unroot<15>(snk_roots_);
@@ -447,27 +446,27 @@ void main()
             snakehead::shadow::root<19>(snk_roots_, snk_h_rmeth_name_61_8);
             if (snk_h_rmeth_name_61_8 == "area") {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'area' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'area' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' is not a () -> float"))),
                           61);
             } else if (snk_h_rmeth_name_61_8 == "describe") {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' is not a () -> float"))),
                           61);
             } else if (snk_h_rmeth_name_61_8 == "double") {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'double' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'double' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' is not a method"))),
                           61);
             } else if (snk_h_rmeth_name_61_8 == "reset") {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' is not a () -> float"))),
                           61);
             } else if (snk_h_rmeth_name_61_8 == "scaled") {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'scaled' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' is not a () -> float")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'scaled' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' is not a () -> float"))),
                           61);
             } else if (snk_h_rmeth_name_61_8 == "size") {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'size' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'size' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' is not a method"))),
                           61);
             } else if (snk_h_rmeth_name_61_8 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_61_8)) {
@@ -484,13 +483,13 @@ void main()
                 } else {
                     snakehead::shadow::root<18>(snk_roots_, snk_h_rmeth_obj_61_8);
                     // L61: reflect.method(Shape(2), "diagonal", float)
-                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' object has no attribute '" + snk_h_rmeth_name_61_8 + "'")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' object has no attribute '", snk_h_rmeth_name_61_8, "'"))),
                               61);
                 }
                 snakehead::shadow::safe_point();
             } else {
                 // L61: reflect.method(Shape(2), "diagonal", float)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' object has no attribute '" + snk_h_rmeth_name_61_8 + "'")),
+                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)), "' object has no attribute '", snk_h_rmeth_name_61_8, "'"))),
                           61);
             }
             snakehead::shadow::unroot<19>(snk_roots_);
@@ -511,15 +510,15 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, snk_h_rmeth_name_64_8);
     if (snk_h_rmeth_name_64_8 == "area") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'area' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' is not a () -> None")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'area' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' is not a () -> None"))),
                   64);
     } else if (snk_h_rmeth_name_64_8 == "describe") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' is not a () -> None")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' is not a () -> None"))),
                   64);
     } else if (snk_h_rmeth_name_64_8 == "double") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'double' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' is not a method")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'double' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' is not a method"))),
                   64);
     } else if (snk_h_rmeth_name_64_8 == "reset") {
         snakehead::shadow::root<20>(snk_roots_,
@@ -528,27 +527,27 @@ void main()
         snakehead::shadow::safe_point();
     } else if (snk_h_rmeth_name_64_8 == "scaled") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'scaled' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' is not a () -> None")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'scaled' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' is not a () -> None"))),
                   64);
     } else if (snk_h_rmeth_name_64_8 == "size") {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'size' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' is not a method")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'size' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' is not a method"))),
                   64);
     } else if (snk_h_rmeth_name_64_8 == "diagonal") {
         if (snakehead::is<Square>(snk_h_rmeth_obj_64_8)) {
             snakehead::shadow::root<21>(snk_roots_, snk_h_rmeth_obj_64_8);
             // L64: reflect.method(s, "reset", None)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' is not a () -> None")),
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'diagonal' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' is not a () -> None"))),
                       64);
         } else {
             snakehead::shadow::root<21>(snk_roots_, snk_h_rmeth_obj_64_8);
             // L64: reflect.method(s, "reset", None)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' object has no attribute '" + snk_h_rmeth_name_64_8 + "'")),
+            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' object has no attribute '", snk_h_rmeth_name_64_8, "'"))),
                       64);
         }
     } else {
         // L64: reflect.method(s, "reset", None)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' object has no attribute '" + snk_h_rmeth_name_64_8 + "'")),
+        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)), "' object has no attribute '", snk_h_rmeth_name_64_8, "'"))),
                   64);
     }
     snakehead::fn<void()> r = snk_h_rmeth_value_64_8;
@@ -567,11 +566,11 @@ void main()
     snakehead::shadow::root<26>(snk_roots_, snk_h_rmeth_name_67_8);
     if (snk_h_rmeth_name_67_8 == "area") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'area' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' is not a (int) -> int")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'area' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)), "' is not a (int) -> int"))),
                   67);
     } else if (snk_h_rmeth_name_67_8 == "describe") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' is not a (int) -> int")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)), "' is not a (int) -> int"))),
                   67);
     } else if (snk_h_rmeth_name_67_8 == "double") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
@@ -579,7 +578,7 @@ void main()
                   67);
     } else if (snk_h_rmeth_name_67_8 == "reset") {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' is not a (int) -> int")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)), "' is not a (int) -> int"))),
                   67);
     } else if (snk_h_rmeth_name_67_8 == "scaled") {
         snakehead::shadow::root<24>(snk_roots_,
@@ -594,17 +593,17 @@ void main()
         if (snakehead::is<Square>(snk_h_rmeth_obj_67_8)) {
             snakehead::shadow::root<25>(snk_roots_, snk_h_rmeth_obj_67_8);
             // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' is not a (int) -> int")),
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'diagonal' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)), "' is not a (int) -> int"))),
                       67);
         } else {
             snakehead::shadow::root<25>(snk_roots_, snk_h_rmeth_obj_67_8);
             // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' object has no attribute '" + snk_h_rmeth_name_67_8 + "'")),
+            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)), "' object has no attribute '", snk_h_rmeth_name_67_8, "'"))),
                       67);
         }
     } else {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' object has no attribute '" + snk_h_rmeth_name_67_8 + "'")),
+        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)), "' object has no attribute '", snk_h_rmeth_name_67_8, "'"))),
                   67);
     }
     snakehead::fn<snakehead::Int(snakehead::Int)> h = snk_h_rmeth_value_67_8;
@@ -634,7 +633,7 @@ void main()
                 snakehead::shadow::safe_point();
             } else if (snk_h_rmeth_name_70_8 == "describe") {
                 // L70: reflect.as_method(getattr(s, "size"), int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)), "' is not a () -> int"))),
                           70);
             } else if (snk_h_rmeth_name_70_8 == "double") {
                 // L70: reflect.as_method(getattr(s, "size"), int)
@@ -642,11 +641,11 @@ void main()
                           70);
             } else if (snk_h_rmeth_name_70_8 == "reset") {
                 // L70: reflect.as_method(getattr(s, "size"), int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)), "' is not a () -> int"))),
                           70);
             } else if (snk_h_rmeth_name_70_8 == "scaled") {
                 // L70: reflect.as_method(getattr(s, "size"), int)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'scaled' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'scaled' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)), "' is not a () -> int"))),
                           70);
             } else if (snk_h_rmeth_name_70_8 == "size") {
                 // L70: reflect.as_method(getattr(s, "size"), int)
@@ -656,17 +655,17 @@ void main()
                 if (snakehead::is<Square>(snk_h_rmeth_obj_70_8)) {
                     snakehead::shadow::root<30>(snk_roots_, snk_h_rmeth_obj_70_8);
                     // L70: reflect.as_method(getattr(s, "size"), int)
-                    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' is not a () -> int")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'diagonal' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)), "' is not a () -> int"))),
                               70);
                 } else {
                     snakehead::shadow::root<30>(snk_roots_, snk_h_rmeth_obj_70_8);
                     // L70: reflect.as_method(getattr(s, "size"), int)
-                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' object has no attribute '" + snk_h_rmeth_name_70_8 + "'")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)), "' object has no attribute '", snk_h_rmeth_name_70_8, "'"))),
                               70);
                 }
             } else {
                 // L70: reflect.as_method(getattr(s, "size"), int)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' object has no attribute '" + snk_h_rmeth_name_70_8 + "'")),
+                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)), "' object has no attribute '", snk_h_rmeth_name_70_8, "'"))),
                           70);
             }
             snakehead::shadow::unroot<31>(snk_roots_);
@@ -700,39 +699,39 @@ void main()
                 snakehead::shadow::root<36>(snk_roots_, snk_h_rmeth_obj_73_38);
             } else if (snk_h_rmeth_name_73_38 == "describe") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'describe' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'describe' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' is not a () -> int"))),
                           73);
             } else if (snk_h_rmeth_name_73_38 == "double") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'double' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'double' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' is not a method"))),
                           73);
             } else if (snk_h_rmeth_name_73_38 == "reset") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'reset' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'reset' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' is not a () -> int"))),
                           73);
             } else if (snk_h_rmeth_name_73_38 == "scaled") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'scaled' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' is not a () -> int")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'scaled' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' is not a () -> int"))),
                           73);
             } else if (snk_h_rmeth_name_73_38 == "size") {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'size' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'size' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' is not a method"))),
                           73);
             } else if (snk_h_rmeth_name_73_38 == "diagonal") {
                 if (snakehead::is<Square>(snk_h_rmeth_obj_73_38)) {
                     snakehead::shadow::root<36>(snk_roots_, snk_h_rmeth_obj_73_38);
                     // L73: reflect.method(s, n, int) for n in ["area"]]
-                    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'diagonal' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' is not a () -> int")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'diagonal' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' is not a () -> int"))),
                               73);
                 } else {
                     snakehead::shadow::root<36>(snk_roots_, snk_h_rmeth_obj_73_38);
                     // L73: reflect.method(s, n, int) for n in ["area"]]
-                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' object has no attribute '" + snk_h_rmeth_name_73_38 + "'")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' object has no attribute '", snk_h_rmeth_name_73_38, "'"))),
                               73);
                 }
             } else {
                 // L73: reflect.method(s, n, int) for n in ["area"]]
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' object has no attribute '" + snk_h_rmeth_name_73_38 + "'")),
+                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)), "' object has no attribute '", snk_h_rmeth_name_73_38, "'"))),
                           73);
             }
             snakehead::shadow::unroot<37>(snk_roots_);

@@ -122,3 +122,7 @@ let renumber (places : (int, loc) Hashtbl.t) (body : stmt list) =
   and block b = List.map stmt b
   and expr x = map_children expr block x in
   block body
+
+(* An expression whose evaluation does nothing but give its value *)
+let quiet (x : expr) =
+  Semantic.Levels.expr_level x = Pure && Semantic.Effects.expr_raises x = [] && not (Semantic.Effects.expr_fails x)

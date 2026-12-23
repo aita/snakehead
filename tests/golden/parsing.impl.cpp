@@ -65,7 +65,7 @@ snakehead::str describe(Box* b)
     }
     SNK_ROOTS(depth_.context(), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, b);
-    return "box " + snakehead::to_str(b->v);
+    return snakehead::format("box ", b->v);
 }
 
 // L26: def main() -> None:

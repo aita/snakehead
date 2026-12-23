@@ -194,3 +194,42 @@ use these built-ins on comprehensions; the compiler's own port waits for the nex
   profile). A program with nothing to rewrite does not pay the second run.
 - **Code size**: `print_cpp.exe` 1,265,056 bytes (1,265,368 without), `check_effects.exe` 1,520,912
   (1,521,016).
+
+### concat (built)
+
+- **Concatenation.** `a + b + c` of strs is `f"{a}{b}{c}"`: both evaluate `a`, `b` and `c` in that order
+  and give one text after the other. An operand that is itself a chain, an f-string or the
+  `str()` of a number gives its pieces where it stands; literals beside each other become one. It is
+  done where two strs or more would be made. *Preconditions*: the text of a piece is made of a value
+  that no longer changes and by no code of the program's, which holds by its type (`str`, `int`, `float`,
+  `bool`; an f-string holding anything else stays one operand); and after a piece that is an `int`'s
+  text, made earlier before, come only operands that do nothing but give their value, since the
+  text of an int past 4300 digits is a ValueError.
+- `s += a + b` and `s = s + a + b` of a local are left: their text goes into the object `s` holds
+  (`Lowering.Eager`). A read of `s` as a piece of an f-string lends it now, as one in a `+` does.
+
+`snakehead::format` of strs, numbers and literals takes their lengths, makes the one str and
+copies each piece once; before, it joined copies of them in a `std::string` and read that again. So
+f-strings gain as well. The work is in one function of the runtime (`detail::join_parts`); an instance of
+the template only lists its parts.
+
+### Literals (built, not a rewrite)
+
+A `bytes` literal is one object in the program's data (`snakehead::bytes_literal<"...">`), outside every
+heap, as the one-character strs are. In the VM it is a constant of the image (version 23), made when the
+image is loaded; it was made of hex digits at each evaluation. `str` literals of more than 64 bytes are
+still made each time: no program measured evaluates one often.
+
+### Results of the second step
+
+Instructions, each step on top of the one before:
+
+| | without | `bytes` literals | `concat` | |
+|---|---|---|---|---|
+| `selfhost/print_cpp.py --trees`, 5 trees | 802.2 M | 769.3 M | 730.7 M | -8.9% |
+| `selfhost/check_effects.py`, 5 programs | 285.5 M | 260.0 M | 258.9 M | -9.3% |
+| `print_cpp.exe` | 1,265,056 bytes | 1,266,208 | 1,247,856 | -1.4% |
+| `check_effects.exe` | 1,520,912 bytes | 1,520,400 | 1,509,536 | -0.7% |
+
+A chain of five pieces: 1174 instructions to 494 (-58%). `len(b"some bytes")` 200 times 200 times in the
+VM, start included: 59.5 M to 18.3 M.

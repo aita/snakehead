@@ -103,7 +103,8 @@ snakehead::list<snakehead::str> Player::lines()
             snakehead::str describe_1 = Entity::describe();
             snakehead::shadow::root<1>(snk_roots_, describe_1);
             SNK_CHECK(62);
-            snk_h_comp_62_12.append(describe_1 + snakehead::to_str(snakehead::Int(snk_h_v_i_62_12)));
+            snk_h_comp_62_12.append(snakehead::format(describe_1, snk_h_v_i_62_12));
+            snakehead::shadow::root<1>(snk_roots_, describe_1);
             snakehead::shadow::unroot<1>(snk_roots_);
         }
     }

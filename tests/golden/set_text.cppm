@@ -8,7 +8,6 @@
 // display of constants, elements added in turn, a dict's keys, the operators, removals).
 module;
 
-#include <string_view>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

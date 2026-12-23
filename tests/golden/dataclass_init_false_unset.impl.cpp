@@ -67,15 +67,14 @@ snakehead::str Temp::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L20: return "temp " + str(self.celsius) + " " + self.label
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    double tmp_1 = celsius;
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str tmp_1 = "temp " + snakehead::to_str(celsius) + " ";
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_REQUIRE(snakehead::field_readable_ok(this, &Temp::fields_set_, 0, 1, "label"), 20);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
-    return tmp_1 + snakehead::get_field_d(this, &Temp::label, &Temp::fields_set_, 0, 1, "label");
+    return snakehead::format("temp ", tmp_1, " ",
+                             snakehead::get_field_d(this, &Temp::label, &Temp::fields_set_, 0, 1, "label"));
 }
 
 void Temp::trace_fields(snakehead::Tracer& t) const

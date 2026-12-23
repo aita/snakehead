@@ -929,7 +929,7 @@ void text()
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::format(tmp_1) + "|", snakehead::format(1.5),
+    snakehead::print(snakehead::format(tmp_1, "|"), snakehead::format(1.5),
                      snakehead::format(true));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);

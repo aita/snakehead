@@ -78,7 +78,7 @@ snakehead::str Box::show()
     static constexpr snakehead::Function fn_{"show", "initorder.py", 32};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return ::snk::initorder::name + "/" + name;
+    return snakehead::format(::snk::initorder::name, "/", name);
 }
 
 // L35: def count(self) -> int:

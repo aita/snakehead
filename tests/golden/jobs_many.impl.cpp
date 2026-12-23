@@ -85,7 +85,7 @@ std::pair<snakehead::str, snakehead::Int> pair(snakehead::Int i, snakehead::str 
     SNK_ROOTS(depth_.context(), decltype(i), decltype(name));
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::shadow::root<1>(snk_roots_, name);
-    return {name + snakehead::to_str(i), i * 2};
+    return {snakehead::format(name, i), i * 2};
 }
 
 // L23: def grid(n: int) -> list[list[str]]:

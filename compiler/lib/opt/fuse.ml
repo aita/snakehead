@@ -67,10 +67,6 @@ let rec settled (b : stmt list) (x : expr) =
   | Local v -> plain v && not (writes v b)
   | _ -> false
 
-(* An element whose evaluation does nothing but give its value *)
-let quiet_element (x : expr) =
-  Semantic.Levels.expr_level x = Pure && Semantic.Effects.expr_raises x = [] && not (Semantic.Effects.expr_fails x)
-
 (* An element as a local the step may read twice: itself, or [item] and the statement that sets it *)
 let held (item : var) at (x : expr) =
   match x.e with
@@ -135,7 +131,7 @@ let count (v : var) b loc =
   let n = hidden "len_of" ~of_:v TInt in
   let step at (x : expr) =
     let one = stmt_at at (AugLocal (n, A.Add, int_ 1L at)) in
-    if quiet_element x then [ one ] else [ stmt_at at (Assign (hidden "item_of" ~of_:v x.ty, x)); one ] in
+    if quiet x then [ one ] else [ stmt_at at (Assign (hidden "item_of" ~of_:v x.ty, x)); one ] in
   let b = replace_list v b ~step ~first:(fun at -> [ stmt_at at (Assign (n, int_ 0L at)) ]) in
   mk (Comp (b, n)) TInt loc
 

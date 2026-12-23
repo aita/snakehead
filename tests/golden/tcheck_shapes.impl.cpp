@@ -30,7 +30,7 @@ snakehead::str Shape::label()
     static constexpr snakehead::Function fn_{"label", "tcheck_shapes.py", 9};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::to_str(sides) + " sides";
+    return snakehead::format(sides, " sides");
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const

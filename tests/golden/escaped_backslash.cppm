@@ -8,7 +8,6 @@
 // the letter: in str, bytes, raw, triple-quoted and f-strings, and in this docstring.
 module;
 
-#include <string_view>
 #include "snakehead/check.hpp"
 
 export module escaped_backslash;

@@ -266,7 +266,7 @@ let without_move (s : stmt) f =
    its object may hold, or 0 where the object is not its alone.
 
    Whether it is, is seen from the reads. A read that lends the object only while its own
-   expression runs (an operand of + or *, of a comparison, a truth test, an index or a slice, an
+   expression runs (an operand of + or *, a piece of an f-string, an operand of a comparison, a truth test, an index or a slice, an
    argument of a built-in that takes and gives plain values: len(), s.find(t), `t in s`) leaves the
    room as it is. Every other read may keep the object (a store, a return, an argument, a loop over
    it): it is lowered as snakehead::own::share, which sets the room to 0, and the next append copies.
@@ -324,6 +324,7 @@ let grow ~generator ~(name : var -> string) (body : stmt list) =
         | Truth _ -> true
         | Index (a, _) -> a.ty = TStr
         | Call (Builtin { bk = StrSlice; _ }, _, _) -> true
+        | Format _ -> List.for_all plain (children x)   (* its text is copied into the f-string's *)
         | Call (Builtin _, xs, _) -> x.ty <> TStr && plain x && List.for_all plain xs
         | _ -> false in
       let rec reads ok (x : expr) =

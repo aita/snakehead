@@ -8,7 +8,6 @@
 module;
 
 #include <cstdint>
-#include <string_view>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -272,10 +271,9 @@ void snk_h_top()
                      snakehead::set_constant<snakehead::Int>({std::get<1>(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}), 4, 5}));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::set_constant<snakehead::Int>({
-            snakehead::bytes(std::string_view("ab",
-                                              2))[0], 8, 16}), snakehead::set_constant<snakehead::Int>({
-            snakehead::bytes(std::string_view("ab",
-                                              2))[0], 8, 16}), snakehead::py_eq(snakehead::set<snakehead::str>{snakehead::str("a") * 5000, "b", "c"}, snakehead::set<snakehead::str>{"c", "b"}), snakehead::set_constant<snakehead::str>({
+            snakehead::bytes_literal<"ab">()[0], 8, 16}), snakehead::set_constant<snakehead::Int>({
+            snakehead::bytes_literal<"ab">()[0], 8, 16}), snakehead::py_eq(snakehead::set<snakehead::str>{snakehead::str("a") * 5000, "b", "c"},
+                                                                           snakehead::set<snakehead::str>{"c", "b"}), snakehead::set_constant<snakehead::str>({
             snakehead::str("éa")[0], "b", "c"}), snakehead::set_constant<snakehead::str>({snakehead::str("éa").slice(0, 1),
                                                                                            "b",
                                                                                            "c"}));
