@@ -35,7 +35,7 @@ struct Worker : ::snk::threading::Thread {
     snakehead::Int result{};
 
     // L49: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L54: def run(self) -> None:
     void run() override;

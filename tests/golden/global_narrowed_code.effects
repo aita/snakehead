@@ -1,0 +1,9 @@
+N.__init__: noraise; noalloc
+N.__str__: noraise; noalloc
+N.p: noraise; noalloc
+gen: may raise AttributeError; may allocate: line 28 is a generator, whose call allocates its frame
+text: may raise AttributeError; may allocate: line 38 allocates a N object (it escapes: stored in a module variable at line 38)
+prop: may raise AttributeError; may allocate: line 47 allocates a N object (it escapes: stored in a module variable at line 47)
+same: may raise AttributeError; may allocate: line 56 allocates a N object (it escapes: stored in a module variable at line 56)
+$init: may raise AttributeError, StopIteration, ValueError; may allocate: line 62 creates a generator, which allocates its frame
+$start: may raise AttributeError, StopIteration, ValueError; may allocate: line 25 calls $init, which creates a generator, which allocates its frame (line 62)

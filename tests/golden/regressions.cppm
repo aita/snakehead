@@ -71,7 +71,7 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
 
     // L19: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -83,10 +83,10 @@ struct Later : snakehead::Object {
     snakehead::Int v{};
 
     // L28: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L31: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -99,13 +99,13 @@ struct Plain : snakehead::Object {
     snakehead::Int depth{};
 
     // L109: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L112: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -118,7 +118,7 @@ struct Link : snakehead::Object {
     snakehead::member<Link> prev{};
 
     // L125: def __init__(self, n: int, prev: "Link | None") -> None:
-    void init_(snakehead::Int n, Link* prev);
+    SNK_SMALL void init_(snakehead::Int n, Link* prev);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -130,10 +130,10 @@ struct Bag : snakehead::Object {
     snakehead::Int n{};
 
     // L174: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L177: def items(self) -> list[int]:
-    snakehead::list<snakehead::Int> items();
+    SNK_SMALL snakehead::list<snakehead::Int> items();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -143,7 +143,7 @@ struct Grabber : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Int grab(Runner* r);
+    SNK_SMALL snakehead::Int grab(Runner* r);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -154,7 +154,7 @@ struct Runner : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L207: def run(self) -> int:
-    snakehead::Int run();
+    SNK_SMALL snakehead::Int run();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -168,7 +168,7 @@ struct Relay : snakehead::Object {
     snakehead::Int z{};
 
     // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
-    void init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v);
+    SNK_SMALL void init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -202,10 +202,10 @@ struct generator_with_check final : snakehead::Generator<snakehead::Int, snakehe
 };
 
 // L23: def uses_later() -> int:
-snakehead::Int uses_later();
+SNK_SMALL snakehead::Int uses_later();
 
 // L35: def trace(label: str, v: int) -> int:
-snakehead::Int trace(snakehead::str label, snakehead::Int v);
+SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v);
 
 // L40: def comment_ends_in_backslash(n: int) -> int:
 snakehead::Int comment_ends_in_backslash(snakehead::Int n);
@@ -214,31 +214,31 @@ snakehead::Int comment_ends_in_backslash(snakehead::Int n);
 void else_after_jumps();
 
 // L59: def literal_ints(c: bool) -> None:
-void literal_ints(bool c);
+SNK_SMALL void literal_ints(bool c);
 
 // L64: def nested_same_counter() -> None:
 void nested_same_counter();
 
 // L71: def chain_order() -> bool:
-bool chain_order();
+SNK_SMALL bool chain_order();
 
 // L75: def aug_target_once(xs: list[int]) -> None:
-void aug_target_once(snakehead::list<snakehead::Int> xs);
+SNK_SMALL void aug_target_once(snakehead::list<snakehead::Int> xs);
 
 // L80: def range_bounds() -> int:
 snakehead::Int range_bounds();
 
 // L93: def shift(p: float, by: float) -> float:
-double shift(double p, double by);
+SNK_SMALL double shift(double p, double by);
 
 // L98: def literal_choice(flag: bool) -> str:
-snakehead::str literal_choice(bool flag);
+SNK_SMALL snakehead::str literal_choice(bool flag);
 
 // L119: def narrowed_branch(b: B | None) -> str:
-snakehead::str narrowed_branch(B* b);
+SNK_SMALL snakehead::str narrowed_branch(B* b);
 
 // L130: def field_or_local(head: Link, fresh: bool) -> int:
-snakehead::Int field_or_local(Link* head, bool fresh);
+SNK_SMALL snakehead::Int field_or_local(Link* head, bool fresh);
 
 // L137: def with_plain() -> int:
 snakehead::Int with_plain();
@@ -254,7 +254,8 @@ struct lambda_closure_0 {
 void main();
 
 // L169: def apply_int(f: Callable[[int], int], x: int) -> int:
-snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
+SNK_SMALL snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f,
+                                   snakehead::Int x);
 
 // L185: lambda v:
 struct lambda_closure_1 {

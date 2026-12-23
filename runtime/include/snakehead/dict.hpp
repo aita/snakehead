@@ -115,6 +115,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
     std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
+    std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
@@ -193,6 +194,13 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         e.live = false;
         used -= 1;
         changed();
+        if (static_cast<std::size_t>(at) == front)
+            skip_dead();
+    }
+    void skip_dead()
+    {
+        while (front < entries.size() && !entries[front].live)
+            ++front;
     }
 
     // Remove the last live entry and the dead ones after it, and give it (used > 0). Their
@@ -209,6 +217,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         entries.pop_back();
         used -= 1;
         changed();
+        front = std::min(front, entries.size());
         return e;
     }
 
@@ -218,6 +227,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         index.clear();
         used = 0;
         filled = 0;
+        front = 0;
         changed();
     }
 
@@ -228,6 +238,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         index.assign(from.index.begin(), from.index.end());
         used = from.used;
         filled = from.filled;
+        front = from.front;
     }
 
 private:
@@ -316,6 +327,7 @@ private:
         shifting(this);
         snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
+        front = 0;
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need) * 3)
             size *= 2;
@@ -888,7 +900,7 @@ public:
     Int size() const
     {
         const Locked hold(o_);
-        return o_->table.used;
+        return Int::of_size(static_cast<std::size_t>(o_->table.used));
     }
 
     // This dict, or, when another thread may change it, a copy as it is now (list::stable).
@@ -907,7 +919,7 @@ public:
     bool unshared() const { return !detail::shared_now(o_); }
     SNAKEHEAD_INLINE V at_asked([[maybe_unused]] Asked asked, const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations) {
             const std::optional<V> v = read(key, asked);
             if (!v) [[unlikely]]
@@ -937,7 +949,7 @@ public:
     template <class Op, class X>
     SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x, [[maybe_unused]] Asked asked = {}) const
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations) {
             bool found = false;
             o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
@@ -960,7 +972,7 @@ public:
     }
     SNAKEHEAD_INLINE bool contains(const K& key, [[maybe_unused]] Asked asked = {}) const
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations)
             return has(key, asked);
         return o_->table.find(key) >= 0;
@@ -977,7 +989,7 @@ public:
 
     SNAKEHEAD_INLINE V get(const K& key, V otherwise, [[maybe_unused]] Asked asked = {}) const
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations)
             return read(key, asked).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.find(key);
@@ -989,7 +1001,7 @@ public:
     SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const
         -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations) {
             const std::optional<V> v = read(key, asked);
             if constexpr (std::is_pointer_v<V>)
@@ -1066,7 +1078,7 @@ public:
     // d.pop(key): a KeyError fault when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations) {
             const std::optional<V> v = take_out(key);
             if (!v) [[unlikely]]
@@ -1080,7 +1092,7 @@ public:
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations)
             return take_out(key).value_or(std::move(otherwise));
         const std::int64_t at = o_->table.find(key);
@@ -1090,7 +1102,7 @@ public:
     // del d[key]: a KeyError fault when absent
     SNAKEHEAD_INLINE void erase(const K& key) const
     {
-        check_key(key);
+        check_lookup(key);
         if constexpr (atomic_operations) {
             if (!take_out(key)) [[unlikely]]
                 detail::fault_key(key);
@@ -1119,6 +1131,33 @@ public:
             }
         }
         detail::fault_key(str("popitem(): dictionary is empty"));
+    }
+
+    // the first item removed (functools.lru_cache's oldest); O(1) amortised
+    void drop_first() const
+    {
+        const Locked hold(o_);
+        if (o_->table.used > 0)
+            o_->table.remove_at(static_cast<std::int64_t>(o_->table.front));
+    }
+
+    // key's entry, if it is there, made the last (functools.lru_cache in a program with threads: a use)
+    void to_end(const K& key) const
+    {
+        check_key(key);
+        const auto move = [&](std::int64_t at, std::uint64_t h) {
+            if (at < 0 || static_cast<std::size_t>(at) + 1 == o_->table.entries.size())
+                return;
+            const auto& e = o_->table.entries[static_cast<std::size_t>(at)];
+            const K own = shaded(e.key);
+            const V value = shaded(e.value);
+            o_->table.remove_at(at);
+            o_->table.put(-1, h, own, value);
+        };
+        if constexpr (atomic_operations)
+            o_->table.template locked<Locked>(key, move);
+        else
+            move(o_->table.find(key), 0);
     }
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
@@ -1160,6 +1199,7 @@ public:
         iterator(DictObject<K, V>* o) : o_(o)
         {
             const Locked hold(o);
+            i_ = o->table.front;
             used_ = left_ = o->table.used;
         }
         // The test and the read are one operation (T7): what the test found is what *it gives.
@@ -1206,7 +1246,7 @@ public:
         }
         alignas(value_type) unsigned char at_[sizeof(value_type)] = {};
 #else
-        iterator(DictObject<K, V>* o) : o_(o), used_(o->table.used), left_(o->table.used) {}
+        iterator(DictObject<K, V>* o) : o_(o), i_(o->table.front), used_(o->table.used), left_(o->table.used) {}
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
             const auto& table = o_->table;
@@ -1620,7 +1660,7 @@ public:
     Int size() const
     {
         const Locked hold(o_);
-        return o_->table.used;
+        return Int::of_size(static_cast<std::size_t>(o_->table.used));
     }
     // (Each of these is one operation under the set's lock, in a program with threads:
     // SetTable::locked lets it go while a key's own __eq__ runs.)
@@ -2026,7 +2066,7 @@ bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class K, class V>
 bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
 {
-    check_key(kv.first);
+    check_lookup(kv.first);
     if constexpr (atomic_operations) {
         std::optional<V> v;
         o_->table.template locked<Locked>(kv.first, [&](std::int64_t at, std::uint64_t) {

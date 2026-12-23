@@ -30,22 +30,19 @@ void Packed::init_(snakehead::Int n, double scale)
 }
 
 // L18: def __post_init__(self, scale: float) -> None:
-void Packed::post_init_(double scale)
+SNK_SMALL void Packed::post_init_(double scale)
 {
     static constexpr snakehead::Function fn_{"__post_init__", "reflect_errors.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
     // L19: self.n *= int(scale)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int tmp_1 = snakehead::to_int(scale);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(19);
-    snakehead::shadow::safe_point();
     n *= tmp_1;
 }
 
 // L21: def bump(self) -> None:
-void Packed::bump()
+SNK_SMALL void Packed::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "reflect_errors.py", 21};
     SNK_FRAME(void);
@@ -76,8 +73,8 @@ void Plain::init_(snakehead::Int n, snakehead::str tag, std::variant<snakehead::
 }
 
 // L32: def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
-void Plain::post_init_(snakehead::str tag, std::variant<snakehead::Int, std::monostate> count,
-                       snakehead::Int raw)
+SNK_SMALL void Plain::post_init_(snakehead::str tag, std::variant<snakehead::Int,
+                                 std::monostate> count, snakehead::Int raw)
 {
     static constexpr snakehead::Function fn_{"__post_init__", "reflect_errors.py", 32};
     SNK_FRAME(void);
@@ -107,7 +104,7 @@ void Label::init_(snakehead::str name, snakehead::Int size)
 }
 
 // L41: def show(self) -> str:
-snakehead::str Label::show()
+SNK_SMALL snakehead::str Label::show()
 {
     static constexpr snakehead::Function fn_{"show", "reflect_errors.py", 41};
     SNK_FRAME(snakehead::str);
@@ -157,7 +154,7 @@ const snakehead::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type,
                                               &Drone_table_};
 
 // L53: def report(what: str, e: Exception) -> None:
-void report(snakehead::str what, snakehead::Exception* e)
+SNK_SMALL void report(snakehead::str what, snakehead::Exception* e)
 {
     static constexpr snakehead::Function fn_{"report", "reflect_errors.py", 53};
     SNK_FRAME(void);

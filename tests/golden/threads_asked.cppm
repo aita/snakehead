@@ -31,7 +31,7 @@ struct Cell : snakehead::Object {
     snakehead::Int v{};
 
     // L11: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -48,7 +48,7 @@ struct Box : snakehead::Object {
     snakehead::member<::snk::threading::Event> began{};
 
     // L16: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -71,10 +71,10 @@ std::pair<snakehead::Int, snakehead::Int> tolerant(snakehead::list<snakehead::In
 void shorten(Box* box);
 
 // L93: def give(xs: list[int]) -> None:
-void give(snakehead::list<snakehead::Int> xs);
+SNK_SMALL void give(snakehead::list<snakehead::Int> xs);
 
 // L97: def give_deeper(xs: list[int], really: bool) -> None:
-void give_deeper(snakehead::list<snakehead::Int> xs, bool really);
+SNK_SMALL void give_deeper(snakehead::list<snakehead::Int> xs, bool really);
 
 // L102: def shares_by_field(own: list[int], go: Event) -> int:
 // The list is the thread's own as the loop starts, and shared by its first step.

@@ -24,7 +24,7 @@ struct Selfish : ::snk::threading::Thread {
     snakehead::list<snakehead::str> said{};
 
     // L7: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L11: def run(self) -> None:
     void run() override;
@@ -33,13 +33,13 @@ struct Selfish : ::snk::threading::Thread {
 };
 
 // L19: def nothing() -> None:
-void nothing();
+SNK_SMALL void nothing();
 
 // L23: def one(x: str) -> None:
-void one(snakehead::str x);
+SNK_SMALL void one(snakehead::str x);
 
 // L27: def said(e: BaseException) -> str:
-snakehead::str said(snakehead::BaseException* e);
+SNK_SMALL snakehead::str said(snakehead::BaseException* e);
 
 // L32: def main() -> None:
 void main();

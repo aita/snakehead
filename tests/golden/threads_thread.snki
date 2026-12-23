@@ -11,4 +11,4 @@ def said(e: BaseException) -> str: may raise RecursionError; may allocate
 def main() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, AssertionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate
-cpp-interface 300b7d3ba7747f481257e78bb5a612e9
+cpp-interface b852e4ecfa1d3e98a9e6a278e2727295

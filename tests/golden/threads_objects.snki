@@ -37,4 +37,4 @@ def fail(n: int) -> None: may raise ValueError, RecursionError; noalloc
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
-cpp-interface efa21fd98e7e0303b034175f918bbba1
+cpp-interface a61da21dc33c14dd0c6c4c38e8f049e9

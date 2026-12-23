@@ -1,0 +1,15 @@
+snakehead-interface 1
+module contextlib (../../stdlib/contextlib.py)
+imports 
+class _GeneratorContextManager: heap
+  field gen: Generator[T, None, None]
+  def __init__(gen: Generator[T, None, None]) -> None: noalloc; escapes gen
+  def __enter__() -> T: may raise BaseException, RecursionError, ValueError, RuntimeError; may allocate
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError; may allocate; escapes value, traceback
+  def _finish() -> bool: may raise BaseException, RecursionError, ValueError, RuntimeError; may allocate
+class suppress: heap
+  field _exceptions: tuple[type[BaseException], ...]
+  def __init__(exceptions: tuple[type[BaseException], ...]) -> None: noalloc; escapes exceptions
+  def __enter__() -> None: noalloc
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: noalloc; escapes exctype
+cpp-interface e78b5db3456eef807fc811ea6b873bce

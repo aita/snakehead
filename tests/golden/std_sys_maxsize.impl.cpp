@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::std_sys_maxsize {
 
 // L7: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_sys_maxsize.py", 7};
     SNK_FRAME(void);

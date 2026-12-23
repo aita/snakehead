@@ -20,7 +20,7 @@ import math;
 namespace snk::int_bits {
 
 // L9: def bits(x: int) -> int:
-snakehead::Int bits(snakehead::Int x)
+SNK_SMALL snakehead::Int bits(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"bits", "int_bits.py", 9};
     SNK_FRAME(snakehead::Int);
@@ -77,8 +77,6 @@ void main()
     // L18: print(big.bit_length(), math.isqrt(big) % 1000003, math.isqrt(big * big) == big, math.isqrt(2**64 - 1))
     snakehead::Int snk_u = snakehead::int_bit_length(big);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
-    snakehead::shadow::root<3>(snk_roots_, big);
-    snakehead::shadow::safe_point();
     snakehead::Int isqrt_1 = ::snk::math::isqrt(big);
     snakehead::shadow::root<5>(snk_roots_, isqrt_1);
     SNK_CHECK(18);
@@ -114,7 +112,6 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::math::snk_h_init();
     SNK_CHECK(4);
-    snakehead::shadow::safe_point();
     ::snk::int_bits::HUGE_ = snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                          3,
                                                                                                                                          -3,

@@ -32,7 +32,7 @@ namespace snk::time {
 //
 // Delay execution for a given number of seconds.  The argument may be
 // a floating-point number for subsecond precision.
-void sleep(std::variant<double, snakehead::Int> secs)
+SNK_SMALL void sleep(std::variant<double, snakehead::Int> secs)
 {
     SNK_LIB_FRAME(void);
     snakehead::time::sleep(secs);

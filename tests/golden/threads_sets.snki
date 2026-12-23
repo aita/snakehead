@@ -20,4 +20,4 @@ def reads(s: Shared, rounds: int, lost: list[int]) -> None: may raise IndexError
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, KeyError, OverflowError, IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, KeyError, OverflowError, IndexError; may allocate
-cpp-interface 8a29deacb6653138917c3fb08735faf1
+cpp-interface e671be83a812e606814050fa4d00a938

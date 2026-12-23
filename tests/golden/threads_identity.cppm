@@ -24,7 +24,7 @@ struct Key : snakehead::Object {
     snakehead::Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -33,7 +33,7 @@ inline snakehead::list<snakehead::Int> IDS = snakehead::list<snakehead::Int>::of
 inline snakehead::list<Key*> KEYS = snakehead::list<Key*>::of_object(nullptr);
 
 // L15: def make(n: int) -> None:
-void make(snakehead::Int n);
+SNK_SMALL void make(snakehead::Int n);
 
 // L22: def main() -> None:
 void main();

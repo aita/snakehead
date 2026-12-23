@@ -10,4 +10,4 @@ def reads(kinds: set[str], wrong: list[int]) -> None: may raise KeyboardInterrup
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
-cpp-interface 35709ae4557145e0b7aebaf9bd1274eb
+cpp-interface 485e72a6063d428536c55bfc5de15ac0

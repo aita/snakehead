@@ -26,7 +26,7 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L8: def __init__(self, n: int, next: Node | None) -> None:
-    void init_(snakehead::Int n, Node* next);
+    SNK_SMALL void init_(snakehead::Int n, Node* next);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -35,7 +35,7 @@ struct Node : snakehead::Object {
 snakehead::list<snakehead::str> job(snakehead::Int n);
 
 // L17: def small(n: int) -> str:
-snakehead::str small(snakehead::Int n);
+SNK_SMALL snakehead::str small(snakehead::Int n);
 
 // L21: def fails(n: int) -> int:
 snakehead::Int fails(snakehead::Int n);

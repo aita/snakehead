@@ -17,4 +17,4 @@ def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]: may ra
 def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, MemoryError, OverflowError, IndexError, AssertionError, Exception; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, IndexError, AssertionError, Exception; may allocate
-cpp-interface 2c5b53ee0226d0270bf2a40ba047e0c6
+cpp-interface 86a87eb7d32917731a5f0e24f936e632

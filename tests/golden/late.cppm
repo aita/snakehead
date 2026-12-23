@@ -22,7 +22,7 @@ inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::
 snakehead::Int longest();
 
 // L12: def count() -> int:
-snakehead::Int count();
+SNK_SMALL snakehead::Int count();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

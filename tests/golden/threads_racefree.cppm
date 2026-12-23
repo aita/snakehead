@@ -30,7 +30,7 @@ struct Node : snakehead::Object {
     snakehead::list<snakehead::str> names{};
 
     // L11: def __init__(self, key: int, below: "Node | None") -> None:
-    void init_(snakehead::Int key, Node* below);
+    SNK_SMALL void init_(snakehead::Int key, Node* below);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,7 +44,7 @@ struct Account : snakehead::Object {
     snakehead::dict<snakehead::Int, snakehead::Int> log{};
 
     // L18: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L23: def add(self, n: int) -> None:
     void add(snakehead::Int n);
@@ -65,7 +65,7 @@ struct Channel : snakehead::Object {
     bool closed{};
 
     // L34: def __init__(self, room: int) -> None:
-    void init_(snakehead::Int room);
+    SNK_SMALL void init_(snakehead::Int room);
 
     // L40: def put(self, node: Node) -> None:
     void put(Node* node);

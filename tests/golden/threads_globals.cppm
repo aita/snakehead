@@ -27,7 +27,7 @@ struct Box : snakehead::Object {
     snakehead::list<snakehead::Int> twice{};
 
     // L8: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,7 +81,7 @@ void swap();
 void loops();
 
 // L45: def box(n: int) -> Iterator[Box]:
-::snk::contextlib::GeneratorContextManager_<Box*>* box(snakehead::Int n);
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(snakehead::Int n);
 
 // L49: def withs() -> None:
 void withs();

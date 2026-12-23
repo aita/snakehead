@@ -21,27 +21,23 @@ import threading;
 namespace snk::threads_sets {
 
 // L8: def __init__(self, n: int) -> None:
-void Key::init_(snakehead::Int n)
+SNK_SMALL void Key::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_sets.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::store(word, snakehead::stored<snakehead::str>(this, snakehead::format("k", n)));
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
 // L12: def __eq__(self, other: object) -> bool:
-bool Key::eq_(Key* other)
+SNK_SMALL bool Key::eq_(Key* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "threads_sets.py", 12};
     SNK_FRAME(bool);
@@ -56,7 +52,7 @@ bool Key::eq_(Key* other)
 }
 
 // L18: def __hash__(self) -> int:
-snakehead::Int Key::hash_()
+SNK_SMALL snakehead::Int Key::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "threads_sets.py", 18};
     SNK_FRAME(snakehead::Int);
@@ -79,7 +75,7 @@ const snakehead::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__ma
                                             snakehead::object_offset_of<Key>};
 
 // L23: def __init__(self) -> None:
-void Shared::init_()
+SNK_SMALL void Shared::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_sets.py", 23};
     SNK_FRAME(void);
@@ -88,25 +84,19 @@ void Shared::init_()
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::store(ints,
                      snakehead::stored<snakehead::set<snakehead::Int>>(this, snakehead::set<snakehead::Int>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(words,
                      snakehead::stored<snakehead::set<snakehead::str>>(this, snakehead::set<snakehead::str>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(keys, snakehead::stored<snakehead::set<Key*>>(this, snakehead::set<Key*>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(pairs, snakehead::stored<snakehead::set<std::pair<snakehead::Int,
                      snakehead::str>>>(this, snakehead::set<std::pair<snakehead::Int, snakehead::str>>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(updated,
                      snakehead::stored<snakehead::set<snakehead::Int>>(this, snakehead::set<snakehead::Int>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(marks, snakehead::stored<snakehead::set<Key*>>(this, snakehead::set<Key*>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -134,19 +124,20 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
     static constexpr snakehead::Function fn_{"adds", "threads_sets.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(who), decltype(rounds), decltype(lost),
-              snakehead::stack<Key>, snakehead::stack<Key>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::set<Key*>,
-              Key*, snakehead::set<Key*>, snakehead::set<Key*>, snakehead::set<Key*>, Key*,
-              snakehead::set<Key*>, snakehead::set<Key*>);
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(who), decltype(lost), snakehead::stack<Key>,
+              snakehead::stack<Key>, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int, snakehead::Int, snakehead::set<Key*>, Key*, snakehead::set<Key*>,
+              snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::set<Key*>,
+              Key*, snakehead::set<Key*>, Key*, snakehead::set<Key*>,
+              snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::set<Key*>,
+              Key*);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, who);
-    snakehead::shadow::root<2>(snk_roots_, rounds);
-    snakehead::shadow::root<3>(snk_roots_, lost);
+    snakehead::shadow::root<2>(snk_roots_, lost);
     snakehead::stack<Key> key_obj;
-    snakehead::shadow::root<4>(snk_roots_, key_obj);
+    snakehead::shadow::root<3>(snk_roots_, key_obj);
     snakehead::stack<Key> key_obj_1;
-    snakehead::shadow::root<5>(snk_roots_, key_obj_1);
+    snakehead::shadow::root<4>(snk_roots_, key_obj_1);
     // L33: for i in range(rounds):
     //          mine = who * 10000 + i % 50
     //          s.ints.add(mine)
@@ -171,47 +162,44 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
     //          s.updated -= {mine + 5000}
     //          s.marks |= {Key(mine)}
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<6>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<5>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = rounds;
-    snakehead::shadow::root<7>(snk_roots_, i_to_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<6>(snk_roots_, i_from_1);
-    snakehead::shadow::root<7>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<5>(snk_roots_, i_from_1);
+    snakehead::shadow::root<6>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<8>(snk_roots_, i_range_1);
-        snakehead::shadow::root<6>(snk_roots_, i_from_1);
-        snakehead::shadow::root<7>(snk_roots_, i_to_1);
+        snakehead::shadow::root<7>(snk_roots_, i_range_1);
+        snakehead::shadow::root<5>(snk_roots_, i_from_1);
+        snakehead::shadow::root<6>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int i_big_1;
-        snakehead::shadow::root<9>(snk_roots_, i_big_1);
+        snakehead::shadow::root<8>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<9>(snk_roots_, i_big_1);
-            snakehead::shadow::root<8>(snk_roots_, i_range_1);
+            snakehead::shadow::root<8>(snk_roots_, i_big_1);
+            snakehead::shadow::root<7>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(33);
             snakehead::Int mine = snakehead::own::add<3>(who * 10000, i_big_1 % 50);
-            snakehead::shadow::root<10>(snk_roots_, mine);
+            snakehead::shadow::root<9>(snk_roots_, mine);
             snakehead::load(s->ints).add(mine);
-            snakehead::shadow::root<10>(snk_roots_, mine);
+            snakehead::shadow::root<9>(snk_roots_, mine);
             snakehead::load(s->words).add(snakehead::format("w", mine));
-            snakehead::shadow::root<10>(snk_roots_, mine);
+            snakehead::shadow::root<9>(snk_roots_, mine);
             // L37: s.keys.add(Key(mine))
             snakehead::set<Key*> snk_u_1 = snakehead::load(s->keys);
-            snakehead::shadow::root<11>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<10>(snk_roots_, snk_u_1);
             Key* key_1 = snakehead::init_rooted(snakehead::make<Key>(), mine);
             SNK_CHECK(37);
             snk_u_1.add(key_1);
-            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
             snakehead::load(s->pairs).add(std::pair<snakehead::Int,
                                           snakehead::str>{mine, snakehead::format("p", mine)});
-            snakehead::shadow::root<10>(snk_roots_, mine);
+            snakehead::shadow::root<9>(snk_roots_, mine);
             // L39: ok = (
             //          mine in s.ints
             //          and f"w{mine}" in s.words
@@ -220,49 +208,49 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
             //      )
             bool and_1 =
                     snakehead::load(s->ints).contains(mine);
-            snakehead::shadow::root<10>(snk_roots_, mine);
+            snakehead::shadow::root<9>(snk_roots_, mine);
             if (and_1) {
                 and_1 =
                         snakehead::load(s->words).contains(snakehead::format("w", mine));
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
             }
             if (and_1) {
                 Key* key_2 = snakehead::init_rooted(key_obj.make(), mine);
-                snakehead::shadow::root<12>(snk_roots_, key_2);
+                snakehead::shadow::root<11>(snk_roots_, key_2);
                 SNK_CHECK(42);
                 and_1 = snakehead::load(s->keys).contains(
                         snakehead::line_arg(key_2));
-                snakehead::shadow::unroot<12>(snk_roots_);
+                snakehead::shadow::unroot<11>(snk_roots_);
             }
             if (and_1) {
                 and_1 =
                         snakehead::load(s->pairs).contains(std::pair<snakehead::Int,
                                                            snakehead::str>{mine, snakehead::format("p", mine)});
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
             }
             bool ok = and_1;
             if (i_big_1 % 3 == 0) {
                 snakehead::load(s->ints).remove(mine);
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 SNK_CHECK(46);
                 snakehead::load(s->words).discard(snakehead::format("w", mine));
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 // L48: s.keys.remove(Key(mine))
                 snakehead::set<Key*> snk_u_2 = snakehead::load(s->keys);
-                snakehead::shadow::root<13>(snk_roots_, snk_u_2);
+                snakehead::shadow::root<12>(snk_roots_, snk_u_2);
                 Key* key_3 = snakehead::init_rooted(snakehead::make<Key>(), mine);
                 SNK_CHECK(48);
                 snk_u_2.remove(key_3);
-                snakehead::shadow::unroot<13>(snk_roots_);
+                snakehead::shadow::unroot<12>(snk_roots_);
                 SNK_CHECK(48);
                 snakehead::load(s->pairs).discard(std::pair<snakehead::Int,
                                                   snakehead::str>{mine, snakehead::format("p", mine)});
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 // L50: ok = ok and mine not in s.ints and Key(mine) not in s.keys
                 bool and_2 = ok;
                 if (and_2) {
                     and_2 = !snakehead::load(s->ints).contains(mine);
-                    snakehead::shadow::root<10>(snk_roots_, mine);
+                    snakehead::shadow::root<9>(snk_roots_, mine);
                 }
                 if (and_2) {
                     Key* key_4 = snakehead::init_rooted(key_obj_1.make(), mine);
@@ -273,30 +261,33 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
             }
             if (!ok) {
                 lost.append(mine);
-                snakehead::shadow::root<10>(snk_roots_, mine);
             }
             // L53: s.updated |= {mine, mine + 5000}
             snakehead::set<snakehead::Int> old_4 = snakehead::load(s->updated);
-            old_4 |= snakehead::set<snakehead::Int>{mine, mine + 5000};
+            snakehead::shadow::root<13>(snk_roots_, old_4);
+            snakehead::shadow::root<13>(snk_roots_,
+                                        old_4 |= snakehead::set<snakehead::Int>{mine, mine + 5000});
             snakehead::store(s->updated,
                              snakehead::stored<snakehead::set<snakehead::Int>>(s, old_4));
-            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::unroot<13>(snk_roots_);
             // L54: s.updated -= {mine + 5000}
             snakehead::set<snakehead::Int> old_5 = snakehead::load(s->updated);
-            old_5 -= snakehead::set<snakehead::Int>{mine + 5000};
+            snakehead::shadow::root<14>(snk_roots_, old_5);
+            snakehead::shadow::root<14>(snk_roots_,
+                                        old_5 -= snakehead::set<snakehead::Int>{mine + 5000});
             snakehead::store(s->updated,
                              snakehead::stored<snakehead::set<snakehead::Int>>(s, old_5));
-            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::unroot<14>(snk_roots_);
             // L55: s.marks |= {Key(mine)}
             snakehead::set<Key*> old_6 = snakehead::load(s->marks);
-            snakehead::shadow::root<14>(snk_roots_, old_6);
+            snakehead::shadow::root<15>(snk_roots_, old_6);
             Key* key_5 = snakehead::init_rooted(snakehead::make<Key>(), mine);
+            snakehead::shadow::root<16>(snk_roots_, key_5);
             SNK_CHECK(55);
-            snakehead::shadow::root<14>(snk_roots_, old_6 |= snakehead::set<Key*>{key_5});
+            snakehead::shadow::root<15>(snk_roots_, old_6 |= snakehead::set<Key*>{key_5});
+            snakehead::shadow::unroot<16>(snk_roots_);
             snakehead::store(s->marks, snakehead::stored<snakehead::set<Key*>>(s, old_6));
-            snakehead::shadow::root<14>(snk_roots_, old_6);
-            snakehead::shadow::root<0>(snk_roots_, s);
-            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -307,21 +298,21 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
                 snakehead::Int mine = snakehead::own::add<3>(who * 10000, snakehead::Int(i) % 50);
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 snakehead::load(s->ints).add(mine);
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 snakehead::load(s->words).add(snakehead::format("w", mine));
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 // L37: s.keys.add(Key(mine))
                 snakehead::set<Key*> snk_u = snakehead::load(s->keys);
-                snakehead::shadow::root<15>(snk_roots_, snk_u);
+                snakehead::shadow::root<17>(snk_roots_, snk_u);
                 Key* key_6 = snakehead::init_rooted(snakehead::make<Key>(), mine);
                 SNK_CHECK(37);
                 snk_u.add(key_6);
-                snakehead::shadow::unroot<15>(snk_roots_);
+                snakehead::shadow::unroot<17>(snk_roots_);
                 snakehead::load(s->pairs).add(std::pair<snakehead::Int,
                                               snakehead::str>{mine, snakehead::format("p", mine)});
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 // L39: ok = (
                 //          mine in s.ints
                 //          and f"w{mine}" in s.words
@@ -330,49 +321,49 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
                 //      )
                 bool and_3 =
                         snakehead::load(s->ints).contains(mine);
-                snakehead::shadow::root<10>(snk_roots_, mine);
+                snakehead::shadow::root<9>(snk_roots_, mine);
                 if (and_3) {
                     and_3 =
                             snakehead::load(s->words).contains(snakehead::format("w", mine));
-                    snakehead::shadow::root<10>(snk_roots_, mine);
+                    snakehead::shadow::root<9>(snk_roots_, mine);
                 }
                 if (and_3) {
                     Key* key_7 = snakehead::init_rooted(key_obj.make(), mine);
-                    snakehead::shadow::root<16>(snk_roots_, key_7);
+                    snakehead::shadow::root<18>(snk_roots_, key_7);
                     SNK_CHECK(42);
                     and_3 = snakehead::load(s->keys).contains(
                             snakehead::line_arg(key_7));
-                    snakehead::shadow::unroot<16>(snk_roots_);
+                    snakehead::shadow::unroot<18>(snk_roots_);
                 }
                 if (and_3) {
                     and_3 =
                             snakehead::load(s->pairs).contains(std::pair<snakehead::Int,
                                                                snakehead::str>{mine, snakehead::format("p", mine)});
-                    snakehead::shadow::root<10>(snk_roots_, mine);
+                    snakehead::shadow::root<9>(snk_roots_, mine);
                 }
                 bool ok = and_3;
                 if (snakehead::Int(i) % 3 == 0) {
                     snakehead::load(s->ints).remove(mine);
-                    snakehead::shadow::root<10>(snk_roots_, mine);
+                    snakehead::shadow::root<9>(snk_roots_, mine);
                     SNK_CHECK(46);
                     snakehead::load(s->words).discard(snakehead::format("w", mine));
-                    snakehead::shadow::root<10>(snk_roots_, mine);
+                    snakehead::shadow::root<9>(snk_roots_, mine);
                     // L48: s.keys.remove(Key(mine))
                     snakehead::set<Key*> snk_u_3 = snakehead::load(s->keys);
-                    snakehead::shadow::root<17>(snk_roots_, snk_u_3);
+                    snakehead::shadow::root<19>(snk_roots_, snk_u_3);
                     Key* key_8 = snakehead::init_rooted(snakehead::make<Key>(), mine);
                     SNK_CHECK(48);
                     snk_u_3.remove(key_8);
-                    snakehead::shadow::unroot<17>(snk_roots_);
+                    snakehead::shadow::unroot<19>(snk_roots_);
                     SNK_CHECK(48);
                     snakehead::load(s->pairs).discard(std::pair<snakehead::Int,
                                                       snakehead::str>{mine, snakehead::format("p", mine)});
-                    snakehead::shadow::root<10>(snk_roots_, mine);
+                    snakehead::shadow::root<9>(snk_roots_, mine);
                     // L50: ok = ok and mine not in s.ints and Key(mine) not in s.keys
                     bool and_4 = ok;
                     if (and_4) {
                         and_4 = !snakehead::load(s->ints).contains(mine);
-                        snakehead::shadow::root<10>(snk_roots_, mine);
+                        snakehead::shadow::root<9>(snk_roots_, mine);
                     }
                     if (and_4) {
                         Key* key_9 = snakehead::init_rooted(key_obj_1.make(), mine);
@@ -383,30 +374,33 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
                 }
                 if (!ok) {
                     lost.append(mine);
-                    snakehead::shadow::root<10>(snk_roots_, mine);
                 }
                 // L53: s.updated |= {mine, mine + 5000}
                 snakehead::set<snakehead::Int> old_1 = snakehead::load(s->updated);
-                old_1 |= snakehead::set<snakehead::Int>{mine, mine + 5000};
+                snakehead::shadow::root<20>(snk_roots_, old_1);
+                snakehead::shadow::root<20>(snk_roots_,
+                                            old_1 |= snakehead::set<snakehead::Int>{mine, mine + 5000});
                 snakehead::store(s->updated,
                                  snakehead::stored<snakehead::set<snakehead::Int>>(s, old_1));
-                snakehead::shadow::root<0>(snk_roots_, s);
+                snakehead::shadow::unroot<20>(snk_roots_);
                 // L54: s.updated -= {mine + 5000}
                 snakehead::set<snakehead::Int> old_2 = snakehead::load(s->updated);
-                old_2 -= snakehead::set<snakehead::Int>{mine + 5000};
+                snakehead::shadow::root<21>(snk_roots_, old_2);
+                snakehead::shadow::root<21>(snk_roots_,
+                                            old_2 -= snakehead::set<snakehead::Int>{mine + 5000});
                 snakehead::store(s->updated,
                                  snakehead::stored<snakehead::set<snakehead::Int>>(s, old_2));
-                snakehead::shadow::root<0>(snk_roots_, s);
+                snakehead::shadow::unroot<21>(snk_roots_);
                 // L55: s.marks |= {Key(mine)}
                 snakehead::set<Key*> old_3 = snakehead::load(s->marks);
-                snakehead::shadow::root<18>(snk_roots_, old_3);
+                snakehead::shadow::root<22>(snk_roots_, old_3);
                 Key* key_10 = snakehead::init_rooted(snakehead::make<Key>(), mine);
+                snakehead::shadow::root<23>(snk_roots_, key_10);
                 SNK_CHECK(55);
-                snakehead::shadow::root<18>(snk_roots_, old_3 |= snakehead::set<Key*>{key_10});
+                snakehead::shadow::root<22>(snk_roots_, old_3 |= snakehead::set<Key*>{key_10});
+                snakehead::shadow::unroot<23>(snk_roots_);
                 snakehead::store(s->marks, snakehead::stored<snakehead::set<Key*>>(s, old_3));
-                snakehead::shadow::root<18>(snk_roots_, old_3);
-                snakehead::shadow::root<0>(snk_roots_, s);
-                snakehead::shadow::unroot<18>(snk_roots_);
+                snakehead::shadow::unroot<22>(snk_roots_);
             }
         }
     }
@@ -429,59 +423,50 @@ void reads(Shared* s, snakehead::Int rounds, snakehead::list<snakehead::Int> los
     //          k = s.keys | s.marks
     //          if len(k) > 200 or len(str(s.ints)) < 2:
     //              lost.append(-3)
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(rounds), decltype(lost), snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::set<Key*>);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, rounds);
-    snakehead::shadow::root<2>(snk_roots_, lost);
     snakehead::Int _from_1 = snakehead::Int(0);
-    snakehead::shadow::root<3>(snk_roots_, _from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int _to_1 = rounds;
-    snakehead::shadow::root<4>(snk_roots_, _to_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    snakehead::shadow::root<3>(snk_roots_, _from_1);
-    snakehead::shadow::root<4>(snk_roots_, _to_1);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(lost), snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::set<snakehead::Int>,
+              snakehead::set<snakehead::Int>, snakehead::set<Key*>);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, lost);
+    snakehead::shadow::root<2>(snk_roots_, _from_1);
+    snakehead::shadow::root<3>(snk_roots_, _to_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<5>(snk_roots_, _range_1);
-        snakehead::shadow::root<3>(snk_roots_, _from_1);
-        snakehead::shadow::root<4>(snk_roots_, _to_1);
+        snakehead::shadow::root<4>(snk_roots_, _range_1);
+        snakehead::shadow::root<2>(snk_roots_, _from_1);
+        snakehead::shadow::root<3>(snk_roots_, _to_1);
         snakehead::shadow::safe_point();
         snakehead::Int _big_1;
-        snakehead::shadow::root<6>(snk_roots_, _big_1);
+        snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root<5>(snk_roots_, _big_1);
+            snakehead::shadow::root<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(59);
             snakehead::set<snakehead::Int> both = snakehead::load(s->ints) | snakehead::load(s->updated);
-            snakehead::shadow::root<7>(snk_roots_, both);
+            snakehead::shadow::root<6>(snk_roots_, both);
             snakehead::set<snakehead::Int> some = snakehead::load(s->ints) & both;
-            snakehead::shadow::root<8>(snk_roots_, some);
+            snakehead::shadow::root<7>(snk_roots_, some);
             if (snakehead::len(some - both) != 0) {
                 lost.append(-1, snakehead::Asked{lost_own_1});
             }
+            snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
             if (snakehead::len(snakehead::load(s->words).sorted()) > 200 || snakehead::len(snakehead::load(s->ints) ^ snakehead::load(s->ints)) != 0) {
                 lost.append(-2, snakehead::Asked{lost_own_1});
             }
             snakehead::set<Key*> k = snakehead::load(s->keys) | snakehead::load(s->marks);
-            snakehead::shadow::root<9>(snk_roots_, k);
+            snakehead::shadow::root<8>(snk_roots_, k);
             if (snakehead::len(k) > 200 || snakehead::len(snakehead::str(repr_text(snakehead::load(s->ints)))) < 2) {
-                snakehead::shadow::root<9>(snk_roots_, k);
                 lost.append(-3, snakehead::Asked{lost_own_1});
-            } else {
-                snakehead::shadow::root<9>(snk_roots_, k);
             }
-            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -492,26 +477,23 @@ void reads(Shared* s, snakehead::Int rounds, snakehead::list<snakehead::Int> los
             for (; _ < _end_1; _++) {
                 snakehead::shadow::safe_point();
                 snakehead::set<snakehead::Int> both = snakehead::load(s->ints) | snakehead::load(s->updated);
-                snakehead::shadow::root<7>(snk_roots_, both);
+                snakehead::shadow::root<6>(snk_roots_, both);
                 snakehead::set<snakehead::Int> some = snakehead::load(s->ints) & both;
-                snakehead::shadow::root<8>(snk_roots_, some);
+                snakehead::shadow::root<7>(snk_roots_, some);
                 if (snakehead::len(some - both) != 0) {
                     lost.append(-1, snakehead::Asked{lost_own_1});
                 }
+                snakehead::shadow::unroot<6>(snk_roots_);
                 snakehead::shadow::unroot<7>(snk_roots_);
-                snakehead::shadow::unroot<8>(snk_roots_);
                 if (snakehead::len(snakehead::load(s->words).sorted()) > 200 || snakehead::len(snakehead::load(s->ints) ^ snakehead::load(s->ints)) != 0) {
                     lost.append(-2, snakehead::Asked{lost_own_1});
                 }
                 snakehead::set<Key*> k = snakehead::load(s->keys) | snakehead::load(s->marks);
-                snakehead::shadow::root<9>(snk_roots_, k);
+                snakehead::shadow::root<8>(snk_roots_, k);
                 if (snakehead::len(k) > 200 || snakehead::len(snakehead::str(repr_text(snakehead::load(s->ints)))) < 2) {
-                    snakehead::shadow::root<9>(snk_roots_, k);
                     lost.append(-3, snakehead::Asked{lost_own_1});
-                } else {
-                    snakehead::shadow::root<9>(snk_roots_, k);
                 }
-                snakehead::shadow::unroot<9>(snk_roots_);
+                snakehead::shadow::unroot<8>(snk_roots_);
             }
         }
     }
@@ -540,10 +522,9 @@ void changes_closure_0::operator()()
     }
     snakehead::shadow::root<0>(snk_roots_, old_1 |= snk_h_comp_101_20);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_1));
-    snakehead::shadow::root<0>(snk_roots_, old_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
+    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_1));
+    snakehead::shadow::unroot<0>(snk_roots_);
     // L102: box.ints -= {5, 7, 11, 210}
     snakehead::set<snakehead::Int> old_2 = snakehead::load(box->ints);
     snakehead::shadow::root<2>(snk_roots_, old_2);
@@ -551,9 +532,7 @@ void changes_closure_0::operator()()
                                old_2 -= snakehead::set_constant<snakehead::Int>({5, 7, 11, 210}));
     snakehead::shadow::safe_point();
     snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_2));
-    snakehead::shadow::root<2>(snk_roots_, old_2);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L103: box.ints ^= {1, 2, 3, 500}
     snakehead::set<snakehead::Int> old_3 = snakehead::load(box->ints);
     snakehead::shadow::root<3>(snk_roots_, old_3);
@@ -561,9 +540,7 @@ void changes_closure_0::operator()()
                                old_3 ^= snakehead::set_constant<snakehead::Int>({1, 2, 3, 500}));
     snakehead::shadow::safe_point();
     snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_3));
-    snakehead::shadow::root<3>(snk_roots_, old_3);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L104: box.ints &= {i for i in range(600) if i % 5 != 0}
     snakehead::set<snakehead::Int> old_4 = snakehead::load(box->ints);
     snakehead::shadow::root<4>(snk_roots_, old_4);
@@ -577,10 +554,8 @@ void changes_closure_0::operator()()
     }
     snakehead::shadow::root<4>(snk_roots_, old_4 &= snk_h_comp_104_20);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_4));
-    snakehead::shadow::root<4>(snk_roots_, old_4);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
+    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_4));
 }
 
 void changes_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -623,7 +598,7 @@ void main()
                                                                         ::snk::threading::_call4<Shared*,
                                                                         snakehead::Int,
                                                                         snakehead::Int,
-                                                                        snakehead::list<snakehead::Int>>(::snk::threads_sets::adds, s, snk_h_v_k_74_9, 300, lost),
+                                                                        snakehead::list<snakehead::Int>>(::snk::threads_sets::adds, s, snakehead::small(snk_h_v_k_74_9), 300, lost),
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "adds");
@@ -647,6 +622,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, ts);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::safe_point();
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {
         snakehead::shadow::root<6>(snk_roots_, t_item_1);
@@ -678,7 +654,7 @@ void main()
             for (std::int64_t snk_h_v_i_82_11 = 0; snk_h_v_i_82_11 < 50; snk_h_v_i_82_11++) {
                 snakehead::shadow::safe_point();
                 if (snakehead::mod64(250 + snk_h_v_i_82_11, 3) != 0) {
-                    snk_h_comp_82_11.append(snk_h_v_k_82_11 * 10000 + snk_h_v_i_82_11,
+                    snk_h_comp_82_11.append(snakehead::small(snk_h_v_k_82_11 * 10000 + snk_h_v_i_82_11),
                                             snakehead::Asked{snk_h_comp_82_11_own_1});
                 }
             }
@@ -716,7 +692,7 @@ void main()
             snakehead::shadow::safe_point();
             for (std::int64_t snk_h_v_i_90_29 = 0; snk_h_v_i_90_29 < 50; snk_h_v_i_90_29++) {
                 snakehead::shadow::safe_point();
-                snk_h_comp_90_29.append(snk_h_v_k_90_29 * 10000 + snk_h_v_i_90_29,
+                snk_h_comp_90_29.append(snakehead::small(snk_h_v_k_90_29 * 10000 + snk_h_v_i_90_29),
                                         snakehead::Asked{snk_h_comp_90_29_own_1});
             }
         }
@@ -745,10 +721,7 @@ void main()
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
     snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, order));
-    snakehead::shadow::root<14>(snk_roots_, box);
-    snakehead::shadow::root<13>(snk_roots_, order);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::fn<void()> changes = changes_closure_0{box};
     snakehead::shadow::root<15>(snk_roots_, changes);
     snakehead::shadow::root<5>(snk_roots_,

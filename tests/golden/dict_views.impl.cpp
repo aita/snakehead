@@ -95,12 +95,8 @@ void main()
                      vs.list().contains(5),
                      its.list().contains(std::pair<snakehead::str, snakehead::Int>{"a", 1}),
                      its.list().contains(std::pair<snakehead::str, snakehead::Int>{"a", 2}));
-    snakehead::shadow::root<3>(snk_roots_, its);
-    snakehead::shadow::root<1>(snk_roots_, ks);
-    snakehead::shadow::root<2>(snk_roots_, vs);
     snakehead::shadow::safe_point();
     d.set("c", 3);
-    snakehead::shadow::safe_point();
     d.erase("a");
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
@@ -339,13 +335,9 @@ void main()
     snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::safe_point();
     if (snakehead::len(ks) != 0) {
-        snakehead::shadow::root<1>(snk_roots_, ks);
         snakehead::print("not empty");
         snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, ks);
     }
-    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> empty;
     snakehead::shadow::root<35>(snk_roots_, empty);
     snakehead::print(empty.keys_view(), empty.values_view(), empty.items_view(),
@@ -420,7 +412,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(36);
                 snk_h_comp_36_15.append(snk_h_elt_36_15);
-                snakehead::shadow::root<40>(snk_roots_, snk_h_elt_36_15);
             }
             snakehead::shadow::root<40>(snk_roots_, snk_h_elt_36_15);
         },
@@ -454,7 +445,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(36);
                 snk_h_comp_36_35.append(snk_h_elt_36_35);
-                snakehead::shadow::root<43>(snk_roots_, snk_h_elt_36_35);
             }
             snakehead::shadow::root<43>(snk_roots_, snk_h_elt_36_35);
         },
@@ -501,7 +491,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
         snk_h_comp_40_25.append(snk_h_elt_40_25);
-        snakehead::shadow::root<50>(snk_roots_, snk_h_elt_40_25);
     }
     snakehead::shadow::root<50>(snk_roots_, snk_h_elt_40_25);
     snakehead::shadow::unroot<51>(snk_roots_);
@@ -513,10 +502,10 @@ void main()
         snakehead::shadow::root<53>(snk_roots_, snk_h_counted40_35_40_35);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
-        std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>> snk_h_elt = std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>{snk_h_count40_35_40_35,
-                                                                                                                                                              snk_h_counted40_35_40_35};
+        std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>> snk_h_elt_40_35 = std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>{snk_h_count40_35_40_35,
+                                                                                                                                                                    snk_h_counted40_35_40_35};
         snk_h_count40_35_40_35 += 1;
-        snk_h_comp_40_35.append(snk_h_elt);
+        snk_h_comp_40_35.append(snk_h_elt_40_35);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::list<snakehead::str> snk_h_comp_40_57;
@@ -541,7 +530,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(40);
                 snk_h_comp_40_57.append(snk_h_elt_40_57);
-                snakehead::shadow::root<55>(snk_roots_, snk_h_elt_40_57);
             }
             snakehead::shadow::root<55>(snk_roots_, snk_h_elt_40_57);
         },
@@ -620,8 +608,6 @@ void main()
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             // L50: print("RuntimeError:", err, len(d))
             std::int64_t snk_h_print_arg2_50_8 = snakehead::len(d).value();
-            snakehead::shadow::root<0>(snk_roots_, d);
-            snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_50_8 = snakehead::exception_str(err);
             snakehead::shadow::root<61>(snk_roots_, snk_h_print_text1_50_8);
             snakehead::shadow::safe_point();
@@ -664,8 +650,6 @@ void main()
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             // L55: print("RuntimeError:", err, len(d))
             std::int64_t snk_h_print_arg2_55_8 = snakehead::len(d).value();
-            snakehead::shadow::root<0>(snk_roots_, d);
-            snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_55_8 = snakehead::exception_str(err);
             snakehead::shadow::root<63>(snk_roots_, snk_h_print_text1_55_8);
             snakehead::shadow::safe_point();

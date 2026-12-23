@@ -75,7 +75,7 @@ public:
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 
-    inline Int size() const { return o_ != nullptr ? o_->length : 0; }   // in code points
+    inline Int size() const { return Int::of_size(o_ != nullptr ? static_cast<std::size_t>(o_->length) : 0); }   // in code points
 
     // s[i]: the code point at i as a str; negative indexes; IndexError past either end
     SNAKEHEAD_INLINE str operator[](Int index) const { return unchecked(place(index)); }
@@ -730,6 +730,13 @@ SNAKEHEAD_INLINE void check_key(float v)
 {
     if (v != v) [[unlikely]]
         fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
+}
+// A key about to be looked up, not stored: the same, but for dynamic code's keys (AnyKey), whose
+// nan is found nowhere, as no table holds one.
+template <class K>
+SNAKEHEAD_INLINE void check_lookup(const K& key)
+{
+    check_key(key);
 }
 template <class A, class B>
 SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p);

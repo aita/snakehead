@@ -27,7 +27,7 @@ struct Holder : snakehead::Object {
     snakehead::Iterator<snakehead::Int>* held{};
 
     // L14: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

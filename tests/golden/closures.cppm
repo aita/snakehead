@@ -40,10 +40,10 @@ struct Button : snakehead::Object {
     snakehead::fn<void()> on_click{};
 
     // L60: def __init__(self, label: str, on_click: Callable[[], None]) -> None:
-    void init_(snakehead::str label, snakehead::fn<void()> on_click);
+    SNK_SMALL void init_(snakehead::str label, snakehead::fn<void()> on_click);
 
     // L64: def click(self) -> None:
-    void click();
+    SNK_SMALL void click();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -89,7 +89,7 @@ struct Counter : snakehead::Object {
     snakehead::Int total{};
 
     // L70: def __init__(self, step: int) -> None:
-    void init_(snakehead::Int step);
+    SNK_SMALL void init_(snakehead::Int step);
 
     // L74: def adder(self) -> Callable[[int], int]:
     snakehead::fn<snakehead::Int(snakehead::Int)> adder();
@@ -104,7 +104,7 @@ struct Counter : snakehead::Object {
 };
 
 // L16: def double(x: int) -> int:
-snakehead::Int double_(snakehead::Int x);
+SNK_SMALL snakehead::Int double_(snakehead::Int x);
 
 // L20: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
 snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
@@ -170,7 +170,7 @@ struct text_closure_4 {
 snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str prefix);
 
 // L93: def say_hello() -> None:
-void say_hello();
+SNK_SMALL void say_hello();
 
 // L98: lambda i:
 struct lambda_closure_5 {

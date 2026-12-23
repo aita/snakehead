@@ -30,7 +30,7 @@ struct Item : snakehead::Object {
     snakehead::str word{};
 
     // L8: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,13 +44,13 @@ struct Gate : snakehead::Object {
     snakehead::Int inside{};
 
     // L14: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L19: def __enter__(self) -> int:
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     // L23: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -66,7 +66,7 @@ struct State : snakehead::Object {
     snakehead::member<::snk::threading::Lock> lock{};
 
     // L33: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,7 +81,7 @@ snakehead::list<Item*> items(snakehead::Int k);
 snakehead::Int churn(snakehead::Int k);
 
 // L54: def check(x: Item) -> int:
-snakehead::Int check(Item* x);
+SNK_SMALL snakehead::Int check(Item* x);
 
 // L59: def replaces(rounds: int) -> None:
 void replaces(snakehead::Int rounds);

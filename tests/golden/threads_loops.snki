@@ -28,4 +28,4 @@ def own() -> int: may raise KeyboardInterrupt, RecursionError, AssertionError; m
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, AssertionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError; may allocate
-cpp-interface 4616fb02ab6f1c4e1783857061abd8c7
+cpp-interface d9a4dcf8041e59258453097c0bc6e089

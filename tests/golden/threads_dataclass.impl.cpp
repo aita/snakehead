@@ -189,7 +189,7 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
                                           snakehead::list<snakehead::Int>{i, i});
                 snakehead::load(q->b).set("k", snakehead::list<snakehead::Int>{i});
                 snakehead::store(q->p,
-                                 snakehead::init_rooted(snakehead::make<P>(), i, i, snakehead::list<snakehead::str>{"t"}));
+                                 snakehead::init_rooted(snakehead::make<P>(), snakehead::small(i), snakehead::small(i), snakehead::list<snakehead::str>{"t"}));
             } else if (k == 1) {
                 snakehead::load(r->a).set(snakehead::mod64(i, 3),
                                           snakehead::list<snakehead::Int>{i, i});
@@ -246,12 +246,7 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
             }
         }
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     out_.append(1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L58: def main() -> None:
@@ -292,7 +287,7 @@ void main()
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                         ::snk::threading::_call4<Q*,
                                                                         Q*, snakehead::Int,
-                                                                        snakehead::list<snakehead::Int>>(::snk::threads_dataclass::work, q, r, snk_h_v_k_62_9, out_),
+                                                                        snakehead::list<snakehead::Int>>(::snk::threads_dataclass::work, q, r, snakehead::small(snk_h_v_k_62_9), out_),
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "work");
@@ -325,7 +320,6 @@ void main()
     snakehead::print(snakehead::len(out_), snakehead::len(snakehead::load(q->a)),
                      snakehead::len(snakehead::load(r->a)),
                      snakehead::len(snakehead::load(snakehead::load(r->p)->tags)));
-    snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);

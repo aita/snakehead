@@ -485,6 +485,25 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
   outside any entry, it does nothing. It closes no dropped generator and calls no low-memory callback, which run
   script or host code: those wait for an idle point or the program's end.
+- **Where no collection can run there is no frame** (`Effects.func_steps`, `Shadow.reach_of`). A function
+  *steps* when a collection may run while it does: it allocates something other than an int, has a loop that
+  allocates anything, resumes a generator, runs a with statement, calls what is not known (a function value, a
+  virtual method of a host's) or calls a function that steps; a fixed point over the program, a
+  method with its overrides. One that does not has no frame and no safe point, and a call of it
+  is, for its caller, no place a collection can run: no safe point after it, and nothing kept across it. So int
+  arithmetic, which may in principle make a big int, no longer gives a method that draws a number a frame, nor each
+  of its callers a slot and a safe point. The lowering marks each call's target with what it knows
+  (`Cpp.mark_pure`, `mark_quiet`, `mark_steps`; the marks print as nothing). The runtime's functions that
+  reach no safe point are listed in `Shadow` by name, none guessed.
+  In a function on a cycle of calls a call that may make a big int does count, and such a function steps when it
+  allocates anything: a recursion is a loop.
+- **Tried and taken back: a safe point once a block of 4096 steps** of a `range()` loop, or only in the branch of an `if`
+  that allocates. It saves 5 instructions a step, but a step may make a value of any size, by an operator as well
+  as by a call (`[0] * n`, `s + t`, a big int's sum), and 4096 of 1 MB are 4 GB: such a loop peaked at 1.5 GB
+  where it takes 13 MB. A safe point a step is what bounds the bytes allocated between two
+  (`tests/memory_test.py`: lists, strs and ints of 1 MB made and dropped, twenty-one ways). An int operator is
+  no call in the C++, so the lowering marks it (`Cpp.mark_int`): until it did, a loop that only counted a big field
+  (`c.v += 1`) had no safe point, and took 1 MB a step.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
@@ -701,7 +720,7 @@ that part of half a nanosecond for each byte in use. When the room is used up th
 ends the mark or the sweep, however long that is. So the program allocates at most about four times
 what is live from one collection's end to the next, whatever the clock says
 (`tests/runtime/steps_in_pieces.cpp`); in practice the peak is two to two and a half times what is live
-(`tests/memory_test.py`).
+(`tests/memory_rounds_test.py`).
 
 Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`: a list of N nodes of which one
 after another is replaced (three runs or more), then other programs (one run). Longest step in ms
@@ -830,6 +849,15 @@ The other programs, the same way (minimum of 9 runs; the host form, 5; instructi
 | words | 0.475 s | 0.410 s | 0.392 s | 202.2 → 198.0 M | 430 / 16 / 16 MB |
 | interp | 2.328 s | 1.634 s | 1.536 s | 396.6 → 380.0 M | 1957 / 13 / 13 MB |
 | bintrees, collector (`bench/bintrees_gc`) | 3.185 s | 2.507 s | 2.212 s | | 1981 / 403 / 404 MB |
+
+**Under a host** (`bench/host_frames`: five loads a C++ host drives frame by frame, clang 18, release; a host's
+entry is not rooted, so there every safe point does nothing and every slot is written for nobody): the frames and
+safe points were 3 to 26% of the instructions a frame; with the rules above ("Where no collection can run there is no
+frame") they are 5 to 6%, and 15% on the
+pool's frame of 4 us (a safe point and a slot a step of a loop of 30 instructions). **Not built: an option of the build
+for a program that runs only under a host**, without frames or safe points: what is left does not pay for
+a second kind of build, which would have to refuse a main entry, jobs and threads, and which a
+later release's steps inside long host calls would take away again.
 
 A vacant page may still wait to be taken when a later sweep starts, whose turn has not come to it:
 its first cell is then marked like any cell taken from such a page (the first version did not, and

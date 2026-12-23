@@ -169,7 +169,7 @@ struct Feed : snakehead::Object {
     snakehead::Iterator<snakehead::Int>* items{};
 
     // L52: def __init__(self, items: Iterator[int]) -> None:
-    void init_(snakehead::Iterator<snakehead::Int>* items);
+    SNK_SMALL void init_(snakehead::Iterator<snakehead::Int>* items);
 
     // L55: def drain(self) -> list[int]:
     snakehead::list<snakehead::Int> drain();
@@ -219,13 +219,13 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 
 // L30: def noisy(x: int) -> int:
-snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL snakehead::Int noisy(snakehead::Int x);
 
 // L35: def double(x: int) -> int:
-snakehead::Int double_(snakehead::Int x);
+SNK_SMALL snakehead::Int double_(snakehead::Int x);
 
 // L39: def is_even(x: int) -> bool:
-bool is_even(snakehead::Int x);
+SNK_SMALL bool is_even(snakehead::Int x);
 
 // L65: str
 struct lambda_closure_0 {
@@ -250,7 +250,7 @@ void text();
 void hashing();
 
 // L109: def classes() -> None:
-void classes();
+SNK_SMALL void classes();
 
 // L132: str
 struct lambda_closure_1 {

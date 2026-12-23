@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file except_as_paths.cppm except_as_paths.py
+21 6 class Quiet:
+35 14 class Swallow:
+49 22 class Node:
+file except_as_paths.impl.cpp except_as_paths.py
+21 7 def __enter__(self) -> None:
+f 22 26 7 __enter__
+29 10 def __exit__(self, t: object, v: object, tb: object) -> None:
+34 11 print("exit")
+f 30 36 10 __exit__
+48 15 def __enter__(self) -> None:
+f 49 53 15 __enter__
+56 18 def __exit__(self, t: object, v: object, tb: object) -> bool:
+61 19 return True
+f 57 62 18 __exit__
+74 23 def __init__(self, v: int) -> None:
+79 24 self.v = v
+f 75 80 23 __init__
+95 27 def assigned_each_pass(words: list[str]) -> None:
+102 28 for w in words:
+106 29 e = ValueError("before " + w)
+108 30 print(e)
+110 31 try:
+114 32 print(int(w))
+l 111 118
+120 34 print("caught", e)
+l 119 121
+123 31 try:
+f 96 125 27 assigned_each_pass
+128 37 def quiet(n: Node | None) -> int:
+138 38 with Quiet():
+144 39 assert n is not None
+l 142 149
+151 38 with Quiet():
+152 40 return n.v
+f 129 153 37 quiet
+156 43 def swallowed(n: Node | None) -> int:
+166 44 if n is None:
+167 45 return -1
+169 46 with Swallow():
+176 47 raise ValueError("lost")
+l 173 178
+180 46 with Swallow():
+181 48 return n.v
+f 157 182 43 swallowed
+185 51 assigned_each_pass(["1", "x"])
+200 52 print(quiet(Node(4)))
+210 53 print(swallowed(Node(5)), swallowed(None))
+f 186 223 1 <module>
+226 51 assigned_each_pass(["1", "x"])

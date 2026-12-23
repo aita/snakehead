@@ -1,0 +1,1 @@
+main: may raise KeyError; may allocate: line 13 allocates a P object (it escapes: passed to a built-in at line 13)

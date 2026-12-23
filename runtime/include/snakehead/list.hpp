@@ -159,12 +159,12 @@ public:
         if constexpr (atomic_operations)
             if (detail::shared_now(o_)) [[unlikely]]
                 return size_shared();
-        return static_cast<std::int64_t>(o_->items.size());
+        return Int::of_size(o_->items.size());
     }
     SNAKEHEAD_NOINLINE Int size_shared() const
     {
         const Locked hold(o_);
-        return static_cast<std::int64_t>(o_->items.size());
+        return Int::of_size(o_->items.size());
     }
 
     // This list, or, when another thread may change it, a copy as it is now: for an operation that
@@ -180,34 +180,77 @@ public:
 
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
-    SNAKEHEAD_INLINE T operator[](Int index) const
+    SNAKEHEAD_INLINE T operator[](Int index) const { return element(index.value()); }
+    // a machine integer (a literal, a range() counter): as it is, not made an Int and read back
+    template <std::signed_integral I>
+    SNAKEHEAD_INLINE T operator[](I index) const
+    {
+        return element(static_cast<std::int64_t>(index));
+    }
+    SNAKEHEAD_INLINE T element(std::int64_t at) const { return element_asked(!detail::shared_now(o_), at); }
+    SNAKEHEAD_INLINE T element_asked(bool unshared, std::int64_t at) const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]]
-                return at_shared(index);
-        const std::int64_t n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
-        if (i < 0)
-            i += n;
+            if (!unshared) [[unlikely]]
+                return at_shared(at);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const std::int64_t i = at < 0 ? at + n : at;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_index(index.value(), n);
+            fault_index(at, n);
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
+    // The same of a list that another thread may change. (Apart: inline, the calls on the way to a lock
+    // made what the loop around it computes be kept in memory.)
+    SNAKEHEAD_NOINLINE T at_shared(std::int64_t at) const
+    {
+        std::int64_t n;
+        {
+            const Locked hold(o_);
+            n = static_cast<std::int64_t>(o_->items.size());
+            const std::int64_t i = at < 0 ? at + n : at;
+            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]]
+                return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        }
+        fault_index(at, n);
+    }
+
+    // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
+    SNAKEHEAD_INLINE void set(Int index, T value) const { set_element(index.value(), std::move(value)); }
+    template <std::signed_integral I>
+    SNAKEHEAD_INLINE void set(I index, T value) const
+    {
+        set_element(static_cast<std::int64_t>(index), std::move(value));
+    }
+    SNAKEHEAD_INLINE void set_element(std::int64_t at, T value, Asked asked = {}) const
+    {
+        std::int64_t n;
+        {
+            if (asked.unshared)
+                (void)shaded(value);
+            else
+                (void)stored(o_, value);   // (published before the lock is taken)
+            const Locked hold(o_, asked);
+            n = static_cast<std::int64_t>(o_->items.size());
+            const std::int64_t i = at < 0 ? at + n : at;
+            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
+                T& slot = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+                detail::dropping(slot);
+                slot = std::move(value);
+                return;
+            }
+        }
+        fault_store_index(at, n);
+    }
+
     // Whether no other thread reaches it. A loop that shares nothing asks once, before it, and gives the
     // operations below the answer (Analysis.find_asks): where it is yes they are a list's of a
     // program without threads, and unchecked_asked's index is proven in range.
     bool unshared() const { return !detail::shared_now(o_); }
-    SNAKEHEAD_INLINE T at_asked(bool unshared, Int index) const
+    SNAKEHEAD_INLINE T at_asked(bool unshared, Int index) const { return element_asked(unshared, index.value()); }
+    template <std::signed_integral I>
+    SNAKEHEAD_INLINE T at_asked(bool unshared, I index) const
     {
-        if (!unshared) [[unlikely]]
-            return at_shared(index);
-        const std::int64_t n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_index(index.value(), n);
-        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        return element_asked(unshared, static_cast<std::int64_t>(index));
     }
     SNAKEHEAD_INLINE T unchecked_asked(bool unshared, std::int64_t i) const
     {
@@ -219,58 +262,13 @@ public:
     {
         if (!unshared) [[unlikely]]
             return size_shared();
-        return static_cast<std::int64_t>(o_->items.size());
+        return Int::of_size(o_->items.size());
     }
-    SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const
+    SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.value(), std::move(value), Asked{unshared}); }
+    template <std::signed_integral I>
+    SNAKEHEAD_INLINE void set_asked(bool unshared, I index, T value) const
     {
-        if (!unshared) [[unlikely]] {
-            set(index, std::move(value));
-            return;
-        }
-        const std::int64_t n = static_cast<std::int64_t>(o_->items.size());
-        std::int64_t i = index.value();
-        if (i < 0)
-            i += n;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_store_index(index.value(), n);
-        Slot::get(o_->items[static_cast<std::size_t>(i)]) = shaded(std::move(value));
-    }
-    // The same of a list that another thread may change. (Apart: inline, the calls on the way to a lock
-    // made what the loop around it computes be kept in memory.)
-    SNAKEHEAD_NOINLINE T at_shared(Int index) const
-    {
-        std::int64_t n;
-        {
-            const Locked hold(o_);
-            n = static_cast<std::int64_t>(o_->items.size());
-            std::int64_t i = index.value();
-            if (i < 0)
-                i += n;
-            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]]
-                return Slot::get(o_->items[static_cast<std::size_t>(i)]);
-        }
-        fault_index(index.value(), n);
-    }
-
-    // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
-    SNAKEHEAD_INLINE void set(Int index, T value) const
-    {
-        std::int64_t n;
-        {
-            (void)stored(o_, value);   // (published before the lock is taken)
-            const Locked hold(o_);
-            n = static_cast<std::int64_t>(o_->items.size());
-            std::int64_t i = index.value();
-            if (i < 0)
-                i += n;
-            if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
-                T& at = Slot::get(o_->items[static_cast<std::size_t>(i)]);
-                detail::dropping(at);
-                at = std::move(value);
-                return;
-            }
-        }
-        fault_store_index(index.value(), n);
+        set_element(static_cast<std::int64_t>(index), std::move(value), Asked{unshared});
     }
 
     // The element at i, if the list has one now: the question and the read are one operation.

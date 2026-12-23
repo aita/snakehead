@@ -39,10 +39,10 @@ struct Counter : snakehead::Object {
 };
 
 // L15: def total(c: Counter) -> int:
-snakehead::Int total(Counter* c);
+SNK_SMALL snakehead::Int total(Counter* c);
 
 // L19: def bump(c: Counter, n: int) -> None:
-void bump(Counter* c, snakehead::Int n);
+SNK_SMALL void bump(Counter* c, snakehead::Int n);
 
 // L23: def main() -> None:
 void main();

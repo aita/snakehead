@@ -217,7 +217,7 @@ struct Holder : snakehead::Object {
     snakehead::Int n{};
 
     // L33: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L36: def apply[T](self, x: T) -> T:
     template <class T> T apply(T x)
@@ -375,7 +375,6 @@ template <class T> void bump_closure_2<T>::operator()()
     SNK_FRAME(void);
     SNK_ENTER();
     self_->n += snakehead::len(xs);
-    snakehead::shadow::safe_point();
 }
 // L56: lambda:
 template <class T> T lambda_closure_3<T>::operator()()

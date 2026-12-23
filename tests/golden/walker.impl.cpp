@@ -30,7 +30,7 @@ const snakehead::Descriptor Bad::descriptor{"walker.Bad", &snakehead::Exception:
                                             snakehead::Exception>};
 
 // L11: def __init__(self, n: int) -> None:
-void Node::init_(snakehead::Int n)
+SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "walker.py", 11};
     SNK_FRAME(void);
@@ -106,7 +106,7 @@ snakehead::Int countdown(snakehead::Int n)
 }
 
 // L32: def leaf(n: int) -> int:
-snakehead::Int leaf(snakehead::Int n)
+SNK_SMALL snakehead::Int leaf(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"leaf", "walker.py", 32};
     SNK_FRAME(snakehead::Int);
@@ -115,17 +115,14 @@ snakehead::Int leaf(snakehead::Int n)
 }
 
 // L36: def twice(n: int) -> int:
-snakehead::Int twice(snakehead::Int n)
+SNK_SMALL snakehead::Int twice(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"twice", "walker.py", 36};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L37: return leaf(leaf(n))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int leaf_1 = ::snk::walker::leaf(n);
-    snakehead::shadow::root<0>(snk_roots_, leaf_1);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     snakehead::Int leaf_2 = ::snk::walker::leaf(leaf_1);
     SNK_CHECK(37);
     return leaf_2;

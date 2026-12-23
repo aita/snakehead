@@ -44,19 +44,19 @@ inline double nan{};
 
 // L403: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
-double fabs(double x);
+SNK_SMALL double fabs(double x);
 
 // L517: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-bool isnan(double x);
+SNK_SMALL bool isnan(double x);
 
 // L523: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-bool isinf(double x);
+SNK_SMALL bool isinf(double x);
 
 // L529: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-bool isfinite(double x);
+SNK_SMALL bool isfinite(double x);
 
 // L563: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.

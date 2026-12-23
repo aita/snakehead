@@ -25,10 +25,10 @@ struct Quiet : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L56: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -40,7 +40,7 @@ snakehead::Int key(snakehead::Int n);
 snakehead::Int deep(snakehead::Int n);
 
 // L17: def deep_key(n: int) -> int:
-snakehead::Int deep_key(snakehead::Int n);
+SNK_SMALL snakehead::Int deep_key(snakehead::Int n);
 
 // L47: lambda n:
 struct lambda_closure_0 {
@@ -53,13 +53,13 @@ struct lambda_closure_0 {
 void sorts();
 
 // L51: def note(s: str) -> None:
-void note(snakehead::str s);
+SNK_SMALL void note(snakehead::str s);
 
 // L64: def exits() -> None:
 void exits();
 
 // L69: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // key_raises.py's top, which the initialisation runs.
 void snk_h_top();

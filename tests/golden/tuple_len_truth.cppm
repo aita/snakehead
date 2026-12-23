@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::tuple_len_truth {
 
 // L4: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // tuple_len_truth.py's top, which the initialisation runs.
 void snk_h_top();

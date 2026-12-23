@@ -20,7 +20,7 @@ import threading;
 namespace snk::threads_thread {
 
 // L7: def __init__(self) -> None:
-void Selfish::init_()
+SNK_SMALL void Selfish::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_thread.py", 7};
     SNK_FRAME(void);
@@ -33,7 +33,6 @@ void Selfish::init_()
     snakehead::shadow::safe_point();
     snakehead::store(said,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -51,7 +50,6 @@ void Selfish::run()
                                                                          snakehead::threading::get_ident()};
     snakehead::shadow::safe_point();
     bool is_alive_1 = is_alive();
-    snakehead::shadow::safe_point();
     snk_u.append(snakehead::format(tmp_1, " ", is_alive_1));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -60,7 +58,6 @@ void Selfish::run()
             SNK_FRAME(void);
             join(std::variant<double, std::monostate>{std::in_place_index<1>});
             SNK_CHECK(14);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::load(said).append(snakehead::exception_str(e));
@@ -86,7 +83,7 @@ const snakehead::Descriptor Selfish::descriptor{"Selfish", &::snk::threading::Th
                                                 snakehead::ancestors<::snk::threading::Thread>};
 
 // L19: def nothing() -> None:
-void nothing()
+SNK_SMALL void nothing()
 {
     static constexpr snakehead::Function fn_{"nothing", "threads_thread.py", 19};
     SNK_FRAME(void);
@@ -94,7 +91,7 @@ void nothing()
 }
 
 // L23: def one(x: str) -> None:
-void one(snakehead::str x)
+SNK_SMALL void one(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"one", "threads_thread.py", 23};
     SNK_FRAME(void);
@@ -102,7 +99,7 @@ void one(snakehead::str x)
 }
 
 // L27: def said(e: BaseException) -> str:
-snakehead::str said(snakehead::BaseException* e)
+SNK_SMALL snakehead::str said(snakehead::BaseException* e)
 {
     static constexpr snakehead::Function fn_{"said", "threads_thread.py", 27};
     SNK_FRAME(snakehead::str);
@@ -190,7 +187,6 @@ void main()
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::store(b->name, snakehead::stored<snakehead::str>(b, snakehead::load(b->name) + "!"));
-    snakehead::shadow::root<8>(snk_roots_, b);
     snakehead::shadow::safe_point();
     // L45: print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
     snakehead::list<snakehead::str> tmp_1 = snakehead::load(a->name).split(" ");
@@ -242,9 +238,9 @@ void main()
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     {
-        auto snk_held_1 = snakehead::list<double>{big, tmp_3, tmp_4};
-        snakehead::shadow::root<14>(snk_roots_, snk_held_1);
-        for (double timeout : snk_held_1) {
+        auto snk_held_4 = snakehead::list<double>{big, tmp_3, tmp_4};
+        snakehead::shadow::root<14>(snk_roots_, snk_held_4);
+        for (double timeout : snk_held_4) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
             snakehead::try_(

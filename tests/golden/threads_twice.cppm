@@ -35,7 +35,7 @@ struct Box : snakehead::Object {
     snakehead::member<::snk::threading::Event> began{};
 
     // L11: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -46,9 +46,9 @@ struct Key : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     bool eq_(Key* other);
 
@@ -64,7 +64,7 @@ struct Value : snakehead::Object {
     snakehead::list<snakehead::Int> xs{};
 
     // L34: def __init__(self, xs: list[int]) -> None:
-    void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -79,7 +79,7 @@ inline snakehead::list<snakehead::dict<Key*, Value*>> HELD = snakehead::list<sna
 void change(Box* box);
 
 // L62: def key_of(n: int) -> int:
-snakehead::Int key_of(snakehead::Int n);
+SNK_SMALL snakehead::Int key_of(snakehead::Int n);
 
 // L66: def joined(words: list[str], rounds: int) -> int:
 snakehead::Int joined(snakehead::list<snakehead::str> words, snakehead::Int rounds);

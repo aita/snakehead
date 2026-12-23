@@ -21,7 +21,7 @@ import threading;
 namespace snk::threads_dynamic {
 
 // L8: def __init__(self) -> None:
-void Box::init_()
+SNK_SMALL void Box::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_dynamic.py", 8};
     SNK_FRAME(void);
@@ -30,19 +30,14 @@ void Box::init_()
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::store(value,
                      snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::Int(0))));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(items,
                      snakehead::stored<snakehead::list<snakehead::Any>>(this, snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("one"))}));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(table, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::Any>>(this, snakehead::dict<snakehead::str, snakehead::Any>()));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::store(name, snakehead::stored<snakehead::str>(this, "n0"));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -146,16 +141,11 @@ void write(Box* b, snakehead::Int who)
         snakehead::shadow::root<2>(snk_roots_, v);
         snakehead::shadow::root<1>(snk_roots_, who);
         snakehead::store(b->value, snakehead::stored<snakehead::Any>(b, v));
-        snakehead::shadow::root<0>(snk_roots_, b);
-        snakehead::shadow::root<2>(snk_roots_, v);
         snakehead::load(b->items).set(snakehead::mod64(i, 4), v);
-        snakehead::shadow::root<2>(snk_roots_, v);
         snakehead::load(b->table).set(snakehead::format("k", snakehead::mod64(i, 10)), v);
-        snakehead::shadow::root<2>(snk_roots_, v);
         snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::store(b->name,
                          snakehead::stored<snakehead::str>(b, snakehead::format("n", who)));
-        snakehead::shadow::root<0>(snk_roots_, b);
         snakehead::shadow::root<1>(snk_roots_, who);
     }
 }
@@ -166,7 +156,7 @@ void read(Box* b, snakehead::list<snakehead::str> bad)
     static constexpr snakehead::Function fn_{"read", "threads_dynamic.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b), decltype(bad), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(b), decltype(bad));
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::root<1>(snk_roots_, bad);
     for (std::int64_t i = 0; i < 1500; ) {
@@ -199,11 +189,9 @@ void read(Box* b, snakehead::list<snakehead::str> bad)
                 bad.append("table");
             }
             snakehead::str name = snakehead::load(b->name);
-            snakehead::shadow::root<2>(snk_roots_, name);
             if (!(true && (name == "n0" || name == "n1" || name == "n2"))) {
                 bad.append("name");
             }
-            snakehead::shadow::unroot<2>(snk_roots_);
         }
     }
 }
@@ -229,9 +217,9 @@ void main()
     snakehead::list<::snk::threading::Thread*> snk_h_comp_52_9;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_52_9);
     {
-        auto snk_held_1 = snakehead::list<snakehead::Int>{1, 2};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
-        for (snakehead::Int snk_h_v_w_52_9 : snk_held_1) {
+        auto snk_held_2 = snakehead::list<snakehead::Int>{1, 2};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
+        for (snakehead::Int snk_h_v_w_52_9 : snk_held_2) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_w_52_9);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(52);
@@ -270,6 +258,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, ts);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {
         snakehead::shadow::root<8>(snk_roots_, t_item_1);

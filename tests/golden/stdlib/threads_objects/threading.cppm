@@ -50,29 +50,29 @@ struct Lock : snakehead::Object {
     snakehead::Int _state{};
 
     // L93: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L96: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Lock the lock.  Without argument, this blocks if the lock is already
     // locked (even by the same thread), waiting for another thread to release
     // the lock, and return True once the lock is acquired.
-    bool acquire(bool blocking = true, double timeout = -1.0);
+    SNK_SMALL bool acquire(bool blocking = true, double timeout = -1.0);
 
     // L104: def release(self) -> None:
     // Release the lock, allowing another thread that is blocked waiting for
     // the lock to acquire the lock.  The lock must be in the locked state,
     // but it needn't be locked by the same thread that unlocks it.
-    void release();
+    SNK_SMALL void release();
 
     // L111: def locked(self) -> bool:
     // Return whether the lock is in the locked state.
-    bool locked();
+    SNK_SMALL bool locked();
 
     // L115: def __enter__(self) -> bool:
-    bool enter_();
+    SNK_SMALL bool enter_();
 
     // L118: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -92,11 +92,11 @@ struct RLock : snakehead::Object {
     snakehead::Int _count{};
 
     // L131: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L136: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Acquire a lock, blocking or non-blocking.
-    bool acquire(bool blocking = true, double timeout = -1.0);
+    SNK_SMALL bool acquire(bool blocking = true, double timeout = -1.0);
 
     // L149: def release(self) -> None:
     // Release a lock, decrementing the recursion level.
@@ -104,22 +104,22 @@ struct RLock : snakehead::Object {
 
     // L158: def locked(self) -> bool:
     // Return whether this object is locked.
-    bool locked();
+    SNK_SMALL bool locked();
 
     // L162: def __enter__(self) -> bool:
     bool enter_();
 
     // L165: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     // L170: def _acquire_restore(self, count: int, owner: int) -> None:
-    void _acquire_restore(snakehead::Int count, snakehead::Int owner);
+    SNK_SMALL void _acquire_restore(snakehead::Int count, snakehead::Int owner);
 
     // L175: def _release_save(self) -> int:
     snakehead::Int _release_save();
 
     // L184: def _is_owned(self) -> bool:
-    bool _is_owned();
+    SNK_SMALL bool _is_owned();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -141,8 +141,8 @@ struct Condition : snakehead::Object {
     snakehead::list<Lock*> _waiters{};
 
     // L199: def __init__(self, lock: Lock | RLock | None = None) -> None:
-    void init_(std::variant<Lock*, RLock*, std::monostate> lock = std::variant<Lock*, RLock*,
-               std::monostate>{std::in_place_index<2>});
+    SNK_SMALL void init_(std::variant<Lock*, RLock*, std::monostate> lock = std::variant<Lock*,
+                         RLock*, std::monostate>{std::in_place_index<2>});
 
     // L211: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
     // Acquire the underlying lock.
@@ -150,17 +150,17 @@ struct Condition : snakehead::Object {
 
     // L220: def release(self) -> None:
     // Release the underlying lock.
-    void release();
+    SNK_SMALL void release();
 
     // L230: def locked(self) -> bool:
     // Return whether the underlying lock is locked.
-    bool locked();
+    SNK_SMALL bool locked();
 
     // L239: def __enter__(self) -> bool:
-    bool enter_();
+    SNK_SMALL bool enter_();
 
     // L242: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     // L245: def _is_owned(self) -> bool:
     bool _is_owned();
@@ -200,7 +200,7 @@ struct Condition : snakehead::Object {
     //
     // If the calling thread has not acquired the lock when this method
     // is called, a RuntimeError is raised.
-    void notify_all();
+    SNK_SMALL void notify_all();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -218,11 +218,11 @@ struct Event : snakehead::Object {
     bool _flag{};
 
     // L353: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L357: def is_set(self) -> bool:
     // Return true if and only if the internal flag is true.
-    bool is_set();
+    SNK_SMALL bool is_set();
 
     // L361: def set(self) -> None:
     // Set the internal flag to true.
@@ -273,9 +273,9 @@ struct Thread : snakehead::Object {
     //
     // name is the thread name. By default, a unique name is constructed of
     // the form "Thread-N" where N is a small decimal number.
-    void init_(snakehead::fn<void()> target = nullptr, std::variant<snakehead::str,
-               std::monostate> name = std::variant<snakehead::str,
-               std::monostate>{std::in_place_index<1>}, snakehead::str _target_name = "");
+    SNK_SMALL void init_(snakehead::fn<void()> target = nullptr, std::variant<snakehead::str,
+                         std::monostate> name = std::variant<snakehead::str,
+                         std::monostate>{std::in_place_index<1>}, snakehead::str _target_name = "");
 
     // L433: def start(self) -> None:
     // Start the thread's activity.
@@ -303,11 +303,11 @@ struct Thread : snakehead::Object {
 
     // L470: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
-    std::variant<snakehead::Int, std::monostate> ident();
+    SNK_SMALL std::variant<snakehead::Int, std::monostate> ident();
 
     // L475: def is_alive(self) -> bool:
     // Return whether the thread is alive.
-    bool is_alive();
+    SNK_SMALL bool is_alive();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -319,32 +319,32 @@ inline snakehead::Int _counter{};
 // L34: def get_ident() -> int:
 // Return a non-zero integer that uniquely identifies the current thread
 // amongst other threads that exist simultaneously.
-snakehead::Int get_ident();
+SNK_SMALL snakehead::Int get_ident();
 
 }  // namespace snk::threading
 
 namespace snk::threading {
 
 // L45: def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool:
-bool _lock_acquire(Lock* lock, bool blocking, double timeout);
+SNK_SMALL bool _lock_acquire(Lock* lock, bool blocking, double timeout);
 
 // L49: def _lock_release(lock: Lock) -> None:
-void _lock_release(Lock* lock);
+SNK_SMALL void _lock_release(Lock* lock);
 
 // L53: def _lock_locked(lock: Lock) -> bool:
-bool _lock_locked(Lock* lock);
+SNK_SMALL bool _lock_locked(Lock* lock);
 
 // L58: def _lock_restore(lock: Lock) -> None:
-void _lock_restore(Lock* lock);
+SNK_SMALL void _lock_restore(Lock* lock);
 
 // L62: def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None:
-void _thread_start(Thread* thread, snakehead::str name, snakehead::fn<void()> run);
+SNK_SMALL void _thread_start(Thread* thread, snakehead::str name, snakehead::fn<void()> run);
 
 // L66: def _thread_join(thread: Thread, timeout: float) -> bool:
-bool _thread_join(Thread* thread, double timeout);
+SNK_SMALL bool _thread_join(Thread* thread, double timeout);
 
 // L70: def _thread_done(thread: Thread) -> bool:
-bool _thread_done(Thread* thread);
+SNK_SMALL bool _thread_done(Thread* thread);
 
 // L73: def _check_range(timeout: float) -> None:
 void _check_range(double timeout);
@@ -353,7 +353,7 @@ void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
 
 // L342: def _time() -> float:
-double _time();
+SNK_SMALL double _time();
 
 // L400: def _newname(target: str) -> str:
 snakehead::str _newname(snakehead::str target);

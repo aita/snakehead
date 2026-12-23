@@ -1,0 +1,5 @@
+L.__str__: noraise; noalloc
+L.__repr__: noraise; noalloc
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, L; may allocate: line 14 allocates a str
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, L; may allocate: line 17 allocates a L object (an exception)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, L; may allocate: line 17 calls $init, which allocates a L object (an exception) (line 17)

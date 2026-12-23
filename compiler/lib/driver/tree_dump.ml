@@ -34,6 +34,7 @@ let rec expr : expr -> json = function
   | Cond (c, a, b) -> node "Cond" [ expr c; expr a; expr b ]
   | Braced (t, xs) -> node "Braced" [ opt str t; list expr xs ]
   | Post (op, a) -> node "Post" [ str op; expr a ]
+  | Lined (id, a) when id < 0 -> expr a   (* a mark of the lowering's, which prints as nothing *)
   | Lined (id, a) -> node "Lined" [ int id; expr a ]
 
 let init = function

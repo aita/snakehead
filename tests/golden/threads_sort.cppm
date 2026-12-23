@@ -25,7 +25,7 @@ struct Item : snakehead::Object {
     snakehead::str word{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -38,7 +38,7 @@ struct Shelf : snakehead::Object {
     snakehead::list<snakehead::list<Item*>> lists{};
 
     // L12: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -59,7 +59,7 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
            snakehead::list<snakehead::Int> out_);
 
 // L37: def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
-snakehead::Int publishes(Shelf* shelf, snakehead::list<Item*> xs, Item* x);
+SNK_SMALL snakehead::Int publishes(Shelf* shelf, snakehead::list<Item*> xs, Item* x);
 
 // L43: def churn(rounds: int) -> int:
 snakehead::Int churn(snakehead::Int rounds);

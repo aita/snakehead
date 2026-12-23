@@ -80,7 +80,7 @@ const snakehead::Descriptor Quit::descriptor{"Quit", nullptr, &Quit::gc_type, "_
                                              snakehead::object_offset_of<Quit>};
 
 // L43: def __init__(self) -> None:
-void Machine::init_()
+SNK_SMALL void Machine::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "match_flow.py", 43};
     SNK_FRAME(void);
@@ -90,7 +90,7 @@ void Machine::init_()
 }
 
 // L47: def step(self) -> str:
-snakehead::str Machine::step()
+SNK_SMALL snakehead::str Machine::step()
 {
     static constexpr snakehead::Function fn_{"step", "match_flow.py", 47};
     SNK_FRAME(snakehead::str);
@@ -243,21 +243,17 @@ const snakehead::Descriptor tokens::descriptor{"tokens", nullptr, &tokens::gc_ty
                                                snakehead::object_offset_of<tokens>};
 
 // L37: def next_value(n: int) -> int:
-snakehead::Int next_value(snakehead::Int n)
+SNK_SMALL snakehead::Int next_value(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"next_value", "match_flow.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("evaluating", n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
     return n * 10;
 }
 
 // L62: def guard_binds(n: int) -> int:
-snakehead::Int guard_binds(snakehead::Int n)
+SNK_SMALL snakehead::Int guard_binds(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"guard_binds", "match_flow.py", 62};
     SNK_FRAME(snakehead::Int);
@@ -271,16 +267,15 @@ snakehead::Int guard_binds(snakehead::Int n)
 }
 
 // L72: def evaluated_once(n: int) -> str:
-snakehead::str evaluated_once(snakehead::Int n)
+SNK_SMALL snakehead::str evaluated_once(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"evaluated_once", "match_flow.py", 72};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int snk_h_subject_73_4 = ::snk::match_flow::next_value(n);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_subject_73_4);
     SNK_CHECK(73);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_subject_73_4);
     if (snk_h_subject_73_4 == 10) {
         return "ten";
     } else if (snk_h_subject_73_4 == 20) {
@@ -386,7 +381,6 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     if (!snk_h_matched_116_4) {
         if (v.index() == 0) {
             return "not positive";
@@ -406,7 +400,7 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
 }
 
 // L131: def level(lv: Level) -> str:
-snakehead::str level(Level lv)
+SNK_SMALL snakehead::str level(Level lv)
 {
     static constexpr snakehead::Function fn_{"level", "match_flow.py", 131};
     SNK_FRAME(snakehead::str);
@@ -429,7 +423,7 @@ void main()
               snakehead::Int, snakehead::Int>, std::tuple<snakehead::Int, snakehead::Int,
               snakehead::Int>, snakehead::list<snakehead::str>, snakehead::str,
               ::snk::match_flow::tokens*, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::str);
     snakehead::stack<Machine> machine_obj;
     snakehead::shadow::root<0>(snk_roots_, machine_obj);
     Machine* m = snakehead::init(machine_obj.make());
@@ -517,7 +511,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(148);
         out_.append(t);
-        snakehead::shadow::root<10>(snk_roots_, t);
     }
     snakehead::shadow::root<10>(snk_roots_, t);
     snakehead::shadow::unroot<10>(snk_roots_);
@@ -569,13 +562,10 @@ void main()
     snakehead::shadow::safe_point();
     // L152: print(level(Level.LOW), level(Level.HIGH))
     snakehead::str level_1 = ::snk::match_flow::level(Level::LOW);
-    snakehead::shadow::root<16>(snk_roots_, level_1);
     SNK_CHECK(152);
     snakehead::str level_2 = ::snk::match_flow::level(Level::HIGH);
     SNK_CHECK(152);
     snakehead::print(level_1, level_2);
-    snakehead::shadow::root<16>(snk_roots_, level_1);
-    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -29,13 +29,13 @@ struct Key : snakehead::Object {
     snakehead::Int n{};
 
     // L13: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L16: def __eq__(self, other: object) -> bool:
-    bool eq_(Key* other);
+    SNK_SMALL bool eq_(Key* other);
 
     // L19: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

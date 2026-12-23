@@ -27,7 +27,7 @@ struct K : snakehead::Object {
     snakehead::Int h{};
 
     // L8: def __init__(self, n: int, h: int) -> None:
-    void init_(snakehead::Int n, snakehead::Int h);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::Int h);
 
     // L12: def __hash__(self) -> int:
     snakehead::Int hash_();

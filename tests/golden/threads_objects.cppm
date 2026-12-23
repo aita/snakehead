@@ -49,7 +49,7 @@ struct Account : snakehead::Object {
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> history{};
 
     // L15: def __init__(self, owner: str) -> None:
-    void init_(snakehead::str owner);
+    SNK_SMALL void init_(snakehead::str owner);
 
     // L23: def pay(self, n: int, who: str) -> None:
     void pay(snakehead::Int n, snakehead::str who);
@@ -66,7 +66,7 @@ struct Worker : ::snk::threading::Thread {
     snakehead::dict<snakehead::str, snakehead::Int> seen{};
 
     // L35: def __init__(self, account: Account, n: int) -> None:
-    void init_(Account* account, snakehead::Int n);
+    SNK_SMALL void init_(Account* account, snakehead::Int n);
 
     // L41: def run(self) -> None:
     void run() override;
@@ -84,7 +84,7 @@ struct Queue : snakehead::Object {
     bool closed{};
 
     // L48: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     // L54: def put(self, s: str) -> None:
     void put(snakehead::str s);

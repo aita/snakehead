@@ -42,28 +42,28 @@ namespace snk::math {
 
 // L403: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
-double fabs(double x)
+SNK_SMALL double fabs(double x)
 {
     return snakehead::math::fabs(x);
 }
 
 // L517: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-bool isnan(double x)
+SNK_SMALL bool isnan(double x)
 {
     return snakehead::math::isnan(x);
 }
 
 // L523: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-bool isinf(double x)
+SNK_SMALL bool isinf(double x)
 {
     return snakehead::math::isinf(x);
 }
 
 // L529: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-bool isfinite(double x)
+SNK_SMALL bool isfinite(double x)
 {
     return snakehead::math::isfinite(x);
 }
@@ -195,7 +195,7 @@ double fsum(snakehead::Iterator<double>* seq)
                 x = hi;
             }
         }
-        snakehead::shadow::root<1>(snk_roots_, n = i);
+        snakehead::shadow::root<1>(snk_roots_, n = snakehead::small(i));
         if (x != 0.0) {
             if (!snakehead::math::isfinite(x)) {
                 if (snakehead::math::isfinite(xsave)) {
@@ -210,11 +210,8 @@ double fsum(snakehead::Iterator<double>* seq)
                 snakehead::shadow::root<1>(snk_roots_, n = 0);
             } else {
                 if (n < snakehead::len(partials)) {
-                    snakehead::shadow::root<0>(snk_roots_, partials);
                     partials.set(n, x);
-                    snakehead::shadow::root<1>(snk_roots_, n);
                 } else {
-                    snakehead::shadow::root<0>(snk_roots_, partials);
                     partials.append(x);
                 }
                 snakehead::shadow::root<1>(snk_roots_, n += 1);
@@ -235,7 +232,6 @@ double fsum(snakehead::Iterator<double>* seq)
         return special_sum;
     }
     snakehead::shadow::root<1>(snk_roots_, n = snakehead::len(partials));
-    snakehead::shadow::root<0>(snk_roots_, partials);
     hi = 0.0;
     if (n > 0) {
         snakehead::shadow::root<1>(snk_roots_, n -= 1);

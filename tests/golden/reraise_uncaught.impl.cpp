@@ -50,13 +50,9 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: print(check(1))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);
-    snakehead::shadow::root<0>(snk_roots_, check_1);
     SNK_CHECK(16);
-    snakehead::shadow::safe_point();
     snakehead::print(check_1);
-    snakehead::shadow::root<0>(snk_roots_, check_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

@@ -4,4 +4,4 @@ imports counter_a counter_b
 def main() -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError; noalloc
-cpp-interface a2222a4ab18d583722e8313bf07bf5a6
+cpp-interface 6207855efe5d922db92d3fb0ee6939c4

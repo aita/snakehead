@@ -27,13 +27,13 @@ struct Key : snakehead::Object {
     snakehead::str word{};
 
     // L8: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L12: def __eq__(self, other: object) -> bool:
-    bool eq_(Key* other);
+    SNK_SMALL bool eq_(Key* other);
 
     // L18: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -52,7 +52,7 @@ struct Shared : snakehead::Object {
     snakehead::set<Key*> marks{};
 
     // L23: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

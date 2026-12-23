@@ -62,11 +62,11 @@ struct Box : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
 
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
-    snakehead::str show();
+    SNK_SMALL snakehead::str show();
 
-    snakehead::Int count();
+    SNK_SMALL snakehead::Int count();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,11 +77,11 @@ struct Point : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
 
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
-    bool eq_(Point* other);
+    SNK_SMALL bool eq_(Point* other);
 
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -120,19 +120,19 @@ inline snakehead::Int LATE_COUNT{};
 inline snakehead::Int AFTER{};
 
 // L51: def helper() -> int:
-snakehead::Int helper();
+SNK_SMALL snakehead::Int helper();
 
 // L67: def no_later() -> int:
-snakehead::Int no_later();
+SNK_SMALL snakehead::Int no_later();
 
 // L79: def load() -> int:
-snakehead::Int load();
+SNK_SMALL snakehead::Int load();
 
 // L85: def late_count() -> int:
-snakehead::Int late_count();
+SNK_SMALL snakehead::Int late_count();
 
 // L94: def log(what: str) -> int:
-snakehead::Int log(snakehead::str what);
+SNK_SMALL snakehead::Int log(snakehead::str what);
 
 // L99: def main() -> None:
 void main();

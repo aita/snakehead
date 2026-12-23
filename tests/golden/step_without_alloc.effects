@@ -1,0 +1,38 @@
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+step: noraise; noalloc
+Op.__init__: noraise; noalloc
+Op.go: noraise; noalloc
+Op.__add__: noraise; noalloc
+Op.__neg__: noraise; noalloc
+Op.__eq__: noraise; noalloc
+Op.__hash__: noraise; noalloc
+Op.__lt__: noraise; noalloc
+Op.__len__: noraise; noalloc
+Op.__contains__: noraise; noalloc
+Op.__getitem__: noraise; noalloc
+Op.__setitem__: noraise; noalloc
+Op.__str__: noraise; noalloc
+Op.prop: noraise; noalloc
+SubOp.go: noraise; noalloc
+Enters.__enter__: noraise; noalloc
+Enters.__exit__: noraise; noalloc
+Goes.go: noraise; noalloc
+by_type: noraise; noalloc
+by_protocol: noraise; noalloc
+Inner.__init__: noraise; noalloc
+Post.__post_init__: noraise; noalloc
+Failed.__init__: noraise; noalloc
+Base.__init__: noraise; noalloc
+Derived.__init__: noraise; noalloc
+Below.__init__: noraise; may allocate: line 139 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+PostBelow.__init__: noraise; noalloc
+Operators.__init__: may raise ValueError; noalloc
+Calls.__init__: noraise; may allocate: line 168 makes a function value, which allocates
+Withs.__init__: noraise; noalloc
+Runtime.__init__: may raise ValueError; may allocate: line 182 makes a function value, which allocates
+Makes.__init__: noraise; may allocate: line 101 allocates a Inner object (it escapes: passed to Factory(), which keeps it at line 189)
+Control.__init__: noraise; may allocate: line 201 makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates
+main: may raise AttributeError, ValueError; may allocate: line 212 allocates a Op object (it escapes: stored in a literal at line 212)
+$init: noraise; may allocate: line 16 allocates a Quiet object (it escapes: stored in a module variable at line 16)
+$start: may raise AttributeError, ValueError; may allocate: line 211 calls $init, which allocates a Quiet object (it escapes: stored in a module variable at line 16) (line 16)
