@@ -6719,13 +6719,14 @@ and comp_append fs (cs : comp_state) loc =
   let one s = [ mk_stmt s loc ] in
   (* the append of a comprehension's element *)
   let elts = cs.cs_elts in
-  (* an element that is itself a comprehension: its loops first *)
-  let element (e : A.expr) expected =
+  (* an element that is itself a comprehension: its loops first (not where a dict's key, which is
+     evaluated before it, has to come before them: [hoist]) *)
+  let element ?(hoist = true) (e : A.expr) expected =
     let pre, e = match comp_form_stmt e with
-      | Some (kind, inner, gens) ->
+      | Some (kind, inner, gens) when hoist ->
         let pre, name = desugar_comp fs ~expected e.loc kind inner gens in
         (pre, A.mk (A.Name name) e.loc)
-      | None -> ([], e) in
+      | _ -> ([], e) in
     let x = match expected with
       | Some t when not (has_type_var t) -> expect_ty e.loc ~target:t (check_expr fs ~expected:t e)
       | _ -> unwiden (check_expr fs e) in
@@ -6737,7 +6738,13 @@ and comp_append fs (cs : comp_state) loc =
     | `Dict, [ k; v ] -> require_hashable `Key k.loc k.ty; TDict (k.ty, v.ty)
     | _ -> assert false in
   let pre_and_xs = match (cs.cs_kind, elts) with
-    | `Dict, [ k; v ] -> [ element k cs.cs_elt; element v cs.cs_val ]
+    | `Dict, [ k; v ] ->
+      let settled = match k.desc with
+        | A.Constant _ -> true
+        | A.Name n -> (match lookup_local fs n with Some v -> not v.boxed && v.vglobal = None | None -> false)
+        | _ -> false in
+      let k = element k cs.cs_elt in
+      [ k; element ~hoist:settled v cs.cs_val ]
     | _, [ e ] -> [ element e cs.cs_elt ]
     | _ -> assert false in
   let pre = List.concat_map fst pre_and_xs and xs = List.map snd pre_and_xs in
