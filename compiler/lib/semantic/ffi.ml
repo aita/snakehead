@@ -221,7 +221,11 @@ let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types
 (* The standard library's own build file for the generated module of a name (Stdmods.build_file):
    read when a module imports it, not named in snakehead.build. *)
 let std_build_file : (string -> string option) ref = ref (fun _ -> None)
+(* Whether a module of stdlib/ is being loaded or checked: no other sees that build file's module *)
+let of_std : (unit -> bool) ref = ref (fun () -> false)
 let is_module n =
+  if !std_build_file n <> None && not (!of_std ()) then false
+  else
   Hashtbl.mem modules n
   || (match !std_build_file n with
       | Some path -> Hashtbl.replace modules n (read_build_file path); true

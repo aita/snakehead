@@ -13,15 +13,15 @@ parts of `shutil` and `tempfile`, and the rest of `sys`.
 ```
 open(), input(), sys.stdin          the compiler: names of the modules below
 pathlib, glob, shutil, tempfile     stdlib/*.py, over os
-os, os.path (posixpath, ntpath)     stdlib/*.py, over _system
-io (text, buffered, raw, memory)    stdlib/*.py, over _system
-_system                             stdlib/_system_build.py: a cffi build file (snakehead.ffi)
+os, os.path (posixpath, ntpath)     stdlib/*.py, over snakehead_system
+io (text, buffered, raw, memory)    stdlib/*.py, over snakehead_system
+snakehead_system                    stdlib/snakehead_system_build.py: a cffi build file (snakehead.ffi)
 the C library, Win32
 ```
 
 - **The modules are Snakehead**, typed, by the rules of [stdlib.md](../stdlib.md). None of them is
   C++ of the runtime's.
-- **`_system` is the only layer that calls the system.** Its build file holds one `cdef` for every
+- **`snakehead_system` is the only layer that calls the system.** Its build file holds one `cdef` for every
   system and, as `set_source`'s C code, a function of a few lines per call, with `#ifdef _WIN32`
   inside. Two reasons for C there and not bare `lib.read(...)` calls: what differs between systems
   (the size of `struct stat`, `errno` being a macro, `O_*` values) is the C compiler's to know; and
@@ -113,7 +113,7 @@ A file belongs to the heap that made it: it is not sent to a job, as today's rul
 object that is not sendable. With 0.3's threads each file has one reentrant lock, taken by every
 public method of the buffered and the text classes, so two threads' `write()`s do not mix within a
 call (CPython locks the buffered layer; the GIL covers the text layer). A build without threads
-compiles no lock. The list of open files is under a lock of `_system`'s, since finalizers of two
+compiles no lock. The list of open files is under a lock of `snakehead_system`'s, since finalizers of two
 heaps may run at once. A blocking call holds no lock of the runtime's.
 
 ## 7. Errors
@@ -122,7 +122,7 @@ heaps may run at once. A blocking call holds no lock of the runtime's.
 two arguments or more it is the subclass of its errno (`OSError(2, "...")` is a
 `FileNotFoundError`), and its text is CPython's (`[Errno 2] No such file or directory: 'x'`). This is
 the runtime's: the classes are, and code that opens no file may use them. The `errno` module is the
-constants, from `_system`.
+constants, from `snakehead_system`.
 
 `io.UnsupportedOperation` derives from OSError and ValueError; a class here has one base, so it
 derives from OSError alone, and `except ValueError` does not catch it (differences.md).
@@ -170,12 +170,12 @@ need class methods, which are being built elsewhere.
 The other choices: a command-line option (easy to forget, and not kept with the project), or taking
 it from whether a host API is imported (a tool with one C++ helper would lose its files).
 
-**WebAssembly.** The build is for node. Recommended: a program that reaches `_system` is linked with
+**WebAssembly.** The build is for node. Recommended: a program that reaches `snakehead_system` is linked with
 Emscripten's `NODERAWFS`, which gives node's own file system to the C library; one that does not is
 linked as today. In a browser such a program stops at its start with Emscripten's message, not at a
 later `open()`. `os` functions that node lacks raise OSError (ENOSYS).
 
-**The register VM.** The VM on a desktop has `_system`'s C unit linked in and calls its functions by
+**The register VM.** The VM on a desktop has `snakehead_system`'s C unit linked in and calls its functions by
 name; the few operations of cdata that `io` and `os` use become natives. A program's own cffi modules
 stay errors there. The VM for microcontrollers has none of it: the compile error says so.
 
@@ -198,7 +198,7 @@ raw layer. Each is a compile error that names it.
 
 | Step | What | State |
 |---|---|---|
-| 1 | `_system`, `OSError`'s fields, `FileIO`, the buffered classes, `BytesIO`, `open()` in binary | |
+| 1 | `snakehead_system`, `OSError`'s fields, `FileIO`, the buffered classes, `BytesIO`, `open()` in binary | |
 | 2 | `TextIOWrapper`, `StringIO`, `input()`, `sys.stdin`, `stdout` and `stderr`, `print(file=)` | |
 | 3 | `os`, `os.path`, `errno`, the rest of `sys` | |
 | 4 | `pathlib` | |

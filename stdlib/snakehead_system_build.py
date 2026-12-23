@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""_system: the C functions of the system that io and os call (docs/design/files.md), a cffi build
+"""snakehead_system: the C functions of the system that io and os call (docs/design/files.md), a cffi build
 file that the compiler reads (docs/hosts.md, "snakehead.ffi").
 
 The one layer of the standard library that calls the system. Every function is a few lines over the
@@ -47,7 +47,7 @@ ffibuilder.cdef("""
     int64_t file_flush(sys_file *f);
     int64_t file_close(sys_file *f);
 """)
-ffibuilder.set_source("_system", r"""
+ffibuilder.set_source("snakehead_system", r"""
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>

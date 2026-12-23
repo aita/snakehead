@@ -2259,6 +2259,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
      resolved for the build's target (a WebAssembly build takes only web= entries) *)
   Ffi.reset ();
   Ffi.std_build_file := Stdmods.build_file;
+  Ffi.of_std := (fun () -> !std_importer || Stdmods.in_std_module ());
   Stdmods.files_allowed := Project.has_files project;
   List.iter (fun f ->
       let m = Ffi.read_build_file f in

@@ -169,7 +169,7 @@ let native name = intern !img.natives name (fun () -> name)
 let host_calls : Host_glue.call list ref = ref []
 
 (* What the C++ names of the wrappers of stdlib/'s own C functions start with (Ffi.wrapper_cpp) *)
-let system_wrapper = "ffi_fn__system_"
+let system_wrapper = "ffi_fn_snakehead_system_"
 
 (* the native of host call c, the glue's *)
 let host_native (c : Host_glue.call) =
@@ -1636,7 +1636,7 @@ and call fc loc ty callee args order d =
     | _ -> callee in
   match callee with
   | Func ({ extern = Some { cpp; _ }; _ } as f) when String.starts_with ~prefix:system_wrapper cpp ->
-    (* a function of the system that stdlib/ calls (_system): a native of a desktop's shvm
+    (* a function of the system that stdlib/ calls (snakehead_system): a native of a desktop's shvm
        (runtime/vm/system.py) *)
     let base = window fc loc args order in
     abx fc "CALLN" base (List.length args);

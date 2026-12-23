@@ -1,3 +1,3 @@
-decoded: may raise LookupError, ValueError; may allocate: line 8 allocates a str
-encoded: may raise LookupError, ValueError; may allocate: line 15 allocates a bytes
-main: may raise LookupError, ValueError, UnicodeDecodeError, UnicodeEncodeError; may allocate: line 21 allocates a list
+decoded: may raise LookupError, ValueError, Exception; may allocate: line 9 allocates a str
+encoded: may raise LookupError, ValueError, Exception; may allocate: line 16 allocates a bytes
+main: may raise LookupError, ValueError, Exception, UnicodeDecodeError, UnicodeEncodeError; may allocate: line 22 allocates a list

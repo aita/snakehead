@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# mypy: disable-error-code="empty-body"
-"""io: open() and the classes of files, over the system's functions in _system.
+# mypy: disable-error-code="empty-body, overload-overlap"
+"""io: open() and the classes of files, over the system's functions in snakehead_system.
 
 Binary files: FileIO (the descriptor alone), BufferedReader, BufferedWriter and BufferedRandom over
 one, and BytesIO in memory, under IOBase, RawIOBase and BufferedIOBase. The design is
@@ -24,7 +24,7 @@ from collections.abc import Iterator
 from types import TracebackType
 from typing import Final, Literal, TypeAlias, overload
 
-from _system import ffi, lib
+from snakehead_system import ffi, lib
 from snakehead import cpp
 
 __all__ = ["DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",
@@ -36,7 +36,7 @@ SEEK_SET: Final = 0
 SEEK_CUR: Final = 1
 SEEK_END: Final = 2
 
-# -EINTR (the same on every system), and the flags of sys_open (_system_build.py)
+# -EINTR (the same on every system), and the flags of sys_open (snakehead_system_build.py)
 _EINTR: Final = -4
 _READ: Final = 1
 _WRITE: Final = 2
@@ -66,7 +66,7 @@ def _request_collection() -> None:
 
 
 def _error(code: int) -> OSError:
-    """The OSError of an error a function of _system gave."""
+    """The OSError of an error a function of snakehead_system gave."""
     n = lib.sys_strerror(code)
     text = ffi.buffer(lib.sys_data(), n)[:].decode("utf-8", "replace")
     if code <= -65536:
@@ -83,7 +83,7 @@ def _path_error(code: int, path: str) -> OSError:
 
 
 def _encode_path(path: str) -> bytes:
-    """A path as _system takes it: the bytes of its name, on Windows the UTF-8 of its UTF-16."""
+    """A path as snakehead_system takes it: the bytes of its name, on Windows the UTF-8 of its UTF-16."""
     if "\0" in path:
         raise ValueError("embedded null byte")
     if lib.sys_is_windows():

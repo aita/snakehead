@@ -1,0 +1,6 @@
+NamedError.__init__: noraise; noalloc
+name: may raise TypeError, AttributeError; may allocate: line 16 allocates a str
+show: may raise Exception, TypeError, AttributeError; may allocate: line 23 allocates a str
+main: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 28 allocates a OSError
+$init: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 62 calls main, which allocates a OSError (line 28)
+$start: may raise Exception, TypeError, AttributeError, OSError; may allocate: line 62 calls $init, which calls main, which allocates a OSError (line 28)

@@ -1,0 +1,12 @@
+snakehead-interface 1
+module io_unclosed (io_unclosed.py)
+imports io
+class Log: heap
+  field file: BufferedWriter
+  def __init__(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, TypeError, RecursionError; may allocate; escapes path
+  def add(line: bytes) -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError; may allocate
+def many(n: int) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, TypeError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, TypeError, RecursionError, UnicodeEncodeError, io.UnsupportedOperation, MemoryError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, TypeError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, TypeError, RecursionError, KeyboardInterrupt; may allocate
+cpp-interface b0055107c4e728fc1759394a2810137d

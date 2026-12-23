@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file os_errors.cppm os_errors.py
+50 4 class DeviceError(OSError):
+58 8 class NamedError(OSError):
+file os_errors.impl.cpp os_errors.py
+35 9 def __init__(self, path: str) -> None:
+40 10 super().__init__(5, "input/output", path)
+43 11 self.path = path
+f 36 44 9 __init__
+63 14 def name(x: object) -> str:
+70 15 if isinstance(x, str):
+73 16 return repr(x)
+83 17 if isinstance(x, int):
+86 18 return f"int {x}"
+96 19 return "none" if x is None else "?"
+f 64 97 14 name
+100 22 def show(e: OSError) -> None:
+108 23 print(type(e).__name__, str(e), repr(e), len(e.args))
+113 24 print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
+f 101 143 22 show
+146 27 def main() -> None:
+155 28 show(OSError())
+158 29 show(OSError("only a text"))
+161 30 show(OSError(2))
+164 31 show(OSError(2, "No such file or directory"))
+168 32 show(OSError(2, "No such file or directory", "a.txt"))
+173 33 show(OSError(2, "No such file or directory", None))
+178 34 show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
+185 35 show(OSError(13, "Permission denied", 3))
+190 36 show(OSError(1, "Operation not permitted", "x"))
+195 37 show(OSError(9999, "unknown"))
+199 38 show(OSError(0, "zero"))
+203 39 show(OSError(2, ""))
+207 40 show(FileNotFoundError(17, "not mapped", "x"))
+212 41 show(DeviceError(2, "stays itself", "dev"))
+218 42 show(NamedError("n.txt"))
+222 43 for code in [2, 17, 13, 1, 21, 20,
+229 45 print(type(OSError(code, "x")).__name__)
+234 46 try:
+238 47 raise OSError(2, "No such file or directory", "missing")
+l 235 240
+245 49 print("caught", e, e.errno == 2)
+l 241 259
+260 46 try:
+261 50 try:
+265 51 raise OSError(17, "File exists")
+l 262 267
+271 53 print("caught", type(e).__name__, name(e.filename))
+l 268 284
+285 50 try:
+286 54 try:
+290 55 raise NamedError("deep")
+l 287 293
+296 57 number = e.errno
+300 58 if number is not None:
+302 59 print(number + 1, e.strerror)
+l 294 314
+315 54 try:
+f 147 316 27 main
+319 62 main()
+f 320 327 1 <module>
