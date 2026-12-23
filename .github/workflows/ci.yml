@@ -28,6 +28,7 @@ concurrency:
 
 env:
   EMSDK_VERSION: "7.0.5"
+  UV_VERSION: "0.14.0"
 
 jobs:
   plan:
@@ -103,14 +104,25 @@ jobs:
       - if: runner.os == 'Linux'
         run: chmod +x _build/default/compiler/bin/main.exe
 
-      # the tests' oracle (tests/oracle.py)
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      # the tests' oracle (tests/oracle.py). On Linux uv's CPython, not setup-python's, whose math is
+      # an extension module and not built in: tests/modules/shadow_math compares with the latter
+      - name: CPython 3.14 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          pipx install "uv==$UV_VERSION"
+          uv venv --managed-python --python 3.14 ~/python
+          echo "VIRTUAL_ENV=$HOME/python" >> "$GITHUB_ENV"
+          echo "$HOME/python/bin" >> "$GITHUB_PATH"
+      - name: CPython 3.14 (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
-          cache: ${{ contains(matrix.tools, 'pip') && 'pip' || '' }}
-          cache-dependency-path: .github/ci/requirements.txt
-      - if: contains(matrix.tools, 'pip')
-        run: python -m pip install --disable-pip-version-check -r .github/ci/requirements.txt
+      - name: The tests' Python packages
+        if: contains(matrix.tools, 'pip')
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then uv pip install -r .github/ci/requirements.txt
+          else python -m pip install --disable-pip-version-check -r .github/ci/requirements.txt; fi
 
       # clang 18 first on the PATH, with its own lld and llvm-symbolizer
       - name: LLVM 18

@@ -194,6 +194,5 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   summary says how many did.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
-- **What is cached**: the opam switch, pip's downloads and Emscripten's SDK, each keyed on its
-  version. Snakehead's own build cache is not kept from one job to another: a stale entry would
+- **What is cached**: the opam switch and Emscripten's SDK, each keyed on its version. Snakehead's own build cache is not kept from one job to another: a stale entry would
   hide a fault.

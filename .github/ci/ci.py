@@ -229,7 +229,8 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
     work: list[tuple[str, list[str], dict[str, str]]] = []
     for c in job.commands:
         argv = [sys.executable, *c.argv[1:]]
-        env = {**os.environ, **dict(c.env)}
+        # (PYTHONUTF8: what the tests' CPython prints is compared as UTF-8, on Windows too)
+        env = {**os.environ, "PYTHONUTF8": "1", **dict(c.env)}
         if c.sharded:
             # part K/N as the parts K/NJ, (K+N)/NJ, (K+2N)/NJ ...
             for s in (shard.Shard(part.k + part.n * i, part.n * parallel) for i in range(parallel)):
