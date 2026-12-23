@@ -31,6 +31,17 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#if SNAKEHEAD_VM_JIT
+// (jit/jit.inc's, here before the module form's import)
+#include <sys/mman.h>
+#include <time.h>
+#include <unistd.h>
+
+#include <array>
+#include <bit>
+#include <cstdlib>
+#include <memory>
+#endif
 
 #include "snakehead/gc/mini.hpp"
 #if defined(SNAKEHEAD_VM_MODULES)
@@ -468,6 +479,9 @@ struct TypeDesc {
 
 struct VClass;
 struct Func;
+#if SNAKEHEAD_VM_JIT
+namespace jit { struct FnCode; }
+#endif
 
 // A handler of a try statement: pc in [start, end) and the exception an instance of the class
 // (none: any) -> the exception into register reg, pc = target.
@@ -566,6 +580,13 @@ struct Func {
     };
     InPlace<RegType> rtypes;
     struct Image* image = nullptr;
+#if SNAKEHEAD_VM_JIT
+    // the JIT's (jit/jit.inc): its code and that code's first byte, and what counts towards it
+    mutable const struct jit::FnCode* jit = nullptr;
+    mutable const unsigned char* jit_code = nullptr;
+    mutable std::uint32_t hot = 0;
+    mutable bool jit_never = false;
+#endif
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
     {
@@ -977,6 +998,9 @@ struct Frame {
     std::uint16_t ret;         // the caller's register (relative to its base) for the result
     ResumeMode mode = M_NEXT;
     GenObj* gen = nullptr;     // a generator's frame: the generator
+#if SNAKEHEAD_VM_JIT
+    void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
+#endif
 };
 Frame frames[SNAKEHEAD_VM_FRAMES];
 int nframes = 0;
@@ -5222,6 +5246,18 @@ struct LoopEnd {
     Word value;
 };
 
+#if SNAKEHEAD_VM_JIT
+}  // namespace
+}  // namespace snakehead::vm
+#include "jit/jit.inc"
+namespace snakehead::vm {
+namespace {
+// (after a call, a return or a loop's back edge: whether the frame's function has compiled code)
+#define VM_JIT_HERE() (jit_on = jit::ready(fr->fn))
+#else
+#define VM_JIT_HERE() ((void)0)
+#endif
+
 SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 {
     Frame* fr = &frames[nframes - 1];
@@ -5235,7 +5271,30 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #undef OP
     };
 #endif
+#if SNAKEHEAD_VM_JIT
+    bool jit_on = jit::ready(fr->fn);
+#endif
     for (;;) {
+#if SNAKEHEAD_VM_JIT
+        // compiled code from here on, until an instruction it leaves to this loop: that one runs
+        // below, and the next comes back here
+        if (jit_on) {
+            const jit::FnCode* const code = fr->fn->jit;
+            if (code == nullptr) {
+                jit_on = false;
+            } else if (const jit::FnCode::Entry e = code->entries[static_cast<std::size_t>(ip - fr->fn->code)]; e.at != 0) {
+                const std::uint64_t r = jit::enter(e, R, fr);
+                fr = &frames[nframes - 1];
+                R = fr->base;
+                im = fr->fn->image;
+                ip = fr->fn->code + static_cast<std::uint32_t>(r);
+                if ((r & jit::raised_bit) != 0) {
+                    fr->ip = ip;
+                    return {false, {}};
+                }
+            }
+        }
+#endif
         fr->ip = ip;
         const std::uint32_t ins = *ip++;
         const std::uint32_t a = opA(ins);
@@ -5391,6 +5450,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if ((ins & 0xff) == FORLT ? i < iv(R[opB(ins)]) : i > iv(R[opB(ins)])) {
                 ++loop_count;
                 ip += off;
+                VM_JIT_HERE();
                 if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
                     if (!snakehead::detail::safepoint_slow())
                         return {false, {}};
@@ -5400,6 +5460,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         case LOOP: L_LOOP:
             ++loop_count;
             ip += opsBx(ins);
+            VM_JIT_HERE();
             if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
                 if (!snakehead::detail::safepoint_slow())
                     return {false, {}};
@@ -5423,6 +5484,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_JIT_HERE();
             break;
         }
         case CALLM: L_CALLM: {
@@ -5436,6 +5498,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_JIT_HERE();
             break;
         }
         case CMPIF: L_CMPIF: {
@@ -5513,6 +5576,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_JIT_HERE();
             break;
         }
         case CALLN: L_CALLN: {
@@ -5549,6 +5613,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
+            VM_JIT_HERE();
             if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
                 R[ret] = mode == M_BOXRET ? box_as(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (g != nullptr)
@@ -5599,6 +5664,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
+            VM_JIT_HERE();
             R[ret] = wp(g);
             break;
         }
@@ -5622,6 +5688,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
+            VM_JIT_HERE();
             if (mode == M_CLOSE) {
                 fr->ip = ip - 2;   // the RESUME
                 raise_text<RuntimeError>("generator ignored GeneratorExit");
@@ -5725,6 +5792,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = base;
             im = g->fn->image;
+            VM_JIT_HERE();
             if (throwing || closing) {
                 fr->ip = ip - 1;   // its YIELD: the handlers around the yield see the exception
                 // its context is what the generator handles where it is suspended, never the
@@ -6033,6 +6101,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     ip = fr->ip;
                     R = fr->base;
                     im = f->image;
+                    VM_JIT_HERE();
                     break;
                 }
                 // with keywords: bound here, and the frame pushed here too
@@ -6050,6 +6119,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     ip = fr->ip;
                     R = fr->base;
                     im = g->image;
+                    VM_JIT_HERE();
                     break;
                 }
                 VM_RAISED();
