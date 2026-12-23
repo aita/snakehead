@@ -229,12 +229,20 @@ let collect_vars acc (body : stmt list) =
           if v.vglobal <> None || List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
       own_handler_vars acc s)) acc body
 
+(* Whether the C++ exit_ of an __exit__ takes three Anys, as any method of its signature does: dynamic
+   code's, of parameters without annotations, which a call may give any object. The topmost class
+   of the chain says: its overrides are one virtual function. *)
+let rec exit_takes_anys (me : meth) =
+  match Option.bind me.mcls.base (fun b -> find_method b "__exit__") with
+  | Some above -> exit_takes_anys above
+  | None -> Hashtbl.mem Types.dynamic_mods me.mcls.cmod && List.for_all (fun (p : param) -> p.pty = TAny) me.msig.params
+
 (* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
    (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
    them (detail::call_exit); otherwise the exception alone. One that overrides another or is
    overridden takes all three: they are one virtual function. *)
 let exit_takes_three (me : meth) =
-  me.mvirtual || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
+  me.mvirtual || exit_takes_anys me || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
   match me.msig.params with
   | [ et; _; tb ] ->
     let used = collect_vars [] me.mbody in

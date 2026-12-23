@@ -3344,3 +3344,9 @@ dict<str, Any> to_dict(const Any& a)
 }
 
 }  // namespace snakehead::dyn
+
+namespace snakehead::detail {
+
+bool exit_suppresses(BaseException* e, const Any& result) { return e != nullptr && dyn::as_bool(result); }
+
+}  // namespace snakehead::detail

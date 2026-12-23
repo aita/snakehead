@@ -697,34 +697,38 @@ let method_prefix (c : cls) (me : meth) =
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
   let is_exit = me.mname = "__exit__" in
-  if is_exit && Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && (me.msig.ret = TAny || List.exists (fun (p : param) -> p.pty = TAny) me.msig.params) then
-    failwith (Printf.sprintf "line %d: dynamic code's __exit__ does not compile to C++ yet (snakehead vm runs it)" me.mloc.line);
-  let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
+  (* one whose C++ takes the pointers the with has (another takes Anys, as any method of its
+     signature does) *)
+  let pointers = is_exit && not (Semantic.Cpp_shape.exit_takes_anys me) in
+  (* one that returns an Any returns it as any method does: the with tests its truth
+     (errors.hpp's call_exit) *)
+  let exit_value = if me.msig.ret = TAny then "snakehead::Any" else "bool" in
+  let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit:(is_exit && (base_ty me.msig.ret = TBool || (pointers && me.msig.ret = TNone))) in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
   (* a parameter of __exit__ hinted `object`: an Any made at the start of what the with gives, the
      exception's class, the exception or its traceback *)
-  let boxed = if is_exit then List.filter (fun (p : param) -> is_used p && p.pty = TAny) me.msig.params else [] in
+  let boxed = if pointers then List.filter (fun (p : param) -> is_used p && p.pty = TAny) me.msig.params else [] in
   let given (p : param) = Semantic.Cpp_shape.exit_given p.pvar in
   let params, ret =
-    if is_exit then begin
+    if pointers then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
         let named ty (p : param) = ty ^ if is_used p then " " ^ (if List.memq p boxed then given p else arg_name p.pvar) else "" in
         if Semantic.Cpp_shape.exit_takes_three me then
-          ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], "bool")
-        else ([ named "snakehead::BaseException*" exc ], "bool")
+          ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], exit_value)
+        else ([ named "snakehead::BaseException*" exc ], exit_value)
       | _ -> internal "line %d: __exit__ without (exc_type, exc, tb) (Restrictions rejects it)" me.mloc.line
     end else (param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params, cty me.msig.ret)
   in
   let params_def =
-    if is_exit then params
+    if pointers then params
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
-    if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then boxed else me.msig.params) body in
+    if pointers && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if pointers then boxed else me.msig.params) body in
   let body = List.map (fun (p : param) ->
       let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
                                               | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in

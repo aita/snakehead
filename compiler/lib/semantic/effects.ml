@@ -711,6 +711,12 @@ let stmt_op_raises (s : stmt) =
   | ForList (_, x, b) when iterates_dict x && may_write_dict b -> [ runtime_error ]   (* it changed size meanwhile *)
   | _ -> []
 
+(* The truth of what an __exit__ of dynamic code returned, which its with asks when an exception
+   leaves the body: the operation, on a value of no effect. None: a bool, or nothing. *)
+let exit_truth (exit_ : meth) =
+  if exit_.msig.ret <> TAny then None
+  else Some (Builtin_facts.call (Dyn "truth") TBool exit_.mloc [ mk None_ TAny exit_.mloc ])
+
 let rec expr_raises (e : expr) =
   let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
   union (union (op_raises e) (runtime_calls_raises e)) @@
@@ -722,6 +728,10 @@ let rec expr_raises (e : expr) =
   | CallValue (c, xs, _) -> union (sub (c :: xs)) (value_raises c.ty)
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
+
+(* a with's __exit__, and the truth of what it returned *)
+and exit_raises (exit_ : meth) =
+  union (callee_raises (Method exit_)) (Option.fold ~none:[] ~some:expr_raises (exit_truth exit_))
 
 and block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
 
@@ -748,7 +758,7 @@ and stmt_raises_ (s : stmt) =
     let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) ->
-    union own (union (callee_raises (Method enter)) (union (callee_raises (Method exit)) (block_raises body)))
+    union own (union (callee_raises (Method enter)) (union (exit_raises exit) (block_raises body)))
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
   | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
@@ -812,7 +822,7 @@ and stmt_fails (s : stmt) =
   | ForIter (_, g, b) -> block_fails b || (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
   | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
   | Yield (_, Some v) -> not (holds_none v.vty)
-  | With (_, _, enter, exit, body) -> enter.mfails || exit.mfails || block_fails body
+  | With (_, _, enter, exit, body) -> enter.mfails || exit.mfails || Option.fold ~none:false ~some:expr_fails (exit_truth exit) || block_fails body
   | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfails | None -> false)
   | AugField (o, _, f, _, _) when checked o f -> true
   | _ -> List.exists block_fails (stmt_blocks s)
@@ -1075,7 +1085,7 @@ and stmt_unsafe (s : stmt) =
       | ForIter (_, g, _) when (match g.e with Call (Builtin _, _, _) -> false | _ -> true) ->
         Some (site s.sloc "resumes a generator, which may do anything")
       | With (_, _, enter, exit, body) ->
-        first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
+        first (first (meth_unsafe s.sloc enter) (lazy (first (meth_unsafe s.sloc exit) (lazy (Option.bind (exit_truth exit) expr_unsafe))))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) ->
         (* a dataclass's generated __init__: what its fields' factories allocate, then its __post_init__ *)
         first (meth_unsafe s.sloc m) (lazy (if is_dinit m then Option.bind (base_init_runs m) (meth_unsafe s.sloc) else None))
@@ -1131,7 +1141,7 @@ let stmt_own_raises (s : stmt) =
      | Yield (_, Some v) when not (holds_none v.vty) -> [ Exceptions.type_error ]
      | Await (w, _) -> (
        match w.ty with TCoro _ -> resumed_raises w | _ -> union !any_generator_raises (host_exceptions ()))
-     | With (_, _, enter, exit, _) -> union (callee_raises (Method enter)) (callee_raises (Method exit))
+     | With (_, _, enter, exit, _) -> union (callee_raises (Method enter)) (exit_raises exit)
      | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mraises | None -> [])
      | _ -> [])
 
@@ -1598,7 +1608,7 @@ let shown_stop_escape (body : stmt list) =
       List.iter (fun h -> block ~guarded h.hbody) hs;
       block ~guarded o;
       block ~guarded f
-    | With (_, _, _, ex, b) -> block ~guarded:(guarded || ex.msig.ret = TBool) b
+    | With (_, _, _, ex, b) -> block ~guarded:(guarded || exit_returns_truth ex) b
     | _ -> List.iter (block ~guarded) (sub_blocks s)
   in
   block ~guarded:false body;

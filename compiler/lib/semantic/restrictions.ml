@@ -74,7 +74,7 @@ let super_exit (m : meth) args =
    nothing. *)
 let rec expr ~top (x : expr) =
   (match x.e with
-   | Call (Super m, _ :: args, _) when m.mname = "__exit__" -> super_exit m args
+   | Call (Super m, _ :: args, _) when m.mname = "__exit__" && not (Cpp_shape.exit_takes_anys m) -> super_exit m args
    | _ -> ());
   (match x.e with
    | Call (callee, _, _) when not top ->

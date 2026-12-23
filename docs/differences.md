@@ -140,9 +140,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- In dynamic code (`# snakehead: dynamic`), a class whose `__exit__` has a parameter
-  without an annotation, or returns a value without one, is refused by the C++ path (`does not
-  compile to C++ yet`); `snakehead vm` runs it.
+- In dynamic code (`# snakehead: dynamic`), `o.__exit__(...)` on an object of unknown type fails
+  on the C++ path when some parameters of that `__exit__` are annotated; a `with`, and an
+  `__exit__` without annotations, run. `snakehead vm` runs all of them.
 - An exception class's own `__format__`, and a generic exception class's own `__str__` or
   `__repr__`, are refused.
 - Standard modules beyond the supported part (tier 1), each with what it waits on:

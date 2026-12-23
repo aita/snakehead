@@ -115,6 +115,9 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/exit_literal.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_literal.py::Loud.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_literal.py::narrowed:x": PARTIAL_TYPES,
     "tests/cases/generic_hashed.py::uniq": PLACEHOLDER_USE,
     "tests/cases/generic_hashed.py::inner": PLACEHOLDER_USE,
     "tests/cases/generic_hashed.py::outer": PLACEHOLDER_USE,

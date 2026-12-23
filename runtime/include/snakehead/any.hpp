@@ -628,4 +628,12 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool reraise()
     return e != nullptr;
 }
 
+// The __exit__ of dynamic code on the class of the exception leaving the block, the exception and
+// its traceback, each None where it is null (errors.hpp's run_exit).
+template <class Manager>
+decltype(auto) detail::run_exit_boxed(Manager* manager, const Descriptor* type, BaseException* e, Traceback* tb)
+{
+    return manager->exit_(box(type), box(static_cast<const Object*>(e)), box(static_cast<const Object*>(tb)));
+}
+
 }  // namespace snakehead

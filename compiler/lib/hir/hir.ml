@@ -736,6 +736,13 @@ let all_classes : cls list ref = ref []
    the whole program is (Check.recheck_attributes). *)
 let attr_checks : (string * loc * cls * string * cls list) list ref = ref []
 
+(* Whether what an __exit__ returns may be true: a bool other than the
+   type Literal[False], or the Any of dynamic code. *)
+let exit_returns_truth (exit_ : meth) = match exit_.msig.ret with
+  | TBool | TAny -> true
+  | TLiteral (TBool, ls) -> List.mem (LBool true) ls
+  | _ -> false
+
 (* Whether the __exit__ of a with's manager [m] may swallow the exception that leaves its body: it
    returns a bool, or, in dynamic code, whatever it likes; and [m] is no call of a @contextmanager
    function that every exception passes through (Ctxmgr.passes_on; not a method, which a subclass
@@ -745,7 +752,7 @@ let exit_may_swallow (m : expr) (exit_ : meth) =
     | Call ((Func f | Generic (f, _)), _, _) ->
       Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files f.fmod) ~default:"", f.floc_)
     | _ -> false in
-  match exit_.msig.ret with TBool | TAny -> not passes_on | _ -> false
+  exit_returns_truth exit_ && not passes_on
 
 (* A class's ancestors, nearest first (its base, its base's base...). *)
 let strict_ancestors (c : cls) =

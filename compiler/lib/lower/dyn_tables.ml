@@ -93,9 +93,11 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
                      (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0) (p.pdefault <> None)) ps)) ]) methods) in
     let method_entry i (me : meth) =
       let ps = me.msig.params in
+      (* an __exit__ whose C++ takes the exception's pointers (some parameter annotated) *)
+      let pointers = me.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_anys me) in
       let args = List.mapi (fun i (p : param) ->
           let a = Printf.sprintf "a[%d]" i in
-          if p.pkind = VarArgs then None
+          if p.pkind = VarArgs || pointers then None
           else match to_text p.pty a with
             | None -> None
             | Some x ->

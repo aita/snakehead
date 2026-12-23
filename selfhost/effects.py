@@ -824,13 +824,7 @@ class Effects:
             case Builtin("any_get"):
                 return self.err("TypeError", "AttributeError")
             case Builtin("dynamic"):
-                base = self.builtin["BaseException"]
-                own = [c for c in self.program.declared if not c.host and not c.builtin and subclass(c, base)]
-                every = self.err(
-                    "TypeError", "AttributeError", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "OverflowError",
-                    "StopIteration", "RuntimeError", "RecursionError", "AssertionError", "NameError", "NotImplementedError",
-                )  # fmt: skip
-                return union(every, own)
+                return self.dynamic_raises()
             case Builtin("reflect", "setattr" | "set" | "getattr" | "getattr_or" | "get" | "get_optional"):
                 return self.err("AttributeError", "TypeError", "OverflowError")
             case Builtin("reflect", "vars"):
@@ -839,6 +833,21 @@ class Effects:
                 return self.err("AttributeError", "TypeError")
             case _:
                 return self.runtime_raises(b)
+
+    def dynamic_raises(self) -> list[Cls]:
+        """What an operation of dynamic code raises: CPython's exceptions, and the program's own."""
+        base = self.builtin["BaseException"]
+        own = [c for c in self.program.declared if not c.host and not c.builtin and subclass(c, base)]
+        every = self.err(
+            "TypeError", "AttributeError", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "OverflowError",
+            "StopIteration", "RuntimeError", "RecursionError", "AssertionError", "NameError", "NotImplementedError",
+        )  # fmt: skip
+        return union(every, own)
+
+    def exit_raises(self, m: Meth) -> list[Cls]:
+        """What a with's __exit__ raises, and the truth of what it returned (an Any's)."""
+        own = self.meth_raises(m)
+        return union(own, self.dynamic_raises()) if isinstance(m.ret, TAny) else own
 
     def meth_raises(self, m: Meth) -> list[Cls]:
         """What a virtual call of m raises."""
@@ -1264,7 +1273,7 @@ class Effects:
                     out = union(out, self.block_raises(h.body))
                 return union(union(out, self.block_raises(o)), self.block_raises(f))
             case With(_, _, enter, leave, b):
-                return union(own, union(self.meth_raises(enter), union(self.meth_raises(leave), self.block_raises(b))))
+                return union(own, union(self.meth_raises(enter), union(self.exit_raises(leave), self.block_raises(b))))
             case BaseInit(m, _):
                 run = self.base_init_runs(m)
                 return union(own, [] if run is None else run.raises)
@@ -1297,7 +1306,7 @@ class Effects:
             case Yield(_, Var(ty=t)):
                 return not holds_none(t)
             case With(_, _, enter, leave, b):
-                return enter.fails or leave.fails or self.block_fails(b)
+                return enter.fails or leave.fails or isinstance(leave.ret, TAny) or self.block_fails(b)
             case BaseInit(m, _):
                 run = self.base_init_runs(m)
                 return run is not None and run.fails

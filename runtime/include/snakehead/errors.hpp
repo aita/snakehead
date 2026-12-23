@@ -1101,9 +1101,36 @@ inline bool after_finally(BaseException*& held)
 
 namespace detail {
 
+// Whether what an __exit__ returned swallows e: a true bool, or an object that is true (its
+// __bool__ runs, and may raise, while e is handled). With no exception nothing is tested, as in
+// CPython.
+inline bool exit_suppresses(BaseException*, bool result) { return result; }
+SNAKEHEAD_RAISES bool exit_suppresses(BaseException* e, const Any& result);
+
+// The __exit__ of dynamic code, which takes and may return any object.
+template <class Manager>
+concept ExitTakesAnys = requires(Manager* m, const Any& a) { m->exit_(a, a, a); };
+
+// It, given its three arguments as objects (any.hpp).
+template <class Manager>
+decltype(auto) run_exit_boxed(Manager* manager, const Descriptor* type, BaseException* e, Traceback* tb);
+
+// __exit__ as the compiler wrote it, given the exception e leaving the block (null: none): with
+// its class and its traceback, or alone where the method uses no more.
+template <class Manager>
+decltype(auto) run_exit(Manager* manager, BaseException* e)
+{
+    const Descriptor* type = exception_type(e);   // (null: null)
+    if constexpr (ExitTakesAnys<Manager>)
+        return run_exit_boxed(manager, type, e, e != nullptr ? exception_traceback_read(e) : nullptr);
+    else if constexpr (requires { manager->exit_(type, e, static_cast<Traceback*>(nullptr)); })
+        return manager->exit_(type, e, e != nullptr ? exception_traceback_read(e) : nullptr);
+    else
+        return manager->exit_(e);
+}
+
 // __exit__(type, value, traceback) for the exception e leaving the block (null: none), with
-// `handling` e while it runs; true when it suppresses e. A manager whose exit_ takes the
-// exception alone (what the compiler writes until C2) gets that.
+// `handling` e while it runs; true when it suppresses e.
 template <class Manager>
 bool call_exit(Manager* manager, BaseException* e)
 {
@@ -1113,19 +1140,10 @@ bool call_exit(Manager* manager, BaseException* e)
         c.handling = e;
     const shadow::HeldException held(c, outer);
     bool suppress = false;
-    if constexpr (requires { manager->exit_(static_cast<const Descriptor*>(nullptr), e, static_cast<Traceback*>(nullptr)); }) {
-        const Descriptor* type = exception_type(e);
-        Traceback* tb = exception_traceback_read(e);
-        if constexpr (std::is_void_v<decltype(manager->exit_(type, e, tb))>)
-            manager->exit_(type, e, tb);
-        else
-            suppress = static_cast<bool>(manager->exit_(type, e, tb));
-    } else {
-        if constexpr (std::is_void_v<decltype(manager->exit_(e))>)
-            manager->exit_(e);
-        else
-            suppress = static_cast<bool>(manager->exit_(e));
-    }
+    if constexpr (std::is_void_v<decltype(run_exit(manager, e))>)
+        run_exit(manager, e);
+    else
+        suppress = exit_suppresses(e, run_exit(manager, e));
     c.handling = outer;
     return e != nullptr && suppress;
 }
@@ -1181,14 +1199,8 @@ SNAKEHEAD_NOINLINE bool with_entered(const Function* fn, std::int32_t line, Mana
         run();
         pop_recovery(&r);
     } else if (!fault_to_pending()) {   // else __exit__ gets the fault's exception, and may suppress it
-        if constexpr (requires { manager->exit_(static_cast<const Descriptor*>(nullptr), static_cast<BaseException*>(nullptr),
-                                                static_cast<Traceback*>(nullptr)); }) {
-            auto exit_three = [manager] { manager->exit_(nullptr, nullptr, nullptr); };
-            cleanup_or_replace(exit_three);
-        } else {
-            auto exit_no_exception = [manager] { manager->exit_(nullptr); };
-            cleanup_or_replace(exit_no_exception);
-        }
+        auto exit_no_exception = [manager] { run_exit(manager, nullptr); };
+        cleanup_or_replace(exit_no_exception);
         if (fn != nullptr)   // (__exit__ raised its own)
             tb_here(fn, line);
         return false;
