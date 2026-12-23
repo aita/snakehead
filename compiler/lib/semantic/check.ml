@@ -4692,7 +4692,7 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) when is_protocol c -> error loc "%s is a Protocol: it cannot be made" c.cname
   | Some (GClass c) when c.cbuiltin && subclass c (base_exception fs.menv) ->
     builtin_exception fs loc c args kws
-  | Some (GClass c) when subclass c (base_exception fs.menv) && (not c.dataclass) && find_method c "__init__" = None ->
+  | Some (GClass c) when subclass c (base_exception fs.menv) && init_source c = `None ->
     (* an exception class of the program's with no __init__: BaseException's takes any positional
        arguments, its args (SPEC.md 4.2) *)
     Stdmods.check_instantiable loc c;

@@ -152,6 +152,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code (`# snakehead: dynamic`), `o.__exit__(...)` on an object of unknown type fails
   on the C++ path when some parameters of that `__exit__` are annotated; a `with`, and an
   `__exit__` without annotations, run. `snakehead vm` runs all of them.
+- `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
+  class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
+  `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
 - An exception class's own `__format__`, and a generic exception class's own `__str__` or
   `__repr__`, are refused.
 - Standard modules beyond the supported part (tier 1), each with what it waits on:

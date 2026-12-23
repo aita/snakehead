@@ -194,7 +194,12 @@ let exc_text ~repr loc (x : expr) =
         k != c && (not k.cbuiltin) && own k && subclass k c
         && not (List.exists (fun (j : cls) -> j != k && j != c && own j && subclass k j && subclass j c) !all_classes))
       (List.rev !all_classes) in
+  (* the __repr__ @dataclass generates is not made for an exception class: Ex(code=1), which the
+     runtime would write Ex(1) *)
+  let generated (c : cls) = repr && find_method c name = None && List.exists (fun (k : cls) -> k.dataclass && k.drepr) (c :: strict_ancestors c) in
   match x.ty with
+  | (TClass c | TOptional (TClass c)) when generated c ->
+    error loc "repr() of %s, an exception class made by @dataclass, is not supported yet: write its __repr__" c.cname
   | TClass c -> (
     match find_method c name with
     | Some m -> mk (Call (Method m, [ x ], [ 0 ])) TStr loc

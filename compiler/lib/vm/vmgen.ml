@@ -1830,7 +1830,7 @@ and call fc loc ty callee args order d =
   | Builtin b -> builtin fc loc ty b args order d
 
 and ctor ?(site = -1) fc loc (c : cls) args order d =
-  if is_exception_class c && (c.cbuiltin || find_method c "__init__" = None) then begin
+  if is_exception_class c && (c.cbuiltin || init_source c = `None) then begin
     (* a built-in exception, or a script one without an __init__: made from its message *)
     let unbox (e : expr) = match e.e with Call (Builtin { bk = AnyBox; _ }, [ x ], _) -> x | _ -> e in
     match List.map unbox args with
