@@ -10,10 +10,14 @@ def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def exp2(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def expm1(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def _ln(x: float | int) -> float: may raise ValueError, OverflowError; noalloc
-def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
-def log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log_by(x: float, which: int) -> float: may raise ValueError, OverflowError; noalloc
+def _log_int(x: int, which: int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x, base
+def log2(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log10(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
 def log1p(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
 def sin(x: float) -> float: may raise ValueError, OverflowError; noalloc
@@ -75,4 +79,4 @@ def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate;
 def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
 def perm(n: int, k: int | None) -> int: may raise ValueError; may allocate
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 370657952f4febe1acd6420b9be75970
+cpp-interface 388a1bf1e8fdaab01575dcf29954f672

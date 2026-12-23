@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <functional>
 #include <type_traits>
 #include <memory>
 #include <cmath>
@@ -598,6 +599,7 @@ struct VClass {
     Func* str_ = nullptr;
     bool dataclass_repr = false;   // the generated __repr__ (a dataclass's, or its subclass's): repr_fields
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
+    bool dataclass_order = false;  // the generated __lt__ and the rest: eq_fields as tuples
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
@@ -2441,8 +2443,15 @@ snakehead::str vm_exception_str(BaseException* e)
     return as_str(w);
 }
 
+bool is_script_object(const Object* o);
+
 std::string object_text(Object* o, bool as_str)
 {
+    if (!is_script_object(o)) {   // the runtime's own: a built-in exception held in an Any
+        if (o->type->extension != nullptr && is_instance(o, &BaseException::descriptor))
+            return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+        return snakehead::dyn::text(to_any(wp(o)), as_str);
+    }
     const VClass* c = class_of(o);
     if (c->exception)
         return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
@@ -2616,7 +2625,7 @@ bool any_truth(Word w);
 
 extern VClass tuple_class;
 // an object of a script class (not a tuple)
-inline bool is_script_object(const Object* o) { return o->type->trace == trace_vobj && o->type != &tuple_class.gctype; }
+bool is_script_object(const Object* o) { return o->type->trace == trace_vobj && o->type != &tuple_class.gctype; }
 
 // a == b (name "__eq__") or a != b ("__ne__") of objects by a class's own method: a's, or b's
 // first where b's class is a proper subclass of a's (CPython's reflected order, which asks the
@@ -3028,8 +3037,8 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
     case Op::Add: case Op::Sub: case Op::Mul: case Op::TrueDiv: case Op::FloorDiv: case Op::Mod:
     case Op::Eq: case Op::Ne: case Op::Lt: case Op::Le: case Op::Gt: case Op::Ge:
         break;
-    case Op::IAdd:
-        op = Op::Add;
+    case Op::IAdd: case Op::ISub: case Op::IMul: case Op::ITrueDiv: case Op::IFloorDiv: case Op::IMod:
+        op = static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd));
         break;
     case Op::Truth:
         if (anyw::is_int48(a)) {
@@ -3172,6 +3181,10 @@ inline bool enum_box_value(const EnumBox* e, Word* out)
 }
 inline std::string enum_box_name(const EnumBox* e) { return as_str_text(e->im->consts[e->im->types[e->t].a]); }
 
+bool is_bound_method(const Object* o);
+bool same_method(const Object* a, const Object* b);
+bool takes_any_eq(Word w);
+
 const char* any_type_name(Word w)
 {
     switch (any_kind(w)) {
@@ -3185,7 +3198,7 @@ const char* any_type_name(Word w)
             name = enum_box_name(e);
             return name.c_str();
         }
-        return type_short_name(descriptor_of(w.p));
+        return is_bound_method(w.p) ? "method" : type_short_name(descriptor_of(w.p));
     }
     return "?";
 }
@@ -3213,7 +3226,16 @@ Word from_any(const snakehead::Any& a)
     case Kind::Int: return box_int(a.int_value());
     case Kind::Float: return box_float(a.float_value());
     case Kind::Type: return box_type(a.type_value());
-    default: return wp(a.object());
+    default:
+        if (a.type() == &snakehead::tuple_type) {   // the runtime's tuple (a KeyError's key): the VM's
+            const auto items = list<snakehead::Any>::of_object(static_cast<ListObject<snakehead::Any>*>(a.object()));
+            const std::int64_t n = items.size().value();
+            Object* t = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
+            for (std::int64_t i = 0; i < n; i++)
+                fields_of(t)[i] = from_any(items[Int(i)]);
+            return wp(t);
+        }
+        return wp(a.object());
     }
 }
 
@@ -3237,7 +3259,7 @@ Word any_of_element(Object* o, std::int64_t i)
         if constexpr (std::is_same_v<T, Word>)
             return x;
         else if constexpr (std::is_same_v<T, Int>)
-            return box_int(x.value());
+            return box_int(x);
         else if constexpr (std::is_same_v<T, double>)
             return box_float(x);
         else if constexpr (std::is_same_v<T, bool>)
@@ -3259,7 +3281,17 @@ int dicts_equal(Object* a, Object* b);
 bool range_text(Object* o, std::string* out);
 int range_truth(Object* o);
 
-std::string any_text(Word w, bool as_str_)
+// The containers a text is inside of, from the innermost: one met again prints as [...] or {...}
+struct TextOf {
+    const Object* o;
+    const TextOf* up;
+};
+
+std::string any_text_in(Word w, bool as_str_, const TextOf* up);
+
+std::string any_text(Word w, bool as_str_) { return any_text_in(w, as_str_, nullptr); }
+
+std::string any_text_in(Word w, bool as_str_, const TextOf* up)
 {
     switch (any_kind(w)) {
     case A_NONE: return "None";
@@ -3279,6 +3311,11 @@ std::string any_text(Word w, bool as_str_)
         return snakehead::detail::bytes_repr(bview(w).view());
     if (o->type == &ByteArrayObject::gc_type)
         return "bytearray(" + snakehead::detail::bytes_repr(bview(w).view()) + ")";
+    const TextOf here{o, up};
+    if (is_list_object(o) || is_tuple_object(o) || is_dict_object(o))
+        for (const TextOf* t = up; t != nullptr; t = t->up)
+            if (t->o == o)
+                return is_list_object(o) ? "[...]" : is_tuple_object(o) ? "(...)" : "{...}";
     if (is_list_object(o)) {
         std::string s = "[";
         bool first = true;
@@ -3289,7 +3326,7 @@ std::string any_text(Word w, bool as_str_)
                     s += ", ";
                 first = false;
                 if constexpr (std::is_same_v<T, Word>)
-                    s += any_text(x, false);
+                    s += any_text_in(x, false, &here);
                 else if constexpr (std::is_same_v<T, Int>)
                     s += to_text(x);
                 else if constexpr (std::is_same_v<T, double>)
@@ -3301,7 +3338,7 @@ std::string any_text(Word w, bool as_str_)
                 else if constexpr (std::is_integral_v<T>)
                     s += to_text(Int(static_cast<std::int64_t>(x)));
                 else
-                    s += any_text(wp(x), false);
+                    s += any_text_in(wp(x), false, &here);
             }
         });
         return s + "]";
@@ -3317,7 +3354,7 @@ std::string any_text(Word w, bool as_str_)
             if (!first)
                 s += ", ";
             first = false;
-            s += any_text(k.w, false) + ": " + any_text(v, false);
+            s += any_text_in(k.w, false, &here) + ": " + any_text_in(v, false, &here);
         }
         return s + "}";
     }
@@ -3328,7 +3365,7 @@ std::string any_text(Word w, bool as_str_)
             if (!first)
                 s += ", ";
             first = false;
-            s += repr(k).text() + ": " + any_text(v, false);
+            s += repr(k).text() + ": " + any_text_in(v, false, &here);
         }
         return s + "}";
     }
@@ -3338,7 +3375,7 @@ std::string any_text(Word w, bool as_str_)
         std::string s = "(";
         const std::int64_t n = tuple_size(o);
         for (std::int64_t i = 0; i < n; i++)
-            s += (i > 0 ? ", " : "") + any_text(fields_of(o)[i], false);
+            s += (i > 0 ? ", " : "") + any_text_in(fields_of(o)[i], false, &here);
         return s + (n == 1 ? ",)" : ")");
     }
     if (o->type == &gen_class_gctype())
@@ -3366,6 +3403,11 @@ bool any_equal(Word a, Word b)
         return any_equal(ea != nullptr ? va : a, eb != nullptr ? vb : b);
     }
     const AnyKind ka = any_kind(a), kb = any_kind(b);
+    // an object and a value of another kind: its class's __eq__, where that takes any value (one
+    // written `other: object` takes its own class: SPEC.md 8.1 item 28)
+    if (takes_any_eq(a) != takes_any_eq(b))
+        if (const int r = dunder_equal(a, b); r >= 0)
+            return r != 0;
     // (ints as Int: a big one compared as it is)
     auto number = [](Word w, AnyKind k, double* f, Int* i) {
         if (k == A_BOOL) {
@@ -3396,7 +3438,7 @@ bool any_equal(Word a, Word b)
     }
     if (ka == A_NONE || kb == A_NONE)
         return ka == kb;
-    if (a.p == b.p)
+    if (a.p == b.p || same_method(a.p, b.p))
         return true;
     if (a.p->type == &StrObject::gc_type)
         return b.p->type == &StrObject::gc_type && as_str(a) == as_str(b);
@@ -3760,6 +3802,13 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
 
 VClass fn_class;
 const snakehead::gc::Type& fn_class_gctype() { return fn_class.gctype; }
+bool is_bound_method(const Object* o) { return o->type == &fn_class.gctype && static_cast<const FnObj*>(o)->self_ != nullptr; }
+// the same method of the same object (CPython's method_richcompare)
+bool same_method(const Object* a, const Object* b)
+{
+    return is_bound_method(a) && is_bound_method(b) && static_cast<const FnObj*>(a)->self_ == static_cast<const FnObj*>(b)->self_
+           && static_cast<const FnObj*>(a)->fn == static_cast<const FnObj*>(b)->fn;
+}
 
 FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
 {
@@ -4054,7 +4103,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 21)
+    if (r.u16() != 22)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4217,7 +4266,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         c->dataclass_hash = (flags & 32) != 0;
         for (int which = 0; which < 2; which++)
             if ((flags & (1 << which)) != 0) {
-                const std::uint32_t n = r.u32();
+                std::uint32_t n = r.u32();
+                if (which == 1 && (n & (1u << 30)) != 0) {
+                    c->dataclass_order = true;
+                    n &= ~(1u << 30);
+                }
                 for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
                     const std::uint32_t k = r.u32();
                     if (k >= nfl)
@@ -6575,7 +6628,7 @@ bool unbox_value(std::uint64_t any, int kind, std::uint64_t* out)
         return false;
     switch (any_kind(w)) {
     case A_BOOL: *out = kind == 1 ? wf(w.u == anyw::true_ ? 1.0 : 0.0).u : wi(w.u == anyw::true_ ? 1 : 0).u; break;
-    case A_INT: *out = kind == 1 ? wf(static_cast<double>(any_int(w))).u : wI(any_Int(w)).u; break;
+    case A_INT: *out = kind == 1 ? wf(snakehead::to_float(any_Int(w))).u : wI(any_Int(w)).u; break;
     case A_FLOAT: *out = wf(any_float(w)).u; break;
     default: *out = w.u; break;
     }

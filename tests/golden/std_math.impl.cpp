@@ -144,63 +144,67 @@ void powers()
     snakehead::shadow::root<5>(snk_roots_, show_6);
     snakehead::shadow::safe_point();
     // L17: print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
-    double tmp_13 = snakehead::math::log2(1024.0);
+    double log2_1 = ::snk::math::log2(std::variant<double,
+                                      snakehead::Int>{std::in_place_index<0>, 1024.0});
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    double tmp_14 = snakehead::math::log10(1000.0);
+    double log10_1 = ::snk::math::log10(std::variant<double,
+                                        snakehead::Int>{std::in_place_index<0>, 1000.0});
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    double tmp_15 = snakehead::math::log10(1e-5);
+    double log10_2 = ::snk::math::log10(std::variant<double,
+                                        snakehead::Int>{std::in_place_index<0>, 1e-5});
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    double tmp_16 = snakehead::math::log1p(1e-10);
+    double tmp_13 = snakehead::math::log1p(1e-10);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::str show_7 = ::snk::std_math::show(tmp_16);
+    snakehead::str show_7 = ::snk::std_math::show(tmp_13);
     snakehead::shadow::root<6>(snk_roots_, show_7);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    double tmp_17 = snakehead::math::log2(3.0);
+    double log2_2 = ::snk::math::log2(std::variant<double,
+                                      snakehead::Int>{std::in_place_index<1>, 3});
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_13, tmp_14, tmp_15, show_7, tmp_17 > 1.5);
+    snakehead::print(log2_1, log10_1, log10_2, show_7, log2_2 > 1.5);
     snakehead::shadow::root<6>(snk_roots_, show_7);
     snakehead::shadow::safe_point();
     // L18: print(math.pow(2.0, 10.0), math.pow(2, -1), math.pow(-2.0, 3.0), math.pow(0.0, 0.0), math.pow(1.0, nan))
-    double tmp_18 = snakehead::math::pow(2.0, 10.0);
+    double tmp_14 = snakehead::math::pow(2.0, 10.0);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    double tmp_19 = snakehead::math::pow(2.0, static_cast<double>(-1));
+    double tmp_15 = snakehead::math::pow(2.0, static_cast<double>(-1));
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    double tmp_20 = snakehead::math::pow(-2.0, 3.0);
+    double tmp_16 = snakehead::math::pow(-2.0, 3.0);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    double tmp_21 = snakehead::math::pow(0.0, 0.0);
+    double tmp_17 = snakehead::math::pow(0.0, 0.0);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    double tmp_22 = snakehead::math::pow(1.0, ::snk::math::nan);
+    double tmp_18 = snakehead::math::pow(1.0, ::snk::math::nan);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_18, tmp_19, tmp_20, tmp_21, tmp_22);
+    snakehead::print(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
     snakehead::shadow::safe_point();
     // L19: print(math.pow(nan, 0.0), math.pow(inf, -1.0), math.pow(-inf, 3.0), math.pow(0.5, -inf), math.pow(2.0, -inf))
-    double tmp_23 = snakehead::math::pow(::snk::math::nan, 0.0);
+    double tmp_19 = snakehead::math::pow(::snk::math::nan, 0.0);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    double tmp_24 = snakehead::math::pow(::snk::math::inf, -1.0);
+    double tmp_20 = snakehead::math::pow(::snk::math::inf, -1.0);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    double tmp_25 = snakehead::math::pow(-::snk::math::inf, 3.0);
+    double tmp_21 = snakehead::math::pow(-::snk::math::inf, 3.0);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    double tmp_26 = snakehead::math::pow(0.5, -::snk::math::inf);
+    double tmp_22 = snakehead::math::pow(0.5, -::snk::math::inf);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    double tmp_27 = snakehead::math::pow(2.0, -::snk::math::inf);
+    double tmp_23 = snakehead::math::pow(2.0, -::snk::math::inf);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
+    snakehead::print(tmp_19, tmp_20, tmp_21, tmp_22, tmp_23);
     snakehead::shadow::safe_point();
     // L20: print(math.isnan(math.log(nan)), math.isnan(math.pow(nan, 1.0)))
     double log_6 = ::snk::math::log(std::variant<double,
@@ -211,10 +215,10 @@ void powers()
     snakehead::shadow::safe_point();
     bool snk_u = snakehead::math::isnan(log_6);
     snakehead::shadow::safe_point();
-    double tmp_28 = snakehead::math::pow(::snk::math::nan, 1.0);
+    double tmp_24 = snakehead::math::pow(::snk::math::nan, 1.0);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    bool snk_u_1 = snakehead::math::isnan(tmp_28);
+    bool snk_u_1 = snakehead::math::isnan(tmp_24);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::safe_point();

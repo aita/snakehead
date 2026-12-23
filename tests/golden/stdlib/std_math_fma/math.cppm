@@ -41,13 +41,13 @@ export namespace snk::math {
 inline double inf{};
 inline double nan{};
 
-// L439: def fma(x: float, y: float, z: float, /) -> float:
+// L474: def fma(x: float, y: float, z: float, /) -> float:
 // Fused multiply-add operation.
 //
 // Compute (x * y) + z with a single round.
 double fma(double x, double y, double z);
 
-// L517: def isnan(x: float, /) -> bool:
+// L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 bool isnan(double x);
 

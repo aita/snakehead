@@ -67,6 +67,14 @@ let rec const_shape (e : A.expr) =
 (* A parameter's default of a shape that is not a constant: the error says why. A list, dict
    or set is one object CPython makes when the def runs, which every call shares and may
    change. Module_shape and the signature both check with it. *)
+(* (a built-in as a value is a lambda, which no function holds here) *)
+let check_builtin_default (d : A.expr) =
+  match d.desc with
+  | A.Name (("int" | "float" | "str" | "bool" | "len" | "abs" | "repr" | "hash" | "min" | "max" | "sum" | "sorted" | "list" | "tuple"
+            | "dict" | "set" | "reversed" | "iter" | "next" | "print" | "ord" | "chr" | "round" | "range" | "enumerate" | "zip") as n)
+    when dynamic_now () -> error d.loc "the built-in %s as a default value is not supported yet" n
+  | _ -> ()
+
 let check_default (d : A.expr) =
   match d.desc with
   | A.List _ | A.Dict _ | A.Set _ | A.ListComp _ | A.DictComp _ | A.SetComp _ ->
@@ -420,6 +428,7 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
   let defaults (f : A.funcdef) =
     (* what would run at import time; the shapes pure_expr lets through are checked again with
        the signature *)
+    List.iter check_builtin_default (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
     List.iter (fun (d : A.expr) -> if not (pure d) then check_default d) f.fargs.defaults;
     List.iter (fun d -> match d with Some (d : A.expr) when not (pure d) -> check_default d | _ -> ()) f.fargs.kw_defaults
   in

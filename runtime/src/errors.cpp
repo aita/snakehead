@@ -597,7 +597,7 @@ void any_repr_into(std::string& out, const Any& a, int depth)
     } else if (any_is_bool(a)) {
         out += unbox_bool(a) ? "True" : "False";
     } else if (any_is_int(a)) {
-        out += std::to_string(unbox_int(a).value());
+        out += to_text(unbox_int(a));   // (of any size)
     } else if (any_is_float(a)) {
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {

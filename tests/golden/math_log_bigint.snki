@@ -1,0 +1,6 @@
+snakehead-interface 1
+module math_log_bigint (math_log_bigint.py)
+imports math
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, KeyboardInterrupt, IndexError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, KeyboardInterrupt, IndexError, RecursionError; may allocate
+cpp-interface bf42078ec97ae086e1a58ad1b7fcec6a

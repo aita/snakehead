@@ -104,7 +104,8 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
                 | None -> None) ps in
       let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) (String.concat ", " (List.filter_map Fun.id args)) in
       let body =
-        if List.mem None args || not (plain_method me) then None
+        (* (__exit__ takes the exception alone where it reads no more: with statements call it) *)
+        if List.mem None args || not (plain_method me) || me.mname = "__exit__" then None
         else if me.msig.ret = TNone then Some (call ^ "; return snakehead::Any();")
         else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in
       let fn = match body with
@@ -149,12 +150,30 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
+    (* what @dataclass generates: which methods (a method the class writes itself is found first),
+       and the fields they show and compare *)
+    let dc_decl, dc_ref =
+      if not c.dataclass then ([], "nullptr")
+      else begin
+        let names what keep =
+          match List.filter_map (fun (f : field) -> if keep f && not f.fopts.finitvar then Some (c_string f.fname) else None) c.dfields with
+          | [] -> ([], "nullptr", 0)
+          | ns -> ([ Printf.sprintf "inline const char* const %s_%s_[] = {%s};" pre what (String.concat ", " ns) ],
+                   Printf.sprintf "%s_%s_" pre what, List.length ns) in
+        let rdecl, rref, rn = names "repr" (fun f -> f.fopts.frepr) in
+        let edecl, eref, en = names "eq" (fun f -> f.fopts.fcompare) in
+        let flags = (if c.drepr then 1 else 0) lor (if c.deq then 2 else 0) lor (if c.dorder then 4 else 0) lor (if c.dhash then 8 else 0) in
+        (rdecl @ edecl
+         @ [ Printf.sprintf "inline const snakehead::dyn::DataclassInfo %s_dataclass_{%d, %s, %d, %s, %d};" pre flags rref rn eref en ],
+         Printf.sprintf "&%s_dataclass_" pre)
+      end in
     let lines =
       [ Printf.sprintf "// the names of class %s for dynamic code (snakehead::dyn::ClassTable)" c.cname ]
-      @ fdecl @ param_tables @ mdecl @ adecl @ init_decl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s};"
+      @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ dc_decl
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s%s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make
+            (if c.dataclass then ", " ^ dc_ref else "");
           Printf.sprintf "inline const bool %s_registered_ = snakehead::dyn::register_class(&%s_);" pre pre ] in
     [ String.concat "\n" lines ]
   end
