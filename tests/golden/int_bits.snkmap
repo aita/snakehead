@@ -4,21 +4,24 @@ file math.impl.cpp ../../stdlib/math.py
 44 675 def _bit_length(n: int) -> int:
 46 677 return n.bit_length()
 55 680 def isqrt(n: int, /) -> int:
-62 682 if n < 0:
-64 683 raise ValueError("isqrt() argument must be nonnegative")
-67 684 if n == 0:
-68 685 return 0
-70 686 c = (_bit_length(n) - 1) // 2
-74 687 a = 1
-76 688 d = 0
-84 689 for s in reversed(range(_bit_length(c))):
-97 690 prev = d
-102 691 d = c >> s
-111 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-136 694 return a - 1 if a > n // a else a
-146 46 inf: Final = float("inf")
-155 47 nan: Final = float("nan")
-162 46 inf: Final = float("inf")
+64 682 if n < 0:
+66 683 raise ValueError("isqrt() argument must be nonnegative")
+69 684 if n == 0:
+70 685 return 0
+72 686 c = (_bit_length(n) - 1) // 2
+76 687 a = 1
+78 688 d = 0
+86 689 for s in reversed(range(_bit_length(c))):
+109 690 prev = d
+114 691 d = c >> s
+124 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+156 690 prev = d
+161 691 d = c >> s
+170 692 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+197 694 return a - 1 if a > n // a else a
+207 46 inf: Final = float("inf")
+216 47 nan: Final = float("nan")
+223 46 inf: Final = float("inf")
 file int_bits.cppm int_bits.py
 file int_bits.impl.cpp int_bits.py
 23 9 def bits(x: int) -> int:

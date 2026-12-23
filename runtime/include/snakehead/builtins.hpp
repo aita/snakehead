@@ -997,6 +997,8 @@ Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filt
 namespace detail {
 void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base, bool* cut);
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count);
+Int range_last_big(Int start, Int stop, Int step);
+bool range_past_big(Int start, Int stop, Int step);
 }  // namespace detail
 
 // A range() loop's bounds as its 64-bit counter runs them (big integers on: either may be past
@@ -1102,18 +1104,13 @@ SNAKEHEAD_INLINE bool range_cut(bool cut)
 #endif
 
 // reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one
-// the range gives (start when it gives none: the loop, counted by range_count, runs not at
-// all and never reads it). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
+// the range gives (start - step when it gives none, the stop of the loop back). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
 // so a range across most of the 64-bit span gives CPython's value too.
 SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
 {
 #if SNAKEHEAD_BIGINT
-    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]] {
-        std::int64_t last = 0;
-        std::uint64_t count = 0;
-        detail::range_reversed_big(start, stop, step, last, count);
-        return last;
-    }
+    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]]
+        return detail::range_last_big(start, stop, step);
 #endif
     const auto a = static_cast<std::uint64_t>(start.value()), b = static_cast<std::uint64_t>(stop.value());
     const auto s = static_cast<std::uint64_t>(step.value());
@@ -1122,8 +1119,17 @@ SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
         const std::uint64_t k = step.value() > 0 ? (b - a - 1) / s : (a - b - 1) / (std::uint64_t(0) - s);
         return static_cast<std::int64_t>(a + k * s);
     }
-    return start;
+    return start - step;
 }
+
+#if SNAKEHEAD_BIGINT
+// Whether a value of range(start, stop, step) is past 64 bits (or how many there are): the loop
+// over reversed() of it is then a RangeLoop.
+SNAKEHEAD_INLINE bool range_past(Int start, Int stop, Int step)
+{
+    return !(start.is_small() && stop.is_small()) && detail::range_past_big(start, stop, step);
+}
+#endif
 
 // The number of values of range(start, stop, step), on 64 unsigned bits (at most 2**64 - 1):
 // reversed(range(...)) counts its loop down by it.

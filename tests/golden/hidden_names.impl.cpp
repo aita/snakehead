@@ -433,7 +433,7 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
     std::int64_t _start60_22 = -1;
     snakehead::list<snakehead::Int> out_;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::Int snk_h_start60_22 = a + 1;
     // L60: for i in reversed(range(a + 1, n)):
@@ -445,23 +445,49 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
     snakehead::Int i_by_1 = snakehead::Int(1);
     snakehead::shadow::root<3>(snk_roots_, i_by_1);
     snakehead::shadow::safe_point();
-    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    const bool i_past_1 = snakehead::range_past(i_from_1, i_to_1, i_by_1);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
     snakehead::shadow::root<2>(snk_roots_, i_to_1);
     snakehead::shadow::root<3>(snk_roots_, i_by_1);
     snakehead::shadow::safe_point();
-    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
-                                                i_by_1).value(); i_left_1 != 0; ) {
+    if (i_past_1) {
+        snakehead::RangeLoop<false> i_range_1 = snakehead::RangeLoop<false>(snakehead::range_last(i_from_1, i_to_1, i_by_1),
+                                                                            i_from_1 - i_by_1, -1);
+        snakehead::shadow::root<4>(snk_roots_, i_range_1);
+        snakehead::shadow::root<1>(snk_roots_, i_from_1);
+        snakehead::shadow::root<2>(snk_roots_, i_to_1);
+        snakehead::shadow::root<3>(snk_roots_, i_by_1);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(60);
-        std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
-        i_left_1 -= i_block_1;
-        for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
-            out_.append(i);
+            SNK_SAFEPOINT(60);
+            out_.append(i_big_1);
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
         }
+        snakehead::shadow::safe_point();
+    } else {
+        std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+        snakehead::shadow::root<1>(snk_roots_, i_from_1);
+        snakehead::shadow::root<2>(snk_roots_, i_to_1);
+        snakehead::shadow::root<3>(snk_roots_, i_by_1);
+        snakehead::shadow::safe_point();
+        for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
+                                                    i_by_1).value(); i_left_1 != 0; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(60);
+            std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
+            i_left_1 -= i_block_1;
+            for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
+                snakehead::shadow::safe_point();
+                out_.append(i);
+            }
+        }
+        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     snakehead::print(out_, _start60_22);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::shadow::safe_point();

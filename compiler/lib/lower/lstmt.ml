@@ -735,8 +735,17 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   (* reversed(range(a, z, k)) (Check: start RangeLast (a, z, k), stop a - k, step -k): counted
      down by its number of values, taken on 64 unsigned bits, so that a range at either end of
      the 64-bit span runs exactly as CPython's (its exclusive bound a - k would wrap); the stop
-     expression is only the range proofs' (An.counter_bounds) *)
-  let reversed = match start.e with Call (Builtin { bk = RangeLast; _ }, [ a; z; k ], _) -> Some (a, z, k) | _ -> None in
+     expression is only the range proofs' (An.counter_bounds). One whose bounds are not proven
+     64-bit may pass 64 bits when it starts ([past], a bool): a counter that is the variable
+     itself then has its RangeLoop beside it (below), any other is a RangeLoop from the last
+     value down to that stop *)
+  let reversed, may_pass = match start.e with
+    | Call (Builtin { bk = RangeLast; _ }, [ a; z; k ], _) ->
+      let proven = Semantic.Cpp_shape.reversed_64 fx.place.ranges a z in
+      if proven || (raw && fx.gen = None) then (Some (a, z, k), not proven) else (None, false)
+    | _ -> (None, false) in
+  let past = lazy (fresh fx (v.cname_ ^ "_past")) in
+  let reversed_args = ref [] in
   let left = match reversed with Some _ -> Some (fresh fx (v.cname_ ^ "_left")) | None -> None in
   let pre_a, ca, ka =
     match (reversed, left) with
@@ -746,7 +755,10 @@ and lfor_range fx sx (s : stmt) v start stop step b =
           let t = fresh fx (v.cname_ ^ suffix) in
           let c = if kc = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
           (C.s (C.Decl ("snakehead::Int", t, C.Eq c)), C.Id t)) xs [ "_from"; "_to"; "_by" ]) in
-      (pre @ decls @ [ C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", args)))) ],
+      reversed_args := args;
+      let count = C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", args)))) in
+      (pre @ decls
+       @ (if may_pass then [ C.s (C.Decl ("const bool", Lazy.force past, C.Eq (C.Call (C.Id "snakehead::range_past", args)))) ] else [ count ]),
        C.Call (C.Id "snakehead::range_last", args), KInt)
     | _ -> lexpr_k fx sx start in
   (* with big integers, an int bound may be past 64 bits: both are read once, in Python's order,
@@ -872,11 +884,20 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   if raw then begin
     let ty = if fx.gen <> None then None else Some "std::int64_t" in   (* a generator's counter is a field *)
     let out = stop_pre @ [ loop ~ty v.cname_ body ] in
+    let out = match left with
+      | Some left when may_pass ->
+        C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", !reversed_args)))) :: out
+      | _ -> out in
     (* a stop or a start past 64 bits when the loop starts (the cut flag; outside a generator):
        the loop is a snakehead::RangeLoop over the same bounds, its body lowered again with the
        variable an int of its own (a std::int64_t cannot hold the values) *)
-    let out = match !bound_names with
-      | Some (from, upto) when bounds && fx.gen = None ->
+    let other = match (!bound_names, !reversed_args) with
+      | Some (from, upto), _ when bounds && fx.gen = None -> Some (C.Id (Lazy.force cut_name), C.Id from, C.Id upto)
+      | _, [ from; upto; by ] when may_pass ->
+        Some (C.Id (Lazy.force past), C.Call (C.Id "snakehead::range_last", [ from; upto; by ]), C.Bin ("-", from, by))
+      | _ -> None in
+    let out = match other with
+      | Some (when_past, from, upto) ->
         let rl = fresh fx (v.cname_ ^ "_range") and big = fresh fx (v.cname_ ^ "_big") in
         let saved = v.cname_ in
         let body2 =
@@ -893,12 +914,12 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         let up = Int64.compare step 0L > 0 in
         let ty = Printf.sprintf "snakehead::RangeLoop<%b>" up in
         let cold =
-          [ C.s (C.Decl (ty, rl, C.Eq (C.Call (C.Id ty, [ C.Id from; C.Id upto; C.Id (int_literal step) ]))));
+          [ C.s (C.Decl (ty, rl, C.Eq (C.Call (C.Id ty, [ from; upto; C.Id (int_literal step) ]))));
             C.s (C.Decl ("snakehead::Int", big, C.NoInit));
             C.s (C.For ({ C.ftype = None; fvar = ""; fstart = C.Id ""; fcond = C.Call (C.Dot (C.Id rl, "next"), [ C.Id big ]); fstep = C.Id "" },
                         poll @ body2)) ] in
-        [ C.s (C.If (C.Id (Lazy.force cut_name), cold, out)) ]
-      | _ -> out in
+        [ C.s (C.If (when_past, cold, out)) ]
+      | None -> out in
     let pre = pre_a @ pre_b in
     (if pre <> [] || stop_pre <> [] then C.s (C.Comment (stmt_comment fx.src s.sloc)) :: [] else [])
     @ with_src s.id (pre @ out)

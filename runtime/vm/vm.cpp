@@ -2300,10 +2300,12 @@ const NativeEntry native_table[] = {
     // (none: start - step, the loop's stop, so that it runs not at all)
     // sys.argv: the image's path and the arguments after it (shvm's), as CPython's script and its
     {"sys.argv", NV(x) *r = wp(snakehead::sys::argv.object()); NE},
-    // how many values reversed(range(a, z, k)) gives (at most 2**63 - 1: a loop runs no longer)
+    // how many values reversed(range(a, z, k)) gives
     {"range_count", NV(x)
-        const std::uint64_t c = snakehead::range_count(iv(a[0]), iv(a[1]), iv(a[2]));
-        *r = wi(c > static_cast<std::uint64_t>(INT64_MAX) ? INT64_MAX : static_cast<std::int64_t>(c));
+        const Int start = iv(a[0]), stop = iv(a[1]), step = iv(a[2]);
+        const bool up = Int(0) < step, empty = up ? !(start < stop) : !(stop < start);
+        *r = wI(empty ? Int(0)
+                      : snakehead::floordiv(up ? stop - start - Int(1) : start - stop - Int(1), up ? step : -step) + Int(1));
     NE},
     {"range_last", NV(x)
         const Int start = iv(a[0]), stop = iv(a[1]), step = iv(a[2]);
