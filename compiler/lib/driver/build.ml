@@ -862,16 +862,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* --timings: the previous report goes first, so a build that fails leaves none *)
   if !Syntax.Timing.enabled then (try Sys.remove (Filename.concat dir (prog_name ^ ".timings.json")) with Sys_error _ -> ());
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
-  (* the profile and the linker: a key of every object (their flags, and whether an object is
-     LLVM bitcode for ThinLTO), and of the link *)
-  let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint;
+  (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
+     whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
+  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
                "modules " ^ string_of_bool modules;
                "include_dirs " ^ String.concat " " project.include_dirs;
-               "defines " ^ String.concat " " project.defines;
-               "libraries " ^ String.concat " " project.libraries;
+               "defines " ^ String.concat " " project.defines ] in
+  (* the whole build's: these, and what only the link and the generated C++ depend on *)
+  let opts = object_opts @
+             [ "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
@@ -927,7 +929,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       obj in
     (* what every object depends on: the toolchain and its profile, the build's form, the runtime and the host's
        C++ (its sources, the headers beside them and the hand-written main) *)
-    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 7) opts @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
+    let env_key = String.concat "\n" (object_opts @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
     (* two units must not write one object: the linker would drop one (the header form rejects
        the file-name collision of a <program>_main module; the module form names the files apart
