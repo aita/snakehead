@@ -106,6 +106,7 @@ struct Owner {
     std::atomic<std::uint64_t> ack{idle_epoch};
     /* the shared cycle its last finished mark began in */
     std::atomic<std::uint64_t> acked_cycle{0};
+    std::atomic<bool> apart{false};            /* State::apart: no cycle waits for its marks */
     /* whether the heap ever held anything a mark could find a shared object through */
     std::atomic<bool> content{false};
     std::atomic<bool> dead_pending{false};
@@ -574,8 +575,11 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     }
     if (!won)
         return;  /* promoted already (and posted by whoever did) */
-    if (Heap &h = *detail::current; h.state.id == id && h.state.marking) [[unlikely]]
-        records(h).promoted_in_mark = true;
+    if (Heap &h = *detail::current; h.state.id == id) {
+        Records &r = records(h);
+        r.promoted_in_mark = true;  /* (read in a mark alone) */
+        r.promoted_bytes += c.page->kind == detail::PageKind::run ? std::uint64_t{c.page->run_pages} * page_size : c.page->cell;
+    }
     g_counters.promoted_bytes.fetch_add(c.page->kind == detail::PageKind::run
                                             ? std::uint64_t{c.page->run_pages} * page_size
                                             : c.page->cell,
@@ -1279,7 +1283,7 @@ void take_back_unreached(Heap &h) noexcept
 /* Whether the heap owes the shared cycle under way a mark begun after its start. */
 bool owes_mark(const Heap &h) noexcept
 {
-    if (!detail::shared_marking.load(std::memory_order_relaxed) || h.state.id == 0)
+    if (!detail::shared_marking.load(std::memory_order_relaxed) || h.state.id == 0 || h.state.apart)
         return false;
     return owner(h.state.id).acked_cycle.load(std::memory_order_acquire) != g_cycle.load(std::memory_order_acquire);
 }
@@ -1990,7 +1994,7 @@ void end_boundary(Shared &s, bool lazy) noexcept
     const std::uint64_t cycle = g_cycle.load(std::memory_order_acquire);
     bool acked = true;
     for_each_owner([&acked, cycle](std::uint16_t, Owner &w) {
-        if (w.phase.load(std::memory_order_acquire) == owner_live &&
+        if (w.phase.load(std::memory_order_acquire) == owner_live && !w.apart.load(std::memory_order_relaxed) &&
             w.acked_cycle.load(std::memory_order_acquire) != cycle) {
             if (w.content.load(std::memory_order_relaxed))
                 acked = false;
@@ -2129,6 +2133,7 @@ void open_owner(Heap &h) noexcept
     }
     w->tag.store(0, std::memory_order_relaxed);
     w->ack.store(idle_epoch, std::memory_order_relaxed);
+    w->apart.store(h.state.apart, std::memory_order_relaxed);
     w->phase.store(owner_live, std::memory_order_release);
 }
 

@@ -93,6 +93,7 @@ struct Record {
     State state = State::running;
     bool rooted = true;                         // blocked: whether what it holds is in roots
     bool claimed = false;                       // blocked: another thread marks its region
+    std::uint64_t promoted_seen = 0;            // promoted_here() at its last step (its own thread's)
     bool ending = false;                        // its region is being handed over
     Record* imports_from = nullptr;             // the thread whose import it waits for (the imports' lock)
     Record* prev = nullptr;
@@ -713,8 +714,9 @@ void shared_step([[maybe_unused]] std::int64_t until)
 
 namespace {
 
-std::atomic<std::uint64_t> late_at{0};       // shared_allocated() past which the cycle is late
-std::atomic<std::uint64_t> hurry_at{0};      // and past which each thread steps more often
+std::atomic<std::uint64_t> noted{0};         // what the threads promoted in the cycle (bytes), each at its next step
+std::atomic<std::uint64_t> late_at{0};       // `noted` past which the cycle is late
+std::atomic<std::uint64_t> hurry_at{0};      // and past which each thread steps more often, and longer
 std::atomic<std::uint32_t> cut_ends{0};      // the cycle's ends that had too much left
 
 #if defined(SNAKEHEAD_GC_STRESS)
@@ -727,7 +729,7 @@ constexpr std::uint64_t hurried_step_every = 8 * 1024;
 // What the last stop may trace before it lets the threads go on and is tried again (references: a
 // few tens of microseconds), and how often.
 constexpr std::uint64_t end_marks = 8192;
-constexpr std::uint32_t most_cut_ends = 4;
+constexpr std::uint32_t most_cut_ends = 32;
 
 void begin_marking(Record& me)
 {
@@ -739,12 +741,14 @@ void begin_marking(Record& me)
             return snakehead::gc::Status::ok;
         // late once the shared heap is twice what it holds now (what lived through the last cycle,
         // and what was promoted since)
-        const std::uint64_t now = snakehead::gc::shared_allocated();
         const std::uint64_t holds = snakehead::gc::shared_live() + snakehead::gc::shared_since_cycle();
         snakehead::gc::shared_mark_begin(regions);
         const std::uint64_t room = holds > (1u << 22) ? holds : (1u << 22);
-        late_at.store(now + room, std::memory_order_relaxed);
-        hurry_at.store(now + room / 4, std::memory_order_relaxed);
+        noted.store(0, std::memory_order_relaxed);
+        for (Record* r = world().first; r != nullptr; r = r->next)
+            r->promoted_seen = snakehead::gc::promoted_from(*r->heap);
+        late_at.store(room, std::memory_order_relaxed);
+        hurry_at.store(room / 4, std::memory_order_relaxed);
         cut_ends.store(0, std::memory_order_relaxed);
         return snakehead::gc::Status::ok;
     });
@@ -814,11 +818,23 @@ bool help_blocked(Record& me, std::int64_t until, bool* running)
 void mark_step(Record& me, std::int64_t until)
 {
     SNK_TIMED(timed, marking);
+    // What this thread promoted since its last step, in this cycle. Once the threads together promoted
+    // a good part of what the cycle has room for (one stores a structure of a million objects where
+    // others reach it), each traces as much as it promotes, about a nanosecond a byte, beside
+    // its budget: or the cycle would fall behind and end in a long stop.
+    const std::uint64_t promoted = snakehead::gc::promoted_from(*me.heap);
+    const std::uint64_t mine = promoted - me.promoted_seen;
+    const std::uint64_t so_far = noted.load(std::memory_order_relaxed) + mine, part = hurry_at.load(std::memory_order_relaxed);
+    if (so_far > part) [[unlikely]]
+        until += static_cast<std::int64_t>(so_far - part < mine ? so_far - part : mine);
+    me.promoted_seen = promoted;
     bool done = false;
     do
         done = snakehead::gc::shared_mark_some(stress ? 1 : 64, stress ? 1 : 256);
     while (!stress && !done && !stop_wanted() && now_ns() < until);
-    const bool late = snakehead::gc::shared_allocated() > late_at.load(std::memory_order_relaxed);
+    // (counted once its share is done: a thread in the middle of promoting much makes nobody late)
+    noted.fetch_add(mine, std::memory_order_relaxed);
+    const bool late = noted.load(std::memory_order_relaxed) > late_at.load(std::memory_order_relaxed);
     if (stop_wanted() || (!done && !late))
         return;
     bool running = false;
@@ -839,7 +855,7 @@ void shared_step([[maybe_unused]] std::int64_t until)
         return;
     if (snakehead::gc::shared_mark_under_way()) {
         mark_step(*self, until);
-        snakehead::gc::step_within(snakehead::gc::shared_allocated() < hurry_at.load(std::memory_order_relaxed) ? step_every
+        snakehead::gc::step_within(noted.load(std::memory_order_relaxed) < hurry_at.load(std::memory_order_relaxed) ? step_every
                                                                                                             : hurried_step_every);
         return;
     }

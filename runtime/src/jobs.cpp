@@ -530,7 +530,13 @@ bool copy_out(JobState* s)
     return snakehead::gc::stats().live_bytes <= copy_limit;
 }
 
-JobState::JobState() { live_states.fetch_add(1, std::memory_order_relaxed); }
+JobState::JobState()
+{
+    live_states.fetch_add(1, std::memory_order_relaxed);
+#if defined(SNAKEHEAD_THREADS)
+    snakehead::gc::set_apart(heap);   // (a job reaches nothing of the program but its constants)
+#endif
+}
 JobState::~JobState() { live_states.fetch_sub(1, std::memory_order_relaxed); }
 
 Pool* default_pool()

@@ -25,7 +25,8 @@ def one(x: str) -> None:
 
 
 def said(e: BaseException) -> str:
-    return f"{type(e).__name__}: {e}"
+    # (an OverflowError's text is not the same in every 3.14.x)
+    return "OverflowError" if isinstance(e, OverflowError) else f"{type(e).__name__}: {e}"
 
 
 def main() -> None:

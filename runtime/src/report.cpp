@@ -43,6 +43,7 @@
 #endif
 
 #include "fault_state.hpp"
+#include "pauses.hpp"
 
 #if defined(_WIN32)
 #pragma comment(lib, "dbghelp.lib")
@@ -1863,6 +1864,8 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
             status = detail::interrupted_exit();
         std::_Exit(status);
     }
+#elif defined(SNAKEHEAD_PAUSE_REPORT)
+    detail::report_pauses();
 #endif
     // then the generators still suspended where a cleanup waits are closed, as CPython closes
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with

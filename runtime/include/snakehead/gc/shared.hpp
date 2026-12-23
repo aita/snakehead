@@ -139,6 +139,13 @@ bool is_unscanned(const Object *o) noexcept;
 
 namespace detail {
 bool shared_at_slow(const void *p, std::uint16_t entry) noexcept;
+/* Whether the entry is of a region's page in which nothing was promoted, and an object may start:
+ * one comparison, that asks neither for the calling thread's heap nor whose the page is (another
+ * region's object that is not promoted is not shared either). */
+SNAKEHEAD_GC_INLINE bool nothing_shared(std::uint16_t entry) noexcept
+{
+    return static_cast<std::uint16_t>(entry - first_heap_id) <= id_mask - first_heap_id;
+}
 }  // namespace detail
 
 /* Whether the object at p is shared: p is its address or any address inside it
@@ -150,7 +157,7 @@ bool shared_at_slow(const void *p, std::uint16_t entry) noexcept;
 SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
 {
     const std::uint16_t e = detail::entry_of(p);
-    if (e == detail::current->state.id) [[likely]]
+    if (detail::nothing_shared(e)) [[likely]]
         return false;
     return detail::shared_at_slow(p, e);
 }
@@ -524,6 +531,10 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept;
 [[nodiscard]] Status shared_mark_end(Region *regions, std::uint64_t marks, bool verify, bool *ended,
                                      std::uint32_t *in_stop) noexcept;
 bool region_owes_mark(const Heap &heap) noexcept;
+/* A heap, not used yet, that will refer to no shared object but ones that live as long as the program,
+ * and that nobody stops for a cycle or marks in its thread's stead (a job's, which reaches nothing of the
+ * program's but its constants): no cycle waits for it. */
+inline void set_apart(Heap &heap) noexcept { heap.state.apart = true; }
 
 inline bool shared_mark_under_way() noexcept { return detail::shared_marking.load(std::memory_order_relaxed); }
 
@@ -546,6 +557,8 @@ bool shared_cycle_due() noexcept;
 std::uint64_t shared_allocated() noexcept;
 /* The part of them since the last cycle's mark ended. */
 std::uint64_t shared_since_cycle() noexcept;
+/* What a region's thread promoted of it so far (bytes; read by that thread, or in a stop). */
+std::uint64_t promoted_from(const Heap &heap) noexcept;
 /* What was live in the shared heap after the last cycle (bytes). */
 std::uint64_t shared_live() noexcept;
 
@@ -602,7 +615,7 @@ std::atomic<std::uint8_t> *lock_byte_slow(const void *p, std::uint16_t entry) no
 SNAKEHEAD_GC_INLINE std::atomic<std::uint8_t> *lock_byte(const void *p) noexcept
 {
     const std::uint16_t e = detail::entry_of(p);
-    if (e == detail::current->state.id) [[likely]]
+    if (detail::nothing_shared(e)) [[likely]]
         return nullptr;
     return detail::lock_byte_slow(p, e);
 }

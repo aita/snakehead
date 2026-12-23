@@ -1,7 +1,8 @@
 # expect: RuntimeError: threads can only be started once
-# expect-line: 40
+# expect-line: 44
 """Several threads call one Thread's start(): one has it, the others an error. (CPython's own test and
 its set are apart: two may pass.)"""
+
 from threading import Lock, Thread
 
 ran: list[int] = []
@@ -33,7 +34,10 @@ def main() -> None:
         for u in ts:
             u.join()
         t.join()
-        if out.count("started") != 1 or out.count("threads can only be started once") != 3:
+        if (
+            out.count("started") != 1
+            or out.count("threads can only be started once") != 3
+        ):
             raise ValueError(f"{out}")
         if len(ran) != k + 1:
             raise ValueError(f"{len(ran)}")

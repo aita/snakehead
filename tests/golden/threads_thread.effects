@@ -60,7 +60,7 @@ Selfish.__init__: may raise RuntimeError; may allocate: line 8 calls Thread.__in
 Selfish.run: may raise ValueError, OverflowError; may allocate: line 12 allocates a str
 nothing: noraise; noalloc
 one: noraise; noalloc
-said: noraise; may allocate: line 28 allocates a str
-main: may raise AssertionError, RuntimeError, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate: line 33 allocates a Selfish object (it escapes: passed to Thread.start, which keeps it at line 35)
+said: noraise; may allocate: line 29 allocates a str
+main: may raise AssertionError, RuntimeError, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate: line 34 allocates a Selfish object (it escapes: passed to Thread.start, which keeps it at line 36)
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
-$start: may raise AssertionError, RuntimeError, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate: line 31 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise AssertionError, RuntimeError, ValueError, OverflowError, IndexError, TypeError, KeyError; may allocate: line 32 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)

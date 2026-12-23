@@ -240,39 +240,88 @@ code and the runtime have nothing of what follows. How the threads' side works:
 #### The pauses of threads
 
 `bench/threads/pauses.py THREADS LIVE ROUNDS`: threads replace nodes of a shared table of `LIVE`
-nodes (48 bytes each, in 64 lists) and keep 2000 each to themselves. Built with
-`SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_PAUSE_REPORT` (add `-DSNAKEHEAD_GC_FULL_STOP` for the full
-stop), `--release`, clang 18, a Linux virtual machine with 4 cores. The longest of a run, in
-milliseconds, for each of three runs:
+nodes (48 bytes each, in 64 lists) and keep 2000 each to themselves. `large.py` is one list and one
+dict of `LIVE` entries that every thread changes, `region.py LIVE ROUNDS` one thread with all of it its
+own. Built with `SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_PAUSE_REPORT` (add `-DSNAKEHEAD_GC_FULL_STOP` for the
+full stop), `--release --no-debug` (with debug information freed memory is filled, which is a pause
+of its own), clang 18, a Linux virtual machine with 4 cores. The program then prints, by cause, how
+long the collector held a thread up: the median, the 99th and 99.9th percentiles and the longest, of
+the clock and of the thread's own CPU time (`runtime/src/pauses.hpp`).
 
-| threads, live nodes | full stop: a stop | marked beside the threads: a stop | of it, not waiting for the threads | a safe point | time of the run, full stop / marked beside |
-|---|---|---|---|---|---|
-| 4, 20 thousand | 5.5, 8.3, 10.6 | 0.19, 0.29, 0.72 | under 0.01 | 1.2, 1.4, 2.8 | 0.57 / 0.55 s |
-| 3, 100 thousand | 36, 45, 55 | 0.18, 0.22, 1.3 | under 0.01 | 0.7, 0.8, 1.4 | 1.42 / 1.38 s |
-| 3, 1 million | 218, 218, 234 | 0.33, 0.36, 0.37 | under 0.03 | 0.8, 1.7, 3.3 | 1.79 / 1.67 s |
-| 8, 1 million | 216, 223, 224 | 0.11, 0.12, 0.42 | under 0.02 | 8.2, 8.9, 12 | 2.14 / 2.93 s |
+**What the machine adds.** `noise.cpp` runs threads that only read the clock, for 0.1 ms at a time. On this
+machine, three of them, 5 seconds: 99.9% are over within 0.12 to 0.15 ms, the longest takes 0.8 to 6.3 ms
+of the clock and 0.3 to 0.7 ms of CPU time. So a longest time of the clock says nothing about
+the collector here; the percentiles, and the longest of CPU time down to about 0.5 ms, do.
 
-A stop runs from its request to the threads let go, so nearly all of the later ones is the wait
-for a thread that is between two safe points or not scheduled. A safe point is what one thread
-waits: its piece of the marking (100 µs asked for) and of its region's own collection, or a stop;
-most take under 0.25 ms. With 8 threads on these 4 cores the time a thread is not scheduled is in it.
+A safe point, in milliseconds (one that did anything: a step of the thread's region, a piece of the shared
+heap's marking or sweep, a stop), and the stops, from the request to the threads let go; the
+range of three runs (two of `region.py`):
 
-What importing `threading` costs a program of one thread (nine runs, the least; the same
-programs as below and `containers`, a loop over a list, a dict and their operations; the outputs
-are the same):
+| program, threads, live nodes | p99 | p99.9 | longest, clock | longest, CPU | a stop, longest | of it, all stopped |
+|---|---|---|---|---|---|---|
+| `pauses`, 3, 100 thousand | 0.16–0.17 | 0.25–0.34 | 0.7–2.2 | 0.25–1.9 | 0.12–0.18 | 0.02–0.07 |
+| `pauses`, 3, 1 million | 0.16 | 0.23–0.25 | 1.4–2.7 | 0.39–0.69 | 0.08–0.12 | 0.03 |
+| `pauses`, 3, 10 million | 0.15 | 0.24–0.25 | 1.5–2.9 | 0.63–0.90 | 0.07–0.10 | 0.01–0.02 |
+| `large`, 3, 1 million | 0.25 | 0.46 | 0.6 | 0.40 | 0.08 | 0.01 |
+| `region`, 1, 1 million | 0.14 | 0.16–0.18 | 1.1–1.9 | 0.17–0.18 | | |
+| `region`, 1, 2 million | 0.13–0.14 | 0.16 | 0.18–0.28 | 0.17–0.18 | | |
+| `region`, 1, 10 million | 0.14 | 0.16 | 0.5–1.4 | 0.41–0.47 | | |
+| `pauses`, 8 on the 4 cores, 1 million | 2.4 | 3.8 | 6.2 | 0.49 | 0.69 | 0.01 |
+
+The full stop takes 218 to 234 ms with 1 million nodes (it is what `--threads=racy` has). Not measured: 8
+threads on 8 cores.
+
+What makes them so:
+
+- **A step has a time, not a part of the work**: a safe point gives the collector 0.1 ms, shared by the
+  thread's region (`snakehead::gc::collect_within`) and the shared heap, in slices of 64 objects or 256
+  references, one page, or half a megabyte given back to the system; a list or a dict is traced in
+  pieces too. A mark that falls behind is stepped more often, down to every 2 KiB allocated, not longer.
+  Paced by allocation, as a program without threads is (`collect_step`), the longest step of
+  `region.py` takes 146 ms with 1 million nodes, 307 ms with 2 and 1.9 s with 10.
+- **What a thread makes at once it pays for**: beside that budget, a nanosecond for each four bytes
+  it allocated since its last step (a list of a million copied), and, once the threads promoted a
+  quarter of what a cycle has room for, one for each byte it promoted. Without it a cycle falls
+  behind such a thread and ends in a stop of tens of milliseconds, or hundreds.
+- **A stop ends the steps under way** at their next slice, and is waited for awake for 50 µs, about what
+  the system takes to put a thread to sleep and to wake it.
+
+What still takes longer, and why:
+
+- **One operation is one step.** No stop is taken inside an operation of the runtime, so all threads wait
+  for the one in it: up to 3 ms for a copy of a list of a million ints, 33 ms for a sort of it, 10 ms for
+  `"".join` of a million strs. To stop there an operation would have to be reviewed for what it holds.
+- **A structure stored where others reach it** is promoted whole before the store ends (T7): 40 to 85 ms
+  for a million nodes, for the thread that stores it and for a stop asked for meanwhile. The last
+  stop of a cycle took up to 3.5 ms in a program that does nothing else.
+- **A change of all of a large shared container** (`clear`, `sort`) while the shared heap is marked first
+  shades what it holds, under its lock.
+- **More threads than cores**: a stop waits for a thread that is not scheduled.
+- A recursion without a loop that allocates nothing stops nowhere until it returns.
+
+A loop that allocates nothing stops at its interrupt check: with one thread in a loop of ints or of floats, the
+longest of 184 stops took 0.14 and 0.16 ms. The check's cost is below what can be measured: nbody's
+inner loop without its safe points takes the same time.
+
+**What importing `threading` costs a program of one thread** (nine runs, the least; `--release
+--no-debug`; `containers` is a loop over a list, a dict and their operations; the outputs are the same;
+the same programs without the import are as fast as before, within 6%):
 
 | program | default (T7) | `--threads=racy` |
 |---|---|---|
-| nbody | +192% | +15% |
-| aobench | +34% | +24% |
-| containers | +44% | +7% |
-| words | +21% | +5% |
-| interp | +12% | +2% |
-| bintrees | +7% | +13% |
+| nbody | +160% | +9% |
+| aobench | +30% | +21% |
+| containers | +42% | +8% |
+| words | +9% | −15% |
+| interp | +3% | −8% |
+| bintrees | +21% | +17% |
 
-nbody is a loop over float fields: each is an atomic load, which the C++ compiler neither keeps
-in a register nor vectorises. (The figures move by a few per cent from run to run.) Trees built and
-walked by 1, 2 and 4 threads, the same work each: 0.30, 0.26 and 0.28 s.
+(The figures move by several per cent from run to run.) Where nbody's goes, by hand-edited C++
+(`-O2`, no link-time optimisation, 0.37 s): the fields read and stored as plain words, 0.37 s, nothing gained;
+the two list reads `bodies[i]` without the test for a shared list, 0.21 s. The test itself is a
+load of a table and a comparison (`gc/shared.hpp`, `nothing_shared`). What costs is that behind it is a call,
+for which the C++ compiler keeps the loop's sums in memory instead of registers, and that nothing
+is moved out of the loop across it. docs/design/threads-gc.md, section 9, says what could be done.
 
 #### A shadow stack, measured
 

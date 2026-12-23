@@ -446,6 +446,9 @@ struct State {
     bool marking = false;
     bool sweeping = false;
     bool in_finalizer = false;
+    /* Nothing in the heap refers to a shared object that could be freed (a job's: set_apart(),
+     * shared.hpp): the shared cycle waits for no mark of it. */
+    bool apart = false;
     /* A mark is due whatever was allocated (request_mark()). */
     bool mark_asked = false;
     /* The barrier's log (the write barrier, below): where its next entry goes
@@ -956,8 +959,8 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
  * step until the heap is swept. Called between frames. */
 [[nodiscard]] Status collect_step() noexcept;
 
-/* A step of about `ns` of the clock at most, whatever was allocated: of a thread that others may
- * wait for (a program's threads). What the program allocates beside a mark or a sweep decides
+/* A step of about `ns` of the clock at most, and a nanosecond for each four bytes allocated since the
+ * last one: of a thread that others may wait for (a program's threads). What the program allocates beside a mark or a sweep decides
  * how soon the next step is wanted, not how long it is: a mark that falls behind is stepped more
  * often. cut_steps(true) ends every such step early, at its next slice (a stop of all threads was
  * asked for), until cut_steps(false). */

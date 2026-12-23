@@ -105,7 +105,10 @@ void work(std::int64_t id, int rounds)
         Key* k = shadow::root<0>(snk_roots_, key_of(id * 100 + i % 30));
         // (the value is in this frame while __eq__ runs, as generated code has it)
         keyed.set(k, shadow::root<1>(snk_roots_, name_of(k->n)));
-        CHECK(keyed[k].view() == name_of(k->n).view());
+        // (read before the name to compare with is made: C++ leaves the order of =='s sides open, and a
+        // stop inside __eq__ would free a str that only this expression holds)
+        const str got = shadow::root<1>(snk_roots_, keyed[k]);
+        CHECK(got.view() == name_of(k->n).view());
         if (i % 4 == 0)
             keyed.erase(k);
         CHECK(keyed.contains(k) == (i % 4 != 0));

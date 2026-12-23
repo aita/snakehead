@@ -109,14 +109,15 @@ snakehead::str said(snakehead::BaseException* e)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(e));
     snakehead::shadow::root<0>(snk_roots_, e);
-    return snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)), ": ",
-                             snakehead::exception_str(e));
+    return snakehead::is<snakehead::OverflowError>(e) ? "OverflowError" : snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)),
+                                                                                            ": ",
+                                                                                            snakehead::exception_str(e));
 }
 
-// L31: def main() -> None:
+// L32: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "threads_thread.py", 31};
+    static constexpr snakehead::Function fn_{"main", "threads_thread.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::threading::Thread>,
@@ -139,25 +140,25 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, condition_obj);
     for (std::int64_t _ = 0; _ < 50; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(32);
+        SNK_SAFEPOINT(33);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 50, 1);
         for (; _ < _end_1; _++) {
             snakehead::shadow::safe_point();
             Selfish* s = snakehead::init_rooted(snakehead::make<Selfish>());
             snakehead::shadow::root<5>(snk_roots_, s);
-            SNK_CHECK(33);
+            SNK_CHECK(34);
             if (!(s->ident().index() == 1 && !s->is_alive())) {
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
-                SNK_CHECK(34);
+                SNK_CHECK(35);
             }
             s->start();
-            SNK_CHECK(35);
-            s->join(std::variant<double, std::monostate>{std::in_place_index<1>});
             SNK_CHECK(36);
+            s->join(std::variant<double, std::monostate>{std::in_place_index<1>});
+            SNK_CHECK(37);
             if (!snakehead::py_eq(snakehead::load(s->said),
                                   snakehead::list<snakehead::str>{"True True", "cannot join current thread"})) {
                 snakehead::raise_assertion(snakehead::str(snakehead::str(repr_text(snakehead::load(s->said)))));
-                SNK_CHECK(37);
+                SNK_CHECK(38);
             }
             snakehead::shadow::unroot<5>(snk_roots_);
         }
@@ -170,7 +171,7 @@ void main()
                                                          std::monostate>{std::in_place_index<0>, ""},
                                                          "nothing");
     snakehead::shadow::root<7>(snk_roots_, a);
-    SNK_CHECK(40);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     ::snk::threading::Thread* b = snakehead::init_rooted(thread_obj.make(),
                                                          ::snk::threading::_call1<snakehead::str>(::snk::threads_thread::one, "x"),
@@ -178,7 +179,7 @@ void main()
                                                          std::monostate>{std::in_place_index<0>, "mine"},
                                                          "one");
     snakehead::shadow::root<8>(snk_roots_, b);
-    SNK_CHECK(41);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     ::snk::threading::Thread* c = snakehead::init_rooted(thread_obj_1.make(),
                                                          ::snk::threading::_call1<snakehead::str>(::snk::textwrap::dedent, "x"),
@@ -186,15 +187,15 @@ void main()
                                                          std::monostate>{std::in_place_index<1>},
                                                          "dedent");
     snakehead::shadow::root<9>(snk_roots_, c);
-    SNK_CHECK(42);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::store(b->name, snakehead::stored<snakehead::str>(b, snakehead::load(b->name) + "!"));
     snakehead::shadow::root<8>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    // L44: print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
+    // L45: print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
     snakehead::list<snakehead::str> tmp_1 = snakehead::load(a->name).split(" ");
     snakehead::shadow::root<10>(snk_roots_, tmp_1);
-    SNK_CHECK(44);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::str snk_u = tmp_1[-1];
     snakehead::shadow::root<11>(snk_roots_, snk_u);
@@ -205,7 +206,7 @@ void main()
     snakehead::list<snakehead::str> tmp_2 = snakehead::load(c->name).split(" ");
     snakehead::shadow::root<13>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(44);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, tmp_2[-1]);
     snakehead::shadow::root<11>(snk_roots_, snk_u);
@@ -216,8 +217,8 @@ void main()
     snakehead::shadow::safe_point();
     double big = 1e30;
     a->start();
-    SNK_CHECK(47);
-    // L48: for timeout in (big, float("nan"), float("inf")):
+    SNK_CHECK(48);
+    // L49: for timeout in (big, float("nan"), float("inf")):
     //          try:
     //              a.join(timeout)
     //          except (ValueError, OverflowError) as e:
@@ -235,28 +236,28 @@ void main()
     //          except (ValueError, OverflowError) as e:
     //              print(said(e))
     double tmp_3 = snakehead::parse_float("nan");
-    SNK_CHECK(48);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     double tmp_4 = snakehead::parse_float("inf");
-    SNK_CHECK(48);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     {
         auto snk_held_1 = snakehead::list<double>{big, tmp_3, tmp_4};
         snakehead::shadow::root<14>(snk_roots_, snk_held_1);
         for (double timeout : snk_held_1) {
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(48);
+            SNK_SAFEPOINT(49);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     a->join(std::variant<double, std::monostate>{std::in_place_index<0>, timeout});
-                    SNK_CHECK(50);
+                    SNK_CHECK(51);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    // L52: print(said(e))
+                    // L53: print(said(e))
                     snakehead::str said_1 = ::snk::threads_thread::said(e);
-                    SNK_CHECK(52);
+                    SNK_CHECK(53);
                     snakehead::print(said_1);
                 }));
             SNK_PASS
@@ -264,13 +265,13 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     lock->acquire(true, timeout);
-                    SNK_CHECK(54);
+                    SNK_CHECK(55);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    // L56: print(said(e))
+                    // L57: print(said(e))
                     snakehead::str said_2 = ::snk::threads_thread::said(e);
-                    SNK_CHECK(56);
+                    SNK_CHECK(57);
                     snakehead::print(said_2);
                 }));
             SNK_PASS
@@ -278,13 +279,13 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     snakehead::init_rooted(rlock_obj.make())->acquire(true, timeout);
-                    SNK_CHECK(58);
+                    SNK_CHECK(59);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    // L60: print(said(e))
+                    // L61: print(said(e))
                     snakehead::str said_3 = ::snk::threads_thread::said(e);
-                    SNK_CHECK(60);
+                    SNK_CHECK(61);
                     snakehead::print(said_3);
                 }));
             SNK_PASS
@@ -293,13 +294,13 @@ void main()
                     SNK_FRAME(void);
                     snakehead::init_rooted(event_obj.make())->wait(std::variant<double,
                                                                    std::monostate>{std::in_place_index<0>, timeout});
-                    SNK_CHECK(62);
+                    SNK_CHECK(63);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     SNK_FRAME(void);
-                    // L64: print(said(e))
+                    // L65: print(said(e))
                     snakehead::str said_4 = ::snk::threads_thread::said(e);
-                    SNK_CHECK(64);
+                    SNK_CHECK(65);
                     snakehead::print(said_4);
                 }));
             SNK_PASS
@@ -307,18 +308,18 @@ void main()
     }
     a->join(std::variant<double, std::monostate>{std::in_place_index<0>, -5.0});
     snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(65);
+    SNK_CHECK(66);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             lock->acquire(false, big);
-            SNK_CHECK(67);
+            SNK_CHECK(68);
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
             SNK_FRAME(void);
-            // L69: print(said(e))
+            // L70: print(said(e))
             snakehead::str said_5 = ::snk::threads_thread::said(e);
-            SNK_CHECK(69);
+            SNK_CHECK(70);
             snakehead::print(said_5);
             snakehead::shadow::safe_point();
         }));
@@ -329,12 +330,12 @@ void main()
                                                                std::monostate>{std::in_place_index<0>, lock});
     snakehead::shadow::root<15>(snk_roots_, cond);
     snakehead::shadow::safe_point();
-    snakehead::with_(snk_fn_, 71, cond, [&](bool) {
+    snakehead::with_(snk_fn_, 72, cond, [&](bool) {
         SNK_FRAME(void);
-        // L72: print(cond.wait(0.001), lock.locked())
+        // L73: print(cond.wait(0.001), lock.locked())
         bool wait_1 = cond->wait(std::variant<double,
                                  std::monostate>{std::in_place_index<0>, 0.001});
-        SNK_CHECK(72);
+        SNK_CHECK(73);
         snakehead::print(wait_1, lock->locked());
         snakehead::shadow::safe_point();
     });
@@ -365,14 +366,14 @@ void snk_h_init()
     snk_h_done.end(!snakehead::raised());
 }
 
-// L31: def main() -> None:
+// L32: def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::threads_thread::snk_h_init();
-    SNK_CHECK(31);
+    SNK_CHECK(32);
     ::snk::threads_thread::main();
-    SNK_CHECK(77);
+    SNK_CHECK(78);
 }
 
 }  // namespace snk::threads_thread

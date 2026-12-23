@@ -239,3 +239,34 @@ other mark missed is a fatal error.
 **Open.** The bound on 8 cores (SPEC.md 5.3 T5). A handle to an unpromoted object used on another
 thread (T6). Threads under a host. A thread in a long call into
 C is neither running compiled code nor blocked, and holds a stop up until it returns.
+
+## 9. What T7 costs, and what would lower it (proposed)
+
+What importing `threading` costs one thread is in docs/memory.md ("The pauses of threads"): 3% to 42%, and 160%
+for nbody. `--threads=racy` is the bound of what can be won: 9% there, 8% for the containers.
+Almost all of the difference is the test for a shared object at each operation of a container, and what
+the C++ compiler can no longer do around it; the atomic load of a field costs nothing that was
+measured.
+
+The fact to use is T7's own: **an object that is not promoted is its thread's alone, and only its own
+thread promotes it**, at a store into a shared holder or by starting a thread. So the answer "not
+shared" holds until this thread next runs code that may publish the object.
+
+1. **One test a loop.** Where a loop's body publishes nothing (no store of a reference into anything but
+   a local or an object known to be unshared, no call that may), the containers it reads are tested
+   once, before it; the loop is written twice, the first copy with plain reads. The analysis is
+   `body_keeps_lengths`'s with "may publish" for "may change the length". Measured by hand: nbody
+   0.37 s to 0.21 s, about its racy time. Expected: nbody +160% to +10–20%, containers +42% to +15–25%.
+   Cost: the C++ of such loops doubles (innermost loops only: a few per cent of a program), and an
+   effect more in the effects pass.
+2. **Objects that never escape.** What the escape analysis keeps in a frame, and a container a function
+   makes and hands to nobody, is unshared for its whole life: no test, no second copy. Little code, on
+   top of an analysis that is there. Expected: 5 to 10 points on programs that build local lists.
+3. **A field read once between two safe points.** Two reads of `p.x` with no stopping point, no lock and
+   no store to an `x` between them may give one value: the lowering keeps it in a local. Small by itself
+   (nbody has none), more with 1, where it lets a loop's fields stay in registers.
+4. **Not proposed: plain loads everywhere.** Without the atomics a race is undefined behaviour in C++; and
+   it won nothing when measured.
+
+In that order: 1 gives most of what there is, 2 is cheap after it. Both leave the guarantee of T7 as it
+is.

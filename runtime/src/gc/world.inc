@@ -473,6 +473,11 @@ std::uint64_t shared_allocated() noexcept
            g_counters.promoted_bytes.load(std::memory_order_relaxed);
 }
 
+std::uint64_t promoted_from(const Heap &h) noexcept
+{
+    return h.records != nullptr ? h.records->promoted_bytes : 0;
+}
+
 std::uint64_t shared_since_cycle() noexcept
 {
     return shared_allocated() - shared().at_cycle.load(std::memory_order_relaxed);

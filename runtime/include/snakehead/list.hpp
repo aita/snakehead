@@ -86,15 +86,20 @@ struct ListObject : Object {
     }
     // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
     // slices of a time box. The block first, then the elements from `from` until max_marks
-    // more marks were made (at least one element a call). An operation that moves elements
+    // more marks were made, or eight times as many elements looked at (at least one a call). An operation that moves elements
     // down or around without the barrier calls snakehead::gc::before_move(this) first (list<T>::moving).
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
         const std::uint64_t start = t.marks();
         if (from == 0)
             items.trace_buffer(t);
+        if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>)
+            return snakehead::gc::trace_done;   // (nothing in it is a reference)
+        // (an int is looked at and mostly no reference: those take their time too)
+        const std::size_t left = items.size() - from;
+        const std::size_t end = left / 8 > max_marks ? from + static_cast<std::size_t>(max_marks) * 8 : items.size();
         std::size_t i = from;
-        while (i < items.size()) {
+        while (i < end) {
             trace(t, detail::ListSlot<T>::get(items[i]));
             ++i;
             if (t.marks() - start >= max_marks)
@@ -149,6 +154,13 @@ public:
     // in a program with threads; nothing otherwise), and raises only after it let go.
     Int size() const
     {
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]]
+                return size_shared();
+        return static_cast<std::int64_t>(o_->items.size());
+    }
+    SNAKEHEAD_NOINLINE Int size_shared() const
+    {
         const Locked hold(o_);
         return static_cast<std::int64_t>(o_->items.size());
     }
@@ -167,6 +179,21 @@ public:
     // Elements are given and taken as values, never as references into the storage, which a
     // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
     SNAKEHEAD_INLINE T operator[](Int index) const
+    {
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]]
+                return at_shared(index);
+        const std::int64_t n = static_cast<std::int64_t>(o_->items.size());
+        std::int64_t i = index.value();
+        if (i < 0)
+            i += n;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault_index(index.value(), n);
+        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+    }
+    // The same of a list that another thread may change. (Apart: inline, the calls on the way to a lock
+    // made what the loop around it computes be kept in memory.)
+    SNAKEHEAD_NOINLINE T at_shared(Int index) const
     {
         std::int64_t n;
         {
@@ -647,17 +674,27 @@ public:
             ++i_;
             return *this;
         }
-        bool operator!=(const iterator&)
+        SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
-            const Locked hold(o_);
+            if (detail::shared_now(o_)) [[unlikely]]
+                return next_shared();
+            return next();
+        }
+        void trace_fields(Tracer& t) const { t.edge(o_); }
+
+    private:
+        SNAKEHEAD_INLINE bool next()
+        {
             if (i_ >= o_->items.size())
                 return false;
             ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
             return true;
         }
-        void trace_fields(Tracer& t) const { t.edge(o_); }
-
-    private:
+        SNAKEHEAD_NOINLINE bool next_shared()
+        {
+            const Locked hold(o_);
+            return next();
+        }
         ListObject<T>* o_ = nullptr;
         std::size_t i_ = 0;
         alignas(typename Slot::type) unsigned char at_[sizeof(typename Slot::type)] = {};

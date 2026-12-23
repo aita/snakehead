@@ -286,6 +286,7 @@ struct Records {
     /* An object of the heap was promoted since the mark under way started: one that was grey
      * is not the heap's to read any more (left_to_shared()). */
     bool promoted_in_mark = false;
+    std::uint64_t promoted_bytes = 0;  /* of the heap's own objects, by its thread, so far */
     bool cuttable = false;  /* the box under way is collect_within()'s */
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
@@ -1942,6 +1943,11 @@ Status collect_within(std::int64_t ns) noexcept
     Records &r = records(h);
     if (r.test_mode)
         return collect_step();
+    /* What was allocated at once since the last step of a mark or a sweep (a list of a million
+     * copied) was given its own time there, and is that one's to trace: a nanosecond more for each
+     * four bytes. */
+    if (h.state.marking || h.state.sweeping)
+        ns = saturating_add(ns, static_cast<std::int64_t>((h.state.allocated_bytes - r.allocated_at_step) / 4));
     r.cuttable = true;
     const Settings outer = r.settings;
     r.settings.slice_objects = 64;  /* (a slice is what a step may go past its time by) */

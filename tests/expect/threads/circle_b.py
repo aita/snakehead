@@ -1,4 +1,6 @@
+# expect-helper
 """The other half of circle_a."""
+
 name = "b"
 
 

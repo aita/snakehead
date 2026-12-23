@@ -4,8 +4,11 @@
 // its pages handed over, the stop of every thread for a shared cycle, a blocked thread collected
 // where it waits, a stop withdrawn by one that holds references in no root. The frames are
 // written as generated code writes them.
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <thread>
 
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
@@ -149,6 +152,24 @@ void run_churn(int n, int rounds)
         CHECK(threading::thread_join(ts[i], -1));
 }
 
+list<str> words(Int n)
+{
+    list<str> out;
+    for (std::int64_t i = 0; i < n.value(); ++i) {
+        char text[32];
+        std::snprintf(text, sizeof text, "w%lld", static_cast<long long>(i));
+        out.append(str(text));
+    }
+    return out;
+}
+std::atomic<bool> go{false};
+Int waits_for_go(Int n)
+{
+    while (!go.load())
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    return n;
+}
+
 void body()
 {
     snakehead::add_module_roots(&trace_globals, nullptr);
@@ -196,6 +217,24 @@ void body()
         threading::lock_release(gate);
         CHECK(threading::thread_join(t, -1));
         CHECK(threading::collect_shared());
+    }
+    // a job's heap (its result not taken yet, or the job running) holds up no cycle: it refers to
+    // nothing of the shared heap that could go
+    {
+        SNK_ROOTS(ctx(), Future<list<str>>*, Future<Int>*);
+        Future<list<str>>* const f = shadow::root<0>(snk_roots_, submit_job(&words, Int(1000)));
+        Future<Int>* const slow = shadow::root<1>(snk_roots_, submit_job(&waits_for_go, Int(1)));
+        while (!f->done())
+            time::sleep_seconds(0.001);
+        const std::int64_t done = snakehead::gc::shared_stats().cycles;
+        for (int i = 0; i < 3; ++i)
+            CHECK(threading::collect_shared());
+        CHECK(snakehead::gc::shared_stats().cycles >= done + 2);
+        run_churn(3, 1500);
+        go.store(true);
+        CHECK(len(f->result()) == 1000 && f->result()[999].view() == "w999");
+        CHECK(slow->result() == 1);
+        run_churn(3, 500);
     }
     // the lock's own errors and time limit
     CHECK(threading::lock_acquire(gate, true, -1));

@@ -4,6 +4,7 @@ table of `live` objects, replace parts of it without end, and keep a part to the
 
     python bench/threads/pauses.py THREADS LIVE ROUNDS
 """
+
 import sys
 from threading import Lock, Thread
 
@@ -29,7 +30,9 @@ def fill(s: Shard, n: int) -> None:
         s.nodes.append(Node(i, s.nodes[i // 2] if i > 0 else None, None))
 
 
-def work(shards: list[Shard], who: int, rounds: int, out: list[int], lock: Lock) -> None:
+def work(
+    shards: list[Shard], who: int, rounds: int, out: list[int], lock: Lock
+) -> None:
     mine: list[Node] = []
     for i in range(2000):
         mine.append(Node(i, mine[i // 2] if i > 0 else None, None))
@@ -61,7 +64,9 @@ def main() -> None:
         fill(s, s.size)
     out: list[int] = []
     lock = Lock()
-    ts = [Thread(target=work, args=(shards, i, rounds, out, lock)) for i in range(threads)]
+    ts = [
+        Thread(target=work, args=(shards, i, rounds, out, lock)) for i in range(threads)
+    ]
     for t in ts:
         t.start()
     for t in ts:
