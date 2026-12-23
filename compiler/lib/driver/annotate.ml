@@ -49,7 +49,7 @@ let rewrite (r : I.result) (u : I.unit_in) : string * string =
   let lines = Array.of_list (String.split_on_char '\n' text) in
   let starts = Array.make (Array.length lines + 1) 0 in
   Array.iteri (fun i l -> starts.(i + 1) <- starts.(i) + String.length l + 1) lines;
-  let off line col = starts.(line - 1) + col in
+  let off line col = starts.(line - 1) + (col mod Syntax.Ast.copy_columns) in
   let line_of o = let l = ref 1 in while !l < Array.length lines && starts.(!l) <= o do incr l done; !l in
   let line_end l = starts.(l) - 1 in
   let n = String.length text in
