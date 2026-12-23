@@ -1,6 +1,6 @@
-[errno.py]
+[EDOM.py]
 code: noraise; noalloc
 Err.__init__: noraise; noalloc
-[errnomod.py]
+[macromod.py]
 $init: noraise; noalloc
 $start: noraise; noalloc

@@ -174,6 +174,8 @@ PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
+    # a module named as a C macro
+    ("macromod", "tests/modules/macromod/macromod.py", "tests/modules/macromod/macromod.py", []),
     # default values made of another module's private constants
     ("privateconst", "tests/modules/privateconst/privateconst.py", "tests/modules/privateconst/privateconst.py", []),
     # classes below another module's, declared after its functions are checked
