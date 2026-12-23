@@ -9,6 +9,30 @@ class SkipTest(Exception):
     pass
 
 
+class StringIO:
+    """io.StringIO, as far as the tests write into one and read it"""
+
+    def __init__(self, text=""):
+        self.text = text
+        self.pos = 0
+
+    def write(self, s):
+        self.text += s
+        return len(s)
+
+    def getvalue(self):
+        return self.text
+
+    def read(self):
+        rest = self.text[self.pos:]
+        self.pos = len(self.text)
+        return rest
+
+    def seek(self, pos):
+        self.pos = pos
+        return pos
+
+
 class _Raises:
     def __init__(self, expected, text):
         self.expected = expected

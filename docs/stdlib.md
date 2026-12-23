@@ -260,6 +260,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   docs/design/microcontroller.md 9.8, "What library code asked for"). Its public signatures carry
   typeshed's types where Snakehead can write them, so a typed caller stays typed; where typeshed
   has a type parameter the signature says `Any`, which the caller narrows (`snakehead.narrow`).
+  An `Any` parameter of such a module takes from a typed caller what dynamic code boxes: a tuple,
+  a function or a lambda, and a typed list (a copy), besides what every `Any` takes.
   `tests/mypy_test.py` leaves these modules out, as it does every module of dynamic code.
 - **CPython's own tests** of the modules ported run with
   `python tests/cpython_lib_test.py [MODULE...] [--cpp]`. It fetches the test files of the CPython
@@ -357,4 +359,4 @@ module was the root.
 | `graphlib` | `TopologicalSorter`, `CycleError` (dynamic tier: CPython's own code; 16 of its 17 tests, the last one starts CPython) | `TopologicalSorter` is not generic: nodes are Anys to a typed caller | | |
 | `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
 | `statistics` | `median_low`, `median_high`, `mode`, `multimode`, `fmean`, `StatisticsError` (a `stdlib/` module) | `mode` and `multimode` take the values a dict keys on (ints, floats, strs, bools), not every hashable value; `fmean` has no weights | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `median` (an int or a float result: overloads), `quantiles` (a type by the arguments) | |
-| `json` | | | `loads`, `dumps` (values as `Any`) | |
+| `json` | `loads`, `dumps`, `load`, `dump`, `JSONDecoder`, `JSONEncoder`, `JSONDecodeError` and their hooks (a typed scanner and encoder for plain values, CPython's own code as dynamic code for the rest; 56 of the 81 tests of its files, the others named with their reasons in `tests/cpython_lib_test.py`) | `loads` takes a str, not bytes (decode them first); `load` and `dump` take any object with `read()` or `write()`; `iterencode` encodes the whole object at its first chunk | bytes as an Any (`loads` of bytes, bytes keys with `skipkeys`) | |

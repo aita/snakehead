@@ -21,9 +21,11 @@ import ast
 import concurrent.futures
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -40,12 +42,46 @@ class Suite:
     files: list[str]
     # Class.test (or Class.*, or *.test): why it is not run
     not_run: dict[str, str] = field(default_factory=dict)
+    # changes of the files' text (a regular expression and what replaces it), and modules of
+    # tests/cpython_lib put beside the programs, for what a test package shares
+    changes: list[tuple[str, str]] = field(default_factory=list)
+    beside: list[str] = field(default_factory=list)
 
+
+# reasons several tests share
+BYTES = "a bytes cannot be an Any yet"
+COLLECTIONS = "needs collections"
+RE = "needs re"
 
 SUITES: dict[str, Suite] = {
     "graphlib": Suite(["test_graphlib.py"], {
         "TestTopologicalSort.test_static_order_does_not_change_with_the_hash_seed": "starts CPython as a process",
     }),
+    # (each file's tests are a mixin of a case for the Python code and one for the C code: here the
+    # mixin is the case. test_speedups tests the C code, test_tool the command line)
+    "json": Suite([f"test_json/test_{t}.py" for t in ("decode", "default", "dump", "encode_basestring_ascii", "enum", "fail", "float", "indent",
+                                                      "pass1", "pass2", "pass3", "recursion", "scanstring", "separators", "unicode")],
+                  changes=[(r"(?m)^from test\.test_json import .*$", "import json\nimport json.decoder\nimport json.encoder\nfrom json_case import PyTest"),
+                           (r"(?m)^class (\w+):(\s*\n(?:.*\n)*?class \w+\(\1, PyTest\))", r"class \1(PyTest):\2"),
+                           (r"(?m)^class \w+\(\w+, [PC]y?Test\):( pass)?$(\n    .*$|\n(?=\n+    ))*", ""),
+                           (r"\bself\.json\.json\.", "json."), (r"\bself\.json\.", "json."), (r"\bself\.JSONDecodeError\b", "json.JSONDecodeError")],
+                  beside=["json_case.py"], not_run={
+            "TestDecode.test_decimal": "needs decimal",
+            "TestDecode.test_bytes": BYTES, "TestDecode.test_string_with_utf8_bom": BYTES,
+            "TestDecode.test_object_pairs_hook": COLLECTIONS,
+            "TestDecode.test_invalid_input_type": "loads() takes a str: the TypeError is Snakehead's (expected str, got int)",
+            "TestDecode.test_limit_int": "sets sys.set_int_max_str_digits()",
+            "TestDefault.test_bad_default": COLLECTIONS, "TestDefault.test_ordereddict": COLLECTIONS,
+            "TestDump.test_dump_skipkeys": BYTES, "TestDump.test_dump_skipkeys_indent_empty": BYTES, "TestDump.test_skipkeys_indent": BYTES,
+            "TestDump.test_encode_evil_dict": "derives a class from dict",
+            "TestEncodeBasestringAscii.test_ordered_dict": COLLECTIONS,
+            "TestEnum.*": "Enums of floats, and members whose values are computed",
+            "TestFail.test_not_serializable": "takes a module as a value",
+            "TestRecursion.test_endless_recursion": "encodes a complex",
+            "TestSeparators.test_illegal_separators": BYTES,
+            "TestUnicode.test_bytes_encode": BYTES, "TestUnicode.test_bytes_decode": BYTES,
+            "TestUnicode.test_object_pairs_hook_with_unicode": COLLECTIONS,
+        }),
 }
 
 # what a test file imports that its programs do without: the names are left undefined, so a test
@@ -64,6 +100,46 @@ def lib_file(lib: Path | None, name: str) -> Path:
         with urllib.request.urlopen(url) as r:
             path.write_bytes(r.read())
     return path
+
+
+def test_source(lib: Path | None, suite: Suite, name: str) -> str:
+    text = lib_file(lib, name).read_text(encoding="utf-8")
+    text = re.sub(r"(?m)^from io import StringIO$", "from unittest import StringIO", text)
+    text = re.sub(r"(?m)^from test import support$", "import support", text)
+    text = re.sub(r"\\N\{([A-Z0-9 -]+)\}", lambda m: f"\\U{ord(unicodedata.lookup(m[1])):08x}", text)
+    for pattern, new in suite.changes:
+        text = re.sub(pattern, new, text)
+    return hoisted(text)
+
+
+def hoisted(text: str) -> str:
+    """The text with each class a test method defines, which Snakehead does not take there, at the
+    module's top, where the class reads no local of the method."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    top: list[str] = []
+    taken = {n.name for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef))}
+    for f in [f for c in tree.body if isinstance(c, ast.ClassDef) for f in c.body if isinstance(f, ast.FunctionDef)]:
+        local = {x.id for x in ast.walk(f) if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store)} | {a.arg for a in f.args.args}
+        nested = [n for n in f.body if isinstance(n, ast.ClassDef)]
+        for n in nested:
+            read = {x.id for x in ast.walk(n) if isinstance(x, ast.Name)}
+            own = {x.id for x in ast.walk(n) if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store)} \
+                | {a.arg for m in ast.walk(n) if isinstance(m, (ast.FunctionDef, ast.Lambda)) for a in m.args.args}
+            if n.name in taken or read & (local - own):
+                continue
+            taken.add(n.name)
+            first = min([n.lineno, *(d.lineno for d in n.decorator_list)]) - 1
+            top += ["", ""] + [line[n.col_offset:] for line in lines[first:n.end_lineno]]
+            for i in range(first, n.end_lineno or n.lineno):
+                lines[i] = ""
+            if len(f.body) == 1:
+                lines[first] = " " * n.col_offset + "pass"
+    if not top:
+        return text
+    # after the imports at the top
+    at = max([0, *(n.end_lineno or 0 for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom)))])
+    return "\n".join(lines[:at] + top + lines[at:]) + "\n"
 
 
 def kept_import(node: ast.stmt, module: str) -> bool:
@@ -96,7 +172,7 @@ def cases_of(tree: ast.Module) -> list[Case]:
         return own
 
     def is_case(c: ast.ClassDef) -> bool:
-        return any(ast.unparse(b).split(".")[-1] == "TestCase" or (isinstance(b, ast.Name) and b.id in classes and is_case(classes[b.id]))
+        return any(ast.unparse(b).split(".")[-1] in ("TestCase", "PyTest") or (isinstance(b, ast.Name) and b.id in classes and is_case(classes[b.id]))
                    for b in c.bases)
 
     return [Case(n, t) for n, c in classes.items() if is_case(c) for t in tests(c)]
@@ -114,7 +190,7 @@ def reached(tree: ast.Module, cases: list[Case]) -> set[str]:
         elif isinstance(n, ast.ClassDef):
             kept: list[ast.AST] = [*n.bases, *n.decorator_list]
             for f in n.body:
-                if isinstance(f, ast.FunctionDef) and not f.name.startswith("__"):
+                if isinstance(f, ast.FunctionDef) and not f.name.startswith("__") and any(c.cls == n.name for c in cases_of(tree)):
                     defs.setdefault(f.name, []).append(f)
                 else:
                     kept.append(f)
@@ -150,7 +226,8 @@ def program(source: str, tree: ast.Module, module: str, cases: list[Case]) -> st
     wanted = {c.test for c in cases}
     used = reached(tree, cases)
     for n in tree.body:
-        if isinstance(n, (ast.Import, ast.ImportFrom)) and not kept_import(n, module):
+        if isinstance(n, (ast.Import, ast.ImportFrom)) and (
+                not kept_import(n, module) or not used & {(a.asname or a.name).split(".")[0] for a in n.names}):
             drop(n)
         elif isinstance(n, ast.If) and ast.unparse(n.test).startswith("__name__"):
             drop(n)
@@ -158,16 +235,20 @@ def program(source: str, tree: ast.Module, module: str, cases: list[Case]) -> st
             drop(n)
         elif isinstance(n, ast.ClassDef):
             kept = 0
+            tests = any(c.cls == n.name for c in cases_of(tree))   # (all of another class's methods are kept)
             for f in n.body:
+                for d in getattr(f, "decorator_list", []):   # test.support's say where a test runs
+                    if ast.unparse(d).startswith(("support.", "unittest.skip")):
+                        cut.update(range(d.lineno, (d.end_lineno or d.lineno) + 1))
                 if isinstance(f, ast.FunctionDef) and (f.name not in wanted if f.name.startswith("test")
-                                                       else f.name not in used and not f.name.startswith("__")):
+                                                       else tests and f.name not in used and not f.name.startswith("__")):
                     drop(f)
                 else:
                     kept += 1
             if kept == 0:   # a class of tests alone: a body
                 cut.discard(n.body[0].lineno)
                 lines[n.body[0].lineno - 1] = " " * n.body[0].col_offset + "pass"
-    out = ["# snakehead: dynamic"]
+    out = ["# snakehead: dynamic"] + ([] if re.search(r"(?m)^import unittest$", source) else ["import unittest"])
     out += ["" if i + 1 in cut else line for i, line in enumerate(lines)]
     out += ["", "", 'if __name__ == "__main__":']
     for i, c in enumerate(cases):
@@ -224,13 +305,14 @@ def main() -> int:
         jobs: list[tuple[Case, Path, str]] = []
         for name in suite.files:
             path = lib_file(args.lib, name)
-            source = path.read_text(encoding="utf-8")
+            source = test_source(args.lib, suite, name)
             tree = ast.parse(source)
             cases = [c for c in cases_of(tree) if args.k in c.name]
             for c in cases:
                 d = WORK / module / path.stem / c.name
                 d.mkdir(parents=True, exist_ok=True)
-                shutil.copy(SHIM / "unittest.py", d / "unittest.py")
+                for shim in ["unittest.py", "support.py", *suite.beside]:
+                    shutil.copy(SHIM / shim, d / shim)
                 (d / "t.py").write_text(program(source, tree, module, [c]), encoding="utf-8")
                 jobs.append((c, d, name))
 
@@ -267,10 +349,11 @@ def main() -> int:
             for c, name in passed:
                 groups.setdefault((name, c.cls), []).append(c)
             for (name, cls), cases in groups.items():
-                source = lib_file(args.lib, name).read_text(encoding="utf-8")
+                source = test_source(args.lib, suite, name)
                 d = WORK / module / Path(name).stem / f"{cls}.cpp"
                 d.mkdir(parents=True, exist_ok=True)
-                shutil.copy(SHIM / "unittest.py", d / "unittest.py")
+                for shim in ["unittest.py", "support.py", *suite.beside]:
+                    shutil.copy(SHIM / shim, d / shim)
                 (d / "t.py").write_text(program(source, ast.parse(source), module, cases), encoding="utf-8")
                 rc, out, err = run([exe, "run", "t.py"], d)
                 for c in cases:
