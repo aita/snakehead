@@ -62,9 +62,32 @@ def halves(x: float) -> Iterator[float]:
     yield x / 2.0
 
 
+# loops over a dict that they may change: the RuntimeError of its changed size is the loop's, which
+# the body alone shows
+def resized(d: dict[int, int]) -> int:
+    n = 0
+    for k in d:
+        d[k + 10] = 0
+        n += 1
+    return n
+
+
+def resized_items(d: dict[int, int]) -> int:
+    n = 0
+    for k, v in d.items():
+        d[k + 10] = v
+        n += 1
+    return n
+
+
 def main() -> None:
     out: list[Circle] = []
     print(caller(1), sizes(), lent(), stored(Circle(5), out, 3.0), out[0].r, list(halves(1.0)))
+    for f in (resized, resized_items):
+        try:
+            print(f({1: 1}))
+        except RuntimeError as e:
+            print("RuntimeError", e)
 
 
 main()

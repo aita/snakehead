@@ -1,11 +1,11 @@
-functions accepted: 7272
-of them with opaque parts: 3967
-outside the slice: 808
+functions accepted: 7280
+of them with opaque parts: 3975
+outside the slice: 800
 of them rejected for what the checker cannot see: 32
 raise sets verified: 2516
-raise sets given the compiler's: 4720
+raise sets given the compiler's: 4728
 raise sets not verified: 36
-frame placements verified: 6494
+frame placements verified: 6502
 frame placements given the compiler's: 295
 frame placements not verified: 483
 reuses in a loop verified: 13
@@ -25,8 +25,8 @@ int expressions with a range: 38235
 functions with their int ranges verified, --no-bigint: 4227
 programs run by the interpreter: 668
 of them held to their expect line: 32
-functions inferred the same: 7962
-of them with something to infer: 2658
+functions inferred the same: 7970
+of them with something to infer: 2666
 definitions left to the compiler's inference: 1
 programs of tests/cases: 480
 of them with every function in the slice and every claim verified: 190

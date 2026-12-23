@@ -110,7 +110,7 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 497 programs, 7218 functions are typed the same, 4136 of them with something to infer and
+Over 497 programs, 7226 functions are typed the same, 4144 of them with something to infer and
 1783 of those with no part typed by the compiler; 42 are not inferred; 101 definitions (179 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). Six functions
@@ -465,13 +465,36 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 76 | 0 | 3 |
-| another return type | 321 | 0 | 0 |
-| another parameter type | 336 | 0 | 1 |
-| a parameter said to be lent | 146 | 8 | 53 |
+| a class left out of a raise set | 80 | 0 | 3 |
+| another return type | 325 | 0 | 0 |
+| another parameter type | 340 | 0 | 3 |
+| a parameter said to be lent | 148 | 10 | 53 |
 
-The 8 are parameters that an opaque part may keep: their verdict becomes `not verified`. (`RecursionError`
-and `KeyboardInterrupt`, which no statement of the slice raises, are not tried.)
+On the 480 programs of `tests/cases` (a run by hand, not pinned):
+
+| the claim made wrong | refused | silent | no effect |
+|---|---|---|---|
+| a class left out of a raise set | 7186 | 0 | 696 |
+| another return type | 6772 | 14 | 23 |
+| another parameter type | 8000 | 1 | 704 |
+| a parameter said to be lent | 2040 | 519 | 1941 |
+
+**A parameter said to be lent is the weakest check.** Where an opaque part may keep the parameter, a wrong
+claim is not refused: of the 519, the frame placement becomes `not verified` for 477 and verified by the
+compiler's word for 42. (With the claims as the compiler makes them, 483 placements are not verified.)
+
+The rest, by sorting the cases and looking at samples:
+
+- a silent return type is that of a function that never returns (a `while True` without a `break`);
+- a class with no effect is one the claim does not need: a class above it is in the set too, or the set is
+  wider than the function (it is one for all instances of a generic function, and counts what reading
+  an `Any` may raise whatever a test showed);
+- a parameter type with no effect is nearly always **not checked**: the function does not use the
+  parameter in a way that tells, and nothing the slice sees calls it. It is called through a function value, by a `with`
+  statement or by the runtime (`__eq__`, `__exit__`), and the check does not compare the arguments given there with
+  the parameters.
+
+`RecursionError` and `KeyboardInterrupt`, which no statement of the slice raises, are not tried.
 
 `snakehead-formal interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
@@ -657,8 +680,8 @@ How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of 
 `tests/cases`, 190 have every function in the slice and every raise set and frame placement verified, 176 of
 them given the compiler's word for some opaque part and 14 (which have no opaque part) without it. In the
 others the theorems speak of a part of the program, with the rest as opaque parts. Over all 753 test
-programs, 7272 functions are accepted, 3967 of them with opaque parts, and 808 are outside the slice; 2516
-raise sets are verified, 4720 given the compiler's, 36 not verified; 6494 frame placements are verified, 295
+programs, 7280 functions are accepted, 3975 of them with opaque parts, and 800 are outside the slice; 2516
+raise sets are verified, 4728 given the compiler's, 36 not verified; 6502 frame placements are verified, 295
 given the compiler's, 483 not verified. Of the programs about class
 attributes, inherited generic classes and decorators, 502 functions are accepted and 77 left out: mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.

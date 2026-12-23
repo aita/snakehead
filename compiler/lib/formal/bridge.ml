@@ -1803,7 +1803,9 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     (* what iterating it raises, by the compiler's word that of the loop with no body; it keeps
        nothing *)
     let bare = match[@warning "-4"] s.s with ForList _ -> ForList (v, it, []) | _ -> ForIter (v, it, []) in
-    let next t = F.X (F.XOpaque (t, [ ty env it.ty ], part_raises env { s with s = bare }, [ env.opq = 2 ]), [ F.Local tmp ]) in
+    (* (the RuntimeError of a dict that changes its size is raised by what the body does to it) *)
+    let rs = if env.opq = 2 then slice_raises (Semantic.Effects.(union (stmt_raises { s with s = bare }) (stmt_op_raises s))) else part_raises env s in
+    let next t = F.X (F.XOpaque (t, [ ty env it.ty ], rs, [ env.opq = 2 ]), [ F.Local tmp ]) in
     [ F.Assign (tmp, e); F.While ((if given = None then next F.TBool else any_bool), set v (match given with Some e -> e | None -> next (ty env v.vty)) :: block env ls body) ] in
   let types_only = env.opq = 3 in
   let dict_set d k v =
@@ -1868,7 +1870,7 @@ and stmts_of env ls (s : stmt) : F.stmt list =
   | Raise (x, _) when types_only ->
     (match x with Some x -> [ F.ExprStmt (expr env ls x) ] | None -> []) @ [ F.Raise (exc_of Semantic.Exceptions.base_exc) ]
   | ForIter (v, it, body) when env.opq > 0 -> any_loop v it body
-  | ForList (v, xs, body) when env.opq > 0 && (match[@warning "-4"] xs.ty with TList t -> v.vglobal <> None || v.boxed || not (equal_ty (sub_ty v.vty) (sub_ty t)) | _ -> true) ->
+  | ForList (v, xs, body) when env.opq > 0 && (Semantic.Effects.iterates_dict xs || match[@warning "-4"] xs.ty with TList t -> v.vglobal <> None || v.boxed || not (equal_ty (sub_ty v.vty) (sub_ty t)) | _ -> true) ->
     any_loop v xs body
   | ForRange (v, a, b, step, body) when env.opq > 0 && (sub_ty v.vty <> TInt || v.vglobal <> None || v.boxed) ->
     let i = fresh_local ls TInt in
@@ -3388,17 +3390,23 @@ let mutate (p : program) : string list =
           if not ok then `Refused
           else match List.find_opt (fun l -> not (List.mem l before)) lines with
             | Some now -> `Silent (m, now)
-            | None -> `Same) in
+            | None -> `Same m) in
       (kind m, r)) claims in
   List.map (fun k ->
       let n f = List.length (List.filter (fun (k', r) -> k = k' && f r) results) in
       Printf.sprintf "%s: %d refused, %d silent, %d of no effect" k
-        (n (function `Refused -> true | `Silent _ | `Same -> false)) (n (function `Silent _ -> true | `Refused | `Same -> false)) (n (function `Same -> true | `Refused | `Silent _ -> false)))
+        (n (function `Refused -> true | `Silent _ | `Same _ -> false)) (n (function `Silent _ -> true | `Refused | `Same _ -> false)) (n (function `Same _ -> true | `Refused | `Silent _ -> false)))
     [ "a raise left out"; "another return type"; "another parameter type"; "a parameter lent" ]
   @ List.filter_map (fun (k, r) -> match r with
       | `Silent ((No_raise (i, _) | Other_return i | Other_param (i, _) | Lent (i, _)), now) ->
         Some (Printf.sprintf "silent: %s of %s: %s" k (unit_name (List.nth sl.all i)) now)
-      | `Refused | `Same -> None) results
+      | `Same m ->
+        let of_unit i = unit_name (List.nth sl.all i) in
+        Some ("no effect: " ^ (match m with
+            | No_raise (i, j) -> Printf.sprintf "%s: %s of %s" k (List.nth (unit_raises (List.nth sl.all i)) j).cname (of_unit i)
+            | Other_return i -> Printf.sprintf "%s of %s" k (of_unit i)
+            | Other_param (i, j) | Lent (i, j) -> Printf.sprintf "%s, number %d, of %s" k (j + 1) (of_unit i)))
+      | `Refused -> None) results
 
 (* -- type inference ------------------------------------------------------------------ *)
 
