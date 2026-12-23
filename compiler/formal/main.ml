@@ -8,6 +8,8 @@ let usage =
                  HIR slice, and on its classes; exit 1 where one fails on what the compiler accepted
   narrow FILE    the control of the check of the ints' ranges: how many of them it refuses when they
                  are taken narrower by one
+  mutate FILE    the control of check: each of the compiler's claims made wrong, one at a time, and how
+                 many of them check refuses
   infer FILE     infer each function's unannotated locals, parameters and return types with the
                  inference proved sound, and compare with the compiler's; exit 1 if one differs
   types FILE     as a compiler that took its types from that inference would: an error where it finds
@@ -130,6 +132,7 @@ let () =
       let ranges, ranges_ok = Formal.Range_bridge.report p in
       report (ranges @ lines, ok && ranges_ok)
     | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (Semantic.Front.load_program ~project file))
+    | "mutate" -> List.iter print_endline (Formal.Bridge.mutate (Semantic.Front.load_program ~project file))
     | "infer" -> report (Formal.Bridge.inference_report (Semantic.Front.load_program ~project file))
     | "types" ->
       let typed, left = Formal.Bridge.verified_inference (Semantic.Front.load_program ~project file) in

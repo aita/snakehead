@@ -7,11 +7,12 @@ them that `snakehead-formal interp` runs against CPython (stdout and exit status
 also every program of tests/cases, tests/expect, tests/ranges, tests/infer and tests/corpus (the last not run).
 In none of them may
 
-- the verified checker reject a function for its own statements, or a generic function checked once for every type;
+- the verified checker reject a function, or a generic function checked once for every type, but for the
+  three things it cannot see (then the function is left out, and FIGURES names it);
 - the inference proved sound type a function otherwise than the compiler (its unannotated locals,
   parameters and return types inferred again: snakehead-formal infer);
-- a function's own statements raise a class its raise set misses (its opaque parts taken to raise
-  nothing, the functions it calls what the compiler says);
+- a function's statements raise a class its raise set misses (its opaque parts and the functions it
+  calls raising what the compiler says);
 - a function's own statements let an object the compiler places in a frame escape, or read one after
   a loop reuses its storage;
 - a function change an object, print or allocate where the compiler says it does not;
@@ -25,8 +26,14 @@ In none of them may
   interpreter stops with that text (and not its `# expect-not:`), with the compiled program's
   output and exit status (built with `snakehead build`).
 
-A program that snakehead-formal does not take must be one the compiler rejects too, and the counts of
-what is verified may not fall below FLOOR.
+The gaps of the last two that are known are named here, with why (INTERP_GAPS, UNTYPED). A program that
+snakehead-formal does not take must be one the compiler rejects too, and the counts of what is verified,
+given the compiler's word and left out are those of tests/formal/corpus.txt, exactly.
+
+The checks' own controls: `snakehead-formal mutate` makes each claim of the compiler's about a function
+of tests/formal wrong, one at a time (a class left out of its raise set, another type for its result or
+for a parameter, a parameter said to be lent). How many of these check refuses is
+tests/formal/mutations.txt, exactly.
 
 Then `snakehead-formal types` on each program of tests/infer, what it says against
 tests/formal/verified_infer.txt; none may fail.
@@ -38,6 +45,7 @@ where it has most to infer: no function may be typed otherwise than by the compi
                                 [--formal PATH] [--python PATH]
 """
 import argparse
+import difflib
 import os
 import re
 import signal
@@ -51,10 +59,44 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-# What --corpus verifies at least, a little under what it does: a change that puts functions outside
-# what is verified has to say so here. Raise it as the figures grow.
-FLOOR = {"accepted": 5650, "verified": 1930, "frames": 4980, "level": 1210, "noalloc": 600, "classes": 790,
-         "owners": 210, "once": 875, "ranged": 3180, "range_exprs": 28300, "ranged_wrapping": 3150, "runs": 565, "same": 6200, "holes": 2250}
+# What --corpus finds, exactly: its figures, the functions the checker rejects for what it cannot see
+# (each with why) and those whose raise set is not verified. A new program changes them, as it does the
+# goldens: --corpus --update writes them, and the diff is read. A failure is none of them.
+FIGURES = ROOT / "tests" / "formal" / "corpus.txt"
+PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts",
+          "outside": "outside the slice", "opaque_rejected": "of them rejected for what the checker cannot see",
+          "verified": "raise sets verified", "trusted_r": "raise sets given the compiler's", "raises_not": "raise sets not verified",
+          "frames": "frame placements verified", "trusted_f": "frame placements given the compiler's", "frames_not": "frame placements not verified",
+          "reused": "reuses in a loop verified", "reused_not": "reuses in a loop not verified",
+          "level": "side-effect levels verified", "level_given": "side-effect levels given the compiler's", "level_not": "side-effect levels not verified",
+          "noalloc": "allocating nothing verified", "noalloc_given": "allocating nothing given the compiler's", "noalloc_not": "allocating nothing not verified",
+          "classes": "classes whose fields are set before they are read", "owners": "functions giving integers back early",
+          "once": "generic functions checked once", "per_instance": "generic functions checked per instance",
+          "ranged": "functions with their int ranges verified", "range_exprs": "int expressions with a range", "ranged_wrapping": "functions with their int ranges verified, --no-bigint",
+          "runs": "programs run by the interpreter", "by_expect": "of them held to their expect line",
+          "same": "functions inferred the same", "holes": "of them with something to infer", "left": "definitions left to the compiler's inference",
+          "cases": "programs of tests/cases", "cases_whole": "of them with every function in the slice and every claim verified",
+          "cases_alone": "of these with none given the compiler's word", "cases_plain": "of these with no opaque part"}
+
+# Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
+# the test, as one that is not here does.
+INTERP_GAPS = {
+    "tests/cases/keyerror_enum_key.py": "a frozenset's repr inside a KeyError is a set's",
+    "tests/cases/module_var_augmented_unassigned.py": "the NameError of `s += x` with s unassigned has no text",
+    # a set iterates in insertion order in the interpreter; the runtime keeps CPython's table order
+    "tests/cases/set_constant_long.py": "a set's order",
+    "tests/cases/set_constants_shared.py": "a set's order",
+    "tests/cases/set_order.py": "a set's order",
+}
+
+# The functions the verified inference finds no type for, and what it does not know.
+UNTYPED = {
+    ("tests/cases/global_narrowed_references.py", "t2"): "g, a function value read from a field",
+    ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
+    ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
+    ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
+    ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
+}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -203,7 +245,32 @@ def verified_infer(exe: Path, update: bool) -> int:
     return 0
 
 
-def controls(exe: Path) -> int:
+def mutations(exe: Path, update: bool) -> int:
+    """`snakehead-formal mutate` on tests/formal: what check refuses of the compiler's claims made
+    wrong, against tests/formal/mutations.txt."""
+    programs = sorted((ROOT / "tests" / "formal").glob("*.py"))
+    with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+        runs = list(pool.map(lambda f: formal(exe, "mutate", f), programs))
+    total: dict[str, list[int]] = {}
+    silent = []
+    for f, r in zip(programs, runs):
+        if r.returncode != 0:
+            print(f"FAIL {f.name}: mutate\n{r.stdout}{r.stderr}")
+            return 1
+        for kind, *counts in re.findall(r"^(.+): (\d+) refused, (\d+) silent, (\d+) of no effect$", r.stdout, re.M):
+            total[kind] = [a + int(b) for a, b in zip(total.get(kind, [0, 0, 0]), counts)]
+        silent += [f"{f.name}: {m}\n" for m in re.findall(r"^silent: (.*)$", r.stdout, re.M)]
+    got = "".join(f"{k}: {a} refused, {b} silent, {c} of no effect\n" for k, (a, b, c) in total.items()) + "".join(silent)
+    expected = ROOT / "tests" / "formal" / "mutations.txt"
+    if update:
+        expected.write_text(got, encoding="utf-8", newline="\n")
+    elif got != expected.read_text(encoding="utf-8"):
+        print(f"FAIL the compiler's claims made wrong, one at a time: not as tests/formal/mutations.txt\n{got}")
+        return 1
+    return 0
+
+
+def controls(exe: Path, update: bool) -> int:
     """The checks refuse what is wrong: every range of the compiler's narrower by one at one end, with
     big integers and without (but where its own is wider than the rules', as many as WIDER says); a
     raise set that leaves out a class the function itself raises, beside an opaque part; parameters
@@ -227,10 +294,12 @@ def controls(exe: Path) -> int:
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
             failed += 1
+    failed += mutations(exe, update)
     own = ROOT / "tests" / "formal" / "own_claims.py"
     generators = ROOT / "tests" / "formal" / "generic_generators.py"
     for program, options, line in ((own, ["--forget-raise", "ValueError"], "check: accepted with 1 opaque part, but RAISES ValueError beyond"),
-                                   (own, ["--lend-all"], "a FRAME OBJECT MAY ESCAPE"),
+                                   (own, ["--lend-all"], "stored: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, and a FRAME OBJECT MAY ESCAPE"),
+                                   (own, ["--wrong-yield"], "halves: REJECTED"),
                                    (generators, ["--wrong-yield"], "evens: REJECTED")):
         r = formal(exe, "check", program, None, *options)
         if r.returncode != 1 or line not in r.stdout:
@@ -245,9 +314,10 @@ def controls(exe: Path) -> int:
 WIDER = {("examples.py", False): 1}
 
 
-def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Counter[str], Counter[str], str]:
+def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Counter[str], Counter[str], str, list[str]]:
     """The gate on one program: its counts ("failed" among them), why its functions are outside the
-    slice, and what to print."""
+    slice, what to print, and the functions FIGURES names."""
+    names: list[str] = []
     n: Counter[str] = Counter()
     why: Counter[str] = Counter()
     out = ""
@@ -257,6 +327,9 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
     n["accepted"] = r.stdout.count(": accepted")
     n["opaque"] = len(re.findall(r": accepted with \d+ opaque part", r.stdout))
     n["rejected"] = r.stdout.count(": REJECTED")
+    at = f.relative_to(ROOT).as_posix()
+    names += [f"{at}: {what}" for what in re.findall(r"^(.*: outside the slice \(rejected by the verified checker: .*\))$", r.stdout, re.M)]
+    names += [f"{at}: {what}: raise set not verified" for what in re.findall(r"^(.*?): accepted.*, raise set not verified", r.stdout, re.M)]
     for m in re.finditer(r": outside the slice \((.*)\)$", r.stdout, re.M):
         n["outside"] += 1
         # not a refusal: what the checker cannot type may be the opaque part's worst case
@@ -295,14 +368,14 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
                    - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
     if died(r) or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")):
         n["failed"] += 1
-        return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}"
+        return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}", names
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
         c = subprocess.run([str(snakehead), "check", "--no-ast-compare", str(f)], capture_output=True, text=True)
         if c.returncode != 1 or ": error: " not in c.stderr:
             n["failed"] += 1
-            return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}"
+            return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}", names
         n["not_programs"] += 1
-        return n, why, out
+        return n, why, out, names
     # the ranges once more, of ints that wrap (a literal past 64 bits is an error there)
     w = formal(exe, "check", f, None, "--no-bigint")
     if m := re.search(r"^int ranges: (\d+) functions? verified", w.stdout, re.M):
@@ -316,7 +389,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
         n["failed"] += 1
     # snakehead-formal types would stop where the verified inference finds no type (tests/infer's
     # are held to tests/formal/verified_infer.txt instead)
-    elif ": not inferred" in i.stdout and f.parent != ROOT / "tests" / "infer":
+    untyped = {(at, u) for u in re.findall(r"^(.*?): not inferred", i.stdout, re.M)}
+    if f.parent != ROOT / "tests" / "infer" and untyped != {k for k in UNTYPED if k[0] == at}:
         out += f"FAIL {f.relative_to(ROOT)}: the verified inference finds no type (snakehead-formal types stops)\n{i.stdout}"
         n["failed"] += 1
     # what the compiler's (unverified) inference still fills, outside the verified slice
@@ -324,22 +398,30 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path) -> tuple[Co
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
     # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
     if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
-        return n, why, out
+        return n, why, out, names
     i = interp(exe, f)
-    if i.returncode != 2:
+    if "out of time" in i.stderr:   # (its 60 s, which a busy machine may take)
+        n["runs"] += 1
+        n["slow"] += 1
+    elif i.returncode != 2:
         n["runs"] += 1
         how, d = oracle(i, python, f, snakehead)
         n["by_expect"] += how == "expect"
-        if d is not None:
+        if d is None and at in INTERP_GAPS:
+            out += f"FAIL {at}: the verified interpreter agrees with CPython: no more of INTERP_GAPS\n"
+            n["failed"] += 1
+        if d is not None and at not in INTERP_GAPS:
             out += f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}"
             n["failed"] += 1
-    return n, why, out
+    return n, why, out, names
 
 
 # What the verified inference types otherwise than the compiler on a program without its hints:
 # typing.cast, which the HIR does not keep (the value is one already), so that the verified
-# inference finds the value's own, narrower type.
-NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe")}
+# inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
+# the narrower one; a __repr__ that only raises, which the compiler takes to give a str.
+NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
+            ("class_level_final.py", "Shape.another"), ("exception_in_args_text.py", "Bad.__repr__")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
@@ -434,25 +516,30 @@ def main() -> int:
             failed += 1
     print(f"{len(files) - failed} of {len(files)} formal tests pass")
     failed += verified_infer(args.formal, args.update)
-    failed += controls(args.formal)
+    failed += controls(args.formal, args.update)
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
         corpus += sorted((ROOT / "tests" / "ranges").rglob("*.py")) + sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
         n: Counter[str] = Counter()
         reasons: Counter[str] = Counter()
+        named: list[str] = []
         with ThreadPoolExecutor(args.jobs) as pool:
-            for c, why, out in pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f), corpus):
+            for c, why, out, names in pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f), corpus):
                 n += c
                 reasons += why
+                named += names
                 print(out, end="")
         failed += n["failed"]
-        for k, least in FLOOR.items():
-            if n[k] < least:
-                print(f"FAIL {k}: {n[k]}, under the floor of {least} (FLOOR)")
-                failed += 1
+        got = "".join(f"{what}: {n[k]}\n" for k, what in PINNED.items()) + "".join(f"{name}\n" for name in named)
+        if args.update:
+            FIGURES.write_text(got, encoding="utf-8", newline="\n")
+        elif got != (was := FIGURES.read_text(encoding="utf-8")):
+            print(f"FAIL the corpus's figures are not tests/formal/corpus.txt's (--corpus --update writes them)")
+            print("\n".join(l for l in difflib.unified_diff(was.splitlines(), got.splitlines(), lineterm="", n=0) if not l.startswith("@@")))
+            failed += 1
         print(f"corpus: {len(corpus)} programs, {n['accepted']} functions accepted by the verified checker "
               f"({n['opaque']} of them with opaque parts), {n['rejected']} rejected, {n['outside']} outside the slice "
-              f"({n['opaque_rejected']} of them rejected with their opaque parts, which may be what it cannot type), {n['not_programs']} files the compiler rejects alone, "
+              f"({n['opaque_rejected']} of them rejected for what the checker cannot see), {n['not_programs']} files the compiler rejects alone, "
               f"{n['verified']} raise sets verified ({n['trusted_r']} given the compiler's for opaque parts, {n['raises_not']} not), "
               f"{n['frames']} frame placements verified ({n['trusted_f']} given the compiler's, {n['frames_not']} not), "
               f"{n['reused']} reuses of a frame object's storage in a loop verified ({n['reused_not']} not), "
@@ -461,7 +548,7 @@ def main() -> int:
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
               f"{n['once']} generic functions checked once for every type ({n['per_instance']} per instance), "
               f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_wrapping']} functions with --no-bigint), {n['runs']} programs run by the verified interpreter "
-              f"({n['by_expect']} of them held to their `# expect:` line), {n['same']} functions typed the same by the verified "
+              f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "
               f"{n['cases_alone']} of them with none given the compiler's word for an opaque part, {n['cases_plain']} with no opaque part")

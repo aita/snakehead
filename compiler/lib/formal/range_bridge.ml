@@ -254,8 +254,9 @@ let rec stmt st (s : stmt) : F.stm =
   | Continue -> F.SExit F.XContinue
   | Pass | SuperInit -> F.SSkip
   | Try (b, hs, o, f) ->
+    (* (a clause's end unbinds its name and assigns nothing: Defassign rejects a read after it) *)
     let handlers = List.fold_right (fun (h : handler) rest ->
-        F.SIf (F.CAny, seq (anys (Option.to_list h.hvar) @ [ block st h.hbody ] @ anys (Option.to_list h.hunbind)), rest)) hs F.SSkip in
+        F.SIf (F.CAny, seq (anys (Option.to_list h.hvar) @ [ block st h.hbody ]), rest)) hs F.SSkip in
     F.STry (block st b, handlers, block st o, block st f)
   | With (m, v, _, _, body) ->
     (* its __exit__ may end an exception there *)

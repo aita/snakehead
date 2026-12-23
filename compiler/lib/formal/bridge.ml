@@ -46,6 +46,24 @@ let exc_of (c : cls) =
    on, the slice never raises: leaving them out of a claim only makes the check stricter). *)
 let exc_opt (c : cls) = match exc_of c with x -> Some x | exception Outside _ -> None
 
+(* The program's own exception classes, which the slice has no rules for. Where a function is held to
+   the compiler's word ([own_classes]: check's reading of what it does itself, no theorem's), a raise
+   set names them: an object of the class, with the classes above it; a claim, the class. *)
+let own_classes = ref false
+let user_excs : cls list ref = ref []
+let user_exc (c : cls) =
+  match List.find_index (( == ) c) !user_excs with
+  | Some i -> i
+  | None -> user_excs := !user_excs @ [ c ]; List.length !user_excs - 1
+let raised_exc (c : cls) =
+  let rec up (c : cls) = match exc_of c with
+    | x -> ([], x)
+    | exception Outside _ ->
+      let ids, b = (match c.base with Some b -> up b | None -> ([], F.XB 0)) in
+      (user_exc c :: ids, b) in
+  match up c with [], x -> x | ids, b -> F.XObj (ids, b, 0)
+let claimed_exc (c : cls) = match exc_of c with x -> x | exception Outside _ -> F.XUser (user_exc c)
+
 let index_of eq x l =
   let rec go i = function [] -> None | y :: r -> if eq x y then Some i else go (i + 1) r in
   go 0 l
@@ -344,6 +362,14 @@ let unit_tparams u : Syntax.Ast.type_param list = match u with
 
 (* run: translating for the interpreter, which also takes what the proofs do not cover yet;
    globals: each module variable's number, by its module and name. *)
+(* Every read of a union local's member an opaque part: how a function is asked for whether that
+   alone keeps the checker from accepting it (unseen, below) *)
+let member_reads = ref false
+
+(* Likewise: what follows a match that covers every value, or a `while True` with no `break`, is not
+   reached, as the compiler says *)
+let no_way_past = ref false
+
 (* opq: what a construct outside the slice becomes: 0 none (the function is left out), 1 an
    opaque one with the worst case (any exception, every argument escaping), 2 an opaque one with
    the compiler's own raise set and escape summary for it (XOpaque, Syntax.v), 3 (inference's,
@@ -605,7 +631,8 @@ and abstract env (t : ty) : F.ty =
     let r = root c in
     abs ("class " ^ r.cmod ^ "." ^ ty_name (TClass r)) (TClass r)
   (* a type object: a class's passes where its base's is taken *)
-  | TType _ | TExcType -> abs "a type object" t
+  (* (type[T] too: whatever T is) *)
+  | TType _ | TExcType -> F.TParam (abs_index "a type object" t)
   | t -> abs (ty_name t) t
 
 (* For inference, which compares types only, a set, an iterator, a generator or a dict's view is a
@@ -796,6 +823,9 @@ let yields_name = "\000yields"
 
 (* A local the checker or the translation made, which no source could annotate: inference types
    it, but there is nothing to compare *)
+(* A base's __init__'s parameter, in the function of a class below it *)
+let base_param = "\000base"
+
 let made_up n = n = yields_name || String.starts_with ~prefix:"$" n
 
 (* The last function translated: its locals' names (inference reads them) *)
@@ -941,9 +971,12 @@ let of_exception (x : expr) =
   || (match[@warning "-4"] x.e with IsNone (y, _) | NotNone (y, _) | Truth y -> exc y.ty | _ -> false)
 
 let slice_raises cs =
-  match List.map exc_of (Semantic.Effects.claimed_raises cs) with
-  | xs -> List.sort_uniq compare xs
-  | exception Outside _ -> [ exc_of Semantic.Exceptions.base_exc ]
+  let cs = Semantic.Effects.claimed_raises cs in
+  if !own_classes then List.sort_uniq compare (List.map raised_exc cs)
+  else
+    match List.map exc_of cs with
+    | xs -> List.sort_uniq compare xs
+    | exception Outside _ -> [ exc_of Semantic.Exceptions.base_exc ]
 
 let opaque_raises (x : expr) = slice_raises (Semantic.Effects.expr_raises x)
 
@@ -1476,7 +1509,9 @@ and expr_slice env ls (x : expr) : F.expr =
     F.X (F.XOpaque (ty env x.ty, [ ty env a.ty ], [], [ false ]), [ expr env ls a ])
   | ToUnion (_, a) | WidenUnion a -> ignore (ty env x.ty); expr env ls a
   (* a member read: the checker takes it from what the tests showed *)
-  | UnionGet (({ e = Local _; _ } as a), _) when has_ty env a.ty && told_apart env a.ty -> expr env ls a
+  (* (what a test shows of a module variable, or of a local shared with a closure, is the
+     compiler's to know: it may test again, an opaque part) *)
+  | UnionGet (({ e = Local v; _ } as a), _) when has_ty env a.ty && told_apart env a.ty && not (env.opq > 0 && (v.vglobal <> None || may_change a || !member_reads)) -> expr env ls a
   | UnionGet _ -> outside "a member read of a union other than a local's"
   | IsInstance (a, _) when env.opq > 0 && not (told_apart env a.ty) -> outside "a test of a union with a member of a type outside the slice"
   | IsInstance (a, i) -> (
@@ -1790,6 +1825,10 @@ and stmts_of env ls (s : stmt) : F.stmt list =
         if v.vglobal <> None then outside "an unpacking into a module variable";
         F.Assign (local env ls v, F.X (F.XTupleGet i, [ F.Local tmp ]))) vs
   (* a failed assert: its message evaluated, then the error *)
+  | While (({ e = Bool true; _ } as c), b) when !no_way_past && not (Semantic.Defassign.breaks b) ->
+    [ F.While (expr env ls c, block env ls b); F.Raise (exc_of Semantic.Exceptions.base_exc) ]
+  | ExprStmt { e = Call (Builtin { info = { bcall = CFunc "snakehead::unreachable"; _ }; _ }, _, _); _ } when !no_way_past ->
+    [ F.Raise (exc_of Semantic.Exceptions.base_exc) ]
   | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, args, _); _ } when env.opq > 0 ->
     (if args = [] then [] else
        let rs = if env.opq = 2 then slice_raises (List.concat_map Semantic.Effects.expr_raises args) else [ exc_of Semantic.Exceptions.base_exc ] in
@@ -2080,7 +2119,10 @@ let init_fn env site (m : meth) : F.func =
     | Some _, { s = BaseInit (bm, args, order); _ } :: rest ->
       if not (in_order order) then outside "arguments evaluated out of parameter order";
       if List.length args <> List.length bm.msig.params then outside "a base __init__ call with defaults";
-      let sets = List.map2 (fun (p : param) a -> F.Assign (local env ls p.pvar, expr env ls a)) bm.msig.params args in
+      let sets = List.map2 (fun (p : param) a -> let x = local env ls p.pvar in
+          (* (annotated in the base: no hole of this one's) *)
+          ls.names <- (x, base_param) :: List.remove_assoc x ls.names;
+          F.Assign (x, expr env ls a)) bm.msig.params args in
       let pre, vals, brest = base_part bm.mcls bm.mbody in
       let own, brest = field_inits bm.mcls.fields brest in
       if brest <> [] then outside "a base __init__ that does more than set its fields";
@@ -2174,7 +2216,10 @@ let unit_fn env (u : unit_) : F.func =
        let gi = match unit_index env (UFunc g) with Some gi -> gi | None -> outside "a function value of a function outside the slice" in
        finish env ls (F.TClass k :: ps) (ty env g.fsig.ret) [ F.Return (Some (F.Call (F.Func gi, args))) ])
 
-let exc_name (x : F.exc) = match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
+let rec exc_name (x : F.exc) = match[@warning "-4"] x with
+  | F.XUser i | F.XObj (i :: _, _, _) -> (match List.nth_opt !user_excs i with Some c -> c.cname | None -> "?")
+  | F.XObj ([], b, _) | F.XMsg (b, _) -> exc_name b
+  | x -> match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
 
 (* The allocation sites of a translated body. *)
 let rec sites_e acc (e : F.expr) =
@@ -2456,6 +2501,20 @@ let program_units ~opq (p : program) =
     units @ List.rev !makers
   end
 
+(* One claim of the compiler's about the function numbered so in the slice, made wrong: a class left
+   out of its raise set, another type for its result or for a parameter, a parameter lent
+   (snakehead-formal mutate) *)
+type mutation = No_raise of int * int | Other_return of int | Other_param of int * int | Lent of int * int
+let mutation : mutation option ref = ref None
+
+let another (t : F.ty) = if t = F.TStr then F.TInt else F.TStr
+(* (nothing asks for a number without a mutation) *)
+let number_in all u = if !mutation = None then -1 else Option.value (index_of same_unit u all) ~default:(-1)
+let mutated_func i (fn : F.func) = match !mutation with
+  | Some (Other_return j) when i = j -> { fn with F.fret = another fn.fret }
+  | Some (Other_param (j, k)) when i = j -> { fn with F.fparams = List.mapi (fun n t -> if n = k then another t else t) fn.fparams }
+  | Some (No_raise _ | Other_return _ | Other_param _ | Lent _) | None -> fn
+
 let slice ?(run = false) ?(opq = 0) ?(without = []) (p : program) : sliced =
   let all = program_units ~opq p in
   (* the classes whose fields' types are inside the slice, given the classes kept *)
@@ -2477,7 +2536,8 @@ let slice ?(run = false) ?(opq = 0) ?(without = []) (p : program) : sliced =
     if bad = [] then (env, funcs) else settle (List.filter (fun u -> not (List.memq u bad)) funcs)
   in
   let env, inside = settle (List.filter (fun u -> not (List.exists (same_unit u) without)) all) in
-  let translated = List.map (unit_fn env) inside in
+  (* (by its number among all, which leaving a function out does not change) *)
+  let translated = List.map (fun u -> mutated_func (number_in all u) (unit_fn env u)) inside in
   let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) (layout c)) classes
                          @ List.map (fun (k, _) -> try fv_fields env k with Outside _ -> []) !fv_list
                          @ List.map (fun (v : var) -> [ (try ty env v.vty with Outside _ -> F.TAny) ]) !cell_list;
@@ -2490,6 +2550,7 @@ let unit_body = function UFunc f | UVal (FClo f) -> f.body | UMeth m | UInit (m,
    wrong, which the checks must refuse: a class left out of every raise set, every parameter lent *)
 let forget_raise : string option ref = ref None
 let lend_all = ref false
+
 
 (* The compiler's raise set of a function of the slice: an __init__'s is its C(...)'s. *)
 let unit_raises = function
@@ -2552,8 +2613,7 @@ let unit_no_alloc = function
    statements break. *)
 let side_effects (sl : sliced) frame ~calm =
   let units = Array.of_list sl.inside in
-  let funcs = Array.of_list sl.fp.funcs in
-  let hold ok allow claimed =
+  let hold ?(funcs = Array.of_list sl.fp.funcs) ok allow claimed =
     (* the locals only ever given a new object: an __init__'s own *)
     let fresh i (fn : F.func) =
       if not (allow F.OFresh) then []
@@ -2584,7 +2644,21 @@ let side_effects (sl : sliced) frame ~calm =
   let fp = sl.fp in
   let pure = hold (F.pure_ok fp calm) (F.allow_pure calm) (fun u -> unit_level u = Pure) in
   let ordered = hold (F.ordered_ok fp calm) (F.allow_ordered calm) (fun u -> unit_level u <> Heap) in
-  let noalloc = hold (F.noalloc_ok fp calm frame) (F.allow_noalloc calm frame) unit_no_alloc in
+  (* (what a raise evaluates for its exception does not count: a path that raises may allocate) *)
+  let rec quiet (l : F.stmt list) = match[@warning "-4"] l with
+    | F.ExprStmt (F.X (F.XOpaque (F.TNone, _, _, _), _)) :: (F.Raise _ as r) :: rest -> r :: quiet rest
+    | s :: rest -> deep s :: quiet rest
+    | [] -> []
+  and deep (s : F.stmt) = match s with
+    | F.If (c, a, b) -> F.If (c, quiet a, quiet b)
+    | F.While (c, b) -> F.While (c, quiet b)
+    | F.ForRange (x, a, b, k, body) -> F.ForRange (x, a, b, k, quiet body)
+    | F.ListLoop (x, t, k, body) -> F.ListLoop (x, t, k, quiet body)
+    | F.Try (b, hs, o, f) -> F.Try (quiet b, List.map (fun (c, h) -> (c, quiet h)) hs, quiet o, quiet f)
+    | (F.Assign _ | F.SetField _ | F.ExprStmt _ | F.SetIndex _ | F.SetGlobal _ | F.Print _ | F.Return _ | F.Raise _
+      | F.Break | F.Continue | F.Pass) as s -> s in
+  let raising = { fp with F.funcs = List.map (fun (f : F.func) -> { f with F.fbody = quiet f.fbody }) fp.funcs } in
+  let noalloc = hold ~funcs:(Array.of_list raising.funcs) (F.noalloc_ok raising calm frame) (F.allow_noalloc calm frame) unit_no_alloc in
   let level = List.map2 (fun u (p, o) -> match unit_level u with Pure -> p | Ordered -> o | Heap -> (false, true)) sl.inside (List.combine pure ordered) in
   List.map2 (fun (l, lown) (a, aown) ->
       (l, a, (if lown then [] else [ "CHANGES AN OBJECT OR PRINTS" ]) @ if aown then [] else [ "ALLOCATES" ])) level noalloc
@@ -2629,12 +2703,13 @@ let rec map_s ~cond ~int ~simple (s : F.stmt) : F.stmt =
 
 let has_opaque (e : F.expr) = count_e (fun e -> match[@warning "-4"] e with F.X (F.XOpaque _, _) -> true | _ -> false) e > 0
 
-(* [fn] with opaque parts that raise nothing and keep none of their arguments; the operator of
-   a divisor or a count they give raises nothing either (it may be a constant) *)
-let harmless (fn : F.func) : F.func =
+(* [fn] with opaque parts that keep none of their arguments, but for those of the translation's own
+   (which raise nothing even in the worst case): a store into a module variable keeps its value, and a
+   value read as another type is that value (the escape check does not look at types) *)
+let lending (fn : F.func) : F.func =
   let e = map_e (fun e -> match[@warning "-4"] e with
-      | F.X (F.XOpaque (t, ts, _, bs), args) -> F.X (F.XOpaque (t, ts, [], List.map (fun _ -> true) bs), args)
-      | F.Arith ((F.FloorDiv | F.Mod | F.Pow | F.LShift | F.RShift), a, b) when has_opaque b -> F.Arith (F.Add, a, b)
+      | F.X (F.XOpaque (t, ts, (_ :: _ as rs), bs), args) -> F.X (F.XOpaque (t, ts, rs, List.map (fun _ -> true) bs), args)
+      | F.X (F.XOpaque (t, [ _ ], [], [ false ]), [ a ]) when t <> F.TNone -> a
       | e -> e) in
   let simple (s : F.stmt) = match s with
     | F.Assign (x, a) -> F.Assign (x, e a)
@@ -2649,59 +2724,30 @@ let harmless (fn : F.func) : F.func =
 
 let opaques_of (fn : F.func) = List.fold_left (fun n s -> n + opaques_s s) 0 fn.fbody
 
-(* Whether the checker rejects [fn] for what its statements without an opaque part do: it still
-   does with each statement or condition that has one giving any value of the type it is used at.
-   Where a condition or an assignment has one, it may show what a local of a union holds: a
-   statement that reads such a local counts with them. Nor does it count that the end may be reached
-   (a match or a `while True` that always returns, which the typing rules do not see), nor that a
-   type the slice has no rules for passes for another (a Generator for an Iterator). *)
-let own_rejected classes sg (fn : F.func) =
+(* Why the checker rejects [fn], where it is one of three things it cannot see: that a match which
+   covers every value (the compiler marks the place) or a `while True` has no way past it, which member a union local
+   holds after an assignment, or that a type the slice has no rules for passes for another (a
+   Generator for an Iterator). None: anything else. [again]: the function translated once more *)
+let unseen ~again classes sg (fn : F.func) =
+  let given flag =
+    Fun.protect ~finally:(fun () -> flag := false) (fun () -> flag := true; again ()) in
   let one i = F.TParam (if i >= abstract_from then abstract_from else i) in
-  let classes = List.map (List.map (F.inst one Fun.id)) classes and sg = List.map (F.inst_sig one Fun.id) sg in
-  let fn = F.inst_func one Fun.id Fun.id fn in
-  let any t = F.X (F.XOpaque (t, [], [], []), []) in
-  let locals = Array.of_list (F.flocals fn) in
-  let shown = ref false in
-  let note e = if has_opaque e then shown := true; e in
-  List.iter (fun s -> ignore (map_s ~cond:note ~int:Fun.id ~simple:(fun s -> (match[@warning "-4"] s with F.Assign (_, e) -> ignore (note e) | _ -> ()); s) s)) fn.fbody;
-  let part (e : F.expr) = match[@warning "-4"] e with
-    | F.X (F.XOpaque _, _) -> true
-    | F.Local x when !shown -> (match[@warning "-4"] locals.(x) with F.TUnion _ | F.TOptional _ | F.TAny -> true | _ -> false)
-    | _ -> false in
-  let has e = count_e part e > 0 in
-  (* the operands of the opaque parts of [count], each with the type it is taken at, that have none
-     themselves: a yielded value, an argument *)
-  let operands count =
-    let l = ref [] in
-    ignore (count (fun (e : F.expr) ->
-        (match[@warning "-4"] e with
-         | F.X (F.XOpaque (_, ts, _, _), args) when List.length ts = List.length args ->
-           List.iter2 (fun t a -> if not (has a) then l := F.ExprStmt (F.X (F.XOpaque (F.TNone, [ t ], [], [ true ]), [ a ])) :: !l) ts args
-         | _ -> ());
-        false));
-    !l in
-  let simple (s : F.stmt) =
-    if count_s part s = 0 then s
-    else match[@warning "-4"] s with
-      | F.Assign (x, F.X (F.XOpaque (t, _, _, _), _)) when F.check_func classes sg { fn with fret = F.TNone; fbody = [ F.Assign (x, any t) ] } -> F.Assign (x, any t)
-      | F.Assign (x, _) -> F.Assign (x, any locals.(x))
-      | F.Return (Some _) -> F.Return (Some (any fn.fret))
-      | _ -> F.Pass in
-  let at t e = if has e then any t else e in
-  let ends body = { fn with fbody = body @ [ F.Return (Some (any fn.fret)) ] } in
-  not (F.check_func classes sg (ends (List.map (map_s ~cond:(at F.TBool) ~int:(at F.TInt) ~simple) fn.fbody)))
-  (* (one at a time, with nothing known of the locals: [shown] where that may matter) *)
-  || List.exists (fun s -> not (F.check_func classes sg (ends [ s ]))) (List.concat_map (fun s -> operands (fun here -> count_s here s)) fn.fbody)
+  let classes' = List.map (List.map (F.inst one Fun.id)) classes and sg' = List.map (F.inst_sig one Fun.id) sg in
+  if F.check_func classes sg (given no_way_past) then Some "a match or a while True with no way past it"
+  else if F.check_func classes sg (given member_reads) then Some "a union local's member known from an assignment"
+  else if F.check_func classes' sg' (F.inst_func one Fun.id Fun.id fn) then Some "a type outside the slice passes for another"
+  else None
 
 (* The program's functions the verified checker accepts, with those it rejects: a function it
    rejects for its opaque parts is left out, and a call of it an opaque part, until all that is
    left passes; one it rejects for its own statements stays, and is reported *)
-let checked_slice (p : program) : sliced * (unit_ * bool) list =
+let checked_slice (p : program) : sliced * (unit_ * string option) list =
   let rec go without =
     let sl = slice ~opq:1 ~without:(List.map fst without) p in
     let sg = F.sigs sl.fp in
     let bad = List.concat (List.map2 (fun u (fn : F.func) ->
-        if F.check_func sl.fp.classes sg fn || opaques_of fn = 0 then [] else [ (u, own_rejected sl.fp.classes sg fn) ]) sl.inside sl.fp.funcs) in
+        if F.check_func sl.fp.classes sg fn || opaques_of fn = 0 then []
+        else [ (u, unseen ~again:(fun () -> mutated_func (number_in sl.all u) (unit_fn sl.env u)) sl.fp.classes sg fn) ]) sl.inside sl.fp.funcs) in
     if bad = [] then (sl, without) else go (bad @ without) in
   go []
 
@@ -2774,10 +2820,17 @@ let check (p : program) : (unit_ * verdict * effects) list =
   let sg = F.sigs fp in
   let same = List.length trusted.inside = List.length inside && List.for_all2 same_unit trusted.inside inside in
   let trusted = if same then trusted else worst in
-  let mild = { worst with fp = { fp with funcs = List.map harmless fp.funcs } } in
-  let claims = List.map (fun u ->
-      List.filter (fun x -> !forget_raise <> Some (exc_name x)) (List.filter_map exc_opt (unit_raises u))) inside in
-  let borrowed = List.map (fun u -> let l = unit_borrowed u in if !lend_all then List.map (fun _ -> true) l else l) inside in
+  let mild = { worst with fp = { fp with funcs = List.map lending fp.funcs } } in
+  let forgotten x = !forget_raise <> Some (exc_name x) in
+  let number u = number_in all u in
+  let unit_raises u = match[@warning "-4"] !mutation with
+    | Some (No_raise (i, k)) when number u = i -> List.filteri (fun n _ -> n <> k) (unit_raises u)
+    | Some _ | None -> unit_raises u in
+  let claims = List.map (fun u -> List.filter forgotten (List.filter_map exc_opt (unit_raises u))) inside in
+  let borrowed = List.map (fun u -> let l = unit_borrowed u in if !lend_all then List.map (fun _ -> true) l
+      else match[@warning "-4"] !mutation with
+        | Some (Lent (i, k)) when number u = i -> List.mapi (fun n b -> b || n = k) l
+        | Some _ | None -> l) inside in
   (* the compiler's placement: the sites it puts in a frame, the parameters it lets borrow *)
   let frame_of (fp : F.program) = List.filter Semantic.Escape.is_frame
       (List.sort_uniq compare (List.fold_left (fun acc (fn : F.func) -> List.fold_left sites_s acc fn.fbody) [] fp.funcs)) in
@@ -2791,8 +2844,15 @@ let check (p : program) : (unit_ * verdict * effects) list =
   let frames_worst, _, lent_worst = settle_frames frame borrowed makers fp.funcs in
   let frames_given, _, lent_given = settle_frames (frame_of trusted.fp) borrowed makers trusted.fp.funcs in
   let how worst given i = if worst.(i) then Worst else if given.(i) then Trusted else Unverified in
+  (* what the function does itself: with the compiler's own raise sets for the opaque parts, the
+     program's classes named *)
+  let own_claims = List.map (fun u -> List.filter forgotten (List.map claimed_exc (unit_raises u))) inside in
+  let own_funcs =
+    own_classes := true;
+    Fun.protect ~finally:(fun () -> own_classes := false) (fun () -> List.map (fun u -> mutated_func (number u) (unit_fn trusted.env u)) trusted.inside) in
   let raises i =
-    let fn = List.nth mild.fp.funcs i in
+    let claims = own_claims in
+    let fn = List.nth own_funcs i in
     if F.func_raises_ok claims i fn then Raises (how raises_worst raises_given i)
     else
       let own = snd (F.rss claims (List.init (List.length fn.fparams) Fun.id) fn.fbody) in
@@ -2843,7 +2903,7 @@ let check (p : program) : (unit_ * verdict * effects) list =
         let fn = List.nth fp.funcs i in
         if not (F.check_func fp.classes sg fn) then (u, Rejected, nothing)
         else (u, Accepted (opaques_of fn, raises i, frames i, reuse i), effects i u)
-      | None, Some (_, own) -> (u, (if own then Rejected else Left_out "rejected by the verified checker with its opaque parts"), nothing)
+      | None, Some (_, why) -> (u, (match why with None -> Rejected | Some why -> Left_out ("rejected by the verified checker: " ^ why)), nothing)
       | None, None -> (u, Left_out (match unit_fn env u with _ -> "?" | exception Outside why -> why), nothing)) all
 
 (* -- generic functions, each checked once (Generic.v) ----------------------------------- *)
@@ -2942,10 +3002,12 @@ let generics (sl : sliced) (p : program) : (unit_ * generic_verdict) list * bool
       match List.filter_map (fun (u, g) ->
           if F.gen_ok base classes monos gs g then None
           else
-            let own = match F.all_some (List.map (F.entry_sig base classes gs) g.F.gcalls) with
-              | Some es -> own_rejected (classes @ g.F.gcls) (List.map F.fsig monos @ es) g.gbody
-              | None -> true in
-            Some (u, if own then Once_rejected else Per_instance "rejected by the verified checker with its opaque parts")) (List.combine gens gs) with
+            let why = match F.all_some (List.map (F.entry_sig base classes gs) g.F.gcalls) with
+              | Some es when opaques g > 0 ->
+                let again () = match fst (one known u) with Ok h -> h.F.gbody | Error _ -> g.F.gbody in
+                unseen ~again (classes @ g.F.gcls) (List.map F.fsig monos @ es) g.gbody
+              | Some _ | None -> None in
+            Some (u, match why with None -> Once_rejected | Some why -> Per_instance ("rejected by the verified checker: " ^ why))) (List.combine gens gs) with
       | _ :: _ as l -> drop l
       | [] ->
         (match List.map (fun (i, g, k, u) ->
@@ -3020,7 +3082,13 @@ let construction (c : cls) (number : string -> int) : F.cmd =
               | SetField ({ e = Self; _ }, _, f, x) when own_function x -> l := f.fname :: !l
               | _ -> ())) m.mbody;
           !l) (Semantic.Unset.chain c) in
+  (* an attribute that the class has too (`x = 0` in its body): the object's is read where it is
+     set, so that this read is none of an unset field *)
+  let rec plain (x : expr) = match[@warning "-4"] own_attribute_read x with
+    | Some { e = Field ({ e = Self; _ }, _, _); _ } -> { x with e = None_ }
+    | Some _ | None -> map_children plain x in
   let expr (x : expr) =
+    let x = plain x in
     let reads = ref [] in
     iter_expr (fun (y : expr) -> match[@warning "-4"] y.e with
         | Field ({ e = Self; _ }, _, f) ->
@@ -3298,6 +3366,40 @@ let report (p : program) : string list * bool =
     | l -> [ Printf.sprintf "beyond the limits of instances (calls of them are opaque parts): at least %d, %s" (List.length l) (List.hd (List.rev l)) ] in
   (List.map line vs @ generic @ limits @ fields @ owned @ [ summary ], bad = 0 && not broken && fields_ok && owned_ok && generic_ok)
 
+(* The control of the checks: each claim of the compiler's about a function of the slice made wrong,
+   one at a time. How many of each kind the check refuses; how many only change its report (exit 0);
+   and how many change nothing (a class the function does not raise, a parameter with no object).
+   The two classes no statement of the slice raises are not tried. *)
+let mutate (p : program) : string list =
+  let never = Semantic.Exceptions.[ recursion_error; keyboard_interrupt ] in
+  let sl, _ = checked_slice p in
+  let before, _ = report p in
+  let number u = Option.get (index_of same_unit u sl.all) in
+  let claims = List.concat (List.map2 (fun u (fn : F.func) ->
+      let i = number u in
+      let params f = List.mapi f fn.fparams in
+      List.concat (List.mapi (fun k c -> if List.memq c never then [] else [ No_raise (i, k) ]) (unit_raises u)) @ [ Other_return i ] @ params (fun k _ -> Other_param (i, k))
+      @ List.concat (List.mapi (fun k b -> if b then [] else [ Lent (i, k) ]) (unit_borrowed u))) sl.inside sl.fp.funcs) in
+  let kind = function No_raise _ -> "a raise left out" | Other_return _ -> "another return type" | Other_param _ -> "another parameter type" | Lent _ -> "a parameter lent" in
+  let results = List.map (fun m ->
+      mutation := Some m;
+      let r = Fun.protect ~finally:(fun () -> mutation := None) (fun () ->
+          let lines, ok = report p in
+          if not ok then `Refused
+          else match List.find_opt (fun l -> not (List.mem l before)) lines with
+            | Some now -> `Silent (m, now)
+            | None -> `Same) in
+      (kind m, r)) claims in
+  List.map (fun k ->
+      let n f = List.length (List.filter (fun (k', r) -> k = k' && f r) results) in
+      Printf.sprintf "%s: %d refused, %d silent, %d of no effect" k
+        (n (function `Refused -> true | `Silent _ | `Same -> false)) (n (function `Silent _ -> true | `Refused | `Same -> false)) (n (function `Same -> true | `Refused | `Silent _ -> false)))
+    [ "a raise left out"; "another return type"; "another parameter type"; "a parameter lent" ]
+  @ List.filter_map (fun (k, r) -> match r with
+      | `Silent ((No_raise (i, _) | Other_return i | Other_param (i, _) | Lent (i, _)), now) ->
+        Some (Printf.sprintf "silent: %s of %s: %s" k (unit_name (List.nth sl.all i)) now)
+      | `Refused | `Same -> None) results
+
 (* -- type inference ------------------------------------------------------------------ *)
 
 (* Inference proved sound (Inference.v, infer_check_func) against the compiler's: each function
@@ -3517,7 +3619,7 @@ let inference (p : program) : (unit_ * inferred) list =
       let hole k = match List.assoc_opt (np + k) names with
         (* a module of dynamic code: a name without a hint there is an Any, never inferred *)
         | _ when Hashtbl.mem Semantic.Types.dynamic_mods (unit_module u) -> false
-        | Some n -> if n = yields_name then rhole else not (List.mem n written)
+        | Some n -> if n = yields_name then rhole else n <> base_param && not (List.mem n written)
         | None -> true (* one the translation made *) in
       let pf = { F.pparams = List.map2 (fun h t -> if h then None else Some t) pholes fn.fparams;
                  pextra = List.mapi (fun k t -> if hole k then None else Some t) fn.fextra;

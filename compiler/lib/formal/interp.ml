@@ -2134,6 +2134,11 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     match vs () with
     | [ dv; k ] -> ignore d; Option.get (user_keyed env ctx pre kt ~is_set:false "delitem" dv [ k ])
     | _ -> assert false)
+  (* a comprehension's item: its key, then its value (`d[k] = v`: its value first) *)
+  | DictSet, [ d; k; v ] when order = [ 0; 1; 2 ] -> (
+    match exprs env ctx pre [ d; k; v ] with
+    | [ d; k; v ] -> xp F.PSetItem [ d; k; v ]
+    | _ -> assert false)
   | DictSet, [ d; k; v ] -> (
     match exprs env ctx pre [ v; d; k ] with
     | [ v; d; k ] -> let v = if pure d && pure k then v else spill ctx pre v in xp F.PSetItem [ d; k; v ]

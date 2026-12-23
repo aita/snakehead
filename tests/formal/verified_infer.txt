@@ -2,6 +2,8 @@ aliases.py: exit 0
   verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
 basics.py: exit 0
   verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
+class_methods.py: exit 0
+  verified inference: 5 functions typed by it, 0 outside its slice (the compiler's inference)
 classes.py: exit 0
   verified inference: 16 functions typed by it, 0 outside its slice (the compiler's inference)
 closures.py: exit 0
@@ -16,5 +18,9 @@ generic_constrained.py: exit 0
   verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
 joins.py: exit 0
   verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
+module_vars.py: exit 0
+  verified inference: 5 functions typed by it, 1 outside its slice (the compiler's inference)
 optional.py: exit 0
   verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)
+union_field.py: exit 0
+  verified inference: 1 function typed by it, 0 outside its slice (the compiler's inference)

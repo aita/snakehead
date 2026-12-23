@@ -1,8 +1,10 @@
 # What a function's own statements do is told apart from what its opaque parts may do: check's raise
 # (with an opaque part beside it) fails the check when its raise set leaves ValueError out
 # (tests/formal_test.py, controls). A function the checker leaves out (shape: it does not see
-# that the match always returns) is an opaque part in its callers, and a raise set that rests on
+# that the match has no way past it) is an opaque part in its callers, and a raise set that rests on
 # another function's opaque part is verified given the compiler's.
+
+from collections.abc import Iterator
 
 
 class Circle:
@@ -49,8 +51,20 @@ def lent() -> int:
     return held(c)
 
 
+# keeps the object it is given (refused where it is said to be lent), beside an opaque part
+def stored(c: Circle, out: list[Circle], x: float) -> float:
+    out.append(c)
+    return x / 2.0
+
+
+# yields what an opaque part gives (refused where the yield is of another type)
+def halves(x: float) -> Iterator[float]:
+    yield x / 2.0
+
+
 def main() -> None:
-    print(caller(1), sizes(), lent())
+    out: list[Circle] = []
+    print(caller(1), sizes(), lent(), stored(Circle(5), out, 3.0), out[0].r, list(halves(1.0)))
 
 
 main()
