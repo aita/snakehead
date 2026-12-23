@@ -2446,7 +2446,7 @@ const snakehead::gc::Type& fn_class_gctype();
 Word from_any(const snakehead::Any& a);
 bool is_tuple_object(const Object* o);
 
-// str(e), or the inside of repr(e), where an argument is a list or a tuple of the VM's own (of Anys,
+// str(e), or the inside of repr(e), where an argument is a list, a tuple or a dict of the VM's own (of Anys,
 // which the runtime does not print): printed as the VM prints it, as BaseException.__str__
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
@@ -2456,8 +2456,8 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
-        if (a.object() != nullptr && (a.object()->type == &ListObject<Word>::gc_type || is_tuple_object(a.object())))
-            own = true;   // a list of Anys, or a tuple dynamic code made
+        if (a.object() != nullptr && (a.object()->type == &ListObject<Word>::gc_type || is_tuple_object(a.object()) || is_dict_s(a.object())))
+            own = true;   // a list or a dict of Anys, or a tuple dynamic code made
     if (!own)
         return false;
     const std::size_t n = items.size();
@@ -2548,6 +2548,22 @@ snakehead::str vm_exception_repr(BaseException* e)
         return snakehead::str("");
     return as_str(w);
 }
+
+std::string object_text(Object* o, bool as_str);
+
+// str(o) and repr(o) of an object in an exception's args (snakehead::register_object_str)
+snakehead::str vm_object_text(Object* o, bool as_str)
+{
+    const VClass* c = class_of(o);
+    const Func* f = as_str && c->str_ != nullptr ? c->str_ : c->repr;
+    if (f == nullptr)
+        return snakehead::str(std::string_view(object_text(o, as_str)));
+    Word arg = wp(o);
+    const Word w = call_function(f, &arg, 1);
+    return snakehead::raised() ? snakehead::str("") : ::snakehead::vm::as_str(w);
+}
+snakehead::str vm_object_str(Object* o) { return vm_object_text(o, true); }
+snakehead::str vm_object_repr(Object* o) { return vm_object_text(o, false); }
 
 std::string object_text(Object* o, bool as_str)
 {
@@ -4548,6 +4564,10 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             c->str_ = find_named(linker.funcs, strf);
             if (c->exception && c->str_ != nullptr)
                 snakehead::register_exception_str(c->descp, vm_exception_str);
+        }
+        if (!c->exception && (c->str_ != nullptr || c->repr != nullptr || c->dataclass_repr)) {
+            snakehead::register_object_str(c->descp, vm_object_str);
+            snakehead::register_object_repr(c->descp, vm_object_repr);
         }
         linker.classes.emplace_back(link, c);
     }

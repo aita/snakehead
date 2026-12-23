@@ -35,6 +35,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
+- `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
+  `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
+  or leads back to the dataclass, or where the object is in a list or a dict: these show the
+  object's class and address.
 - A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;

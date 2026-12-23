@@ -506,7 +506,8 @@ class Effects:
         # makes an exception whose args may hold another (`raise B(e)`), whose text is part of
         # the first one's
         self.held_texts: list[Meth] = []
-        self.holds_exceptions = False
+        self.held: list[Cls] = []  # the classes of what the args of exceptions hold
+        self.holds_anything = False  # an Any among them
         self.value_types: list[Ty] = []
 
     def err(self, *names: str) -> list[Cls]:
@@ -1048,16 +1049,24 @@ class Effects:
     def is_exception(self, c: Cls) -> bool:
         return subclass(c, self.builtin["BaseException"])
 
-    def holds_exception(self, x: Expr) -> bool:
-        return holds_any(x.ty) or any(self.is_exception(c) for c in self.classes_in(x.ty))
+    def hold(self, xs: list[Expr]) -> None:
+        """xs are kept in an exception's args."""
+        for x in xs:
+            match x.e:
+                case Call(CBuiltin(Builtin("any_box")), [y]):
+                    t = y.ty
+                case _:
+                    t = x.ty
+            if holds_any(t):
+                self.holds_anything = True
+            else:
+                self.add_classes(t, self.held)
 
     def note_held_texts(self) -> None:
-        if not self.holds_exceptions:
-            return
         self.held_texts = [
             m
             for k in reversed(self.program.declared)
-            if not k.builtin and self.is_exception(k)
+            if not k.builtin and (self.holds_anything or any(subclass(k, c) for c in self.held))
             for m in k.methods
             if m.name == "__str__" or m.name == "__repr__"
         ]
@@ -1519,8 +1528,8 @@ class Effects:
                         if h.var is not None:
                             self.assign(h.var)
                 case BaseInit(m, xs):
-                    if self.is_exception(m.cls) and any(self.holds_exception(a) for a in xs):
-                        self.holds_exceptions = True
+                    if self.is_exception(m.cls):
+                        self.hold(xs)
                 case _:
                     pass
             for x in stmt_exprs(s):
@@ -1544,8 +1553,12 @@ class Effects:
             case BoundMethod(_, m):
                 self.sites.values.append((x.ty, NVirtual(m)))
             case Call(CCtor(c), xs):
-                if self.is_exception(generic_of(c)) and any(self.holds_exception(a) for a in xs):
-                    self.holds_exceptions = True
+                if self.is_exception(generic_of(c)):
+                    self.hold(xs)
+            case Call(CBuiltin(Builtin(cpp="snakehead::set_exception_args")), [_, *xs]):
+                self.hold(xs)
+            case Call(CBuiltin(Builtin(cpp=cpp)), xs) if cpp.startswith("snakehead::exception_with<") or cpp == "snakehead::system_exit":
+                self.hold(xs)
             case _:
                 pass
         for y in children(x):

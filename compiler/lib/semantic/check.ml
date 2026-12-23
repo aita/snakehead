@@ -4329,7 +4329,7 @@ and call_global fs ?expected loc n args kws =
 (* A built-in exception, ValueError("bad"): its args are the arguments, as Any (SPEC.md 4.2) *)
 and builtin_exception fs loc (c : cls) args kws =
   if kws <> [] then error loc "%s() takes no keyword arguments (CPython raises TypeError)" c.cname;
-  let xs = List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs ~expected:TAny a)) args in
+  let xs = List.map (fun (a : A.expr) -> let x = check_expr fs ~expected:TAny a in shown_in_args x; to_any a.loc x) args in
   call_rt (runtime ~allocates:(Printf.sprintf "allocates a %s" c.cname) ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
              (CFunc (Printf.sprintf "snakehead::exception_with<snakehead::%s>" c.cname))) (TClass c) loc xs
 
@@ -5814,8 +5814,16 @@ and init_sets_args (c : cls) =
         | Some b -> (match find_method b "__init__" with None -> true | Some _ -> init_sets_args b)
         | None -> false)
 
+(* A value kept in an exception's args, which the exception's text shows: a dataclass's __repr__ is
+   generated where it can be *)
+and shown_in_args (x : expr) =
+  match x.ty with
+  | TClass _ | TOptional (TClass _) | TUnion _ -> (try printable_check ~try_:true x.loc x.ty with Syntax.Diag.Error _ -> ())
+  | _ -> ()
+
 (* A value kept in an exception's args (a tuple[Any, ...]): boxed, so of a type an Any holds *)
 and exception_arg (x : expr) =
+  shown_in_args x;
   match unboxable x.ty with
   | Some why -> error x.loc "an exception's args hold Any values: a %s cannot be one yet (%s)" (ty_name x.ty) why
   | None -> to_any x.loc x
@@ -6176,7 +6184,7 @@ and construct fs loc (c : cls) args kws =
         ~hint:"call super().__init__(...) in its __init__ with the arguments args should hold, or pass a value an Any can hold"
         "%s's args stay () here: its argument %s is a %s, which an Any cannot hold yet, so it is not kept in args as CPython keeps it (str(e), repr(e) and e.args differ)"
         c.cname p.pname (ty_name x.ty)
-    | None -> Hashtbl.replace exception_sites site (Leading k)
+    | None -> List.iter (fun (_, x) -> shown_in_args x) firsts; Hashtbl.replace exception_sites site (Leading k)
   end;
   mk (Call (Ctor (c, site), xs, order)) (TClass c) loc
 

@@ -698,9 +698,10 @@ let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
     dunders_raises (cmp_dunders op) a
   | _ -> []
 
-(* The __str__ and __repr__ methods of the program's exception classes, when the program makes an
-   exception whose args may hold another (`raise B(e)`), whose text is part of the first one's;
-   [] when it makes none. Lifetime: one program (raises_and_fails). *)
+(* The classes whose objects the args of an exception the program makes may hold (`raise B(e)`,
+   ValueError(node)), and the __str__ and __repr__ methods of theirs, which the text of that exception
+   calls: str(e) shows its args. Lifetime: one program (raises_and_fails). *)
+let held_classes : cls list ref = ref []
 let held_texts : meth list ref = ref []
 
 let rec holds_any = function
@@ -712,22 +713,33 @@ let rec holds_any = function
 
 let note_held_texts (bodies : stmt list list) =
   let is_exc (c : cls) = subclass c Exceptions.base_exc in
-  let holds (x : expr) = holds_any x.ty || List.exists is_exc (classes_in x.ty) in
-  let made (x : expr) = match x.e with
-    | Call (Ctor (c, _), xs, _) -> is_exc (generic_of c) && List.exists holds xs
-    | _ -> false in
-  let found = List.exists (List.exists (exists_stmt (fun s ->
-      (match s.s with BaseInit (m, xs, _) -> is_exc m.mcls && List.exists holds xs | _ -> false)
-      || List.exists (exists_expr made) (stmt_exprs s)))) bodies in
-  held_texts :=
-    if not found then []
-    else List.concat_map (fun (k : cls) ->
-        if k.cbuiltin || not (is_exc k) then [] else List.filter (fun (m : meth) -> m.mname = "__str__" || m.mname = "__repr__") k.methods) !all_classes
+  let held = ref [] and any = ref false in
+  let arg (x : expr) =
+    let x = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> x in
+    if holds_any x.ty then any := true else List.iter (fun c -> if not (List.memq c !held) then held := c :: !held) (classes_in x.ty) in
+  let made (x : expr) = match (x.e, x.ty) with
+    | Call (Ctor (c, _), xs, _), _ when is_exc (generic_of c) -> List.iter arg xs
+    (* a built-in exception, or BaseException.__init__ (its first argument: self) *)
+    | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, xs, _), TClass c when is_exc c -> List.iter arg xs
+    | Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, _ :: xs, _), _ -> List.iter arg xs
+    | _ -> () in
+  let rec block b = List.iter (iter_stmt (fun s ->
+      (match s.s with BaseInit (m, xs, _) when is_exc m.mcls -> List.iter arg xs | _ -> ());
+      List.iter (iter_expr (fun x -> made x; match x.e with Comp (b, _) -> block b | _ -> ())) (stmt_exprs s))) b in
+  List.iter block bodies;
+  held_classes := List.filter (fun (k : cls) -> not k.cbuiltin && (!any || List.exists (subclass k) !held)) !all_classes;
+  held_texts := List.concat_map (fun (k : cls) -> List.filter (fun (m : meth) -> m.mname = "__str__" || m.mname = "__repr__") k.methods) !held_classes
+
+(* Whether the text of an exception shows objects of [c] by the __repr__ @dataclass generates: not
+   where that may raise RecursionError, which the use of the text does not test for. *)
+let held_by_generated (c : cls) =
+  List.memq (generic_of c) !held_classes
+  && not (List.exists (fun k -> is_recursive_generated k "__repr__") (classes_in (TClass c)))
 
 (* str(e) or repr(e) of an exception by its args (Builtins.exc_text), where a class of the program
    below the static one, in whichever module, has its own __str__ or __repr__: the methods the
    runtime then finds by the object's class (snakehead::exception_own_str); and those of the
-   exceptions its args may hold (held_texts). *)
+   objects its args may hold (held_texts). *)
 let exception_texts (e : expr) : meth list =
   match e.e with
   | Call (Builtin { info = { bcall = CFunc ("snakehead::exception_str" | "snakehead::exception_repr" | "snakehead::exception_str_or_none"

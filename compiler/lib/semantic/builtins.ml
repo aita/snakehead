@@ -26,6 +26,9 @@ let rec printable_check ?(try_ = false) (loc : A.loc) (t : ty) =
      every module is checked *)
   match List.filter (fun (c : cls) -> c.dataclass) (classes_in_ty [] t) with
   | [] -> printable_now ~try_ loc t
+  | cs when try_ ->
+    Closed_world.check ("try to print:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
+      (fun () -> try printable_now ~try_ loc t with Syntax.Diag.Error _ -> ())
   | cs ->
     Closed_world.check ("print:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
       (fun () -> printable_now ~try_ loc t)
