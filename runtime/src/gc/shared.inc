@@ -54,7 +54,7 @@ struct Bits {
     /* test mode (verify_shared_mark()): smark, set aside */
     std::uint64_t *saved;
     /* T7's locks, a byte for each cell (shared.hpp, lock_byte()) */
-    std::atomic<std::uint8_t> locks[page_size / alignment];
+    std::atomic<LockWord> locks[page_size / alignment];
 };
 
 constinit std::atomic<bool> shared_marking{false};
@@ -202,7 +202,7 @@ struct Shared {
     detail::Stack grey;
     /* concurrent marking (shared_mark_some()), where several threads trace: grey is their
      * pool, under this lock, with the arrays partway traced and where each goes on */
-    std::atomic<std::uint8_t> pool{lock_free};
+    std::atomic<LockWord> pool{lock_free};
     Partway *partway = nullptr;
     std::uint32_t tracers = 0;
     std::uint64_t sweep_number = 0;

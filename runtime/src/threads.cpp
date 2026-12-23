@@ -1054,7 +1054,7 @@ void timed_change(const void* p) noexcept
 // the operation: who has it does several meanwhile), then the parking lot.
 // Three threads that write and two that read one object's containers, on 4 cores: 2.9 s before, 1.0 to 1.6 s
 // with these two numbers, the best of those tried.
-void lock_wait(std::atomic<std::uint8_t>& b) noexcept
+void lock_wait(std::atomic<LockWord>& b) noexcept
 {
     constexpr int most_tries = 10, longest_wait = 128;
     for (int waits = 1, tries = 0; tries < most_tries; ++tries) {
@@ -1062,20 +1062,33 @@ void lock_wait(std::atomic<std::uint8_t>& b) noexcept
             spin_pause();
         if (waits < longest_wait)
             waits *= 2;
-        std::uint8_t was = lock_free;
-        if (b.load(std::memory_order_relaxed) == lock_free
-            && b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed))
+        LockWord was = b.load(std::memory_order_relaxed);
+        if ((was & lock_state) == lock_free
+            && b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed))
             return;
     }
-    while (b.exchange(lock_waited, std::memory_order_acquire) != lock_free)
-        (void)threading::park(b, lock_waited, nullptr, false);
+    for (LockWord was = b.load(std::memory_order_relaxed);;) {
+        const LockWord waited = (was & ~lock_state) | lock_waited;
+        if (was != waited && !b.compare_exchange_weak(was, waited, std::memory_order_acquire, std::memory_order_relaxed))
+            continue;
+        if ((was & lock_state) == lock_free)
+            return;
+        (void)threading::park(b, waited, nullptr, false);
+        was = b.load(std::memory_order_relaxed);
+    }
 }
 
-void lock_wake(std::atomic<std::uint8_t>& b) noexcept { threading::unpark(&b, false); }
-
-std::atomic<std::uint8_t>& global_lock(const void* p) noexcept
+void read_again_after(int tries) noexcept
 {
-    static std::atomic<std::uint8_t> locks[64];
+    for (int i = 0, n = 1 << (tries < 8 ? tries - 1 : 7); i < n; ++i)
+        spin_pause();
+}
+
+void lock_wake(std::atomic<LockWord>& b) noexcept { threading::unpark(&b, false); }
+
+std::atomic<LockWord>& global_lock(const void* p) noexcept
+{
+    static std::atomic<LockWord> locks[64];
     return locks[(reinterpret_cast<std::uintptr_t>(p) >> 3) % 64];
 }
 #endif

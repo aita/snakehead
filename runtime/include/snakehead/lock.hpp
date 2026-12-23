@@ -28,24 +28,28 @@ inline constexpr bool atomic_operations = true;
 
 namespace detail {
 // (the values of snakehead/gc/shared.hpp, whose collector takes the byte too: threads.cpp checks it)
-inline constexpr std::uint8_t lock_free = 0, lock_held = 1, lock_waited = 2;
-SNAKEHEAD_COLD void lock_wait(std::atomic<std::uint8_t>& b) noexcept;   // threads.cpp
-SNAKEHEAD_COLD void lock_wake(std::atomic<std::uint8_t>& b) noexcept;
-SNAKEHEAD_INLINE void lock_take(std::atomic<std::uint8_t>& b) noexcept
+using LockWord = std::uint32_t;
+inline constexpr LockWord lock_free = 0, lock_held = 1, lock_waited = 2, lock_state = 3, lock_count = 4;
+SNAKEHEAD_COLD void lock_wait(std::atomic<LockWord>& b) noexcept;   // threads.cpp
+// (a read without the lock that met a change: a pause that grows with the tries)
+SNAKEHEAD_COLD void read_again_after(int tries) noexcept;
+SNAKEHEAD_COLD void lock_wake(std::atomic<LockWord>& b) noexcept;
+SNAKEHEAD_INLINE void lock_take(std::atomic<LockWord>& b) noexcept
 {
-    std::uint8_t was = lock_free;
-    if (!b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed)) [[unlikely]]
+    LockWord was = b.load(std::memory_order_relaxed);
+    if ((was & lock_state) != lock_free || !b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed)) [[unlikely]]
         lock_wait(b);
 }
-SNAKEHEAD_INLINE void lock_drop(std::atomic<std::uint8_t>& b) noexcept
+SNAKEHEAD_INLINE void lock_drop(std::atomic<LockWord>& b) noexcept
 {
-    if (b.exchange(lock_free, std::memory_order_release) == lock_waited) [[unlikely]]
+    const LockWord free = (b.load(std::memory_order_relaxed) & ~lock_state) + lock_count;
+    if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
         lock_wake(b);
 }
 // Whether another thread may reach the object p points into.
 SNAKEHEAD_INLINE bool shared_now(const void* p) noexcept { return snakehead::gc::shared_at(p); }
 // The lock of a module variable of several words, which is in no heap: one of a few, by address.
-std::atomic<std::uint8_t>& global_lock(const void* p) noexcept;
+std::atomic<LockWord>& global_lock(const void* p) noexcept;
 }  // namespace detail
 
 // The lock of the object p points into (its start, or a member's address), while it lives.
@@ -68,7 +72,7 @@ public:
     SNAKEHEAD_INLINE bool taken() const noexcept { return b_ != nullptr; }
 
 private:
-    std::atomic<std::uint8_t>* b_;
+    std::atomic<detail::LockWord>* b_;
 };
 
 // The locks of two objects, in address order; one when they are the same object.
@@ -97,8 +101,8 @@ public:
     LockedPair& operator=(const LockedPair&) = delete;
 
 private:
-    std::atomic<std::uint8_t>* a_;
-    std::atomic<std::uint8_t>* b_;
+    std::atomic<detail::LockWord>* a_;
+    std::atomic<detail::LockWord>* b_;
 };
 namespace detail {
 #if defined(SNAKEHEAD_PAUSE_REPORT)

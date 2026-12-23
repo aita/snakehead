@@ -121,15 +121,16 @@ Status end_if_owed(Heap &h, std::uint32_t *owed) noexcept
 std::atomic<LockWaitFn> g_lock_wait{nullptr};
 std::atomic<LockWakeFn> g_lock_wake{nullptr};
 
-bool take_lock(std::atomic<std::uint8_t> &b) noexcept
+bool take_lock(std::atomic<LockWord> &b) noexcept
 {
-    std::uint8_t was = lock_free;
-    return b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed);
+    LockWord was = b.load(std::memory_order_relaxed);
+    return (was & lock_state) == lock_free && b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed);
 }
 
-void drop_lock(std::atomic<std::uint8_t> &b) noexcept
+void drop_lock(std::atomic<LockWord> &b) noexcept
 {
-    if (b.exchange(lock_free, std::memory_order_release) == lock_waited)
+    const LockWord free = (b.load(std::memory_order_relaxed) & ~lock_state) + lock_count;
+    if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited)
         if (const LockWakeFn wake = g_lock_wake.load(std::memory_order_acquire))
             wake(b);
 }
@@ -378,7 +379,7 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
         Bits *b = bits_of(c.page);
         if (test_bit(b->traced, c))
             continue;
-        std::atomic<std::uint8_t> &lock = b->locks[c.index];
+        std::atomic<LockWord> &lock = b->locks[c.index];
         if (!take_lock(lock)) {
             if (from != 0)
                 push_partway(&stalled, o, from);
@@ -513,7 +514,7 @@ bool shared_sweep(std::uint32_t pages) noexcept
     return done;
 }
 
-std::atomic<std::uint8_t> *detail::lock_byte_slow(const void *p, std::uint16_t e) noexcept
+std::atomic<LockWord> *detail::lock_byte_slow(const void *p, std::uint16_t e) noexcept
 {
     if ((e & cont_bit) != 0) {
         /* inside a run of pages after its first: the run's one object */

@@ -298,7 +298,7 @@ shared" holds until this thread next runs code that may publish the object.
 2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
-## 10. Reads without the lock (a trial first; not built)
+## 10. Reads without the lock (tried; not built)
 
 **The question.** Each operation of a shared container takes its lock, a read too. The lock's cache line
 then goes from core to core at each one, so threads that only read slow each other down. What does a read
@@ -370,8 +370,36 @@ retry; what walks a whole container keeps its copy under the lock.
 an atomic load are enough, as in CPython without its global lock. It is as fast, needs no wider word, and does for
 a list only: a dict's lookup reads several words that belong together.
 
-**Next.** The version, for the five reads, lists first (`xs[i]`, `len`), then dicts (`d[k]`, `get`, `in`), after
-0.3's other work. First a trial in the runtime itself, on `xs[i]` and `len` alone, that ends with figures: the
-same table on real code, one thread's cost, and the memory of a program with many shared pages. Only then
-the rest is built, or not. Not known yet: the figures on ARM, where the fences cost more, and with more
-than 4 cores.
+**The trial**, in the runtime: `xs[i]` of elements of one word, and `len(xs)`, with the lock's word as above; compiled
+code, 4 cores (x86-64), clang 18, `--release --no-debug`, a list of 1000 ints that all threads read and write at random
+places. Nanoseconds an operation in each thread, the loop around it taken off, best of three, the range
+of two passes or more; the machine's noise is 20 to 30% with 4 threads.
+
+| | threads | lock | version |
+|---|---|---|---|
+| `xs[i]`, no writes | 1 | 19-22 | 4-6 |
+| | 2 | 95-112 | 5-7 |
+| | 4 | 237-280 | 8 |
+| 1% writes | 1 | 18-19 | 7-8 |
+| | 4 | 242-280 | 37-43 |
+| 10% writes | 1 | 17-19 | 6-7 |
+| | 2 | 99-114 | 15-69 |
+| | 4 | 286-309 | 210-217 |
+| 50% writes | 4 | 325-359 | 419-448 |
+| `len(xs)`, 4 threads | 4 | 236-264 | 5 |
+
+- The model was right for reads alone and for one thread, and too kind once there are writes: at 1% it said 10
+  times, it is 6 to 7; at 10% it said 2.7, it is 1.4. At 50% the version is a fifth slower.
+- A read that meets a change must wait and look again, with pauses that grow, not take the lock after a few tries:
+  that is a change to the word too, and made the other readers fail (1% writes: 63-85 ns).
+- `len` needs the count as well: an assignment to the list writes its length twice, 0 in between.
+- **Memory** is less than feared: a million promoted objects in a list take 48 MB, 45 with a byte for each lock; five
+  million 282 and 270 MB. The array of words is 16 KiB a page, of which cells of 32 bytes
+  touch half.
+- **Right**: a thread that grows, shrinks and assigns the list while three read it: no wrong value in release, under
+  ThreadSanitizer, and with a collection at every safe point under AddressSanitizer.
+- **Not done in the trial**: `reverse()` and `sort()` write their elements plainly; elements of several words (a
+  union, a tuple) take the lock.
+
+**To decide**: whether to build it. It is worth it for tables that are read and seldom written, and for one thread
+that works on a shared object (3 to 4 times); not for data that all threads change.

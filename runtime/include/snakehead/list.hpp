@@ -163,6 +163,20 @@ public:
     }
     SNAKEHEAD_NOINLINE Int size_shared() const
     {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && !defined(TRIAL_LOCKED)
+        // (one word, but a change may write it twice: an assignment empties the list first)
+        if (const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_))
+            for (int tries = 0; tries < 12; ++tries) {
+                if (tries > 0) [[unlikely]]
+                    detail::read_again_after(tries);
+                const detail::LockWord before = lock->load(std::memory_order_acquire);
+                if ((before & detail::lock_state) != detail::lock_free)
+                    continue;
+                const std::size_t n = o_->items.size_now();
+                if (lock->load(std::memory_order_relaxed) == before)
+                    return Int::of_size(n);
+            }
+#endif
         const Locked hold(o_);
         return Int::of_size(o_->items.size());
     }
@@ -204,6 +218,28 @@ public:
     SNAKEHEAD_NOINLINE T at_shared(std::int64_t at) const
     {
         std::int64_t n;
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && !defined(TRIAL_LOCKED)
+        if constexpr (detail::one_word<typename Slot::type>) {
+            const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_);
+            for (int tries = 0; lock != nullptr && tries < 12; ++tries) {
+                if (tries > 0) [[unlikely]]
+                    detail::read_again_after(tries);
+                const detail::LockWord before = lock->load(std::memory_order_acquire);
+                if ((before & detail::lock_state) != detail::lock_free)
+                    continue;
+                const auto* const data = o_->items.data_now();
+                n = static_cast<std::int64_t>(o_->items.size_now());
+                if (lock->load(std::memory_order_acquire) != before)   // (the two are of one moment: i is inside the block)
+                    continue;
+                const std::int64_t i = at < 0 ? at + n : at;
+                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                    fault_index(at, n);
+                typename Slot::type v = detail::load_word_after(data[i]);
+                if (lock->load(std::memory_order_relaxed) == before)
+                    return Slot::get(v);
+            }
+        }
+#endif
         {
             const Locked hold(o_);
             n = static_cast<std::int64_t>(o_->items.size());
@@ -235,7 +271,7 @@ public:
             if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
                 T& slot = Slot::get(o_->items[static_cast<std::size_t>(i)]);
                 detail::dropping(slot);
-                slot = std::move(value);
+                o_->items.write_item(&o_->items[static_cast<std::size_t>(i)], typename Slot::type(std::move(value)));
                 return;
             }
         }

@@ -861,6 +861,16 @@ SNAKEHEAD_NOINLINE void store_marking(T& f, W w) noexcept
     shade_dropped(*std::launder(reinterpret_cast<const T*>(bytes)));
 }
 #endif
+// the same, with acquire for a number too: the read of the count beside the lock comes after it
+template <class T>
+SNAKEHEAD_INLINE T load_word_after(const T& f) noexcept
+{
+    using W = typename WordOf<sizeof(T)>::type;
+    const W w = word_ref(*reinterpret_cast<W*>(const_cast<T*>(&f))).load(std::memory_order_acquire);
+    alignas(T) unsigned char bytes[sizeof(T)];
+    std::memcpy(bytes, &w, sizeof(T));
+    return *std::launder(reinterpret_cast<const T*>(bytes));
+}
 template <class T>
 SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept
 {
@@ -949,7 +959,7 @@ SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if constexpr (!detail::one_word<T>) {
-        std::atomic<std::uint8_t>& b = detail::global_lock(&f);
+        std::atomic<detail::LockWord>& b = detail::global_lock(&f);
         detail::lock_take(b);
         const T v = f;
         detail::lock_drop(b);
@@ -963,7 +973,7 @@ SNAKEHEAD_INLINE void store_global(T& f, std::type_identity_t<T> v) noexcept
 {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if constexpr (!detail::one_word<T>) {
-        std::atomic<std::uint8_t>& b = detail::global_lock(&f);
+        std::atomic<detail::LockWord>& b = detail::global_lock(&f);
         detail::lock_take(b);
         f = std::move(v);
         detail::lock_drop(b);
@@ -1129,11 +1139,11 @@ public:
         if (size_ == capacity_)
             grow(size_ + 1);
         publish(&copy, &copy + 1);
-        ::new (static_cast<void*>(data_ + size_)) T(copy);
-        ++size_;
+        write_item(data_ + size_, copy);
+        write_size(size_ + 1);
     }
-    void pop_back() { --size_; }
-    void clear() { size_ = 0; }
+    void pop_back() { write_size(size_ - 1); }
+    void clear() { write_size(0); }
     T* insert(T* pos, const T& v)
     {
         const auto at = static_cast<std::size_t>(pos - data_);
@@ -1160,19 +1170,16 @@ public:
             if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
                 move_items(data_ + at + n, data_ + at, size_ - at);
                 move_items(data_ + at, first, n);
-                size_ += n;
+                write_size(size_ + n);
                 return;
             }
         }
         // from the top down: slots past the old end are made, the others assigned
         for (std::size_t k = size_ + n; k-- > at;) {
             const T& from = k >= at + n ? data_[k - n] : first[static_cast<std::ptrdiff_t>(k - at)];
-            if (k >= size_)
-                ::new (static_cast<void*>(data_ + k)) T(from);
-            else
-                data_[k] = from;
+            write_item(data_ + k, from);
         }
-        size_ += n;
+        write_size(size_ + n);
     }
     T* erase(T* pos)
     {
@@ -1181,8 +1188,8 @@ public:
             move_items(data_ + at, data_ + at + 1, size_ - at - 1);
         else
             for (std::size_t k = at; k + 1 < size_; k++)
-                data_[k] = data_[k + 1];
-        --size_;
+                write_item(data_ + k, data_[k + 1]);
+        write_size(size_ - 1);
         return data_ + at;
     }
     template <class Pred>
@@ -1192,10 +1199,10 @@ public:
         for (std::size_t k = 0; k < size_; k++)
             if (!dead(data_[k])) {
                 if (kept != k)
-                    data_[kept] = data_[k];
+                    write_item(data_ + kept, data_[k]);
                 ++kept;
             }
-        size_ = kept;
+        write_size(kept);
     }
     template <class It>
     void assign(It first, It last)
@@ -1205,28 +1212,31 @@ public:
             assign(copy.data(), copy.data() + copy.size());
             return;
         }
-        size_ = 0;
+        write_size(0);
         reserve(static_cast<std::size_t>(std::distance(first, last)));
         publish(first, last);
         if constexpr (by_bytes && std::is_pointer_v<It>) {
             if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
-                size_ = static_cast<std::size_t>(last - first);
-                move_items(data_, first, size_);
+                move_items(data_, first, static_cast<std::size_t>(last - first));
+                write_size(static_cast<std::size_t>(last - first));
                 return;
             }
         }
+        std::size_t at = 0;
         for (It x = first; x != last; ++x)
-            ::new (static_cast<void*>(data_ + size_++)) T(*x);
+            write_item(data_ + at++, *x);
+        write_size(at);
     }
     void assign(std::size_t n, const T& v)
     {
         const T copy = v;
-        size_ = 0;
+        write_size(0);
         reserve(n);
         if (n != 0)
             publish(&copy, &copy + 1);
         for (std::size_t k = 0; k < n; k++)
-            ::new (static_cast<void*>(data_ + size_++)) T(copy);
+            write_item(data_ + k, copy);
+        write_size(n);
     }
 
     // the block, and the elements' pointer into it, which a moving collector's update of
@@ -1252,12 +1262,54 @@ public:
         other.publish_all();
     }
 
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    // What a read without the holder's lock loads (list::at_shared): each by itself; that they belong
+    // together the count beside the lock says.
+    const T* data_now() const { return reinterpret_cast<const T*>(word_ref(const_cast<std::uintptr_t&>(reinterpret_cast<const std::uintptr_t&>(data_))).load(std::memory_order_acquire)); }
+    std::size_t size_now() const { return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire); }
+#endif
+
+    // An element and the length written, for a read without the lock to see one value or the other.
+    void write_item(T* at, const T& v)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (one_word<T>) {
+            using W = typename WordOf<sizeof(T)>::type;
+            W w;
+            std::memcpy(&w, static_cast<const void*>(&v), sizeof w);
+            word_ref(*reinterpret_cast<W*>(at)).store(w, std::memory_order_release);
+            return;
+        }
+#endif
+        ::new (static_cast<void*>(at)) T(v);
+    }
+    void write_size(std::size_t n)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        word_ref(size_).store(n, std::memory_order_release);
+#else
+        size_ = n;
+#endif
+    }
+
 private:
     // Elements whose copy is a copy of their bytes (an int, a str, an object, a pair of them)
     // are moved in one go. (A std::pair's assignment is its own, but its copy constructor is not.)
     static constexpr bool by_bytes = std::is_trivially_copy_constructible_v<T>;
-    static void move_items(T* to, const T* from, std::size_t n)
+    void move_items(T* to, const T* from, std::size_t n)
     {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (one_word<T>)
+            if (to >= data_ && to < data_ + capacity_ && shared_now(this)) [[unlikely]] {   // (read without the lock)
+                if (to <= from)
+                    for (std::size_t k = 0; k < n; ++k)
+                        write_item(to + k, from[k]);
+                else
+                    for (std::size_t k = n; k-- > 0;)
+                        write_item(to + k, from[k]);
+                return;
+            }
+#endif
         if (n != 0)
             std::memmove(static_cast<void*>(to), static_cast<const void*>(from), n * sizeof(T));
     }
@@ -1314,7 +1366,11 @@ private:
             for (std::size_t k = 0; k < size_; k++)
                 ::new (static_cast<void*>(data + k)) T(data_[k]);
         buffer_ = reinterpret_cast<Object*>(block);
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        word_ref(reinterpret_cast<std::uintptr_t&>(data_)).store(reinterpret_cast<std::uintptr_t>(data), std::memory_order_release);
+#else
         data_ = data;
+#endif
         capacity_ = capacity;
     }
     T* data_ = nullptr;

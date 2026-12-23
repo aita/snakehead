@@ -603,16 +603,20 @@ void release_root_cell(RootCell *cell, bool own) noexcept;
 /* The byte's values, and the runtime's two functions for a thread that has to wait for
  * one: wait() returns with the byte taken; wake() lets one waiter go, when the byte let
  * go was lock_waited. The collector calls them (none set: it tries again until it has it). */
-inline constexpr std::uint8_t lock_free = 0, lock_held = 1, lock_waited = 2;
-using LockWaitFn = void (*)(std::atomic<std::uint8_t> &byte) noexcept;
-using LockWakeFn = void (*)(std::atomic<std::uint8_t> &byte) noexcept;
+using LockWord = std::uint32_t;
+inline constexpr LockWord lock_free = 0, lock_held = 1, lock_waited = 2;
+/* The word's lowest two bits are the state; the rest counts how often the lock was let go, so that a
+ * read that took no lock knows whether a change came between. */
+inline constexpr LockWord lock_state = 3, lock_count = 4;
+using LockWaitFn = void (*)(std::atomic<LockWord> &byte) noexcept;
+using LockWakeFn = void (*)(std::atomic<LockWord> &byte) noexcept;
 void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept;
 
 namespace detail {
-std::atomic<std::uint8_t> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;
+std::atomic<LockWord> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;
 }  // namespace detail
 
-SNAKEHEAD_GC_INLINE std::atomic<std::uint8_t> *lock_byte(const void *p) noexcept
+SNAKEHEAD_GC_INLINE std::atomic<LockWord> *lock_byte(const void *p) noexcept
 {
     const std::uint16_t e = detail::entry_of(p);
     if (detail::nothing_shared(e)) [[likely]]
