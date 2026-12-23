@@ -715,7 +715,7 @@ and stmt_raises_ (s : stmt) =
 let rec has_checked_read (e : expr) =
   match e.e with
   | Field (o, _, f) when checked o f -> true
-  | Comp (b, _) -> List.exists has_checked_read (block_exprs b)
+  | Comp (b, _) -> List.exists has_checked_read (own_exprs b)
   | _ -> List.exists has_checked_read (children e)
 
 let rec expr_fails (e : expr) =
@@ -1378,7 +1378,7 @@ let raises_and_fails (p : program) =
      | Comp (b, _) -> List.iter sites_s b   (* a comprehension's loops *)
      | _ -> ());
     List.iter sites_e (children x)
-  and sites_s (s : stmt) = List.iter sites_e (stmt_exprs s); List.iter (List.iter sites_s) (sub_blocks s) in
+  and sites_s (s : stmt) = List.iter sites_e (stmt_exprs s); List.iter (List.iter sites_s) (stmt_blocks s) in
   List.iter (fun (f : func) -> List.iter sites_s f.body) funcs;
   List.iter (fun (me : meth) -> List.iter sites_s me.mbody) meths;
   (* functions on a cycle of the call graph count their depth (4.3): a callee is what a call

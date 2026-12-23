@@ -10500,8 +10500,8 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
                 else note_use ~import:false (later_text who "uses" u.tu_name u.tu_line)
               end) (W.uses_in_scope md loc) in
       let rec body who (b : stmt list) =
-        List.iter (iter_stmt (stmt_ops who)) b;
-        List.iter (expr ~direct:false who) (block_exprs b)
+        List.iter (iter_own_stmt (stmt_ops who)) b;
+        List.iter (expr ~direct:false who) (own_exprs b)
       (* a function's or a method's body: its own imports run the modules they import *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in

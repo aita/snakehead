@@ -196,8 +196,7 @@ let analyse (body : stmt list) : body_result =
       blocks (f <> []) (List.map (fun h -> h.hbody) hs @ [ o ]);
       blocks false [ f ]
     | With _ -> blocks true (stmt_blocks s)
-    | _ -> blocks false (stmt_blocks s));
-    blocks false (List.concat_map comp_blocks (stmt_exprs s))
+    | _ -> blocks false (stmt_blocks s))   (* (a comprehension's: ex has walked them) *)
   in
   st_ref := st;
   List.iter (st false) body;
