@@ -662,12 +662,23 @@ let init_of fx (x : expr) : C.init =
   init
 
 (* A method overriding a virtual function of a base (a host class's or the program's), or the
-   default ne_ of a class above (Hir.ne_defaults), which C++ wants marked so once any member of
+   default ne_, str_ or format_ of a class above (Hir.ne_defaults, cls.dstr, cls.dfmt), which C++ wants marked so once any member of
    the class is (-Winconsistent-missing-override). *)
 let overrides_host (c : cls) (me : meth) =
   match Option.bind c.base (fun b -> find_method b me.mname) with
   | Some bm -> bm.mvirtual
-  | None -> me.mname = "__ne__" && (match c.base with Some b -> find_ne_default b <> None | None -> false)
+  | None ->
+    let rec default_above (k : cls option) =
+      match k with
+      | None -> false
+      | Some k ->
+        let virt used (d : meth option) = used && (match d with Some d -> d.mvirtual | None -> false) in
+        (match me.mname with
+         | "__str__" -> virt k.dstr_used k.dstr
+         | "__format__" -> virt k.dfmt_used k.dfmt
+         | _ -> false) || default_above k.base in
+    if me.mname = "__ne__" then (match c.base with Some b -> find_ne_default b <> None | None -> false)
+    else default_above c.base
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
@@ -966,6 +977,19 @@ let repr_method (c : cls) : C.member =
             body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
 
+(* A __repr__ written below a dataclass that generates its own: the generated repr_ is const and
+   a written one is not, so the written one overrides it through a const member of the topmost class
+   with one, which calls the one the object's class has. *)
+let written_repr_override (c : cls) : C.member list =
+  if repr_above c && List.exists (fun (m : meth) -> m.mname = "__repr__") c.methods
+     && (match c.base with Some b -> find_method b "__repr__" = None | None -> false) then
+    [ C.MBlank;
+      C.MFunc { comment = [ "(overrides the __repr__ @dataclass generates above)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
+                qual = " const override"; inits = [];
+                body = [ C.s (C.Return (Some (C.Call (C.Arrow (C.Call (C.Id ("const_cast<" ^ cls_cpp c ^ "*>"), [ C.Id "this" ]), "repr_"), [])))) ];
+                fsrc = None; prefix = "" } ]
+  else []
+
 (* The default __ne__ of [c] (Hir.ne_defaults): object's, not eq_ (snakehead::default_ne),
    virtual, with the parameter of the __ne__ below that overrides it. *)
 let default_ne_method (c : cls) : C.member list =
@@ -1227,6 +1251,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ reflects_marker c
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
+         @ written_repr_override c
          @ default_text_methods c
          @ default_ne_method c
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
