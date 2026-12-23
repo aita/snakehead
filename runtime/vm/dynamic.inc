@@ -2634,12 +2634,12 @@ Word dyn_getattr(Word v, std::string_view name)
     snakehead::dyn::attribute_error(to_any(v), name);
 }
 
-void dyn_setattr(Word v, std::string_view name, Word x)
+void dyn_setattr(Word v, std::string_view name, Word x, bool any = false)
 {
     if (const VClass* c = script_class(v)) {
-        if (c->frozen)
+        if (c->frozen && !any)
             throw_text<FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
-        if (snakehead::dyn::collections_class(to_any(v), "NamedTupleBase"))
+        if (!any && snakehead::dyn::collections_class(to_any(v), "NamedTupleBase"))
             throw_text<AttributeError>("can't set attribute");
         const int i = field_of(c, name);
         if (i >= 0) {
@@ -4572,6 +4572,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
         if (n == 1 && any_kind(x[0]) == A_OBJ && is_frozenset_object(x[0].p))
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
+    }
+    if (name == "__store__") {   // (y, name, value): setattr() of a copy's field, a frozen object's too
+        dyn_setattr(x[0], as_str(x[1]).view(), x[2], true);
+        return wp(nullptr);
     }
     if (name == "__clone__") {
         const VClass* c = script_class(x[0]);

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 # A frozen dataclass of dynamic code: an object an untyped name holds, compared and hashed by its fields.
+import copy
 from dataclasses import FrozenInstanceError, dataclass
+from typing import NamedTuple
 
 
 @dataclass(frozen=True)
@@ -23,6 +25,11 @@ class Q:
 class R:
     name: str
     n: int = 0
+
+
+class N(NamedTuple):
+    a: P
+    b: object
 
 
 def total(q):
@@ -51,3 +58,13 @@ def main():
 
 
 main()
+
+
+def copies():
+    p = Q("a", P(3))
+    n = N(P(1), [P(2)])
+    c = copy.deepcopy(n)
+    print(copy.copy(p), copy.deepcopy(p), c, c.b is n.b, c == n)
+
+
+copies()

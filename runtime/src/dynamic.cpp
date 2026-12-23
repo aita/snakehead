@@ -1884,17 +1884,17 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
 }
 
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
-bool object_setattr(const Any& v, std::string_view name, const Any& x)
+bool object_setattr(const Any& v, std::string_view name, const Any& x, bool any = false)
 {
     if (!has_table(v))
         return false;
-    for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+    for (const Descriptor* d = any ? nullptr : v.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_frozen) != 0) {
             const std::string text = "cannot assign to field '" + std::string(name) + "'";
             raise(exception_of<FrozenInstanceError>(text.data(), text.size()));
             return true;
         }
-    if (collections_class(v, "NamedTupleBase"))
+    if (!any && collections_class(v, "NamedTupleBase"))
         fault(FaultKind::AttributeError, "can't set attribute");
     if (const Field* f = find_field(v, name)) {
         if (f->set == nullptr)
@@ -4390,6 +4390,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (n == 1 && is_frozenset(x[0]))
             return x[0];
         return Any::of_object(&frozenset_desc, n == 0 ? new_set() : set_of(x[0]));
+    }
+    if (name == "__store__") {   // (y, name, value): setattr() of a copy's field, a frozen object's too
+        if (!object_setattr(x[0], str_of(x[1]).view(), x[2], true))
+            attribute_error(x[0], str_of(x[1]).view());
+        return Any();
     }
     if (name == "__clone__") {
         if (x[0].type() == &PlainObject::descriptor)
