@@ -5,4 +5,5 @@ grow: accepted, raise set verified
 names: accepted, raise set verified
 main: accepted, raise set verified
 Box.__init__: accepted, raise set verified, pure verified
+class Box: every field set before it is read, verified
 formal: 7 accepted (7 raise sets, 7 frame placements verified), 0 rejected, 0 outside the slice

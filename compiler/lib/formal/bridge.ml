@@ -2403,8 +2403,114 @@ let check (p : program) : (unit_ * verdict * effects) list =
       | Some i, (Accepted _ | Partial _) -> (u, v, effects i u)
       | _, (Accepted _ | Partial _ | Rejected | Left_out _) -> (u, v, { level = None; no_alloc = None; breaks = [] })) all
 
+(* -- fields read before they are set (Unset.v) --------------------------------------- *)
+
+(* What making an object of [c] does to its fields: the __init__ of its class (its bases' inside
+   it), or a dataclass's generated one and its __post_init__. An expression that uses `self`
+   but to read a field of it lets other code have the object (`x = self` too). A function that
+   captures `self`, stored in a field of `self`, has it only once that field is read. *)
+let construction (c : cls) (number : string -> int) : F.cmd =
+  let seq l = List.fold_right (fun a b -> match[@warning "-4"] a, b with F.Skip, x | x, F.Skip -> x | _ -> F.Seq (a, b)) l F.Skip in
+  let script (b : cls option) = match b with Some b when not b.cbuiltin && b.chost = None -> Some (generic_of b) | _ -> None in
+  let own_function (x : expr) = match[@warning "-4"] x.e with Closure f -> f.captures_self <> None | _ -> false in
+  let holders =
+    List.concat_map (fun (k : cls) -> match Semantic.Unset.own_init k with
+        | None -> []
+        | Some m ->
+          let l = ref [] in
+          List.iter (iter_stmt (fun (s : stmt) -> match[@warning "-4"] s.s with
+              | SetField ({ e = Self; _ }, _, f, x) when own_function x -> l := f.fname :: !l
+              | _ -> ())) m.mbody;
+          !l) (Semantic.Unset.chain c) in
+  let expr (x : expr) =
+    let reads = ref [] in
+    iter_expr (fun (y : expr) -> match[@warning "-4"] y.e with
+        | Field ({ e = Self; _ }, _, f) ->
+          if List.mem f.fname holders then reads := F.See :: !reads;
+          reads := F.Read (number f.fname) :: !reads
+        | _ -> ()) x;
+    seq (List.rev !reads @ [ (if Semantic.Unset.sees_self x then F.See else F.Skip); F.Fail ]) in
+  let rec init (k : cls) =
+    match Semantic.Unset.own_init k with
+    | Some m -> block k m.mbody
+    | None when k.dataclass ->
+      let fields = List.filter (fun (f : field) -> not f.fopts.finitvar) (dc_fields k) in
+      seq (List.map (fun (f : field) -> F.Set_ (number f.fname)) fields
+           @ [ F.Fail; (if find_method k "__post_init__" <> None then F.See else F.Skip) ])
+    | None -> base k
+  and base k =
+    match k.base with
+    (* a host class's C++ constructor cannot reach the object's overrides; its method init, which
+       super().__init__() calls, is below *)
+    | Some b when b.chost <> None -> F.Fail
+    | b -> (match script b with Some b -> F.Base (init b) | None -> F.Fail)
+  and block k l = seq (List.map (stmt k) l)
+  and stmt k (s : stmt) =
+    let xs = List.map expr (stmt_exprs s) in
+    match[@warning "-4"] s.s with
+    | SetField ({ e = Self; _ }, _, f, x) when own_function x -> F.Set_ (number f.fname)
+    | SetField ({ e = Self; _ }, _, f, x) -> F.Seq (expr x, F.Set_ (number f.fname))
+    | AugField ({ e = Self; _ }, _, f, _, x) -> seq [ F.Read (number f.fname); expr x; F.Set_ (number f.fname) ]
+    | BaseInit (m, args, _) -> seq (List.map expr args @ [ F.Fail; F.Base (init (generic_of m.mcls)) ])
+    | ExprStmt { e = Call (Method ({ mname = "__init__"; _ } as m), { e = Self; _ } :: args, _); _ } ->
+      seq (List.map expr args @ [ F.Fail; F.Base (init (generic_of m.mcls)) ])
+    | SuperInit -> base k
+    (* a host method cannot re-enter script code (SPEC.md 5.2 B19) *)
+    | ExprStmt { e = Call (Method { mhost = Some _; mname = "init"; _ }, { e = Self; _ } :: args, _); _ } ->
+      seq (List.map expr args @ [ F.Fail ])
+    (* BaseException.__init__: it stores the arguments *)
+    | ExprStmt { e = Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, { e = Self; _ } :: args, _); _ } ->
+      seq (List.map expr args @ [ F.Fail ])
+    | If (_, a, b) -> seq (xs @ [ F.Choose (block k a, block k b) ])
+    | While (_, b) -> seq (xs @ [ F.Loop (seq (block k b :: xs)) ])
+    | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> seq (xs @ [ F.Loop (F.Seq (F.Fail, block k b)) ])
+    | Try (b, hs, o, f) ->
+      let handler = List.fold_right (fun (h : handler) rest -> F.Choose (block k h.hbody, rest)) hs F.Throw in
+      F.Guard (block k b, handler, block k o, block k f)
+    | With (_, _, _, _, b) -> seq (xs @ [ F.Fail; F.Guard (block k b, F.Skip, F.Skip, F.Fail) ])
+    | Return _ -> seq (xs @ [ F.Leave ])
+    | Raise _ -> seq (xs @ [ F.Throw ])
+    | Break | Continue -> F.Jump
+    | Pass -> F.Skip
+    | Yield _ | YieldFrom _ | Await _ -> F.See
+    | SetField _ | Assign _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ ->
+      seq (xs @ [ F.Fail ]) in
+  init c
+
+(* Each class of the program whose objects its own code makes: whether every field the compiler
+   reads without a test is set before anything can read it, and how many it tests. *)
+let unset (p : program) : (cls * (int, string list) result) list =
+  List.filter_map (fun (c : cls) ->
+      let fields = List.sort_uniq compare (List.concat_map (fun (k : cls) -> List.map (fun (f : field) -> f.fname) k.fields) (Semantic.Unset.chain c)) in
+      if c.cbuiltin || c.chost <> None || c.origin <> None || c.ckind <> CKPlain || fields = [] then None
+      else begin
+        enter_mod c.cmod;
+        let number n = match List.find_index (( = ) n) fields with Some i -> i | None -> List.length fields in
+        (* a field that serves its class default is never read before it is set *)
+        let tested n = bit_field c n <> None in
+        let named = List.filter (fun n -> tested n || Semantic.Unset.class_attribute_only c n) fields in
+        let com = construction c number in
+        let ok named = F.unset_ok (List.map number named) (List.map number fields) com in
+        if ok named then Some (c, Ok (List.length (List.filter tested fields)))
+        else
+          (* the fields that settle it when named one by one *)
+          let missing = List.filter (fun n -> not (List.mem n named)) fields in
+          let needed = List.filter (fun n -> not (ok (List.filter (( <> ) n) fields))) missing in
+          Some (c, Error needed)
+      end) (program_classes p)
+
+let unset_report p =
+  let vs = unset p in
+  ( List.map (fun ((c : cls), v) ->
+        "class " ^ c.cname ^ ": " ^ match v with
+          | Ok 0 -> "every field set before it is read, verified"
+          | Ok n -> Printf.sprintf "every field set before it is read but the %d the compiler tests, verified" n
+          | Error l -> "A FIELD MAY BE READ BEFORE IT IS SET (" ^ String.concat ", " l ^ ")") vs,
+    List.for_all (fun (_, v) -> Result.is_ok v) vs )
+
 let report (p : program) : string list * bool =
   let vs = check p in
+  let fields, fields_ok = unset_report p in
   (* a maker (an __init__'s function once more for a site in a frame) only where it fails *)
   let vs = List.filter (fun (u, v, _) -> match u with
       | UInit (_, s) when s <> heap_site -> (match v with
@@ -2456,7 +2562,7 @@ let report (p : program) : string list * bool =
            (n (function[@warning "-4"] Partial (_, Worst, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
            (n (function[@warning "-4"] Partial (_, _, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
   let broken = List.exists (fun (_, _, e) -> e.breaks <> []) vs in
-  (List.map line vs @ [ summary ], bad = 0 && not broken)
+  (List.map line vs @ fields @ [ summary ], bad = 0 && not broken && fields_ok)
 
 (* -- type inference ------------------------------------------------------------------ *)
 

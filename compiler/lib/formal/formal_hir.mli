@@ -1543,6 +1543,35 @@ val allow_noalloc : bool -> int list -> op -> bool
 
 val noalloc_ok : program -> bool -> int list -> int list option list -> bool
 
+type cmd =
+| Skip
+| Seq of cmd * cmd
+| Set_ of int
+| Read of int
+| See
+| Fail
+| Throw
+| Leave
+| Jump
+| Choose of cmd * cmd
+| Loop of cmd
+| Guard of cmd * cmd * cmd * cmd
+| Base of cmd
+
+val memb : int -> int list -> bool
+
+val meet0 : int list option -> int list option -> int list option
+
+val add1 : int list option -> int list -> int list option
+
+val enough : int list -> int list -> int list -> bool
+
+val ana :
+  int list -> int list -> cmd -> int list -> (int list option * int list
+  option) option
+
+val unset_ok : int list -> int list -> cmd -> bool
+
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }
 

@@ -6,4 +6,5 @@ uses_half: accepted, raise set verified, pure verified given the compiler's for 
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
+class Node: every field set before it is read, verified
 formal: 8 accepted (7 raise sets, 8 frame placements verified), 0 rejected, 0 outside the slice; 1 of the accepted with opaque parts (raise sets: 0 verified, 1 given the compiler's; frame placements: 1 verified, 0 given the compiler's)

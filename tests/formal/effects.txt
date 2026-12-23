@@ -12,4 +12,6 @@ $start: accepted, raise set verified
 Gauge.__init__: accepted, raise set verified, pure verified
 Gauge.set: accepted, raise set verified, allocating nothing verified
 Gauge.above: accepted, raise set verified, pure verified, allocating nothing verified
+class Gauge: every field set before it is read, verified
+class Span: every field set before it is read, verified
 formal: 14 accepted (13 raise sets, 14 frame placements verified), 0 rejected, 0 outside the slice; 1 of the accepted with opaque parts (raise sets: 0 verified, 1 given the compiler's; frame placements: 1 verified, 0 given the compiler's)

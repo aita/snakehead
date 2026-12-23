@@ -4,4 +4,5 @@ pick: accepted, raise set verified, pure verified, allocating nothing verified
 boxed: accepted, raise set verified, pure verified, allocating nothing verified
 main: accepted, raise set verified, changing no object verified
 Box.__init__: accepted, raise set verified, pure verified
+class Box: every field set before it is read, verified
 formal: 6 accepted (6 raise sets, 6 frame placements verified), 0 rejected, 0 outside the slice

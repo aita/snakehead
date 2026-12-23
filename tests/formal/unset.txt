@@ -1,0 +1,15 @@
+main: outside the slice (the class Late)
+Base.__init__: outside the slice (the class Base)
+Base.show: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts, changing no object verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
+Held.__init__: outside the slice (self before its fields are set)
+Late.__init__: outside the slice (a statement outside the slice)
+Late.show: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts, changing no object verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
+Early.__init__: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement not verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
+Refused.__init__: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement not verified
+lambda (value): accepted, raise set verified
+class Base: every field set before it is read, verified
+class Late: every field set before it is read but the 1 the compiler tests, verified
+class Early: every field set before it is read but the 1 the compiler tests, verified
+class Held: every field set before it is read, verified
+class Refused: every field set before it is read, verified
+formal: 5 accepted (1 raise sets, 1 frame placements verified), 0 rejected, 4 outside the slice; 4 of the accepted with opaque parts (raise sets: 0 verified, 4 given the compiler's; frame placements: 0 verified, 2 given the compiler's)

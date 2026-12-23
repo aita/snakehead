@@ -5,4 +5,6 @@ keep: accepted, raise set verified, allocating nothing verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
+class Point: every field set before it is read, verified
+class Box: every field set before it is read, verified
 formal: 7 accepted (7 raise sets, 7 frame placements verified), 0 rejected, 0 outside the slice

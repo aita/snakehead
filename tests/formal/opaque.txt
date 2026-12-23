@@ -9,4 +9,5 @@ main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
 Box.__init__: accepted, raise set verified, pure verified
+class Box: every field set before it is read, verified
 formal: 11 accepted (8 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice; 3 of the accepted with opaque parts (raise sets: 0 verified, 3 given the compiler's; frame placements: 3 verified, 0 given the compiler's)

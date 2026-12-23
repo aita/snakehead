@@ -6,4 +6,6 @@ Counter.bump: accepted, raise set verified
 Counter.label: accepted, raise set verified, pure verified
 P.norm1: accepted, raise set verified, pure verified
 P.scaled: accepted, raise set verified, pure verified
+class Counter: every field set before it is read, verified
+class P: every field set before it is read, verified
 formal: 8 accepted (8 raise sets, 8 frame placements verified), 0 rejected, 0 outside the slice

@@ -9,4 +9,7 @@ Shape.area: accepted, raise set verified, pure verified, allocating nothing veri
 Rect.__init__: accepted, raise set verified, pure verified
 Rect.area: accepted, raise set verified, pure verified
 Square.__init__: accepted, raise set verified
+class Shape: every field set before it is read, verified
+class Rect: every field set before it is read, verified
+class Square: every field set before it is read, verified
 formal: 11 accepted (11 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice

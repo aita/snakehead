@@ -11,7 +11,7 @@
     operations the bridge supplies are). *)
 
 From Stdlib Require Import ZArith Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
-From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Reuse Effects Prims Inference.
+From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Reuse Effects Unset Prims Inference.
 
 Extraction Language OCaml.
 Extract Inlined Constant Nat.leb => "(<=)".
@@ -57,4 +57,4 @@ Extract Constant Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 
 Extract Constant BinIntDef.Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 else if Big_int_Z.is_int_big_int z then Big_int_Z.int_of_big_int z else Stdlib.max_int)".
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_hir.ml" check_program check_func call no_opq empty_heap func_raises_ok rss handles func_esc_ok reuse_ok reuse_stmt pure_ok ordered_ok noalloc_ok eff_s allow_pure allow_ordered allow_noalloc kept makes assigns flocals text show exc_value exc_args type_name vlist infer_check_func infer_program call_sigs infer_classes of_ty.
+Extraction "formal_hir.ml" check_program check_func call no_opq empty_heap func_raises_ok rss handles func_esc_ok reuse_ok reuse_stmt pure_ok ordered_ok noalloc_ok eff_s allow_pure allow_ordered allow_noalloc unset_ok ana kept makes assigns flocals text show exc_value exc_args type_name vlist infer_check_func infer_program call_sigs infer_classes of_ty.

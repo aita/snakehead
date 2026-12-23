@@ -39714,6 +39714,125 @@ let allow_noalloc calm fS = function
 let noalloc_ok p calm fS claim =
   effects_ok p (allow_noalloc calm fS) claim
 
+type cmd =
+| Skip
+| Seq of cmd * cmd
+| Set_ of int
+| Read of int
+| See
+| Fail
+| Throw
+| Leave
+| Jump
+| Choose of cmd * cmd
+| Loop of cmd
+| Guard of cmd * cmd * cmd * cmd
+| Base of cmd
+
+(** val memb : int -> int list -> bool **)
+
+let memb i l =
+  existsb ((=) i) l
+
+(** val meet0 : int list option -> int list option -> int list option **)
+
+let meet0 a b =
+  match a with
+  | Some x ->
+    (match b with
+     | Some y -> Some (filter (fun i -> memb i y) x)
+     | None -> a)
+  | None -> b
+
+(** val add1 : int list option -> int list -> int list option **)
+
+let add1 a l =
+  match a with
+  | Some x -> Some (app x l)
+  | None -> None
+
+(** val enough : int list -> int list -> int list -> bool **)
+
+let enough named all s =
+  forallb (fun i -> (||) (memb i named) (memb i s)) all
+
+(** val ana :
+    int list -> int list -> cmd -> int list -> (int list option * int list
+    option) option **)
+
+let rec ana named all c s =
+  match c with
+  | Skip -> Some ((Some s), None)
+  | Seq (a, b) ->
+    (match ana named all a s with
+     | Some p ->
+       let (o0, r1) = p in
+       (match o0 with
+        | Some s1 ->
+          (match ana named all b s1 with
+           | Some p0 -> let (n0, r2) = p0 in Some (n0, (meet0 r1 r2))
+           | None -> None)
+        | None -> Some (None, r1))
+     | None -> None)
+  | Set_ i -> Some ((Some (i :: s)), None)
+  | Read i ->
+    if (||) (memb i named) (memb i s) then Some ((Some s), None) else None
+  | See -> if enough named all s then Some ((Some s), None) else None
+  | Fail -> Some ((Some s), None)
+  | Leave -> Some (None, (Some s))
+  | Choose (a, b) ->
+    (match ana named all a s with
+     | Some p ->
+       let (n1, r1) = p in
+       (match ana named all b s with
+        | Some p0 -> let (n2, r2) = p0 in Some ((meet0 n1 n2), (meet0 r1 r2))
+        | None -> None)
+     | None -> None)
+  | Loop a ->
+    (match ana named all a s with
+     | Some p -> let (_, r) = p in Some ((Some s), r)
+     | None -> None)
+  | Guard (b, h, o, f) ->
+    (match ana named all b s with
+     | Some p ->
+       let (nb, rb) = p in
+       (match ana named all h s with
+        | Some p0 ->
+          let (nh, rh) = p0 in
+          (match ana named all f s with
+           | Some p1 ->
+             let (nf, rf) = p1 in
+             (match match nb with
+                    | Some s1 -> ana named all o s1
+                    | None -> Some (None, None) with
+              | Some p2 ->
+                let (no, ro) = p2 in
+                (match nf with
+                 | Some sf ->
+                   Some ((add1 (meet0 no nh) sf),
+                     (meet0 (add1 (meet0 rb (meet0 rh ro)) sf) rf))
+                 | None -> Some (None, rf))
+              | None -> None)
+           | None -> None)
+        | None -> None)
+     | None -> None)
+  | Base a ->
+    (match ana named all a s with
+     | Some p -> let (n0, r) = p in Some ((meet0 n0 r), None)
+     | None -> None)
+  | _ -> Some (None, None)
+
+(** val unset_ok : int list -> int list -> cmd -> bool **)
+
+let unset_ok named all c =
+  match ana named all c [] with
+  | Some p ->
+    let (n0, r) = p in
+    (match meet0 n0 r with
+     | Some s -> enough named all s
+     | None -> true)
+  | None -> false
+
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }
 
