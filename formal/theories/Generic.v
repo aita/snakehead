@@ -756,3 +756,30 @@ Proof. split; reflexivity. Qed.
 (** [Box[int]] is not the class of [T = str]'s instance. *)
 Example wrong_class : insts_closed 100 boxes [swap_] [(0, ([(0, TStr)], [0]))] = false.
 Proof. reflexivity. Qed.
+
+(** [def same[T](x: T | None, d: T) -> T], its union a parameter of its own: [T] is 0, [T | None] 1,
+    and what is read from the union an opaque part. The program's [main] calls the instance of [T =
+    Box[int]] (class 0) with a [Box[int] | None]; [Lazy[T]], its field [make: T | None], is class 2 of a
+    body, class 1 of the program for that [T]. *)
+Definition same_ : gen :=
+  {| gbody := {| fparams := [TParam 1; TParam 0]; fextra := []; fret := TParam 0;
+                 fbody := [If (IsNone (Local 0) true) [Return (Some (Local 1))] [];
+                           Return (Some (X (XOpaque (TParam 0) [TParam 1] [] [false]) [Local 0]))] |};
+     gcls := []; gcalls := [] |}.
+Definition make_ : gen :=
+  {| gbody := {| fparams := [TClass 2]; fextra := []; fret := TParam 1; fbody := [Return (Some (Field (Local 0) 2 0))] |};
+     gcls := [{| cfields := [TParam 1] |}]; gcalls := [] |}.
+Definition lazies : list cls := [{| cfields := [TInt] |}; {| cfields := [TOptional 0] |}].
+Definition main_ : func :=
+  {| fparams := [TOptional 0; TClass 0]; fextra := []; fret := TClass 0; fbody := [Return (Some (Call (Func 1) [Local 0; Local 1]))] |}.
+Definition main_ok (u : ty) : bool := check_func lazies (map fsig (expanded lazies [main_] [same_; make_] [(0, ([(0, TClass 0); (1, u)], []))])) main_.
+Definition lazy_ok (u : ty) : bool := insts_closed 100 lazies [same_; make_] [(1, ([(0, TClass 0); (1, u)], [1]))].
+
+Example union_put : gen_ok 100 lazies [main_] [same_; make_] same_ = true /\ gen_ok 100 lazies [main_] [same_; make_] make_ = true /\
+  main_ok (TOptional 0) = true /\ lazy_ok (TOptional 0) = true.
+Proof. repeat split; reflexivity. Qed.
+
+(** A wrong type for the union: the member without [None], [None] alone, another member. *)
+Example wrong_union : map main_ok [TClass 0; TNone; TOptional 1; TUnion [TInt; TNone]] = [false; false; false; false] /\
+  map lazy_ok [TClass 0; TNone; TOptional 1; TUnion [TInt; TNone]] = [false; false; false; false].
+Proof. split; reflexivity. Qed.

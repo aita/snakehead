@@ -36,6 +36,10 @@ def seven() -> int:
     return 7
 
 
+def eight() -> int:
+    return 8
+
+
 def maybe(n: int) -> int | str | None:
     if n == 0:
         return None
@@ -45,7 +49,7 @@ def maybe(n: int) -> int | str | None:
 def main() -> None:
     p = P(1)
     print(outer(None, p).n, outer(p, P(2)).n, outer(None, 3), same(maybe(0), "d"), same(maybe(2), "d"))
-    print(Lazy(seven, 1).get(), Lazy(None, 1).get(), Lazy(lambda: P(4), p).get().n)
+    print(Lazy(seven, 1).get(), Lazy(eight, 1).get(), Lazy(None, 1).get(), Lazy(lambda: P(4), p).get().n)
 
 
 main()
