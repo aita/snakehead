@@ -811,8 +811,9 @@ list<str> str::split_on(const str& separator) const
     return out;
 }
 
-str str::join(const list<str>& parts) const
+str str::join(const list<str>& given) const
 {
+    const list<str> parts = given.stable();   // (walked twice: the sizes, then the text)
     // (one part may stand in the list many times: the sum can pass what a size holds)
     constexpr auto most = static_cast<std::size_t>(PTRDIFF_MAX);
     std::size_t size = 0;

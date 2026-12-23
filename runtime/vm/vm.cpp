@@ -2098,6 +2098,7 @@ const NativeEntry native_table[] = {
             l.set_slice(lo, hi, iv(a[3]), list_at<T>(a[4].p));
         });
         *r = wp(nullptr); NE},
+    {"list.erase", NV(x) visit_list(a[0].p, [&](auto l) { l.erase(iv(a[1])); }); *r = wi(0); NE},
     {"list.erase_slice", NV(x)
         const std::int64_t flags = iv(a[5]).value();
         const Bound lo = (flags & 1) ? Bound(nullptr) : Bound(iv(a[1]));

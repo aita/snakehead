@@ -83,6 +83,7 @@ note and the sections above disagree about what is built, the sections above are
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |

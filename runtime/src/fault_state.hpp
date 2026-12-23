@@ -46,6 +46,10 @@ namespace detail {
 // "ValueError: bad", or the type alone (no args, an empty str); E3 writes CPython's whole
 // str(e).
 std::string uncaught_message(const BaseException* e);
+#if defined(SNAKEHEAD_THREADS)
+// The report of what left a thread's run (threads.cpp).
+void report_thread(const std::string& name);
+#endif
 }  // namespace detail
 #if defined(__EMSCRIPTEN__)
 // the fault's location, taken at the fault from the JavaScript stack (report.cpp)

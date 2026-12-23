@@ -516,7 +516,8 @@ double perf_counter();
 Int perf_counter_ns();
 double time();
 Int time_ns();
-void sleep_seconds(double seconds);
+// False when a request to interrupt (Ctrl+C) ended it before its time.
+bool sleep_seconds(double seconds);
 
 // The C library's local time at a POSIX time (snakehead/stdlib/datetime.py declares the two below
 // with @cpp): how many seconds it is east of UTC there, and the zone's name. False where the C
@@ -546,7 +547,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_float(double seconds)
         return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t");
     if (seconds < 0.0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
-    sleep_seconds(seconds);
+    if (!sleep_seconds(seconds)) [[unlikely]]
+        (void)detail::safepoint_slow();   // KeyboardInterrupt
 }
 
 // time.sleep(secs) of an int: not through a float, whose text for an overflow differs. A count
@@ -560,7 +562,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_int(Int seconds)
         return raise_kind(FaultKind::OverflowError, "timestamp too large to convert to C PyTime_t");
     if (s < 0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
-    sleep_seconds(static_cast<double>(s));
+    if (!sleep_seconds(static_cast<double>(s))) [[unlikely]]
+        (void)detail::safepoint_slow();   // KeyboardInterrupt
 }
 
 // time.sleep(secs), declared `secs: int | float`, which lowers to std::variant<double, Int>

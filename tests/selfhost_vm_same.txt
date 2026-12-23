@@ -564,6 +564,7 @@ shadow_super_init
 shelf
 shift_constants
 skipped
+slice_big
 sort_key_fault
 sort_listsort
 sort_modified_empty
@@ -571,6 +572,7 @@ special_methods
 special_methods_aug
 special_methods_generic
 special_methods_truth
+star_args_order
 star_targets
 star_targets_module
 std_abc
@@ -683,6 +685,7 @@ unpack_other_types
 unpacked_in_loops
 unpacked_loop_roots
 value_aug_operator
+value_operator_keeps
 value_optional_alias
 value_optional_fields
 varargs

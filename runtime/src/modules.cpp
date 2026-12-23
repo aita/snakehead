@@ -68,6 +68,8 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#include "snakehead/threads.hpp"
+#include "snakehead/os.hpp"
 #endif
 
 namespace snakehead::random {
@@ -163,6 +165,10 @@ MT& generator()
 
 }  // namespace
 
+#if defined(SNAKEHEAD_THREADS)
+static snakehead::os::mutex generator_lock;
+#endif
+
 void seed(Int seed_value)
 {
     // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
@@ -172,16 +178,26 @@ void seed(Int seed_value)
         key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
         a = rshift(a, Int(32));
     } while (a != Int(0));
+#if defined(SNAKEHEAD_THREADS)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
     generator().init_by_array(key.data(), key.size());
 }
 
 Int word()
 {
+#if defined(SNAKEHEAD_THREADS)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
     return Int(static_cast<std::int64_t>(generator().next()));
 }
 
 double random()
 {
+#if defined(SNAKEHEAD_THREADS)
+    // (one generator for the program: a number is one operation, as CPython's)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
     MT& mt = generator();
     const std::uint32_t a = mt.next() >> 5;
     const std::uint32_t b = mt.next() >> 6;
@@ -270,14 +286,33 @@ str local_name_of(Int at)
 extern "C" void snakehead_os_sleep_micros(std::uint64_t micros);   // the OS's (runtime/mcu/freertos)
 #endif
 
-void sleep_seconds(double seconds)
+bool sleep_seconds(double seconds)
 {
     // a length already checked (sleep): its nanoseconds fit a 64-bit int
 #if defined(SNAKEHEAD_MCU)
     // (a microcontroller's C library has no sleep: the task waits on the OS's clock)
     snakehead_os_sleep_micros(static_cast<std::uint64_t>(seconds * 1e6));
+    return true;
 #else
-    std::this_thread::sleep_for(std::chrono::nanoseconds(static_cast<std::int64_t>(seconds * 1e9)));
+    const threading::Blocked waiting;   // (a thread that sleeps holds up no collection)
+    std::int64_t left = static_cast<std::int64_t>(seconds * 1e9);
+    if (!takes_interrupts()) {
+        std::this_thread::sleep_for(std::chrono::nanoseconds(left));
+        return true;
+    }
+    // Ctrl+C ends it, looked for as often as a wait for a lock does (threads.cpp)
+    constexpr std::int64_t slice = 50'000'000;
+    using clock = std::chrono::steady_clock;
+    const clock::time_point start = clock::now();
+    const std::int64_t all = left;
+    for (;;) {
+        if (interrupt_pending())
+            return false;
+        std::this_thread::sleep_for(std::chrono::nanoseconds(left < slice ? left : slice));
+        left = all - std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now() - start).count();
+        if (left <= 0)
+            return true;
+    }
 #endif
 }
 
@@ -289,7 +324,11 @@ snakehead::list<snakehead::str> argv{};
 
 namespace {
 // sys.argv is a root of the collector (a global)
+#if defined(SNAKEHEAD_THREADS)
+[[maybe_unused]] const bool argv_rooted = (snakehead::add_module_roots([](Tracer& t, void*) noexcept { trace(t, argv); }, nullptr), true);
+#else
 [[maybe_unused]] const bool argv_rooted = (snakehead::add_root_tracer([](Tracer& t, void*) noexcept { trace(t, argv); }, nullptr), true);
+#endif
 }  // namespace
 
 }  // namespace snakehead::sys
@@ -378,7 +417,11 @@ std::string utf8_of(std::string_view s)
 
 void init_argv(int argc, char** argv)
 {
-    sys::argv = snakehead::list<snakehead::str>();
+#if defined(SNAKEHEAD_THREADS)
+    sys::argv = stored_global(snakehead::list<snakehead::str>());
+#else
+    sys::argv = snakehead::list<snakehead::str>();   // (a root of the program's one heap)
+#endif
 #if defined(_MSC_VER)
     // main's own argv is in the system's code page, which has not every character: the arguments
     // are read as Windows gives them. A host's own array is UTF-8 already.

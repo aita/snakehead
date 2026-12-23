@@ -357,7 +357,8 @@ implemented and tested.
   `snakehead::str`, `std::int32_t`, a host class pointer...), since nothing converts inside a
   container. A function passed to the host becomes a `snakehead::fn` before the host call (making
   it allocates). The host keeps a list or a function only through a `snakehead::Handle`, a root
-  tracer or a traced field (below), and calls a function it kept later inside a host entry
+  tracer or a traced field (below; in a program with threads a Handle is read on the thread that made
+  it, or on any after its `share()`: SPEC.md 5.3 T6), and calls a function it kept later inside a host entry
   (`tree::on_link` and `tree::dispatch` in tests/hosts/tree). A host function that makes a list,
   or grows one, is `@allocates` (B7). After any host call a container may have changed
   (B9): the compiler assumes it already, since a loop's `len()` stays inline only when its body
@@ -434,7 +435,8 @@ implemented and tested.
     nor a list is made, and the call may stand in `@noalloc` code. A list of floats, fixed-width numbers or objects is seen
     in place, unless it is spread before an argument that may change it (`f(*xs, g(xs))`), where its items are taken
     first; one of strs, ints or bools is converted into a buffer (16 in the frame, more by `malloc`) that is
-    freed after the call (`snakehead::host_items`). An int past 64 bits is an `OverflowError`, and the function is not
+    freed after the call (`snakehead::host_items`). In a program with threads, the items of a
+    list that another thread can reach are always taken first, all at one moment. An int past 64 bits is an `OverflowError`, and the function is not
     entered. The span is valid for the call only, as a string's view is.
   - Not supported, with an error or a line in the stub's closing comment: a fixed-width `T | list[T]` (a union takes none
     yet; `*args` does), a span the host writes, of a fixed extent, or returned, one of a `@reenters` function (script code

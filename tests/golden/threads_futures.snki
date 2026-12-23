@@ -1,0 +1,20 @@
+snakehead-interface 1
+module threads_futures (threads_futures.py)
+imports threading
+class Node: heap
+  field n: int
+  field next: Node | None
+  def __init__(n: int, next: Node | None) -> None: may raise RecursionError; noalloc; escapes n, next
+def job(n: int) -> list[str]: may raise KeyboardInterrupt, RecursionError; may allocate
+def small(n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
+def fails(n: int) -> int: may raise ValueError, IndexError, RecursionError; may allocate
+def take(f: Future[list[str]], g: Future[str], out: list[int]) -> None: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError, KeyboardInterrupt, RuntimeError; may allocate
+def watch(f: Future[list[str]], out: list[int]) -> None: may raise KeyboardInterrupt, ValueError, IndexError, RecursionError, MemoryError, OverflowError, RuntimeError; may allocate
+def take_error(f: Future[int], out: list[str]) -> None: may raise RecursionError, MemoryError, OverflowError, KeyboardInterrupt, RuntimeError; may allocate
+def submits(pool: InterpreterPoolExecutor, k: int, lock: Lock, out: list[int]) -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, IndexError, MemoryError, OverflowError; may allocate
+def churn(out: list[int]) -> None: may raise KeyboardInterrupt, AssertionError, RecursionError; may allocate
+def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]: may raise ValueError, IndexError, RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError; may allocate; escapes pool, xs
+def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, MemoryError, OverflowError, IndexError, AssertionError, Exception; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, IndexError, AssertionError, Exception; may allocate
+cpp-interface 86a87eb7d32917731a5f0e24f936e632

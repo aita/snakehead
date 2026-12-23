@@ -332,9 +332,12 @@ std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t p
 
 void bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
 {
+    const LockedWrite hold(o_);
     const auto n = static_cast<std::int64_t>(o_->items.size());
     const SliceRange r = slice_range(start, stop, step, n);
     const auto* v = reinterpret_cast<const std::uint8_t*>(values.data());
+    if (r.step != 1 && r.count != static_cast<std::int64_t>(values.size())) [[unlikely]]
+        return;   // (another thread resized it since the count was checked)
     if (r.step == 1) {
         const std::int64_t lo = r.start, hi = r.start + r.count;
         std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
@@ -349,6 +352,7 @@ void bytearray::replace_slice(Bound start, Bound stop, Int step, const std::stri
 
 void bytearray::erase_stepped(Bound start, Bound stop, Int step) const
 {
+    const LockedWrite hold(o_);
     const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
     if (r.count == 0)
         return;

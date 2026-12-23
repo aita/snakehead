@@ -54,7 +54,7 @@ PORT = ROOT / "selfhost"
 FORMS = {"headers": "--no-modules", "modules": "--modules"}
 
 # what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
-MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "bounce"}
+MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce"}
 
 
 def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
@@ -276,7 +276,8 @@ def vmgen_blob() -> str:
 def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool) -> bool:
     """The VM's generator, on the documents effects() wrote."""
     hir = out / "hir"
-    docs = sorted(hir.glob("*.json"))
+    threads = {name for name, path in programs() if corpus_test.uses_threads(path)}   # (the VM runs one thread)
+    docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads)
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
