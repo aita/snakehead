@@ -335,7 +335,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                     sets.set(i, a ^ b);
                 } else if (op == 12) {
                     a |= b;
-                    snakehead::shadow::root<31>(snk_roots_, snk_held_5);
+                    snakehead::shadow::root<12>(snk_roots_, snk_held_3);
                 } else if (op == 13) {
                     // L48: if r.below(3) == 0:
                     //          a &= b
@@ -345,14 +345,14 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                     SNK_CHECK(48);
                     if (below_12 == 0) {
                         a &= b;
-                        snakehead::shadow::root<31>(snk_roots_, snk_held_5);
+                        snakehead::shadow::root<12>(snk_roots_, snk_held_3);
                     } else {
                         a ^= b;
-                        snakehead::shadow::root<31>(snk_roots_, snk_held_5);
+                        snakehead::shadow::root<12>(snk_roots_, snk_held_3);
                     }
                 } else if (op == 14) {
                     a -= b;
-                    snakehead::shadow::root<31>(snk_roots_, snk_held_5);
+                    snakehead::shadow::root<12>(snk_roots_, snk_held_3);
                 } else {
                     // L55: sets[i] = set(b) if r.below(2) else set(sorted(b))
                     snakehead::Int below_13 = r->below(2);
@@ -544,7 +544,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         sets.set(i, a ^ b);
                     } else if (op == 12) {
                         a |= b;
-                        snakehead::shadow::root<12>(snk_roots_, snk_held_3);
+                        snakehead::shadow::root<31>(snk_roots_, snk_held_5);
                     } else if (op == 13) {
                         // L48: if r.below(3) == 0:
                         //          a &= b
@@ -554,14 +554,14 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         SNK_CHECK(48);
                         if (below_25 == 0) {
                             a &= b;
-                            snakehead::shadow::root<12>(snk_roots_, snk_held_3);
+                            snakehead::shadow::root<31>(snk_roots_, snk_held_5);
                         } else {
                             a ^= b;
-                            snakehead::shadow::root<12>(snk_roots_, snk_held_3);
+                            snakehead::shadow::root<31>(snk_roots_, snk_held_5);
                         }
                     } else if (op == 14) {
                         a -= b;
-                        snakehead::shadow::root<12>(snk_roots_, snk_held_3);
+                        snakehead::shadow::root<31>(snk_roots_, snk_held_5);
                     } else {
                         // L55: sets[i] = set(b) if r.below(2) else set(sorted(b))
                         snakehead::Int below_26 = r->below(2);
