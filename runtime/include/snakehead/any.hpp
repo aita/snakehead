@@ -389,8 +389,10 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // str(e) and repr(e) of an exception, by CPython's rules from its args (BaseException's and
 // KeyError's __str__, BaseException's __repr__), and the same of an exception or None. A value
 // in args is shown as CPython shows it for None, bool, int, float, str, list, dict and an
-// exception; an object of another class as object.__repr__ does, with its address: a __repr__ of
-// its own is not called (the runtime cannot reach it through the box).
+// exception (by its class's own __str__ or __repr__ where it has one, whose raise is left
+// pending: Effects.exception_texts names those methods); an object of another class as
+// object.__repr__ does, with its address: a __repr__ of its own is not called (the runtime cannot
+// reach it through the box).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)

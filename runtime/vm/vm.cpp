@@ -2439,8 +2439,9 @@ const snakehead::gc::Type& gen_class_gctype();
 const snakehead::gc::Type& fn_class_gctype();
 
 Word from_any(const snakehead::Any& a);
+bool is_tuple_object(const Object* o);
 
-// str(e), or the inside of repr(e), where an argument is a list of the VM's own (a list of Anys,
+// str(e), or the inside of repr(e), where an argument is a list or a tuple of the VM's own (of Anys,
 // which the runtime does not print): printed as the VM prints it, as BaseException.__str__
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
@@ -2450,8 +2451,8 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
-        if (a.object() != nullptr && a.object()->type == &ListObject<Word>::gc_type)   // a list of Anys
-            own = true;
+        if (a.object() != nullptr && (a.object()->type == &ListObject<Word>::gc_type || is_tuple_object(a.object())))
+            own = true;   // a list of Anys, or a tuple dynamic code made
     if (!own)
         return false;
     const std::size_t n = items.size();
@@ -2547,11 +2548,7 @@ std::string object_text(Object* o, bool as_str)
 {
     // (a built-in exception's object too, which dynamic code holds: its type is no VClass's)
     if (is_instance(o, &BaseException::descriptor)) {
-        if (as_str && o->type->trace == trace_vobj && class_of(o)->str_ != nullptr) {   // its class's __str__
-            Word arg = wp(o);
-            return as_str_text(call_function(class_of(o)->str_, &arg, 1));
-        }
-        return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+        return exc_own_text(static_cast<BaseException*>(o), as_str);
     }
     const VClass* c = class_of(o);
     const Func* f = as_str && c->str_ != nullptr ? c->str_ : c->repr;
@@ -2707,7 +2704,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         return s + "])";
     }
     case T_EXC:
-        return as_str_ ? exc_text(static_cast<BaseException*>(w.p)) : exc_repr(static_cast<BaseException*>(w.p));
+        return exc_own_text(static_cast<BaseException*>(w.p), as_str_);
     case T_CLASS:
         if (w.p == nullptr)
             return "None";

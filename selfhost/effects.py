@@ -388,6 +388,20 @@ def may_write_dict(body: list[Stmt]) -> bool:
     return False
 
 
+def holds_any(t: Ty) -> bool:
+    match t:
+        case TAny():
+            return True
+        case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
+            return holds_any(x)
+        case TDict(k, v) | TDictView(_, k, v):
+            return holds_any(k) or holds_any(v)
+        case TTuple(xs) | TUnion(xs):
+            return any(holds_any(x) for x in xs)
+        case _:
+            return False
+
+
 def holds_none(t: Ty) -> bool:
     match t:
         case TNone() | TOptional() | TAny() | TVar():
@@ -488,6 +502,11 @@ class Effects:
         self.job_raises: list[Cls] = []
         self.fn_raises: list[tuple[Ty, list[Cls]]] = []
         self.sites = Sites()
+        # the __str__ and __repr__ methods of the program's exception classes, when the program
+        # makes an exception whose args may hold another (`raise B(e)`), whose text is part of
+        # the first one's
+        self.held_texts: list[Meth] = []
+        self.holds_exceptions = False
         self.value_types: list[Ty] = []
 
     def err(self, *names: str) -> list[Cls]:
@@ -998,7 +1017,7 @@ class Effects:
     def exception_texts(self, x: Expr) -> list[Meth]:
         """str(e) or repr(e) of an exception by its args, where a class of the program below the
         static one has its own __str__ or __repr__: the methods the runtime finds by the object's
-        class."""
+        class; and those of the exceptions its args may hold."""
         match x.e:
             case Call(CBuiltin(Builtin(cpp="snakehead::exception_str" | "snakehead::exception_str_or_none")), [y]):
                 name = "__str__"
@@ -1012,12 +1031,30 @@ class Effects:
         if not isinstance(t, TClass):
             return []
         c = self.cls(t)
-        return [
+        below = [
             m
             for k in reversed(self.program.declared)
             if not k.builtin and k is not c and subclass(k, c)
             for m in k.methods
             if m.name == name
+        ]
+        return below + [m for m in self.held_texts if not any(m is o for o in below)]
+
+    def is_exception(self, c: Cls) -> bool:
+        return subclass(c, self.builtin["BaseException"])
+
+    def holds_exception(self, x: Expr) -> bool:
+        return holds_any(x.ty) or any(self.is_exception(c) for c in self.classes_in(x.ty))
+
+    def note_held_texts(self) -> None:
+        if not self.holds_exceptions:
+            return
+        self.held_texts = [
+            m
+            for k in reversed(self.program.declared)
+            if not k.builtin and self.is_exception(k)
+            for m in k.methods
+            if m.name == "__str__" or m.name == "__repr__"
         ]
 
     def runtime_calls_raise(self, x: Expr) -> list[Cls]:
@@ -1474,6 +1511,9 @@ class Effects:
                     for h in hs:
                         if h.var is not None:
                             self.assign(h.var)
+                case BaseInit(m, xs):
+                    if self.is_exception(m.cls) and any(self.holds_exception(a) for a in xs):
+                        self.holds_exceptions = True
                 case _:
                     pass
             for x in stmt_exprs(s):
@@ -1496,6 +1536,9 @@ class Effects:
                 self.sites.values.append((x.ty, NFunc(made)))
             case BoundMethod(_, m):
                 self.sites.values.append((x.ty, NVirtual(m)))
+            case Call(CCtor(c), xs):
+                if self.is_exception(generic_of(c)) and any(self.holds_exception(a) for a in xs):
+                    self.holds_exceptions = True
             case _:
                 pass
         for y in children(x):
@@ -1544,6 +1587,7 @@ class Effects:
         bodies = [f.body for f in self.funcs] + [m.body for m in self.meths]
         for b in bodies:
             self.collect(b)
+        self.note_held_texts()
         self.protocol_bindings()
         self.find_recursive(roots)
         counted = [self.counts_func(f) for f in self.funcs] + [self.counts_meth(m) for m in self.meths]

@@ -649,6 +649,8 @@ std::string location_lines(void* address)
 // it (decls.ml writes the registration beside the class's descriptor); the nearest class from
 // the object's up chooses, and the C++ call is virtual for the overrides below it.
 
+extern bool (*own_text_hook)(BaseException* e, bool as_str, str& out);   // errors.cpp
+
 namespace {
 
 struct ExceptionStr {
@@ -690,10 +692,49 @@ ExceptionStrFn exception_str_of(const BaseException* e, const std::vector<Except
 
 }  // namespace
 
+namespace {
+
+// (own_text_hook is errors.cpp's.) A finalizer may not run script code.
+bool own_text(BaseException* e, bool as_str, str& out)
+{
+    const ExceptionStrFn call = snakehead::gc::in_finalizer() ? nullptr : exception_str_of(e, as_str ? exception_strs() : exception_reprs());
+    if (call == nullptr)
+        return false;
+    out = call(e);
+    return true;
+}
+
+// Whether the text of a value in an exception's args runs script code: an exception of a class
+// with its own __str__ or __repr__, itself or inside
+bool runs_own_text(const Any& a, int depth = 0)
+{
+    if (a.object() == nullptr || depth > 100)
+        return false;
+    if (is_instance(a.object(), &BaseException::descriptor)) {
+        const auto* e = static_cast<const BaseException*>(a.object());
+        if (exception_str_of(e) != nullptr || exception_str_of(e, exception_reprs()) != nullptr)
+            return true;
+        return e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), depth + 1);
+    }
+    if (a.type() == &ListObject<Any>::descriptor || a.type() == &tuple_type) {
+        for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+            if (runs_own_text(x, depth + 1))
+                return true;
+    } else if (a.type() == &DictObject<str, Any>::descriptor) {
+        for (auto [k, v] : unbox_dict(a).items())
+            if (runs_own_text(v, depth + 1))
+                return true;
+    }
+    return false;
+}
+
+}  // namespace
+
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call)
 {
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     exception_strs().push_back({cls, call});
+    own_text_hook = own_text;
     return true;
 }
 
@@ -701,6 +742,7 @@ bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call)
 {
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     exception_reprs().push_back({cls, call});
+    own_text_hook = own_text;
     return true;
 }
 
@@ -718,7 +760,7 @@ str exception_own_repr(BaseException* e)
 
 // str(e) as the report and the traceback module write it (traceback._safe_string): the class's
 // own __str__ where it has one, run as script code under an entry of its own with the pending
-// exception and the fault being reported kept aside; CPython's "<exception str() failed>" when it
+// exception and the fault being reported kept aside (so is that of an exception in its args); CPython's "<exception str() failed>" when it
 // raises (or is stopped). BaseException's __str__ otherwise, and in a finalizer, which may not
 // run script code.
 std::string exception_text(const BaseException* e, Fatal* stopped)
@@ -726,7 +768,8 @@ std::string exception_text(const BaseException* e, Fatal* stopped)
     if (stopped != nullptr)
         *stopped = Fatal::none;
     const ExceptionStrFn call = exception_str_of(e);
-    if (call == nullptr || snakehead::gc::in_finalizer())
+    const bool held = call == nullptr && e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_));
+    if ((call == nullptr && !held) || snakehead::gc::in_finalizer())
         return std::string(exception_str(e).view());
     Context& c = ctx();
     BaseException* const raised = c.raised;
@@ -737,7 +780,7 @@ std::string exception_text(const BaseException* e, Fatal* stopped)
     std::string text;
     bool ok = false;
     auto run = [&] {
-        const str s = call(const_cast<BaseException*>(e));
+        const str s = call != nullptr ? call(const_cast<BaseException*>(e)) : exception_str(e);
         if (!snakehead::raised()) {
             text = std::string(s.view());
             ok = true;
