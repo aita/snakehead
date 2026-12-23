@@ -1,9 +1,7 @@
 # SPDX-License-Identifier: MIT
 # An int past 64 bits where a byte, a base or a code point is taken: CPython's ValueError
-big = 2**70
-
-
 def show(what: int) -> None:
+    big = 2**70
     try:
         if what == 0:
             print(bytes([1, big]))

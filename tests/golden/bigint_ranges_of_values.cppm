@@ -14,17 +14,15 @@ import snakehead;
 
 export namespace snk::bigint_ranges_of_values {
 
-inline snakehead::Int big{};
 inline snakehead::Int i{};
 inline bool snk_h_set_i{};
 
-// L6: def show(what: int) -> None:
+// L3: def show(what: int) -> None:
 void show(snakehead::Int what);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, big);
     snakehead::trace(snk_h_tracer, i);
 }
 
@@ -34,7 +32,7 @@ void snk_h_top();
 // The module's initialisation (bigint_ranges_of_values.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: big = 2**70 def show(what: int) -> None:
+// L26: for i in range(7):
 void snk_h_start();
 
 }  // namespace snk::bigint_ranges_of_values

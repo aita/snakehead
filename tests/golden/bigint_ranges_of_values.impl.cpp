@@ -15,81 +15,87 @@ import snakehead;
 
 namespace snk::bigint_ranges_of_values {
 
-// L6: def show(what: int) -> None:
+// L3: def show(what: int) -> None:
 void show(snakehead::Int what)
 {
-    static constexpr snakehead::Function fn_{"show", "bigint_ranges_of_values.py", 6};
+    static constexpr snakehead::Function fn_{"show", "bigint_ranges_of_values.py", 3};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), snakehead::bytes, snakehead::bytearray,
-              snakehead::bytearray, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(what), snakehead::Int, snakehead::bytes,
+              snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                            3, 3,
+                                                                                            {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
+    snakehead::shadow::root<1>(snk_roots_, big);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             if (what == 0) {
-                // L9: print(bytes([1, big]))
+                // L7: print(bytes([1, big]))
                 snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{1,
-                                                                                                   ::snk::bigint_ranges_of_values::big});
-                snakehead::shadow::root<1>(snk_roots_, tmp_1);
-                SNK_CHECK(9);
+                                                                                                   big});
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                SNK_CHECK(7);
                 snakehead::shadow::safe_point();
                 snakehead::print(tmp_1);
-                snakehead::shadow::root<1>(snk_roots_, tmp_1);
-                snakehead::shadow::unroot<1>(snk_roots_);
+                snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else if (what == 1) {
-                // L11: print(bytearray([-big]))
-                snakehead::bytearray tmp_2 = snakehead::bytearray::of_ints(snakehead::list<snakehead::Int>{-::snk::bigint_ranges_of_values::big});
-                snakehead::shadow::root<2>(snk_roots_, tmp_2);
-                SNK_CHECK(11);
+                // L9: print(bytearray([-big]))
+                snakehead::bytearray tmp_2 = snakehead::bytearray::of_ints(snakehead::list<snakehead::Int>{-big});
+                snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                SNK_CHECK(9);
                 snakehead::shadow::safe_point();
                 snakehead::print(tmp_2);
-                snakehead::shadow::root<2>(snk_roots_, tmp_2);
-                snakehead::shadow::unroot<2>(snk_roots_);
+                snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                snakehead::shadow::unroot<3>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::bytearray b;
-                snakehead::shadow::root<3>(snk_roots_, b);
+                snakehead::shadow::root<4>(snk_roots_, b);
                 if (what == 2) {
-                    snakehead::shadow::root<3>(snk_roots_,
+                    snakehead::shadow::root<4>(snk_roots_,
                                                b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab", 2))));
                     snakehead::shadow::safe_point();
-                    b.set(0, ::snk::bigint_ranges_of_values::big);
+                    b.set(0, big);
+                    snakehead::shadow::root<1>(snk_roots_, big);
                     snakehead::shadow::safe_point();
                 } else if (what == 3) {
-                    // L16: print(int("12", big))
-                    snakehead::Int tmp_3 = snakehead::parse_int_base("12",
-                                                                     ::snk::bigint_ranges_of_values::big);
-                    snakehead::shadow::root<4>(snk_roots_, tmp_3);
-                    SNK_CHECK(16);
+                    // L14: print(int("12", big))
+                    snakehead::Int tmp_3 = snakehead::parse_int_base("12", big);
+                    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+                    snakehead::shadow::root<1>(snk_roots_, big);
+                    SNK_CHECK(14);
                     snakehead::shadow::safe_point();
                     snakehead::print(tmp_3);
-                    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+                    snakehead::shadow::root<5>(snk_roots_, tmp_3);
                     snakehead::shadow::safe_point();
                 } else if (what == 4) {
-                    // L18: print(int("12", -big))
-                    snakehead::Int tmp_4 = snakehead::parse_int_base("12",
-                                                                     -::snk::bigint_ranges_of_values::big);
-                    snakehead::shadow::root<5>(snk_roots_, tmp_4);
-                    SNK_CHECK(18);
+                    // L16: print(int("12", -big))
+                    snakehead::Int tmp_4 = snakehead::parse_int_base("12", -big);
+                    snakehead::shadow::root<6>(snk_roots_, tmp_4);
+                    SNK_CHECK(16);
                     snakehead::shadow::safe_point();
                     snakehead::print(tmp_4);
-                    snakehead::shadow::root<5>(snk_roots_, tmp_4);
+                    snakehead::shadow::root<6>(snk_roots_, tmp_4);
                     snakehead::shadow::safe_point();
                 } else if (what == 5) {
-                    // L20: print(big in b"ab")
-                    bool tmp_5 = snakehead::bytes(std::string_view("ab",
-                                                                   2)).contains(::snk::bigint_ranges_of_values::big);
-                    SNK_CHECK(20);
+                    // L18: print(big in b"ab")
+                    bool tmp_5 = snakehead::bytes(std::string_view("ab", 2)).contains(big);
+                    snakehead::shadow::root<1>(snk_roots_, big);
+                    SNK_CHECK(18);
                     snakehead::shadow::safe_point();
                     snakehead::print(tmp_5);
                     snakehead::shadow::safe_point();
                 } else {
-                    snakehead::shadow::root<3>(snk_roots_, b = snakehead::bytearray());
+                    snakehead::shadow::root<4>(snk_roots_, b = snakehead::bytearray());
                     snakehead::shadow::safe_point();
-                    b.append(::snk::bigint_ranges_of_values::big);
-                    SNK_CHECK(23);
+                    b.append(big);
+                    snakehead::shadow::root<1>(snk_roots_, big);
+                    SNK_CHECK(21);
                     snakehead::shadow::safe_point();
                 }
             }
@@ -108,21 +114,16 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "bigint_ranges_of_values.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::bigint_ranges_of_values::big = snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                                      3,
-                                                                                                                                                      3,
-                                                                                                                                                      {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::safe_point();
     for (std::int64_t i_i_1 = 0; i_i_1 < 7; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(28);
+        SNK_SAFEPOINT(26);
         const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 7, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {
             snakehead::shadow::safe_point();
             ::snk::bigint_ranges_of_values::i = i_i_1;
             ::snk::bigint_ranges_of_values::snk_h_set_i = true;
             ::snk::bigint_ranges_of_values::show(::snk::bigint_ranges_of_values::i);
-            SNK_CHECK(29);
+            SNK_CHECK(27);
         }
     }
 }
@@ -146,12 +147,12 @@ void snk_h_init()
     }
 }
 
-// L3: big = 2**70 def show(what: int) -> None:
+// L26: for i in range(7):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::bigint_ranges_of_values::snk_h_init();
-    SNK_CHECK(3);
+    SNK_CHECK(26);
 }
 
 }  // namespace snk::bigint_ranges_of_values
