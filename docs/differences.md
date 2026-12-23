@@ -32,6 +32,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
+  RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
+  `dict.__repr__` goes on over the changed table.
+- A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
