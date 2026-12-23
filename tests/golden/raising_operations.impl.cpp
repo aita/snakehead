@@ -350,9 +350,9 @@ snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehea
                 snakehead::shadow::root<22>(snk_roots_, snk_h_comp_55_34);
                 for (snakehead::Int snk_h_v_x_55_34 : xs) {
                     snakehead::shadow::root<23>(snk_roots_, snk_h_v_x_55_34);
-                    snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(55);
                     if (snk_h_v_x_55_34 > 99) {
+                        snakehead::shadow::safe_point();
                         snk_h_comp_55_34.append(snk_h_v_x_55_34);
                     }
                 }

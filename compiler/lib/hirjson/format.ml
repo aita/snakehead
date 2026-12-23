@@ -44,8 +44,8 @@ let ekind = function
 let ekinds = [ EPlain; EIntEnum; EStrEnum; EFlag; EIntFlag ]
 
 let pkind = function
-  | Positional -> "positional" | PosOnly -> "positional_only" | KwOnly -> "keyword_only" | VarArgs -> "var_args"
-let pkinds = [ Positional; PosOnly; KwOnly; VarArgs ]
+  | Positional -> "positional" | PosOnly -> "positional_only" | KwOnly -> "keyword_only" | VarArgs -> "var_args" | KwArgs -> "var_keywords"
+let pkinds = [ Positional; PosOnly; KwOnly; VarArgs; KwArgs ]
 
 let level = function Pure -> "pure" | Ordered -> "ordered" | Heap -> "heap"
 let levels = [ Pure; Ordered; Heap ]

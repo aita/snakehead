@@ -86,9 +86,13 @@ void snk_h_top()
         ::snk::module_var_paths::OTHER = snakehead::stored_global<snakehead::str>("long");
         ::snk::module_var_paths::snk_h_set_OTHER = true;
     }
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2, 3};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::Int ITEM_item_1 : snk_held_1) {
+            snakehead::shadow::root<1>(snk_roots_, ITEM_item_1);
+            snakehead::shadow::safe_point();
             ::snk::module_var_paths::ITEM = ITEM_item_1;
             SNK_SAFEPOINT(21);
             ::snk::module_var_paths::snk_h_set_ITEM = true;
@@ -107,7 +111,6 @@ void snk_h_top()
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(-1);
         })));
     SNK_PASS
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     ::snk::module_var_paths::WHOLE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
     if (snakehead::len(snakehead::sys::argv) >= 0) {

@@ -1,0 +1,8 @@
+Node.__init__: noraise; noalloc
+Bag.__init__: noraise; noalloc
+Bag.__bool__: noraise; noalloc
+find: noraise; may allocate: line 24 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+bag: noraise; may allocate: line 29 allocates a Bag object (it escapes: returned at line 29)
+val: may raise MemoryError, OverflowError; may allocate: line 33 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+walk: noraise; may allocate: line 40 makes an int that has no range (`total` has no range), which may be a big int, which allocates
+main: may raise MemoryError, OverflowError; may allocate: line 47 calls find, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 24)

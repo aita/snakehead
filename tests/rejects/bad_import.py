@@ -1,2 +1,2 @@
-# error: 2:8: import pickle: only math, random, sys, time and host APIs
+# error: 2:8: import pickle: there is no such module: neither a standard one Snakehead has
 import pickle

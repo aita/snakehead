@@ -145,9 +145,9 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_37_10);
     for (Node* snk_h_v_n_37_10 : seen) {
         snakehead::shadow::root<7>(snk_roots_, snk_h_v_n_37_10);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(37);
         if (snakehead::same_object(snk_h_v_n_37_10, b)) {
+            snakehead::shadow::safe_point();
             snk_h_comp_37_10.append(snk_h_v_n_37_10->name);
         }
     }

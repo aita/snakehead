@@ -518,8 +518,8 @@ snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
                     SNK_SAFEPOINT(81);
                     const std::int64_t j_end_1 = snakehead::range_block_end(j, i, 1);
                     for (; j < j_end_1; j++) {
-                        snakehead::shadow::safe_point();
                         if (xs.unchecked(j) < xs.unchecked(i)) {
+                            snakehead::shadow::safe_point();
                             snakehead::shadow::root<1>(snk_roots_,
                                                        count = snakehead::own::add<1>(count, snakehead::Int(1)));
                         }

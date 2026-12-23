@@ -530,43 +530,58 @@ void int_errors(snakehead::Int a, snakehead::Int zero)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int x = a + 1;
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(zero), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, zero);
+    snakehead::shadow::root<2>(snk_roots_, x);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            x = x * a;
+            snakehead::shadow::root<2>(snk_roots_, x = x * a);
             snakehead::Int r_1{};
             SNK_REQUIRE(snakehead::floordiv(x, snakehead::Int(zero), r_1), 153);
-            x = r_1;
+            snakehead::shadow::root<2>(snk_roots_, x = r_1);
         },
         snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
             snakehead::print("div", x);
-            x += 1;
+            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, x += 1);
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::Int r_2{};
             SNK_REQUIRE(snakehead::lshift(x, snakehead::Int(zero - 1), r_2), 158);
-            x = r_2;
+            snakehead::shadow::root<2>(snk_roots_, x = r_2);
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("shift", x);
+            snakehead::shadow::root<2>(snk_roots_, x);
+            snakehead::shadow::safe_point();
         })));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L162: x = x % zero
             snakehead::Int mod_1{};
             SNK_REQUIRE(snakehead::mod(x, zero, mod_1), 162);
-            x = mod_1;
+            snakehead::shadow::root<2>(snk_roots_, x = mod_1);
         },
         snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
-            x = x - 1;
+            snakehead::shadow::root<2>(snk_roots_, x = x - 1);
         })));
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::print(x);
+    snakehead::shadow::root<2>(snk_roots_, x);
+    snakehead::shadow::safe_point();
 }
 
 // L168: def fibs(n: int) -> tuple[int, int]:

@@ -338,9 +338,9 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     for (auto [a, c] : ys) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(67);
         if (c.index() == 1) {
+            snakehead::shadow::safe_point();
             snakehead::print(a, "none");
         }
     }

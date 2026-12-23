@@ -294,7 +294,7 @@ let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param li
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+    Fuse.statements (Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
@@ -583,7 +583,9 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     if not (Shadow.enabled ()) then body
     else
       let () = uses_tests := true in
-      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(f.unsafe <> None)
+      (* by what it allocates, not by what steps: a call of it is no quiet one, and its locals, the fields of the
+         generator, are traced with the object *)
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:true
         ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
@@ -699,7 +701,7 @@ let method_prefix (c : cls) (me : meth) =
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
-  let is_exit = me.mname = "__exit__" in
+  let is_exit = me.mname = "__exit__" && not (Semantic.Types.is_dyn_exit me) in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
@@ -1736,9 +1738,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
   let pieces =
-    let default_of (p : param) = match p.pdefault with
+    let default_of = function
       | None | Some { e = Local _; _ } -> None
-      | Some d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e) in
+      | Some d -> (match lexpr (const_fctx ()) top_sx d with
+          | [], e -> Some (Cppgen.Emit.expr e)
+          | _ -> None) in   (* (statements before it) *)
     match List.concat_map (function
         | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
         | _ -> []) m.items with

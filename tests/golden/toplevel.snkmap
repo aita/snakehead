@@ -64,7 +64,7 @@ f 28 41 36 main
 59 9 print("top starts")
 61 10 TOTAL = 0
 62 11 for i in range(4):
-66 12 TOTAL += i
+65 12 TOTAL += i
 69 13 NAMES: list[str] = []
 71 14 for w in ["a", "bb", "ccc"]:
 80 15 NAMES.append(w)
@@ -74,7 +74,7 @@ f 28 41 36 main
 92 19 WORDS += "yz"
 94 20 k = 0
 95 21 while k < 3:
-98 22 k += 1
+97 22 k += 1
 101 23 if TOTAL > 3:
 102 24 MODE = "big"
 104 26 MODE = "small"

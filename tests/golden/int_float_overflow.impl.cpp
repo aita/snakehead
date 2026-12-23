@@ -126,6 +126,9 @@ bool gen::snk_h_step(double& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "int_float_overflow.py", 43};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -137,14 +140,20 @@ bool gen::snk_h_step(double& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -694,6 +703,8 @@ void k(snakehead::Int n)
     SNK_ENTER();
     bool returning = false;
     double x;
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -704,12 +715,16 @@ void k(snakehead::Int n)
         },
         snakehead::quiet(snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError*) {
             snakehead::print("caught");
+            snakehead::shadow::safe_point();
             returning = true;
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     if (returning)
         return;
+    snakehead::shadow::safe_point();
     snakehead::print("not caught", x);
+    snakehead::shadow::safe_point();
 }
 
 // L139: def more() -> None:

@@ -45,7 +45,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L5: xs = ["x", "yy", "", "zé", 4, "a longer one", ("t", 1)]
     snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
-                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("x")), snakehead::box(snakehead::str("yy")), snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("zé")), snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::str("a longer one")), snakehead::box(std::pair<snakehead::str, snakehead::Int>{"t", 1})})});
+                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("x")), snakehead::box(snakehead::str("yy")), snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("zé")), snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::str("a longer one")), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("t")), snakehead::box(snakehead::Int(1))})})});
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
     SNK_CHECK(5);
     snakehead::shadow::safe_point();

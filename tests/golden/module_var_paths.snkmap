@@ -16,17 +16,17 @@ f 60 74 36 main
 77 17 if len(sys.argv) < 100:
 83 18 MODE: str = "short"
 86 20 OTHER: str = "long"
-89 21 for ITEM in [1, 2, 3]:
-97 23 try:
-101 24 VALUE: int = parse("x")
-l 98 105
-107 26 VALUE = -1
-l 106 108
-109 23 try:
-111 27 WHOLE: list[int] = []
-113 28 if len(sys.argv) >= 0:
-114 29 WHOLE.append(1)
-116 41 CFG: int = 3
-117 42 main()
-f 78 119 1 <module>
-122 17 if len(sys.argv) < 100:
+90 21 for ITEM in [1, 2, 3]:
+101 23 try:
+105 24 VALUE: int = parse("x")
+l 102 109
+111 26 VALUE = -1
+l 110 112
+113 23 try:
+114 27 WHOLE: list[int] = []
+116 28 if len(sys.argv) >= 0:
+117 29 WHOLE.append(1)
+119 41 CFG: int = 3
+120 42 main()
+f 78 122 1 <module>
+125 17 if len(sys.argv) < 100:

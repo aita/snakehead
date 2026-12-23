@@ -301,13 +301,14 @@ snakehead::str n3(A* a, snakehead::Int k)
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, k);
     while (a != nullptr) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(61);
         if (k == 0) {
             snakehead::shadow::root<0>(snk_roots_, a = nullptr);
             continue;
         }
         snakehead::shadow::root<1>(snk_roots_, k -= 1);
+        snakehead::shadow::safe_point_big(k);
+        snakehead::shadow::root<1>(snk_roots_, k);
         snakehead::shadow::root<0>(snk_roots_, a = a->next);
     }
     return "end";

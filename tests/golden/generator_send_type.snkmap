@@ -14,50 +14,50 @@ c 26 65 8 running_total
 123 17 while True:
 130 18 t += yield t
 c 110 149 15 adder
-201 22 while True:
-207 23 x = yield "ready"
-217 24 if x is None:
-218 25 print("got None")
-220 27 print("got", x)
-c 192 226 21 maybe
-278 31 yield 1
-288 32 yield 2
-c 268 300 30 plain
-338 35 def main() -> None:
-343 36 g = running_total()
-353 37 print(next(g))
-362 38 print(g.send(3), g.send(4))
-376 39 try:
-379 40 next(g)
-l 377 383
-385 42 print("TypeError from next()")
-l 384 387
-388 39 try:
-389 44 a = adder()
-392 45 print(next(a))
-401 46 print(a.send(5), a.send(6))
-415 47 try:
-418 48 next(a)
-l 416 422
-424 50 print("TypeError from next() in t += yield t")
-l 423 426
-428 47 try:
-431 52 try:
-434 53 for v in running_total():
-440 54 print("loop", v)
-445 53 for v in running_total():
-l 432 446
-448 56 print("TypeError from a for loop")
-l 447 450
-451 52 try:
-452 58 m = maybe()
-455 59 print(next(m))
-465 60 print(m.send("a"))
-477 61 print(next(m))
-487 62 print(m.send(None))
-498 64 for v in plain():
-504 65 print("value", v)
-508 64 for v in plain():
-f 339 509 35 main
-512 68 main()
-f 513 520 1 <module>
+204 22 while True:
+211 23 x = yield "ready"
+221 24 if x is None:
+222 25 print("got None")
+224 27 print("got", x)
+c 192 230 21 maybe
+285 31 yield 1
+296 32 yield 2
+c 272 309 30 plain
+347 35 def main() -> None:
+352 36 g = running_total()
+362 37 print(next(g))
+371 38 print(g.send(3), g.send(4))
+385 39 try:
+388 40 next(g)
+l 386 392
+394 42 print("TypeError from next()")
+l 393 396
+397 39 try:
+398 44 a = adder()
+401 45 print(next(a))
+410 46 print(a.send(5), a.send(6))
+424 47 try:
+427 48 next(a)
+l 425 431
+433 50 print("TypeError from next() in t += yield t")
+l 432 435
+437 47 try:
+440 52 try:
+443 53 for v in running_total():
+449 54 print("loop", v)
+454 53 for v in running_total():
+l 441 455
+457 56 print("TypeError from a for loop")
+l 456 459
+460 52 try:
+461 58 m = maybe()
+464 59 print(next(m))
+474 60 print(m.send("a"))
+486 61 print(next(m))
+496 62 print(m.send(None))
+507 64 for v in plain():
+513 65 print("value", v)
+517 64 for v in plain():
+f 348 518 35 main
+521 68 main()
+f 522 529 1 <module>

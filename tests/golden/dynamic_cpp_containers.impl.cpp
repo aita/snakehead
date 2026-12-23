@@ -87,7 +87,7 @@ void pairs()
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_,
-                               t = snakehead::box(std::tuple<snakehead::Int, snakehead::str, double>{1, "a", 2.5}));
+                               t = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("a")), snakehead::box(2.5)}));
     snakehead::shadow::safe_point();
     // L9: a, b, c = t
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,

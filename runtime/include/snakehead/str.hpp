@@ -481,7 +481,7 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
 // f"{x:{w}.{p}f}": a spec made when the program runs, checked then as CPython checks it
 // (ValueError with its message); an empty one formats as str() does.
 namespace detail {
-// why CPython rejects the spec for a value of this kind ('i' int, 'f' float, 's' str), or
+// why CPython rejects the spec for a value of this kind ('i' int, 'b' bool, 'f' float, 's' str), or
 // an empty string
 std::string spec_problem(char kind, std::string_view spec);
 }

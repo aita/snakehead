@@ -88,8 +88,7 @@ void fill(snakehead::Int n, snakehead::Int pops)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(n), decltype(pops), snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, K*, K*, snakehead::shadow::ErasedWide,
-              K*);
+              snakehead::RangeLoop<true>, snakehead::Int, K*, K*, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, pops);
     ::snk::dict_popitem_in_eq::D.clear();
@@ -151,8 +150,6 @@ void fill(snakehead::Int n, snakehead::Int pops)
         auto&& snk_held_3 = ::snk::dict_popitem_in_eq::D;
         snakehead::shadow::root<8>(snk_roots_, snk_held_3);
         for (K* key : snk_held_3) {
-            snakehead::shadow::root<9>(snk_roots_, key);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(33);
             key->pops = snakehead::stored<snakehead::Int>(key, pops);
         }

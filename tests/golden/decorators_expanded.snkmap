@@ -18,83 +18,83 @@ f 49 55 10 twice
 73 24 for _ in range(m):
 96 25 total += n
 102 24 for _ in range(m):
-106 25 total += n
-110 26 return total
-f 58 111 22 inner
-120 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-125 22 def inner(x: int) -> int:
-126 28 return inner
-f 121 127 21 deco
-136 20 def add(n: int, m: int = 1) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-142 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-144 30 return deco
-f 138 145 20 add
-152 54 @twice
-157 56 return x + 1
-f 153 158 54 inc
-165 54 @twice
-171 15 return f(f(x))
-f 166 176 54 wrapper
-183 59 @twice
-188 62 return x - 1
-f 184 189 59 dec
-192 60 @add(10, m=2)
-197 23 total = f(x)
-201 24 for _ in range(m):
-225 25 total += n
-232 24 for _ in range(m):
+105 25 total += n
+111 26 return total
+f 58 112 22 inner
+121 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+126 22 def inner(x: int) -> int:
+127 28 return inner
+f 122 128 21 deco
+137 20 def add(n: int, m: int = 1) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+143 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+145 30 return deco
+f 139 146 20 add
+153 54 @twice
+158 56 return x + 1
+f 154 159 54 inc
+166 54 @twice
+172 15 return f(f(x))
+f 167 177 54 wrapper
+184 59 @twice
+189 62 return x - 1
+f 185 190 59 dec
+193 60 @add(10, m=2)
+198 23 total = f(x)
+202 24 for _ in range(m):
+226 25 total += n
+233 24 for _ in range(m):
 236 25 total += n
-241 26 return total
-f 193 242 60 inner
-249 59 @twice
-256 15 return f(f(x))
-f 250 263 59 wrapper
-270 65 @log
-282 67 return f"{w * h + sum(more)}{unit}"
-f 273 283 65 area
-290 65 @log
-302 36 print("call", f.__name__)
-304 37 r: R = f(*args, **kwargs)
-311 38 print("done")
-313 39 return r
-f 292 314 65 wrapper
-321 70 @log
-328 73 return "hi " + name
-f 322 329 70 greet
-332 71 @shout("!")
-339 47 return f(*args, **kwargs).upper() + mark
-f 333 344 71 wrapper
-351 70 @log
-358 36 print("call", f.__name__)
-360 37 r: R = f(*args, **kwargs)
-364 38 print("done")
-366 39 return r
-f 352 367 70 wrapper
-374 76 @log
-379 78 print("nothing")
-f 375 380 76 nothing
-387 76 @log
-392 36 print("call", f.__name__)
-393 37 r: R = f(*args, **kwargs)
-396 38 print("done")
-f 388 398 76 wrapper
-405 81 @twice
-411 83 return 0 if n <= 0 else down(n - 1)
-f 406 425 81 down
-432 81 @twice
-439 15 return f(f(x))
-f 433 446 81 wrapper
-449 86 def main() -> None:
-455 87 print(inc(1), dec(5), down(3))
-473 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
-499 89 print(greet("bob"), greet(name="al"))
-508 90 nothing()
-510 91 g = inc
-513 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-f 450 553 86 main
-556 5 import functools
-561 60 @add(10, m=2)
-563 71 @shout("!")
-564 95 main()
-f 557 567 1 <module>
-570 5 import functools
+243 26 return total
+f 194 244 60 inner
+251 59 @twice
+258 15 return f(f(x))
+f 252 265 59 wrapper
+272 65 @log
+284 67 return f"{w * h + sum(more)}{unit}"
+f 275 285 65 area
+292 65 @log
+304 36 print("call", f.__name__)
+306 37 r: R = f(*args, **kwargs)
+313 38 print("done")
+315 39 return r
+f 294 316 65 wrapper
+323 70 @log
+330 73 return "hi " + name
+f 324 331 70 greet
+334 71 @shout("!")
+341 47 return f(*args, **kwargs).upper() + mark
+f 335 346 71 wrapper
+353 70 @log
+360 36 print("call", f.__name__)
+362 37 r: R = f(*args, **kwargs)
+366 38 print("done")
+368 39 return r
+f 354 369 70 wrapper
+376 76 @log
+381 78 print("nothing")
+f 377 382 76 nothing
+389 76 @log
+394 36 print("call", f.__name__)
+395 37 r: R = f(*args, **kwargs)
+398 38 print("done")
+f 390 400 76 wrapper
+407 81 @twice
+413 83 return 0 if n <= 0 else down(n - 1)
+f 408 427 81 down
+434 81 @twice
+441 15 return f(f(x))
+f 435 448 81 wrapper
+451 86 def main() -> None:
+457 87 print(inc(1), dec(5), down(3))
+475 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
+501 89 print(greet("bob"), greet(name="al"))
+510 90 nothing()
+512 91 g = inc
+515 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
+f 452 555 86 main
+558 5 import functools
+563 60 @add(10, m=2)
+565 71 @shout("!")
+566 95 main()
+f 559 569 1 <module>
+572 5 import functools

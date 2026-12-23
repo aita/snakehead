@@ -97,9 +97,9 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_20_33);
     for (snakehead::Int snk_h_v_y_20_33 : b) {
         snakehead::shadow::root<12>(snk_roots_, snk_h_v_y_20_33);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
         if (snk_h_v_y_20_33 > 110) {
+            snakehead::shadow::safe_point();
             snk_h_comp_20_33.append(snk_h_v_y_20_33);
         }
     }

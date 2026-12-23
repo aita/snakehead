@@ -55,6 +55,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 5: a function has `exceptions_pass`.
 - Version 6: `typing.Self`, and what a class body binds. Of a class: `is_self`, `self_type`, `class_values`,
   `final_names`, `object_values`; the built-in `class_object`.
+- Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
 
 ## The document
@@ -222,7 +223,7 @@ In both:
 | Key | Value | |
 |---|---|---|
 | `name`, `loc`, `doc` | str, place, str? | a name beginning with `$` is the compiler's own |
-| `params` | [parameter] | `{name, type, kind, default, var}`: `kind` is `positional`, `positional_only`, `keyword_only` or `var_args`; `default`: expression?; `var`: the variable it is in the body. A method's `self` is not among them |
+| `params` | [parameter] | `{name, type, kind, default, var}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body. A method's `self` is not among them |
 | `result` | type | |
 | `async` | bool | |
 | `type_params` | [type parameter] | `{name, bound, loc}`; `bound`: syntax?, as written |
@@ -350,7 +351,7 @@ place needs.
 | `closure`, `func_ref` | `function` | a nested function or lambda; a module's function as a value |
 | `generic_ref` | `function`; `type_args` | |
 | `bound_method` | `object`; `method` | |
-| `comp` | `body`: block; `result`: variable | a comprehension: statements, then the variable's value |
+| `comp` | `body`: block; `result`: variable | a comprehension or an assignment expression (`x := e`): statements, then the variable's value |
 
 - `order` lists positions in `args`: the first is evaluated first (Python's order in the source).
 - `use` says which error a failed test is: `passed` (TypeError), `attr` or `attr_store` (`name`: str;

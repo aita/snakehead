@@ -222,15 +222,19 @@ snakehead::Int a6()
     SNK_CHECK(80);
     ::snk::global_narrowed_calls::cur = snakehead::stored_global<N*>(n_1);
     SNK_CHECK(80);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     while (::snk::global_narrowed_calls::cur != nullptr) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(81);
         snakehead::Int t = ::snk::global_narrowed_calls::cur->n;
+        snakehead::shadow::root<0>(snk_roots_, t);
         ::snk::global_narrowed_calls::clear();
         SNK_CHECK(83);
         // L84: t += cur.n
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 84);
-        t += snakehead::not_none(::snk::global_narrowed_calls::cur)->n;
+        snakehead::shadow::root<0>(snk_roots_,
+                                   t += snakehead::not_none(::snk::global_narrowed_calls::cur)->n);
+        snakehead::shadow::safe_point_big(t);
+        snakehead::shadow::root<0>(snk_roots_, t);
         return t;
     }
     return 0;

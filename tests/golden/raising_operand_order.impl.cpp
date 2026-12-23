@@ -350,9 +350,9 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<43>(snk_roots_, snk_h_comp_38_32);
         for (snakehead::Int snk_h_v_x_38_32 : xs) {
             snakehead::shadow::root<44>(snk_roots_, snk_h_v_x_38_32);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(38);
             if (snk_h_v_x_38_32 > 9) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_38_32.append(snk_h_v_x_38_32);
             }
         }

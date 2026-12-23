@@ -90,7 +90,7 @@ f 404 436 68 doubled_then_summed
 502 83 count += 1
 512 80 for i in range(len(xs)):
 516 81 for j in range(i):
-522 82 if xs[j] < xs[i]:
+521 82 if xs[j] < xs[i]:
 523 83 count += 1
 531 84 return count
 f 440 532 78 prefix_pairs

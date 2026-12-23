@@ -447,11 +447,12 @@ void narrowed_updates()
     std::variant<double, std::monostate> f = std::variant<double, std::monostate>{std::in_place_index<1>};
     snakehead::shadow::root<3>(snk_roots_, f);
     for (std::int64_t i = 0; i < 3; i++) {
-        snakehead::shadow::safe_point();
         if (f.index() == 1) {
+            snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_, f = std::variant<double,
                                        std::monostate>{std::in_place_index<0>, 0.5});
         } else {
+            snakehead::shadow::safe_point();
             snakehead::shadow::root<3>(snk_roots_, f = std::variant<double,
                                        std::monostate>{std::in_place_index<0>, *std::get_if<0>(&f) + static_cast<double>(i)});
             snakehead::shadow::root<3>(snk_roots_, f);

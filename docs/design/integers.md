@@ -1301,6 +1301,13 @@ the figures now are at the end of the section.
   int main() { printf("%ld (10 expected)\n", caller(1, 2, 3, 7)); }
   ```
 
+- **A constant added** (`n += 1`): the sum's own low bit is asked, not the operand's (`detail::small_add`,
+  `small_sub`). With a small word as the other operand both say the same, so the C++ compiler need not keep the operand
+  and the overflow flag beside the sum: 5 instructions fewer on a field.
+- **A field counted and tested** (`b.life -= 1`, then `if b.life <= 0 or ...`) is one operation,
+  `snakehead::shadow::update_test` (`compiler/lib/lower/fuse.ml`), with one slow path, which holds the safe point for a big
+  result too (docs/memory.md). As two statements the test asks again whether the value is small, since the paths of the update
+  have met before it: 6 instructions of the 15. The update stays a statement at its own line.
 - **Judged and not built: ranges of fields, parameters and results** over the whole program (`self.state` is always 0
   to 2**31 - 1). A field would stay a word, so what a range saves on a read is its tag test: 2 of the 51 instructions of a
   draw, the slow path being out of line. It would ask that no host stores into a script object's fields, a rule
@@ -1311,20 +1318,24 @@ the figures now are at the end of the section.
 **Tested** by `tests/cases/int_low_bits.py` and by random programs against CPython (`tests/int_fuzz_test.py`: values around
 0, 2**31, 2**32, 2**61 to 2**64 and 2**90, in both profiles).
 
-Instructions a frame (valgrind; `bench/host_frames/speed.py`) and the best of 7 runs' median frame, both as ratios to 0.1
-(37f125d0), clang 18, a shared 4-CPU Linux machine whose times move by a tenth:
+Instructions a frame (valgrind; `bench/host_frames/speed.py`) and the median frame's time, both as ratios to 0.1
+(37f125d0), clang 18, a shared 4-CPU Linux machine. The times of the two "now" columns are medians over positions of the stack
+(`speed.py --time`): where it starts, which the environment's length moves, changes a loop's time by a quarter, 0.1's too. Those
+of the other two are the best of 7 runs at one position:
 
 | load | before (instructions, time) | now | now, no frames or safe points | before, `--no-bigint`, no frames |
 |---|---|---|---|---|
-| lcg | 3.57, 3.56 | 1.35, 1.19 | 1.27, 1.11 | 1.00, 1.00 |
-| entities | 2.80, 2.30 | 1.23, 1.00 | 1.60, 1.25 | 1.47, 1.04 |
-| tiles | 2.59, 1.99 | 1.10, 0.82 | 1.04, 0.93 | 1.00, 0.97 |
-| churn | 1.22, 1.15 | 1.11, 0.89 | 1.05, 1.13 | 0.99, 1.05 |
-| pool (a frame of 4 us) | 2.10, 1.43 | 1.62, 1.59 | 1.39, 1.45 | 1.00, 0.89 |
+| lcg | 3.57, 3.56 | 1.35, 1.16 | 1.27, 1.11 | 1.00, 1.00 |
+| entities | 2.80, 2.30 | 1.20, 1.10 | 1.60, 1.07 | 1.47, 1.04 |
+| tiles | 2.59, 1.99 | 1.07, 0.98 | 1.02, 0.94 | 1.00, 0.97 |
+| churn | 1.22, 1.15 | 1.08, 0.96 | 1.07, 0.98 | 0.99, 1.05 |
+| pool (a frame of 4 us) | 2.10, 1.43 | 1.27, 1.18 | 1.36, 1.39 | 1.00, 0.89 |
 
-The programs' text is 2 to 4% smaller than before, and they compile in the same time. What is left shows on `pool`, whose loop adds
-two floats and counts an int field down, 22 instructions in all: 14 more a step, of which 8 are the int's (its tag, tested again
-after the operation, and an overflow flag clang keeps in a register) and 6 the safe point's and the slot's. (`entities` without
+The programs' text is 2 to 4% smaller than before, and they compile in the same time. `pool`'s loop adds two floats and counts an
+int field down, 22 instructions in all, and showed what a step costs: 14 more at first (1.62), of which 8 were the int's (its
+tag, tested again after the operation, and an overflow flag kept in a register) and 6 the safe point's and the slot's. Without
+frames it counts more than with them, as a field counted and tested is joined only where the lowering marks int operators, which
+it does for the frames. (`entities` without
 frames counts more than with them: the C++ compiler then leaves three methods out of line that it inlines
 otherwise, being at its limit either way, as in the last column.) Nothing else 0.2 added showed: with ints of 64 bits and no
 frames, the field stores, list reads and calls of these loads count what 0.1's do, but for that inlining.

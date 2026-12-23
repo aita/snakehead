@@ -193,9 +193,9 @@ void mx(snakehead::list<snakehead::Int> xs, snakehead::list<double> fs,
                         snakehead::shadow::root<3>(snk_roots_, snk_h_comp_32_35);
                         for (snakehead::Int snk_h_v_x_32_35 : xs) {
                             snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_32_35);
-                            snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(32);
                             if (snk_h_v_x_32_35 > 100) {
+                                snakehead::shadow::safe_point();
                                 snk_h_comp_32_35.append(snk_h_v_x_32_35);
                             }
                         }

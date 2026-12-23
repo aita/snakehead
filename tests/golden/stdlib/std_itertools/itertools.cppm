@@ -390,6 +390,9 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -397,7 +400,7 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
         if (times.index() == 1) {
             while (true) {
                 // L82: yield object
-                out = object;
+                snakehead::shadow::root<1>(snk_roots_, out = object);
                 state = 1;
                 return true;
             case 1:;
@@ -412,7 +415,7 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
             _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
             for (; _range_1.next(_); ) {
                 // L85: yield object
-                out = object;
+                snakehead::shadow::root<1>(snk_roots_, out = object);
                 state = 2;
                 return true;
             case 2:;

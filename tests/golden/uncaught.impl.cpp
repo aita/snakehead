@@ -113,20 +113,25 @@ snakehead::Int middle(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L33: return inner(n)
             snakehead::Int inner_1 = ::snk::uncaught::inner(n);
             SNK_CHECK(33);
-            result = inner_1;
+            snakehead::shadow::root<1>(snk_roots_, result = inner_1);
         },
         snakehead::except<Boom>([&](Boom* b) {
             SNK_FRAME(void);
             snakehead::print("seen", b->code);
+            snakehead::shadow::safe_point();
             // L36: raise
             snakehead::raise(b);
             SNK_PASS
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     return result;
@@ -138,10 +143,16 @@ void main()
     static constexpr snakehead::Function fn_{"main", "uncaught.py", 39};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Square>, Square*);
     snakehead::stack<Square> square_obj;
+    snakehead::shadow::root<0>(snk_roots_, square_obj);
     Square* s = snakehead::init(square_obj.make(), 3);
+    snakehead::shadow::root<1>(snk_roots_, s);
     SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     snakehead::print(s->name, s->sides, s->size);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -149,13 +160,16 @@ void main()
             snakehead::Int middle_1 = ::snk::uncaught::middle(1);
             SNK_CHECK(43);
             snakehead::print(middle_1);
+            snakehead::shadow::safe_point();
             // L44: print(middle(5))
             snakehead::Int middle_2 = ::snk::uncaught::middle(5);
             SNK_CHECK(44);
             snakehead::print(middle_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::print("cleanup");
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }

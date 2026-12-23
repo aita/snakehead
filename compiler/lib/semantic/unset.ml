@@ -67,7 +67,7 @@ and stmt_sees_self (s : stmt) =
    | BaseInit (_, xs, _) -> List.exists sees_self xs
    | ExprStmt { e = Call (Method { mname = "__init__"; _ }, { e = Self; _ } :: xs, _); _ } -> List.exists sees_self xs
    | _ -> List.exists sees_self (stmt_exprs s))
-  || List.exists (List.exists stmt_sees_self) (sub_blocks s)
+  || List.exists (List.exists stmt_sees_self) (stmt_blocks s)
 
 (* Whether making an object of [c] lets `self` be seen before it returns. *)
 let rec construction_sees_self (c : cls) =

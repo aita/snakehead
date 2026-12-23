@@ -403,8 +403,8 @@ let compared_as_union (a : ty) (b : ty) =
   end else None
 
 (* The type both operands of such a comparison convert to; an error where the runtime does not
-   compare its members as CPython does. *)
-let union_operands loc (a : ty) (b : ty) =
+   compare its members as CPython does ([ne]: the operator is !=, which asks an __ne__ first). *)
+let union_operands loc ~ne (a : ty) (b : ty) =
   let ts, overlap = Option.get (compared_as_union a b) in
   if not (overlap || List.mem TNone ts) then
     error loc "comparing %s and %s is not supported" (ty_name a) (ty_name b);
@@ -415,6 +415,8 @@ let union_operands loc (a : ty) (b : ty) =
      never asks it *)
   let verify () =
   List.iter (function
+      | TClass c when ne && List.exists (fun d -> find_method d "__ne__" <> None) (c :: subtree (generic_of c)) ->
+        error loc "!= on %s is not supported yet: %s, or a class derived from it, has an __ne__ of its own" (ty_name u) c.cname
       | TClass c when find_method c "__eq__" <> None ->
         error loc "== on %s is not supported yet: %s has an __eq__ of its own, which CPython calls with a value of another member" (ty_name u) c.cname
       | TClass c when is_protocol c -> error loc "== on %s is not supported yet: %s is a Protocol" (ty_name u) c.cname
@@ -430,7 +432,7 @@ let union_operands loc (a : ty) (b : ty) =
   (* a class below a member's may come later *)
   (match classes_in_ty [] u with
    | [] -> verify ()
-   | cs -> Closed_world.check ("==union:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name u) verify);
+   | cs -> Closed_world.check ((if ne then "!=union:" else "==union:") ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name u) verify);
   u
 
 (* A type whose value is a C++ pointer: None is a null pointer in it too (Types.is_reference,

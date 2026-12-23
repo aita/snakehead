@@ -146,11 +146,15 @@ bool popping::snk_h_step(snakehead::Int& out)
                                                               47};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         while (snakehead::len(xs) != 0) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -162,7 +166,7 @@ bool popping::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L50: yield 1
-            out = 1;
+            snakehead::shadow::root<1>(snk_roots_, out = 1);
             state = 1;
             return true;
         case 1:;
@@ -693,11 +697,15 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
         snakehead::shadow::safe_point();
     } else if (k == 20) {
         while (n > 0) {
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(148);
             snakehead::shadow::root<11>(snk_roots_, n -= 1);
+            snakehead::shadow::safe_point_big(n);
+            snakehead::shadow::root<11>(snk_roots_, n);
             snakehead::shadow::root<4>(snk_roots_, t += xs[n]);
+            snakehead::shadow::safe_point_big(t);
+            snakehead::shadow::root<4>(snk_roots_, t);
             if (n == 2) {
+                snakehead::shadow::safe_point();
                 snakehead::shadow::root<1>(snk_roots_, xs = snakehead::list<snakehead::Int>{7});
                 snakehead::shadow::root<11>(snk_roots_, n = snakehead::len(xs));
             }
@@ -752,9 +760,9 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
             snakehead::shadow::root<44>(snk_roots_, snk_h_comp_167_17);
             for (snakehead::Int snk_h_v_a_167_17 : xs) {
                 snakehead::shadow::root<45>(snk_roots_, snk_h_v_a_167_17);
-                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(167);
                 if (snk_h_v_a_167_17 != i) {
+                    snakehead::shadow::safe_point();
                     snk_h_comp_167_17.append(snk_h_v_a_167_17);
                 }
             }
