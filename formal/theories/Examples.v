@@ -685,3 +685,37 @@ Example not_by_one_below : handles [c8] c7 || handles [TypeError] c8 = false.
 Proof. vm_compute. reflexivity. Qed.
 Example objects_of_it : handles [c7] (XObj [8; 7] ValueError 3) && negb (handles [c8] (XObj [7] ValueError 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(** [x: int | None]. [x = 5; if x is None: return x else: return x]: an [int] after the assignment, and
+    None in the branch that never runs. After [if x is None: x = 5] an [int]: 5 there, not None where
+    the test says no. And without the assignment it is no [int]. *)
+Definition opt (body : list stmt) (ret : ty) : func :=
+  {| fparams := [TUnion [TInt; TNone]]; fextra := []; fret := ret; fbody := body |}.
+Definition is_none : expr := X (XIsKind VKNone) [Local 0].
+
+Example by_assignment :
+  check_func [] [] (opt [Assign 0 (Int 5); If is_none [Return (Some (Arith Add (Int 1) (Int 1)))] [Return (Some (Local 0))]] TInt) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example never_runs :
+  check_func [] [] (opt [Assign 0 (Int 5); If is_none [ExprStmt (IsNone (Local 0) true)] [Pass]; Return (Some (Local 0))] TInt) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example both_ways :
+  check_func [] [] (opt [If is_none [Assign 0 (Int 5)] [Pass]; Return (Some (Local 0))] TInt) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example not_known :
+  check_func [] [] (opt [If (Compare Lt (Int 1) (Int 2)) [Assign 0 (Int 5)] [Pass]; Return (Some (Local 0))] TInt) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** A handler that catches nothing the body raises adds nothing to the raise set; one that may, does. *)
+Definition tried (body : stmt) : func :=
+  {| fparams := []; fextra := []; fret := TNone;
+     fbody := [Try [body] [([StopIteration], [Raise RuntimeError])] [] []] |}.
+
+Example handler_never : Raises.func_raises_ok [[ValueError]] 0 (tried (Raise ValueError)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example handler_of_class : Raises.func_raises_ok [[c7]] 0 (tried (Raise c7)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example handler_runs : Raises.func_raises_ok [[Exception]] 0 (tried (Raise Exception)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example handler_seen : Raises.func_raises_ok [[StopIteration]] 0 (tried (Raise StopIteration)) = false.
+Proof. vm_compute. reflexivity. Qed.

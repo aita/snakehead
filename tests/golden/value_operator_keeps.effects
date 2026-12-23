@@ -1,0 +1,13 @@
+Node.__init__: noraise; noalloc
+V.__add__: noraise; may allocate: line 20 appends to a list, which can allocate
+V.__sub__: noraise; noalloc
+V.__mul__: noraise; may allocate: line 27 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+add: noraise; may allocate: line 31 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+hand: noraise; may allocate: line 36 calls V.__add__, which appends to a list, which can allocate (line 20)
+handed: noraise; may allocate: line 40 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+back: noraise; may allocate: line 45 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+read: noraise; may allocate: line 50 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+fill: noraise; may allocate: line 55 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 63 allocates a list
+$init: noraise; may allocate: line 12 allocates a list
+$start: noraise; may allocate: line 12 calls $init, which allocates a list (line 12)

@@ -25,6 +25,7 @@
 #endif
 #include "snakehead/bigint.hpp"
 #endif
+#include "float_text.hpp"
 
 namespace snakehead {
 
@@ -69,8 +70,7 @@ std::string to_text(double v)
         return std::signbit(v) ? "-0.0" : "0.0";
 
     char buf[64];
-    auto r = std::to_chars(buf, buf + sizeof buf, v, std::chars_format::scientific);
-    std::string s(buf, r.ptr);   // "-d.ddde+XX"
+    std::string s(buf, detail::shortest_scientific(buf, buf + sizeof buf, v));   // "-d.ddde+XX"
     std::string sign;
     if (s[0] == '-') {
         sign = "-";
@@ -107,9 +107,12 @@ std::string fixed(double v, int digits)
 {
     if (std::isnan(v))   // CPython never writes a sign for a nan, whatever its sign bit
         return "nan";
-    char buf[512];
-    auto r = std::to_chars(buf, buf + sizeof buf, v, std::chars_format::fixed, digits);
-    return std::string(buf, r.ptr);
+    if (std::isinf(v))
+        return v < 0 ? "-inf" : "inf";
+    std::string buf(static_cast<std::size_t>(digits < 0 ? 6 : digits) + 400, '\0');
+    buf.resize(static_cast<std::size_t>(
+        detail::float_chars(buf.data(), buf.data() + buf.size(), v, std::chars_format::fixed, digits < 0 ? 6 : digits) - buf.data()));
+    return buf;
 }
 
 #if defined(__EMSCRIPTEN__)

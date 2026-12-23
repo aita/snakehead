@@ -11954,8 +11954,11 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let building = match s.s with
         | Assign (v, _) -> Option.map fst (Hashtbl.find_opt Class_consts.constant_of v.vname)
         | _ -> None in
+      (* a standard module's class may give its attributes values of its own (`timedelta.min`,
+         `timezone.utc`), which CPython assigns after the class statement, as this assignment runs *)
+      let own_allowed = if Stdmods.is_std_module mod_name then building else None in
       let later_def name = match Hashtbl.find_opt defs_at name with
-        | Some l when l > line || (Some name = building && l <> line) -> Some l
+        | Some l when (l > line || (Some name = building && l <> line)) && Some name <> own_allowed -> Some l
         | _ -> None in
       let later_text who verb name l =
         let name = Syntax.Memo.shown name in
@@ -11966,7 +11969,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let uses who md (loc : loc) =
         if md = mod_name then
           List.iter (fun (u : W.top_use) ->
-              if u.tu_line > line || (who <> "" && Some u.tu_name = building) then begin
+              if (u.tu_line > line || (who <> "" && Some u.tu_name = building)) && Some u.tu_name <> own_allowed then begin
                 if u.tu_import then
                   note_use ~import:true
                     (Printf.sprintf "%s %s, which the import at line %d binds only later in the module's top: CPython raises NameError here (import it before this line)"
@@ -12424,7 +12427,10 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
   let finish () =
     let menv = menv () in
     let host_imports, all, main, _ = Option.get !top in
-    let public n = match all with Some names -> List.mem n names | None -> not (W.is_private n) in
+    let public n =
+      (* (a class's constant held in a variable of the module is as public as its class) *)
+      let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
+      match all with Some names -> List.mem n names | None -> not (W.is_private n) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in

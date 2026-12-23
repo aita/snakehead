@@ -69,6 +69,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
 #endif
+#include "float_text.hpp"
 #include "unicode_data.hpp"
 
 namespace snakehead {
@@ -1661,10 +1662,7 @@ std::int64_t zero_group_width(const Spec& p, std::int64_t others)
 std::string to_chars_float(double a, std::chars_format f, int precision)
 {
     std::string buf(static_cast<std::size_t>(precision) + 400, '\0');
-    const auto r = std::to_chars(buf.data(), buf.data() + buf.size(), a, f, precision);
-    if (r.ec != std::errc())
-        return std::string();   // (the size above is enough: this is a bug if it happens)
-    buf.resize(static_cast<std::size_t>(r.ptr - buf.data()));
+    buf.resize(static_cast<std::size_t>(detail::float_chars(buf.data(), buf.data() + buf.size(), a, f, precision) - buf.data()));
     return buf;
 }
 

@@ -388,7 +388,7 @@ Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
     match nth_error G x with
     | Some (POpt c) => if fmem (FIsNot x VKNone) n then Some (PClass c) else Some (POpt c)
     | Some (PFixed (TUnion ts)) =>
-      match filter (compat n x) ts with [t] => Some (of_ty t) | [] => Some (PFixed (TUnion ts)) | l => Some (PFixed (TUnion l)) end
+      match filter (compat (live (tkinds (TUnion ts)) x n) x) ts with [t] => Some (of_ty t) | [] => Some (PFixed (TUnion ts)) | l => Some (PFixed (TUnion l)) end
     | p => p
     end
   | IfExp c a b =>
@@ -480,8 +480,16 @@ Definition stmt_back (ret : pty) (G : list pty) (s : stmt) : list pty :=
   | _ => G
   end.
 
-Definition passign_narrow (x : nat) (t : pty) (n : list fact) : list fact :=
-  (match t with PClass _ => [FIsNot x VKNone] | _ => [] end) ++ forget x n.
+Definition passign_narrow (G : list pty) (x : nat) (t : pty) (n : list fact) : list fact :=
+  match nth_error G x with
+  | Some (PInt | PBool | PNone | PStr | PFloat | PClass _ | PList _ | PTuple _ | PDict _ _) => []
+  | _ =>
+  match t with
+  | PClass _ => [FIsNot x VKNone]
+  | PInt => [FIs x VKInt] | PBool => [FIs x VKBool] | PNone => [FIs x VKNone]
+  | PStr => [FIs x VKStr] | PFloat => [FIs x VKFloat]
+  | _ => []
+  end end ++ forget x n.
 
 Definition pelem (G : list pty) (x : nat) : pty :=
   match nth_error G x with Some (PList a) => a | _ => PAny end.
@@ -510,7 +518,7 @@ Fixpoint istmt (ret : pty) (G0 : list pty) (n : list fact) (s : stmt) : list pty
   match s with
   | Assign x e =>
     match iexpr G n e with
-    | Some t => (constrain G x t, (passign_narrow x t n, false))
+    | Some t => (constrain G x t, (passign_narrow G x t n, false))
     | None => (G, (forget x n, false))
     end
   | ExprStmt (Append l e) | SetIndex l _ e =>
@@ -948,7 +956,7 @@ Fixpoint cstmt (n : list fact) (s : stmt) : list event * (list fact * bool) :=
       end in
   match s with
   | Assign x e =>
-    (ecalls n e, (match iexpr cl rets hier G n e with Some t => passign_narrow x t n | None => forget x n end, false))
+    (ecalls n e, (match iexpr cl rets hier G n e with Some t => passign_narrow G x t n | None => forget x n end, false))
   | SetField o c i e => (EField c i (iexpr cl rets hier G n e) :: ecalls n o ++ ecalls n e, (n, false))
   | ExprStmt e | SetGlobal _ e => (ecalls n e, (n, false))
   | SetIndex l i e =>
