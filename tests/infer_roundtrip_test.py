@@ -115,6 +115,7 @@ OBJECT_PARAMETER = "by design: a parameter hinted object (__contains__'s): infer
 UNCALLED = "a function the program never calls, or calls only with arguments that do not fit (CPython raises TypeError): it is not inferred (D7)"
 INIT_CALLED_LATER = "an __init__ whose field is read, or whose class is passed on, where the checker comes before the first call that would fill its parameters"
 HIDDEN_NUMBER = "the C++ differs only in a hidden local's number, which counts the variables declared so far: a module variable that inference writes a hint for is declared before the top is checked"
+PARTIAL_BY_WALRUS = "a local that starts as None and gets its value from an assignment expression: only an assignment statement settles its type"
 
 VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen dataclass held by value for: inference writes a type parameter, whose instance for the value struct is written with const T& where the template has T, and the C++ does not compile"
 
@@ -1104,6 +1105,23 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/typing_self_more.py::E.of": SELF_HINT,
     "tests/cases/typing_self_more.py::E.tagged": SELF_HINT,
     "tests/cases/typing_self_more.py::P.swap": SELF_HINT,
+    "tests/cases/assignment_expr_idioms.py::attr": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_idioms.py::Lexer.__init__:self.cur": PARTIAL_TYPES,
+    "tests/cases/assignment_expr_narrowing.py::val": UNION_RESULTS,
+    "tests/cases/assignment_expr_narrowing.py::walk": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_narrowing.py::main:w": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_shared.py::cells:seen": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_shared.py::chain": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_shared.py::deep": NARROWED_UNIONS,
+    "tests/cases/assignment_expr_suspend.py::g": GENERATOR_KINDS,
+    "tests/cases/assignment_expr_uses.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/assignment_expr_uses.py::Box.swap": GENERIC_CLASSES,
+    "tests/cases/assignment_expr_uses.py::ident": LINKED_POSITIONS,
+    "tests/cases/assignment_expr_uses.py::make": BASE_CLASS_RESULT,
+    "tests/cases/assignment_expr_uses.py::lit": BY_DESIGN_LITERAL,
+    "tests/cases/assignment_expr_uses.py::early": PARTIAL_TYPES,
+    "tests/cases/assignment_expr_uses.py::main:h": PARTIAL_BY_WALRUS,
+    "tests/cases/assignment_expr_uses.py::main:z": BY_DESIGN_ANY,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)
