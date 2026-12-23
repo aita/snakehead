@@ -2902,7 +2902,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             switch (o) {
             case Op::Or: {
                 SetObj* u = set_copy(a);
-                set_update(u, x[1]);
+                if (set_obj(x[1]) != a)
+                    set_update(u, x[1]);
                 return set_any(u);
             }
             case Op::And: return set_any(set_intersection(a, x[1]));

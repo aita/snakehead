@@ -317,12 +317,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.Set elts when (expected = None || expected = Some TAny) && dynamic_now ()
                     && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
     (* of constants only, CPython merges a frozenset constant into set(): its own order *)
-    let rec const (x : A.expr) = match x.desc with
-      | A.Constant _ -> true
-      | A.UnaryOp ((A.USub | A.UAdd), { desc = A.Constant _; _ }) -> true
-      | A.Tuple xs -> List.for_all const xs
-      | _ -> false in
-    let spec = if List.length elts >= 3 && List.for_all const elts then "builtin:set_ofc" else "builtin:set_of" in
+    let spec = if constant_display elts then "builtin:set_ofc" else "builtin:set_of" in
     dyn spec TAny loc (List.map (fun x -> as_bound (check_expr fs ~expected:TAny x)) elts)
   | A.ListComp _ | A.SetComp _ | A.DictComp _ -> comp_expr fs ?expected e
   (* a dict display of dynamic code with nothing expected: the VM's dict of any keys, each key
@@ -766,7 +761,11 @@ and dict_unpack_lit fs ?expected loc (ks : A.expr option list) (vs : A.expr list
 and set_lit fs ?expected loc (elts : A.expr list) =
   (* without a type expected, the first element checked once: its type is the set's, or the
      join of the elements' where it is an instance of a class (joined_items) *)
-  let lit et es = require_hashable `Elt loc et; call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es) in
+  let lit et es =
+    require_hashable `Elt loc et;
+    let info = info_of SetLit (TSet et) in
+    let info = if constant_display elts then { info with bcall = CFunc "snakehead::set_constant" } else info in
+    mk (Call (Builtin { bk = SetLit; info }, es, List.mapi (fun i _ -> i) es)) (TSet et) loc in
   match (expected, elts) with
   | Some (TSet t), _ -> lit t (List.map (fun x -> expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x)) elts)
   | _, first :: rest -> (
@@ -775,6 +774,18 @@ and set_lit fs ?expected loc (elts : A.expr list) =
     | Some (t, es) -> lit t es
     | None -> lit f.ty (expect_ty first.loc ~target:f.ty f :: List.map (fun x -> expect_ty x.A.loc ~target:f.ty (check_expr fs ~expected:f.ty x)) rest))
   | _, [] -> error loc "unexpected empty set"
+
+(* Whether CPython keeps a set display as one frozenset constant, which it merges into a new set
+   (another order than adding the elements in turn gives): three elements or more, each a
+   constant once its constant expressions are folded. *)
+and constant_display (elts : A.expr list) =
+  let rec const (x : A.expr) = match x.desc with
+    | A.Constant _ -> true
+    | A.UnaryOp (_, a) -> const a
+    | A.BinOp (a, _, b) | A.Subscript (a, b) -> const a && const b
+    | A.Tuple xs -> List.for_all const xs
+    | _ -> false in
+  List.length elts >= 3 && List.for_all const elts
 
 (* A lambda: a closure of the function type expected *)
 and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
@@ -2537,13 +2548,16 @@ and call_builtin_fn fs loc n args kws =
     let a = List.hd args in
     let x = check_expr fs (display_as_list (as_list_arg fs a)) in
     no_any x "passing it to set()";
+    let of_dict = match x.ty with TDict _ -> true | _ -> false in
     let x = match x.ty with
       | TIter _ | TGen _ | TStr | TTuple (_ :: _) -> items_taken fs x
       | _ -> as_seq_keys x in
     match x.ty with
     | TList t | TSet t | TFrozenSet t ->
       require_hashable `Elt a.loc t;
-      call_rt (runtime ~fails:true ~allocates:"allocates a set" (CFunc "snakehead::set_of")) (TSet t) loc [ x ]
+      (* (CPython makes a dict's set as large as its keys need first: its order) *)
+      let of_ = if of_dict then "snakehead::set_of_keys" else "snakehead::set_of" in
+      call_rt (runtime ~fails:true ~allocates:"allocates a set" (CFunc of_)) (TSet t) loc [ x ]
     | t -> error loc "set() of a %s is not supported yet" (ty_name t))
   | "dict" when kws = [] && List.length args = 1 -> (
     (* dict(d): a copy of a dict *)

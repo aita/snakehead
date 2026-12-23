@@ -415,16 +415,17 @@ void main()
                      snakehead::len(tags), tags);
     snakehead::shadow::root<19>(snk_roots_, tags);
     snakehead::shadow::safe_point();
-    snakehead::set<std::variant<snakehead::Int, snakehead::str, std::monostate>> seen = snakehead::set<std::variant<snakehead::Int, snakehead::str, std::monostate>>{std::variant<snakehead::Int,
-                                                                                                                                                                     snakehead::str,
-                                                                                                                                                                     std::monostate>{std::in_place_index<0>, 1},
-                                                                                                                                                                     std::variant<snakehead::Int,
-                                                                                                                                                                     snakehead::str,
-                                                                                                                                                                     std::monostate>{std::in_place_index<1>, "a"},
-                                                                                                                                                                     std::variant<snakehead::Int,
-                                                                                                                                                                     snakehead::str,
-                                                                                                                                                                     std::monostate>{std::in_place_index<2>}};
+    snakehead::set<std::variant<snakehead::Int, snakehead::str, std::monostate>> seen = snakehead::set_constant<std::variant<snakehead::Int, snakehead::str, std::monostate>>({std::variant<snakehead::Int,
+                                                                                                                                                                               snakehead::str,
+                                                                                                                                                                               std::monostate>{std::in_place_index<0>, 1},
+                                                                                                                                                                               std::variant<snakehead::Int,
+                                                                                                                                                                               snakehead::str,
+                                                                                                                                                                               std::monostate>{std::in_place_index<1>, "a"},
+                                                                                                                                                                               std::variant<snakehead::Int,
+                                                                                                                                                                               snakehead::str,
+                                                                                                                                                                               std::monostate>{std::in_place_index<2>}});
     snakehead::shadow::root<20>(snk_roots_, seen);
+    snakehead::shadow::safe_point();
     seen.add(std::variant<snakehead::Int, snakehead::str,
              std::monostate>{std::in_place_index<0>, 1});
     snakehead::shadow::safe_point();

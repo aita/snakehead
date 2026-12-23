@@ -10,6 +10,16 @@ open Types
 
 let error = Syntax.Diag.error
 
+(* Whether the runtime hashes a set's element of type [t] as CPython does (snakehead::detail::
+   element_hash), so that the set's order is CPython's: not a plain Enum's member, an IntEnum's or
+   an object, whose sets are not printed yet. *)
+let rec hashed_as_cpython = function
+  | TInt | TFloat | TBool | TStr | TBytes | TFixed _ | TNone -> true
+  | TLiteral (b, _) -> hashed_as_cpython b
+  | TTuple ts | TUnion ts -> List.for_all hashed_as_cpython ts
+  | TFrozenSet t -> hashed_as_cpython t
+  | _ -> false
+
 let printable_check (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
   let seen = ref [] in
@@ -44,7 +54,7 @@ let printable_check (loc : A.loc) (t : ty) =
     | TOptional t -> ok t   (* None, or the object's repr *)
     | TList t | TTupleOf t -> ok t
     | TDict (k, v) | TDictView (_, k, v) -> ok k && ok v   (* a view: dict_keys([...]), in the dict's order *)
-    | TSet _ | TFrozenSet _ -> false   (* its order is CPython's hash order *)
+    | TSet t | TFrozenSet t -> hashed_as_cpython t   (* its order comes from its elements' hashes *)
     | TVar n -> (
       (* a constrained type parameter: printable as each of its types *)
       match bound_of n with
@@ -240,7 +250,7 @@ let str_of loc (x : expr) =
   | TOptional (TClass c) when str_method c <> None ->
     (* None, or the __str__ of the one it is *)
     printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TBytes | TByteArray -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]   (* str() of bytes is its repr *)
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
@@ -252,7 +262,7 @@ let repr_of loc (x : expr) =
   | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 

@@ -860,7 +860,7 @@ What the compiler says of each item above:
 | 8. Compile-time diagnostics | these warnings themselves |
 | 9. `ImportError` at run time | not a warning: a build error |
 | 10. The fatal stops of 4.3 | not a warning: rows 17 and 18 are compile errors where the name is static; a computed name is not visible |
-| 11. `math` across platforms; `hash()` of a str | **may**: `math.sin`/`math.cos` once per module (the other functions are correctly rounded, or not built yet); `hash()` of a str (or a tuple or frozenset holding one, or a plain Enum) once per build |
+| 11. `math` across platforms; `hash()` of a str, and the order a set of strs prints in | **may**: `math.sin`/`math.cos` once per module (the other functions are correctly rounded, or not built yet); `hash()` of a str (or a tuple or frozenset holding one, or a plain Enum) once per build; a set of strs printed (in the order of `PYTHONHASHSEED=0`) once per build |
 | 12. `id()` of a value struct | not visible: `id()` is built for values with an identity of their own (objects, lists, dicts, sets, bytearrays), as `is` compares them; of a value struct, and of the other values that are no heap object (ints, floats, strs, tuples), it is not supported yet (rejected), so nothing differs yet |
 | 13. 4.3's outcome (c) | **may**, where the operands' types are visible: a float to a float power that may be negative and fractional (row 5); `hash()` of a float not constant (row 7); `==`, ordering and `in` on lists and tuples of floats (rows 8, 8a). Not visible: rows 10, 11, 12 and 23 (a value changed by a call between, a build's strip), and 14 and 15 at run time (a computed name) |
 | 14. An int where a float is expected | **certain**: at each conversion |

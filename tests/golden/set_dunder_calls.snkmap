@@ -1,0 +1,64 @@
+snakehead-sourcemap 1
+file set_dunder_calls.cppm set_dunder_calls.py
+23 5 class K:
+file set_dunder_calls.impl.cpp set_dunder_calls.py
+22 8 def __init__(self, n: int, h: int) -> None:
+27 9 self.n = n
+28 10 self.h = h
+f 23 29 8 __init__
+32 12 def __hash__(self) -> int:
+38 13 print("hash", self.n)
+39 14 if self.h == 99:
+41 15 raise ValueError("no hash")
+44 16 return self.h
+f 33 45 12 __hash__
+48 18 def __eq__(self, other: object) -> bool:
+55 19 if not isinstance(other, K):
+56 20 return False
+60 21 print("eq", self.n, other.n)
+62 22 if self.n + other.n == 100:
+64 23 raise KeyError("no eq")
+67 24 return self.n == other.n
+f 49 68 18 __eq__
+84 27 def main() -> None:
+99 28 s: set[K] = set()
+102 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
+120 30 for k in [a, b, c, a, K(1, 5)]:
+131 31 s.add(k)
+133 32 print(len(s))
+138 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
+154 34 s.discard(b)
+157 35 s.discard(K(3, 13))
+164 36 print(len(s))
+167 37 try:
+171 38 s.add(K(4, 99))
+l 168 178
+180 40 print("VE", e)
+l 179 182
+183 37 try:
+184 41 print(len(s))
+187 42 try:
+191 43 s.add(K(99, 5))
+l 188 198
+200 45 print("KE", e)
+l 199 202
+203 42 try:
+204 46 print(len(s))
+207 47 try:
+211 48 s.remove(K(5, 5))
+l 208 219
+221 50 print("gone", type(e).__name__)
+l 220 223
+224 47 try:
+225 51 try:
+229 52 print(K(99, 5) in s)
+l 226 236
+238 54 print("KE", e)
+l 237 240
+241 51 try:
+243 55 t = {a, K(8, 6)}
+249 56 u = s | t
+251 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
+f 85 255 27 main
+258 60 main()
+f 259 266 1 <module>

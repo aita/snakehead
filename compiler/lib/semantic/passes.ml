@@ -140,8 +140,21 @@ let cpython_diffs (p : program) =
         | Syntax.Ast.With (_, b) -> W.contains_yield b || yield_in_cleanup b
         | Syntax.Ast.If (_, a, b) | Syntax.Ast.For (_, _, a, b) | Syntax.Ast.While (_, a, b) -> yield_in_cleanup a || yield_in_cleanup b
         | _ -> false) body in
+  (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
+  let rec str_set = function
+    | TSet t | TFrozenSet t -> has_str t || str_set t
+    | TList t | TTupleOf t | TOptional t | TDictView (_, _, t) -> str_set t
+    | TDict (k, v) -> str_set k || str_set v
+    | TTuple ts | TUnion ts -> List.exists str_set ts
+    | _ -> false in
+  let set_text (x : expr) (shown : expr list) =
+    if List.exists (fun (y : expr) -> str_set y.ty) shown then
+      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)"
+        "a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0" in
   let exprs (x : expr) =
     match x.e with
+    | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
+    | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
     | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
       (* 8.1 item 11: once per build *)
       may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"

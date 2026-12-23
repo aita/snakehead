@@ -98,7 +98,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `try`/`finally` or `with`. A method warns once, as `Class.method`: a generator method's
   function (`Class_method`) and an Enum method's take the method's name, and a function at the
   place of one already warned is not warned again. The modules of `stdlib/` are not checked
-  (SPEC.md 4.3 lists their differences). Then `hash()` of a str (once per build); `math.sin`/`math.cos` (once
+  (SPEC.md 4.3 lists their differences). Then `hash()` of a str and a set of strs printed (each once per build); `math.sin`/`math.cos` (once
   per module); `float ** float` whose base may be negative and exponent fractional; `hash()` of
   a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
   SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
@@ -142,8 +142,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a
   host's generic `Future[T]` is SPEC.md 9.5 S2).
 - dict and set beyond the supported part: dict views' `isdisjoint()` and `.mapping`, and the
-  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)` and
-  printing a set (CPython's set order is its hash order),
+  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)`,
+  printing a set of Enum members or objects (its order needs their CPython hashes),
   dataclasses hashed by their fields with float or fixed-width fields, or with subclasses, as
   keys.
 - str: `str.format()` and `%` of a template that is not a literal.

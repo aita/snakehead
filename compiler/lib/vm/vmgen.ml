@@ -1918,11 +1918,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let view = match b.info.bcall with CMethod n -> (match n with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items") | _ -> "" in
     into fc (adict_view loc view (arg 0)) d
   | SetLit when is_set ty ->
-    if args = [] then dyn "builtin:set" ty [] else dyn "builtin:set_of" ty (List.map any_box args)
+    if args = [] then dyn "builtin:set" ty []
+    else dyn (if b.info.bcall = CFunc "snakehead::set_constant" then "builtin:set_ofc" else "builtin:set_of") ty (List.map any_box args)
   | Len when is_set (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Sorted when is_set (arg 0).ty ->
     into fc (Semantic.Builtin_facts.call (DynTo ty) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of" -> true | _ -> false) -> dyn "builtin:set" ty [ boxed_elements loc (arg 0) ]
+  | Runtime when (match b.info.bcall with CFunc "snakehead::set_of_keys" -> true | _ -> false) -> dyn "builtin:set_keys" ty [ boxed_elements loc (arg 0) ]
   | FrozenSetOf -> dyn "builtin:frozenset" ty [ boxed_elements loc (arg 0) ]
   (* jobs (SPEC.md 5.3), each run at its submit on the caller's thread (the deterministic mode):
      its value or the exception that left it kept in its Future *)

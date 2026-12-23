@@ -381,7 +381,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     }
     Object* o = w.p;
     if (o->type == &StrObject::gc_type) {
-        *out = snakehead::hash_str(as_str(w)).value();   // (CPython's, PYTHONHASHSEED=0)
+        *out = snakehead::detail::hash_text(as_str(w));   // (CPython's, PYTHONHASHSEED=0)
         return true;
     }
     if (is_typebox(o)) {   // a type object: by its class
@@ -393,7 +393,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         if (enum_box_value(e, &v))
             return hash_of(v, out, bad);
         const TypeDesc& d = e->im->types[e->t];
-        *out = snakehead::hash_str(as_str(e->im->consts[d.items[2 * e->pos]])).value();
+        *out = snakehead::detail::hash_text(as_str(e->im->consts[d.items[2 * e->pos]]));
         return true;
     }
     // a dataclass's generated __hash__: its eq fields' (boxed) as a tuple of them hashes
@@ -1401,7 +1401,8 @@ Word dyn_binary(DOp op, Word a, Word b)
         switch (op) {
         case DOp::Or: {
             Object* r = set_copy(a.p);
-            set_update(r, b);
+            if (b.p != a.p)
+                set_update(r, b);
             return wp(like(a.p, r));
         }
         case DOp::And: return wp(like(a.p, set_intersection(a.p, b)));
@@ -3044,6 +3045,14 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         Object* r = new_set();
         set_merge(r, s);
         return wp(r);
+    }
+    if (name == "set_keys") {   // set(d) of a typed dict, given the list of its keys: sized for them first
+        Object* s = new_set();
+        const std::int64_t keys = list_size(x[0].p);
+        if (keys * 5 >= 7 * 3)
+            set_resize(s, keys * 2);
+        set_update(s, x[0]);
+        return wp(s);
     }
     if (name == "set") {   // set(), set(iterable)
         if (n > 1)

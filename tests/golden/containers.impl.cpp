@@ -144,8 +144,9 @@ void main()
     seen.remove(1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::set<snakehead::Int> odd = snakehead::set<snakehead::Int>{1, 3, 5, 7};
+    snakehead::set<snakehead::Int> odd = snakehead::set_constant<snakehead::Int>({1, 3, 5, 7});
     snakehead::shadow::root<11>(snk_roots_, odd);
+    snakehead::shadow::safe_point();
     snakehead::print(seen.sorted(), (seen | odd).sorted(), (seen & odd).sorted(),
                      (odd - seen).sorted(), seen.contains(3), snakehead::len(seen));
     snakehead::shadow::root<8>(snk_roots_, seen);

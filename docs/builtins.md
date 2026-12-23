@@ -467,8 +467,21 @@ rejects.
 Keys and elements are ints, floats, strs, bools, Enum members, fixed-width numbers, or tuples of
 them (nested too), objects with a `__hash__` of their own and frozen dataclasses (Classes), and
 some unions (Unions).
-A dict keeps insertion order and a set is walked only through `sorted()`, so the hash needs only
-to agree with equality: `-0.0` and `0.0` are one key, as in CPython. A nan key or element (alone
+A dict keeps insertion order, so its hash (`hash_key`) needs only to agree with equality: `-0.0`
+and `0.0` are one key, as in CPython. **A set keeps CPython 3.14's table** (`Objects/setobject.c`:
+`snakehead::detail::SetTable`, under `set` and `frozenset`), slot for slot: its sizes, probes,
+dummies and growth, how each operator builds its result, with `hash()`'s values
+(`detail::element_hash`). So `print(s)`, `str(s)`, `repr(s)` and f-strings show a set in CPython's
+order, `set()` and `frozenset()` when empty; an element's `__hash__` runs once an operation and
+its `__eq__` only against elements of the same hash that are not the same object. A display of
+three constants or more is one frozenset constant CPython merges into a new set, another order
+than adding them gives (`Check.constant_display`, `snakehead::set_constant`), and `set(d)` of a
+dict sizes the table for its keys first (`set_of_keys`). A str hashes as under `PYTHONHASHSEED=0`
+(Built-in functions), so a set of strs prints in the order CPython gives it then; CPython's own
+changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
+members, IntEnums, Flags or objects is not printed yet: their hashes here are not CPython's. A
+program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
+`set_order.py` (random changes), `set_dunder_calls.py`. A nan key or element (alone
 or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
 compiled code cannot tell. The check is inlined in each dict and set method that takes a key,
 so the fault is reported at the Python line.
@@ -638,8 +651,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   list, a set, a str, a generator expression or an iterator; `len`, `in`, truth, `==`, `!=`,
   `<=`, `<`, `>=`, `>` (subsets), `| & - ^`, `union`, `intersection`, `difference`,
   `symmetric_difference`, `issubset`, `issuperset`, `isdisjoint` of one other frozenset, and
-  `sorted()`. Like a set it is not iterated in its own order, nor printed (CPython's order is
-  its hash order); a KeyError's message shows its elements in insertion order.
+  `sorted()`. Like a set it is not iterated in its own order; it prints as a set does
+  (`frozenset({1, 2})`), in a KeyError's message too.
 
 ## Fixed-width types
 
