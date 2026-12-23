@@ -7,7 +7,8 @@ its own JIT (docs/design/jit.md).
 --interp: a shvm built without the JIT; --jit: one built with it (runtime/vm/build.py --jit). The
 CPython is the one that runs this script. Each program is compiled once and run --runs times by
 each engine, the engines taking turns; every output must equal the interpreter's. Prints Markdown:
-the median of the program's own times, in milliseconds, and the interpreter's time over the JIT's.
+the fastest and (the median) of the program's own times, in milliseconds, and the interpreter's fastest over
+the JIT's: a shared machine's noise only ever adds.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 LANGS = ROOT / "tools" / "bench_drafts" / "langs" / "snakehead"
-PROGRAMS = [(HERE / "typed.py", ["1"]), (HERE / "dyn.py", ["1"]), (LANGS / "nbody.py", ["100000"]),
+PROGRAMS = [(HERE / "typed.py", ["1"]), (HERE / "exits.py", ["1"]), (HERE / "dyn.py", ["1"]), (LANGS / "nbody.py", ["100000"]),
             (LANGS / "bintrees.py", ["13"]), (ROOT / "tests" / "corpus" / "aobench.py", ["48", "1"])]
 TIME = re.compile(r"^(?:part (\w+)|render|step|time): ([\d.]+) s$", re.M)
 
@@ -72,9 +73,9 @@ def main() -> int:
     print("|---" * (len(names) + 2) + "|")
     ratios = []
     for label, r in rows.items():
-        med = {n: statistics.median(r[n]) for n in names}
+        med = {n: min(r[n]) for n in names}
         ratios.append(med["interpreter"] / med["JIT"])
-        print(f"| {label} | " + " | ".join(f"{med[n]:.1f}" for n in names) + f" | {ratios[-1]:.1f} |")
+        print(f"| {label} | " + " | ".join(f"{med[n]:.1f} ({statistics.median(r[n]):.1f})" for n in names) + f" | {ratios[-1]:.1f} |")
     print(f"\ngeometric mean of interpreter / JIT: {statistics.geometric_mean(ratios):.2f}")
     return 0
 

@@ -325,6 +325,24 @@ STENCIL(HELPER)
     t = REG(A).i;
     NEXT;
 }
+// a call whose frame J_helper pushes (a function value, a Protocol's method): it answers the
+// callee's code; 0 having done nothing (the interpreter makes the call), 1 when the callee is not
+// compiled (the interpreter runs the new frame, from its pc 0), 2 with an exception pending
+STENCIL(PUSHED)
+{
+    const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
+    fr->ip = ip;
+    const u64 r = J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, reinterpret_cast<Cell*>(NEAR(J_CONT)));
+    if (unlikely(r <= 2)) {
+        if (r == 0)
+            EXIT;
+        return r == 1 ? 0 : H64(J_RAISED);
+    }
+    fr++;
+    R = fr->base;
+    FORGET();
+    [[clang::musttail]] return reinterpret_cast<Code>(r)(R, fr, t, f);
+}
 STENCIL(NEW)
 {
     fr->ip = reinterpret_cast<const u32*>(H64(J_IP));

@@ -24,6 +24,9 @@ static_assert(sizeof(F) == sizeof(Frame) && offsetof(F, fn) == offsetof(Frame, f
               && offsetof(F, jret) == offsetof(Frame, jret) && offsetof(F, mode) == offsetof(F, ret) + 2);
 static_assert(M_NEXT == 0 && sizeof(W) == sizeof(Word));
 
+bool compile(const Func* f);
+bool ready(const Func* f);
+
 namespace {
 
 // -- what a function's code knows of itself ----------------------------------------------------
@@ -290,6 +293,53 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* 
     cell->args = f->nparams * static_cast<std::uint32_t>(sizeof(Word));
     return 1;
 }
+// PUSHED's: the frame of a call of f from the instruction at ip (its `words` with it), its
+// arguments at base, what the stencil goes on to as its answer
+[[gnu::always_inline]] inline std::uint64_t pushed(const Func* f, Word* base, std::uint32_t a, const std::uint32_t* next, ResumeMode mode,
+                                                   FnObj* o, Cell* cont)
+{
+    frames[nframes - 1].ip = next;
+    if (!push_frame(f, base, static_cast<std::uint16_t>(a), mode))
+        return 2;
+    if (o != nullptr)
+        for (std::uint32_t i = 0; i < o->ncap; i++)
+            base[f->nparams + i] = o->caps()[i];
+    if (mode == M_NEXT)   // (RET's stencil does not box: such a frame returns by the interpreter)
+        frames[nframes - 1].jret = cont;
+    return ready(f) && f->jit_code != nullptr ? reinterpret_cast<std::uint64_t>(f->jit_code) : 1;
+}
+JH(h_callf)
+{
+    const std::uint32_t a = opA(ins);
+    auto* o = static_cast<FnObj*>(R[a].p);
+    Word* base = R + a + 1;
+    if (o->self_ != nullptr) {
+        base = R + a;
+        R[a] = wp(o->self_);
+    }
+    return pushed(o->fn, base, a, ip + 1, M_NEXT, o, cell);
+}
+JH(h_callm)
+{
+    const std::uint32_t a = opA(ins);
+    return pushed(method_by_name(R[a].p, ip + 2, im->consts[ip[1]]), R + a, a, ip + 2, M_NEXT, nullptr, cell);
+}
+// a function value called by dynamic code, its arguments taken as they are
+JH(h_dyncall)
+{
+    std::uint32_t skip;
+    bool fn_value;
+    std::uint8_t flags;
+    Word* const x = R + opB(ins);
+    const Func* f = dyn_direct(DOp::Call, x, opC(ins), im, ip[1], nullptr, &skip, &fn_value, &flags);
+    if (f == nullptr || (flags & ~D_BOX) != D_DIRECT)
+        return 0;
+    auto* const o = static_cast<FnObj*>(x[0].p);
+    Word* const base = o->self_ == nullptr ? x + 1 : x;
+    if (o->self_ != nullptr)
+        x[0] = wp(o->self_);
+    return pushed(f, base, opA(ins), ip + 2, (flags & D_BOX) != 0 ? M_BOXRET : M_NEXT, o, cell);
+}
 std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
 
 // -- one function's compile ---------------------------------------------------------------------------
@@ -360,6 +410,14 @@ struct Compiler {
         now = Cached{};
         now.set_t(opA(fn->code[pc]));   // (the stencil reads R[A] again)
         forget_from(from);
+        cache.helpers++;
+    }
+    void pushes(std::uint32_t pc, Helper h, std::uint32_t from)
+    {
+        emit(ST_PUSHED, pc).v[H_helper] = reinterpret_cast<std::uint64_t>(h);
+        now = Cached{};
+        forget_from(from);
+        now.set_t(opA(fn->code[pc]));   // (RET's value)
         cache.helpers++;
     }
     void forget_from(std::uint32_t r)
@@ -534,6 +592,11 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         now.set_t(a);
         return true;
     }
+    case DOp::Call:
+        if ((w >> 8) != 0)
+            return false;
+        pushes(pc, &h_dyncall, std::min(a, b));
+        return true;
     default: return false;
     }
 #undef DB
@@ -669,6 +732,8 @@ void Compiler::instruction(std::uint32_t pc)
         now.set_t(a);
         break;
     }
+    case CALLF: pushes(pc, &h_callf, a); break;
+    case CALLM: pushes(pc, &h_callm, a); break;
     case RET: emit(now.in_t(a) ? ST_RET_T : ST_RET_M, pc); break;
     case RET0: emit(ST_RET_0, pc); break;
     case CALLN: {
@@ -980,7 +1045,7 @@ SNAKEHEAD_COLD bool compile(const Func* f)
 }
 
 // Counted where a function is entered or goes round a loop: whether it has compiled code
-[[gnu::always_inline]] inline bool ready(const Func* f)
+inline bool ready(const Func* f)
 {
     if (f->jit != nullptr)
         return true;

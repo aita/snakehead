@@ -1,5 +1,5 @@
-# snakehead: dynamic
 # SPDX-License-Identifier: MIT
+# snakehead: dynamic
 """Dynamic code for the register VM: nothing is annotated, so every value is an Any. Each part's
 seconds go to stderr as `part NAME: S s`, its result to stdout."""
 import sys
