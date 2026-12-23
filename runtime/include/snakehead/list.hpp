@@ -163,7 +163,7 @@ public:
     }
     SNAKEHEAD_NOINLINE Int size_shared() const
     {
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && !defined(TRIAL_LOCKED)
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && defined(SNAKEHEAD_READS_UNLOCKED)
         // (one word, but a change may write it twice: an assignment empties the list first)
         if (const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_))
             for (int tries = 0; tries < 12; ++tries) {
@@ -218,7 +218,7 @@ public:
     SNAKEHEAD_NOINLINE T at_shared(std::int64_t at) const
     {
         std::int64_t n;
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && !defined(TRIAL_LOCKED)
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && defined(SNAKEHEAD_READS_UNLOCKED)
         if constexpr (detail::one_word<typename Slot::type>) {
             const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_);
             for (int tries = 0; lock != nullptr && tries < 12; ++tries) {

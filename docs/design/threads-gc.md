@@ -298,7 +298,7 @@ shared" holds until this thread next runs code that may publish the object.
 2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
-## 10. Reads without the lock (tried; not built)
+## 10. Reads without the lock (a trial, off by default)
 
 **The question.** Each operation of a shared container takes its lock, a read too. The lock's cache line
 then goes from core to core at each one, so threads that only read slow each other down. What does a read
@@ -370,7 +370,8 @@ retry; what walks a whole container keeps its copy under the lock.
 an atomic load are enough, as in CPython without its global lock. It is as fast, needs no wider word, and does for
 a list only: a dict's lookup reads several words that belong together.
 
-**The trial**, in the runtime: `xs[i]` of elements of one word, and `len(xs)`, with the lock's word as above; compiled
+**The trial**, in the runtime and off unless it is built with
+`SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_READS_UNLOCKED`: `xs[i]` of elements of one word, and `len(xs)`, with the lock's word as above; compiled
 code, 4 cores (x86-64), clang 18, `--release --no-debug`, a list of 1000 ints that all threads read and write at random
 places. Nanoseconds an operation in each thread, the loop around it taken off, best of three, the range
 of two passes or more; the machine's noise is 20 to 30% with 4 threads.
@@ -401,5 +402,14 @@ of two passes or more; the machine's noise is 20 to 30% with 4 threads.
 - **Not done in the trial**: `reverse()` and `sort()` write their elements plainly; elements of several words (a
   union, a tuple) take the lock.
 
-**To decide**: whether to build it. It is worth it for tables that are read and seldom written, and for one thread
-that works on a shared object (3 to 4 times); not for data that all threads change.
+**Next**: it is to be built, lists first, then dicts: it is worth it for tables that are read and seldom written,
+and for one thread that works on a shared object (3 to 4 times). Before it is on by itself:
+
+1. data that all threads change must not lose the fifth: readers of a list that is often written take the
+   lock (a small count of failed reads in the word), or it is shown that this cannot be had;
+2. `reverse()` and `sort()` write under the count as the others do;
+3. elements of several words keep the lock;
+4. the threaded programs under ThreadSanitizer and AddressSanitizer with it on, and random readers against
+   each kind of write;
+5. the argument for a late read of a replaced block (above, "Why the memory a late reader touches is still
+   there") held against each place that frees or reuses a block.

@@ -98,7 +98,7 @@ void put(Globals &g, int i, Object *value) noexcept
 template <class Fn>
 void change(Bag *b, Fn &&fn) noexcept
 {
-    std::atomic<std::uint8_t> *lock = gc::lock_byte(b);
+    std::atomic<gc::LockWord> *lock = gc::lock_byte(b);
     if (lock != nullptr) {
         lock->store(gc::lock_held);
         if (gc::shared_mark_under_way())
@@ -318,14 +318,14 @@ TEST(concurrent_mark_waits_for_no_lock)
         put(globals, 0, h);
     });
     w.begin();
-    std::atomic<std::uint8_t> *lock = gc::lock_byte(h);
+    std::atomic<gc::LockWord> *lock = gc::lock_byte(h);
     CHECK(lock != nullptr);
     lock->store(gc::lock_held);
     for (int i = 0; i < 5; ++i)
         CHECK(!gc::shared_mark_some(100, 100));
     lock->store(gc::lock_free);
     w.trace_all();
-    CHECK(lock->load() == gc::lock_free);
+    CHECK((lock->load() & gc::lock_state) == gc::lock_free);
     CHECK(w.end());
     CHECK(intact(x));
 }
