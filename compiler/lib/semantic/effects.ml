@@ -724,6 +724,12 @@ let rec expr_raises (e : expr) =
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
 
+(* Whether a handler never runs: one of StopIteration alone, which no operation of the runtime's own
+   raises unseen, over a body raising ([raised]) no class that could be one *)
+and idle_handler raised (h : handler) =
+  (match h.hclasses with [ c ] -> c == Exceptions.stop_iteration | _ -> false)
+  && not (List.exists (fun c -> subclass c Exceptions.stop_iteration || subclass Exceptions.stop_iteration c) raised)
+
 and block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
 
 and stmt_raises (s : stmt) =
@@ -746,8 +752,9 @@ and stmt_raises_ (s : stmt) =
        exception class of the host's own (host_exceptions), such as a scheduler's cancellation *)
     | _ -> union own (union !any_generator_raises (host_exceptions ())))
   | Try (b, hs, o, f) ->
-    let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
-    List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
+    let raised = block_raises b in
+    let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) raised in
+    List.fold_left union escaping (List.map (fun h -> if idle_handler raised h then [] else block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) ->
     union own (union (callee_raises (Method enter)) (union (callee_raises (Method exit)) (block_raises body)))
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
@@ -1145,7 +1152,7 @@ and stmt_raise_site want (s : stmt) =
   match s.s with
   | Try (b, hs, o, f) ->
     let uncaught = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) want in
-    first (block_raise_site uncaught b) (lazy (first_of (block_raise_site want) (List.map (fun h -> h.hbody) hs @ [ o; f ])))
+    first (block_raise_site uncaught b) (lazy (first_of (block_raise_site want) (List.filter_map (fun h -> if idle_handler (block_raises b) h then None else Some h.hbody) hs @ [ o; f ])))
   | _ ->
     first (first_of (expr_raise_site want) (stmt_exprs s)) (lazy (
         match List.filter (fun c -> List.memq c want) (stmt_own_raises s) with

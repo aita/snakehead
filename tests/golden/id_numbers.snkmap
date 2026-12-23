@@ -16,9 +16,9 @@ f 23 28 6 __init__
 91 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
 104 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
 135 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
-165 21 for _ in range(1000):
-172 22 xs.append(Node(0))
-177 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
-f 44 184 10 main
-187 26 main()
-f 188 195 1 <module>
+167 21 for _ in range(1000):
+174 22 xs.append(Node(0))
+179 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
+f 44 186 10 main
+189 26 main()
+f 190 197 1 <module>

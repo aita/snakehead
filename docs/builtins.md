@@ -125,7 +125,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   order of evaluation and short-circuiting (`and`, `or`, `if`-`else`, a `while` condition) hold.
 - A generator expression as the one argument of `sum`, `min`, `max`, `sorted`, `list`, `set` and
   `str.join`, which take all its elements before doing anything else, is the list (set)
-  comprehension it amounts to. `any()` and `all()` (of a generator expression, a list or any
+  comprehension it amounts to. A StopIteration raised inside one (and inside those below) becomes
+  `RuntimeError("generator raised StopIteration")`, as in a generator (`Check.genexp_body`; where nothing
+  in it may raise one, the code has no trace of it: `Effects.idle_handler`). `any()` and `all()` (of a generator expression, a list or any
   iterable) are a loop that stops at the first true (false) element, as CPython stops taking
   elements; with several `for`s the outer loops stop too. `min()` and `max()` of a generator
   expression with `key=` are rejected: CPython calls the key between the elements.
@@ -639,8 +641,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   default is neither a constant nor a local this function alone assigns, the iterable is held in a
   hidden local first (`Check.hold_iterable`); an iterator made in the expression (a generator's
   call, an object with `__iter__`) cannot be, and is a compile-time error: assign it to a variable.
-  A StopIteration raised inside becomes `RuntimeError("generator raised StopIteration")`, as in a
-  generator (`Check.genexp_body`). Not in a module of dynamic code yet.
+  Not in a module of dynamic code yet.
 - `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
   `enumerate(xs, start)` give iterators: script-heap
   objects with a generator's protocol (`snakehead::Iterator<T>`), so they are `Iterator[T]` values

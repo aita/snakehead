@@ -1,0 +1,91 @@
+snakehead-sourcemap 1
+file genexp_stop_iteration.cppm genexp_stop_iteration.py
+file genexp_stop_iteration.impl.cpp genexp_stop_iteration.py
+20 6 def fail(x: int) -> int:
+25 7 if x == 2:
+27 8 raise StopIteration
+29 9 return x
+f 21 30 6 fail
+33 12 def fail_list(n: int) -> list[int]:
+40 13 if n:
+42 14 raise StopIteration
+44 15 return [1, 2, 3]
+f 34 45 12 fail_list
+48 18 def runs(k: int) -> str:
+53 19 xs = [1, 2, 3]
+54 20 ss = ["a", "b"]
+70 22 case 0:
+72 23 return str(sum(fail(x) for x in xs))
+l 75 86
+l 87 92
+95 24 case 1:
+97 25 return str(min(fail(x) for x in xs))
+l 100 111
+l 112 117
+126 26 case 2:
+128 27 return str(any(fail(x) > 5 for x in xs))
+l 130 144
+l 145 150
+153 28 case 3:
+155 29 return str(all(fail(x) > 0 for x in xs))
+l 157 171
+l 172 177
+180 30 case 4:
+182 31 return str(sorted(fail(x) for x in xs))
+l 185 196
+l 197 202
+205 32 case 5:
+207 33 return str(list(fail(x) for x in xs))
+l 210 221
+l 222 227
+230 34 case 6:
+232 35 return str(set(fail(x) for x in xs))
+l 235 246
+l 247 252
+255 36 case 7:
+257 37 return ",".join(str(fail(x)) for x in xs)
+l 260 273
+l 274 279
+282 38 case 8:
+284 39 return str([0, *(fail(x) for x in xs)])
+l 290 301
+l 302 307
+314 40 case 9:
+316 41 return str([fail(x) for x in xs])
+328 42 case 10:
+330 43 return str(sum(x for x in fail_list(1)))
+346 44 case 11:
+348 45 return str(sum(x + y for x in xs for y in fail_list(1)))
+l 351 369
+l 370 375
+378 46 case 13:
+380 47 return str(max(fail(x) for x in xs if x != 2))
+l 383 396
+l 397 402
+411 48 case 15:
+413 49 return str(sum(fail(x) for x in xs if x == 3) + len(list(x for x in xs)))
+l 416 429
+l 430 435
+458 51 return "end"
+f 49 460 18 runs
+464 55 def big(x: int) -> bool:
+469 56 return x > 3
+f 465 470 55 big
+474 60 def none_raised(xs: list[int]) -> int:
+480 61 return next((x for x in xs if big(x)), 0)
+f 475 503 60 none_raised
+506 64 def half(xs: list[float], n: int) -> float:
+512 65 return next((x for x in xs if x > 1), n)
+f 507 535 64 half
+538 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+561 69 for k in range(17):
+569 70 try:
+573 71 print(k, runs(k))
+l 570 576
+578 73 print(k, "stop")
+l 577 579
+582 75 print(k, "runtime", e, type(e.__cause__).__name__)
+l 580 592
+593 70 try:
+f 539 596 1 <module>
+599 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)

@@ -58,6 +58,7 @@ from hir import (
     Program,
     Raise,
     SetIndex,
+    Handler,
     If,
     Stmt,
     Test,
@@ -1230,6 +1231,13 @@ class Effects:
             case _:
                 return []
 
+    def idle_handler(self, raised: list[Cls], h: Handler) -> bool:
+        """Whether it never runs: one of StopIteration alone, over a body that raises no such class."""
+        stop = self.err("StopIteration")[0]
+        if len(h.classes) != 1 or h.classes[0] is not stop:
+            return False
+        return not any(subclass(c, stop) or subclass(stop, c) for c in raised)
+
     def block_raises(self, body: list[Stmt]) -> list[Cls]:
         out: list[Cls] = []
         for s in body:
@@ -1262,9 +1270,11 @@ class Effects:
                     return union(own, self.resumed_raises(w))
                 return union(own, union(self.generator_raises, self.host_exceptions()))
             case Try(b, hs, o, f):
-                out = [c for c in self.block_raises(b) if not any(subclass(c, d) for h in hs for d in h.classes)]
+                raised = self.block_raises(b)
+                out = [c for c in raised if not any(subclass(c, d) for h in hs for d in h.classes)]
                 for h in hs:
-                    out = union(out, self.block_raises(h.body))
+                    if not self.idle_handler(raised, h):
+                        out = union(out, self.block_raises(h.body))
                 return union(union(out, self.block_raises(o)), self.block_raises(f))
             case With(_, _, enter, leave, b):
                 return union(own, union(self.meth_raises(enter), union(self.meth_raises(leave), self.block_raises(b))))

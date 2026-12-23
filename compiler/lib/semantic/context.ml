@@ -401,12 +401,14 @@ type program_ctx = {
   mutable instances : cls list;  (** the instances of generic classes made so far (Box[int]), one record each *)
   mutable var_count : int;  (** variables made so far: the next one's id *)
   mutable generic_count : int;  (** generic calls checked so far: their type parameters' fresh names *)
+  genexps : (A.loc, unit) Hashtbl.t;
+      (** the generator expressions run as comprehensions, by their first target's place *)
   stmt_ids : (int, A.loc) Hashtbl.t;  (** every statement's place, by id (the source map) *)
   module_globals : (string, (string, global) Hashtbl.t) Hashtbl.t;
       (** each checked module's names (by C++ module name), for the modules importing it *)
 }
 
-let pctx = { instances = []; var_count = 0; generic_count = 0; stmt_ids = Hashtbl.create 256; module_globals = Hashtbl.create 8 }
+let pctx = { instances = []; var_count = 0; generic_count = 0; genexps = Hashtbl.create 16; stmt_ids = Hashtbl.create 256; module_globals = Hashtbl.create 8 }
 
 (* The overloads (@overload) of each function, by Hir.func_key of its implementation: their
    signatures in order (a parameter with a default has Some None_ there), with their places. *)

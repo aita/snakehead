@@ -6,9 +6,9 @@ fail: may raise StopIteration; noalloc
 fail_list: may raise StopIteration; may allocate: line 37 allocates a list
 fail_gen: may raise IndexError, RuntimeError; may allocate: line 40 is a generator, whose call allocates its frame
 say: noraise; noalloc
-pick: may raise IndexError; may allocate: line 50 allocates a list
+pick: noraise; may allocate: line 50 allocates a list
 S.__init__: noraise; noalloc
-defaults: may raise RuntimeError, IndexError; may allocate: line 69 allocates a list
-main: may raise RuntimeError, IndexError, ValueError; may allocate: line 76 allocates a S object (it escapes: stored in a literal at line 76)
-$init: may raise IndexError, RuntimeError, ValueError; may allocate: line 53 calls items, which makes an int that has no range (`total` is a module variable), which may be a big int, which allocates (line 10)
-$start: may raise IndexError, RuntimeError, ValueError; may allocate: line 5 calls $init, which calls items, which makes an int that has no range (`total` is a module variable), which may be a big int, which allocates (line 10)
+defaults: noraise; may allocate: line 69 allocates a list
+main: may raise ValueError, IndexError, RuntimeError; may allocate: line 76 allocates a S object (it escapes: stored in a literal at line 76)
+$init: may raise ValueError, IndexError, RuntimeError; may allocate: line 53 calls items, which makes an int that has no range (`total` is a module variable), which may be a big int, which allocates (line 10)
+$start: may raise ValueError, IndexError, RuntimeError; may allocate: line 5 calls $init, which calls items, which makes an int that has no range (`total` is a module variable), which may be a big int, which allocates (line 10)

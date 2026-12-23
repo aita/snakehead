@@ -32,10 +32,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
-- A StopIteration raised inside a generator expression given to `sum`, `min`, `max`, `any`, `all`, `sorted`,
-  `list`, `tuple`, `set`, `frozenset`, `dict`, `str.join` or a star (`[*(...)]`) leaves the call as it is: they run
-  the expression as a comprehension. CPython raises `RuntimeError("generator raised StopIteration")`, as `next()`
-  of one does here too.
 - An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
   `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
   (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).

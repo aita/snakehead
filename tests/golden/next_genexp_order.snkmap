@@ -40,75 +40,71 @@ f 206 217 34 fail_list
 f 221 227 44 say
 230 49 def pick(xs: list[int], n: int, d: int) -> int:
 236 50 return next((x for x in xs if x > n), d)
-f 231 262 49 pick
-265 67 def defaults(ss: list[S], t: T) -> None:
-275 69 next((s for s in ss if s.n > 5), t).n,
-l 286 298
-l 299 304
-314 68 print(
-315 69 next((s for s in ss if s.n > 5), t).n,
-318 70 next((x for x in [1.5] if x > 2), 0),
-338 71 next((x for x in [[1]] if len(x) > 1), []),
-362 68 print(
-f 266 369 67 defaults
-372 75 def main() -> None:
-407 76 defaults([S(1)], T(7))
-419 78 b = Box()
-424 79 print(next((x for x in b.changing), total), total)
-452 81 next((x for x in items()), total),
-473 82 next((x for x in range(total) if x > 100), total),
+f 231 260 49 pick
+263 67 def defaults(ss: list[S], t: T) -> None:
+273 69 next((s for s in ss if s.n > 5), t).n,
+302 68 print(
+303 69 next((s for s in ss if s.n > 5), t).n,
+306 70 next((x for x in [1.5] if x > 2), 0),
+329 71 next((x for x in [[1]] if len(x) > 1), []),
+355 68 print(
+f 264 362 67 defaults
+365 75 def main() -> None:
+401 76 defaults([S(1)], T(7))
+413 78 b = Box()
+418 79 print(next((x for x in b.changing), total), total)
+448 81 next((x for x in items()), total),
+471 82 next((x for x in range(total) if x > 100), total),
 530 80 print(
 539 85 next((x for x in b.xs if x > 5), say(3)),
-562 86 next((x for x in b.fresh(4)), say(4)),
-584 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
-603 84 print(
-613 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
-639 91 pick([1], 2, 7),
-643 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
-670 89 print(
-671 91 pick([1], 2, 7),
-677 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
-722 95 for n in range(4):
-728 96 try:
-732 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
-l 735 755
-l 756 761
-l 729 773
-775 99 print("stop")
-l 774 776
-781 101 print(
-l 777 792
-793 96 try:
-796 104 for n in range(2):
-802 105 try:
-806 106 print(next((fail(x) for x in fail_list(n)), 9))
-l 810 828
-l 829 839
-l 803 845
-847 108 print("stop")
-l 846 848
-850 110 print("runtime", e)
-l 849 851
-852 105 try:
-856 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
-l 859 893
-l 894 899
-909 112 try:
-913 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
-l 916 948
-l 949 954
-l 910 964
-966 115 print("runtime", e)
-l 965 968
-969 112 try:
-970 116 f = 0.5
-972 117 g: float = next((x for x in [f] if x > 1), 0.0)
-991 118 print(g)
-f 373 993 75 main
-996 5 total = 0
-1007 53 print(next((x for x in items()), total), total)
-1033 54 box = Box()
-1043 55 print(next((x for x in box.changing), total), total)
-1067 121 main()
-f 997 1069 1 <module>
-1072 5 total = 0
+564 86 next((x for x in b.fresh(4)), say(4)),
+588 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
+609 84 print(
+619 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
+647 91 pick([1], 2, 7),
+651 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
+680 89 print(
+681 91 pick([1], 2, 7),
+687 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
+734 95 for n in range(4):
+740 96 try:
+744 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
+l 747 767
+l 768 773
+l 741 785
+787 99 print("stop")
+l 786 788
+793 101 print(
+l 789 804
+805 96 try:
+808 104 for n in range(2):
+814 105 try:
+818 106 print(next((fail(x) for x in fail_list(n)), 9))
+l 822 840
+l 841 851
+l 815 863
+865 108 print("stop")
+l 864 866
+868 110 print("runtime", e)
+l 867 869
+870 105 try:
+874 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
+918 112 try:
+922 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
+l 925 957
+l 958 963
+l 919 976
+978 115 print("runtime", e)
+l 977 980
+981 112 try:
+982 116 f = 0.5
+984 117 g: float = next((x for x in [f] if x > 1), 0.0)
+1005 118 print(g)
+f 366 1007 75 main
+1010 5 total = 0
+1021 53 print(next((x for x in items()), total), total)
+1049 54 box = Box()
+1059 55 print(next((x for x in box.changing), total), total)
+1085 121 main()
+f 1011 1087 1 <module>
+1090 5 total = 0

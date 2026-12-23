@@ -119,6 +119,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dynamic_equal_raises.py::nest": DYNAMIC_MODULE,
     "tests/cases/dynamic_equal_raises.py::tuple_nest": DYNAMIC_MODULE,
     "tests/cases/exception_in_args_text.py::Wrap.__init__": BASE_CLASS_PARAMETER,
+    "tests/cases/genexp_stop_iteration.py::half": INT_FOR_FLOAT,
     "tests/cases/module_var_augmented_unassigned.py::f": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::g": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::h": LOOPED_FUNCTIONS,
