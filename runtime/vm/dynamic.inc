@@ -223,8 +223,7 @@ Word dict_a_list(Word d, int what)
 // -- sets of dynamic code: CPython's table (Objects/setobject.c) -----------------------------
 // A set keeps CPython's open-addressed table of (key, hash) slots, probed, resized and merged
 // as setobject.c does, with CPython's hashes of None, bool, int, float and tuple: so a set of
-// them iterates and prints in CPython's order (a str's hash is a random one in CPython, so its
-// order is not fixed there either). A set is an object of five words (its table, fill, used,
+// them iterates and prints in CPython's order (a str's hash is PYTHONHASHSEED=0's). A set is an object of five words (its table, fill, used,
 // mask and pop's finger), its table an object of two words a slot (the key, then its hash).
 
 constexpr std::uint64_t SLOT_EMPTY = 2, SLOT_DUMMY = 3;
