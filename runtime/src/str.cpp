@@ -889,9 +889,19 @@ char to_lower(char c) { return ascii_upper(c) ? static_cast<char>(c + 32) : c; }
 std::string repeated(std::string_view unit, std::int64_t n)
 {
     std::string out;
+    out.reserve(unit.size() * static_cast<std::size_t>(n > 0 ? n : 0));
     for (std::int64_t k = 0; k < n; ++k)
         out += unit;
     return out;
+}
+
+// Room for `total` code points of padding, of at most 4 bytes: past what a str can hold CPython's
+// MemoryError or the fatal error (SPEC.md 4.3's memory rule), before any is written
+void check_padding(std::int64_t total, std::size_t unit)
+{
+    const std::uint64_t bytes = request_bytes(unit, static_cast<std::uint64_t>(total));
+    if (bytes > detail::max_own_bytes) [[unlikely]]
+        check_request(bytes, bytes);
 }
 
 }  // namespace
@@ -1171,9 +1181,10 @@ bool str::isascii_() const
 // left when the width is odd
 str str::padded(Int width, std::string_view fill, char how) const
 {
-    const std::int64_t total = width.value() - size().value();
-    if (total <= 0)
+    if (width.value() <= size().value())
         return *this;
+    const std::int64_t total = width.value() - size().value();
+    check_padding(total, fill.size());
     std::int64_t left = 0;
     if (how == '>')
         left = total;
@@ -1185,10 +1196,11 @@ str str::padded(Int width, std::string_view fill, char how) const
 // zeros after a leading sign
 str str::zfill(Int width) const
 {
-    const std::string& t = text();
-    const std::int64_t total = width.value() - size().value();
-    if (total <= 0)
+    if (width.value() <= size().value())
         return *this;
+    const std::int64_t total = width.value() - size().value();
+    check_padding(total, 1);
+    const std::string& t = text();
     const bool sign = !t.empty() && (t[0] == '+' || t[0] == '-');
     return str((sign ? t.substr(0, 1) : std::string()) + std::string(static_cast<std::size_t>(total), '0') + t.substr(sign ? 1 : 0));
 }
@@ -1576,7 +1588,10 @@ std::string grouped(const std::string& digits, char sep, int size, std::int64_t 
 // the width the integer part fills when zeros pad a grouped number (0 when they do not)
 std::int64_t zero_group_width(const Spec& p, std::int64_t others)
 {
-    return p.group && p.fill == "0" && p.align == '=' && p.width > 0 ? p.width - others : 0;
+    if (!(p.group && p.fill == "0" && p.align == '=' && p.width > 0))
+        return 0;
+    check_padding(p.width, 1);
+    return p.width - others;
 }
 
 // std::to_chars into a buffer sized from the precision: a fixed form writes at most 309 digits
@@ -1635,6 +1650,7 @@ std::string padded(const Spec& p, const std::string& sign, const std::string& bo
     const std::int64_t total = p.width - n;
     if (total <= 0)
         return sign + body;
+    check_padding(total, p.fill.size());
     const char align = p.align ? p.align : default_align;
     switch (align) {
     case '<':
@@ -1750,7 +1766,7 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
     std::int64_t w = width.value();
     if (w < 0) {
         minus = true;
-        w = -w;
+        w = w == std::numeric_limits<std::int64_t>::min() ? 0 : -w;
     }
     const std::int64_t p = precision.value() < 0 ? 0 : precision.value();
     const bool numeric = std::string_view("diuxXoeEfFgG").find(c) != std::string_view::npos;
