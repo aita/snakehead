@@ -720,6 +720,16 @@ let unmark obj = let kf = obj ^ ".key" in if Sys.file_exists kf then Sys.remove 
 
 let mark_built obj key = Toolchain.write_file_atomic (obj ^ ".key") key
 
+(* A module interface's BMI is found by the module's name, and an object by the program's or the
+   module's: two programs of one directory, each with a module of the same name, write one BMI and
+   may have an object each. So <module>.bmi.key says whose BMI is there: the object and its key.
+   It is removed before the BMI is written, and written once the object is there. *)
+let bmi_key_file ~dir src = Filename.concat dir (Filename.remove_extension (Filename.basename src) ^ ".bmi.key")
+let bmi_stamp obj key = Filename.basename obj ^ "\n" ^ key
+let bmi_is_of ~dir src obj key =
+  let kf = bmi_key_file ~dir src in
+  Sys.file_exists kf && Syntax.Parse.read_file kf = bmi_stamp obj key
+
 (* The headers a unit read (the compiler's dependency file, beside the object), kept as
    "DIGEST PATH" lines in <object>.deps: an object is also rebuilt when one of them changed
    (a header in a subdirectory of an include directory is in no directory listing). *)
@@ -921,13 +931,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let jobs_rev = ref [] in
     let compile ~key ?(interface = false) ?(generated = true) ?bmi_name ?pch ~waits src obj =
       all_objs := obj :: !all_objs;
-      if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src) then begin
+      let has_bmi = interface && modules in
+      if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src
+              && (not has_bmi || bmi_is_of ~dir src obj key)) then begin
         unmark obj;
+        if has_bmi then (let kf = bmi_key_file ~dir src in if Sys.file_exists kf then Sys.remove kf);
         compiled := true;
         let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated src obj in
         let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
         jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
-                                       ~waits ~on_success:(fun () -> write_deps t obj; mark_built obj key) steps) !jobs_rev
+                                       ~waits ~on_success:(fun () ->
+                                           write_deps t obj; mark_built obj key;
+                                           if has_bmi then Toolchain.write_file_atomic (bmi_key_file ~dir src) (bmi_stamp obj key)) steps) !jobs_rev
       end;
       obj in
     (* what every object depends on: the toolchain and its profile, the build's form, the runtime and the host's
