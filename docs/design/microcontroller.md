@@ -453,10 +453,21 @@ host, a host that embeds the VM, wherever clang or GCC is installed; never on a 
 ## 8. The REPL (tethered)
 
 As built (section 9.2 has the details): `snakehead repl [--device CMD] [--typed]`. What is
-typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host keeps the
-chunks typed so far as a Python module, definitions first and statements after, so that a
-definition typed again replaces the old one in place. Each chunk is checked against that module
-and compiled to an image of only what it adds. The device is any command that speaks the
+typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host's
+side is `compiler/bin/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
+annotated variables) as syntax trees and, of the statements that ran, the names of their variables.
+Each chunk is checked against those and compiled to an image of only what the device does not have:
+the chunk's own code, the modules it is the first to import, and the instances of generics it is
+the first to use.
+
+A name bound again leaves two definitions on the device, since objects of the first class or values
+made of the first function may live on. The second has a name of its own there (`mod.f$2`), and the
+host compiles again each earlier definition that mentions `f`, under the link it has. When an image
+has a function that an earlier image defined under the same link, the loader puts it in that one's
+place (`relink` in vm.cpp): in the earlier images' references, the classes' method tables, the
+caches, and the function values, which a collection finds. A refused image leaves nothing behind.
+
+The device is any command that speaks the
 protocol on its stdin and stdout: `shvm --repl` by default, QEMU with the board's serial line on
 stdio, or a serial port through `socat`. The design as first written:
 
@@ -547,7 +558,7 @@ section 9.14.
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (vm.cpp is ~6,300 now) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
-| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
+| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`, `repl.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
 | Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 

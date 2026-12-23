@@ -2474,16 +2474,20 @@ Word dyn_unpack(Word v, std::string_view count);
 // and class where the VM keeps caches (SNAKEHEAD_VM_CACHES), or one of a quickened
 // instruction's own (QSlot, SNAKEHEAD_VM_QUICKEN); else none, and the name is looked up each
 // time.
+#if SNAKEHEAD_VM_CACHES
+template <class E>
+struct Keyed {
+    const std::uint32_t* at;
+    E e;
+};
+template <class E>
+Keyed<E> keyed_entries[256];
+#endif
 template <class E>
 [[gnu::noinline]] E* entry_at([[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const VClass* c)
 {
 #if SNAKEHEAD_VM_CACHES
-    struct Keyed {
-        const std::uint32_t* at;
-        E e;
-    };
-    static Keyed table[256];
-    Keyed& k = table[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
+    Keyed<E>& k = keyed_entries<E>[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
     if (k.at != at) {
         k.at = at;
         k.e = E{};

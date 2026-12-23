@@ -102,6 +102,26 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
   which mypy does not do.
 
+### The REPL
+
+`snakehead repl` compiles each chunk before it runs, so some of what CPython finds when a line runs
+is an error when it is typed, and nothing of that chunk runs:
+
+- A function that uses a name not bound yet is refused (`unknown function f`): define `f` first.
+- `def` and `class` inside an `if` or another block, `del x` and `global x` of a variable that has no
+  value yet are not supported at the prompt.
+
+A name bound again (`def f` typed a second time, `f = 5`, an import) means the new thing in the
+functions, methods, lambdas and nested functions typed before, whose code is compiled again. Where
+one of them does not fit any more (`f` takes another argument now), calling it raises a `TypeError`
+with the compiler's message; CPython would run it up to the call. Two things keep the earlier
+definition:
+
+- a generator that has started;
+- a class named by an annotation: `def g(p: P)` typed before the second `class P` takes objects of
+  the first, where CPython checks no annotation. (A base class stays the earlier one too, as in
+  CPython.)
+
 ## Warnings
 
 **CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The

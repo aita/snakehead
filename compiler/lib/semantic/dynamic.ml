@@ -25,8 +25,12 @@ module A = Ast
 
 let marker = "# snakehead: dynamic"
 
-(* Files that are dynamic code without the marker: the REPL's program (compiler/bin/vm_cmd.ml) *)
+(* Files that are dynamic code without the marker: the REPL's program (compiler/bin/repl.ml) *)
 let forced : string list ref = ref []
+
+(* The variables such a file has beside those it assigns: the ones the REPL's earlier chunks
+   assigned, whose statements are not in the program any more *)
+let known : string list ref = ref []
 
 (* The marker on a line of its own among the first ten. *)
 let is_dynamic_source (src : string) =
@@ -457,9 +461,10 @@ let class_attrs (body : A.stmt list) =
           :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body
 
-let module_ (m : A.module_) : A.module_ =
+let module_ ?(known = []) (m : A.module_) : A.module_ =
   let m = { A.body = class_attrs m.body } in
   let declared = to_declare ~params:[] m.body in
+  let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in
   let body = loops declared (nested m.body) in
   (* the declarations after the docstring and the imports at the top *)
   let rec split acc = function

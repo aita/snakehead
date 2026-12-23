@@ -18,3 +18,7 @@ KeyError: 'zz'
 [4, 6]
 42
 ['a', 'bb', 'ccc']
+sides 3
+18
+TypeError: missing argument unit
+'9m9m'
