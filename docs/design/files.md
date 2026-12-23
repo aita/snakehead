@@ -44,14 +44,16 @@ Measured with a trial of the text layer over `ffi` (100 MB, 1 980 227 lines, `fo
   only, from UTF-16 with lone surrogates kept. A NUL in a path is CPython's ValueError `embedded
   null character`.
 - **Long paths on Windows** are CPython's: no `\\?\` is added; the executable's manifest says
-  `longPathAware`, as `python.exe`'s does, and the system's setting decides.
+  `longPathAware`, as `python.exe`'s does, and the system's setting decides (the manifest
+  is not written yet).
 - **Descriptors** are ints on every system (`fileno()`), on Windows the C runtime's, opened in binary
   mode and not inherited (PEP 446). `errno` texts are the C library's `strerror`, Win32's
   `FormatMessageW`, as CPython's.
-- **EINTR** (PEP 475). The C function gives `-EINTR` back; the module passes a safe point, where a
-  Ctrl+C raises KeyboardInterrupt, and calls again. For a blocked `input()` to end at the first
-  Ctrl+C, as CPython's does, the SIGINT handler no longer asks for `SA_RESTART`. On Windows a
-  console read that Ctrl+C ended is treated the same way.
+- **EINTR** (PEP 475). The C function gives `-EINTR` back; the module looks for a waiting
+  Ctrl+C (`snakehead::check_signals`: the functions of `stdlib/` have no safe points), which raises
+  KeyboardInterrupt, and calls again. For a blocked `input()` to end at the first Ctrl+C, as
+  CPython's does, a read of a pipe or a terminal waits in `poll()` first, which a signal ends though
+  the SIGINT handler asks for `SA_RESTART`. After every read that waited it looks again.
 
 ## 3. Buffering
 
@@ -84,8 +86,8 @@ CPython closes a file at its last reference. Here nothing counts references, so:
 
 What differs in case 3 goes into differences.md: another reader may see the file short until then,
 Windows refuses to delete it, and an error of that last write is lost (CPython prints it as
-ignored). An `open()` that fails for want of descriptors (EMFILE, ENFILE) collects once and tries
-again. Where `open()` is used outside `with` and case 2 does not apply, the compiler gives a
+ignored). An `open()` that finds many descriptors in use asks for a collection at the program's next
+safe point, so that a loop that drops its files does not run out of them. Where `open()` is used outside `with` and case 2 does not apply, the compiler gives a
 `cpython-may-diff` warning, unless the function calls `close()` on that local. That is a test on the
 syntax tree, so it is cheap.
 
@@ -198,9 +200,9 @@ raw layer. Each is a compile error that names it.
 
 | Step | What | State |
 |---|---|---|
-| 1 | `snakehead_system`, `OSError`'s fields, `FileIO`, the buffered classes, `BytesIO`, `open()` in binary | |
-| 2 | `TextIOWrapper`, `StringIO`, `input()`, `sys.stdin`, `stdout` and `stderr`, `print(file=)` | |
-| 3 | `os`, `os.path`, `errno`, the rest of `sys` | |
+| 1 | `snakehead_system`, `OSError`'s fields, `FileIO`, the buffered classes, `BytesIO`, `open()` in binary | in |
+| 2 | `TextIOWrapper`, `StringIO`, `input()`, `sys.stdin`, `stdout` and `stderr`, `print(file=)` | in; case 2 of section 4 waits for the owner |
+| 3 | `os`, `os.path`, `errno`, the rest of `sys` | in |
 | 4 | `pathlib` | |
 | 5 | `glob`, `shutil`, `tempfile` | |
 

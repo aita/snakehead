@@ -38,6 +38,37 @@ ffibuilder.cdef("""
     int64_t sys_seek(int64_t fd, int64_t offset, int64_t whence);
     int64_t sys_truncate(int64_t fd, int64_t size);
 
+    int64_t sys_errno(int64_t which);
+    int64_t sys_getcwd(void);
+    int64_t sys_chdir(const char *path);
+    int64_t sys_mkdir(const char *path, int64_t mode);
+    int64_t sys_rmdir(const char *path);
+    int64_t sys_unlink(const char *path);
+    int64_t sys_rename(const char *from, const char *to, int64_t replace);
+    int64_t sys_link(const char *from, const char *to);
+    int64_t sys_symlink(const char *target, const char *path, int64_t is_directory);
+    int64_t sys_readlink(const char *path);
+    int64_t sys_chmod(const char *path, int64_t mode);
+    int64_t sys_access(const char *path, int64_t mode);
+    int64_t sys_utime(const char *path, int64_t atime_ns, int64_t mtime_ns, int64_t now);
+    int64_t sys_stat(const char *path, int64_t follow);
+    int64_t sys_fstat(int64_t fd);
+    int64_t sys_stat_field(int64_t which);
+    int64_t sys_listdir(const char *path);
+    int64_t sys_write_fd(int64_t fd, const char *data, int64_t n);
+    int64_t sys_fsync(int64_t fd);
+    int64_t sys_dup(int64_t fd);
+    int64_t sys_pipe(void);
+    int64_t sys_umask(int64_t mask);
+    int64_t sys_pid(int64_t parent);
+    int64_t sys_random(int64_t n);
+    int64_t sys_environ(int64_t which);
+    int64_t sys_setenv(const char *name, const char *value, int64_t unset);
+    int64_t sys_cpus(void);
+    int64_t sys_terminal(int64_t fd);
+    int64_t sys_final_path(const char *path);
+    int64_t sys_exit_now(int64_t status);
+
     sys_file *file_new(int64_t fd, int64_t closefd);
     void file_free(sys_file *f);
     int64_t file_crowded(void);
@@ -49,6 +80,7 @@ ffibuilder.cdef("""
     int64_t file_close(sys_file *f);
 """)
 ffibuilder.set_source("snakehead_system", r"""
+#define _CRT_RAND_S
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -62,12 +94,20 @@ ffibuilder.set_source("snakehead_system", r"""
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <io.h>
+#include <process.h>
+#include <tlhelp32.h>
 #include <wchar.h>
 #define SYS_THREAD __declspec(thread)
 #else
+#include <dirent.h>
 #include <poll.h>
 #include <pthread.h>
+#include <sys/ioctl.h>
+#include <time.h>
 #include <unistd.h>
+#if defined(__APPLE__) || defined(__EMSCRIPTEN__)
+#include <sys/random.h>
+#endif
 #define SYS_THREAD _Thread_local
 #endif
 
@@ -370,6 +410,627 @@ static int64_t sys_close(int64_t fd)
 #endif
     return r < 0 ? sys_error() : 0;
 }
+
+/* -- os ------------------------------------------------------------------------------- */
+
+/* errno's constants, in the order of stdlib/errno.py */
+static int64_t sys_errno(int64_t which)
+{
+    static const int numbers[] = {
+        EPERM, ENOENT, ESRCH, EINTR, EIO, ENXIO, E2BIG, ENOEXEC, EBADF, ECHILD, EAGAIN, ENOMEM, EACCES,
+        EFAULT, EBUSY, EEXIST, EXDEV, ENODEV, ENOTDIR, EISDIR, EINVAL, ENFILE, EMFILE, ENOTTY, EFBIG,
+        ENOSPC, ESPIPE, EROFS, EMLINK, EPIPE, EDOM, ERANGE, EDEADLK, ENAMETOOLONG, ENOLCK, ENOSYS,
+        ENOTEMPTY, EILSEQ, EWOULDBLOCK, EINPROGRESS, EALREADY, ENOTSOCK, EDESTADDRREQ, EMSGSIZE,
+        EPROTOTYPE, ENOPROTOOPT, EPROTONOSUPPORT, EOPNOTSUPP, EAFNOSUPPORT, EADDRINUSE, EADDRNOTAVAIL,
+        ENETDOWN, ENETUNREACH, ENETRESET, ECONNABORTED, ECONNRESET, ENOBUFS, EISCONN, ENOTCONN, ETIMEDOUT,
+        ECONNREFUSED, ELOOP, EHOSTUNREACH, ECANCELED, EOVERFLOW, ENOTSUP, EPROTO, EIDRM, ENOMSG
+    };
+    return which >= 0 && which < (int64_t)(sizeof numbers / sizeof numbers[0]) ? numbers[which] : -1;
+}
+
+/* The thread's buffer given n bytes of text */
+static int64_t sys_give(const char *text, size_t n)
+{
+    if (sys_room(n) == NULL)
+        return -ENOMEM;
+    memcpy(sys_bytes, text, n);
+    return (int64_t)n;
+}
+
+static SYS_THREAD int64_t sys_stats[16];
+static int64_t sys_stat_field(int64_t which) { return which >= 0 && which < 16 ? sys_stats[which] : 0; }
+
+#if defined(_WIN32)
+
+static int64_t sys_win_error(void)
+{
+    DWORD e = GetLastError();
+    return -(int64_t)(e != 0 ? e : ERROR_INVALID_FUNCTION) - 65536;
+}
+
+/* A call of a wide function on one path, or two: BOOL, FALSE an error */
+#define SYS_ON_PATH(path, w, call) do { \
+        BOOL ok; int64_t failed = 0; \
+        wchar_t *w = sys_wide(path); \
+        if (w == NULL) return -ENOMEM; \
+        ok = (call); \
+        if (!ok) failed = sys_win_error(); \
+        free(w); \
+        return failed; \
+    } while (0)
+
+static int64_t sys_getcwd(void)
+{
+    wchar_t w[32768];
+    DWORD n = GetCurrentDirectoryW(32768, w);
+    return n == 0 ? sys_win_error() : sys_narrow(w, n);
+}
+static int64_t sys_chdir(const char *path) { SYS_ON_PATH(path, w, SetCurrentDirectoryW(w)); }
+static int64_t sys_mkdir(const char *path, int64_t mode) { (void)mode; SYS_ON_PATH(path, w, CreateDirectoryW(w, NULL)); }
+static int64_t sys_rmdir(const char *path) { SYS_ON_PATH(path, w, RemoveDirectoryW(w)); }
+
+/* (a link to a directory is removed as a directory is, as CPython removes it) */
+static BOOL sys_delete(const wchar_t *w)
+{
+    WIN32_FILE_ATTRIBUTE_DATA d;
+    if (GetFileAttributesExW(w, GetFileExInfoStandard, &d) && (d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+        && (d.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+        return RemoveDirectoryW(w);
+    return DeleteFileW(w);
+}
+static int64_t sys_unlink(const char *path) { SYS_ON_PATH(path, w, sys_delete(w)); }
+
+static int64_t sys_two(const char *a, const char *b, int what, DWORD flags)
+{
+    int64_t failed = 0;
+    BOOL ok = FALSE;
+    wchar_t *x = sys_wide(a), *y = sys_wide(b);
+    if (x == NULL || y == NULL)
+        failed = -ENOMEM;
+    else {
+        ok = what == 0 ? MoveFileExW(x, y, flags) : what == 1 ? CreateHardLinkW(y, x, NULL)
+           : (BOOL)CreateSymbolicLinkW(y, x, flags);
+        if (!ok)
+            failed = sys_win_error();
+    }
+    free(x);
+    free(y);
+    return failed;
+}
+static int64_t sys_rename(const char *from, const char *to, int64_t replace)
+{
+    return sys_two(from, to, 0, replace ? MOVEFILE_REPLACE_EXISTING : 0);
+}
+static int64_t sys_link(const char *from, const char *to) { return sys_two(from, to, 1, 0); }
+static int64_t sys_symlink(const char *target, const char *path, int64_t is_directory)
+{
+    /* (2: without the privilege, in developer mode) */
+    return sys_two(target, path, 2, (is_directory ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0) | 2);
+}
+
+static HANDLE sys_look_at(const wchar_t *w, int follow)
+{
+    return CreateFileW(w, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+                       FILE_FLAG_BACKUP_SEMANTICS | (follow ? 0 : FILE_FLAG_OPEN_REPARSE_POINT), NULL);
+}
+
+/* The path a handle has, without its \\?\ (os.path.realpath) */
+static int64_t sys_final_path(const char *path)
+{
+    wchar_t out[32768], *w = sys_wide(path), *p = out;
+    int64_t r;
+    DWORD n = 0;
+    HANDLE h;
+    if (w == NULL)
+        return -ENOMEM;
+    h = sys_look_at(w, 1);
+    r = h == INVALID_HANDLE_VALUE ? sys_win_error() : 0;
+    if (r == 0) {
+        n = GetFinalPathNameByHandleW(h, out, 32768, 0);
+        r = n == 0 || n >= 32768 ? sys_win_error() : 0;
+        CloseHandle(h);
+    }
+    free(w);
+    if (r < 0)
+        return r;
+    if (n > 8 && wcsncmp(p, L"\\\\?\\UNC\\", 8) == 0) { p += 6; n -= 6; p[0] = L'\\'; }
+    else if (n > 4 && wcsncmp(p, L"\\\\?\\", 4) == 0) { p += 4; n -= 4; }
+    return sys_narrow(p, n);
+}
+
+/* What a symbolic link or a junction points to (REPARSE_DATA_BUFFER, which the SDK keeps for drivers) */
+static int64_t sys_readlink(const char *path)
+{
+    static SYS_THREAD union { unsigned char bytes[16384]; uint32_t align; } b;
+    wchar_t *w = sys_wide(path);
+    int64_t r;
+    DWORD n = 0, tag, at;
+    USHORT offset, length;
+    HANDLE h;
+    BOOL ok;
+    if (w == NULL)
+        return -ENOMEM;
+    h = sys_look_at(w, 0);
+    free(w);
+    if (h == INVALID_HANDLE_VALUE)
+        return sys_win_error();
+    ok = DeviceIoControl(h, 0x900A8 /* FSCTL_GET_REPARSE_POINT */, NULL, 0, b.bytes, sizeof b.bytes, &n, NULL);
+    r = ok ? 0 : sys_win_error();
+    CloseHandle(h);
+    if (r < 0)
+        return r;
+    memcpy(&tag, b.bytes, 4);
+    memcpy(&offset, b.bytes + 8, 2);
+    memcpy(&length, b.bytes + 10, 2);
+    at = tag == IO_REPARSE_TAG_SYMLINK ? 20 : 16;
+    if (tag != IO_REPARSE_TAG_SYMLINK && tag != IO_REPARSE_TAG_MOUNT_POINT)
+        return -EINVAL;
+    {
+        wchar_t *name = (wchar_t *)(b.bytes + at + offset);
+        size_t k = length / sizeof(wchar_t);
+        if (k > 4 && wcsncmp(name, L"\\??\\", 4) == 0)
+            name[1] = L'\\';   /* (the kernel's \??\ is \\?\ to a program) */
+        return sys_narrow(name, k);
+    }
+}
+
+static int64_t sys_chmod(const char *path, int64_t mode)
+{
+    int64_t failed = 0;
+    wchar_t *w = sys_wide(path);
+    DWORD a;
+    if (w == NULL)
+        return -ENOMEM;
+    a = GetFileAttributesW(w);
+    if (a == INVALID_FILE_ATTRIBUTES
+        || !SetFileAttributesW(w, mode & _S_IWRITE ? a & ~(DWORD)FILE_ATTRIBUTE_READONLY : a | FILE_ATTRIBUTE_READONLY))
+        failed = sys_win_error();
+    free(w);
+    return failed;
+}
+
+static int64_t sys_access(const char *path, int64_t mode)
+{
+    wchar_t *w = sys_wide(path);
+    DWORD a;
+    if (w == NULL)
+        return 0;
+    a = GetFileAttributesW(w);
+    free(w);
+    return a != INVALID_FILE_ATTRIBUTES && (!(mode & 2) || !(a & FILE_ATTRIBUTE_READONLY) || (a & FILE_ATTRIBUTE_DIRECTORY));
+}
+
+#define SYS_EPOCH 116444736000000000LL   /* 1970 in 100 ns since 1601 */
+static FILETIME sys_filetime(int64_t ns)
+{
+    FILETIME t;
+    uint64_t v = (uint64_t)(ns / 100 + SYS_EPOCH);
+    t.dwLowDateTime = (DWORD)v;
+    t.dwHighDateTime = (DWORD)(v >> 32);
+    return t;
+}
+static int64_t sys_ns(FILETIME t)
+{
+    return ((int64_t)(((uint64_t)t.dwHighDateTime << 32) | t.dwLowDateTime) - SYS_EPOCH) * 100;
+}
+
+static int64_t sys_utime(const char *path, int64_t atime_ns, int64_t mtime_ns, int64_t now)
+{
+    int64_t failed = 0;
+    wchar_t *w = sys_wide(path);
+    FILETIME a, m;
+    HANDLE h;
+    if (w == NULL)
+        return -ENOMEM;
+    h = CreateFileW(w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    free(w);
+    if (h == INVALID_HANDLE_VALUE)
+        return sys_win_error();
+    if (now) {
+        GetSystemTimeAsFileTime(&a);
+        m = a;
+    }
+    else {
+        a = sys_filetime(atime_ns);
+        m = sys_filetime(mtime_ns);
+    }
+    if (!SetFileTime(h, NULL, &a, &m))
+        failed = sys_win_error();
+    CloseHandle(h);
+    return failed;
+}
+
+/* sys_stats from a handle, as CPython's _Py_attribute_data_to_stat */
+static int64_t sys_stat_handle(HANDLE h, const wchar_t *name)
+{
+    BY_HANDLE_FILE_INFORMATION i;
+    int64_t mode;
+    if (!GetFileInformationByHandle(h, &i))
+        return sys_win_error();
+    mode = i.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ? _S_IFDIR | 0111 : _S_IFREG;
+    mode |= i.dwFileAttributes & FILE_ATTRIBUTE_READONLY ? 0444 : 0666;
+    if (i.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
+        FILE_ATTRIBUTE_TAG_INFO tag;
+        if (GetFileInformationByHandleEx(h, FileAttributeTagInfo, &tag, sizeof tag) && tag.ReparseTag == IO_REPARSE_TAG_SYMLINK)
+            mode = (mode & ~(int64_t)_S_IFMT) | 0120000;
+    }
+    if (name != NULL && !(i.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        const wchar_t *dot = wcsrchr(name, L'.');
+        if (dot != NULL && (_wcsicmp(dot, L".exe") == 0 || _wcsicmp(dot, L".bat") == 0 || _wcsicmp(dot, L".cmd") == 0 || _wcsicmp(dot, L".com") == 0))
+            mode |= 0111;
+    }
+    sys_stats[0] = mode;
+    sys_stats[1] = (int64_t)(((uint64_t)i.nFileIndexHigh << 32) | i.nFileIndexLow);
+    sys_stats[2] = i.dwVolumeSerialNumber;
+    sys_stats[3] = i.nNumberOfLinks;
+    sys_stats[4] = sys_stats[5] = 0;
+    sys_stats[6] = (int64_t)(((uint64_t)i.nFileSizeHigh << 32) | i.nFileSizeLow);
+    sys_stats[7] = sys_ns(i.ftLastAccessTime);
+    sys_stats[8] = sys_ns(i.ftLastWriteTime);
+    sys_stats[9] = sys_ns(i.ftCreationTime);
+    sys_stats[10] = sys_stats[11] = 0;
+    return 0;
+}
+
+static int64_t sys_stat(const char *path, int64_t follow)
+{
+    wchar_t *w = sys_wide(path);
+    HANDLE h;
+    int64_t r;
+    if (w == NULL)
+        return -ENOMEM;
+    h = sys_look_at(w, follow != 0);
+    r = h == INVALID_HANDLE_VALUE ? sys_win_error() : sys_stat_handle(h, w);
+    if (h != INVALID_HANDLE_VALUE)
+        CloseHandle(h);
+    free(w);
+    return r;
+}
+
+static int64_t sys_fstat(int64_t fd)
+{
+    intptr_t h = -1;
+    SYS_QUIET(h = _get_osfhandle((int)fd));
+    if (h == -1)
+        return -EBADF;
+    if (GetFileType((HANDLE)h) != FILE_TYPE_DISK) {
+        memset(sys_stats, 0, sizeof sys_stats);
+        sys_stats[0] = GetFileType((HANDLE)h) == FILE_TYPE_CHAR ? _S_IFCHR : 0010000;
+        return 0;
+    }
+    return sys_stat_handle((HANDLE)h, NULL);
+}
+
+/* The names in a directory: for each a letter (d a directory, f a file, l a link), the name, a NUL */
+static int64_t sys_listdir(const char *path)
+{
+    WIN32_FIND_DATAW d;
+    HANDLE h;
+    char *all = NULL;
+    size_t used = 0, room = 0, n = strlen(path);
+    int64_t r = 0;
+    wchar_t *w;
+    char *pattern = (char *)malloc(n + 5);
+    if (pattern == NULL)
+        return -ENOMEM;
+    memcpy(pattern, path, n);
+    if (n > 0 && path[n - 1] != '/' && path[n - 1] != '\\' && path[n - 1] != ':')
+        pattern[n++] = '\\';
+    memcpy(pattern + n, "*.*", 4);
+    w = sys_wide(pattern);
+    free(pattern);
+    if (w == NULL)
+        return -ENOMEM;
+    h = FindFirstFileW(w, &d);
+    free(w);
+    if (h == INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_FILE_NOT_FOUND ? 0 : sys_win_error();
+    do {
+        if (wcscmp(d.cFileName, L".") == 0 || wcscmp(d.cFileName, L"..") == 0)
+            continue;
+        r = sys_narrow(d.cFileName, wcslen(d.cFileName));
+        if (r < 0)
+            break;
+        if (used + (size_t)r + 2 > room) {
+            char *more = (char *)realloc(all, room = 2 * room + (size_t)r + 256);
+            if (more == NULL) {
+                r = -ENOMEM;
+                break;
+            }
+            all = more;
+        }
+        all[used++] = (d.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) && d.dwReserved0 == IO_REPARSE_TAG_SYMLINK ? 'l'
+                      : d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ? 'd' : 'f';
+        memcpy(all + used, sys_bytes, (size_t)r);
+        used += (size_t)r;
+        all[used++] = 0;
+        r = 0;
+    } while (FindNextFileW(h, &d));
+    if (r == 0 && GetLastError() != ERROR_NO_MORE_FILES)
+        r = sys_win_error();
+    FindClose(h);
+    if (r == 0)
+        r = used > 0 ? sys_give(all, used) : 0;
+    free(all);
+    return r;
+}
+
+static int64_t sys_fsync(int64_t fd)
+{
+    int r = 0;
+    SYS_QUIET(r = _commit((int)fd));
+    return r < 0 ? sys_error() : 0;
+}
+static int64_t sys_dup(int64_t fd)
+{
+    int r = 0;
+    SYS_QUIET(r = _dup((int)fd));
+    return r < 0 ? sys_error() : r;
+}
+static int64_t sys_pipe(void)
+{
+    int f[2];
+    if (_pipe(f, 65536, _O_BINARY | _O_NOINHERIT) < 0)
+        return sys_error();
+    return ((int64_t)f[0] << 32) | (int64_t)f[1];
+}
+static int64_t sys_umask(int64_t mask) { int before = 0; (void)_umask_s((int)mask, &before); return before; }
+
+static int64_t sys_pid(int64_t parent)
+{
+    if (!parent)
+        return (int64_t)GetCurrentProcessId();
+    {
+        PROCESSENTRY32W p;
+        DWORD me = GetCurrentProcessId(), found = 0;
+        HANDLE h = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (h == INVALID_HANDLE_VALUE)
+            return sys_win_error();
+        p.dwSize = sizeof p;
+        if (Process32FirstW(h, &p))
+            do {
+                if (p.th32ProcessID == me)
+                    found = p.th32ParentProcessID;
+            } while (found == 0 && Process32NextW(h, &p));
+        CloseHandle(h);
+        return (int64_t)found;
+    }
+}
+
+static int64_t sys_random(int64_t n)
+{
+    int64_t i;
+    if (sys_room((size_t)n) == NULL)
+        return -ENOMEM;
+    for (i = 0; i < n; i += 4) {   /* (rand_s: the system's generator, without another library) */
+        unsigned v = 0;
+        if (rand_s(&v) != 0)
+            return -EIO;
+        memcpy(sys_bytes + i, &v, (size_t)(n - i < 4 ? n - i : 4));
+    }
+    return n;
+}
+
+static int64_t sys_environ(int64_t which)
+{
+    if (_wenviron == NULL)
+        (void)_wgetenv(L"");   /* (makes the wide environment of a program with a narrow main) */
+    if (_wenviron == NULL || _wenviron[which] == NULL)
+        return -1;
+    return sys_narrow(_wenviron[which], wcslen(_wenviron[which]));
+}
+static int64_t sys_setenv(const char *name, const char *value, int64_t unset)
+{
+    wchar_t *n = sys_wide(name), *v = sys_wide(unset ? "" : value);
+    int r = n == NULL || v == NULL ? ENOMEM : (int)_wputenv_s(n, v);
+    free(n);
+    free(v);
+    return -(int64_t)r;
+}
+
+static int64_t sys_cpus(void) { SYSTEM_INFO i; GetSystemInfo(&i); return (int64_t)i.dwNumberOfProcessors; }
+
+static int64_t sys_terminal(int64_t fd)
+{
+    CONSOLE_SCREEN_BUFFER_INFO i;
+    HANDLE h = GetStdHandle(fd == 0 ? STD_INPUT_HANDLE : fd == 1 ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
+    if (!GetConsoleScreenBufferInfo(h, &i))
+        return sys_win_error();
+    return ((int64_t)(i.srWindow.Right - i.srWindow.Left + 1) << 32) | (int64_t)(i.srWindow.Bottom - i.srWindow.Top + 1);
+}
+
+#else  /* POSIX */
+
+static int64_t sys_getcwd(void)
+{
+    size_t n = 1024;
+    for (;; n *= 2) {
+        if (sys_room(n) == NULL)
+            return -ENOMEM;
+        if (getcwd(sys_bytes, n) != NULL)
+            return (int64_t)strlen(sys_bytes);
+        if (errno != ERANGE)
+            return sys_error();
+    }
+}
+static int64_t sys_chdir(const char *path) { return chdir(path) < 0 ? sys_error() : 0; }
+static int64_t sys_mkdir(const char *path, int64_t mode) { return mkdir(path, (mode_t)mode) < 0 ? sys_error() : 0; }
+static int64_t sys_rmdir(const char *path) { return rmdir(path) < 0 ? sys_error() : 0; }
+static int64_t sys_unlink(const char *path) { return unlink(path) < 0 ? sys_error() : 0; }
+static int64_t sys_rename(const char *from, const char *to, int64_t replace)
+{
+    (void)replace;
+    return rename(from, to) < 0 ? sys_error() : 0;
+}
+static int64_t sys_link(const char *from, const char *to) { return link(from, to) < 0 ? sys_error() : 0; }
+static int64_t sys_symlink(const char *target, const char *path, int64_t is_directory)
+{
+    (void)is_directory;
+    return symlink(target, path) < 0 ? sys_error() : 0;
+}
+static int64_t sys_readlink(const char *path)
+{
+    size_t n = 256;
+    for (;; n *= 2) {
+        ssize_t r;
+        if (sys_room(n) == NULL)
+            return -ENOMEM;
+        r = readlink(path, sys_bytes, n);
+        if (r < 0)
+            return sys_error();
+        if ((size_t)r < n)
+            return (int64_t)r;
+    }
+}
+static int64_t sys_final_path(const char *path) { (void)path; return -ENOSYS; }
+static int64_t sys_chmod(const char *path, int64_t mode) { return chmod(path, (mode_t)mode) < 0 ? sys_error() : 0; }
+static int64_t sys_access(const char *path, int64_t mode) { return access(path, (int)mode) == 0; }
+static int64_t sys_utime(const char *path, int64_t atime_ns, int64_t mtime_ns, int64_t now)
+{
+    struct timespec t[2];
+    int64_t ns[2], i;
+    ns[0] = atime_ns;
+    ns[1] = mtime_ns;
+    for (i = 0; i < 2; i++) {
+        int64_t rest = ns[i] % 1000000000;
+        t[i].tv_sec = (time_t)(ns[i] / 1000000000 - (rest < 0));
+        t[i].tv_nsec = (long)(rest < 0 ? rest + 1000000000 : rest);
+    }
+    return utimensat(AT_FDCWD, path, now ? NULL : t, 0) < 0 ? sys_error() : 0;
+}
+
+#if defined(__APPLE__)
+#define SYS_NS(st, which) ((int64_t)(st).st_##which##timespec.tv_sec * 1000000000 + (st).st_##which##timespec.tv_nsec)
+#else
+#define SYS_NS(st, which) ((int64_t)(st).st_##which##tim.tv_sec * 1000000000 + (st).st_##which##tim.tv_nsec)
+#endif
+static int64_t sys_keep_stat(int r, const struct stat *st)
+{
+    if (r < 0)
+        return sys_error();
+    sys_stats[0] = (int64_t)st->st_mode;
+    sys_stats[1] = (int64_t)st->st_ino;
+    sys_stats[2] = (int64_t)st->st_dev;
+    sys_stats[3] = (int64_t)st->st_nlink;
+    sys_stats[4] = (int64_t)st->st_uid;
+    sys_stats[5] = (int64_t)st->st_gid;
+    sys_stats[6] = (int64_t)st->st_size;
+    sys_stats[7] = SYS_NS(*st, a);
+    sys_stats[8] = SYS_NS(*st, m);
+    sys_stats[9] = SYS_NS(*st, c);
+    sys_stats[10] = (int64_t)st->st_blksize;
+    sys_stats[11] = (int64_t)st->st_blocks;
+    return 0;
+}
+static int64_t sys_stat(const char *path, int64_t follow)
+{
+    struct stat st;
+    return sys_keep_stat(follow ? stat(path, &st) : lstat(path, &st), &st);
+}
+static int64_t sys_fstat(int64_t fd)
+{
+    struct stat st;
+    return sys_keep_stat(fstat((int)fd, &st), &st);
+}
+
+/* The names in a directory: for each a letter (d a directory, f a file, l a link, o another kind,
+   u not known), the name, a NUL */
+static int64_t sys_listdir(const char *path)
+{
+    char *all = NULL;
+    size_t used = 0, room = 0;
+    int64_t r = 0;
+    struct dirent *e;
+    DIR *d = opendir(path);
+    if (d == NULL)
+        return sys_error();
+    for (;;) {
+        size_t n;
+        errno = 0;
+        e = readdir(d);
+        if (e == NULL) {
+            if (errno != 0)
+                r = sys_error();
+            break;
+        }
+        if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0)
+            continue;
+        n = strlen(e->d_name);
+        if (used + n + 2 > room) {
+            char *more = (char *)realloc(all, room = 2 * room + n + 256);
+            if (more == NULL) {
+                r = -ENOMEM;
+                break;
+            }
+            all = more;
+        }
+        all[used++] = e->d_type == DT_DIR ? 'd' : e->d_type == DT_REG ? 'f' : e->d_type == DT_LNK ? 'l' : e->d_type == DT_UNKNOWN ? 'u' : 'o';
+        memcpy(all + used, e->d_name, n + 1);
+        used += n + 1;
+    }
+    closedir(d);
+    if (r == 0)
+        r = used > 0 ? sys_give(all, used) : 0;
+    free(all);
+    return r;
+}
+
+static int64_t sys_fsync(int64_t fd) { return fsync((int)fd) < 0 ? sys_error() : 0; }
+static int64_t sys_dup(int64_t fd) { int r = fcntl((int)fd, F_DUPFD_CLOEXEC, 0); return r < 0 ? sys_error() : r; }
+static int64_t sys_pipe(void)
+{
+    int f[2];
+    if (pipe(f) < 0)
+        return sys_error();
+    (void)fcntl(f[0], F_SETFD, FD_CLOEXEC);
+    (void)fcntl(f[1], F_SETFD, FD_CLOEXEC);
+    return ((int64_t)f[0] << 32) | (int64_t)f[1];
+}
+static int64_t sys_umask(int64_t mask) { return (int64_t)umask((mode_t)mask); }
+static int64_t sys_pid(int64_t parent) { return (int64_t)(parent ? getppid() : getpid()); }
+
+static int64_t sys_random(int64_t n)
+{
+    int64_t at = 0;
+    if (sys_room((size_t)n) == NULL)
+        return -ENOMEM;
+    while (at < n) {   /* (getentropy gives 256 bytes at most) */
+        int64_t k = n - at < 256 ? n - at : 256;
+        if (getentropy(sys_bytes + at, (size_t)k) < 0)
+            return sys_error();
+        at += k;
+    }
+    return n;
+}
+
+extern char **environ;
+static int64_t sys_environ(int64_t which)
+{
+    if (environ == NULL || environ[which] == NULL)
+        return -1;
+    return sys_give(environ[which], strlen(environ[which]));
+}
+static int64_t sys_setenv(const char *name, const char *value, int64_t unset)
+{
+    return (unset ? unsetenv(name) : setenv(name, value, 1)) < 0 ? sys_error() : 0;
+}
+
+static int64_t sys_cpus(void) { return (int64_t)sysconf(_SC_NPROCESSORS_ONLN); }
+
+static int64_t sys_terminal(int64_t fd)
+{
+    struct winsize w;
+    if (ioctl((int)fd, TIOCGWINSZ, &w) < 0)
+        return sys_error();
+    return ((int64_t)w.ws_col << 32) | (int64_t)w.ws_row;
+}
+#endif
+
+/* n bytes of data to a descriptor, past any file: how many it took */
+static int64_t sys_write_fd(int64_t fd, const char *data, int64_t n) { return sys_write(fd, data, n); }
+
+/* os._exit(): nothing of the program's runs */
+static int64_t sys_exit_now(int64_t status) { _exit((int)status); return 0; }
 
 /* -- open files ----------------------------------------------------------------------- */
 

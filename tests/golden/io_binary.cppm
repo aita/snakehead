@@ -48,31 +48,31 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::io_binary {
 
-// L6: def fails(what: str, e: BaseException) -> None:
+// L7: def fails(what: str, e: BaseException) -> None:
 void fails(snakehead::str what, snakehead::BaseException* e);
 
-// L10: def writing(path: str) -> None:
+// L11: def writing(path: str) -> None:
 void writing(snakehead::str path);
 
-// L46: def reading(path: str) -> None:
+// L47: def reading(path: str) -> None:
 void reading(snakehead::str path);
 
-// L94: def updating(path: str) -> None:
+// L95: def updating(path: str) -> None:
 void updating(snakehead::str path);
 
-// L109: def raw(path: str) -> None:
+// L110: def raw(path: str) -> None:
 void raw(snakehead::str path);
 
-// L134: def opening(path: str) -> None:
+// L135: def opening(path: str) -> None:
 void opening(snakehead::str path);
 
-// L164: def memory() -> None:
+// L165: def memory() -> None:
 void memory();
 
-// L186: def total(f: io.BufferedIOBase) -> int:
+// L187: def total(f: io.BufferedIOBase) -> int:
 snakehead::Int total(::snk::io::BufferedIOBase* f);
 
-// L193: def main() -> None:
+// L194: def main() -> None:
 void main();
 
 // io_binary.py's top, which the initialisation runs.
@@ -81,7 +81,7 @@ void snk_h_top();
 // The module's initialisation (io_binary.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Binary files: open(), the buffered classes and the raw one, and what they raise.""" import io def fails(what: str, e: BaseException) -> None:
+// L1: """Binary files: open(), the buffered classes and the raw one, and what they raise.""" import io import os def fails(what: str, e: BaseException) -> None:
 void snk_h_start();
 
 }  // namespace snk::io_binary

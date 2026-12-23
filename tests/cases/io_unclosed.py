@@ -1,7 +1,9 @@
 """Files left open: written at the program's end, however they are held."""
 
 import io
+import os
 
+os.makedirs("build", exist_ok=True)
 path = "build/io_unclosed.tmp"
 kept = open(path, "wb")
 

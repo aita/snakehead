@@ -2370,6 +2370,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::check_signals" -> native_call "sys:$check_signals"
     | CFunc "snakehead::write_output" -> native_call "sys:$write_output"
     | CFunc "snakehead::flush_output" -> native_call "sys:$flush_output"
+    | CFunc "snakehead::sys_platform" -> native_call "sys:$platform"
     | CFunc "snakehead::request_collection" -> native_call "vm.collect"
     | CFunc "snakehead::bytes" -> native_call "bytes.new"
     | CFunc "snakehead::bytearray" -> native_call "bytearray.new"

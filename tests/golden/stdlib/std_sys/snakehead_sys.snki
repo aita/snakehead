@@ -1,0 +1,22 @@
+snakehead-interface 1
+module snakehead_sys (../../stdlib/snakehead_sys.py)
+imports 
+def _platform() -> str: noalloc
+class float_info: heap
+  field max: float
+  field max_exp: int
+  field max_10_exp: int
+  field min: float
+  field min_exp: int
+  field min_10_exp: int
+  field dig: int
+  field mant_dig: int
+  field epsilon: float
+  field radix: int
+  field rounds: int
+  def __init__() -> None: noalloc
+  def __repr__() -> str: may allocate
+def _sys_getdefaultencoding() -> str: noalloc
+def _sys_exit(status: int | str | None) -> None: may raise SystemExit; noalloc
+def $init() -> None: may allocate
+cpp-interface e26398b783410668787d5d44a7a95fcf

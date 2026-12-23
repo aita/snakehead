@@ -1,9 +1,8 @@
 snakehead-interface 1
 module io (../../stdlib/io.py)
-imports 
+imports snakehead_files
 const DEFAULT_BUFFER_SIZE: int = 131072
 const SEEK_END: int = 2
-const _EINTR: int = -4
 const _READ: int = 1
 const _WRITE: int = 2
 const _CREATE: int = 4
@@ -11,11 +10,7 @@ const _EXCL: int = 8
 const _TRUNC: int = 16
 const _APPEND: int = 32
 class UnsupportedOperation(OSError): heap
-def _check_signals() -> None: may raise Exception; noalloc
 def _request_collection() -> None: noalloc
-def _error(code: int) -> OSError: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes code
-def _path_error(code: int, path: str) -> OSError: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes code, path
-def _encode_path(path: str) -> bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError; may allocate; escapes path
 class IOBase: heap
   field _closed: bool
   def __init__() -> None: noalloc
@@ -49,6 +44,7 @@ class BufferedIOBase(_BinaryBase): heap
   def readinto1(buffer: bytearray) -> int: may raise io.UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
 def _open_path(path: str, flags: int, closefd: bool) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, flags
 def _checked_descriptor(fd: int) -> int: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
+def _name_of(file: PathLike | int | str) -> int | str: noalloc; escapes file
 class FileIO(RawIOBase): heap
   field name: int | str
   field closefd: bool
@@ -57,7 +53,7 @@ class FileIO(RawIOBase): heap
   field _waits: int
   field _file: cdata_struct_Ssys_file_P_Msnakehead_system
   field _fd: int
-  def __init__(file: int | str, mode: str, closefd: bool) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes file, closefd
+  def __init__(file: PathLike | int | str, mode: str, closefd: bool) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes file, closefd
   def _check_closed() -> None: may raise ValueError; noalloc
   def __enter__() -> FileIO: may raise ValueError; noalloc; escapes self
   def mode() -> str: noalloc
@@ -239,7 +235,7 @@ class _Standard(BufferedIOBase): heap
   def write(data: bytes) -> int: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc
   def flush() -> None: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc
 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase: may raise ValueError, Exception, io.UnsupportedOperation, MemoryError; may allocate; escapes raw, buffering
-def open(file: int | str, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, closefd: bool) -> BufferedRandom | BufferedReader | BufferedWriter | FileIO | TextIOWrapper: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException; may allocate; escapes file, mode, buffering, encoding, errors, newline, closefd
+def open(file: PathLike | int | str, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, closefd: bool) -> BufferedRandom | BufferedReader | BufferedWriter | FileIO | TextIOWrapper: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException; may allocate; escapes file, mode, buffering, encoding, errors, newline, closefd
 def _BinaryBase___iter__(self: _BinaryBase) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def _BinaryBase__snk_iterate(self: _BinaryBase) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def _Buffered___iter__(self: _Buffered) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
@@ -248,4 +244,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 7b1b42d9307b439c11b093874f2ee46e
+cpp-interface ab8fe43b041288b63ea2c46c2f2fa57f

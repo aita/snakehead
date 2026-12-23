@@ -1,0 +1,20 @@
+snakehead-interface 1
+module stat (../../stdlib/stat.py)
+imports 
+const S_IFDIR: int = 16384
+const S_IFCHR: int = 8192
+const S_IFBLK: int = 24576
+const S_IFREG: int = 32768
+const S_IFIFO: int = 4096
+const S_IFLNK: int = 40960
+const S_IFSOCK: int = 49152
+const S_ISUID: int = 2048
+const S_ISGID: int = 1024
+const S_ISVTX: int = 512
+const S_IREAD: int = 256
+def S_IMODE(mode: int) -> int: noalloc
+def S_IFMT(mode: int) -> int: noalloc
+def S_ISDIR(mode: int) -> bool: noalloc
+def S_ISREG(mode: int) -> bool: noalloc
+def filemode(mode: int) -> str: may raise ValueError; may allocate
+cpp-interface a2b801a4af1b88af0c9c4b09266cc1cf

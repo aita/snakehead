@@ -10,7 +10,7 @@ KeyboardInterrupt after a Ctrl+C, and is made again (PEP 475); the bytes a write
 memory (sys_file), so that a file the program let go of is flushed and closed when the collector
 finds it, and those still open at the program's end then.
 
-Narrower than typeshed: a path is a str; write() takes a bytes; readinto() a bytearray; no
+Narrower than typeshed: a path is a str or a PathLike of one; write() takes a bytes; readinto() a bytearray; no
 opener=, detach() or memoryview; the buffered classes take a FileIO; newlines is no tuple; no weak references, and no
 attributes set on a file but its own. UnsupportedOperation derives from OSError alone (a class has
 one base), where CPython's is a ValueError too.
@@ -27,6 +27,7 @@ from typing import Final, Literal, TypeAlias, overload
 
 from snakehead_system import ffi, lib
 from snakehead import cpp
+from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 
 __all__ = ["DEFAULT_BUFFER_SIZE", "SEEK_CUR", "SEEK_END", "SEEK_SET", "BufferedIOBase", "BufferedRandom",
            "BufferedReader", "BufferedWriter", "BytesIO", "FileIO", "IOBase", "RawIOBase", "StringIO",
@@ -41,8 +42,7 @@ SEEK_SET: Final = 0
 SEEK_CUR: Final = 1
 SEEK_END: Final = 2
 
-# -EINTR (the same on every system), and the flags of sys_open (snakehead_system_build.py)
-_EINTR: Final = -4
+# The flags of sys_open (snakehead_system_build.py)
 _READ: Final = 1
 _WRITE: Final = 2
 _CREATE: Final = 4
@@ -58,42 +58,10 @@ class UnsupportedOperation(OSError):
 # -- the system ----------------------------------------------------------------------------
 
 
-@cpp("snakehead::check_signals")
-def _check_signals() -> None:
-    """After a call that a signal interrupted: KeyboardInterrupt if it was a Ctrl+C."""
-    ...
-
-
 @cpp("snakehead::request_collection", raises=False)
 def _request_collection() -> None:
     """A whole collection at the program's next safe point."""
     ...
-
-
-def _error(code: int) -> OSError:
-    """The OSError of an error a function of snakehead_system gave."""
-    n = lib.sys_strerror(code)
-    text = ffi.buffer(lib.sys_data(), n)[:].decode("utf-8", "replace")
-    if code <= -65536:
-        return OSError(0, text, None, -code - 65536)
-    return OSError(-code, text)
-
-
-def _path_error(code: int, path: str) -> OSError:
-    n = lib.sys_strerror(code)
-    text = ffi.buffer(lib.sys_data(), n)[:].decode("utf-8", "replace")
-    if code <= -65536:
-        return OSError(0, text, path, -code - 65536)
-    return OSError(-code, text, path)
-
-
-def _encode_path(path: str) -> bytes:
-    """A path as snakehead_system takes it: the bytes of its name, on Windows the UTF-8 of its UTF-16."""
-    if "\0" in path:
-        raise ValueError("embedded null byte")
-    if lib.sys_is_windows():
-        return path.encode("utf-8", "surrogatepass")
-    return path.encode("utf-8", "surrogateescape")
 
 
 # -- the base classes ----------------------------------------------------------------------
@@ -330,17 +298,17 @@ class BufferedIOBase(_BinaryBase):
 def _open_path(path: str, flags: int, closefd: bool) -> int:
     if not closefd:
         raise ValueError("Cannot use closefd=False with file name")
-    name = _encode_path(path)
+    name = encode_path(path)
     fd = lib.sys_open(name, flags)
-    while fd == _EINTR:
-        _check_signals()
+    while fd == EINTR:
+        check_signals()
         fd = lib.sys_open(name, flags)
     if fd < 0:
-        raise _path_error(fd, path)
+        raise path_error(fd, path)
     r = lib.sys_check(fd)
     if r < 0:
         lib.sys_close(fd)
-        raise _path_error(r, path)
+        raise path_error(r, path)
     return fd
 
 
@@ -349,8 +317,14 @@ def _checked_descriptor(fd: int) -> int:
         raise ValueError("negative file descriptor")
     r = lib.sys_check(fd)
     if r < 0:
-        raise _error(r)
+        raise os_error(r)
     return fd
+
+
+def _name_of(file: str | PathLike | int) -> str | int:
+    if isinstance(file, int):
+        return file
+    return fspath(file)
 
 
 class FileIO(RawIOBase):
@@ -365,10 +339,11 @@ class FileIO(RawIOBase):
     to allow simultaneous reading and writing.
     """
 
-    def __init__(self, file: str | int, mode: str = "r", closefd: bool = True) -> None:
+    def __init__(self, file: str | PathLike | int, mode: str = "r", closefd: bool = True) -> None:
         super().__init__()
         self._closed = True
-        self.name = file
+        name = _name_of(file)
+        self.name = name
         self.closefd = closefd
         kinds = 0
         plus = 0
@@ -395,7 +370,7 @@ class FileIO(RawIOBase):
             raise ValueError("Must have exactly one of create/read/write/append mode and at most one plus")
         self._flags = flags
         self._seekable = -1
-        fd = _open_path(file, flags, closefd) if isinstance(file, str) else _checked_descriptor(file)
+        fd = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
         # a pipe or a terminal: a read of it waits, and a Ctrl+C ends the wait
         self._waits = lib.sys_check(fd)
         self._file = ffi.gc(lib.file_new(fd, 1 if closefd else 0), lib.file_free)
@@ -479,7 +454,7 @@ class FileIO(RawIOBase):
         self._check_closed()
         r = lib.sys_seek(self._fd, offset, whence)
         if r < 0:
-            raise _error(r)
+            raise os_error(r)
         return r
 
     def tell(self) -> int:
@@ -500,23 +475,23 @@ class FileIO(RawIOBase):
             raise UnsupportedOperation("File not open for writing")
         n = self.tell() if size is None else size
         r = lib.sys_truncate(self._fd, n)
-        while r == _EINTR:
-            _check_signals()
+        while r == EINTR:
+            check_signals()
             r = lib.sys_truncate(self._fd, n)
         if r < 0:
-            raise _error(r)
+            raise os_error(r)
         return n
 
     def _take(self, n: int) -> bytes:
         """One read of the system's, of up to n bytes."""
         r = lib.sys_read(self._fd, n, self._waits)
-        while r == _EINTR:
-            _check_signals()
+        while r == EINTR:
+            check_signals()
             r = lib.sys_read(self._fd, n, self._waits)
         if r < 0:
-            raise _error(r)
+            raise os_error(r)
         if self._waits != 0:
-            _check_signals()   # (one that came with the last bytes)
+            check_signals()   # (one that came with the last bytes)
         return ffi.buffer(lib.sys_data(), r)[:]
 
     def read(self, size: int | None = -1, /) -> bytes:
@@ -575,11 +550,11 @@ class FileIO(RawIOBase):
         if not self._flags & _WRITE:
             raise UnsupportedOperation("File not open for writing")
         r = lib.file_write(self._file, data, 0, len(data))
-        while r == _EINTR:
-            _check_signals()
+        while r == EINTR:
+            check_signals()
             r = lib.file_write(self._file, data, 0, len(data))
         if r < 0:
-            raise _error(r)
+            raise os_error(r)
         return r
 
     def close(self) -> None:
@@ -592,7 +567,7 @@ class FileIO(RawIOBase):
             self._closed = True
             r = lib.file_close(self._file)
             if r < 0:
-                raise _error(r)
+                raise os_error(r)
 
     # the bytes that wait to be written, which the buffered classes put in the record
 
@@ -611,18 +586,18 @@ class FileIO(RawIOBase):
             r = lib.file_put(self._file, data, at, n - at)
             if r >= 0:
                 at += r
-            elif r == _EINTR:
-                _check_signals()
+            elif r == EINTR:
+                check_signals()
             else:
-                raise _error(r)
+                raise os_error(r)
 
     def _flush_pending(self) -> None:
         r = lib.file_flush(self._file)
-        while r == _EINTR:
-            _check_signals()
+        while r == EINTR:
+            check_signals()
             r = lib.file_flush(self._file)
         if r < 0:
-            raise _error(r)
+            raise os_error(r)
 
 
 # -- the buffered files ---------------------------------------------------------------------
@@ -1989,27 +1964,27 @@ _Text: TypeAlias = Literal["r", "rt", "tr", "r+", "+r", "rt+", "r+t", "+rt", "tr
 
 
 @overload
-def open(file: str | int, mode: _Text = "r", buffering: int = -1, encoding: str | None = None,
+def open(file: str | PathLike | int, mode: _Text = "r", buffering: int = -1, encoding: str | None = None,
          errors: str | None = None, newline: str | None = None, closefd: bool = True) -> TextIOWrapper: ...
 @overload
-def open(file: str | int, mode: _Reading, buffering: Literal[0], encoding: None = None, errors: None = None,
+def open(file: str | PathLike | int, mode: _Reading, buffering: Literal[0], encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> FileIO: ...
 @overload
-def open(file: str | int, mode: _Writing, buffering: Literal[0], encoding: None = None, errors: None = None,
+def open(file: str | PathLike | int, mode: _Writing, buffering: Literal[0], encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> FileIO: ...
 @overload
-def open(file: str | int, mode: _Updating, buffering: Literal[0], encoding: None = None, errors: None = None,
+def open(file: str | PathLike | int, mode: _Updating, buffering: Literal[0], encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> FileIO: ...
 @overload
-def open(file: str | int, mode: _Reading, buffering: int = -1, encoding: None = None, errors: None = None,
+def open(file: str | PathLike | int, mode: _Reading, buffering: int = -1, encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> BufferedReader: ...
 @overload
-def open(file: str | int, mode: _Writing, buffering: int = -1, encoding: None = None, errors: None = None,
+def open(file: str | PathLike | int, mode: _Writing, buffering: int = -1, encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> BufferedWriter: ...
 @overload
-def open(file: str | int, mode: _Updating, buffering: int = -1, encoding: None = None, errors: None = None,
+def open(file: str | PathLike | int, mode: _Updating, buffering: int = -1, encoding: None = None, errors: None = None,
          newline: None = None, closefd: bool = True) -> BufferedRandom: ...
-def open(file: str | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
          newline: str | None = None, closefd: bool = True) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
     """Open file and return a stream.  Raise OSError upon failure.
 

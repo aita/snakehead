@@ -1,0 +1,5 @@
+snakehead-interface 1
+module os (../../stdlib/os/__init__.py)
+imports os.path snakehead_files snakehead_osbase
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface f992d5769f0e33539ba4482c20d69301

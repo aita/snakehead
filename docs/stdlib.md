@@ -313,6 +313,22 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     - Narrower: `newlines` raises TypeError for a text with line ends of several kinds (CPython gives
       a tuple); `reconfigure()` changes the buffering alone; no `detach()`, `opener=` or memoryview.
     - Tests: `tests/cases/io_*.py`, `tests/io_test.py`; `bench/files/`.
+  - `os`: `environ`, `getenv`, `putenv`, `unsetenv`; `getcwd`, `chdir`, `listdir`, `scandir`, `walk`,
+    `mkdir`, `makedirs`, `rmdir`, `removedirs`, `remove`, `unlink`, `rename`, `renames`, `replace`,
+    `link`, `symlink`, `readlink`, `stat`, `lstat`, `fstat`, `chmod`, `access`, `utime`; the
+    descriptors' `close`, `read`, `write`, `lseek`, `fsync`, `ftruncate`, `isatty`, `dup`, `pipe`;
+    `getpid`, `getppid`, `umask`, `urandom`, `cpu_count`, `strerror`, `get_terminal_size`, `fspath`,
+    `fsencode`, `fsdecode`, `_exit` and the constants (`sep`, `linesep`, `name`...).
+    - A path is a str or an `os.PathLike[str]`, never bytes. `stat_result` and `terminal_size` are
+      classes read by their fields, not tuples. No `dir_fd=`, `follow_symlinks=`, processes or users.
+    - `os.path` is `posixpath` or `ntpath` (CPython's code, both of them importable), chosen as the
+      program runs, since one compiled module serves both. `expanduser` knows `~`, not `~user`.
+    - `errno` has the common names; `stat` the modes and `filemode`.
+    - Tests: `tests/cases/os_*.py`.
+  - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
+    `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
+    a build without files too. `sys.version_info` is 3.14: it is compared with a tuple of literal
+    ints, or its `major` and `minor` are read; it is no value (`tests/cases/std_sys.py`).
 - **C functions of the system.** `stdlib/` has one cffi build file of its own,
   `snakehead_system_build.py` ([hosts.md](hosts.md), "snakehead.ffi"), which only its modules can
   import: no project names it, and a module of the program with that name is another one. A result
@@ -323,9 +339,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
 - **Files** ([design/files.md](design/files.md)): `open()` is `io.open`, which a module that uses the
   name imports by itself (`Syntax.Implicit_import`). A program with a generated main has files;
   one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
-  `build(files=False)` takes them from any program: an error at the import of `io`, or at the call of
-  `open()`.
-- **Unsupported modules** : importing `os`, `pathlib`, `subprocess`, `socket`,
+  `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`, `posixpath` or
+  `ntpath`, or at the call of `open()`.
+- **Unsupported modules** : importing `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function) is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
@@ -401,7 +417,8 @@ module was the root.
 | `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
 | `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
-| `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
+| `sys` | `argv`, `maxsize`, `stdin`, `stdout`, `stderr`, `exit` (a value too), `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding`, `getfilesystemencoding` | `maxsize` is `2**63 - 1` (an int is 64 bits); `version_info` compared with a literal tuple, or its `major` and `minor`; `float_info` is no tuple | `modules`, `settrace` and the rest that needs an interpreter | |
+| `os`, `os.path`, `errno`, `stat`, `io` | (Standard modules, above) | paths are str or `PathLike[str]` | | processes, `dir_fd=` |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |

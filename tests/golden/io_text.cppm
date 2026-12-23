@@ -51,37 +51,37 @@ export namespace snk::io_text {
 
 inline snakehead::str PATH{};
 
-// L10: def fails(what: str, e: BaseException) -> None:
+// L11: def fails(what: str, e: BaseException) -> None:
 void fails(snakehead::str what, snakehead::BaseException* e);
 
-// L14: def put(data: bytes) -> None:
+// L15: def put(data: bytes) -> None:
 void put(snakehead::bytes data);
 
-// L19: def got() -> bytes:
+// L20: def got() -> bytes:
 snakehead::bytes got();
 
-// L24: def writing() -> None:
+// L25: def writing() -> None:
 void writing();
 
-// L80: def encodings() -> None:
+// L81: def encodings() -> None:
 void encodings();
 
-// L133: def line_ends() -> None:
+// L134: def line_ends() -> None:
 void line_ends();
 
-// L161: def positions() -> None:
+// L162: def positions() -> None:
 void positions();
 
-// L201: def memory() -> None:
+// L202: def memory() -> None:
 void memory();
 
-// L235: def count(f: TextIO) -> int:
+// L236: def count(f: TextIO) -> int:
 snakehead::Int count(::snk::io::TextIOBase* f);
 
-// L239: def shout(f: IO[str], text: str) -> None:
+// L240: def shout(f: IO[str], text: str) -> None:
 void shout(::snk::io::TextIOBase* f, snakehead::str text);
 
-// L243: def main() -> None:
+// L244: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -96,7 +96,7 @@ void snk_h_top();
 // The module's initialisation (io_text.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Text files: encodings, error handlers, line ends, positions, and what they raise.""" import io import sys from typing import IO
+// L1: """Text files: encodings, error handlers, line ends, positions, and what they raise.""" import io import os import sys from typing import IO
 void snk_h_start();
 
 }  // namespace snk::io_text

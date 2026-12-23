@@ -1,6 +1,7 @@
 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
 
 import io
+import os
 import sys
 from typing import IO, TextIO
 
@@ -241,6 +242,7 @@ def shout(f: IO[str], text: str) -> None:
 
 
 def main() -> None:
+    os.makedirs("build", exist_ok=True)
     writing()
     encodings()
     line_ends()
@@ -257,6 +259,7 @@ def main() -> None:
     print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
     out = sys.stdout
     print("to a name", file=out)
+    os.remove(PATH)
 
 
 main()

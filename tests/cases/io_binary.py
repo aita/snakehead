@@ -1,6 +1,7 @@
 """Binary files: open(), the buffered classes and the raw one, and what they raise."""
 
 import io
+import os
 
 
 def fails(what: str, e: BaseException) -> None:
@@ -191,6 +192,7 @@ def total(f: io.BufferedIOBase) -> int:
 
 
 def main() -> None:
+    os.makedirs("build", exist_ok=True)
     path = "build/io_binary.tmp"
     writing(path)
     reading(path)
@@ -201,6 +203,7 @@ def main() -> None:
     print(total(io.BytesIO(b"a\nbc\n")))
     with open(path, "rb") as f:
         print(total(f))
+    os.remove(path)
     print(issubclass(io.UnsupportedOperation, OSError), io.DEFAULT_BUFFER_SIZE, io.SEEK_END)
 
 

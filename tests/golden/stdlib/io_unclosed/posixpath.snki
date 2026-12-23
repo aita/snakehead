@@ -1,0 +1,8 @@
+snakehead-interface 1
+module posixpath (../../stdlib/posixpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
+def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes s
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface ed97f8ca03992a3d98a1eb6de5b1c767

@@ -48,6 +48,15 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/statistics.py: Lib/statistics.py (the functions' docstrings). Changes: a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
+- snakehead/stdlib/errno.py: Modules/errnomodule.c (the docstring). Changes: the numbers read through snakehead.ffi; those that Linux, macOS and Windows all have.
+- snakehead/stdlib/ntpath.py: Lib/ntpath.py and Lib/genericpath.py. Changes: type annotations; strs alone; expandvars() by hand; realpath() asks the system for the final path; no isreserved, isjunction or isdevdrive.
+- snakehead/stdlib/os/__init__.py: Lib/os.py and Modules/posixmodule.c (the behaviour and the docstrings). Changes: type annotations; str paths alone; walk() by a list of what is left; scandir() reads the directory whole; no processes, users or dir_fd.
+- snakehead/stdlib/os/path.py: Lib/posixpath.py (the docstrings). Changes: none.
+- snakehead/stdlib/posixpath.py: Lib/posixpath.py and Lib/genericpath.py. Changes: type annotations; strs alone; expandvars() by hand; no home directories of other users; realpath() without ALLOW_MISSING.
+- snakehead/stdlib/snakehead_files.py: Lib/os.py (PathLike's and fspath()'s docstrings). Changes: a Protocol of strs alone.
+- snakehead/stdlib/snakehead_osbase.py: Lib/os.py and Modules/posixmodule.c (the docstrings; the environment's behaviour). Changes: type annotations; strs alone; a stat_result is an object and not a tuple.
+- snakehead/stdlib/snakehead_sys.py: Python/sysmodule.c (the docstrings). Changes: type annotations; float_info is an object and not a tuple.
+- snakehead/stdlib/stat.py: Lib/stat.py. Changes: type annotations; filemode()'s table written out; the flags of chflags() and of Windows' file attributes left out.
 - snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; std::fma and std::nextafter.
 - snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.
 - snakehead/runtime/src/builtins.cpp: Python/pyhash.c (_Py_HashDouble, siphash13). Changes: C++; a nan left to the caller; the SipHash rounds as lambdas and the tail read bytewise.

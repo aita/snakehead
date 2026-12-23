@@ -1,6 +1,6 @@
 snakehead-interface 1
 module io_text (io_text.py)
-imports io
+imports io os
 def fails(what: str, e: BaseException) -> None: may raise RecursionError; may allocate
 def put(data: bytes) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException, TypeError; may allocate
 def got() -> bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException, TypeError; may allocate
@@ -11,7 +11,7 @@ def positions() -> None: may raise UnicodeEncodeError, ValueError, Exception, Lo
 def memory() -> None: may raise ValueError, MemoryError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError; may allocate
 def count(f: TextIOBase) -> int: may raise ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, IndexError; may allocate; escapes f
 def shout(f: TextIOBase, text: str) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError, MemoryError, OverflowError; may allocate
-def main() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException, TypeError, AttributeError, OverflowError, IndexError, StopIteration; may allocate
-def $init() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException, TypeError, AttributeError, OverflowError, IndexError, StopIteration; may allocate
-def $start() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, BaseException, TypeError, AttributeError, OverflowError, IndexError, StopIteration; may allocate
+def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, AttributeError, StopIteration; may allocate
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, AttributeError, StopIteration; may allocate
+def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError, AttributeError, StopIteration; may allocate
 cpp-interface 5358dd85cda0d135eef073485aee91c9

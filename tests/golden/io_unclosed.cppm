@@ -18,16 +18,16 @@ import io;
 
 export namespace snk::io_unclosed {
 
-// L9: class Log:
+// L11: class Log:
 struct Log : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<::snk::io::BufferedWriter> file{};
 
-    // L10: def __init__(self, path: str) -> None:
+    // L12: def __init__(self, path: str) -> None:
     void init_(snakehead::str path);
 
-    // L13: def add(self, line: bytes) -> None:
+    // L15: def add(self, line: bytes) -> None:
     void add(snakehead::bytes line);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -36,11 +36,11 @@ struct Log : snakehead::Object {
 inline snakehead::str path{};
 inline ::snk::io::BufferedWriter* kept{};
 
-// L17: def many(n: int) -> int:
+// L19: def many(n: int) -> int:
 // More files than a process may have open, each dropped: closed as the program goes on.
 snakehead::Int many(snakehead::Int n);
 
-// L26: def main() -> None:
+// L28: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -56,7 +56,7 @@ void snk_h_top();
 // The module's initialisation (io_unclosed.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files left open: written at the program's end, however they are held.""" import io path = "build/io_unclosed.tmp" kept = open(path, "wb") class Log:
+// L1: """Files left open: written at the program's end, however they are held.""" import io import os os.makedirs("build", exist_ok=True) path = "build/io_unclosed.tmp" kept = open(path, "wb") class Log:
 void snk_h_start();
 
 }  // namespace snk::io_unclosed

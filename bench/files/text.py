@@ -5,6 +5,7 @@ Makes a file of 100 MB in the current directory, then times, in seconds: writing
 lines read by a for loop, all of it by one read(), and print(file=) of a million short lines.
 """
 
+import os
 import time
 
 PATH = "bench_files.tmp"
@@ -49,8 +50,7 @@ def main() -> None:
     d = time.perf_counter()
     printed()
     e = time.perf_counter()
-    with open(PATH, "w"):
-        pass   # (left empty)
+    os.remove(PATH)
     print(f"{n} characters, the same read: {same}")
     print(f"write {b - a:.3f}  lines {c - b:.3f}  read() {d - c:.3f}  print(file=) {e - d:.3f}")
 

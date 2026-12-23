@@ -60,6 +60,8 @@ BY_DESIGN_ANY = "by design: Any is never inferred, only written (SPEC.md 3.1)"
 BY_DESIGN_LITERAL = "by design: a Literal hint is narrower than the type inference gives the values passed"
 BY_DESIGN_ENUM = "by design: an enum member passed where int/str is written (IntEnum/StrEnum): inference writes the enum"
 BY_DESIGN_PROTOCOL = "by design: a Protocol parameter or result; inference writes the class the calls pass"
+BY_DESIGN_BASE = "by design: a parameter hinted as a base class (BinaryIO, IO[str]) that the calls pass its subclasses for: inference writes the class the calls pass, or finds no one class"
+NEXT_UNHINTED = "a class's __next__ without its result's hint: the hint gives the item type of the iteration over the class, which is needed before inference runs (Syntax.Iterclass)"
 BY_DESIGN_ONE_INSTANCE = "by design: a generic hint whose function is called with one instance; inference writes that instance's concrete types"
 BY_DESIGN_ABSTRACT = "by design: an abstract method's body (`...`, raise) gives no types; its hints declare what the overrides implement"
 STORED_AS_ANY = "an unannotated parameter stored where Any is written: the type parameter inference writes for it cannot be stored as Any yet"
@@ -114,6 +116,23 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/io_binary.py::total": BY_DESIGN_BASE,
+    "tests/cases/io_text.py::shout": BY_DESIGN_BASE,
+    "tests/cases/io_text.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/io_unclosed.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/iterator_classes.py::Count.__next__": SUPER_UNHINTED,
+    "tests/cases/iterator_classes.py::Doubled.__next__": NEXT_UNHINTED,
+    "tests/cases/iterator_classes.py::Lines.__iter__": BY_DESIGN_PROTOCOL,
+    "tests/cases/iterator_classes.py::Lines.__next__": NEXT_UNHINTED,
+    "tests/cases/iterator_classes.py::Broken.__next__": NEXT_UNHINTED,
+    "tests/cases/os_errors.py::name": BY_DESIGN_ANY,
+    "tests/cases/os_files.py::Named.__fspath__": PROTOCOL_CONFORMANCE,
+    "tests/cases/os_files.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/os_path.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/os_path.py::main:none": PARTIAL_TYPES,
+    "tests/cases/protocol_in_union.py::Here.__fspath__": SUPER_UNHINTED,
+    "tests/cases/protocol_in_union.py::path_of": NARROWED_UNIONS,
+    "tests/cases/protocol_in_union.py::second": BY_DESIGN_PROTOCOL,
     "tests/cases/alias_beside_module_var.py::count": ALIAS_OF_NAMED_TYPE,
     "tests/cases/any_features.py::Node.__init__:self.data": PARTIAL_TYPES,
     "tests/cases/any_features.py::kind_of": NARROWED_UNIONS,

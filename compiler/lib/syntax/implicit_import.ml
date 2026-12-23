@@ -46,6 +46,14 @@ let binds n (body : A.stmt list) =
 (* The files of sys, which io makes when they are first read, and io's function for each *)
 let sys_files = [ ("stdin", "_sys_stdin"); ("stdout", "_sys_stdout"); ("stderr", "_sys_stderr") ]
 
+(* The rest of sys, which stdlib/snakehead_sys.py defines *)
+let sys_values = List.map (fun n -> (n, "_sys_" ^ n))
+    [ "platform"; "byteorder"; "maxunicode"; "float_info"; "getdefaultencoding"; "getfilesystemencoding"; "exit" ]
+
+(* sys.version_info, the CPython whose behaviour is Snakehead's: read as a constant *)
+let version = [ 3; 14 ]
+let int_ loc n = A.mk (A.Constant (A.Int (string_of_int n))) loc
+
 (* typing's names of files, and the classes of io's they are to typed code *)
 let typing_files = [ ("TextIO", "TextIOBase"); ("BinaryIO", "_BinaryBase") ]
 
@@ -65,8 +73,9 @@ let module_names m (body : A.stmt list) =
    input(); sys.stdin, sys.stdout and sys.stderr, calls of io's functions that give them (but for
    print()'s file=sys.stdout and file=sys.stderr, which print() writes to itself); typing's TextIO,
    BinaryIO and IO[str | bytes], io's classes. And print(..., flush=True) becomes two statements. *)
-let files (m : A.module_) : A.module_ =
-  let used = ref [] in
+let files ~allowed (m : A.module_) : A.module_ =
+  let used = ref [] and values = ref [] in
+  let sys_files = if allowed then sys_files else [] and typing_files = if allowed then typing_files else [] in
   let use n = if not (List.mem n !used) then used := !used @ [ n ] in
   let sys = module_names "sys" m.body and typing = module_names "typing" m.body in
   (* `from sys import stdin`: the names, whose reads are the calls *)
@@ -95,6 +104,23 @@ let files (m : A.module_) : A.module_ =
   let expr (e : A.expr) =
     match e.desc with
     | A.Attribute ({ desc = A.Name s; _ }, f) when List.mem s sys && List.mem_assoc f sys_files -> { e with desc = file f e.loc }
+    | A.Attribute ({ desc = A.Name s; _ }, f) when List.mem s sys && List.mem_assoc f sys_values ->
+      let n = List.assoc f sys_values in
+      if not (List.mem n !values) then values := !values @ [ n ];
+      { e with desc = A.Name n }
+    | A.Attribute ({ desc = A.Attribute ({ desc = A.Name s; _ }, "version_info"); _ }, ("major" | "minor" as f)) when List.mem s sys ->
+      int_ e.loc (List.nth version (if f = "major" then 0 else 1))
+    | A.Subscript ({ desc = A.Attribute ({ desc = A.Name s; _ }, "version_info"); _ }, { desc = A.Constant (A.Int ("0" | "1" as i)); _ }) when List.mem s sys ->
+      int_ e.loc (List.nth version (int_of_string i))
+    | A.Compare ({ desc = A.Attribute ({ desc = A.Name s; _ }, "version_info"); _ }, [ op ], [ { desc = A.Tuple xs; _ } ])
+      when List.mem s sys && xs <> [] && List.for_all (fun (x : A.expr) -> match x.desc with A.Constant (A.Int _) -> true | _ -> false) xs ->
+      (* against (3, 11): the versions that are asked about are other than 3.14.0's own last parts *)
+      let given = List.map (fun (x : A.expr) -> match x.desc with A.Constant (A.Int n) -> int_of_string n | _ -> 0) xs in
+      let c = compare (version @ [ 0 ]) given in
+      let v = match op with A.Lt -> c < 0 | A.LtE -> c <= 0 | A.Gt -> c > 0 | A.GtE -> c >= 0 | A.Eq -> c = 0 | _ -> c <> 0 in
+      { e with desc = A.Constant (A.Bool v) }
+    | A.Call ({ desc = A.Name "_sys_exit"; loc }, args, kws) ->   (* the compiler's own statement *)
+      { e with desc = A.Call (A.mk (A.Attribute (A.mk (A.Name (List.hd sys)) loc, "exit")) loc, args, kws) }
     | A.Name n when Hashtbl.mem from_sys n -> { e with desc = file (Hashtbl.find from_sys n) e.loc }
     | A.Attribute ({ desc = A.Name t; _ }, f) when List.mem t typing && List.mem_assoc f typing_files ->
       let c = List.assoc f typing_files in use c; { e with desc = A.Name c }
@@ -156,5 +182,8 @@ let files (m : A.module_) : A.module_ =
          | [] -> done_) ]
     | _ -> [ s ] in
   let body = List.concat_map (fun s -> stmt (Ctxmgr.map_stmt expr s)) body in
-  List.iter (fun n -> if reads n body && not (binds n body) then use n) [ "open"; "input" ];
-  { A.body = List.fold_left (fun body n -> add ~m:"io" n body) body !used }
+  if allowed then List.iter (fun n -> if reads n body && not (binds n body) then use n) [ "open"; "input" ];
+  (* (sys.exit read alone among calls of it) *)
+  let values = List.filter (fun n -> reads n body) !values in
+  let body = List.fold_left (fun body n -> add ~m:"io" n body) body !used in
+  { A.body = List.fold_left (fun body n -> add ~m:"snakehead_sys" n body) body values }

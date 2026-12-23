@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -98,8 +99,9 @@ def main() -> int:
             if t.exists():
                 groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, []))
     failed = 0
-    for name, files, cwd, extra in groups:
-        ok, out = mypy(files, cwd, extra)
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+        results = list(pool.map(lambda g: mypy(g[1], g[2], g[3]), groups))
+    for (name, _, _, _), (ok, out) in zip(groups, results):
         print(f"{'ok  ' if ok else 'FAIL'} {name}")
         if not ok:
             failed += 1
@@ -117,7 +119,11 @@ def main() -> int:
         stubs.mkdir()
         shutil.copy(ROOT / "tests" / "ffi" / "stubs" / "_ffi_types.pyi", stubs)
         (stubs / "snakehead_system.pyi").write_text(system_stub(), encoding="utf-8")
-        ok, out = mypy(sorted(p for p in pkg.rglob("*.py") if p.name != "__init__.py" or p.parent != pkg), Path(tmp), [stubs])
+        # (the modules of its own that no CPython has, which the others import by name)
+        for p in pkg.glob("snakehead_*.py"):
+            shutil.move(p, stubs)
+        ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if p.name != "__init__.py" or p.parent != pkg),
+                       Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:
             failed += 1

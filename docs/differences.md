@@ -39,6 +39,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
   under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
+- `os.stat()`'s result, `os.get_terminal_size()`'s and `sys.float_info` are read by their fields; they
+  are not tuples (`os.stat(p)[6]` is a compile-time error).
+- `sys.version_info` is 3.14's, and `sys.platform` the system the program runs on.
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.
 - `OSError.errno` or `strerror` of another type than typeshed's (`OSError("a", "b").errno`) raises
   TypeError when it is read; CPython gives the value.

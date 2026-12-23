@@ -533,7 +533,7 @@ and load_unit ?(again = false) st (u : unit_) =
       Syntax.Cpython_warnings.check parsed;
       if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
       (* open(), input() and sys.stdin, which every module sees, are io's *)
-      let parsed = if !Stdmods.files_allowed && u.pyname <> "io" then Syntax.Implicit_import.files parsed else parsed in
+      let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:

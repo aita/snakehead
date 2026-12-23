@@ -5,6 +5,7 @@ Makes a file of 100 MB in the current directory (removed after), then times, in 
 line by line, its lines read by a for loop, all of it by one read(), and by reads of 64 bytes.
 """
 
+import os
 import time
 
 PATH = "bench_files.tmp"
@@ -53,8 +54,7 @@ def main() -> None:
     d = time.perf_counter()
     same = small() == n and same
     e = time.perf_counter()
-    with open(PATH, "wb"):
-        pass   # (no os.remove yet: left empty)
+    os.remove(PATH)
     print(f"{n} bytes, the same read: {same}")
     print(f"write {b - a:.3f}  lines {c - b:.3f}  read() {d - c:.3f}  read(64) {e - d:.3f}")
 
