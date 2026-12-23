@@ -17,51 +17,51 @@ file item_aug_values.impl.cpp item_aug_values.py
 94 16 ll[1] = [7, 8]
 97 17 ll[0] *= 2
 101 18 print(xs, ll, inner)
-106 19 fs: list[float] = [1.0, 2.0]
-108 20 fs[1] /= 4.0
-110 21 d: dict[str, int] = {"a": 1}
-113 22 d["a"] += 41
-115 23 d["b"] = 2
-117 24 runs: dict[str, list[int]] = {"r": inner}
-121 25 runs["r"] += [0]
-125 26 tags: dict[str, set[str]] = {"t": {"x"}}
-128 27 alias = tags["t"]
-131 28 tags["t"] |= {"y"}
-135 29 b = bytearray(b"abc")
-139 30 b[0] = 65
-141 31 b[1] += 1
-143 32 ss: list[str] = ["x"]
-145 33 ss[0] += "y"
-147 34 print(fs, d, inner, sorted(alias), b, ss)
-154 35 try:
-157 36 fs[0] /= 0.0
-l 155 162
-164 38 print("ZeroDivisionError", e)
-l 163 166
-167 35 try:
-168 39 try:
-170 40 xs[5] = 1
+107 19 fs: list[float] = [1.0, 2.0]
+109 20 fs[1] /= 4.0
+111 21 d: dict[str, int] = {"a": 1}
+114 22 d["a"] += 41
+116 23 d["b"] = 2
+118 24 runs: dict[str, list[int]] = {"r": inner}
+122 25 runs["r"] += [0]
+127 26 tags: dict[str, set[str]] = {"t": {"x"}}
+130 27 alias = tags["t"]
+133 28 tags["t"] |= {"y"}
+138 29 b = bytearray(b"abc")
+142 30 b[0] = 65
+144 31 b[1] += 1
+146 32 ss: list[str] = ["x"]
+148 33 ss[0] += "y"
+150 34 print(fs, d, inner, sorted(alias), b, ss)
+160 35 try:
+163 36 fs[0] /= 0.0
+l 161 168
+170 38 print("ZeroDivisionError", e)
 l 169 172
-174 42 print("IndexError", e)
-l 173 176
-177 39 try:
-179 43 try:
-181 44 xs[-9] += 1
+174 35 try:
+175 39 try:
+177 40 xs[5] = 1
+l 176 179
+181 42 print("IndexError", e)
 l 180 183
-185 46 print("IndexError", e)
-l 184 187
-188 43 try:
-190 47 try:
-192 48 d["zz"] += 1
+184 39 try:
+186 43 try:
+188 44 xs[-9] += 1
+l 187 190
+192 46 print("IndexError", e)
 l 191 194
-196 50 print("KeyError", e)
-l 195 198
-199 47 try:
-201 51 try:
-203 52 b[2] += 300
+195 43 try:
+197 47 try:
+199 48 d["zz"] += 1
+l 198 201
+203 50 print("KeyError", e)
 l 202 205
-207 54 print("ValueError", e)
-l 206 209
-210 51 try:
-211 55 print(xs, d, b)
-f 25 216 7 main
+206 47 try:
+208 51 try:
+210 52 b[2] += 300
+l 209 212
+214 54 print("ValueError", e)
+l 213 216
+217 51 try:
+218 55 print(xs, d, b)
+f 25 226 7 main

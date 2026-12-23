@@ -76,15 +76,15 @@ void classes()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::dict<std::variant<A, B*>, snakehead::Int> u;
+    snakehead::dict<A, snakehead::Int> d;
+    snakehead::dict<std::pair<A, snakehead::Int>, snakehead::Int> t;
+    snakehead::set<A> s;
     SNK_ROOTS(depth_.context(), snakehead::dict<std::variant<A, B*>, snakehead::Int>,
               snakehead::dict<A, snakehead::Int>, snakehead::dict<std::pair<A, snakehead::Int>,
               snakehead::Int>, snakehead::set<A>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, u);
-    snakehead::dict<A, snakehead::Int> d;
     snakehead::shadow::root<1>(snk_roots_, d);
-    snakehead::dict<std::pair<A, snakehead::Int>, snakehead::Int> t;
     snakehead::shadow::root<2>(snk_roots_, t);
-    snakehead::set<A> s;
     snakehead::shadow::root<3>(snk_roots_, s);
     for (std::int64_t i = 0; i < 5; ) {
         snakehead::shadow::safe_point();
@@ -121,6 +121,7 @@ void classes()
                     snakehead::print(snk_h_print_text0_37_12, snk_h_print_arg1_37_12,
                                      snk_h_print_arg2_37_12);
                     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_37_12);
+                    snakehead::shadow::unroot<4>(snk_roots_);
                 }));
             SNK_PASS
         }
@@ -154,8 +155,11 @@ void fixed(std::uint64_t m, snakehead::dict<snakehead::Int, snakehead::Int> k)
             snakehead::print(snk_h_print_text0_44_8, snk_h_print_arg1_44_8, snk_h_print_arg2_44_8);
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_44_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_text0_44_8);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }

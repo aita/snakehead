@@ -17,5 +17,29 @@ excepts: may raise MemoryError, OverflowError; may allocate: line 108 calls inne
 calls: may raise IndexError; may allocate: line 122 allocates a list
 big: noraise; may allocate: line 129 calls churn, which allocates a str (line 16)
 bigints: noraise; may allocate: line 136 may make an int outside the small range ([2**100, 2**100]), a big int, which allocates
-$init: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 143 calls generators, which creates a generator, which allocates its frame (line 77)
-$start: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 8 calls $init, which calls generators, which creates a generator, which allocates its frame (line 77)
+dead: may raise IndexError; may allocate: line 146 calls made, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 70)
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+Res.__init__: noraise; noalloc
+Mgr.__enter__: noraise; may allocate: line 183 allocates a str
+Mgr.__exit__: noraise; noalloc
+nested: noraise; may allocate: line 194 calls Mgr.__enter__, which allocates a str (line 183)
+Named.__init__: noraise; noalloc
+Named.__enter__: noraise; noalloc
+Named.__exit__: noraise; may allocate: line 208 allocates a str
+text_first: noraise; may allocate: line 216 calls Mgr.__enter__, which allocates a str (line 183)
+replaced: noraise; may allocate: line 222 allocates a str
+Box.__init__: noraise; may allocate: line 235 allocates a list
+fresh: noraise; may allocate: line 242 allocates a list
+local: may raise IndexError; may allocate: line 246 calls fresh, which allocates a list (line 242)
+closure: may raise IndexError; may allocate: line 256 calls fresh, which allocates a list (line 242)
+swap_global: noraise; may allocate: line 272 allocates a list
+module_var: noraise; may allocate: line 277 calls fresh, which allocates a list (line 242)
+swap_field: noraise; may allocate: line 287 allocates a list
+field: noraise; may allocate: line 291 calls fresh, which allocates a list (line 242)
+mapping: may raise RuntimeError, IndexError; may allocate: line 301 allocates a dict
+text: noraise; may allocate: line 311 allocates a str
+numbered: noraise; may allocate: line 321 calls fresh, which allocates a list (line 242)
+$init: may raise IndexError, MemoryError, OverflowError, ValueError, RuntimeError; may allocate: line 238 allocates a list
+$start: may raise IndexError, MemoryError, OverflowError, ValueError, RuntimeError; may allocate: line 8 calls $init, which allocates a list (line 238)
+swap (line 258): noraise; may allocate: line 260 allocates a list

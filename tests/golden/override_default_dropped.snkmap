@@ -16,25 +16,25 @@ f 54 59 11 g
 118 17 print(a.g())
 123 18 d: A = D()
 127 19 print(d.g(3.0, k=1))
-132 20 try:
-136 21 print(d.g(k=1))
-l 133 141
-143 23 print("TypeError:", e)
-l 142 145
-146 20 try:
-147 24 try:
-151 25 print(d.g(2.0))
-l 148 156
-158 27 print("TypeError:", e)
-l 157 160
-161 24 try:
-162 28 try:
-166 29 print(d.g())
-l 163 171
-173 31 print("TypeError:", e)
-l 172 175
-176 28 try:
-177 32 d.g(4.0)
-f 105 180 15 main
-183 35 main()
-f 184 191 1 <module>
+131 20 try:
+135 21 print(d.g(k=1))
+l 132 139
+141 23 print("TypeError:", e)
+l 140 143
+144 20 try:
+145 24 try:
+149 25 print(d.g(2.0))
+l 146 153
+155 27 print("TypeError:", e)
+l 154 157
+158 24 try:
+159 28 try:
+163 29 print(d.g())
+l 160 167
+169 31 print("TypeError:", e)
+l 168 171
+172 28 try:
+173 32 d.g(4.0)
+f 105 175 15 main
+178 35 main()
+f 179 186 1 <module>

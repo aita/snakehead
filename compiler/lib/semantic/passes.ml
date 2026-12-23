@@ -93,6 +93,37 @@ let check_hashed (p : program) =
     | _ -> () in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
 
+(* What generic code does with the classes its type parameters stand for (Type_args): the
+   __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
+   printed through a __repr__ that shows values of its type parameters shows printable ones. *)
+let check_type_args (p : program) =
+  if !Type_args.compared then
+    List.iter (fun (c : cls) ->
+        if (not c.cbuiltin) && c.tparams = [] then
+          if Builtins.eq_comparable (TClass c) then Builtins.mark_compared (TClass c)
+          else if c.dataclass && c.deq then begin
+            enter_mod c.cmod;
+            Syntax.Diag.warn Syntax.Diag.May_diff c.cloc ~hint:"write an __eq__ on it"
+              "%s is held by a generic class or function, where it is compared as the same object: a field of it cannot be compared as CPython does" c.cname
+          end) !Type_args.classes;
+  let seen : cls list ref = ref [] in   (* a class may hold itself: @dataclass class N: c: deque["N"] *)
+  let rec shown () =
+    match !Type_args.printed with
+    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.for_all2 equal_ty k.targs c.targs) !seen ->
+      Type_args.printed := rest;
+      shown ()
+    | [] -> ()
+    | (m, loc, c) :: rest ->
+      Type_args.printed := rest;
+      seen := c :: !seen;
+      if List.memq (generic_of c) !Type_args.showing then begin
+        enter_mod m;
+        List.iter (Builtins.printable_check loc) c.targs
+      end;
+      shown () in
+  shown ();
+  ignore p
+
 (* The differences from CPython (SPEC.md 8.1) the compiler can see at a site, as warnings
    (Syntax.Diag.warn; COMPILER.md, Warnings): after the analyses, which say which functions are
    recursive. *)
@@ -154,8 +185,21 @@ let cpython_diffs (p : program) =
         | Syntax.Ast.With (_, b) -> W.contains_yield b || yield_in_cleanup b
         | Syntax.Ast.If (_, a, b) | Syntax.Ast.For (_, _, a, b) | Syntax.Ast.While (_, a, b) -> yield_in_cleanup a || yield_in_cleanup b
         | _ -> false) body in
+  (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
+  let rec str_set = function
+    | TSet t | TFrozenSet t -> has_str t || str_set t
+    | TList t | TTupleOf t | TOptional t | TDictView (_, _, t) -> str_set t
+    | TDict (k, v) -> str_set k || str_set v
+    | TTuple ts | TUnion ts -> List.exists str_set ts
+    | _ -> false in
+  let set_text (x : expr) (shown : expr list) =
+    if List.exists (fun (y : expr) -> str_set y.ty) shown then
+      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)"
+        "a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0" in
   let exprs (x : expr) =
     match x.e with
+    | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
+    | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
     | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
       (* 8.1 item 11: once per build *)
       may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
@@ -219,7 +263,7 @@ let cpython_diffs (p : program) =
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
         "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
-        (if name = "lambda" then "this lambda" else name)
+        (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
     if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
@@ -252,6 +296,7 @@ let cpython_diffs (p : program) =
 
 let analyse (p : program) =
   check_hashed p;
+  check_type_args p;
   definite_assignment p;
   Jobs_check.program p;
   Unset.classes p;

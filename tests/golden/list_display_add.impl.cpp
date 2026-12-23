@@ -123,25 +123,22 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "list_display_add.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<std::variant<A, B*>>,
+              snakehead::list<snakehead::Int>, snakehead::list<std::variant<snakehead::Int,
+              std::monostate>>, snakehead::list<std::variant<A, B*>>, H*,
+              snakehead::list<std::variant<A, B*>>);
     ::snk::list_display_add::xs = snakehead::stored_global<snakehead::list<std::variant<A, B*>>>(snakehead::list<std::variant<A,
                                                                                                  B*>>{std::variant<A, B*>{std::in_place_index<0>, A{0}}});
     snakehead::shadow::safe_point();
     // L26: print(f(xs), g(xs))
     snakehead::list<std::variant<A, B*>> f_1 = ::snk::list_display_add::f(::snk::list_display_add::xs);
-    SNK_ROOTS(depth_.context(), snakehead::list<std::variant<A, B*>>,
-              snakehead::list<std::variant<A, B*>>, snakehead::list<snakehead::Int>,
-              snakehead::list<std::variant<snakehead::Int, std::monostate>>,
-              snakehead::list<std::variant<A, B*>>, H*, snakehead::list<std::variant<A, B*>>);
     snakehead::shadow::root<0>(snk_roots_, f_1);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     snakehead::list<std::variant<A, B*>> g_1 = ::snk::list_display_add::g(::snk::list_display_add::xs);
-    snakehead::shadow::root<1>(snk_roots_, g_1);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     snakehead::print(f_1, g_1);
     snakehead::shadow::root<0>(snk_roots_, f_1);
-    snakehead::shadow::root<1>(snk_roots_, g_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::list_display_add::xs += snakehead::list<std::variant<A, B*>>{std::variant<A,
                                                                         B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "z")}};
@@ -164,32 +161,36 @@ void snk_h_top()
     // L32: print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{1,
                                                                             2} + snakehead::list<snakehead::Int>{::snk::list_display_add::n};
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::list<std::variant<snakehead::Int, std::monostate>> snk_u_1 = ::snk::list_display_add::ys + (::snk::list_display_add::n > 2 ? snakehead::list<std::variant<snakehead::Int,
                                                                                                            std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}} : snakehead::list<std::variant<snakehead::Int,
                                                                                                            std::monostate>>());
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     bool snk_u_2 = snakehead::py_eq(::snk::list_display_add::xs + snakehead::list<std::variant<A,
                                     B*>>(), ::snk::list_display_add::xs);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<A, B*>> g_2 = ::snk::list_display_add::g(snakehead::list<std::variant<A,
                                                                           B*>>());
-    snakehead::shadow::root<4>(snk_roots_, g_2);
+    snakehead::shadow::root<3>(snk_roots_, g_2);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2, g_2 + snakehead::list<std::variant<A,
                      B*>>{std::variant<A, B*>{std::in_place_index<0>, A{7}}});
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L40: h = H()
     H* h_1 = snakehead::init_rooted(snakehead::make<H>());
-    snakehead::shadow::root<5>(snk_roots_, h_1);
+    snakehead::shadow::root<4>(snk_roots_, h_1);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     ::snk::list_display_add::h = snakehead::stored_global<H*>(h_1);
-    snakehead::shadow::root<5>(snk_roots_, h_1);
+    snakehead::shadow::root<4>(snk_roots_, h_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
     ::snk::list_display_add::h->xs += snakehead::list<std::variant<A, B*>>{std::variant<A,
@@ -204,12 +205,13 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L44: d["k"] += [B("v")]
     snakehead::list<std::variant<A, B*>> old_1 = ::snk::list_display_add::d["k"];
-    snakehead::shadow::root<6>(snk_roots_, old_1);
-    snakehead::shadow::root<6>(snk_roots_, old_1 += snakehead::list<std::variant<A,
+    snakehead::shadow::root<5>(snk_roots_, old_1);
+    snakehead::shadow::root<5>(snk_roots_, old_1 += snakehead::list<std::variant<A,
                                B*>>{std::variant<A, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), "v")}});
     snakehead::shadow::safe_point();
     ::snk::list_display_add::d.set("k", old_1);
-    snakehead::shadow::root<6>(snk_roots_, old_1);
+    snakehead::shadow::root<5>(snk_roots_, old_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::list_display_add::zs = snakehead::stored_global<snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>>>(snakehead::list<std::pair<snakehead::str,
                                                                                                                                                      std::variant<snakehead::Int,

@@ -115,11 +115,11 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_to_float.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Mover> mover_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Mover>, Mover*, snakehead::list<double>,
               snakehead::list<double>, snakehead::dict<snakehead::str, double>, Body*,
               std::variant<double, std::monostate>, std::variant<double, std::monostate>,
               std::pair<double, double>);
+    snakehead::stack<Mover> mover_obj;
     snakehead::shadow::root<0>(snk_roots_, mover_obj);
     double x = 2.0;
     x += 0.5;
@@ -129,13 +129,10 @@ void main()
     snakehead::shadow::safe_point();
     double scale_2 = ::snk::int_to_float::scale(1.5, 4.0);
     SNK_CHECK(41);
-    snakehead::shadow::safe_point();
     double half_1 = ::snk::int_to_float::half(0);
     SNK_CHECK(41);
-    snakehead::shadow::safe_point();
     double half_2 = ::snk::int_to_float::half(5);
     SNK_CHECK(41);
-    snakehead::shadow::safe_point();
     snakehead::print(x, scale_1 * 1.0, scale_2, half_1 + 0.0, half_2);
     snakehead::shadow::safe_point();
     Mover* m = snakehead::init(mover_obj.make(), 1.0, 0.0);
@@ -144,11 +141,10 @@ void main()
     snakehead::shadow::safe_point();
     m->step(1.0);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     m->step(0.5);
     SNK_CHECK(44);
-    snakehead::shadow::safe_point();
     snakehead::print(m->x + 0.0, m->y * 1.0, m->vx * 1.0);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<double> xs{1.0, 2.5, 3.0};
     snakehead::shadow::root<2>(snk_roots_, xs);
@@ -167,14 +163,17 @@ void main()
         SNK_SAFEPOINT(49);
         snk_h_comp_49_24.append(snk_h_v_v_49_24 * 1.0);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_u, snk_h_comp_49_24);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_49_24);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, double> d = snakehead::dict<snakehead::str, double>{{"a", 1.0}};
     snakehead::shadow::root<4>(snk_roots_, d);
     d.set("b", 2.0);
     snakehead::shadow::safe_point();
     snakehead::print(d["a"] + d["b"] + 0.0);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     Body* b = snakehead::init_rooted(snakehead::make<Body>(), 5.0, std::variant<double,
                                      std::monostate>{std::in_place_index<1>});
@@ -183,23 +182,24 @@ void main()
     snakehead::print(b->mass * 1.0,
                      snakehead::init_rooted(snakehead::make<Body>(), 1.0, std::variant<double, std::monostate>{std::in_place_index<1>})->mass + 0.0,
                      snakehead::init_rooted(snakehead::make<Body>(), 2.0, std::variant<double, std::monostate>{std::in_place_index<0>, 3.0})->drag.index() != 1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L55: print(maybe(-1), maybe(4) is None)
     std::variant<double, std::monostate> maybe_1 = ::snk::int_to_float::maybe(-1);
     snakehead::shadow::root<6>(snk_roots_, maybe_1);
     SNK_CHECK(55);
-    snakehead::shadow::safe_point();
     std::variant<double, std::monostate> maybe_2 = ::snk::int_to_float::maybe(4);
     snakehead::shadow::root<7>(snk_roots_, maybe_2);
     SNK_CHECK(55);
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::int_to_float::union_text_(maybe_1), maybe_2.index() == 1);
-    snakehead::shadow::root<6>(snk_roots_, maybe_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};
     snakehead::shadow::root<8>(snk_roots_, t);
     snakehead::print(std::get<0>(t) + std::get<1>(t) + 0.0);
     snakehead::shadow::root<8>(snk_roots_, t);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = 7;
     double y = static_cast<double>(n);

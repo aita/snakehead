@@ -28,30 +28,30 @@ f 116 125 34 show
 135 40 return None if k == 0 else (B("q"), "s") if k == 1 else (A(k), "t")
 f 129 141 39 maybe
 144 43 def main() -> None:
-150 44 print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
-201 45 xs: list[tuple[int, A | B]] = [(1, A(2))]
-205 46 xs.append((2, B("w")))
-208 47 ys: list[tuple[str, str | None]] = [("k", None), ("l", "v")]
-215 48 ys.append(("m", None))
-218 49 ys.insert(0, ("i", None))
-221 50 d: dict[str, tuple[int, A | None]] = {"x": (1, None)}
-226 51 d["y"] = (2, A(5))
-229 52 d["z"] = (3, None)
-232 53 print(xs, ys, d)
-238 54 print(maybe(0), maybe(1), maybe(2))
-257 55 again = maybe(1)
-262 56 print(None if again is None else again[1], None if len(xs) > 0 else pair(3)[1])
-289 57 t: tuple[int | None, tuple[str, None | float]] = (None, ("n", None))
-295 58 print(t)
-298 59 t = (4, ("n", 2.5))
-301 60 print(t, t == (4, ("n", 2.5)))
-305 61 o: tuple[Base, list[A | B]] = (Sub(), [A(1), B("b")])
-311 62 print(o[0].name(), o[1])
+167 44 print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
+202 45 xs: list[tuple[int, A | B]] = [(1, A(2))]
+206 46 xs.append((2, B("w")))
+209 47 ys: list[tuple[str, str | None]] = [("k", None), ("l", "v")]
+216 48 ys.append(("m", None))
+219 49 ys.insert(0, ("i", None))
+222 50 d: dict[str, tuple[int, A | None]] = {"x": (1, None)}
+227 51 d["y"] = (2, A(5))
+230 52 d["z"] = (3, None)
+233 53 print(xs, ys, d)
+240 54 print(maybe(0), maybe(1), maybe(2))
+256 55 again = maybe(1)
+260 56 print(None if again is None else again[1], None if len(xs) > 0 else pair(3)[1])
+286 57 t: tuple[int | None, tuple[str, None | float]] = (None, ("n", None))
+292 58 print(t)
+295 59 t = (4, ("n", 2.5))
+298 60 print(t, t == (4, ("n", 2.5)))
+303 61 o: tuple[Base, list[A | B]] = (Sub(), [A(1), B("b")])
+309 62 print(o[0].name(), o[1])
 320 63 ob: list[tuple[int, Base | None]] = [(1, None), (2, Sub())]
-326 64 ob.append((3, Base()))
-328 65 ob.append((4, None))
-331 66 print([(n, None if b is None else b.name()) for n, b in ob])
-354 67 for a, c in ys:
-357 68 if c is None:
-358 69 print(a, "none")
-f 145 361 43 main
+325 64 ob.append((3, Base()))
+327 65 ob.append((4, None))
+330 66 print([(n, None if b is None else b.name()) for n, b in ob])
+356 67 for a, c in ys:
+359 68 if c is None:
+360 69 print(a, "none")
+f 145 363 43 main

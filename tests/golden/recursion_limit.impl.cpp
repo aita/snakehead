@@ -55,6 +55,7 @@ void lowered(snakehead::Int n)
         snakehead::shadow::safe_point();
         return;
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -75,10 +76,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "recursion_limit.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::print(snakehead::sys::getrecursionlimit());
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, -5, std::int64_t{2147483648},
                                                             -std::int64_t{1099511627776}};
@@ -103,7 +104,6 @@ void main()
     }
     ::snk::recursion_limit::lowered(50);
     SNK_CHECK(28);
-    snakehead::shadow::safe_point();
     snakehead::sys::setrecursionlimit(100);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
@@ -112,11 +112,8 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::Int down_1 = ::snk::recursion_limit::down(90);
-    snakehead::shadow::root<3>(snk_roots_, down_1);
     SNK_CHECK(30);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_u, down_1);
-    snakehead::shadow::root<3>(snk_roots_, down_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -124,11 +121,8 @@ void main()
             SNK_FRAME(void);
             // L32: print(down(110))
             snakehead::Int down_2 = ::snk::recursion_limit::down(110);
-            snakehead::shadow::root<4>(snk_roots_, down_2);
             SNK_CHECK(32);
-            snakehead::shadow::safe_point();
             snakehead::print(down_2);
-            snakehead::shadow::root<4>(snk_roots_, down_2);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
@@ -141,15 +135,12 @@ void main()
     snakehead::shadow::safe_point();
     // L36: print(sys.getrecursionlimit(), down(150))
     snakehead::Int snk_u_1 = snakehead::sys::getrecursionlimit();
-    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::Int down_3 = ::snk::recursion_limit::down(150);
-    snakehead::shadow::root<6>(snk_roots_, down_3);
     SNK_CHECK(36);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, down_3);
-    snakehead::shadow::root<6>(snk_roots_, down_3);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
 }
 

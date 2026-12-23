@@ -13,39 +13,39 @@ g 64
 100 37 if n > 0:
 102 38 yield n
 114 39 yield from count(n - 1)
-c 88 136 36 count
-176 21 def total(e: Leaf | Sum) -> int:
-184 23 case Leaf(value=v):
-189 24 return v
-191 25 case Sum(left=a, right=b):
-200 26 return total(a) + total(b)
-f 177 213 21 total
-216 29 def nested(n: int) -> Leaf | Sum:
-221 30 e: Leaf | Sum = Leaf(0)
-228 31 for i in range(n):
-253 32 e = Sum(e, Leaf(i))
-261 31 for i in range(n):
-265 32 e = Sum(e, Leaf(i))
-271 33 return e
-f 217 272 29 nested
-275 42 def deep() -> None:
-280 43 e = nested(1500)
-289 44 print(total(e), e == nested(1500), e == nested(1499), {e: 1}[nested(1500)])
-320 45 print(len(repr(e)))
-324 46 print(sum(count(1200)))
-f 276 344 42 deep
-347 49 def main() -> None:
-353 50 try:
-357 51 print(total(nested(1500)))
-l 354 369
-371 53 print("past the default")
-l 370 373
-374 50 try:
-375 54 sys.setrecursionlimit(10000)
-378 55 try:
-381 56 deep()
-l 379 384
-386 58 print("past what this target holds")
-l 385 388
-389 55 try:
-f 348 390 49 main
+c 88 135 36 count
+175 21 def total(e: Leaf | Sum) -> int:
+183 23 case Leaf(value=v):
+188 24 return v
+190 25 case Sum(left=a, right=b):
+199 26 return total(a) + total(b)
+f 176 208 21 total
+211 29 def nested(n: int) -> Leaf | Sum:
+216 30 e: Leaf | Sum = Leaf(0)
+223 31 for i in range(n):
+249 32 e = Sum(e, Leaf(i))
+256 31 for i in range(n):
+260 32 e = Sum(e, Leaf(i))
+265 33 return e
+f 212 266 29 nested
+269 42 def deep() -> None:
+277 43 e = nested(1500)
+282 44 print(total(e), e == nested(1500), e == nested(1499), {e: 1}[nested(1500)])
+306 45 print(len(repr(e)))
+310 46 print(sum(count(1200)))
+f 270 330 42 deep
+333 49 def main() -> None:
+339 50 try:
+343 51 print(total(nested(1500)))
+l 340 352
+354 53 print("past the default")
+l 353 356
+357 50 try:
+358 54 sys.setrecursionlimit(10000)
+361 55 try:
+364 56 deep()
+l 362 366
+368 58 print("past what this target holds")
+l 367 370
+371 55 try:
+f 334 372 49 main

@@ -58,7 +58,6 @@ void main()
             // L15: print(x, bits(x), x.bit_length())
             snakehead::Int bits_1 = ::snk::int_bits::bits(x);
             snakehead::shadow::root<2>(snk_roots_, bits_1);
-            snakehead::shadow::root<1>(snk_roots_, x);
             SNK_CHECK(15);
             snakehead::print(x, bits_1, snakehead::int_bit_length(x));
             snakehead::shadow::root<2>(snk_roots_, bits_1);
@@ -82,13 +81,10 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Int isqrt_1 = ::snk::math::isqrt(big);
     snakehead::shadow::root<5>(snk_roots_, isqrt_1);
-    snakehead::shadow::root<3>(snk_roots_, big);
     SNK_CHECK(18);
-    snakehead::shadow::safe_point();
     snakehead::Int isqrt_2 = ::snk::math::isqrt(big * big);
     snakehead::shadow::root<6>(snk_roots_, isqrt_2);
     SNK_CHECK(18);
-    snakehead::shadow::safe_point();
     bool snk_u_1 = isqrt_2 == big;
     snakehead::Int isqrt_3 = ::snk::math::isqrt(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                    3,
@@ -126,7 +122,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::int_bits::main();
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (int_bits.py's top): it runs once, at the first import of the module (again after one that raised).

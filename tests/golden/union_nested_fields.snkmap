@@ -30,14 +30,14 @@ f 208 243 59 among
 f 247 258 63 make
 261 68 def twice(r: Half | Twice) -> int:
 267 69 return r.twice
-f 262 285 68 twice
-288 72 def shown(r: Sub | Text) -> str:
-294 73 return f"{r.twice}"
-f 289 315 72 shown
-318 76 def main() -> None:
-341 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
-359 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
-409 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
-427 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-456 81 print(shown(Sub(1)), shown(Text("c")))
-f 319 474 76 main
+f 262 286 68 twice
+289 72 def shown(r: Sub | Text) -> str:
+295 73 return f"{r.twice}"
+f 290 317 72 shown
+320 76 def main() -> None:
+343 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
+361 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
+417 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
+435 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
+462 81 print(shown(Sub(1)), shown(Text("c")))
+f 321 482 76 main

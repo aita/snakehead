@@ -2,7 +2,8 @@
 """functools: reduce.
 
 Not yet (COMPILER.md, Not yet): partial (its type is the function's minus the arguments given:
-ParamSpec), cache, lru_cache, total_ordering and wraps (function and class decorators), and
+ParamSpec), cache, lru_cache, total_ordering (function and class decorators; @wraps(f) on a
+nested function is the compiler's own, Syntax.Decorate), and
 cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
 type than the elements needs generic overloads: here the function takes two elements.
 

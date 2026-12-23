@@ -36,50 +36,50 @@ f 158 164 50 one_shared
 206 55 d: dict[str, int] | None = {"a": 1}
 216 57 dicts({"a": 1}, {"a": 1}),
 224 58 dicts({"a": 1}, {"a": 2}),
-232 59 dicts({"a": 1}, None),
-240 60 dicts(None, None),
-248 56 print(
-249 57 dicts({"a": 1}, {"a": 1}),
-250 58 dicts({"a": 1}, {"a": 2}),
-251 59 dicts({"a": 1}, None),
-252 60 dicts(None, None),
-255 62 print(dicts({"a": 1, "b": 2}, {"b": 2, "a": 1}), d == {"a": 1}, d != {"b": 1})
-274 64 several([1], [1]),
-284 65 several({"a": 1}, {"a": 1}),
-294 66 several([1], {"a": 1}),
-304 67 several({"a": 1}, {"b": 1}),
-314 63 print(
-315 64 several([1], [1]),
-316 65 several({"a": 1}, {"a": 1}),
-317 66 several([1], {"a": 1}),
-318 67 several({"a": 1}, {"b": 1}),
-325 70 of_class({"a": A(1)}, {"a": A(1)}),
-333 71 of_class(A(1), A(1)),
-341 72 of_class({"a": A(1)}, {"a": A(2)}),
-349 69 print(
-350 70 of_class({"a": A(1)}, {"a": A(1)}),
-351 71 of_class(A(1), A(1)),
-352 72 of_class({"a": A(1)}, {"a": A(2)}),
-354 74 xs: list[dict[str, int] | A] = [{"a": 1}, A(1)]
-362 75 ys: list[dict[str, int] | A] = [{"a": 1}, A(1)]
-370 76 print(xs == ys, {"a": 1} in xs, A(2) in xs)
-377 77 print(tuples((1, "a"), (1, "a")), tuples((1, "a"), 1))
-399 79 nested([(1, {2: "x"})], [(1, {2: "x"})]),
-409 80 nested([(1, {2: "x"})], [(1, {2: "y"})]),
-419 78 print(
-420 79 nested([(1, {2: "x"})], [(1, {2: "x"})]),
-421 80 nested([(1, {2: "x"})], [(1, {2: "y"})]),
-423 82 zs: list[tuple[int, int] | dict[int, str]] = [(1, 2), {3: "c"}]
-432 83 nn: tuple[dict[str, bool] | None, int] | str = ({"k": True}, 1)
-438 84 print(d, xs, zs, nn)
-446 85 print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
-469 87 differ(None, B(1)),
-473 88 differ(A(2), A(2)),
-478 89 one_shared(1, "a"),
+231 59 dicts({"a": 1}, None),
+238 60 dicts(None, None),
+245 56 print(
+246 57 dicts({"a": 1}, {"a": 1}),
+247 58 dicts({"a": 1}, {"a": 2}),
+248 59 dicts({"a": 1}, None),
+249 60 dicts(None, None),
+252 62 print(dicts({"a": 1, "b": 2}, {"b": 2, "a": 1}), d == {"a": 1}, d != {"b": 1})
+270 64 several([1], [1]),
+279 65 several({"a": 1}, {"a": 1}),
+288 66 several([1], {"a": 1}),
+297 67 several({"a": 1}, {"b": 1}),
+306 63 print(
+307 64 several([1], [1]),
+308 65 several({"a": 1}, {"a": 1}),
+309 66 several([1], {"a": 1}),
+310 67 several({"a": 1}, {"b": 1}),
+317 70 of_class({"a": A(1)}, {"a": A(1)}),
+325 71 of_class(A(1), A(1)),
+333 72 of_class({"a": A(1)}, {"a": A(2)}),
+341 69 print(
+342 70 of_class({"a": A(1)}, {"a": A(1)}),
+343 71 of_class(A(1), A(1)),
+344 72 of_class({"a": A(1)}, {"a": A(2)}),
+346 74 xs: list[dict[str, int] | A] = [{"a": 1}, A(1)]
+354 75 ys: list[dict[str, int] | A] = [{"a": 1}, A(1)]
+362 76 print(xs == ys, {"a": 1} in xs, A(2) in xs)
+370 77 print(tuples((1, "a"), (1, "a")), tuples((1, "a"), 1))
+390 79 nested([(1, {2: "x"})], [(1, {2: "x"})]),
+399 80 nested([(1, {2: "x"})], [(1, {2: "y"})]),
+408 78 print(
+409 79 nested([(1, {2: "x"})], [(1, {2: "x"})]),
+410 80 nested([(1, {2: "x"})], [(1, {2: "y"})]),
+412 82 zs: list[tuple[int, int] | dict[int, str]] = [(1, 2), {3: "c"}]
+421 83 nn: tuple[dict[str, bool] | None, int] | str = ({"k": True}, 1)
+427 84 print(d, xs, zs, nn)
+437 85 print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
+460 87 differ(None, B(1)),
+464 88 differ(A(2), A(2)),
+469 89 one_shared(1, "a"),
+474 90 one_shared(A(1), A(1)),
+480 86 print(
+481 87 differ(None, B(1)),
+482 88 differ(A(2), A(2)),
+483 89 one_shared(1, "a"),
 484 90 one_shared(A(1), A(1)),
-490 86 print(
-491 87 differ(None, B(1)),
-492 88 differ(A(2), A(2)),
-493 89 one_shared(1, "a"),
-494 90 one_shared(A(1), A(1)),
-f 168 496 54 main
+f 168 486 54 main

@@ -13,8 +13,8 @@ g 57
 84 23 return "none" if r is None else f"r{r.num}"
 f 78 85 22 describe
 88 26 def run() -> None:
-93 27 m = Mem(None, 4)
+94 27 m = Mem(None, 4)
 98 28 n = Mem(Reg(3), 8)
 102 29 print(m, n, m.base is None, n.base is not None)
 107 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
-f 89 127 26 run
+f 89 129 26 run

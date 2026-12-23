@@ -261,7 +261,6 @@ void main()
     static constexpr snakehead::Function fn_{"main", "union_classes.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Name> name_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Name>, snakehead::stack<Row>,
               snakehead::stack<Token>, snakehead::stack<Token>, Name*, std::variant<Bin*, Call*,
               Name*, Num>, std::variant<Bin*, Call*, Name*, Num>, std::variant<Bin*, Call*, Name*,
@@ -278,6 +277,7 @@ void main()
               Row*>>, snakehead::Int, Token*, std::variant<Token*, snakehead::list<snakehead::Int>,
               snakehead::str>, Token*, std::variant<Token*, snakehead::list<snakehead::Int>,
               snakehead::str>, std::variant<double, std::monostate>);
+    snakehead::stack<Name> name_obj;
     snakehead::shadow::root<0>(snk_roots_, name_obj);
     snakehead::stack<Row> row_obj;
     snakehead::shadow::root<1>(snk_roots_, row_obj);
@@ -312,33 +312,27 @@ void main()
     snakehead::shadow::safe_point();
     bool eq_2 = ::snk::union_classes::eq(e,
                                          std::visit([](const auto& x) { return std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c));
-    snakehead::shadow::root<5>(snk_roots_, e);
     snakehead::shadow::root<6>(snk_roots_, c);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
     bool eq_3 = ::snk::union_classes::eq(c,
                                          std::visit([](const auto& x) { return std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c2));
-    snakehead::shadow::root<6>(snk_roots_, c);
     snakehead::shadow::root<7>(snk_roots_, c2);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
     bool eq_4 = ::snk::union_classes::eq(c,
                                          std::visit([](const auto& x) { return std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c3));
-    snakehead::shadow::root<6>(snk_roots_, c);
     snakehead::shadow::root<8>(snk_roots_, c3);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
     bool eq_5 = ::snk::union_classes::eq(c, std::variant<Bin*, Call*, Name*, Num,
                                          std::monostate>{std::in_place_index<4>});
-    snakehead::shadow::root<6>(snk_roots_, c);
     SNK_CHECK(70);
-    snakehead::shadow::safe_point();
     bool ne_1 = ::snk::union_classes::ne(std::variant<Bin*, Call*, Name*, Num,
                                          std::monostate>{std::in_place_index<4>}, std::variant<Bin*,
                                          Call*, Name*, Num,
                                          std::monostate>{std::in_place_index<4>});
     SNK_CHECK(70);
-    snakehead::shadow::safe_point();
     bool ne_2 = ::snk::union_classes::ne(std::visit([](const auto& x) { return std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c),
                                          std::visit([](const auto& x) { return std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c2));
     snakehead::shadow::root<6>(snk_roots_, c);
@@ -444,16 +438,28 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, e);
     snakehead::shadow::root<9>(snk_roots_, nn);
     snakehead::shadow::root<16>(snk_roots_, s);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::frozenset<std::variant<Bin*, Call*, Name*, Num>> fs = snakehead::frozenset_of(snakehead::list<std::variant<Bin*,
                                                                                              Call*,
                                                                                              Name*,
                                                                                              Num>>{c, c2});
     snakehead::shadow::root<17>(snk_roots_, fs);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(fs));
     snakehead::shadow::root<17>(snk_roots_, fs);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -465,6 +471,7 @@ void main()
             snakehead::print("missing", snakehead::len(snakehead::exception_args(err)));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_PASS
     std::variant<Cell*, Row*> r = std::variant<Cell*, Row*>{std::in_place_index<1>,
                                                             snakehead::init_rooted(snakehead::make<Row>(), snakehead::list<std::variant<Cell*, Row*>>{std::variant<Cell*, Row*>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<Cell>(), 1)}, std::variant<Cell*, Row*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<Row>(), snakehead::list<std::variant<Cell*, Row*>>{std::variant<Cell*, Row*>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<Cell>(), 2)}})}})};
@@ -493,6 +500,7 @@ void main()
                                                     Row*>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<Cell>(), 1)},
                                                     q};
     snakehead::shadow::root<21>(snk_roots_, rows);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     // L103: print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
     bool snk_u_1 = snakehead::py_contains(rows, r);
@@ -503,6 +511,7 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, tmp_2);
     snakehead::shadow::root<21>(snk_roots_, rows);
     snakehead::shadow::root<18>(snk_roots_, r);
+    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, tmp_2,
@@ -510,6 +519,7 @@ void main()
                      snakehead::py_contains(rows, std::variant<Cell*, Row*>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<Cell>(), 2)}));
     snakehead::shadow::root<21>(snk_roots_, rows);
     snakehead::shadow::root<22>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
     Token* t = snakehead::init(token_obj.make(), 1);
     snakehead::shadow::root<23>(snk_roots_, t);
@@ -526,11 +536,13 @@ void main()
     std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str> n = std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
                                                                                                                                                     token_1};
     snakehead::shadow::root<26>(snk_roots_, n);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::print(snakehead::py_eq(m, n),
                      snakehead::py_eq(m, std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>, t}),
                      !snakehead::py_eq(n, std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>, t}));
     snakehead::shadow::root<24>(snk_roots_, m);
     snakehead::shadow::root<26>(snk_roots_, n);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<26>(snk_roots_, n = std::variant<Token*,
                                 snakehead::list<snakehead::Int>,
@@ -541,6 +553,8 @@ void main()
     snakehead::print(snakehead::py_eq(m, n));
     snakehead::shadow::root<24>(snk_roots_, m);
     snakehead::shadow::root<26>(snk_roots_, n);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<double, std::monostate> o = std::variant<double, std::monostate>{std::in_place_index<0>,
                                                                                   1.5};
@@ -549,6 +563,7 @@ void main()
                      snakehead::py_eq(o, std::variant<double, std::monostate>{std::in_place_index<1>}),
                      !snakehead::py_eq(std::variant<double, std::monostate>{std::in_place_index<1>}, o));
     snakehead::shadow::root<27>(snk_roots_, o);
+    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -254,6 +254,42 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `isinstance(other, C)` is true and `NotImplemented` reads as False) and
   `def __hash__(self) -> int`. With `__hash__` objects are dict keys and set elements
   (`hash_key` and `key_equal` beside the class). Neither may raise.
+- **The special methods operations call** (`semantic/dunders.ml`; `Check.dunder` and the functions
+  after it): where the class (or one above it, generic or not) defines the method, the operation
+  is a call of it, so its effects, its overrides below and its errors are any call's.
+  - `o[k]`, `o[k] = v`, `del o[k]`: `__getitem__`, `__setitem__`, `__delitem__`. `o[k] op= v`
+    evaluates `o` and `k` once and before `v` (held in locals, but for constants and locals only
+    this function assigns), gets the item into a local, changes that (a list's `+=` in place)
+    and stores it, as CPython does; so does `o.f op= v` or `xs[i] op= v` of an item whose class
+    has the operator's method (`Check.aug_by_item`). `v` runs before `o` and `k` in `o[k] = v`, and `x` before `o`
+    in `x in o`: a call whose receiver is not evaluated first (`Cpp_shape.receiver_late`).
+  - `len(o)`: `__len__` (below 0, CPython's ValueError). `x in o`: `__contains__`.
+  - A condition, `not o` and `bool(o)`: `__bool__`, else `len(o) != 0`; a `T | None` is tested for
+    None first; one that no test narrows (a global a function assigns, a property, a call) is
+    read once into a local. A class with neither is still no condition.
+  - `for x in o`, a comprehension, `iter(o)`, `list(o)`, `sorted(o)`, `sum(o)`, `map()`, `zip()`...:
+    `__iter__`, annotated `-> Iterator[T]` (a generator method, or one returning an iterator);
+    `reversed(o)`: `__reversed__`.
+  - `o < p` and the other orders: `__lt__`, `__le__`, `__gt__`, `__ge__`, the left operand's.
+  - The binary operators: `__add__`, `__sub__`, `__mul__`, `__truediv__`, `__floordiv__`,
+    `__mod__`, `__pow__`, `__matmul__`, `__and__`, `__or__`, `__xor__`, `__lshift__`,
+    `__rshift__`, the left operand's; `x op= v` calls the in-place form (`__iadd__`...) where the
+    class has it and is `x = x op v` otherwise; where only a class below has it, a compile-time error, as is the
+    truth of an object that only a class below decides (its `__bool__`), in whichever module that
+    class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+  - What an operation does with an object may depend on the classes below its static class, some
+    declared in modules checked later (those that import this one). Every such check, of these
+    methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
+    the use is and again once every module is checked (`semantic/closed_world.ml`), with the
+    error at the use, naming the class below (`tests/modules/subclassed`,
+    `tests/rejects/modules/below_*.py`). Not yet: `str(e)` and `repr(e)` of an exception whose
+    class, with a `__str__` or `__repr__` of its own, is declared in a module checked later give
+    the text of its args.
+  - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
+    reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
+    `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
+  - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
+    `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
   fields, as the `__hash__` `@dataclass(frozen=True)` makes: `hash_key`, `key_equal` (its
   `eq_`) and `check_key` (a nan field faults, as a nan key does) beside the class, written for
@@ -446,7 +482,16 @@ addresses tell them apart.
   (names, kinds, fields with types, offsets and tags), one constant table per class, its address in
   the descriptor; nothing fills or reads it before step 1b.
 
-**Not yet:** `isinstance` with a generic class; `isinstance` of a union with a subclass of a
+**A generic class** (`isinstance(x, Box)`, `x` of a class Box derives from, a `T | None` or a
+union): an object of any instance of it is one. The instances (`Box[int]`, `Box[str]`) are types
+of their own with the generic class's type id, which the test looks for in the object's type and
+its ancestors (`snakehead::is_of_generic`; on the VM their name and module, `type.generic`). A
+union narrows to its members that are instances of it; anything else is not narrowed, since the
+test says nothing of the type arguments (mypy reads `Box[Any]`: reading `x.v` is an error here).
+`tests/cases/isinstance_generic.py`.
+
+**Not yet:** `isinstance` of an `Any` with a generic class (no instance of one is stored as an
+`Any`); `isinstance` of a union with a subclass of a
 member; `type()` of a union, a function or a generator; `type[C]` in annotations (a type object
 as a parameter or a field); `__qualname__` of nested classes (none are supported); `getattr` and
 `setattr` of an attribute several unrelated subclasses have; `hasattr` and `getattr` on values

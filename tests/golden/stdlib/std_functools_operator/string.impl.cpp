@@ -60,12 +60,15 @@ snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::mono
         SNK_CHECK(46);
         snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_1);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::str> words = value_1;
     snakehead::shadow::root<3>(snk_roots_, words);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::str joiner = sep.index() == 1 ||
                             *std::get_if<0>(&sep) == "" ? " " : *std::get_if<0>(&sep);
     snakehead::shadow::root<4>(snk_roots_, joiner);
     snakehead::shadow::root<1>(snk_roots_, sep);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L48: return joiner.join([w.capitalize() for w in words])
     snakehead::list<snakehead::str> snk_h_comp_48_23;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_48_23);
@@ -73,6 +76,7 @@ snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::mono
         snakehead::shadow::root<6>(snk_roots_, snk_h_v_w_48_23);
         snk_h_comp_48_23.append(snk_h_v_w_48_23.capitalize());
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     return joiner.join(snk_h_comp_48_23);
 }
 

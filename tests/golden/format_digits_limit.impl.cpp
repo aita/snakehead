@@ -36,12 +36,14 @@ void show(double v, snakehead::str spec)
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::format(tmp_1));
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("ValueError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }
@@ -57,13 +59,10 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::format_digits_limit::show(1.5, "9999999999999999999");
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     ::snk::format_digits_limit::show(1.5, ".99999999999999999999f");
     SNK_CHECK(16);
-    snakehead::shadow::safe_point();
     ::snk::format_digits_limit::show(1.5, "9223372036854775808");
     SNK_CHECK(17);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::format(snakehead::format_float(2.5,

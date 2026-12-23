@@ -113,6 +113,7 @@ snakehead::Int later(H* h)
     SNK_ROOTS(depth_.context(), decltype(h));
     snakehead::shadow::root<0>(snk_roots_, h);
     h->a = snakehead::init_rooted(snakehead::make<A>(), 50, "later");
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return 5;
 }
@@ -123,11 +124,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "replace_of_expression.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<A> a_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<A>, snakehead::stack<H>,
               snakehead::stack<A>, snakehead::stack<H>, snakehead::stack<A>, snakehead::stack<A>,
-              A*, A*, A*, A*, A*, A*, H*, H*, H*, snakehead::str, snakehead::str, H*, A*,
-              snakehead::Int, A*, H*, A*, A*, H*, H*, A*, A*, A*, A*, A*, snakehead::str);
+              A*, A*, A*, A*, A*, A*, H*, H*, H*, snakehead::str, A*, snakehead::Int, A*, H*, A*,
+              A*, H*, H*, A*, A*, A*, A*, A*);
+    snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<A> a_obj_1;
     snakehead::shadow::root<1>(snk_roots_, a_obj_1);
@@ -152,20 +153,23 @@ void snk_h_top()
     A* snk_h_part_replaced_result_25_6 = snakehead::init_rooted(a_obj.make(), 3,
                                                                 snk_h_part_replaced_25_6->y);
     snakehead::shadow::root<8>(snk_roots_, snk_h_part_replaced_result_25_6);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     A* snk_h_print_arg0_25_0 = snk_h_part_replaced_result_25_6;
     snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg0_25_0);
+    snakehead::shadow::unroot<8>(snk_roots_);
     // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
     A* snk_h_part_replaced_25_25 = ::snk::replace_of_expression::mk();
     snakehead::shadow::root<10>(snk_roots_, snk_h_part_replaced_25_25);
     SNK_CHECK(25);
-    snakehead::shadow::safe_point();
     A* snk_h_part_replaced_result_25_25 = snakehead::init_rooted(a_obj_1.make(),
                                                                  snk_h_part_replaced_25_25->x, "w");
     snakehead::shadow::root<11>(snk_roots_, snk_h_part_replaced_result_25_25);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     A* snk_h_print_arg1_25_0 = snk_h_part_replaced_result_25_25;
     snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg1_25_0);
+    snakehead::shadow::unroot<11>(snk_roots_);
     // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
     H* snk_h_part_replaced_25_47 = snakehead::list<H*>{::snk::replace_of_expression::h}[0];
     snakehead::shadow::root<13>(snk_roots_, snk_h_part_replaced_25_47);
@@ -173,42 +177,42 @@ void snk_h_top()
                                                                  snakehead::init_rooted(snakehead::make<A>(), 9, ""),
                                                                  snk_h_part_replaced_25_47->b);
     snakehead::shadow::root<14>(snk_roots_, snk_h_part_replaced_result_25_47);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     H* snk_h_print_arg2_25_0 = snk_h_part_replaced_result_25_47;
     snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg2_25_0);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::str snk_h_print_text2_25_0 = snk_h_print_arg2_25_0->str_();
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_text2_25_0);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::str snk_h_print_text3_25_0 = ::snk::replace_of_expression::h->str_();
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_text3_25_0);
-    snakehead::shadow::safe_point();
     snakehead::print(snk_h_print_arg0_25_0, snk_h_print_arg1_25_0, snk_h_print_text2_25_0,
                      snk_h_print_text3_25_0);
     snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg0_25_0);
     snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg1_25_0);
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_text2_25_0);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_text3_25_0);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     // L38: print(replace(ch(h).a, x=later(h)), h)
     // L38: ch(h).a, x=later(h)), h)
     H* ch_1 = ::snk::replace_of_expression::ch(::snk::replace_of_expression::h);
-    snakehead::shadow::root<18>(snk_roots_, ch_1);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
     A* snk_h_part_replaced_38_6 = ch_1->a;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_part_replaced_38_6);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_part_replaced_38_6);
     // L38: replace(ch(h).a, x=later(h)), h)
     snakehead::Int later_1 = ::snk::replace_of_expression::later(::snk::replace_of_expression::h);
-    snakehead::shadow::root<20>(snk_roots_, later_1);
+    snakehead::shadow::root<18>(snk_roots_, later_1);
     SNK_CHECK(38);
-    snakehead::shadow::safe_point();
     A* snk_h_part_replaced_result_38_6 = snakehead::init_rooted(a_obj_2.make(), later_1,
                                                                 snk_h_part_replaced_38_6->y);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_part_replaced_result_38_6);
-    snakehead::shadow::root<20>(snk_roots_, later_1);
+    snakehead::shadow::root<19>(snk_roots_, snk_h_part_replaced_result_38_6);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_part_replaced_result_38_6, ::snk::replace_of_expression::h->str_());
-    snakehead::shadow::root<21>(snk_roots_, snk_h_part_replaced_result_38_6);
+    snakehead::shadow::root<19>(snk_roots_, snk_h_part_replaced_result_38_6);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::replace_of_expression::hh = snakehead::stored_global<H*>(snakehead::init_rooted(snakehead::make<H>(),
                                                                                            snakehead::init_rooted(snakehead::make<A>(), 1, "a"),
@@ -222,51 +226,57 @@ void snk_h_top()
                     41);
         snakehead::shadow::safe_point();
         H* snk_h_part_replaced_41_10 = snakehead::not_none(::snk::replace_of_expression::hh->b);
-        snakehead::shadow::root<22>(snk_roots_, snk_h_part_replaced_41_10);
+        snakehead::shadow::root<20>(snk_roots_, snk_h_part_replaced_41_10);
         snakehead::shadow::safe_point();
         // L41: replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
         // L41: hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::replace_of_expression::hh->b, "a"), 41);
         snakehead::shadow::safe_point();
         A* snk_h_part_replaced_41_26 = snakehead::not_none(::snk::replace_of_expression::hh->b)->a;
-        snakehead::shadow::root<23>(snk_roots_, snk_h_part_replaced_41_26);
+        snakehead::shadow::root<21>(snk_roots_, snk_h_part_replaced_41_26);
         snakehead::shadow::safe_point();
         A* snk_h_part_replaced_result_41_26 = snakehead::init_rooted(snakehead::make<A>(),
                                                                      snk_h_part_replaced_41_26->x,
                                                                      "new");
-        snakehead::shadow::root<24>(snk_roots_, snk_h_part_replaced_result_41_26);
+        snakehead::shadow::root<22>(snk_roots_, snk_h_part_replaced_result_41_26);
+        snakehead::shadow::unroot<21>(snk_roots_);
         snakehead::shadow::safe_point();
         H* snk_h_part_replaced_result_41_10 = snakehead::init_rooted(h_obj_1.make(),
                                                                      snk_h_part_replaced_result_41_26,
                                                                      snk_h_part_replaced_41_10->b);
-        snakehead::shadow::root<25>(snk_roots_, snk_h_part_replaced_result_41_10);
-        snakehead::shadow::root<24>(snk_roots_, snk_h_part_replaced_result_41_26);
+        snakehead::shadow::root<23>(snk_roots_, snk_h_part_replaced_result_41_10);
+        snakehead::shadow::unroot<20>(snk_roots_);
+        snakehead::shadow::unroot<22>(snk_roots_);
         snakehead::shadow::safe_point();
         H* snk_h_print_arg0_41_4 = snk_h_part_replaced_result_41_10;
-        snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg0_41_4);
+        snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg0_41_4);
+        snakehead::shadow::unroot<23>(snk_roots_);
         // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
         // L41: replace(hh.a, x=8), y="both"))
         A* snk_h_part_replaced_41_61 = ::snk::replace_of_expression::hh->a;
-        snakehead::shadow::root<27>(snk_roots_, snk_h_part_replaced_41_61);
+        snakehead::shadow::root<25>(snk_roots_, snk_h_part_replaced_41_61);
         A* snk_h_part_replaced_result_41_61 = snakehead::init_rooted(a_obj_3.make(), 8,
                                                                      snk_h_part_replaced_41_61->y);
-        snakehead::shadow::root<28>(snk_roots_, snk_h_part_replaced_result_41_61);
+        snakehead::shadow::root<26>(snk_roots_, snk_h_part_replaced_result_41_61);
+        snakehead::shadow::unroot<25>(snk_roots_);
         snakehead::shadow::safe_point();
         A* snk_h_part_replaced_41_53 = snk_h_part_replaced_result_41_61;
-        snakehead::shadow::root<29>(snk_roots_, snk_h_part_replaced_41_53);
+        snakehead::shadow::root<27>(snk_roots_, snk_h_part_replaced_41_53);
+        snakehead::shadow::unroot<26>(snk_roots_);
         A* snk_h_part_replaced_result_41_53 = snakehead::init_rooted(a_obj_4.make(),
                                                                      snk_h_part_replaced_41_53->x,
                                                                      "both");
-        snakehead::shadow::root<30>(snk_roots_, snk_h_part_replaced_result_41_53);
+        snakehead::shadow::root<28>(snk_roots_, snk_h_part_replaced_result_41_53);
+        snakehead::shadow::unroot<27>(snk_roots_);
         snakehead::shadow::safe_point();
         A* snk_h_print_arg1_41_4 = snk_h_part_replaced_result_41_53;
-        snakehead::shadow::root<31>(snk_roots_, snk_h_print_arg1_41_4);
+        snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg1_41_4);
+        snakehead::shadow::unroot<28>(snk_roots_);
         snakehead::str snk_h_print_text0_41_4 = snk_h_print_arg0_41_4->str_();
-        snakehead::shadow::root<32>(snk_roots_, snk_h_print_text0_41_4);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::unroot<24>(snk_roots_);
         snakehead::print(snk_h_print_text0_41_4, snk_h_print_arg1_41_4);
-        snakehead::shadow::root<31>(snk_roots_, snk_h_print_arg1_41_4);
-        snakehead::shadow::root<32>(snk_roots_, snk_h_print_text0_41_4);
+        snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg1_41_4);
+        snakehead::shadow::unroot<29>(snk_roots_);
         snakehead::shadow::safe_point();
     }
 }

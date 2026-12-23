@@ -840,7 +840,10 @@ std::string repr_text(const std::variant<Ts...>& v);
 template <class T>
 std::string repr_text(const T& v)
 {
-    return to_text(v);
+    if constexpr (requires { to_text(v); })
+        return to_text(v);
+    else
+        return "<object>";   // a type argument no print of the instance reaches (Passes.check_type_args): a virtual repr_ is instantiated all the same
 }
 
 template <class... Ts>

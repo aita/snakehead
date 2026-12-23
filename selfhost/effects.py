@@ -504,18 +504,23 @@ class Effects:
         self.add_classes(t, out)
         return out
 
+    def add_class(self, c: Cls, out: list[Cls]) -> None:
+        for a in c.targs:
+            self.add_classes(a, out)
+        g = generic_of(c)
+        if not any(g is d for d in out):
+            out.append(g)
+            if g.dataclass:
+                for f in g.dfields:
+                    self.add_classes(f.ty, out)
+
     def add_classes(self, t: Ty, out: list[Cls]) -> None:
         match t:
             case TClass():
-                c = self.cls(t)
-                for a in c.targs:
-                    self.add_classes(a, out)
-                g = generic_of(c)
-                if not any(g is d for d in out):
-                    out.append(g)
-                    if g.dataclass:
-                        for f in g.dfields:
-                            self.add_classes(f.ty, out)
+                self.add_class(self.cls(t), out)
+            case TVar():  # any class the program gives a type parameter
+                for c in self.program.type_arguments:
+                    self.add_class(c, out)
             case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
                 self.add_classes(x, out)
             case TDict(k, v) | TDictView(_, k, v):
@@ -704,7 +709,9 @@ class Effects:
                 return self.err("IndexError")
             case "snakehead::exception_notes":
                 return self.err("AttributeError")
-            case "snakehead::delitem_u64":
+            case "snakehead::len_result":  # a negative __len__
+                return self.err("ValueError")
+            case "snakehead::delitem_u64" | "popitem":
                 return self.err("KeyError")
             case "snakehead::key_check" | "snakehead::del_key":
                 return self.err("KeyError", "ValueError")

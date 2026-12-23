@@ -243,6 +243,8 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(onward = fal
        frame of its own in a traceback either *)
     let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name in
     let body = frame_lambdas ~lib body in
+    (* (a decorated function and its wrapper go by their own names: Syntax.Decorate) *)
+    let name = Option.value (Syntax.Ctxmgr.source_name name line) ~default:name in
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
                           C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Line line ])) ] in

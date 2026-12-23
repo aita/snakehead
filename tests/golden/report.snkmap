@@ -10,8 +10,8 @@ f 22 28 6 __init__
 38 11 for x in xs:
 42 12 add(x)
 45 13 self.added += x
-48 14 return total()
-f 32 52 10 add_all
+49 14 return total()
+f 32 53 10 add_all
 file report.cppm report.py
 0 13 main()
 file report.impl.cpp report.py
@@ -19,5 +19,5 @@ file report.impl.cpp report.py
 22 6 def main() -> None:
 31 7 t = totals.Tally("report")
 36 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
-55 9 print(label(t.name), share(4))
+53 9 print(label(t.name), share(4))
 f 23 65 6 main

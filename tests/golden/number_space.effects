@@ -1,0 +1,7 @@
+as_int: noraise; may allocate: line 7 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+as_base: noraise; may allocate: line 14 makes an int that has no range (`int(s, base)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+as_float: noraise; may allocate: line 21 allocates a str
+show: noraise; may allocate: line 27 allocates a str
+main: may raise ValueError; may allocate: line 35 allocates a list
+$init: may raise ValueError; may allocate: line 40 calls main, which allocates a list (line 35)
+$start: may raise ValueError; may allocate: line 40 calls $init, which calls main, which allocates a list (line 35)

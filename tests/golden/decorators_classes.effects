@@ -1,0 +1,9 @@
+Base.hi: noraise; noalloc
+register: noraise; may allocate: line 18 allocates a str
+tagged: noraise; may allocate: line 23 allocates a str
+plain: noraise; may allocate: line 33 allocates a str
+A.hi: noraise; noalloc
+named: noraise; may allocate: line 50 allocates a str
+$init: may raise KeyError, TypeError; may allocate: line 13 allocates a dict
+$start: may raise KeyError, TypeError; may allocate: line 13 calls $init, which allocates a dict (line 13)
+deco (line 25): noraise; may allocate: line 26 allocates a str

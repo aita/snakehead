@@ -16,14 +16,14 @@ f 53 61 16 move
 70 28 return 5
 f 64 71 25 change
 79 22 def local() -> P:
-89 23 p = P(3, 4)
-92 25 def change() -> int:
-95 30 return replace(p, x=change())
-f 80 108 22 local
-111 33 def main() -> None:
-122 34 print(replace(origin, x=move()), origin, local())
-f 112 156 33 main
-159 13 origin = P(1, 2)
-f 160 167 1 <module>
-189 33 def main() -> None:
-194 38 main()
+88 23 p = P(3, 4)
+91 25 def change() -> int:
+94 30 return replace(p, x=change())
+f 80 109 22 local
+112 33 def main() -> None:
+123 34 print(replace(origin, x=move()), origin, local())
+f 113 157 33 main
+160 13 origin = P(1, 2)
+f 161 168 1 <module>
+190 33 def main() -> None:
+195 38 main()

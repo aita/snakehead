@@ -39,6 +39,7 @@ void Mover::init_(snakehead::Int i)
     vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
     snakehead::shadow::safe_point();
     vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     hits = 0;
     slots = snakehead::stored<snakehead::list<snakehead::Int>>(this,
@@ -80,10 +81,11 @@ void Mover::on_bounce()
     hits += 1;
     // L32: self.slots[self.hits] += 1
     snakehead::list<snakehead::Int> target_1 = slots;
+    snakehead::Int target_2 = hits;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, target_1);
-    snakehead::Int target_2 = hits;
     target_1.set(target_2, target_1[target_2] + 1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

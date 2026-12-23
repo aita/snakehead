@@ -1,0 +1,9 @@
+[placelib.py]
+f: may raise ValueError; noalloc
+[decorplaces.py]
+d: noraise; may allocate: line 7 makes a function value, which allocates
+_decorated_f: may raise ValueError; noalloc
+f: may raise ValueError; noalloc
+$init: may raise ValueError; noalloc
+$start: may raise ValueError; noalloc
+wrapped (line 7): noraise; may allocate: line 8 calls a function value, which may do anything

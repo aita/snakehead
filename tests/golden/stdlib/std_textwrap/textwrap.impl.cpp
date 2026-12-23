@@ -51,6 +51,7 @@ snakehead::str dedent(snakehead::str text)
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::list<snakehead::str> lines = text.split("\n");
     snakehead::shadow::root<1>(snk_roots_, lines);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(39);
     snakehead::list<snakehead::str> snk_h_comp_42_22;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_42_22);
@@ -66,6 +67,7 @@ snakehead::str dedent(snakehead::str text)
     }
     snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_42_22;
     snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L43: l1 = min(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_1;
     snakehead::shadow::root<5>(snk_roots_, value_1);
@@ -81,6 +83,7 @@ snakehead::str dedent(snakehead::str text)
     }
     snakehead::str l1 = value_1;
     snakehead::shadow::root<6>(snk_roots_, l1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     // L44: l2 = max(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_2;
     snakehead::shadow::root<7>(snk_roots_, value_2);
@@ -94,8 +97,10 @@ snakehead::str dedent(snakehead::str text)
         snakehead::shadow::root<4>(snk_roots_, non_blank_lines);
         snakehead::shadow::root<7>(snk_roots_, value_2 = "");
     }
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::str l2 = value_2;
     snakehead::shadow::root<8>(snk_roots_, l2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::Int margin = 0;
     snakehead::shadow::root<9>(snk_roots_, margin);
     while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::text_has(" \t",
@@ -104,6 +109,8 @@ snakehead::str dedent(snakehead::str text)
         snakehead::shadow::root<9>(snk_roots_, margin += 1);
     }
     snakehead::shadow::root<6>(snk_roots_, l1);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     // L50: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
     snakehead::list<snakehead::str> snk_h_comp_50_21;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_50_21);
@@ -114,6 +121,7 @@ snakehead::str dedent(snakehead::str text)
         snakehead::shadow::root<9>(snk_roots_, margin);
         snakehead::shadow::root<11>(snk_roots_, snk_h_v_ln_50_21);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::str("\n").join(snk_h_comp_50_21);
 }
 
@@ -155,6 +163,9 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
         prefixed_lines.append(line);
         snakehead::shadow::root<4>(snk_roots_, line);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(prefixed_lines);
 }
 

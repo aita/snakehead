@@ -315,6 +315,9 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Step for islice() must be a positive integer or None."))),
                   331);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     return snakehead::make<::snk::itertools::_islice<T>>(iterable, first,
                                                          stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
                                                          by);
@@ -332,9 +335,14 @@ template <class T> bool _advance(snakehead::Iterator<T>* it)
     // L359: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, _);
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(_)) {
+        snakehead::shadow::root<0>(snk_roots_, _);
         return true;
     }
+    snakehead::shadow::root<0>(snk_roots_, _);
     SNK_CHECK(359);
     return false;
 }
@@ -344,17 +352,19 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
-    snakehead::shadow::root<0>(snk_roots_, x);
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
         return snakehead::list<T>{x};
     }
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(365);
     return snakehead::list<T>();
 }

@@ -48,7 +48,10 @@ A change of the HIR changes the format, and cannot be forgotten:
 
 Whoever changes the format raises `Format.version` and describes the new version here.
 
-- **2**: `called_by_c`.
+- Version 1: the first.
+- Version 2: the document has `type_arguments`.
+- Version 3: a method has `traceback_name`, as a function.
+- Version 4: `called_by_c`.
 
 ## The document
 
@@ -70,6 +73,7 @@ line; that layout is no part of the format.
 | `called_by_c` | [function]?: the functions C calls (`@ffi.def_extern()` of `snakehead.ffi`), or `null` where no module the program imports declares any (`extern "Python"`): then no call of C runs the program's code |
 | `default_ne` | `{class, method}`: a class with object's `__ne__` that a `__ne__` below it overrides, and the first such method |
 | `tuple_orders` | `{module, class, method}`: the order methods (`"lt_"`...) of NamedTuples that are used |
+| `type_arguments` | the classes the program gives as type arguments, the last met first: what a value of a type parameter may be, whose `__eq__` and `__repr__` generic code may run |
 | `types`, `builtins` | the tables of values |
 | `classes`, `enums`, `fields`, `functions`, `methods`, `variables`, `constants` | the tables of records |
 
@@ -100,7 +104,8 @@ name is an entry of a table, and is named by its index there, an integer from 0.
 - **bits:** a float64's bits, 16 hexadecimal digits: `"3ff0000000000000"` is 1.0. Beside it, `text` is
   the literal as written.
 - **place** (the key `loc` and others): `[line, column, end line, end column]`, lines from 1, columns in
-  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place.
+  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place. In code the compiler
+  copies (a decorator's wrapper, in each function it is on) the k-th copy's columns have k * 100000 more.
 - **`X?`** is X or `null`; **`[X]`** a list of X.
 
 ## Modules
@@ -229,7 +234,7 @@ place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C+
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
-A method also has `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
+A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
 `host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
 the attribute is stored.
 
@@ -470,7 +475,7 @@ version.
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
    `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
-   `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`. Fields of the HIR would make a new one of them fail
+   `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.
 10. **The lowering reads the source text**: for comments, and `Decls.guard_call_line` parses it again for the

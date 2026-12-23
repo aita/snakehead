@@ -48,6 +48,12 @@ let dict_keys_list (x : expr) =
                  (TDictView (VKeys, k, v)) x.loc [ x ])
   | _ -> x
 
+(* d.keys() of a dict: the live view of its keys, which iter(d) walks *)
+let dict_keys_view (x : expr) =
+  match x.ty with
+  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
+  | _ -> x
+
 (* as_seq, also of a dict (its keys) *)
 let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
@@ -61,6 +67,7 @@ let instantiate (g : cls) (args : ty list) : cls =
     | None ->
       let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
+      Type_args.note args;
       i
 
 (* A type with [f] applied to the types directly inside it. *)
@@ -75,6 +82,7 @@ let map_ty f = function
   | TGen (y, s, r) -> TGen (f y, f s, f r)
   | TCoro t -> TCoro (f t)
   | TJob t -> TJob (f t)
+  | TType t -> TType (f t)
   | TDict (a, b) -> TDict (f a, f b)
   | TDictView (w, a, b) -> TDictView (w, f a, f b)
   | TTuple ts -> TTuple (List.map f ts)
@@ -168,11 +176,19 @@ let wrap_of_name n =
     | _ -> None
   else None
 
+(* Whether a type parameter may stand for a class: one without a bound, or bounded by a class. *)
+let param_may_be_object n =
+  match bound_of n with
+  | None | Some (TBound (TClass _)) -> true
+  | Some (TConstraints cs) -> List.exists (function TClass _ -> true | _ -> false) cs
+  | Some _ -> false
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
   | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
@@ -182,6 +198,7 @@ let rec compared_by_eq = function
    error): the runtime call comparing it is then ordered as a call and may fail. *)
 let rec own_eq = function
   | TClass k -> find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t -> own_eq t
   | _ -> false
@@ -274,7 +291,8 @@ let require_hashable ?(decl = false) what loc t =
     | TTupleOf t | TOptional t -> mark t
     | _ -> () in
   mark t;
-  if not (if decl then hashable_decl t else hashable t) then
+  ignore decl;
+  if not (hashable_decl t) then
     match what with
     | `Key -> error loc "dict keys must be %s yet" hashable_kinds
     | `Elt -> error loc "set elements must be %s yet" hashable_kinds
@@ -391,6 +409,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name (("dict_keys" | "dict_values" | "dict_items") as n); _ }, { desc = A.Tuple [ k; v ]; _ })
+    when Stdmods.in_std_module () && Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
+    (* a standard module's method giving a view of the dict it holds (_collections_abc's names) *)
+    TDictView ((match n with "dict_keys" -> VKeys | "dict_values" -> VValues | _ -> VItems), ann_ty menv k, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "Iterable"; _ }, t) when Stdmods.in_std_module () ->
     (* a standard module's parameter: an iterator, which a call makes of a list or a str
        (Check.infer_generic), as CPython's C code calls iter() on what it is given *)
@@ -412,6 +434,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     match ann_ty menv t with
     | TClass c when c.tparams = [] && c.targs = [] && not (is_protocol c) -> TType (TClass c)
     | (TEnum _ | TInt | TFloat | TBool | TStr | TAny) as b -> TType b
+    | TVar _ as b -> TType b   (* def register[T](cls: type[T]) -> type[T] *)
     | b -> error t.loc "type[%s] is not supported yet (a class, an Enum, int, float, bool, str or Any)" (ty_name b))
   | A.Subscript ({ desc = A.Name "Optional"; _ }, t) when Hashtbl.find_opt menv.globals "Optional" = Some (GTyping "Optional") ->
     (* Optional[T] (from typing) is T | None *)
@@ -461,6 +484,9 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }
+  | A.Subscript (({ desc = A.Attribute _; _ } as f), args) when W.dotted_name f <> None ->
+    (* module.Class[T], as inference may write a generic class that `import module` gives *)
+    ann_ty menv { e with desc = A.Subscript ({ f with desc = A.Name (Option.get (W.dotted_name f)) }, args) }
   | _ -> error e.loc "unsupported type annotation"
 
 (* Literal[v, ...]: ints, strs, bools or members of one Enum, all of one type (mypy would
@@ -526,6 +552,7 @@ let rec assignable ~target (t : ty) =
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
   | TType (TClass d), TType (TClass c) -> subclass c d   (* type[Sub] where type[Base] is *)
+  | TType (TClass d), TType (TVar n) -> (match bound_of n with Some (TBound (TClass c)) -> subclass c d | _ -> false)
   | TType TAny, TType _ -> true
   | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
   | TExcType, TType (TClass c) ->
@@ -1015,7 +1042,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   let unify = unify ~unknown ~bind ~leaf in
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
-  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t | TJob p, TJob t) -> unify p t
+  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t | TJob p, TJob t | TType p, TType t) -> unify p t
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts

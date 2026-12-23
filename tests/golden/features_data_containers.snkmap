@@ -21,96 +21,96 @@ c 31 62 8 numbers
 163 24 ys = xs.copy()
 166 25 ys.sort()
 168 26 print(xs, ys, sorted(xs), xs + [1], [0] * 2)
-173 27 xs += [6]
-174 28 xs *= 2
-175 29 print(xs)
-178 30 xs.clear()
-180 31 print(xs)
-f 106 183 13 lists
-186 34 def tuples() -> None:
-191 35 t = (1, "a")
-192 36 print(t, t[0], t[-1], t + (3, "c"))
-194 37 tn = (1, 2)
-195 38 un = (1, 3)
-196 39 print(tn < un, tn == (1, 2), tn + un, 2 in tn)
-198 40 a, b = t
-199 41 print(a, b)
-200 42 (c, (d, e)) = (1, (2, 3))
-205 43 print(c, d, e)
-f 187 206 34 tuples
-209 46 def dicts() -> None:
-214 47 d1 = {"a": 1, "b": 2}
-221 48 print(d1.get("a"), d1.get("z"), d1.get("z", 9))
-225 49 d1.setdefault("c", 3)
-227 50 d1.setdefault("a", 100)
-229 51 print(d1)
-233 52 print(d1.pop("a"), d1.pop("z", -1), d1)
-241 53 d2 = d1.copy()
-244 54 d2.update({"b": 20, "d": 4})
-246 55 print(d1, d2)
-251 56 print({**d1, "e": 5})
-260 57 print(len(d1), "b" in d1, "z" not in d1)
-265 58 for k in d1:
-270 59 print("key", k)
-273 60 for k, v in d1.items():
-285 61 print("item", k, v)
-f 210 289 46 dicts
-292 64 def sets() -> None:
-297 65 s = {1, 2}
-304 66 s.add(3)
-306 67 s.discard(1)
-308 68 s.remove(2)
-311 69 print(sorted(s), 3 in s)
-313 70 s.clear()
-315 71 print(sorted(s))
-317 72 fs = frozenset([1, 2, 3])
-323 73 print(sorted(fs), len(fs), 2 in fs)
-326 74 m = {fs: "set"}
-330 75 print(m[frozenset([3, 2, 1])])
-338 76 u = frozenset([3, 4])
-343 77 v = frozenset([3, 5])
-348 78 print(sorted(fs | u), sorted(fs & v), sorted(fs - u), fs.issubset(fs))
-f 293 350 64 sets
-353 81 def unpacking() -> None:
-358 82 t3 = (1, 2, 3)
-361 83 a, b, c = t3
-367 84 print(a, b, c)
-369 85 for i, (x, y) in enumerate([(1, 2), (3, 4)]):
-389 86 print(i, x, y)
-f 354 392 81 unpacking
-395 89 def comprehensions() -> None:
-400 90 comp = [x * x for x in range(6) if x % 2 == 0]
-419 91 pairs = [(x, y) for x in range(3) for y in range(x)]
-444 92 dcomp = {k: len(k) for k in ["a", "bb"]}
-459 93 scomp = {x % 3 for x in range(10)}
-467 94 print(comp, pairs, dcomp, sorted(scomp))
-473 95 print([y for (x, y) in pairs])
-484 96 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
-f 396 528 89 comprehensions
-530 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
-f 531 536 102 <lambda>
-540 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-f 541 546 103 <lambda>
-551 99 def iterators() -> None:
-578 100 print(list(enumerate(["a", "b"])), list(enumerate(["a", "b"], 5)))
-617 101 print(list(zip([1, 2, 3], ["a", "b"])))
-640 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
-666 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-692 104 print(list(iter([4, 5])), list(reversed([1, 2, 3])))
-730 105 print(dict(zip(["a", "b"], [1, 2])))
-755 106 print(next(iter([7, 8])), next(iter([7]), -1))
-770 107 print(sorted(frozenset([1, 2])))
-777 108 g = numbers(3)
-781 109 print(list(g))
-f 552 801 99 iterators
-804 112 def main() -> None:
-809 113 lists()
-812 114 tuples()
-815 115 dicts()
-818 116 sets()
-821 117 unpacking()
-824 118 comprehensions()
-827 119 iterators()
-f 805 830 112 main
-833 122 main()
-f 834 841 1 <module>
+174 27 xs += [6]
+175 28 xs *= 2
+176 29 print(xs)
+179 30 xs.clear()
+181 31 print(xs)
+f 106 185 13 lists
+188 34 def tuples() -> None:
+193 35 t = (1, "a")
+194 36 print(t, t[0], t[-1], t + (3, "c"))
+196 37 tn = (1, 2)
+197 38 un = (1, 3)
+198 39 print(tn < un, tn == (1, 2), tn + un, 2 in tn)
+200 40 a, b = t
+201 41 print(a, b)
+202 42 (c, (d, e)) = (1, (2, 3))
+207 43 print(c, d, e)
+f 189 208 34 tuples
+211 46 def dicts() -> None:
+216 47 d1 = {"a": 1, "b": 2}
+223 48 print(d1.get("a"), d1.get("z"), d1.get("z", 9))
+227 49 d1.setdefault("c", 3)
+229 50 d1.setdefault("a", 100)
+231 51 print(d1)
+235 52 print(d1.pop("a"), d1.pop("z", -1), d1)
+243 53 d2 = d1.copy()
+246 54 d2.update({"b": 20, "d": 4})
+248 55 print(d1, d2)
+254 56 print({**d1, "e": 5})
+264 57 print(len(d1), "b" in d1, "z" not in d1)
+269 58 for k in d1:
+274 59 print("key", k)
+277 60 for k, v in d1.items():
+289 61 print("item", k, v)
+f 212 293 46 dicts
+296 64 def sets() -> None:
+301 65 s = {1, 2}
+308 66 s.add(3)
+310 67 s.discard(1)
+312 68 s.remove(2)
+315 69 print(sorted(s), 3 in s)
+317 70 s.clear()
+319 71 print(sorted(s))
+322 72 fs = frozenset([1, 2, 3])
+328 73 print(sorted(fs), len(fs), 2 in fs)
+331 74 m = {fs: "set"}
+335 75 print(m[frozenset([3, 2, 1])])
+345 76 u = frozenset([3, 4])
+350 77 v = frozenset([3, 5])
+355 78 print(sorted(fs | u), sorted(fs & v), sorted(fs - u), fs.issubset(fs))
+f 297 360 64 sets
+363 81 def unpacking() -> None:
+368 82 t3 = (1, 2, 3)
+371 83 a, b, c = t3
+377 84 print(a, b, c)
+379 85 for i, (x, y) in enumerate([(1, 2), (3, 4)]):
+399 86 print(i, x, y)
+f 364 402 81 unpacking
+405 89 def comprehensions() -> None:
+410 90 comp = [x * x for x in range(6) if x % 2 == 0]
+430 91 pairs = [(x, y) for x in range(3) for y in range(x)]
+456 92 dcomp = {k: len(k) for k in ["a", "bb"]}
+472 93 scomp = {x % 3 for x in range(10)}
+481 94 print(comp, pairs, dcomp, sorted(scomp))
+490 95 print([y for (x, y) in pairs])
+503 96 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
+f 406 550 89 comprehensions
+552 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
+f 553 558 102 <lambda>
+562 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+f 563 568 103 <lambda>
+573 99 def iterators() -> None:
+580 100 print(list(enumerate(["a", "b"])), list(enumerate(["a", "b"], 5)))
+641 101 print(list(zip([1, 2, 3], ["a", "b"])))
+666 102 print(list(map(lambda x: x + 1, [1, 2, 3])))
+694 103 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+722 104 print(list(iter([4, 5])), list(reversed([1, 2, 3])))
+762 105 print(dict(zip(["a", "b"], [1, 2])))
+789 106 print(next(iter([7, 8])), next(iter([7]), -1))
+804 107 print(sorted(frozenset([1, 2])))
+812 108 g = numbers(3)
+814 109 print(list(g))
+f 574 835 99 iterators
+838 112 def main() -> None:
+843 113 lists()
+846 114 tuples()
+848 115 dicts()
+850 116 sets()
+852 117 unpacking()
+854 118 comprehensions()
+856 119 iterators()
+f 839 858 112 main
+861 122 main()
+f 862 869 1 <module>

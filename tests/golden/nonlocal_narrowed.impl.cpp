@@ -60,6 +60,7 @@ void Big::init_(snakehead::Int v)
     snakehead::shadow::safe_point();
     w = snakehead::stored<snakehead::Int>(this, v * 2);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -118,6 +119,7 @@ void BigError::init_(snakehead::Int v)
     snakehead::set_field(this, &BigError::w, &BigError::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, v * 2);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -158,21 +160,17 @@ void none_again()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, Node*, snakehead::fn<void()>);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
     // L33: n: Node | None = Node(1)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 1);
-    snakehead::shadow::root<1>(snk_roots_, node_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::fn<void()>);
+    snakehead::shadow::root<0>(snk_roots_, n);
     n->value = snakehead::stored<Node*>(n, node_1);
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, node_1);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::fn<void()> clear = clear_closure_0{n};
-    snakehead::shadow::root<2>(snk_roots_, clear);
+    snakehead::shadow::root<1>(snk_roots_, clear);
     if (n->value != nullptr) {
         // L40: print(n.v)
         SNK_REQUIRE(snakehead::not_none_attr_ok(n->value, "v"), 40);
@@ -220,10 +218,9 @@ void subclass_again()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
+    // L49: m: Node | None = Big(2)
     SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, Big*, snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::shadow::safe_point();
-    // L49: m: Node | None = Big(2)
     Big* big_1 = snakehead::init_rooted(snakehead::make<Big>(), 2);
     snakehead::shadow::root<1>(snk_roots_, big_1);
     SNK_CHECK(49);
@@ -231,6 +228,7 @@ void subclass_again()
     m->value = snakehead::stored<Node*>(m, big_1);
     snakehead::shadow::root<1>(snk_roots_, big_1);
     snakehead::shadow::root<0>(snk_roots_, m);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::fn<void()> clear = clear_closure_1{m};
@@ -259,6 +257,8 @@ void subclass_again()
             }));
         SNK_PASS
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -287,7 +287,6 @@ void union_again()
     SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>*,
               snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, u);
-    snakehead::shadow::safe_point();
     u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
                                                                                std::variant<snakehead::Int,
                                                                                snakehead::str>{std::in_place_index<0>, 3});
@@ -305,8 +304,10 @@ void union_again()
         SNK_CHECK(73);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::nonlocal_narrowed::union_text_(u->value));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -330,23 +331,18 @@ void loop_before_def()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, Node*, snakehead::Int,
-              snakehead::fn<void()>);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
     // L78: n: Node | None = Node(3)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 3);
-    snakehead::shadow::root<1>(snk_roots_, node_1);
     SNK_CHECK(78);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::Int, snakehead::fn<void()>);
+    snakehead::shadow::root<0>(snk_roots_, n);
     n->value = snakehead::stored<Node*>(n, node_1);
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, node_1);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();
     if (n->value != nullptr) {
         snakehead::Int i = 0;
-        snakehead::shadow::root<2>(snk_roots_, i);
+        snakehead::shadow::root<1>(snk_roots_, i);
         while (i < 2) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(81);
@@ -362,12 +358,13 @@ void loop_before_def()
                 }));
             snakehead::onward_if_raised();
             snakehead::fn<void()> clear = clear_closure_3{n};
-            snakehead::shadow::root<3>(snk_roots_, clear);
+            snakehead::shadow::root<2>(snk_roots_, clear);
             clear();
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(89);
-            snakehead::shadow::root<2>(snk_roots_,
+            snakehead::shadow::root<1>(snk_roots_,
                                        i = snakehead::own::add<1>(i, snakehead::Int(1)));
-            snakehead::shadow::root<2>(snk_roots_, i);
+            snakehead::shadow::root<1>(snk_roots_, i);
         }
     }
 }
@@ -393,11 +390,10 @@ void loop_before_def_subclass()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
+    // L94: m: Node | None = Big(4)
     SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, Big*, snakehead::Int,
               snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, m);
-    snakehead::shadow::safe_point();
-    // L94: m: Node | None = Big(4)
     Big* big_1 = snakehead::init_rooted(snakehead::make<Big>(), 4);
     snakehead::shadow::root<1>(snk_roots_, big_1);
     SNK_CHECK(94);
@@ -405,6 +401,7 @@ void loop_before_def_subclass()
     m->value = snakehead::stored<Node*>(m, big_1);
     snakehead::shadow::root<1>(snk_roots_, big_1);
     snakehead::shadow::root<0>(snk_roots_, m);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
     if (snakehead::is<Big>(m->value)) {
@@ -428,12 +425,14 @@ void loop_before_def_subclass()
             snakehead::fn<void()> clear = clear_closure_4{m};
             snakehead::shadow::root<3>(snk_roots_, clear);
             clear();
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(105);
             snakehead::shadow::root<2>(snk_roots_,
                                        i = snakehead::own::add<1>(i, snakehead::Int(1)));
             snakehead::shadow::root<2>(snk_roots_, i);
         }
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -444,12 +443,8 @@ void clear_closure_5::operator()()
     SNK_ENTER();
     // L118: e = AppError(2)
     AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 2);
-    SNK_ROOTS(depth_.context(), AppError*);
-    snakehead::shadow::root<0>(snk_roots_, apperror_1);
     SNK_CHECK(118);
-    snakehead::shadow::safe_point();
     e->value = snakehead::stored<AppError*>(e, apperror_1);
-    snakehead::shadow::root<0>(snk_roots_, apperror_1);
     SNK_CHECK(118);
     snakehead::shadow::safe_point();
 }
@@ -469,7 +464,6 @@ void handler_before_def()
     SNK_ROOTS(depth_.context(), snakehead::Cell<AppError*>*, BigError*, BigError*,
               snakehead::fn<void()>, BigError*);
     snakehead::shadow::root<0>(snk_roots_, e);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -499,10 +493,12 @@ void handler_before_def()
                 snakehead::print(snakehead::get_field(value_1, &BigError::w, &BigError::fields_set_,
                                                       0, "w"));
                 snakehead::shadow::root<2>(snk_roots_, value_1);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 snakehead::shadow::safe_point();
                 snakehead::fn<void()> clear = clear_closure_5{e};
                 snakehead::shadow::root<3>(snk_roots_, clear);
                 clear();
+                snakehead::shadow::unroot<3>(snk_roots_);
                 SNK_CHECK(120);
                 snakehead::shadow::safe_point();
                 snakehead::try_(
@@ -522,6 +518,7 @@ void handler_before_def()
                         snakehead::print(snakehead::get_field(value_2, &BigError::w,
                                                               &BigError::fields_set_, 0, "w"));
                         snakehead::shadow::root<4>(snk_roots_, value_2);
+                        snakehead::shadow::unroot<4>(snk_roots_);
                         snakehead::shadow::safe_point();
                     },
                     snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {
@@ -543,12 +540,8 @@ void clear_closure_6::operator()()
     SNK_ENTER();
     // L142: e = AppError(4)
     AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 4);
-    SNK_ROOTS(depth_.context(), AppError*);
-    snakehead::shadow::root<0>(snk_roots_, apperror_1);
     SNK_CHECK(142);
-    snakehead::shadow::safe_point();
     e->value = snakehead::stored<AppError*>(e, apperror_1);
-    snakehead::shadow::root<0>(snk_roots_, apperror_1);
     SNK_CHECK(142);
     snakehead::shadow::safe_point();
 }
@@ -569,7 +562,6 @@ void handler_loop_before_def()
     SNK_ROOTS(depth_.context(), snakehead::Cell<AppError*>*, BigError*, snakehead::Int, BigError*,
               snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, e);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -605,6 +597,7 @@ void handler_loop_before_def()
                             snakehead::print(snakehead::get_field(value_1, &BigError::w,
                                                                   &BigError::fields_set_, 0, "w"));
                             snakehead::shadow::root<3>(snk_roots_, value_1);
+                            snakehead::shadow::unroot<3>(snk_roots_);
                         },
                         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {
                             snakehead::print("caught");
@@ -613,6 +606,7 @@ void handler_loop_before_def()
                     snakehead::fn<void()> clear = clear_closure_6{e};
                     snakehead::shadow::root<4>(snk_roots_, clear);
                     clear();
+                    snakehead::shadow::unroot<4>(snk_roots_);
                     SNK_CHECK(143);
                     snakehead::shadow::root<2>(snk_roots_,
                                                i = snakehead::own::add<1>(i, snakehead::Int(1)));
@@ -635,22 +629,16 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::nonlocal_narrowed::subclass_again();
     SNK_CHECK(149);
-    snakehead::shadow::safe_point();
     ::snk::nonlocal_narrowed::union_again();
     SNK_CHECK(150);
-    snakehead::shadow::safe_point();
     ::snk::nonlocal_narrowed::loop_before_def();
     SNK_CHECK(151);
-    snakehead::shadow::safe_point();
     ::snk::nonlocal_narrowed::loop_before_def_subclass();
     SNK_CHECK(152);
-    snakehead::shadow::safe_point();
     ::snk::nonlocal_narrowed::handler_before_def();
     SNK_CHECK(153);
-    snakehead::shadow::safe_point();
     ::snk::nonlocal_narrowed::handler_loop_before_def();
     SNK_CHECK(154);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::nonlocal_narrowed
