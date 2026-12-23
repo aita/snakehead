@@ -306,6 +306,12 @@ are rejected.
   (when each type is ordered) and printing. Where the constraints are `int` and `float`, two
   values of `T` also take `/` (a float: `snakehead::param_truediv`, an overload for each), `//` and
   `%` (a `T`, with CPython's floor semantics for each type), and one takes unary `-`.
+- On a cycle of calls a type parameter may be passed on, swapped with another or replaced by a type
+  that does not name it, but not made larger: `def f[T](x: T): f([x])` needs `f<Int>`,
+  `f<list<Int>>` and so on with no end, where CPython, which has no instances, runs it
+  (`instances.ml`, `tests/rejects/generic_no_end.py`). A generic function nothing calls is not
+  instantiated, so it may. An unannotated function on such a cycle is rejected while its instances are
+  inferred (`tests/rejects/infer_no_end.py`).
 - A function whose type parameters are all constrained and whose body does not check with them
   left as they are (an operator with a constant, `x * 2` on `T: (int, float)`; a built-in or
   method of each type) is checked once per combination of its constraints, as mypy checks it

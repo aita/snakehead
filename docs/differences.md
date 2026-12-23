@@ -207,6 +207,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `+ - * / // %`, unary `-` and comparisons on constrained type parameters, a generic function as
   a value where the type expected has type parameters of the callee open once the call's
   other arguments are checked,
+  a generic function that calls itself with a type made from its own type parameter,
   and deriving from a generic class.
 - Closures beyond the supported part: `nonlocal` of a variable assigned only after the nested
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
