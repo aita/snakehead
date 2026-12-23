@@ -43,6 +43,7 @@ snakehead::str as_int(snakehead::str s)
             snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return result;
@@ -77,6 +78,8 @@ snakehead::str as_base(snakehead::str s, snakehead::Int base)
             snakehead::shadow::root<2>(snk_roots_, result = snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return result;
@@ -107,6 +110,7 @@ snakehead::str as_float(snakehead::str s)
             snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return result;
@@ -119,8 +123,7 @@ void show(snakehead::str c)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(c), snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::print(snakehead::repr(c), c.isspace_(), snakehead::len((c + "5" + c).strip()));
     snakehead::shadow::root<0>(snk_roots_, c);
@@ -136,23 +139,22 @@ void show(snakehead::str c)
             // L29: print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
             snakehead::str as_int_1 = ::snk::number_space::as_int(s);
             snakehead::shadow::root<3>(snk_roots_, as_int_1);
-            snakehead::shadow::root<2>(snk_roots_, s);
             SNK_CHECK(29);
             snakehead::str as_base_1 = ::snk::number_space::as_base(s, 16);
             snakehead::shadow::root<4>(snk_roots_, as_base_1);
-            snakehead::shadow::root<2>(snk_roots_, s);
             SNK_CHECK(29);
             snakehead::str as_base_2 = ::snk::number_space::as_base(s, 0);
             snakehead::shadow::root<5>(snk_roots_, as_base_2);
-            snakehead::shadow::root<2>(snk_roots_, s);
             SNK_CHECK(29);
             snakehead::str as_float_1 = ::snk::number_space::as_float(s);
-            snakehead::shadow::root<2>(snk_roots_, s);
             SNK_CHECK(29);
             snakehead::print("  ", as_int_1, "|", as_base_1, "|", as_base_2, "|", as_float_1);
             snakehead::shadow::root<4>(snk_roots_, as_base_1);
             snakehead::shadow::root<5>(snk_roots_, as_base_2);
             snakehead::shadow::root<3>(snk_roots_, as_int_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     snakehead::str big = "123456789012345678901234567890";
@@ -161,14 +163,12 @@ void show(snakehead::str c)
     snakehead::str as_int_2 = ::snk::number_space::as_int(c + big);
     snakehead::shadow::root<7>(snk_roots_, as_int_2);
     SNK_CHECK(31);
-    snakehead::shadow::safe_point();
     snakehead::str as_base_3 = ::snk::number_space::as_base(big + c, 16);
-    snakehead::shadow::root<8>(snk_roots_, as_base_3);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(31);
-    snakehead::shadow::safe_point();
     snakehead::print("  ", as_int_2, "|", as_base_3);
-    snakehead::shadow::root<8>(snk_roots_, as_base_3);
     snakehead::shadow::root<7>(snk_roots_, as_int_2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

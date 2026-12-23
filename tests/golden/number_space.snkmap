@@ -7,31 +7,31 @@ file number_space.impl.cpp number_space.py
 l 30 41
 43 9 return str(e)
 l 42 45
-46 6 try:
-f 21 49 5 as_int
-52 12 def as_base(s: str, base: int) -> str:
-62 13 try:
-66 14 return str(int(s, base))
-l 63 75
-77 16 return str(e)
-l 76 79
-80 13 try:
-f 53 83 12 as_base
-86 19 def as_float(s: str) -> str:
-95 20 try:
-99 21 return str(float(s))
-l 96 105
-107 23 return str(e)
-l 106 109
-110 20 try:
-f 87 113 19 as_float
-116 26 def show(c: str) -> None:
-125 27 print(repr(c), c.isspace(), len((c + "5" + c).strip()))
-128 28 for s in (c + "5", "5" + c, " " + c + "5 ", c + "\u0665", "5" + c + "5"):   # (U+0665: an Arabic 5)
-137 29 print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
-158 30 big = "123456789012345678901234567890"
-161 31 print("  ", as_int(c + big), "|", as_base(big + c, 16))
-f 117 173 26 show
+47 6 try:
+f 21 50 5 as_int
+53 12 def as_base(s: str, base: int) -> str:
+63 13 try:
+67 14 return str(int(s, base))
+l 64 76
+78 16 return str(e)
+l 77 80
+83 13 try:
+f 54 86 12 as_base
+89 19 def as_float(s: str) -> str:
+98 20 try:
+102 21 return str(float(s))
+l 99 108
+110 23 return str(e)
+l 109 112
+114 20 try:
+f 90 117 19 as_float
+120 26 def show(c: str) -> None:
+128 27 print(repr(c), c.isspace(), len((c + "5" + c).strip()))
+131 28 for s in (c + "5", "5" + c, " " + c + "5 ", c + "\u0665", "5" + c + "5"):   # (U+0665: an Arabic 5)
+140 29 print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
+160 30 big = "123456789012345678901234567890"
+163 31 print("  ", as_int(c + big), "|", as_base(big + c, 16))
+f 121 173 26 show
 176 34 def main() -> None:
 182 35 for code in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x85, 0xA0, 0x1680, 0x2003,
 192 37 show(chr(code))
