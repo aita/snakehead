@@ -166,6 +166,7 @@ class Gen:
         self.globals: list[tuple[str, Ty]] = []
         self.coros: list[Func] = []         # generators that are sent to: result ("gen", Y, S, R)
         self.records: list[tuple[str, list[tuple[str, Ty]]]] = []      # NamedTuples
+        self.decorators: list[str] = []
 
     # -- output ------------------------------------------------------------------------------
 
@@ -1509,6 +1510,50 @@ class Gen:
                 self.put(f"return {self.value(result, 2)}")
         self.scope, self.loops, self.result, self.yields, self.budget, self.in_finally = saved
 
+    def make_decorator(self) -> None:
+        """A decorator of any function (ParamSpec), whose wrapper holds closures over the arguments."""
+        n, r = self.name("deco"), self.r
+        self.put(f"def {n}[**P, R](fn: Callable[P, R]) -> Callable[P, R]:")
+        k = r.randint(1, 99)
+        with self.block():
+            self.put("def inner(*args: P.args, **kwargs: P.kwargs) -> R:")
+            with self.block():
+                kind = r.randrange(5)
+                if kind == 0:
+                    self.put("again: Callable[[], R] = lambda: fn(*args, **kwargs)")
+                    self.put("return again()")
+                elif kind == 1:
+                    self.put("def once() -> R:")
+                    self.put(f"    return tr({k}, fn(*args, **kwargs))")
+                    self.put("")
+                    self.put("return once()")
+                elif kind == 2:
+                    self.put("got: list[R] = []")
+                    self.put("")
+                    self.put("def keep(times: int) -> None:")
+                    self.put("    for _ in range(times):")
+                    self.put("        got.append(fn(*args, **kwargs))")
+                    self.put("")
+                    self.put(f"keep({r.randint(1, 3)})")
+                    self.put("return got[-1]")
+                elif kind == 3:
+                    self.put("try:")
+                    self.put("    return fn(*args, **kwargs)")
+                    self.put("finally:")
+                    self.put(f"    note: Callable[[int], int] = lambda q: q + {k}")
+                    self.put("    tr(note(1), None)")
+                else:
+                    self.put("try:")
+                    self.put("    return fn(*args, **kwargs)")
+                    self.put("except (ValueError, ZeroDivisionError) as e:")
+                    self.put(f"    tr({k}, None)")
+                    self.put("    raise Oops(len(str(e))) from e")
+            self.put("")
+            self.put("return inner")
+        self.put("")
+        self.put("")
+        self.decorators.append(n)
+
     def make_function(self) -> None:
         n = self.name("f")
         params = [self.ty(2) for _ in range(self.r.randint(0, 3))]
@@ -1525,6 +1570,9 @@ class Gen:
             hints[i] += f" = {self.literal(params[i])}"
             defaults += 1
         shown = f"Iterator[{show_ty(result)}]" if gen else show_ty(result)
+        if self.decorators and not gen and self.p(0.4):
+            for d in self.r.sample(self.decorators, self.r.randint(1, min(2, len(self.decorators)))):
+                self.put(f"@{d}")
         start = len(self.lines)
         self.function(f"def {n}({', '.join(hints)}) -> {shown}:", list(zip(names, params)), None if gen else result, self.r.randint(1, 5),
                       yields=result if gen else None)
@@ -1756,6 +1804,8 @@ class Gen:
             self.make_global()
         if self.p(0.4):
             self.make_record()
+        for _ in range(self.r.choice([0, 0, 1, 2])):
+            self.make_decorator()
         for _ in range(self.r.randint(7, 13)):
             x = self.r.random()
             if x < 0.06:
