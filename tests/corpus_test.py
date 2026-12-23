@@ -174,6 +174,8 @@ PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
+    # classes below another module's generic one, keyed by a third module's classes
+    ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     # a module named as a C macro
     ("macromod", "tests/modules/macromod/macromod.py", "tests/modules/macromod/macromod.py", []),
     # default values made of another module's private constants

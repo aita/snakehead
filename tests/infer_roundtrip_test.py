@@ -115,6 +115,11 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/generic_hashed.py::uniq": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::inner": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::outer": PLACEHOLDER_USE,
+    "tests/cases/generic_hashed.py::Repo.put": GENERIC_CLASSES,
+    "tests/cases/generic_hashed.py::Bag.add": GENERIC_CLASSES,
     "tests/cases/int_text_limit.py::W.__exit__": WITH_UNHINTED,
     "tests/cases/int_text_order.py::bad": BY_DESIGN_RAISE_ONLY,
     "tests/cases/dataclass_eq_inherited.py::same": BASE_CLASS_PARAMETER,
