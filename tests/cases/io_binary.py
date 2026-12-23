@@ -191,7 +191,7 @@ def total(f: io.BufferedIOBase) -> int:
 
 
 def main() -> None:
-    path = "io_binary.tmp"
+    path = "build/io_binary.tmp"
     writing(path)
     reading(path)
     updating(path)

@@ -56,7 +56,7 @@ void snk_h_top();
 // The module's initialisation (io_unclosed.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files left open: written at the program's end, however they are held.""" import io path = "io_unclosed.tmp" kept = open(path, "wb") class Log:
+// L1: """Files left open: written at the program's end, however they are held.""" import io path = "build/io_unclosed.tmp" kept = open(path, "wb") class Log:
 void snk_h_start();
 
 }  // namespace snk::io_unclosed

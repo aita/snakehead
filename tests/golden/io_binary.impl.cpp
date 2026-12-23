@@ -1758,7 +1758,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "io_binary.py", 193};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::str path = "io_binary.tmp";
+    snakehead::str path = "build/io_binary.tmp";
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, ::snk::io::BufferedReader*,
               ::snk::io::BufferedReader*);
     snakehead::shadow::root<0>(snk_roots_, path);

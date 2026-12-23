@@ -1065,6 +1065,9 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         obj) (Semantic.Ffi.used ()) in
     (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
     let libraries = project.libraries @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
+    (* a program with files (stdlib/'s functions of the system) has node's own file system, which the
+       C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
+    let libraries = libraries @ (if !Semantic.Ffi.web && Semantic.Ffi.std_files () <> [] then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)
     let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->

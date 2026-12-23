@@ -623,7 +623,7 @@ l 321 324
 325 43 try:
 f 199 326 26 main
 329 1 """Files left open: written at the program's end, however they are held."""
-335 5 path = "io_unclosed.tmp"
+335 5 path = "build/io_unclosed.tmp"
 338 6 kept = open(path, "wb")
 361 49 main()
 f 330 363 1 <module>

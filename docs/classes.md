@@ -285,7 +285,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `tests/rejects/modules/below_*.py`). Not yet: `str(e)` and `repr(e)` of an exception whose
     class, with a `__str__` or `__repr__` of its own, is declared in a module checked later give
     the text of its args.
-  - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
+  - **Iterator classes**: a class with a `__next__` is iterated by loops, comprehensions, `list()`,
+    `sum()` and the like, and where an `Iterator[T]` is expected (`return self` in an
+    `__iter__(self) -> Iterator[T]`); its `__iter__` may be annotated with the class itself.
+    `next(o)` calls `__next__`, and `next(o, default)` catches its StopIteration. Compiled code walks
+    a generator, so the class gets one more method, which calls `__next__` until it raises
+    StopIteration (`Syntax.Iterclass`); a traceback does not show it. One difference: `iter(o) is o`
+    is False where `iter(o)` is that generator. Not in dynamic code, which calls `__next__` itself.
+    Tests: `tests/cases/iterator_classes.py`, `tests/rejects/special_iterator_class.py`.
+  - Not yet: `in` through `__iter__` or `__getitem__`, slices, the
     reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
     `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,

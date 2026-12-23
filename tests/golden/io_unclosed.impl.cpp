@@ -332,7 +332,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::io::BufferedWriter*);
-    ::snk::io_unclosed::path = snakehead::stored_global<snakehead::str>("io_unclosed.tmp");
+    ::snk::io_unclosed::path = snakehead::stored_global<snakehead::str>("build/io_unclosed.tmp");
     snakehead::shadow::safe_point();
     // L6: kept = open(path, "wb")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*, ::snk::io::FileIO*> open_1 = ::snk::io::open(std::variant<snakehead::Int,
@@ -381,7 +381,7 @@ void snk_h_init()
     }
 }
 
-// L1: """Files left open: written at the program's end, however they are held.""" import io path = "io_unclosed.tmp" kept = open(path, "wb") class Log:
+// L1: """Files left open: written at the program's end, however they are held.""" import io path = "build/io_unclosed.tmp" kept = open(path, "wb") class Log:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

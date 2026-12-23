@@ -297,9 +297,26 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
     `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
-- **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
+  - `io` (binary files so far): `open()` with a binary mode, `FileIO`, `BufferedReader`,
+    `BufferedWriter`, `BufferedRandom`, `BytesIO`, their base classes and `UnsupportedOperation`. The
+    mode is a literal, which chooses the class, as typeshed's overloads do (a computed one is an
+    error). A path is a str, and `write()` takes a bytes. `tests/cases/io_binary.py`,
+    `io_unclosed.py`; `bench/files/binary.py`.
+- **C functions of the system.** `stdlib/` has one cffi build file of its own,
+  `snakehead_system_build.py` ([hosts.md](hosts.md), "snakehead.ffi"), which only its modules can
+  import: no project names it, and a module of the program with that name is another one. A result
+  below zero is an error (`-errno`). The functions of `stdlib/` have no safe point of their own, so one
+  that calls the system again after a signal interrupted it takes one first
+  (`snakehead::check_signals`). On the register VM the same C is built into a desktop's `shvm`
+  (`runtime/vm/system.py`), a native per function.
+- **Files** ([design/files.md](design/files.md)): `open()` is `io.open`, which a module that uses the
+  name imports by itself (`Syntax.Implicit_import`). A program with a generated main has files;
+  one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
+  `build(files=False)` takes them from any program: an error at the import of `io`, or at the call of
+  `open()`.
+- **Unsupported modules** : importing `os`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
-  but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
+  but `concurrent.futures` (at the top or inside a function) is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
   (Jobs), `async def` and `await` of a host API's
   awaitables), or a host API, a stub named in snakehead.build, for files, storage and the

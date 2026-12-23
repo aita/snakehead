@@ -32,6 +32,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- **A file left open** (no `with`, no `close()`) is written and closed after the collection that finds
+  it unreachable, or at the program's end, where CPython closes it as its last reference goes. Until
+  then another reader may see it short of its last bytes, and an error of that last write is lost
+  (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
+  drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
+- `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.
+- `OSError.errno` or `strerror` of another type than typeshed's (`OSError("a", "b").errno`) raises
+  TypeError when it is read; CPython gives the value.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is

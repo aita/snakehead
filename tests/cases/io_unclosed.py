@@ -2,7 +2,7 @@
 
 import io
 
-path = "io_unclosed.tmp"
+path = "build/io_unclosed.tmp"
 kept = open(path, "wb")
 
 

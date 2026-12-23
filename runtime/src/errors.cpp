@@ -848,7 +848,7 @@ Any os_error_attribute(const BaseException* e, int which)
 
 namespace {
 // raise TypeError: an errno or a strerror of a type that typeshed's does not allow
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void os_error_holds(const char* name, const char* type, const Any& v)
+void os_error_holds(const char* name, const char* type, const Any& v)
 {
     char text[200];
     const int size = std::snprintf(text, sizeof text, "OSError.%s holds a %.80s, which %s (typeshed's type) cannot hold here", name,

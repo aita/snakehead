@@ -929,7 +929,7 @@ l 1746 1750
 1752 190 return n
 f 1715 1753 186 total
 1756 193 def main() -> None:
-1761 194 path = "io_binary.tmp"
+1761 194 path = "build/io_binary.tmp"
 1765 195 writing(path)
 1768 196 reading(path)
 1770 197 updating(path)

@@ -191,7 +191,8 @@ void shadow::step()
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
     snakehead::gc::set_unrooted_frames(0);
-    const bool whole = std::exchange(whole_collection_asked, false);
+    const bool whole = whole_collection_asked;
+    whole_collection_asked = false;
     const snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_step();
 #endif
     snakehead::gc::set_unrooted_frames(depth);
