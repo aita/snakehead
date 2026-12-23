@@ -333,8 +333,8 @@ with 4 threads a figure below four times that of one is a gain over one thread's
   and would read no version.
 
 **Version.** The lock byte of a cell becomes a word of 32 bits: its lowest bits the lock's state as now, the
-rest a count that each change raises. A read takes the word (with acquire), goes to the lock if it is
-held, reads what it needs with atomic loads, and takes the word again after a fence; if it changed, it
+rest a count that each change raises as it lets go. A read takes the word (with acquire), goes to the lock if it is
+held, reads what it needs with atomic loads, and takes the word again; if it changed, it
 reads again, and after a few times takes the lock. Changes keep the lock as they are.
 
 **Why the memory a late reader touches is still there.** A list's or a table's storage is a cell of the
@@ -359,13 +359,12 @@ what other runtimes need epochs or hazard pointers for.
 
 **The memory order**, written out, as x86-64 hides a mistake in it and ARM does not:
 
-- *A change*: takes the lock (compare and exchange, acquire), raises the count with a relaxed store, then a
-  release fence, so that whoever sees one of its writes sees the raised count too; stores numbers relaxed
-  and references with release; lets go with a release store of the word.
-- *A read*: loads the word with acquire; if the lock is free, loads the storage's pointer, the length
-  and the element, each relaxed; then an acquire fence, which pairs with the change's fence and with the
-  release store of the element, so that the object it refers to is seen whole; then loads the word again,
-  relaxed. Only if it is the same is anything followed or given back.
+- *A change*: takes the lock (compare and exchange, acquire); stores every word that a read may look at with
+  release, so that whoever sees one of them sees the lock's word taken too; and lets go with a release exchange that
+  raises the count.
+- *A read*: loads the word; if the lock is free, loads the storage's pointer, the length and the element, then the word
+  again. All the loads but the last are acquire: each comes before the next, and the object an element refers to is
+  seen whole. Only if the word is the same is the value given back. (No fences: ThreadSanitizer does not know them.)
 
 **What it costs.** 12 KiB more for each page of 64 KiB with a promoted object in it (4 bytes for each 16,
 instead of one), of which a page of cells of 32 bytes touches half: a million promoted objects in a list take 48 MB, 45 with

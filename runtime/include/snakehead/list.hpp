@@ -12,6 +12,7 @@
 #include <cstring>
 #include <initializer_list>
 #include <new>
+#include <optional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -295,6 +296,16 @@ public:
             return false;
         out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
         return true;
+    }
+
+    // The same as a value, for a walk that runs user code between two elements: that code may shorten the
+    // list, or give it to another thread.
+    SNAKEHEAD_INLINE std::optional<T> at_now(std::int64_t i) const
+    {
+        const LockedRead hold(o_);
+        if (static_cast<std::uint64_t>(i) >= o_->items.size())
+            return std::nullopt;
+        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
 
     // (an index proven in range: of a list no other thread can reach, in a program with threads)
@@ -749,6 +760,7 @@ public:
         iterator& operator++()
         {
             ++i_;
+            filled_ = false;
             return *this;
         }
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
@@ -757,7 +769,14 @@ public:
                 return next_shared();
             return next();
         }
-        void trace_fields(Tracer& t) const { t.edge(o_); }
+        // (a generator's: a collection may come between the test and *it, and the list have let go of
+        // the element by then)
+        void trace_fields(Tracer& t) const
+        {
+            if (filled_)
+                trace(t, Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(at_))));
+            t.edge(o_);
+        }
 
     private:
         SNAKEHEAD_INLINE bool next()
@@ -765,7 +784,7 @@ public:
             if (i_ >= o_->items.size())
                 return false;
             ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
-            return true;
+            return filled_ = true;
         }
         SNAKEHEAD_NOINLINE bool next_shared()
         {
@@ -773,13 +792,14 @@ public:
                 std::int64_t n;
                 const Read r = list(o_, detail::Adopt{}).template read_unlocked<true>(static_cast<std::int64_t>(i_), n, at_);
                 if (r != Read::not_now) [[likely]]
-                    return r == Read::found;
+                    return filled_ = r == Read::found;
             }
             const LockedRead hold(o_);
             return next();
         }
         ListObject<T>* o_ = nullptr;
         std::size_t i_ = 0;
+        bool filled_ = false;     // at_ holds an element: from the test to the step
         bool unshared_ = false;   // (asked before the loop: each_asked)
         alignas(typename Slot::type) unsigned char at_[sizeof(typename Slot::type)] = {};
 #else
@@ -1007,8 +1027,11 @@ T list_min_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
     auto best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
-    for (std::int64_t i = 1; i < xs.size().value(); ++i) {
-        T x = xs.unchecked(i);
+    for (std::int64_t i = 1;; ++i) {
+        const std::optional<T> at = xs.at_now(i);
+        if (!at)
+            break;
+        T x = *at;
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
@@ -1027,8 +1050,11 @@ T list_max_by_(const list<T>& xs, F key)   // (of a stable list, not empty)
     auto best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
-    for (std::int64_t i = 1; i < xs.size().value(); ++i) {
-        T x = xs.unchecked(i);
+    for (std::int64_t i = 1;; ++i) {
+        const std::optional<T> at = xs.at_now(i);
+        if (!at)
+            break;
+        T x = *at;
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;

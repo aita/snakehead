@@ -102,6 +102,14 @@ struct TableVersion {
 };
 struct NoVersion {};
 
+// shadow::Kept of an element that is being compared, where that may run the program's code.
+struct NotKept {
+    template <class T>
+    explicit NotKept(const T&) noexcept {}
+};
+template <class T>
+using KeptItem = std::conditional_t<!atomic_operations || plain_key<T>, NotKept, shadow::Kept<T>>;
+
 template <class K, class V>
 struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersion, NoVersion> {
     static constexpr bool keeps_hash = atomic_operations && !plain_key<K>;
@@ -1129,7 +1137,7 @@ public:
     {
         dict out;
         if constexpr (atomic_operations) {
-            const Locked hold(o_);
+            const LockedRead hold(o_);
             out.o_->table.copy_from(o_->table);
             return out;
         }
@@ -1323,7 +1331,7 @@ public:
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         iterator(DictObject<K, V>* o) : o_(o)
         {
-            const Locked hold(o);
+            const LockedRead hold(o);
             i_ = o->table.front;
             used_ = left_ = o->table.used;
         }
@@ -1344,16 +1352,22 @@ public:
         {
             ++i_;
             --left_;
+            filled_ = false;
             return *this;
         }
 
-        void trace_fields(Tracer& t) const { t.edge(o_); }
+        void trace_fields(Tracer& t) const   // (at_: as a list's iterator)
+        {
+            if (filled_)
+                trace(t, *std::launder(reinterpret_cast<const value_type*>(at_)));
+            t.edge(o_);
+        }
 
     private:
         enum class Step : std::uint8_t { found, ended, size_changed, keys_changed };
         Step step()
         {
-            const Locked hold(o_);
+            const LockedRead hold(o_);
             auto& table = o_->table;
             if (table.used != used_) [[unlikely]]
                 return left_ < 0 ? Step::ended : Step::size_changed;
@@ -1367,9 +1381,11 @@ public:
                 return Step::keys_changed;
             }
             ::new (static_cast<void*>(at_)) value_type(Project{}(table.entries[i_]));
+            filled_ = true;
             return Step::found;
         }
         alignas(value_type) unsigned char at_[sizeof(value_type)] = {};
+        bool filled_ = false;
 #else
         iterator(DictObject<K, V>* o) : o_(o), i_(o->table.front), used_(o->table.used), left_(o->table.used) {}
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
@@ -2299,10 +2315,16 @@ bool py_eq(const list<T>& given_a, const list<T>& given_b)
     const shadow::Kept<list<T>> kept_a(a), kept_b(b);
     if (a.size() != b.size())
         return false;
-    for (std::int64_t i = 0; i < a.size().value(); i++)
-        if (!py_eq(a.unchecked(i), b.unchecked(i)))
+    for (std::int64_t i = 0;; i++) {
+        const std::optional<T> x = a.at_now(i), y = b.at_now(i);
+        if (!x)
+            return true;
+        if (!y)
             return false;
-    return true;
+        const detail::KeptItem<T> kept_x(*x), kept_y(*y);
+        if (!py_eq(*x, *y))
+            return false;
+    }
 }
 
 // a tuple[T, ...] as the list it is (the generic overload would take it as itself, exactly)
@@ -2323,11 +2345,18 @@ bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
 {
     const list<T> a = given_a.stable(), b = given_b.stable();
     const shadow::Kept<list<T>> kept_a(a), kept_b(b);
-    const std::int64_t n = a.size().value(), m = b.size().value();
-    std::int64_t i = 0;
-    while (i < n && i < m && py_eq(a.unchecked(i), b.unchecked(i)))
-        ++i;
-    if (i >= n || i >= m) {
+    std::optional<T> at_a, at_b;
+    for (std::int64_t i = 0;; ++i) {
+        at_a = a.at_now(i);
+        at_b = b.at_now(i);
+        if (!at_a || !at_b)
+            break;
+        const KeptItem<T> kept_x(*at_a), kept_y(*at_b);
+        if (!py_eq(*at_a, *at_b))
+            break;
+    }
+    if (!at_a || !at_b) {
+        const std::int64_t n = a.size().value(), m = b.size().value();
         switch (op) {
         case ListOrder::Lt: return n < m;
         case ListOrder::Le: return n <= m;
@@ -2335,8 +2364,8 @@ bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
         case ListOrder::Ge: return n >= m;
         }
     }
-    const T& x = a.unchecked(i);
-    const T& y = b.unchecked(i);
+    const T &x = *at_a, &y = *at_b;
+    const KeptItem<T> kept_x(x), kept_y(y);
     switch (op) {
     case ListOrder::Lt: return x < y;
     case ListOrder::Le: return x <= y;
@@ -2376,6 +2405,8 @@ bool py_eq(const dict<K, V>& given_a, const dict<K, V>& given_b)
     if (a.size() != b.size())
         return false;
     for (auto [key, value] : a.items()) {
+        const detail::KeptItem<K> kept_key(key);
+        const detail::KeptItem<V> kept_value(value);
         if (!b.contains(key))
             return false;
         if (!py_eq(value, b[key]))
@@ -2445,6 +2476,23 @@ bool py_eq(const T& a, const T& b)
         return a == b;
 }
 
+namespace detail {
+// The first position from i on whose element equals x, or -1. The element is kept while its __eq__ runs,
+// which may give the list to another thread.
+template <class T>
+std::int64_t first_equal(const list<T>& xs, std::int64_t i, const T& x)
+{
+    for (;; ++i) {
+        const std::optional<T> at = xs.at_now(i);
+        if (!at)
+            return -1;
+        const KeptItem<T> kept(*at);
+        if (py_eq(*at, x))
+            return i;
+    }
+}
+}  // namespace detail
+
 // `x in xs`, xs.index(x), xs.count(x) and xs.remove(x) where the elements compare by their
 // __eq__ (dataclasses); x as the elements' type (a literal None: nullptr)
 template <class T>
@@ -2452,10 +2500,7 @@ bool py_contains(const list<T>& given, const std::type_identity_t<T>& x)
 {
     const list<T> xs = given.stable();
     const shadow::Kept<list<T>> kept(xs);
-    for (std::int64_t i = 0; i < xs.size().value(); i++)
-        if (py_eq(xs.unchecked(i), x))
-            return true;
-    return false;
+    return detail::first_equal(xs, 0, x) >= 0;
 }
 
 template <class T>
@@ -2463,9 +2508,9 @@ SNAKEHEAD_INLINE Int py_index(const list<T>& given, const std::type_identity_t<T
 {
     const list<T> xs = given.stable();
     const shadow::Kept<list<T>> kept(xs);
-    for (std::int64_t i = 0; i < xs.size().value(); i++)
-        if (py_eq(xs.unchecked(i), x))
-            return i;
+    const std::int64_t i = detail::first_equal(xs, 0, x);
+    if (i >= 0)
+        return i;
     fault(FaultKind::ValueError, "list.index(x): x not in list");
 }
 
@@ -2475,9 +2520,8 @@ Int py_count(const list<T>& given, const std::type_identity_t<T>& x)
     const list<T> xs = given.stable();
     const shadow::Kept<list<T>> kept(xs);
     std::int64_t n = 0;
-    for (std::int64_t i = 0; i < xs.size().value(); i++)
-        if (py_eq(xs.unchecked(i), x))
-            ++n;
+    for (std::int64_t i = 0; (i = detail::first_equal(xs, i, x)) >= 0; i++)
+        ++n;
     return n;
 }
 
@@ -2488,13 +2532,11 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
         for (;;) {
             const list<T> now = xs.stable();
             const shadow::Kept<list<T>> kept(now);
-            const std::int64_t n = now.size().value();
-            std::int64_t i = 0;
-            while (i < n && !py_eq(now.unchecked(i), x))
-                ++i;
-            if (i == n)
+            const std::int64_t i = detail::first_equal(now, 0, x);
+            if (i < 0)
                 break;
-            if (xs.erase_same(i, now.unchecked(i)))
+            const std::optional<T> found = now.at_now(i);
+            if (found && xs.erase_same(i, *found))
                 return;
             // (another thread took it out meanwhile: looked for again)
         }

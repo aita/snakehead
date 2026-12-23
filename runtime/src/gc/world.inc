@@ -127,9 +127,11 @@ bool take_lock(std::atomic<LockWord> &b) noexcept
     return (was & lock_state) == lock_free && b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed);
 }
 
+/* (The count stays: who takes a lock here changes nothing in the object, and a read of it without the
+ * lock that is under way holds.) */
 void drop_lock(std::atomic<LockWord> &b) noexcept
 {
-    const LockWord free = (b.load(std::memory_order_relaxed) & ~lock_state) + lock_count;
+    const LockWord free = b.load(std::memory_order_relaxed) & ~lock_state;
     if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited)
         if (const LockWakeFn wake = g_lock_wake.load(std::memory_order_acquire))
             wake(b);

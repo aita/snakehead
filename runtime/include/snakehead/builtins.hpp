@@ -788,7 +788,7 @@ struct ReversedViewIter final : Iterator<T> {
     explicit ReversedViewIter(View v)
         : view(v)
     {
-        const Locked hold(v.object());
+        const LockedRead hold(v.object());
         at = static_cast<std::int64_t>(v.object()->table.entries.size()) - 1;
         used = v.object()->table.used;
     }
@@ -808,7 +808,7 @@ private:
     // One step, under the dict's lock; false when its size changed.
     bool step(T& out)
     {
-        const Locked hold(view.object());
+        const LockedRead hold(view.object());
         const auto& table = view.object()->table;
         if (table.used != used) [[unlikely]]
             return false;

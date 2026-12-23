@@ -1,0 +1,31 @@
+snakehead-interface 1
+module threads_walks (threads_walks.py)
+imports threading
+class Node: heap
+  field v: int
+  field twice: int
+  def __init__(v: int) -> None: may raise RecursionError; may allocate; escapes v
+class Box: heap
+  field xs: list[Node]
+  field d: dict[int, Node]
+  field made: int
+  def __init__() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def of_list(b: Box) -> Iterator[Node]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
+def of_values(b: Box) -> Iterator[Node]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
+def of_items(b: Box) -> Iterator[Node]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
+def replace() -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def walk(bad: list[str]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+class Held: heap
+  field keys: list[Key]
+  def __init__() -> None: may raise RecursionError; may allocate
+class Key: heap
+  field n: int
+  field own: list[Key]
+  def __init__(n: int, own: list[Key]) -> None: may raise RecursionError; noalloc; escapes n, own
+  def __eq__(other: Key) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
+def shorten() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
+def compare() -> int: may raise RuntimeError, ValueError, OverflowError, KeyboardInterrupt, AssertionError, IndexError, KeyError, RecursionError; may allocate
+def main() -> None: may raise RuntimeError, KeyboardInterrupt, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+cpp-interface bc412de28c6617ccc5dbacd69503aae7
