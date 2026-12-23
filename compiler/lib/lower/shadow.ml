@@ -543,8 +543,10 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
          collection may still run after it: in the rest of the block, or after the block
          ([later]: something after it, or the next iteration of the loop it is in). In "live"
          only, not in a generator's machine, whose labels enter its blocks anywhere; an int's Big
-         is left (small, and most ints have none), and a name the lowering bound a reference to. *)
-      let clears = m = Live && context = "" in
+         is left (small, and most ints have none), and a name the lowering bound a reference to.
+         Not in a program with cdata, whose locals keep what they hold until the function returns
+         ([all] above). *)
+      let clears = m = Live && context = "" && Semantic.Ffi.used () = [] in
       let referred =
         let acc = Hashtbl.create 4 in
         let rec go (xs : C.stmt list) = List.iter (fun (x : C.stmt) ->
