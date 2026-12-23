@@ -10,6 +10,7 @@
 #include "dict.hpp"
 #include "dynamic.hpp"
 #include "ffi.hpp"
+#include "host_args.hpp"
 #include "jobs.hpp"
 #include "list.hpp"
 #include "modules.hpp"
