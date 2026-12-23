@@ -410,7 +410,7 @@ private:
             for (std::uint64_t j = i; j <= end; ++j) {
                 const Slot s = slots[j];
                 if (s.at == unused)
-                    return {Seek::Free, j, last_dummy};
+                    return {Seek::Free, static_cast<std::size_t>(j), last_dummy};
                 if (s.at == dummy) {
                     last_dummy = static_cast<std::int64_t>(j);
                     continue;
@@ -420,7 +420,7 @@ private:
                 const K held = entries[static_cast<std::size_t>(s.at)].key;
                 if constexpr (std::is_pointer_v<K>)
                     if (held == key)   // the same object: no __eq__
-                        return {Seek::Found, j, -1};
+                        return {Seek::Found, static_cast<std::size_t>(j), -1};
                 const bool equal = key_equal(held, key);
                 if constexpr (runs_code) {
                     if (raised())
@@ -429,7 +429,7 @@ private:
                         return {Seek::Changed, 0, -1};
                 }
                 if (equal)
-                    return {Seek::Found, j, -1};
+                    return {Seek::Found, static_cast<std::size_t>(j), -1};
             }
         }
     }
