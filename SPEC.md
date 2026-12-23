@@ -531,7 +531,7 @@ sequenceDiagram
 **Invariants**
 
 - **I1.** Nothing with a destructor is skipped when an exception or a fatal error leaves a frame: no local with a non-trivial destructor is live across a call that can raise, in generated code and in runtime headers alike. (`recursion_guard` still has a destructor.)
-- **I2.** The collector runs only when the host calls `snakehead::collect_step()` (or `collect()`) at script depth 0. At that point the host holds script objects only through handles or root tracers; raw pointers on the host's stack are invisible to the collector.
+- **I2.** The collector runs only when the host calls `snakehead::collect_step()` (or `collect_within(ns)`, a step of a given time, or `collect()`) at script depth 0. At that point the host holds script objects only through handles or root tracers; raw pointers on the host's stack are invisible to the collector.
 - **I3.** A `longjmp` never crosses a host frame: an exception passes a host frame by the host's error return (4.7, B4). Each recovery record keeps the number of live host calls (`snakehead::host_call`); a jump that would cross one is the fatal error "a host broke its contract" (4.4). The check is on in release builds too.
 - **I4.** **Which threads use a heap follows its model (5.3).** A job's heap and its runtime context are used by the job's thread alone, from the job's entry to its end. The shared heap is used by every thread that runs script code, with no lock that serialises them (5.3 T1); what is per thread and what is shared there is 5.3 T4.
   - **[Proposed]** A handle released on a thread that may not use its heap goes through a lock-free release queue with many producers, drained where the collector runs (5.3 T6).
