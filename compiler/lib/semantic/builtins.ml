@@ -261,33 +261,35 @@ let repr_of loc (x : expr) =
    element, an object by its __eq__ or else its identity). *)
 let eq_comparable t =
   (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
-     one met again on the way is taken as comparable *)
-  let rec ok seen = function
+     one met again is taken as comparable. Each class is looked at once, on whatever way it is
+     met: a union of dataclasses that hold it has as many ways as orders of its members *)
+  let seen = ref [] in
+  let once c fields_ok = List.memq c !seen || (seen := c :: !seen; fields_ok ()) in
+  let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ | TFixed _ -> true
-    | TLiteral (b, _) -> ok seen b
+    | TLiteral (b, _) -> ok b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
     | TClass c when c.dataclass && c.deq && c.origin <> None ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
-      List.memq c seen
-      || List.for_all (fun f -> ok (c :: seen) (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c))
+      once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
     | TClass c when c.dataclass && c.deq ->
       (* the object may be of a dataclass below, whose eq_ overrides this one's; every eq_
          overriding the same one is generated with it *)
       dc_eq_dispatches c
-      && (List.memq c seen
-          || List.for_all (fun (d : cls) ->
-              (not (gen_eq d)) || List.for_all (fun f -> ok (c :: seen) f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
+      && once c (fun () ->
+          List.for_all (fun (d : cls) ->
+              (not (gen_eq d)) || List.for_all (fun f -> ok f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
             (subtree (eq_root c)))
     | TVar _ -> true   (* checked at each instance *)
     | TClass c -> not c.value   (* identity *)
-    | TList t | TTupleOf t | TOptional t -> ok seen t
-    | TDict (_, v) -> ok seen v
+    | TList t | TTupleOf t | TOptional t -> ok t
+    | TDict (_, v) -> ok v
     | TSet _ | TFrozenSet _ -> true   (* by their keys, which compare as CPython's *)
-    | TTuple ts -> List.for_all (ok seen) ts
-    | TUnion ts -> union_eq_ok ts && List.for_all (ok seen) (List.filter (fun t -> t <> TNone) ts)
+    | TTuple ts -> List.for_all ok ts
+    | TUnion ts -> union_eq_ok ts && List.for_all ok (List.filter (fun t -> t <> TNone) ts)
     | _ -> false
   in
-  ok [] t
+  ok t
 
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =
