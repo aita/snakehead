@@ -1,0 +1,10 @@
+V.__enter__: noraise; noalloc
+V.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
+M.__enter__: noraise; noalloc
+M.__exit__: noraise; may allocate: line 19 allocates a str
+T.__enter__: noraise; noalloc
+T.__exit__: noraise; may allocate: line 28 allocates a str
+go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 32 runs a dynamic operation, which may do anything
+quiet: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 38 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, OSError; may allocate: line 42 allocates a V object (it escapes: passed to go, which keeps it at line 42)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, OSError; may allocate: line 0 calls $init, which allocates a V object (it escapes: passed to go, which keeps it at line 42) (line 42)

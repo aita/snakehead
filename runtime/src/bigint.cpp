@@ -1966,6 +1966,20 @@ std::int64_t big_to_count(bigint::word w)
     fault(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
 }
 
+bigint::word big_lshift(bigint::word a, bigint::word n)
+{
+    const bigint::word r = bigint::lshift(a, n);
+    onward_if_raised();
+    return r;
+}
+
+double big_truediv(bigint::word a, bigint::word b)
+{
+    const double r = bigint::truediv(a, b);
+    onward_if_raised();
+    return r;
+}
+
 void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
 {
     std::string text = "a range the compiler proved does not hold (--assert-ranges): line " + std::to_string(line) + ", ";

@@ -1,0 +1,54 @@
+snakehead-sourcemap 1
+file generic_hashed.cppm generic_hashed.py
+23 8 class Key:
+41 13 class Other:
+64 18 class P:
+74 22 class Q:
+84 26 class R:
+94 46 class Repo[K, V]:
+110 47 def __init__(self) -> None:
+117 48 self.d: dict[K, V] = {}
+f 111 119 47 __init__
+122 50 def put(self, k: K, v: V) -> int:
+127 51 self.d[k] = v
+128 52 return len(self.d)
+f 123 129 50 put
+150 55 class Mid[A](Repo[A, int]):
+177 59 class Rows(Mid[Q]):
+185 63 class Keys(Repo[Other, str]):
+193 67 class Bag[E]:
+209 68 def __init__(self) -> None:
+216 69 self.xs: list[E] = []
+f 210 218 68 __init__
+221 71 def add(self, x: E) -> int:
+226 72 self.xs.append(x)
+228 73 return len({y for y in self.xs})
+f 222 239 71 add
+261 30 def uniq[T](xs: list[T]) -> int:
+266 31 s: set[T] = set()
+270 32 for x in xs:
+274 33 s.add(x)
+277 34 return len(s)
+f 262 278 30 uniq
+281 37 def inner[T](x: T, y: T) -> int:
+286 38 d = {x: 1, y: 2}
+287 39 return len(d)
+f 282 288 37 inner
+291 42 def outer[U](a: U, b: U) -> int:
+298 43 return inner(a, b)
+f 292 303 42 outer
+file generic_hashed.impl.cpp generic_hashed.py
+g 22
+g 28
+g 49
+g 55
+130 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
+160 77 rows = Rows()
+167 78 q = Q()
+169 79 print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
+182 80 keys = Keys()
+190 81 print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
+211 82 bag: Bag[P] = Bag()
+219 83 print(bag.add(P()), bag.add(P()))
+f 131 227 1 <module>
+230 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))

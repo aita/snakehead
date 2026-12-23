@@ -1900,7 +1900,7 @@ and call fc loc ty callee args order d =
   | Builtin b -> builtin fc loc ty b args order d
 
 and ctor ?(site = -1) fc loc (c : cls) args order d =
-  if is_exception_class c && (c.cbuiltin || find_method c "__init__" = None) then begin
+  if is_exception_class c && (c.cbuiltin || init_source c = `None) then begin
     (* a built-in exception, or a script one without an __init__: made from its message *)
     let unbox (e : expr) = match e.e with Call (Builtin { bk = AnyBox; _ }, [ x ], _) -> x | _ -> e in
     match List.map unbox args with
@@ -2658,6 +2658,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abx fc "CALLN" base 3;
       word fc (native "module_var");
       into fc (arg 0) d
+    | CFunc "snakehead::int_text" -> into fc (arg 0) d   (* the VM makes each piece's text in its turn *)
     | CFunc "snakehead::free_var" ->
       let base = temps loc fc 3 in
       into fc (arg 1) base;
@@ -3554,13 +3555,16 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   let r = temp loc fc in
   at_line fc loc;
   (* dynamic code's: whatever it returned, by its truth (asked while the exception is still handled) *)
-  let t = if base_ty exit_.msig.ret = TAny then temp loc fc else r in
+  let returned = base_ty exit_.msig.ret in
+  let t = match returned with TBool | TNone -> r | _ -> temp loc fc in
   handling fc loc e (fun () ->
       call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r;
-      if t <> r then into fc (Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]) t);
+      if t <> r then
+        into fc (if returned = TAny then Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]
+                 else Semantic.Builtins.bool_of loc (reg_local fc r returned loc)) t);
   (* a true result swallows it: on after the with *)
-  (match base_ty exit_.msig.ret with
-   | TBool | TAny -> let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
+  (match returned with
+   | _ when Hir.exit_returns_truth exit_ -> let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
    | _ -> abc fc "RERAISE" e 0 0);
   fc.top <- saved;
   patch fc over (here fc)
@@ -3764,7 +3768,7 @@ let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
-  else Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:(written_name f.name)
+  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name f.name)
 
 (* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
 let shown_meth (m : meth) =

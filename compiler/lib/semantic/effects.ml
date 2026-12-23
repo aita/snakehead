@@ -140,12 +140,12 @@ include Runtime_calls
 let generated_dunder_name name =
   match name with "__str__" | "__format__" -> "__repr__" | n -> n
 
-let generates (c : cls) name =
-  let g = generic_of c in
-  g.dataclass && find_method g name = None
-  && (match name with "__eq__" -> g.deq | "__hash__" -> g.dhash | "__repr__" -> g.drepr | _ -> false)
+let generator_of (c : cls) name =
+  Types.generated_by (fun g -> match name with "__eq__" -> g.deq | "__hash__" -> g.dhash | "__repr__" -> g.drepr | _ -> false) name c
 
-let generated_key (c : cls) name = let g = generic_of c in Printf.sprintf "g:%s:%s.%s" g.cmod g.cname name
+let generates (c : cls) name = generator_of c name <> None
+
+let generated_key (c : cls) name = let g = Option.value (generator_of c name) ~default:(generic_of c) in Printf.sprintf "g:%s:%s.%s" g.cmod g.cname name
 
 let generated_nodes : (string, int) Hashtbl.t = Hashtbl.create 8
 let generated_of : (int, cls * string) Hashtbl.t = Hashtbl.create 8
@@ -160,7 +160,7 @@ let generated_node (c : cls) name =
     | None ->
       let n = -1 - Hashtbl.length generated_nodes in
       Hashtbl.replace generated_nodes k n;
-      Hashtbl.replace generated_of n (generic_of c, name);
+      Hashtbl.replace generated_of n (Option.get (generator_of c name), name);
       [ Callgraph.S n ]
   end
 
@@ -293,6 +293,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
   | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
+  | "snakehead::int_text" -> []   (* (past 4300 digits it leaves at once: int_text_site) *)
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
@@ -662,7 +663,7 @@ let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne_
    (Lexpr, Cpp_shape.needs_pre). *)
 let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
   match a.ty with
-  | TClass c when (c.dataclass && c.deq) || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
+  | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
     dunders_raises (cmp_dunders op) a
   | _ -> []
 
@@ -757,6 +758,12 @@ let stmt_op_raises (s : stmt) =
   | ForList (_, x, b) when iterates_dict x && may_write_dict b -> [ runtime_error ]   (* it changed size meanwhile *)
   | _ -> []
 
+(* The truth of what an __exit__ of dynamic code returned, which its with asks when an exception
+   leaves the body: the operation, on a value of no effect. None: a bool, or nothing. *)
+let exit_truth (exit_ : meth) =
+  if exit_.msig.ret <> TAny then None
+  else Some (Builtin_facts.call (Dyn "truth") TBool exit_.mloc [ mk None_ TAny exit_.mloc ])
+
 let rec expr_raises (e : expr) =
   let sub = List.fold_left (fun acc x -> union acc (expr_raises x)) [] in
   union (union (op_raises e) (runtime_calls_raises e)) @@
@@ -768,6 +775,10 @@ let rec expr_raises (e : expr) =
   | CallValue (c, xs, _) -> union (sub (c :: xs)) (value_raises c.ty)
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
+
+(* a with's __exit__, and the truth of what it returned *)
+and exit_raises (exit_ : meth) =
+  union (callee_raises (Method exit_)) (Option.fold ~none:[] ~some:expr_raises (exit_truth exit_))
 
 and block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
 
@@ -794,7 +805,7 @@ and stmt_raises_ (s : stmt) =
     let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) ->
-    union own (union (callee_raises (Method enter)) (union (callee_raises (Method exit)) (block_raises body)))
+    union own (union (callee_raises (Method enter)) (union (exit_raises exit) (block_raises body)))
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
   | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
@@ -860,7 +871,7 @@ and stmt_fails (s : stmt) =
   | ForIter (_, g, b) -> block_fails b || (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
   | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
   | Yield (_, Some v) -> not (holds_none v.vty)
-  | With (_, _, enter, exit, body) -> enter.mfails || exit.mfails || block_fails body
+  | With (_, _, enter, exit, body) -> enter.mfails || exit.mfails || Option.fold ~none:false ~some:expr_fails (exit_truth exit) || block_fails body
   | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfails | None -> false)
   | AugField (o, _, f, _, _) when checked o f -> true
   | _ -> List.exists block_fails (stmt_blocks s)
@@ -1132,7 +1143,7 @@ and stmt_unsafe (s : stmt) =
       | ForIter (_, g, _) when (match g.e with Call (Builtin _, _, _) -> false | _ -> true) ->
         Some (site s.sloc "resumes a generator, which may do anything")
       | With (_, _, enter, exit, body) ->
-        first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
+        first (first (meth_unsafe s.sloc enter) (lazy (first (meth_unsafe s.sloc exit) (lazy (Option.bind (exit_truth exit) expr_unsafe))))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) ->
         (* a dataclass's generated __init__: what its fields' factories allocate, then its __post_init__ *)
         first (meth_unsafe s.sloc m) (lazy (if is_dinit m then Option.bind (base_init_runs m) (meth_unsafe s.sloc) else None))
@@ -1188,7 +1199,7 @@ let stmt_own_raises (s : stmt) =
      | Yield (_, Some v) when not (holds_none v.vty) -> [ Exceptions.type_error ]
      | Await (w, _) -> (
        match w.ty with TCoro _ -> resumed_raises w | _ -> union !any_generator_raises (host_exceptions ()))
-     | With (_, _, enter, exit, _) -> union (callee_raises (Method enter)) (callee_raises (Method exit))
+     | With (_, _, enter, exit, _) -> union (callee_raises (Method enter)) (exit_raises exit)
      | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mraises | None -> [])
      | _ -> [])
 
@@ -1658,7 +1669,7 @@ let shown_stop_escape (body : stmt list) =
       List.iter (fun h -> block ~guarded h.hbody) hs;
       block ~guarded o;
       block ~guarded f
-    | With (_, _, _, ex, b) -> block ~guarded:(guarded || ex.msig.ret = TBool) b
+    | With (_, _, _, ex, b) -> block ~guarded:(guarded || exit_returns_truth ex) b
     | _ -> List.iter (block ~guarded) (sub_blocks s)
   in
   block ~guarded:false body;
@@ -1678,6 +1689,188 @@ let with_tparams tps k =
 
 let func_unsafe (f : func) = with_tparams f.fast.type_params @@ fun () -> with_ranges f.fsig.params f.body (fun () -> block_unsafe f.body)
 let meth_body_unsafe (me : meth) = with_tparams (me.mast.type_params @ (generic_of me.mcls).tparams) @@ fun () -> with_ranges me.msig.params me.mbody (fun () -> block_unsafe me.mbody)
+
+(* -- the text of an int (SPEC.md 4.3 row for conversions past 4300 digits) -------------------- *)
+
+(* str(n), f"{n}", print(n) and repr of an int past 4300 digits raise CPython's ValueError. The
+   runtime sends it to the innermost guard at once, as what a __repr__ raises inside a container's
+   text (to_text(Int), runtime/src/text.cpp): nothing tests after a text is made, so it is in no
+   raise set. A @noraise claim refuses it here, unless the int is known to fit in 64 bits: of a
+   fixed width, or in a range the rules of Ranges prove. *)
+
+(* Whether the text of a value of type [t] may hold such an int. *)
+let int_in_text (t : ty) =
+  let seen = ref [] in
+  let rec go ?(printed = false) = function   (* (printed: itself, where its __str__ goes first) *)
+    | TInt | TVar _ -> true
+    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
+    | TDict (k, v) | TDictView (_, k, v) -> go k || go v
+    | TTuple xs | TUnion xs -> List.exists go xs
+    | TClass c when not (List.memq (generic_of c) !seen) -> (
+      seen := generic_of c :: !seen;
+      (match generator_of c "__repr__" with
+       | Some g when not (printed && match find_method c "__str__" with Some m -> not (is_default_text m) | None -> false) ->
+         List.exists (fun (f : field) -> f.fopts.frepr && go (Types.member_ty c f.fty)) g.dfields
+       | _ -> false)
+      || List.exists (fun k -> go ~printed (TClass k)) (generic_of c).subclasses)
+    | _ -> false in
+  go ~printed:true t
+
+(* The first conversion in [body] that may meet one, not inside a try that catches a ValueError. *)
+let int_text_site ~(params : param list) (body : stmt list) =
+  (* what each local that only assignments and unpackings of tuples written out set is given
+     (enumerate()'s index is one); None: it is set otherwise too *)
+  let given : (int, expr list option) Hashtbl.t = Hashtbl.create 8 in
+  let give (v : var) x = Hashtbl.replace given v.vid (match x, Hashtbl.find_opt given v.vid with
+      | Some x, None -> Some [ x ]
+      | Some x, Some (Some xs) -> Some (x :: xs)
+      | _ -> None) in
+  List.iter (iter_stmt (fun (s : stmt) ->
+      match s.s with
+      | Assign (v, x) -> give v (Some x)
+      | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs -> List.iter2 (fun v x -> give v (Some x)) vs xs
+      | Unpack (vs, _) -> List.iter (fun v -> give v None) vs
+      | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) | With (_, Some v, _, _, _) -> give v None
+      | _ -> ())) body;
+  List.iter (fun (p : param) -> give p.pvar None) params;
+  let rec fits (x : expr) =
+    match x.e with
+    | Call (Builtin { bk = Hash _ | Ord; _ }, _, _) -> true
+    | Call (Builtin { info = { bcall = CMethod ("count" | "index" | "find" | "rfind" | "rindex"); _ }; _ }, _, _) -> true   (* a length's *)
+    | Arith ((Syntax.Ast.Add | Sub), a, b) -> (fits a && fits b) || in_range x   (* a digit more at most *)
+    | Local v when v.vglobal = None && not v.boxed && (match Hashtbl.find_opt given v.vid with Some (Some _) -> true | _ -> false) ->
+      let xs = Option.join (Hashtbl.find_opt given v.vid) in
+      Hashtbl.replace given v.vid None;   (* (one given itself: not known) *)
+      let r = List.for_all fits (Option.get xs) || in_range x in
+      Hashtbl.replace given v.vid xs;
+      r
+    | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, [ y ], _) -> fits y
+    | Int _ | Widen { ty = TFixed _; _ } | Call (Builtin { bk = EnumValue | Len; _ }, _, _) -> true
+    | _ -> in_range x
+  and in_range x =
+    is_int_result x.ty
+    && (match !cur_ranges with
+        | Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) = Ranges.H64
+        | None -> false) in
+  (* a format in base 2, 8 or 16 has no limit *)
+  let unlimited (spec : expr list) = match spec with
+    | [ { e = Str t; _ } ] when t <> "" -> String.contains "bBoOxX" t.[String.length t - 1]
+    | _ -> false in
+  let big (x : expr) = int_in_text x.ty && not (fits x) in
+  let found (e : expr) what =
+    Some (site e.loc (Printf.sprintf "makes the text of %s, which raises ValueError past 4300 digits: test its range before (`if -2**63 <= n < 2**63:`), or use an i64" what)) in
+  let own (e : expr) =
+    let of_ xs = match List.find_opt big xs with
+      | Some x -> found (if x.loc.line > 0 then x else e) (if is_int_result x.ty then "an int of any size" else "a " ^ ty_name x.ty ^ ", which may hold an int of any size")
+      | None -> None in
+    match e.e with
+    | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> of_ xs
+    | Call (Builtin { info = { bcall = CFunc "snakehead::format_int"; _ }; _ }, x :: spec, _) when not (unlimited spec) -> of_ [ x ]
+    | Call (Method m, x :: _, _) when is_default_text m -> of_ [ x ]   (* print(x) of a dataclass *)
+    | Format ps -> of_ (List.filter_map (function FValue y -> Some y | _ -> None) ps)
+    | _ -> None in
+  let rec expr (e : expr) =
+    match e.e with
+    | Comp (b, _) -> block b
+    | _ -> first (first_of expr (children e)) (lazy (own e))
+  and block b = first_of stmt b
+  and stmt (s : stmt) =
+    match s.s with
+    | Try (_, hs, o, f) when List.exists (fun h -> handles h Exceptions.value_error) hs ->
+      first_of block (List.map (fun h -> h.hbody) hs @ [ o; f ])
+    | _ -> first (first_of expr (stmt_exprs s)) (lazy (first_of block (stmt_blocks s))) in
+  block body
+
+(* The claims: a claimed function, or one it calls, that makes such a text. *)
+let check_noraise_texts funcs meths =
+  if !Syntax.Int_mode.bigint then begin
+    let values = lazy (
+      let out = ref [] in
+      let rec e (x : expr) =
+        (match x.e with
+         | Closure f | FuncRef f | GenericRef (f, _) -> out := (x.ty, Callgraph.F f) :: !out
+         | BoundMethod (_, m) -> out := (x.ty, Callgraph.V m) :: !out
+         | Comp (b, _) -> List.iter st b
+         | _ -> ());
+        List.iter e (children x)
+      and st (s : stmt) = List.iter e (stmt_exprs s); List.iter (List.iter st) (sub_blocks s) in
+      List.iter (fun (f : func) -> List.iter st f.body) funcs;
+      List.iter (fun (m : meth) -> List.iter st m.mbody) meths;
+      !out) in
+    (* [b] without the bodies of the tries that catch it *)
+    let rec uncaught b = List.map (fun (s : stmt) ->
+        match s.s with
+        | Try (b, hs, o, f) ->
+          let b = if List.exists (fun h -> handles h Exceptions.value_error) hs then [] else uncaught b in
+          { s with s = Try (b, List.map (fun h -> { h with hbody = uncaught h.hbody }) hs, uncaught o, uncaught f) }
+        | If (c, a, b) -> { s with s = If (c, uncaught a, uncaught b) }
+        | While (c, a) -> { s with s = While (c, uncaught a) }
+        | ForRange (v, a, b, c, d) -> { s with s = ForRange (v, a, b, c, uncaught d) }
+        | ForList (v, l, a) -> { s with s = ForList (v, l, uncaught a) }
+        | ForIter (v, l, a) -> { s with s = ForIter (v, l, uncaught a) }
+        | With (m, v, a, x, b) -> { s with s = With (m, v, a, x, uncaught b) }
+        | _ -> s) b in
+    let search start =
+      let seen = Hashtbl.create 16 in
+      let visit key name md tparams params body path =
+        if Hashtbl.mem seen key then None
+        else begin
+          Hashtbl.replace seen key ();
+          enter_mod md;
+          let found = with_tparams tparams @@ fun () -> with_ranges params body (fun () -> int_text_site ~params body) in
+          Some (found, name, path, body)
+        end in
+      (* breadth first: the nearest one, with the calls that lead to it *)
+      let rec go = function
+        | [] -> None
+        | (node, path) :: rest -> (
+          let reached = match node with
+            | Callgraph.F (f : func) when f.extern = None ->
+              visit (func_key f) f.name f.fmod f.fast.type_params f.fsig.params f.body path
+            | Callgraph.M (m : meth) when m.mhost = None ->
+              visit (meth_key m) (meth_name m) m.mcls.cmod (m.mast.type_params @ (generic_of m.mcls).tparams) m.msig.params m.mbody path
+            | _ -> None in
+          match reached with
+          | None -> (
+            match node with
+            | Callgraph.V m -> go (((Callgraph.M m, path) :: List.map (fun o -> (Callgraph.M o, path)) (all_overrides m)) @ rest)
+            | _ -> go rest)
+          | Some (Some u, _, path, _) -> Some (u, path)
+          | Some (None, _, path, body) ->
+            let types = ref [] in
+            let value t = types := t :: !types; Callgraph.S first_value in
+            let callees = List.rev (calls_of ~value (uncaught body)) in
+            let called = List.filter_map (fun (t, n) -> if List.exists (fun u -> ty_match t u) !types then Some n else None)
+                (if !types = [] then [] else Lazy.force values) in
+            let generators = if List.mem (Callgraph.S resumed_by_call) callees || List.mem (Callgraph.S resumed_by_loop) callees
+              then List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs else [] in
+            let name = function
+              | Callgraph.F (f : func) -> f.name | M m | V m -> meth_name m | S _ -> "" in
+            go (rest @ List.map (fun n -> (n, path @ [ name n ])) (callees @ called @ generators))) in
+      go [ (start, []) ] in
+    let check what (claim : loc) md node =
+      match search node with
+      | None -> ()
+      | Some (u, []) -> enter_mod md; Syntax.Diag.error u.at "%s (line %d), but this %s" what claim.line (describe u)
+      | Some (u, path) ->
+        (* at the place in the function that makes the text, with the calls that lead there *)
+        Syntax.Diag.error u.at "%s (line %d), and calls %s, but this %s" what claim.line (String.concat ", which calls " path) (describe u) in
+    List.iter (fun (f : func) ->
+        Option.iter (fun claim -> check (f.name ^ " is claimed @noraise") claim f.fmod (Callgraph.F f)) f.noraise) funcs;
+    List.iter (fun (m : meth) ->
+        Option.iter (fun claim -> check (meth_name m ^ " is claimed @noraise") claim m.mcls.cmod (Callgraph.V m)) m.mnoraise;
+        if m.mname <> "__init__" then
+          let rec host_claim (c : cls option) = match c with
+            | None -> None
+            | Some c -> (
+              match List.find_opt (fun (o : meth) -> o.mname = m.mname) c.methods with
+              | Some { mhost = Some _; mnoraise = Some claim; _ } -> Some (c, claim)
+              | _ -> host_claim c.base) in
+          match host_claim m.mcls.base with
+          | Some (c, claim) when m.mhost = None ->
+            check (Printf.sprintf "%s overrides the host's %s.%s, which its stub claims @noraise" (meth_name m) c.cname m.mname) claim m.mcls.cmod (Callgraph.M m)
+          | _ -> ()) meths
+  end
 
 (* Whether a collection may run while a function's body does (the shadow stack, docs/memory.md):
    it reaches a safe point of its own or of what it calls. A body has safe points of its own when
@@ -1814,6 +2007,7 @@ let claims_and_rules (p : program) =
       | V _ | S _ -> ());
   check_noalloc funcs meths;
   check_noraise funcs meths;
+  check_noraise_texts funcs meths;
   (* (an override may raise what the method it overrides does not, 4.2: a call of the method
      tests for what any override raises, callee_raises) *)
   (* the objects whose text the runtime makes: their __str__ may not raise an exception of the
