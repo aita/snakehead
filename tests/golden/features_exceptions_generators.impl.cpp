@@ -37,7 +37,7 @@ const snakehead::Descriptor AppError::descriptor{"AppError", &snakehead::Excepti
                                                  snakehead::Exception>};
 
 // L17: def __init__(self, key: str) -> None:
-void NotFound::init_(snakehead::str key)
+SNK_SMALL void NotFound::init_(snakehead::str key)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_exceptions_generators.py", 17};
     SNK_FRAME(void);
@@ -46,13 +46,8 @@ void NotFound::init_(snakehead::str key)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::set_exception_args(this, snakehead::box("missing " + key));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     this->key = snakehead::stored<snakehead::str>(this, key);
-    snakehead::shadow::root<1>(snk_roots_, key);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 void NotFound::trace_fields(snakehead::Tracer& t) const
@@ -73,7 +68,7 @@ const snakehead::Descriptor NotFound::descriptor{"NotFound", &AppError::descript
                                                  snakehead::Exception, AppError>};
 
 // L23: def __init__(self, name: str, swallow: bool = False) -> None:
-void Session::init_(snakehead::str name, bool swallow)
+SNK_SMALL void Session::init_(snakehead::str name, bool swallow)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_exceptions_generators.py", 23};
     SNK_FRAME(void);
@@ -83,7 +78,7 @@ void Session::init_(snakehead::str name, bool swallow)
 }
 
 // L27: def __enter__(self) -> "Session":
-Session* Session::enter_()
+SNK_SMALL Session* Session::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "features_exceptions_generators.py", 27};
     SNK_FRAME(Session*);
@@ -93,8 +88,8 @@ Session* Session::enter_()
 }
 
 // L31: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool:
-bool Session::exit_(const snakehead::Descriptor* t, snakehead::BaseException*,
-                    snakehead::Traceback*)
+SNK_SMALL bool Session::exit_(const snakehead::Descriptor* t, snakehead::BaseException*,
+                              snakehead::Traceback*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "features_exceptions_generators.py", 31};
     SNK_FRAME(bool);
@@ -175,22 +170,17 @@ bool _contextmanager_tag::snk_h_step(snakehead::str& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -503,7 +493,6 @@ bool inner::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -598,7 +587,6 @@ bool outer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L115: yield from inner(n)
         inner_1 = snakehead::make<::snk::features_exceptions_generators::inner>(n);
     case 2:;
@@ -616,7 +604,6 @@ bool outer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L116: yield -2
         snakehead::shadow::root<1>(snk_roots_, out = -2);
         state = 3;
@@ -628,7 +615,6 @@ bool outer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -724,11 +710,8 @@ bool throwing::snk_h_step(snakehead::Int& out)
         // L120: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::ValueError>()) {
@@ -736,7 +719,6 @@ bool throwing::snk_h_step(snakehead::Int& out)
             e = snakehead::take_raised<snakehead::ValueError>();
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             snakehead::print("caught", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
@@ -751,18 +733,12 @@ bool throwing::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
-        } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -816,7 +792,7 @@ const snakehead::Descriptor throwing::descriptor{"throwing", nullptr, &throwing:
                                                  snakehead::object_offset_of<throwing>};
 
 // L38: def tag(name: str) -> Iterator[str]:
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"tag", "features_exceptions_generators.py", 38};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
@@ -831,6 +807,8 @@ snakehead::Int risky(snakehead::Int n)
     static constexpr snakehead::Function fn_{"risky", "features_exceptions_generators.py", 46};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), NotFound*);
+    snakehead::shadow::root<0>(snk_roots_, n);
     if (n < 0) {
         // L48: raise ValueError("negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))),
@@ -839,7 +817,9 @@ snakehead::Int risky(snakehead::Int n)
     if (n == 0) {
         // L50: raise NotFound("zero")
         NotFound* notfound_1 = snakehead::init_rooted(snakehead::make<NotFound>(), "zero");
+        snakehead::shadow::root<1>(snk_roots_, notfound_1);
         SNK_CHECK(50);
+        snakehead::shadow::safe_point();
         SNK_RAISE(notfound_1, 50);
     }
     // L51: return 100 // n
@@ -1156,7 +1136,6 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(154);
         snk_h_comp_154_15.append(snk_h_elt_154_15);
-        snakehead::shadow::root<17>(snk_roots_, snk_h_elt_154_15);
     }
     snakehead::shadow::root<17>(snk_roots_, snk_h_elt_154_15);
     snakehead::shadow::unroot<18>(snk_roots_);
@@ -1219,8 +1198,7 @@ void main()
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(162);
     snakehead::shadow::safe_point();
-    snakehead::print(union_text_(tmp_11));
-    snakehead::shadow::root<26>(snk_roots_, tmp_11);
+    snakehead::print(::snk::features_exceptions_generators::union_text_(tmp_11));
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
@@ -1231,7 +1209,6 @@ void main()
         SNK_CHECK(165);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     snakehead::print(*std::get_if<0>(&x) + 1);
     snakehead::shadow::root<27>(snk_roots_, x);
     snakehead::shadow::unroot<27>(snk_roots_);
@@ -1241,7 +1218,6 @@ void main()
         SNK_CHECK(167);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     if (!(1 < 2)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(168);

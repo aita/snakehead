@@ -1141,6 +1141,7 @@ let func_lines ~text name ~params body =
 let source_text (source : string) =
   let src = Array.of_list (String.split_on_char '\n' source) in
   fun (l : loc) ->
+    let l = Syntax.Ast.written l in
     if l.line >= 1 && l.line = l.end_line && l.line <= Array.length src then
       let s = src.(l.line - 1) in
       if l.col >= 0 && l.end_col <= String.length s && l.col < l.end_col then String.sub s l.col (l.end_col - l.col)

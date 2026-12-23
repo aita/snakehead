@@ -336,6 +336,8 @@ Definition join (a b : option (list nat)) : option (list nat) :=
   | Some a, Some b => Some (inter_nat a b)
   end.
 
+Definition is_true (c : expr) : bool := match c with Bool true => true | _ => false end.
+
 (** Whether a handler of [hs] catches every instance of [c]. *)
 Definition handled (hs : list (list exc * list stmt)) (c : exc) : bool :=
   existsb (fun hd => handles (fst hd) c) hs.
@@ -359,6 +361,11 @@ Fixpoint rs (A : list nat) (s : stmt) : option (list nat) * list exc :=
         let (o', r') := goh A hs' in
         (join o o', r ++ r')
       end in
+  let fix bk (A : list nat) (l : list stmt) : option (list nat) :=
+      match l with
+      | [] => None
+      | x :: l' => match fst (rs A x) with None => brk A x | Some A' => join (brk A x) (bk A' l') end
+      end in
   match s with
   | Assign x e => (Some (x :: A), er A e)
   | SetField o _ _ e => (Some A, er A o ++ er A e)
@@ -367,7 +374,9 @@ Fixpoint rs (A : list nat) (s : stmt) : option (list nat) * list exc :=
     let (o1, r1) := go A s1 in
     let (o2, r2) := go A s2 in
     (join o1 o2, er A c ++ r1 ++ r2)
-  | While c body => (Some A, er A c ++ snd (go A body))
+  | While c body =>
+    (** only a [break] leaves [while True] *)
+    (if is_true c then bk A body else Some A, er A c ++ snd (go A body))
   | ForRange x a b step body =>
     (Some A, er A a ++ er A b ++ (if Z.eqb step 0 then [ValueError] else []) ++ snd (go (x :: A) body))
   | SetIndex a b e => (Some A, er A e ++ er A a ++ er A b ++ [IndexError])
@@ -387,6 +396,36 @@ Fixpoint rs (A : list nat) (s : stmt) : option (list nat) * list exc :=
     (o, filter (fun c => negb (handled hs c)) rb ++ rh ++ ro ++ rf)
   | Break | Continue => (None, [])
   | Pass => (Some A, [])
+  end
+
+(** What is assigned at every [break] of the loop [s] is in, from [A]; [None]: it has none. *)
+with brk (A : list nat) (s : stmt) : option (list nat) :=
+  let fix go (A : list nat) (l : list stmt) : option (list nat) * list exc :=
+      match l with
+      | [] => (Some A, [])
+      | x :: l' =>
+        let (o, r) := rs A x in
+        match o with
+        | None => (None, r)
+        | Some A' => let (o', r') := go A' l' in (o', r ++ r')
+        end
+      end in
+  let fix bk (A : list nat) (l : list stmt) : option (list nat) :=
+      match l with
+      | [] => None
+      | x :: l' => match fst (rs A x) with None => brk A x | Some A' => join (brk A x) (bk A' l') end
+      end in
+  let fix bkh (A : list nat) (hs : list (list exc * list stmt)) : option (list nat) :=
+      match hs with
+      | [] => None
+      | (_, b) :: hs' => join (bk A b) (bkh A hs')
+      end in
+  match s with
+  | Break => Some A
+  | If _ s1 s2 => join (bk A s1) (bk A s2)
+  | Try body hs orelse fin =>
+    join (join (bk A body) (join (bkh A hs) (match fst (go A body) with None => None | Some Ab => bk Ab orelse end))) (bk A fin)
+  | _ => None
   end.
 
 Fixpoint rss (A : list nat) (l : list stmt) : option (list nat) * list exc :=
@@ -398,6 +437,18 @@ Fixpoint rss (A : list nat) (l : list stmt) : option (list nat) * list exc :=
     | None => (None, r)
     | Some A' => let (o', r') := rss A' l' in (o', r ++ r')
     end
+  end.
+
+Fixpoint bks (A : list nat) (l : list stmt) : option (list nat) :=
+  match l with
+  | [] => None
+  | x :: l' => match fst (rs A x) with None => brk A x | Some A' => join (brk A x) (bks A' l') end
+  end.
+
+Fixpoint bksh (A : list nat) (hs : list (list exc * list stmt)) : option (list nat) :=
+  match hs with
+  | [] => None
+  | (_, b) :: hs' => join (bks A b) (bksh A hs')
   end.
 
 Fixpoint rsh (A : list nat) (hs : list (list exc * list stmt)) : option (list nat) * list exc :=
@@ -419,7 +470,8 @@ Lemma rs_unfold A s :
     let (o1, r1) := rss A s1 in
     let (o2, r2) := rss A s2 in
     (join o1 o2, er A c ++ r1 ++ r2)
-  | While c body => (Some A, er A c ++ snd (rss A body))
+  | While c body =>
+    (if is_true c then bks A body else Some A, er A c ++ snd (rss A body))
   | ForRange x a b step body =>
     (Some A, er A a ++ er A b ++ (if Z.eqb step 0 then [ValueError] else []) ++ snd (rss (x :: A) body))
   | SetIndex a b e => (Some A, er A e ++ er A a ++ er A b ++ [IndexError])
@@ -438,6 +490,17 @@ Lemma rs_unfold A s :
     (o, filter (fun c => negb (handled hs c)) rb ++ rh ++ ro ++ rf)
   | Break | Continue => (None, [])
   | Pass => (Some A, [])
+  end.
+Proof. destruct s; reflexivity. Qed.
+
+Lemma brk_unfold A s :
+  brk A s =
+  match s with
+  | Break => Some A
+  | If _ s1 s2 => join (bks A s1) (bks A s2)
+  | Try body hs orelse fin =>
+    join (join (bks A body) (join (bksh A hs) (match fst (rss A body) with None => None | Some Ab => bks Ab orelse end))) (bks A fin)
+  | _ => None
   end.
 Proof. destruct s; reflexivity. Qed.
 
@@ -500,6 +563,16 @@ Definition stmts_sound fuel := forall A st h ss,
 Definition call_sound fuel := forall f vs h,
   ok (covers (claims f)) (fun _ => True) (call p opq fuel f vs h).
 
+(** A break's state: what [o] says is assigned. *)
+Definition at_break (o : option (list nat)) (r : outcome result) : Prop :=
+  match r with Ok (RBreak st' _) => exists B, o = Some B /\ assigned_ok B st' | _ => True end.
+
+Definition brk_sound fuel := forall A st h s,
+  assigned_ok A st -> at_break (brk A s) (exec_stmt p opq fuel st h s).
+
+Definition bks_sound fuel := forall A st h ss,
+  assigned_ok A st -> at_break (bks A ss) (exec_stmts p opq fuel st h ss).
+
 (** *** Facts the cases share *)
 
 Lemma join_l a b A : a = Some A -> exists A', join a b = Some A' /\ incl A' A.
@@ -557,6 +630,28 @@ Proof.
       destruct (join_r o o' A2 E2) as (A3 & E3 & Hi3). eauto using incl_tran.
 Qed.
 
+Lemma at_break_l a b r : at_break a r -> at_break (join a b) r.
+Proof.
+  destruct r as [[] | | | |]; simpl; auto. intros (B & E & H). destruct (join_l a b B E) as (B' & E' & Hi). eauto using assigned_incl.
+Qed.
+
+Lemma at_break_r a b r : at_break b r -> at_break (join a b) r.
+Proof.
+  destruct r as [[] | | | |]; simpl; auto. intros (B & E & H). destruct (join_r a b B E) as (B' & E' & Hi). eauto using assigned_incl.
+Qed.
+
+Lemma bksh_in A hs cs hb r : In (cs, hb) hs -> at_break (bks A hb) r -> at_break (bksh A hs) r.
+Proof.
+  induction hs as [| [cs' b] hs IH]; simpl; intros H Hb; [contradiction |].
+  destruct H as [H | H]; [injection H as -> ->; apply at_break_l, Hb | apply at_break_r; auto].
+Qed.
+
+Lemma at_break_bind_s {A} st (o : outcome A) k b : (forall a, o = Ok a -> at_break b (k a)) -> at_break b (bind_s st o k).
+Proof. intros H. destruct o; simpl; auto. Qed.
+
+Lemma at_break_bind {A} (o : outcome A) k b : (forall a, o = Ok a -> at_break b (k a)) -> at_break b (bind o k).
+Proof. intros H. destruct o; simpl; auto. Qed.
+
 (** The re-entered [for] loop, its bounds values now, raises no more than the first. *)
 Lemma rs_range_incl A x a b i j step body :
   incl (snd (rs A (ForRange x (Int i) (Int j) step body))) (snd (rs A (ForRange x a b step body))).
@@ -597,12 +692,12 @@ Ltac fin_normal_from A Hg :=
   split; [split; [exact Hg | exists A; split; [reflexivity | eauto with fr]] | exact I].
 
 Theorem raises_all : forall fuel,
-  expr_sound fuel /\ args_sound fuel /\ stmt_sound fuel /\ stmts_sound fuel /\ call_sound fuel.
+  expr_sound fuel /\ args_sound fuel /\ stmt_sound fuel /\ stmts_sound fuel /\ call_sound fuel /\ brk_sound fuel /\ bks_sound fuel.
 Proof.
-  unfold expr_sound, args_sound, stmt_sound, stmts_sound, call_sound.
+  unfold expr_sound, args_sound, stmt_sound, stmts_sound, call_sound, brk_sound, bks_sound.
   induction fuel as [| fuel IH].
   { repeat split; repeat intro; exact I. }
-  destruct IH as (IHe & IHa & IHs & IHss & IHc).
+  destruct IH as (IHe & IHa & IHs & IHss & IHc & IHb & IHbs).
   (** an expression's subexpression: its exceptions are among the whole's *)
   assert (Hsub : forall A st h e rr, assigned_ok A st -> incl (er A e) rr ->
             ok (covers rr) (fun _ => True) (eval_expr p opq fuel st h e)).
@@ -610,7 +705,7 @@ Proof.
   assert (Hsubs : forall A st h es rr, assigned_ok A st -> incl (flat_map (er A) es) rr ->
             ok (covers rr) (fun _ => True) (eval_args p opq fuel st h es)).
   { intros. eapply ok_mono; [eapply IHa; eauto | | auto]. intros x. apply covers_incl. auto. }
-  repeat split.
+  refine (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ _)))))).
   - (* expressions *)
     intros A st h e HA. destruct e; simpl.
     + exact I.
@@ -743,17 +838,23 @@ Proof.
         eapply ok_mono; [exact H | auto |]. intros r [Hr Hrr]. split.
         -- eapply res_ok_mono; [| exact Hr]. intros; eapply join_r; eauto.
         -- eapply rraise_incl; [| exact Hrr]. incl_tac.
-    + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] _ _.
-      destruct vc as [| [] | | | | | | |]; try exact I; [| fin_normal A].
+    + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] Ec _.
+      set (out := if is_true c then bks A body else Some A).
+      destruct vc as [| [] | | | | | | |]; try exact I.
+      2: { assert (Eo : out = Some A).
+           { unfold out. destruct c; try reflexivity. destruct b; [| reflexivity]. destruct fuel; discriminate Ec. }
+           rewrite Eo. fin_normal A. }
       eapply ok_bind; [exact (IHss A st h1 body HA) |].
-      intros r _ [Hr Hrr]. destruct Hr as [Hg _].
+      intros r Er [Hr Hrr]. destruct Hr as [Hg _].
       destruct r as [st' h' | st' h' | st' h' | v st' h' | x st' h']; simpl in Hg, Hrr |- *.
       * pose proof (IHs A st' h' (While c body) (assigned_grows _ _ _ HA Hg)) as H.
-        rewrite rs_unfold in H. simpl in H.
+        rewrite rs_unfold in H. simpl in H. fold out in H.
         eapply ok_mono; [exact H | auto |]. intros r [Hr' Hrr']. split; [eapply res_ok_grows; eauto | exact Hrr'].
-      * fin_normal_from A Hg.
+      * unfold res_ok; simpl. split; [split; [exact Hg |] | exact I]. unfold out. destruct (is_true c).
+        -- pose proof (IHbs A st h1 body HA) as Hb. rewrite Er in Hb. exact Hb.
+        -- exists A. split; [reflexivity | exact (assigned_grows _ _ _ HA Hg)].
       * pose proof (IHs A st' h' (While c body) (assigned_grows _ _ _ HA Hg)) as H.
-        rewrite rs_unfold in H. simpl in H.
+        rewrite rs_unfold in H. simpl in H. fold out in H.
         eapply ok_mono; [exact H | auto |]. intros r [Hr' Hrr']. split; [eapply res_ok_grows; eauto | exact Hrr'].
       * unfold res_ok; simpl. split; [split; [exact Hg | exact I] | exact I].
       * unfold res_ok; simpl. split; [split; [exact Hg | exact I] |].
@@ -916,6 +1017,66 @@ Proof.
     rewrite <- El in H. specialize (H (assigned_frame vs)). rewrite El in H.
     destruct (exec_stmts p opq fuel _ h (fbody fn)) as [r | x h' | ?hm ?hh | |]; simpl in *; auto; try contradiction.
     destruct H as [_ Hr]. destruct r; simpl in *; auto.
+  - (* what is assigned at the breaks of a statement *)
+    intros A st h s HA. rewrite brk_unfold.
+    destruct s as [x e | o c i e | e | c s1 s2 | c body | x a b step body | a b e | x tmp k body
+                  | g e | args | [e |] | x | body hs orelse fin | | | ]; simpl; try exact I.
+    + apply at_break_bind_s. intros [? ?] _. exact I.
+    + apply at_break_bind_s. intros [? ?] _. apply at_break_bind_s. intros [? ?] _. apply at_break_bind. intros ? _. exact I.
+    + apply at_break_bind_s. intros [? ?] _. exact I.
+    + apply at_break_bind_s. intros [v h1] _. destruct v as [| [] | | | | | | |]; try exact I; [apply at_break_l | apply at_break_r]; apply IHbs, HA.
+    + apply at_break_bind_s. intros [v h1] _. destruct v as [| [] | | | | | | |]; try exact I.
+      apply at_break_bind. intros r Er. pose proof (IHss A st h1 body HA) as H. rewrite Er in H. destruct H as [[Hg _] _].
+      destruct r as [st' h' | | st' h' | |]; try exact I; simpl in Hg;
+        pose proof (IHb A st' h' (While c body) (assigned_grows _ _ _ HA Hg)) as H; rewrite brk_unfold in H; exact H.
+    + apply at_break_bind_s. intros [va h1] _. apply at_break_bind_s. intros [vb h2] _. destruct va, vb; try exact I.
+      destruct (Z.eqb step 0); [exact I |]. destruct (if Z.ltb 0 step then _ else _); [| exact I].
+      apply at_break_bind. intros r Er.
+      destruct r as [st' h' | | st' h' | |]; try exact I;
+        pose proof (IHb [] st' h' (ForRange x (Int (n + step)) (Int n0) step body) (fun _ F => match F with end)) as H;
+        rewrite brk_unfold in H; exact H.
+    + apply at_break_bind_s. intros [? ?] _. apply at_break_bind_s. intros [? ?] _. apply at_break_bind_s. intros [vb ?] _.
+      destruct vb; try exact I. apply at_break_bind_s. intros ? _. exact I.
+    + destruct (st tmp); [| exact I]. destruct (st k) as [[] |]; try exact I. destruct (list_next _ _ _); [| exact I].
+      apply at_break_bind. intros r Er.
+      destruct r as [st' h' | | st' h' | |]; try exact I;
+        pose proof (IHb [] st' h' (ListLoop x tmp k body) (fun _ F => match F with end)) as H; rewrite brk_unfold in H; exact H.
+    + apply at_break_bind_s. intros [? ?] _. exact I.
+    + apply at_break_bind_s. intros [? ?] _. exact I.
+    + apply at_break_bind_s. intros [? ?] _. exact I.
+    + (* a try: a break of its body, a handler or the else, kept by a finally that ends normally; or the finally's *)
+      set (J := join (bks A body) (join (bksh A hs) (match fst (rss A body) with None => None | Some Ab => bks Ab orelse end))).
+      apply at_break_bind. intros r Er.
+      assert (Hr : at_break J (Ok r) /\ grows st (fst (res_state r))).
+      { revert Er. pose proof (IHss A st h body HA) as Hb. pose proof (IHbs A st h body HA) as Hbb.
+        destruct (exec_stmts p opq fuel st h body) as [r0 | | | |]; try (intros Er; discriminate Er).
+        destruct Hb as [[Hg Hn] _].
+        destruct r0 as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in Hg, Hn; intros Er; simpl in Er.
+        - destruct Hn as (Ab & Eb & HAb). pose proof (IHss Ab st1 h1 orelse HAb) as Ho. pose proof (IHbs Ab st1 h1 orelse HAb) as Hob.
+          rewrite Er in Ho, Hob. destruct Ho as [[Hg2 _] _]. split; [| eauto with fr].
+          unfold J. rewrite Eb. apply at_break_r. apply at_break_r. exact Hob.
+        - injection Er as <-. split; [apply at_break_l; exact Hbb | exact Hg].
+        - injection Er as <-. split; [exact I | exact Hg].
+        - injection Er as <-. split; [exact I | exact Hg].
+        - destruct (find_handler x hs) as [hb |] eqn:Ef; [| injection Er as <-; split; [exact I | exact Hg]].
+          destruct (find_handler_in x hs hb Ef) as (cs & Hin). pose proof (assigned_grows _ _ _ HA Hg) as HA1.
+          pose proof (IHss A st1 (set_cur h1 x) hb HA1) as Hh. pose proof (IHbs A st1 (set_cur h1 x) hb HA1) as Hhb.
+          rewrite Er in Hh, Hhb. destruct Hh as [[Hg2 _] _]. split; [| eauto with fr].
+          unfold J. apply at_break_r. apply at_break_l. exact (bksh_in A hs cs hb _ Hin Hhb). }
+      destruct Hr as [Hr Hg]. destruct (res_state r) as [st1 h1] eqn:Es. simpl in Hg.
+      pose proof (IHss A st1 h1 fin (assigned_grows _ _ _ HA Hg)) as Hf. pose proof (IHbs A st1 h1 fin (assigned_grows _ _ _ HA Hg)) as Hfb.
+      apply at_break_bind. intros rf Erf. rewrite Erf in Hf, Hfb. destruct Hf as [[Hgf _] _].
+      destruct rf as [st2 h2 | st2 h2 | | |]; try exact I; [| apply at_break_r, Hfb].
+      destruct r as [| st0 h0 | | |]; try exact I. simpl in Es, Hgf. injection Es as -> ->.
+      apply at_break_l. destruct Hr as (B & E & HB). exists B. split; [exact E | exact (assigned_grows _ _ _ HB Hgf)].
+    + exists A. split; [reflexivity | exact HA].
+  - (* and of a statement list *)
+    intros A st h ss HA. destruct ss as [| s ss]; simpl; [exact I |].
+    pose proof (IHs A st h s HA) as Hs. pose proof (IHb A st h s HA) as Hb.
+    destruct (exec_stmt p opq fuel st h s) as [r | | | |]; simpl; try exact I. destruct Hs as [[Hg Hn] _].
+    destruct r as [st1 h1 | st1 h1 | | |]; simpl in Hn; try exact I.
+    + destruct Hn as (A' & -> & HA'). apply at_break_r, IHbs, HA'.
+    + destruct (fst (rs A s)) as [A' |]; [apply at_break_l |]; exact Hb.
 Qed.
 
 (** A call ends only with an exception its callee's claim allows: one of its classes, or a
@@ -924,7 +1085,7 @@ Theorem raises_sound fuel f vs h x h' :
   call p opq fuel f vs h = Exn x h' -> handles (claims f) x = true.
 Proof.
   intro E. apply handles_covers.
-  destruct (raises_all fuel) as (_ & _ & _ & _ & Hc). specialize (Hc f vs h). rewrite E in Hc. exact Hc.
+  destruct (raises_all fuel) as (_ & _ & _ & _ & Hc & _). specialize (Hc f vs h). rewrite E in Hc. exact Hc.
 Qed.
 
 (** In particular a function whose claim has no [UnboundLocalError] (nor [NameError], ...) never

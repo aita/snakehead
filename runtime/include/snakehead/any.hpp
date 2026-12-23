@@ -241,7 +241,17 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* wher
     return static_cast<T*>(a.object());
 }
 
-// dict.hpp's key_args: a KeyError's (key,), boxed.
+// dict.hpp's key_args: a KeyError's (key,), boxed. A union's: the member it holds.
+template <class... Ts>
+Object* key_args(const std::variant<Ts...>& key)
+{
+    return std::visit([](const auto& x) -> Object* {
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return key_args(Any());
+        else
+            return key_args(x);
+    }, key);
+}
 template <class K>
 Object* key_args(const K& key)
 {
@@ -379,8 +389,10 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // str(e) and repr(e) of an exception, by CPython's rules from its args (BaseException's and
 // KeyError's __str__, BaseException's __repr__), and the same of an exception or None. A value
 // in args is shown as CPython shows it for None, bool, int, float, str, list, dict and an
-// exception; an object of another class as object.__repr__ does, with its address: a __repr__ of
-// its own is not called (the runtime cannot reach it through the box).
+// exception (by its class's own __str__ or __repr__ where it has one, whose raise is left
+// pending: Effects.exception_texts names those methods); an object of another class as
+// object.__repr__ does, with its address: a __repr__ of its own is not called (the runtime cannot
+// reach it through the box).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
@@ -389,6 +401,14 @@ str format_exception(const BaseException* e);
 // each exception class that defines __str__, a function calling it, beside its descriptor.
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
+// str(e) and repr(e) by the object's class: its own __str__ (__repr__) where it has one, called as
+// any function of the program is (its raise goes on); by its args otherwise. For a use whose
+// static class has none, a class below it, maybe in a module that imports the use's, having one.
+SNAKEHEAD_RAISES str exception_own_str(BaseException* e);
+SNAKEHEAD_RAISES str exception_own_repr(BaseException* e);
+SNAKEHEAD_RAISES inline str exception_own_str_or_none(BaseException* e) { return e != nullptr ? exception_own_str(e) : str("None"); }
+SNAKEHEAD_RAISES inline str exception_own_repr_or_none(BaseException* e) { return e != nullptr ? exception_own_repr(e) : str("None"); }
 // str(e) as the report of an uncaught exception and the traceback module write it: the class's
 // own __str__ where it has one (registered), "<exception str() failed>" when that raises;
 // exception_str otherwise (traceback._safe_string).

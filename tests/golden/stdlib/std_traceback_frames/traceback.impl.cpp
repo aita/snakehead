@@ -60,52 +60,40 @@ namespace snk::traceback {
 // the linecache.
 //
 // Snakehead: only line is taken (keyword-only); no lookup_line or locals.
-void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
-                         std::monostate> lineno, snakehead::str name, std::variant<snakehead::str,
-                         std::monostate> line)
+SNK_SMALL void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
+                                   std::monostate> lineno, snakehead::str name,
+                                   std::variant<snakehead::str, std::monostate> line)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(lineno), decltype(name), decltype(line),
+    this->filename = snakehead::stored<snakehead::str>(this, filename);
+    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(lineno), decltype(line),
               std::variant<snakehead::str, std::monostate>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, lineno);
-    snakehead::shadow::root<2>(snk_roots_, name);
-    snakehead::shadow::root<3>(snk_roots_, line);
-    this->filename = snakehead::stored<snakehead::str>(this, filename);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
-    snakehead::shadow::root<1>(snk_roots_, lineno);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    snakehead::shadow::root<2>(snk_roots_, name);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-    snakehead::shadow::root<4>(snk_roots_, text);
+    snakehead::shadow::root<2>(snk_roots_, line);
+    snakehead::shadow::root<3>(snk_roots_, text);
     if (line.index() != 1) {
         // L111: text = line.split("\n", 1)[0].strip()
         snakehead::list<snakehead::str> tmp_1 = (*std::get_if<0>(&line)).split("\n", 1);
-        snakehead::shadow::root<5>(snk_roots_, tmp_1);
-        snakehead::shadow::root<3>(snk_roots_, line);
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, line);
         SNK_CHECK(111);
-        snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
+        snakehead::shadow::root<3>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, tmp_1[0].strip()});
-        snakehead::shadow::unroot<5>(snk_roots_);
     } else if (lineno.index() != 1) {
-        snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
+        snakehead::shadow::root<3>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, ""});
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     this->line = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, text);
-    snakehead::shadow::root<4>(snk_roots_, text);
-    snakehead::shadow::root<0>(snk_roots_, this);
 }
 
 // L116: def __eq__(self, other: object) -> bool:
 // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
-bool FrameSummary::eq_(FrameSummary* other)
+SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
 {
     if (!true) {
         return false;
@@ -114,11 +102,11 @@ bool FrameSummary::eq_(FrameSummary* other)
 }
 
 // L123: def __repr__(self) -> str:
-snakehead::str FrameSummary::repr_()
+SNK_SMALL snakehead::str FrameSummary::repr_()
 {
     snakehead::Unrooted unrooted_;
-    return snakehead::format("<FrameSummary file ", filename, ", line ", union_text_(lineno),
-                             " in ", name, ">");
+    return snakehead::format("<FrameSummary file ", filename, ", line ",
+                             ::snk::traceback::union_text_(lineno), " in ", name, ">");
 }
 
 void FrameSummary::trace_fields(snakehead::Tracer& t) const
@@ -144,21 +132,21 @@ namespace snk::traceback {
 
 // L49: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
-snakehead::str _tb_name(snakehead::Traceback* tb)
+SNK_SMALL snakehead::str _tb_name(snakehead::Traceback* tb)
 {
     return snakehead::traceback_name(tb);
 }
 
 // L55: def _tb_filename(tb: TracebackType, /) -> str:
 // The entry's file, as tracebacks name it.
-snakehead::str _tb_filename(snakehead::Traceback* tb)
+SNK_SMALL snakehead::str _tb_filename(snakehead::Traceback* tb)
 {
     return snakehead::traceback_filename(tb);
 }
 
 // L61: def _tb_source(tb: TracebackType, /) -> str:
 // The entry's source line, stripped; "" where the build has no source for it.
-snakehead::str _tb_source(snakehead::Traceback* tb)
+SNK_SMALL snakehead::str _tb_source(snakehead::Traceback* tb)
 {
     return snakehead::traceback_source(tb);
 }

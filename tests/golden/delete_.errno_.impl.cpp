@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::delete_::errno_ {
 
 // L1: def code() -> int:
-snakehead::Int code()
+SNK_SMALL snakehead::Int code()
 {
     static constexpr snakehead::Function fn_{"code", "delete/errno.py", 1};
     SNK_FRAME(snakehead::Int);

@@ -239,7 +239,7 @@ and cls_row w
     { cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
       compared; host_export; cmod; two_phase; init_skipped; skips_base_init; maybe_unset; tparams; targs; origin; deq; dorder;
       dhash; drepr; dfields; classvars; subclasses; dinit; dnoinit; ordered; hashed; ckind; dslots; dstr; dstr_used; dfmt;
-      dfmt_used } : json =
+      dfmt_used; cself; selfty; moved; finals } : json =
   let kind = match ckind with
     | CKPlain -> node "plain" []
     | CKNamedTuple -> node "named_tuple" []
@@ -258,7 +258,11 @@ and cls_row w
            ("default_format", opt (meth w) dfmt); ("default_format_used", bool dfmt_used); ("fields_done", bool fields_done);
            ("printed", bool printed); ("compared", bool compared); ("ordered", bool ordered); ("hashed", bool hashed);
            ("host_export", bool host_export); ("two_phase", bool two_phase); ("init_skipped", bool init_skipped);
-           ("skips_base_init", bool skips_base_init); ("maybe_unset", list str maybe_unset) ]
+           ("skips_base_init", bool skips_base_init); ("maybe_unset", list str maybe_unset);
+           ("is_self", bool cself); ("self_type", opt (cls w) selfty);
+           ("class_values", list (fun (n, v) -> obj [ ("name", str n); ("variable", str v) ]) moved); ("final_names", list str finals);
+           ("object_values", list str (List.filter_map (fun (f : field) ->
+                if Hashtbl.mem instance_attributes (cmod, cname, f.fname) then Some f.fname else None) fields)) ]
 
 and field w f : json = entry w w.fields field_row f
 
@@ -302,7 +306,8 @@ and meth_row w
                          ("setter", opt (meth w) (Hashtbl.find_opt host_setters h.cpp)) ]) in
   obj ([ ("name", str mname); ("class", cls w mcls); ("loc", loc mloc) ] @ signature w msig
           @ [ ("doc", opt str mdoc) ] @ definition mast
-          @ [ ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
+          @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files mcls.cmod) mname mloc.line));
+              ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
               ("instances", list (fun (ts, m) -> obj [ ("type_args", list (ty w) ts); ("method", meth w m) ]) mmono);
               ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) mraises);
               ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", block w mbody) ])
@@ -314,7 +319,8 @@ and func_row w
       captures_self; fmod; fcname; mono } : json =
   obj ([ ("name", str name); ("module", str fmod); ("cpp_name", opt str fcname); ("loc", loc floc_) ] @ signature w fsig
           @ [ ("yields", opt (ty w) generator); ("doc", opt str fdoc) ] @ definition fast
-          @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name name floc_.line));
+          @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files fmod) name floc_.line));
+              ("exceptions_pass", bool (Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files fmod) ~default:"", floc_)));
               ("host", opt (fun h -> obj (extern h)) host); ("captures", list (var w) captures);
               ("captures_self", opt (cls w) captures_self);
               ("instances", list (fun (ts, f) -> obj [ ("type_args", list (ty w) ts); ("function", func w f) ]) mono);
@@ -483,6 +489,7 @@ and bkind w : bkind -> json =
   | JobSubmit -> node "job_submit" []
   | JobOp n -> op "job_op" n
   | ExecutorNew -> node "executor_new" []
+  | ClassObject c -> node "class_object" [ ("class", cls w c) ]
   | Reflect (n, t) -> node "reflect" [ ("name", str n); ("of", opt (ty w) t) ]
 
 (* -- statements -------------------------------------------------------------------------- *)
@@ -557,7 +564,7 @@ let rec index_of p i = function [] -> failwith "Hirjson: the root is not among t
 
 (* The text: a line for each key, and for each entry of a table, so that two versions of a
    program compare line by line. [source]: the file it was compiled from, as given. *)
-let to_string ~source ({ name = pname; root; modules } : program) =
+let to_string ~source ({ name = pname; root; modules } as p : program) =
   let by_loc n (l : loc) = Hashtbl.hash (n, l.line, l.col) in
   let w = {
     classes = table (fun c -> by_loc c.cname c.cloc); enums = table (fun e -> by_loc e.ename e.eloc);
@@ -585,6 +592,9 @@ let to_string ~source ({ name = pname; root; modules } : program) =
   key false "declared_classes" (list (cls w) (List.rev !all_classes));
   key false "protocol_params" (rows (fun n -> obj [ ("name", str n); ("class", cls w (Hashtbl.find protocol_tvars n)) ])
                                  (sorted_keys protocol_tvars));
+  key false "called_by_c" (opt (list (func w)) (if Semantic.Ffi.may_call_back () then
+                                                 Some (List.filter (fun (f : Hir.func) -> Semantic.Ffi.called_by_c f.fmod f.name) (program_funcs p))
+                                               else None));
   key false "default_ne" (list (fun (c, m) -> obj [ ("class", cls w c); ("method", meth w m) ]) !ne_defaults);
   key false "tuple_orders" (rows (fun (md, c, m) -> obj [ ("module", str md); ("class", str c); ("method", str m) ])
                               (sorted_keys nt_order_used));

@@ -5,20 +5,25 @@ $init: noraise; may allocate: line 8 allocates a list
 [flaky.py]
 check: may raise Flaky; may allocate: line 7 appends to a list, which can allocate
 $init: may raise Flaky; may allocate: line 3 calls $init, which allocates a list (line 8)
+[late.py]
+longest: may raise ValueError; may allocate: line 9 allocates a list
+count: may raise ValueError; may allocate: line 13 calls longest, which allocates a list (line 9)
+$init: noraise; may allocate: line 5 allocates a list
 [initorder.py]
 Box.__init__: noraise; noalloc
-Box.show: noraise; may allocate: line 33 allocates a str
+Box.show: noraise; may allocate: line 34 allocates a str
 Box.count: noraise; noalloc
 Point.__init__: noraise; noalloc
-Point.__eq__: noraise; may allocate: line 44 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Point.__eq__: noraise; may allocate: line 45 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
 Point.__hash__: noraise; noalloc
 helper: noraise; noalloc
 no_later: noraise; noalloc
-load: may raise Flaky; may allocate: line 79 calls $init, which calls $init, which allocates a list (line 8)
+load: may raise Flaky; may allocate: line 80 calls $init, which calls $init, which allocates a list (line 8)
+late_count: may raise ValueError; may allocate: line 86 calls $init, which allocates a list (line 5)
 log: noraise; noalloc
-main: may raise KeyError, Flaky; may allocate: line 91 calls Box.show, which allocates a str (line 33)
-$init: may raise ValueError, KeyError, IndexError, Flaky; may allocate: line 15 calls $init, which allocates a list (line 8)
-$start: may raise ValueError, KeyError, IndexError, Flaky; may allocate: line 89 calls $init, which calls $init, which allocates a list (line 8)
-lambda (line 21): noraise; may allocate: line 21 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-lambda (line 54): noraise; noalloc
-lambda (line 58): noraise; noalloc
+main: may raise KeyError, Flaky, ValueError; may allocate: line 101 calls Box.show, which allocates a str (line 34)
+$init: may raise ValueError, KeyError, IndexError, Flaky; may allocate: line 16 calls $init, which allocates a list (line 8)
+$start: may raise ValueError, KeyError, IndexError, Flaky; may allocate: line 99 calls $init, which calls $init, which allocates a list (line 8)
+lambda (line 22): noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 55): noraise; noalloc
+lambda (line 59): noraise; noalloc

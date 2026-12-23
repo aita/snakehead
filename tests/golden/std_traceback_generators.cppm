@@ -25,10 +25,11 @@ struct Guard : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L27: def __enter__(self) -> "Guard":
-    Guard* enter_();
+    SNK_SMALL Guard* enter_();
 
     // L30: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(const snakehead::Descriptor*, snakehead::BaseException*, snakehead::Traceback* tb);
+    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                         snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -42,7 +43,7 @@ struct BadEnter : snakehead::Object {
     BadEnter* enter_();
 
     // L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };

@@ -65,7 +65,7 @@ struct Base : snakehead::Object {
     virtual bool ne_(snakehead::Any other);
 
     // L15: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L18: def __hash__(self) -> int:
     virtual snakehead::Int hash_();
@@ -84,10 +84,10 @@ struct Sub : Base {
     static const snakehead::Descriptor descriptor;
 
     // L27: def __eq__(self, other: Any) -> bool:
-    bool eq_(snakehead::Any other) override;
+    SNK_SMALL bool eq_(snakehead::Any other) override;
 
     // L31: def __hash__(self) -> int:
-    snakehead::Int hash_() override;
+    SNK_SMALL snakehead::Int hash_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -100,7 +100,7 @@ struct Ne : Base {
     static const snakehead::Descriptor descriptor;
 
     // L36: def __ne__(self, other: Any) -> bool:
-    bool ne_(snakehead::Any other) override;
+    SNK_SMALL bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -121,10 +121,10 @@ struct Left : snakehead::Object {
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L46: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     // L49: def __eq__(self, other: Any) -> bool:
-    bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -170,10 +170,10 @@ struct Entry : snakehead::Object {
 };
 
 // L67: def same(x: Base, y: Base) -> bool:
-bool same(Base* x, Base* y);
+SNK_SMALL bool same(Base* x, Base* y);
 
 // L71: def differ(x: Base, y: Base) -> bool:
-bool differ(Base* x, Base* y);
+SNK_SMALL bool differ(Base* x, Base* y);
 
 // L75: def main() -> None:
 void main();

@@ -34,7 +34,7 @@ inline snakehead::str MODE{};
 inline snakehead::Int VAL{};
 
 // L36: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

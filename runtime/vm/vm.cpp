@@ -224,18 +224,25 @@ struct AnyKey {
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
+void check_key(const AnyKey& k);
+inline void check_lookup(const AnyKey&) {}
 std::string repr_text(const AnyKey& k);
 snakehead::Any key_any(Word w);
 // a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
 inline snakehead::Any box(const AnyKey& k) { return key_any(k.w); }
 // sets of dynamic code (dynamic.inc)
 bool is_set_object(const Object* o);
+bool is_frozenset_object(const Object* o);
 Word executor_new(bool given, std::int64_t workers);
 Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
-Word box_as(Word v, const Image* im, std::uint32_t t);
-bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out);
+// member: into a union of typed code, where a tuple's list stays the same list
+Word box_as(Word v, const Image* im, std::uint32_t t, bool member = false);
+// w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
+// typed one, held as it is
+bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 std::string set_text(Object* s);
+[[noreturn]] void throw_key(Word key);
 bool sets_equal(Object* a, Object* b);
 std::int64_t set_used(Object* s);
 int dview_kind(const Object* o);
@@ -466,14 +473,18 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                                         // members' name and value consts
                               T_VIEW,   // a typed dict's keys(), values() or items() view (b: 0, 1, 2), an object of
                                         // one word, the dict (of type a): read as the dict is now
-                              T_TYPE    // a type object: its Descriptor's address (static, or of the image's
+                              T_TYPE,   // a type object: its Descriptor's address (static, or of the image's
                                         // classes: no heap object)
+                              T_KIND = 19 // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
+                                        // whatever types (18: in the image, an Any with its members)
 };
 
 struct TypeDesc {
     TypeTag tag;
     std::uint32_t a = 0, b = 0;        // LIST, TUPOF: elem; DICT: key, value; CLASS: classref; OPT: inner; ENUM
-    std::vector<std::uint32_t> items;  // TUPLE; ENUM (name, value) const pairs
+    std::vector<std::uint32_t> items;  // TUPLE; ENUM (name, value) const pairs; ANY: the types of its
+                                       // list, dict and tuple members, for a union that may hold a
+                                       // typed dict, whose words are no Anys (none: any Any)
     std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
 };
 
@@ -515,6 +526,7 @@ struct Func {
     std::string_view shown;  // as a traceback shows it
     std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string_view file;
+    bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
     // code can pass, or a method's self): a dynamic call converts and boxes by them. (Read where
@@ -619,6 +631,7 @@ struct VClass {
     Func* str_ = nullptr;
     bool dataclass_repr = false;   // the generated __repr__ (a dataclass's, or its subclass's): repr_fields
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
+    bool dataclass_order = false;  // the generated __lt__ and the others: eq_fields in order
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
@@ -957,10 +970,16 @@ Object* new_object(VClass* c)
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
+// (and as many for the functions that count no depth: Func::uncounted)
+#define SNAKEHEAD_VM_FRAME_ROOM (2 * SNAKEHEAD_VM_FRAMES)
 #else
 #define SNAKEHEAD_VM_REGISTERS 512   /* 4 KiB: the RP2040's budget (section 4.3) */
 #define SNAKEHEAD_VM_FRAMES 64
 #endif
+#endif
+
+#if !defined(SNAKEHEAD_VM_FRAME_ROOM)
+#define SNAKEHEAD_VM_FRAME_ROOM SNAKEHEAD_VM_FRAMES
 #endif
 
 Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss, left out of the scan: trace_register_file
@@ -1002,8 +1021,9 @@ struct Frame {
     void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
 #endif
 };
-Frame frames[SNAKEHEAD_VM_FRAMES];
+Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
 int nframes = 0;
+bool too_deep(const Func* f);
 
 // The register file is a root the VM traces itself (docs/design/moving_gc.md, 4.5), left out of
 // the conservative scan: each frame's typed registers by their types, every other register in use
@@ -1456,8 +1476,9 @@ Word exception_with_cause(Word* a)
     return a[0];
 }
 
-std::int64_t py_hash(Word w, const char* as);   // dynamic.inc
+std::int64_t hash_builtin(Word w);   // dynamic.inc
 std::string exc_repr(BaseException* e);
+std::string exc_own_text(BaseException* e, bool to_str);
 
 // vars(), hasattr(), getattr(), getattr() with a default, setattr() by name (op 0 to 4)
 void reflect_native(int op, Word* a, Word* r);
@@ -2158,6 +2179,7 @@ const NativeEntry native_table[] = {
         else
             *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), a[2])
                        : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1])); NE},
+    {"dict.no_key", NV(x) throw_key(a[0]); NE},   // (the key an Any)
     {"dict.popitem", NV(x)   // (d, the tuple's type): the last item, removed
         Object* t = new_tuple(2, tref_of(native_image, static_cast<std::uint32_t>(iv(a[1]).value())));
         if (is_dict_s(a[0].p)) {
@@ -2191,6 +2213,12 @@ const NativeEntry native_table[] = {
         if (a[0].i == 0)
             snakehead::free_var_unbound(as_str(a[1]).text().c_str(), a[2].i != 0);
         *r = wi(0); NE},
+    {"module_var", NV(x)   // (flag, name, module): AttributeError where the module's top has not set it
+        if (a[0].i == 0) {
+            const std::string text = "module '" + as_str(a[2]).text() + "' has no attribute '" + as_str(a[1]).text() + "'";
+            snakehead::raise_kind(snakehead::FaultKind::AttributeError, text.data(), text.size());
+        }
+        *r = wi(0); NE},
     {"dict.clear", NV(x)
         if (is_dict_s(a[0].p)) dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).clear();
         else dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).clear();
@@ -2215,7 +2243,7 @@ const NativeEntry native_table[] = {
                 raise_text<RuntimeError>("dictionary changed size during iteration");
                 return -1;
             }
-            std::int64_t i = iv(a[1]).value();
+            std::int64_t i = std::max(iv(a[1]).value(), static_cast<std::int64_t>(t.front));
             const auto size = static_cast<std::int64_t>(t.entries.size());
             while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
                 ++i;
@@ -2266,7 +2294,7 @@ const NativeEntry native_table[] = {
                           : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value()) != iv(a[1]).value())
             raise_text<RuntimeError>("dictionary changed size during iteration");
         *r = a[0]; NE},
-    {"hash", NV(x) *r = wi(py_hash(a[0], "hash() argument")); NE},
+    {"hash", NV(x) *r = wi(hash_builtin(a[0])); NE},
     {"object.field_set", NV(x) Word v; *r = wi(a[0].p != nullptr && read_field(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), &v) ? 1 : 0); NE},
     {"reflect.vars", NV(x) reflect_native(0, a, r); NE},
     {"reflect.hasattr", NV(x) reflect_native(1, a, r); NE},
@@ -2301,6 +2329,21 @@ const NativeEntry native_table[] = {
     {"type.ref", NV(x) *r = wp(const_cast<Descriptor*>(type_ref(iv(a[0]).value()))); NE},
     {"type.enum", NV(x) *r = wp(const_cast<Descriptor*>(enum_type_desc(native_image, static_cast<std::uint32_t>(iv(a[0]).value()), a[1]))); NE},
     {"type.of", NV(x) *r = wp(const_cast<Descriptor*>(snakehead::type_of(a[0].p))); NE},
+    // isinstance(o, C) of a generic class C: o's class or one above it is an instance of C, a class
+    // of its name and module
+    {"type.generic", NV(x)
+        bool found = false;
+        if (a[0].p != nullptr) {
+            const Descriptor* d = descriptor_of(a[0].p);
+            const auto named = [&](const Descriptor* k) {
+                return type_short_name(k) == as_str(a[1]).view() && k->module != nullptr && k->module == as_str(a[2]).view();
+            };
+            found = named(d);
+            for (std::uint32_t i = 0; i < d->depth && !found; i++)
+                found = named(d->display[i]);
+        }
+        *r = wi(found ? 1 : 0);
+        NE},
     {"tdesc.name", NV(x) *r = of_str(snakehead::type_attr_name(tdesc_of(a[0]))); NE},
     {"tdesc.module", NV(x) *r = of_str(snakehead::type_attr_module(tdesc_of(a[0]))); NE},
     {"tdesc.repr", NV(x) *r = of_str(snakehead::type_repr(tdesc_of(a[0]))); NE},
@@ -2364,6 +2407,8 @@ const NativeEntry native_table[] = {
         *r = wp(e); NE},
     {"exc.repr", NV(x) *r = of_str(str(std::string_view(exc_repr(static_cast<BaseException*>(a[0].p))))); NE},
     {"exc.repr_or_none", NV(x) *r = of_str(exception_repr_or_none(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.own_str", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), true)))); NE},
+    {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
@@ -2398,15 +2443,28 @@ Word call_function_pending(const Func* f, Word* args, std::uint32_t n);
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
 bool any_truth(Word w);
+inline std::int64_t tuple_size(const Object* o);
+// which of a union's named members (TypeDesc::items) the Any w holds: its type's index, or -1
+std::int64_t any_member(Word w, const Image* im, const TypeDesc& d);
+bool is_typed_dict(const Object* o, const Image* im, std::uint32_t t);
 int dunder_equal(Word a, Word b);
 int dunder_truth(Word w);
 const snakehead::gc::Type& gen_class_gctype();
 const snakehead::gc::Type& fn_class_gctype();
 
 Word from_any(const snakehead::Any& a);
+bool is_tuple_object(const Object* o);
 
-// str(e), or the inside of repr(e), where an argument is a list of the VM's own (a list of Anys,
-// which the runtime does not print): printed as the VM prints it, as BaseException.__str__
+// A list of Anys, a dict, a set, an object of a class of the program's: what the runtime does not print
+bool is_own_object(const Object* o)
+{
+    return o->type == &ListObject<Word>::gc_type || o->type == &VDictA::gc_type || is_dict_type_s(o->type) || is_dict_type_i(o->type)
+        || is_tuple_object(o)   // (one dynamic code made)
+        || (o->type->trace == trace_vobj && !is_instance(o, &BaseException::descriptor));
+}
+
+// str(e), or the inside of repr(e), where an argument is an object of the VM's own,
+// which the runtime does not print: printed as the VM prints it, as BaseException.__str__
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
@@ -2415,7 +2473,7 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
-        if (a.object() != nullptr && a.object()->type == &ListObject<Word>::gc_type)   // a list of Anys
+        if (a.object() != nullptr && is_own_object(a.object()))
             own = true;
     if (!own)
         return false;
@@ -2451,6 +2509,23 @@ std::string exc_repr(BaseException* e)
     return exception_repr(e).text();
 }
 
+// str(e) or repr(e) by the object's class (exc.own_str, exc.own_repr): its own method, whose raise
+// is left pending, or its args; of None too
+std::string exc_own_text(BaseException* e, bool to_str)
+{
+    if (e == nullptr)
+        return "None";
+    if (e->type->trace == trace_vobj) {
+        const Func* f = to_str ? class_of(e)->str_ : class_of(e)->repr;
+        if (f != nullptr) {
+            Word arg = wp(e);
+            const Word w = call_function(f, &arg, 1);
+            return snakehead::raised() ? std::string() : as_str(w).text();
+        }
+    }
+    return to_str ? exc_text(e) : exc_repr(e);
+}
+
 // The generated __repr__ and __eq__ read each field: one not set is CPython's AttributeError
 void unset_field_check(Object* o, const std::uint32_t* fields, std::size_t n)
 {
@@ -2481,15 +2556,21 @@ snakehead::str vm_exception_str(BaseException* e)
     return as_str(w);
 }
 
+// repr(e) of one whose script class has its own __repr__ (snakehead::exception_own_repr)
+snakehead::str vm_exception_repr(BaseException* e)
+{
+    Word arg = wp(e);
+    const Word w = call_function(class_of(e)->repr, &arg, 1);
+    if (snakehead::raised())
+        return snakehead::str("");
+    return as_str(w);
+}
+
 std::string object_text(Object* o, bool as_str)
 {
     // (a built-in exception's object too, which dynamic code holds: its type is no VClass's)
     if (is_instance(o, &BaseException::descriptor)) {
-        if (as_str && o->type->trace == trace_vobj && class_of(o)->str_ != nullptr) {   // its class's __str__
-            Word arg = wp(o);
-            return as_str_text(call_function(class_of(o)->str_, &arg, 1));
-        }
-        return as_str ? exc_text(static_cast<BaseException*>(o)) : exc_repr(static_cast<BaseException*>(o));
+        return exc_own_text(static_cast<BaseException*>(o), as_str);
     }
     const VClass* c = class_of(o);
     const Func* f = as_str && c->str_ != nullptr ? c->str_ : c->repr;
@@ -2600,6 +2681,9 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         if (is_dict_s(w.p)) {
             for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).items())
                 item(repr(k).text(), v);
+        } else if (w.p->type == &VDictA::gc_type) {   // (a dict of dynamic code whose values have a type to name)
+            for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).items())
+                item(text_of(k.w, im, d.a, false), v);
         } else {
             for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).items())
                 item(text_of(wI(k), im, d.a, false), v);
@@ -2645,14 +2729,25 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         return s + "])";
     }
     case T_EXC:
-        return as_str_ ? exc_text(static_cast<BaseException*>(w.p)) : exc_repr(static_cast<BaseException*>(w.p));
+        return exc_own_text(static_cast<BaseException*>(w.p), as_str_);
     case T_CLASS:
         if (w.p == nullptr)
             return "None";
         return object_text(w.p, as_str_);
     case T_GEN: return gen_text(w.p);
     case T_FUNC: return fn_text(w.p);
-    case T_ANY: return any_text(w, as_str_);
+    case T_ANY:
+        if (const std::int64_t m = any_member(w, im, d); m >= 0) {
+            const TypeDesc& md = im->types[static_cast<std::size_t>(m)];
+            if (md.tag != T_TUPOF)
+                return text_of(w, im, static_cast<std::uint32_t>(m), false);
+            std::string s = "(";   // (tuple[T, ...] held as a tuple of Anys)
+            const std::int64_t n = tuple_size(w.p);
+            for (std::int64_t i = 0; i < n; i++)
+                s += (i > 0 ? ", " : "") + text_of(fields_of(w.p)[i], im, md.a, false);
+            return s + (n == 1 ? ",)" : ")");
+        }
+        return any_text(w, as_str_);
     }
     return "?";
 }
@@ -2793,11 +2888,26 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
             }
             return true;
         };
+        if (a.p->type == &VDictA::gc_type)
+            return same(dict<AnyKey, Word>::of_object(static_cast<VDictA*>(a.p)), dict<AnyKey, Word>::of_object(static_cast<VDictA*>(b.p)));
         if (is_dict_s(a.p))
             return same(dict<str, Word>::of_object(static_cast<VDictS*>(a.p)), dict<str, Word>::of_object(static_cast<VDictS*>(b.p)));
         return same(dict<Int, Word>::of_object(static_cast<VDictI*>(a.p)), dict<Int, Word>::of_object(static_cast<VDictI*>(b.p)));
     }
-    case T_ANY: return any_equal(a, b);
+    case T_ANY:
+        if (const std::int64_t m = any_member(a, im, d); m >= 0 && any_member(b, im, d) == m) {
+            const TypeDesc& md = im->types[static_cast<std::size_t>(m)];
+            if (md.tag != T_TUPLE && md.tag != T_TUPOF)
+                return equal(a, b, im, static_cast<std::uint32_t>(m));
+            const std::int64_t n = tuple_size(a.p);
+            if (n != tuple_size(b.p))
+                return false;
+            for (std::int64_t i = 0; i < n; i++)
+                if (!equal(fields_of(a.p)[i], fields_of(b.p)[i], im, md.tag == T_TUPOF ? md.a : md.items[static_cast<std::size_t>(i)]))
+                    return false;
+            return true;
+        }
+        return any_equal(a, b);
     default: return a.p == b.p;
     }
 }
@@ -3276,6 +3386,24 @@ inline bool is_list_object(const Object* o)
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || o->type == &VDictA::gc_type; }
 
+// whether o is a dict of the storage a dict of type t has (by its keys: strs, or ints)
+bool is_typed_dict(const Object* o, const Image* im, std::uint32_t t)
+{
+    return im->types[im->types[t].a].tag == T_STR ? is_dict_type_s(o->type) : is_dict_type_i(o->type);
+}
+
+std::int64_t any_member(Word w, const Image* im, const TypeDesc& d)
+{
+    if (d.items.empty() || any_kind(w) != A_OBJ)
+        return -1;
+    for (const std::uint32_t t : d.items) {
+        const TypeTag tag = im->types[t].tag;
+        if (tag == T_DICT ? is_dict_object(w.p) : tag == T_LIST ? is_list_object(w.p) : is_tuple_object(w.p))
+            return t;
+    }
+    return -1;
+}
+
 // a list's element i as an Any
 Word any_of_element(Object* o, std::int64_t i)
 {
@@ -3528,7 +3656,10 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
     case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
-    case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x); }
+    case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x, true); }
+    case T_KIND:
+        return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
+                              : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));
     case T_ANY: return true;
     default: return false;
     }
@@ -3594,14 +3725,14 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             *out = w;
             break;
         }
-        case T_DICT: ok = k == A_OBJ && is_dict_s(w.p); *out = w; break;
+        case T_DICT: ok = k == A_OBJ && is_typed_dict(w.p, im, what); *out = w; break;
         case T_ENUM:
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
                 ok = true;
                 *out = wI(std::int64_t{e->pos});
             }
             break;
-        case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out); break;   // (a tuple of Anys: a typed copy)
+        case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
         case T_ANY: ok = true; *out = w; break;
         default: break;
         }
@@ -4102,7 +4233,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 21)
+    if (r.u16() != 22)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4138,6 +4269,8 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         else if (d.tag == T_DICT) {
             d.a = r.u32();
             d.b = r.u32();
+        } else if (d.tag == T_KIND) {
+            d.a = r.u8();
         } else if (d.tag == T_VIEW) {
             d.a = r.u32();
             d.b = r.u32();
@@ -4153,6 +4286,14 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 d.items.push_back(r.u32());
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
+        } else if (d.tag == 18) {   // a union that may hold a typed dict: an Any with its members' types
+            d.tag = T_ANY;
+            const std::uint32_t n = r.u32();
+            for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
+                d.items.push_back(r.u32());
+                if (d.items.back() >= nt)
+                    r.error = "a union's member type out of range";
+            }
         }
         im->types.push_back(d);
     }
@@ -4179,6 +4320,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_");
         f->qualname = r.ztext();
         f->file = r.ztext();
         const std::uint32_t defline = r.u32();
@@ -4416,8 +4558,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             }
             c->vtable.push_back(f);
         }
-        if (!reprf.empty())
+        if (!reprf.empty()) {
             c->repr = find_named(linker.funcs, reprf);
+            if (c->exception && c->repr != nullptr)
+                snakehead::register_exception_repr(c->descp, vm_exception_repr);
+        }
         if (!strf.empty()) {
             c->str_ = find_named(linker.funcs, strf);
             if (c->exception && c->str_ != nullptr)
@@ -5244,11 +5389,26 @@ void reflect_native(int op, Word* a, Word* r)
         snakehead::detail::raise_no_attribute(o, n.c_str());
 }
 
+// Whether a frame for f more passes the recursion limit: those of functions the compiler made
+// (functools.cache's lookup, C in CPython) count for nothing.
+[[gnu::noinline, gnu::cold]] bool past_limit(const Func* f)
+{
+    if (nframes >= SNAKEHEAD_VM_FRAME_ROOM)
+        return true;
+    if (f->uncounted)
+        return false;
+    int counted = 0;
+    for (int i = 0; i < nframes; i++)
+        counted += frames[i].fn->uncounted ? 0 : 1;
+    return counted >= SNAKEHEAD_VM_FRAMES;
+}
+bool too_deep(const Func* f) { return nframes >= SNAKEHEAD_VM_FRAMES && past_limit(f); }
+
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
 SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, ResumeMode mode = M_NEXT)
 {
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + f->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(f) || base + f->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         return false;
     }
@@ -5797,7 +5957,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             Word* base = R + fr->fn->nregs;   // above the resumer's registers
-            if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+            if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
                 raise_recursion();
                 return {false, {}};
             }
@@ -6052,7 +6212,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         case BOX: L_BOX: {
             const std::uint32_t t = *ip++;
-            R[a] = box_as(R[opB(ins)], im, t);
+            R[a] = box_as(R[opB(ins)], im, t, opC(ins) != 0);
             break;
         }
         case ANYIS: L_ANYIS: {
@@ -6414,7 +6574,7 @@ void close_dropped_gen(GenObj* g)
         return;
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
         || (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
         finish_gen(g);   // no room to run its cleanups
         return;
@@ -6612,7 +6772,7 @@ int resume(std::uint64_t gen, std::uint64_t* out)
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     if (c_stack_low())
         return -1;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         return -1;
     }

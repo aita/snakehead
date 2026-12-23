@@ -78,7 +78,7 @@ void main()
     snakehead::tuple_of<snakehead::str> snk_u_5 = snakehead::to_tuple(d.keys_view().list());
     snakehead::shadow::root<6>(snk_roots_, snk_u_5);
     snakehead::shadow::safe_point();
-    snakehead::set<snakehead::str> tmp_2 = snakehead::set_of(d.keys_view().list());
+    snakehead::set<snakehead::str> tmp_2 = snakehead::set_of_keys(d.keys_view().list());
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
@@ -110,7 +110,6 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, ks);
     snakehead::shadow::safe_point();
     d.set("z", 9);
-    snakehead::shadow::safe_point();
     snakehead::print(ks, d.keys_view().list());
     snakehead::shadow::root<11>(snk_roots_, ks);
     snakehead::shadow::unroot<0>(snk_roots_);

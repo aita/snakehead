@@ -24,7 +24,7 @@ struct Temp : snakehead::Object {
     double c{};
 
     // L34: def __init__(self, c: float) -> None:
-    void init_(double c);
+    SNK_SMALL void init_(double c);
 
     // L37: def kelvin(self) -> float:
     double kelvin();

@@ -172,6 +172,8 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
+    ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # classes below another module's, declared after its functions are checked
     ("subclassed", "tests/modules/subclassed/main.py", "tests/modules/subclassed/main.py", []),
     # a module beside the program shadows the standard one of that name, but not for the
@@ -210,6 +212,16 @@ PROGRAMS += [
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # reflect.find_type of another module's classes, their methods by name, get_type_hints across modules
     ("finder", "tests/modules/finder/finder.py", "tests/modules/finder/finder.py", []),
+    # decorators of another module, and a function another module decorates
+    ("decorated", "tests/modules/decorated/decorated.py", "tests/modules/decorated/decorated.py", []),
+    # a function on the line of another module's decorator, in a traceback
+    ("decorplaces", "tests/modules/decorplaces/decorplaces.py", "tests/modules/decorplaces/decorplaces.py", []),
+    # a decorated method that overrides one of another module's class of the same name
+    ("methmain", "tests/modules/methmain/methmain.py", "tests/modules/methmain/methmain.py", []),
+    # cached functions of another module: called, cache_info(), cache_clear()
+    ("cachemain", "tests/modules/cachemain/cachemain.py", "tests/modules/cachemain/cachemain.py", []),
+    # cached and decorated methods of classes A (method B_c) and A_B (method c)
+    ("sepmain", "tests/modules/sepmain/sepmain.py", "tests/modules/sepmain/sepmain.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)
@@ -224,6 +236,8 @@ PROGRAMS += [
     # a module's call of its own function beside an imported module's function of the same
     # name taking the same class (C++ argument-dependent lookup found both)
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
+    # a union of another module's classes, printed in both modules
+    ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
     ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),
@@ -240,6 +254,14 @@ PROGRAMS += [
     # a constrained generic class's combinations used from another module: MSVC's module form
     # linked none of their explicit specialisations
     ("constrained", "tests/modules/constrained/constrained.py", "tests/modules/constrained/constrained.py", []),
+    # class methods inherited from another module's class, whose cls(...) makes this module's classes
+    ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
+    # classes deriving from another module's generic classes
+    ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
+    # class constants another module's subclasses give other values, read in the base's methods
+    ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
+    ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
+    ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):
@@ -258,7 +280,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
 # `global` by another module's call, a copy made by an import inside a generator, and a read from
 # another module while only the read module is still initialising
 PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.py", [])
-             for d in ("early", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
+             for d in ("early", "classread", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
                        "globalset", "fncopy", "solo", "threeway", "paramdefault")]
 # an exception raised in a generic function (inline in the cycle's unit) of each module of a cycle:
 # the traceback's line comes from that module's section of the unit's source map
@@ -276,7 +298,7 @@ RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 
 @functools.cache
 def clang_major(cc: str) -> int:
-    """The major version of a --cc clang[=PATH] toolchain, 0 for another: from clang 19 the
+    """The major version of a --cc clang[=PATH] toolchain, 0 for another: with clang 19 and 20 the
     runtime module is attached to the global module, and RUNTIME_HEADER_HOSTS build in the
     module form, with no note (docs/hosts.md)."""
     if cc.split("=")[0] != "clang":
@@ -436,6 +458,53 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
+    "nan_elements_dynamic": (
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError nan\n"
+        "KeyError nan\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError (1, nan)\n"
+        "KeyError (1, nan)\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError 2.5\n"
+        "KeyError 2.5\n"
+        "2\n"
+        "1\n"
+        "1 1\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n"
+        "ValueError: cannot use a nan as a dict key or a set element\n",
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError nan\n"
+        "KeyError nan\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError (1, nan)\n"
+        "KeyError (1, nan)\n"
+        "False none gone False False\n"
+        "2 1\n"
+        "KeyError 2.5\n"
+        "KeyError 2.5\n"
+        "2\n"
+        "1\n"
+        "1 1\n"
+        "2\n"
+        "1\n"
+        "1 1\n"
+        "2\n"
+        "1\n"
+        "1 1\n",
+    ),
 }
 
 # The same on WebAssembly only (SPEC.md 8.1 item 3): the recursion limit there is 200, a depth
@@ -449,7 +518,7 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
 # The programs whose recursion goes past that limit on purpose, deeper than 200 and not as deep
 # as 1000: on WebAssembly they end with RecursionError (its exception and report are the known
 # difference; their stdout and exit status are still compared).
-KNOWN_WASM_DEPTH = {"rep_deep_leg"}
+KNOWN_WASM_DEPTH = {"functools_cache_depth", "rep_deep_leg"}
 
 
 def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
@@ -485,6 +554,18 @@ def default_toolchains() -> list[str]:
 # function end the C++ compiler thinks reachable, a tautological comparison
 # --gc-mini's default arena: the Pico's 128 KiB, doubled for 64-bit pointers
 MINI_ARENA = 256 << 10
+
+# Programs that --store-entry does not run, and why. T7's store entry puts what a module's variable
+# holds into the shared space, whose objects have no identity number yet (gc::identity(); with
+# threads, SPEC.md 5.3).
+STORE_ENTRY_NOT_RUN: dict[str, str] = {
+    "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
+}
+
+# Programs that --stress does not run, and why
+STRESS_NOT_RUN: dict[str, str] = {
+    "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+}
 
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
@@ -588,6 +669,12 @@ def main() -> int:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
             continue
+        if args.store_entry and program in STORE_ENTRY_NOT_RUN:
+            rows.append(f"| {program} | | not run with the store entry: {STORE_ENTRY_NOT_RUN[program]} | | | |")
+            continue
+        if args.stress and program in STRESS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
+            continue
         needs = needs_python(py_file)
         if needs is not None and sys.version_info < needs:
             # a program of a newer CPython's API (heapq's max-heap functions, 3.14): the oracle's
@@ -627,9 +714,9 @@ def main() -> int:
                     sys.stderr.write(b.stdout + b.stderr)
                 continue
             if not headers and program in RUNTIME_HEADER_HOSTS and b.returncode == 0 \
-                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (clang_major(cc) < 19):
+                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (clang_major(cc) not in (19, 20)):
                 ok = False
-                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if clang_major(cc) < 19 else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
+                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if clang_major(cc) not in (19, 20) else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
                 continue
             if b.returncode != 0:
                 ok = False

@@ -107,18 +107,18 @@ struct FrameSummary : snakehead::Object {
     // the linecache.
     //
     // Snakehead: only line is taken (keyword-only); no lookup_line or locals.
-    void init_(snakehead::str filename, std::variant<snakehead::Int, std::monostate> lineno,
-               snakehead::str name, std::variant<snakehead::str,
-               std::monostate> line = std::variant<snakehead::str,
-               std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void init_(snakehead::str filename, std::variant<snakehead::Int,
+                         std::monostate> lineno, snakehead::str name, std::variant<snakehead::str,
+                         std::monostate> line = std::variant<snakehead::str,
+                         std::monostate>{std::in_place_index<1>});
 
     // L116: def __eq__(self, other: object) -> bool:
     // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
     // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
-    bool eq_(FrameSummary* other);
+    SNK_SMALL bool eq_(FrameSummary* other);
 
     // L123: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -133,15 +133,15 @@ namespace snk::traceback {
 
 // L49: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
-snakehead::str _tb_name(snakehead::Traceback* tb);
+SNK_SMALL snakehead::str _tb_name(snakehead::Traceback* tb);
 
 // L55: def _tb_filename(tb: TracebackType, /) -> str:
 // The entry's file, as tracebacks name it.
-snakehead::str _tb_filename(snakehead::Traceback* tb);
+SNK_SMALL snakehead::str _tb_filename(snakehead::Traceback* tb);
 
 // L61: def _tb_source(tb: TracebackType, /) -> str:
 // The entry's source line, stripped; "" where the build has no source for it.
-snakehead::str _tb_source(snakehead::Traceback* tb);
+SNK_SMALL snakehead::str _tb_source(snakehead::Traceback* tb);
 
 }  // namespace snk::traceback
 

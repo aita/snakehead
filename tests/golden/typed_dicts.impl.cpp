@@ -158,7 +158,7 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
                                               snakehead::object_offset_of<Shelf>};
 
 // L25: def describe(m: Movie) -> str:
-snakehead::str describe(Movie* m)
+SNK_SMALL snakehead::str describe(Movie* m)
 {
     static constexpr snakehead::Function fn_{"describe", "typed_dicts.py", 25};
     SNK_FRAME(snakehead::str);
@@ -185,7 +185,7 @@ snakehead::str describe(Movie* m)
 }
 
 // L31: def make(title: str) -> Movie:
-Movie* make(snakehead::str title)
+SNK_SMALL Movie* make(snakehead::str title)
 {
     static constexpr snakehead::Function fn_{"make", "typed_dicts.py", 31};
     SNK_FRAME(Movie*);
@@ -231,7 +231,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, describe_2);
     SNK_CHECK(39);
     snakehead::print(n, describe_2, snakehead::has_key(n, 1), !snakehead::has_key(n, 1),
-                     union_text_(snakehead::has_key(n, 1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                     ::snk::typed_dicts::union_text_(snakehead::has_key(n, 1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
                      snakehead::has_key(n, 1) ? n->year : snakehead::Int(0));
     snakehead::shadow::root<7>(snk_roots_, describe_2);
     snakehead::shadow::root<6>(snk_roots_, n);
@@ -251,9 +251,8 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, n);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
-    snakehead::print(n, union_text_(snk_u), tmp_1->year + 1);
+    snakehead::print(n, ::snk::typed_dicts::union_text_(snk_u), tmp_1->year + 1);
     snakehead::shadow::root<6>(snk_roots_, n);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -274,7 +273,6 @@ void main()
     snakehead::shadow::safe_point();
     Movie* alias = late;
     alias->title = snakehead::stored<snakehead::str>(alias, "Later");
-    snakehead::shadow::safe_point();
     snakehead::print(late->title, late->title);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -303,7 +301,6 @@ void main()
     SNK_CHECK(54);
     snk_u_1.append(make_1);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::print(shelf, snakehead::len(shelf->movies));
     snakehead::shadow::root<12>(snk_roots_, shelf);
     snakehead::shadow::unroot<12>(snk_roots_);

@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 6**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -50,6 +50,11 @@ Whoever changes the format raises `Format.version` and describes the new version
 
 - Version 1: the first.
 - Version 2: the document has `type_arguments`.
+- Version 3: a method has `traceback_name`, as a function.
+- Version 4: `called_by_c`.
+- Version 5: a function has `exceptions_pass`.
+- Version 6: `typing.Self`, and what a class body binds. Of a class: `is_self`, `self_type`, `class_values`,
+  `final_names`, `object_values`; the built-in `class_object`.
 
 ## The document
 
@@ -59,7 +64,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `2` |
+| `version` | `6` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -68,6 +73,7 @@ line; that layout is no part of the format.
 | `reflects` | whether the program reflects at all (then classes keep member tables) |
 | `declared_classes` | every class the program's modules and host stubs declare, in order (closed world) |
 | `protocol_params` | `{name, class}`: a type parameter the compiler made for a parameter of a Protocol type, and the Protocol |
+| `called_by_c` | [function]?: the functions C calls (`@ffi.def_extern()` of `snakehead.ffi`), or `null` where no module the program imports declares any (`extern "Python"`): then no call of C runs the program's code |
 | `default_ne` | `{class, method}`: a class with object's `__ne__` that a `__ne__` below it overrides, and the first such method |
 | `tuple_orders` | `{module, class, method}`: the order methods (`"lt_"`...) of NamedTuples that are used |
 | `type_arguments` | the classes the program gives as type arguments, the last met first: what a value of a type parameter may be, whose `__eq__` and `__repr__` generic code may run |
@@ -101,7 +107,8 @@ name is an entry of a table, and is named by its index there, an integer from 0.
 - **bits:** a float64's bits, 16 hexadecimal digits: `"3ff0000000000000"` is 1.0. Beside it, `text` is
   the literal as written.
 - **place** (the key `loc` and others): `[line, column, end line, end column]`, lines from 1, columns in
-  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place.
+  bytes of UTF-8 from 0, as CPython's `ast` has them. `[0,0,0,0]` is no place. In code the compiler
+  copies (a decorator's wrapper, in each function it is on) the k-th copy's columns have k * 100000 more.
 - **`X?`** is X or `null`; **`[X]`** a list of X.
 
 ## Modules
@@ -181,6 +188,11 @@ module, assigned by its `init`.
 | `two_phase` | bool | allocated whole, then its `__init__` runs |
 | `init_skipped`, `skips_base_init` | bool | a subclass's `__init__` may skip this class's; this class's may skip its base's |
 | `maybe_unset` | [str] | its fields a read may find not set (AttributeError) |
+| `is_self` | bool | this is `typing.Self` in the class `origin`: the class itself in C++ and in the VM |
+| `self_type` | class? | the class's Self (an entry whose `is_self` is true), where the program names it |
+| `class_values` | [{`name`, `variable`}] | what its body binds to more than a number: the module's variable or constant that holds it, by name |
+| `final_names` | [str] | the names of its body that are `Final` |
+| `object_values` | [str] | its fields that its body binds too: an object that has none reads the class's |
 
 ### `fields`
 
@@ -226,11 +238,12 @@ up: the compiler finds them again when it compiles a document (and with `--analy
 
 A function also has `module`: str (`""` for a host's); `cpp_name`: str?, its C++ name where that is not made from
 `name`; `yields`: type?, a generator's element type; `traceback_name`: str?, the name tracebacks show in
-place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
+place of its own; `exceptions_pass`: bool, a `@contextmanager` function none of whose handlers around its
+`yield` stops an exception, so that a `with` of a call of it swallows nothing; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
-A method also has `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
+A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
 `host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
 the attribute is stored.
 
@@ -388,6 +401,7 @@ The operations, with their arguments in order where they are not Python's:
 | `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.narrow` |
 | `dynamic` | `name`: str | an operation of dynamic code on Anys: `add`, `lt`, `truth`, `call`, `getitem`..., or with the attribute after a colon, `getattr:NAME`, `callmethod:NAME` |
 | `dynamic_to` | `of`: type | an Any of dynamic code where this type is expected, or TypeError |
+| `class_object` | `class`: class | the class as the receiver of its static and class methods (`C.m()`): an object no `__init__` ran on |
 | `executor_new`, `job_submit` | — | the executor, the function (`func_ref`), its arguments |
 | `job_op` | `name`: `result`, `done`, `shutdown` | |
 | `reflect` | `name`: str; `of`: type? | `snakehead::reflect::NAME` |
@@ -418,7 +432,9 @@ argument is `{name, annotation, loc}` (`annotation`: syntax?). A constant is `in
   it chose), the record of inferred hints, the warnings (they were given when the program was checked).
 - **The analyses' results outside the HIR**: which objects live in their function's frame, the
   side-effect levels, the ranges of ints. The compiler computes them again from the document.
-- **The project**: the entry point, host sources and libraries, C code generated for cffi build files.
+- **The project**: the entry point, host sources and libraries, C code generated for cffi build files
+  and their cdefs: a program that uses `snakehead.ffi` is written and analysed, but the C++ made
+  from its document lacks the C functions' declarations.
 
 ## Size and time
 
@@ -468,8 +484,8 @@ version.
    decorator named `property`), `factory_syntax`, `tags_syntax`, `metadata_syntax`. Checked forms would let a reader
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
-   `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
-   `declared_classes`, `protocol_params`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
+   `init`, `rebound`, `flag`, `traceback_name`, `exceptions_pass`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
+   `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.
 10. **The lowering reads the source text**: for comments, and `Decls.guard_call_line` parses it again for the

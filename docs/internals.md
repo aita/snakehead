@@ -7,8 +7,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | Path | What |
 |---|---|
 | `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3) |
+| `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
+| `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
 | `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
+| `compiler/lib/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
 | `compiler/lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
@@ -23,6 +26,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/builtin_facts.ml` | each built-in's facts (`Builtins.info_of`, a `Hir.builtin_info`): how C++ calls it (a function, a method of the first argument, a form of the lowering's), whether it faults, what it allocates, its effect level, whether it writes its receiver, what it does with its arguments; the checker attaches them to every call and every later pass reads them there |
 | `compiler/lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
 | `compiler/lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
+| `compiler/lib/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value, or one the program assigns, becomes a hidden variable of the module |
 | `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
@@ -67,7 +71,8 @@ is the compiler's bug, `snakehead: error: internal error: ...`.
   expression, statements before a comparison chain's later operand or a constant, `yield from`
   or `await` in a finally clause a generator runs without suspending, a with target used after
   the block, a closure in a generic method, a generator local named as a member of its struct,
-  `__exit__` parameters other than `(exc_type, exc, tb)` or using more than `exc`.
+  an `__exit__` that does not take `(exc_type, exc, tb)`, a `super().__exit__()` given an object
+  its C++ has no pointer for.
 - `Restrictions.entry_point`, by the driver before it lowers a program with a generated main:
   the entry point (`snakehead check` accepts a module without one).
 
@@ -157,6 +162,11 @@ python tests/corpus_test.py --stress                # the shadow stack on (SNAKE
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
 python tests/runtime_test.py [--sanitize | --tsan] [--store-entry]  # the runtime's C++ tests (tests/runtime); --store-entry
                                                     # also runs store_entry.cpp's containers and its raw-store control
+python tests/int_fuzz_test.py [--release] [--count N] [--seed S]  # int arithmetic of random programs against CPython (docs/design/integers.md section 9)
+python tests/memory_test.py                         # the peak memory of loops that make and drop 1 MB a step, each way a value is made
+python tests/memory_rounds_test.py                  # the peak memory of programs that make one large object after another
+python bench/host_frames/speed.py [--update]        # instructions a frame of loads a host drives, against stored figures and the
+                                                    # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--no-modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
 python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked

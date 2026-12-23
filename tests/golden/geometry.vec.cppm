@@ -36,18 +36,18 @@ struct Vec {
     double y;
 
     // L14: def __add__(self, o: "Vec") -> "Vec":
-    Vec operator+(const Vec& o) const;
+    SNK_SMALL Vec operator+(const Vec& o) const;
 
     // L17: def scaled(self, k: float) -> "Vec":
-    Vec scaled(double k) const;
+    SNK_SMALL Vec scaled(double k) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L21: def dot(a: Vec, b: Vec) -> float:
-double dot(const Vec& a, const Vec& b);
+SNK_SMALL double dot(const Vec& a, const Vec& b);
 
 // L25: def is_zero(v: Vec) -> bool:
-bool is_zero(const Vec& v);
+SNK_SMALL bool is_zero(const Vec& v);
 
 }  // namespace snk::geometry::vec

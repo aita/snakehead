@@ -21,7 +21,7 @@ struct P : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     // L3: def __init__(self, x):
-    void init_(snakehead::Any x);
+    SNK_SMALL void init_(snakehead::Any x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -38,7 +38,7 @@ inline snakehead::Any t{};
 inline snakehead::Any d{};
 
 // L11: def make(t, v):
-snakehead::Any make(snakehead::Any t, snakehead::Any v);
+SNK_SMALL snakehead::Any make(snakehead::Any t, snakehead::Any v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -61,12 +61,12 @@ inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
     {"x", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->x; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<P*>(o)->x = v; }},
 };
 inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), a[0]))); }};
+inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), a[0]))); }, 0, nullptr, 0};
 inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Q_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), a[0]))); }};
+inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Q_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), a[0]))); }, 0, nullptr, 0};
 inline const bool snk_dyn_Q_registered_ = snakehead::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_type_values

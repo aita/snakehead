@@ -27,10 +27,10 @@ struct Manager : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L49: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L52: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -78,16 +78,16 @@ snakehead::Int finally_after_return(snakehead::Int k);
 snakehead::Int with_after_return(snakehead::Int k);
 
 // L64: def chained(a: int, b: int) -> bool:
-bool chained(snakehead::Int a, snakehead::Int b);
+SNK_SMALL bool chained(snakehead::Int a, snakehead::Int b);
 
 // L69: def keyed(a: int, b: int) -> dict[int, int]:
-snakehead::dict<snakehead::Int, snakehead::Int> keyed(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::dict<snakehead::Int, snakehead::Int> keyed(snakehead::Int a, snakehead::Int b);
 
 // L76: def tupled(a: int, b: int) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> tupled(snakehead::Int a, snakehead::Int b);
+SNK_SMALL std::pair<snakehead::Int, snakehead::Int> tupled(snakehead::Int a, snakehead::Int b);
 
 // L81: def aliased(k: int) -> list[int]:
-snakehead::list<snakehead::Int> aliased(snakehead::Int k);
+SNK_SMALL snakehead::list<snakehead::Int> aliased(snakehead::Int k);
 
 // L91: def stored(k: int) -> list[int]:
 snakehead::list<snakehead::Int> stored(snakehead::Int k);
@@ -107,7 +107,7 @@ snakehead::Int captured(snakehead::Int k);
 snakehead::list<snakehead::Int> counts(snakehead::Int k);
 
 // L117: def squares(a: int, b: int) -> int:
-snakehead::Int squares(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int squares(snakehead::Int a, snakehead::Int b);
 
 // L121: def shrinking(k: int) -> list[int]:
 snakehead::list<snakehead::Int> shrinking(snakehead::Int k);
@@ -119,7 +119,7 @@ snakehead::Int inplace(snakehead::Int n);
 snakehead::Int fib(snakehead::Int n);
 
 // L162: def moved_then_read(k: int, flag: bool) -> int:
-snakehead::Int moved_then_read(snakehead::Int k, bool flag);
+SNK_SMALL snakehead::Int moved_then_read(snakehead::Int k, bool flag);
 
 // L171: def moved_in_loop(n: int) -> int:
 snakehead::Int moved_in_loop(snakehead::Int n);
@@ -131,7 +131,7 @@ snakehead::Int moved_then_break(snakehead::Int n);
 snakehead::Int declared_in_loop(snakehead::Int n);
 
 // L203: def divided(k: int) -> int:
-snakehead::Int divided(snakehead::Int k);
+SNK_SMALL snakehead::Int divided(snakehead::Int k);
 
 // L210: def divided_by_zero(k: int) -> str:
 snakehead::str divided_by_zero(snakehead::Int k);

@@ -138,7 +138,8 @@ struct Roots : Frame {
     static void trace_roots(const Frame* f, Tracer& t) noexcept
     {
         const Roots* r = static_cast<const Roots*>(f);
-        std::apply([&](const auto&... s) { (s.trace_slot(t), ...); }, r->slots);
+        // (a list, not a fold over the comma: clang nests that one's brackets, 256 at most)
+        std::apply([&](const auto&... s) { [[maybe_unused]] const int each[] = {(s.trace_slot(t), 0)...}; }, r->slots);
     }
 };
 

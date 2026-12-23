@@ -25,13 +25,13 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L22: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L25: def get(self, i: int) -> int:
-    snakehead::Int get(snakehead::Int i);
+    SNK_SMALL snakehead::Int get(snakehead::Int i);
 
     // L29: def twice(self, i: int) -> int:
-    snakehead::Int twice(snakehead::Int i);
+    SNK_SMALL snakehead::Int twice(snakehead::Int i);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

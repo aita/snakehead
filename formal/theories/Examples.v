@@ -657,3 +657,18 @@ Proof. vm_compute. reflexivity. Qed.
 
 Example union_members : subb (TUnion [TClass 0; TNone]) (TOptional 0) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(** [while True: x = n; if n < 5: break; n //= 2], then [return x]: only the [break] leaves the
+    loop, and [x] is assigned there ([n] is local 0, [x] 1). With [break] before the assignment
+    [x] may be unassigned after it; and without a [break] nothing comes after the loop. *)
+Definition halve (body : list stmt) : func :=
+  {| fparams := [TInt]; fextra := [TInt]; fret := TInt; fbody := [While (Bool true) body; Return (Some (Local 1))] |}.
+Definition leave : stmt := If (Compare Lt (Local 0) (Int 5)) [Break] [].
+Definition half : stmt := Assign 0 (Arith FloorDiv (Local 0) (Int 2)).
+
+Example break_after : Raises.func_raises_ok [[]] 0 (halve [Assign 1 (Local 0); leave; half]) = true.
+Proof. reflexivity. Qed.
+Example break_before : Raises.func_raises_ok [[]] 0 (halve [leave; Assign 1 (Local 0); half]) = false.
+Proof. reflexivity. Qed.
+Example no_way_out : Raises.func_raises_ok [[]] 0 (halve [half]) = true.
+Proof. reflexivity. Qed.

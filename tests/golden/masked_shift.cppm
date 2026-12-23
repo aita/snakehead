@@ -32,26 +32,26 @@ struct Rng : snakehead::Object {
     snakehead::Int state_{};
 
     // L16: def __init__(self, seed: int) -> None:
-    void init_(snakehead::Int seed);
+    SNK_SMALL void init_(snakehead::Int seed);
 
     // L19: def next(self) -> int:
-    snakehead::Int next();
+    SNK_SMALL snakehead::Int next();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: def masked(x: int, n: int) -> list[int]:
-snakehead::list<snakehead::Int> masked(snakehead::Int x, snakehead::Int n);
+SNK_SMALL snakehead::list<snakehead::Int> masked(snakehead::Int x, snakehead::Int n);
 
 // L32: def calls(log: list[int], v: int) -> int:
-snakehead::Int calls(snakehead::list<snakehead::Int> log, snakehead::Int v);
+SNK_SMALL snakehead::Int calls(snakehead::list<snakehead::Int> log, snakehead::Int v);
 
 // L37: def mods(a: int, b: int) -> list[int]:
-snakehead::list<snakehead::Int> mods(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::list<snakehead::Int> mods(snakehead::Int a, snakehead::Int b);
 
 // L41: def lowest(a: int, b: int) -> list[int]:
 // With the lowest int, which has no negation.
-snakehead::list<snakehead::Int> lowest(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::list<snakehead::Int> lowest(snakehead::Int a, snakehead::Int b);
 
 // L46: def main() -> None:
 void main();

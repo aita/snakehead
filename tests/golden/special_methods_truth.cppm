@@ -25,7 +25,7 @@ struct A : snakehead::Object {
     snakehead::Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def __len__(self) -> int:
     virtual snakehead::Int snk_u_ZuZulen_Zu();
@@ -39,19 +39,19 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
 
     // L15: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu() override;
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: def pick(a: A | None) -> int:
-snakehead::Int pick(A* a);
+SNK_SMALL snakehead::Int pick(A* a);
 
 // L25: def loud(a: A) -> A:
-A* loud(A* a);
+SNK_SMALL A* loud(A* a);
 
 // L30: def opt(d: deque[int] | None) -> str:
-snakehead::str opt(::snk::collections::deque<snakehead::Int>* d);
+SNK_SMALL snakehead::str opt(::snk::collections::deque<snakehead::Int>* d);
 
 // L49: int
 struct lambda_closure_0 {

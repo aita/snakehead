@@ -42,20 +42,14 @@ snakehead::Int k(snakehead::Int v)
 }
 
 // L15: def k2(v: int) -> int:
-snakehead::Int k2(snakehead::Int v)
+SNK_SMALL snakehead::Int k2(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"k2", "sort_key_fault.py", 15};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L16: return 1 // (v - 4)
     snakehead::Int floordiv_1{};
-    SNK_ROOTS(depth_.context(), decltype(v), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::root<1>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(1), v - 4, floordiv_1), 16);
-    snakehead::shadow::root<1>(snk_roots_, floordiv_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return floordiv_1;
 }
 
@@ -76,11 +70,9 @@ snakehead::str lambda_closure_1::operator()(snakehead::str v)
     SNK_ENTER();
     // L37: v + str(10 // (len(v) - 2)))
     std::int64_t floordiv64_1{};
+    SNK_REQUIRE(snakehead::floordiv64(10, snakehead::len(v).value() - 2, floordiv64_1), 37);
     SNK_ROOTS(depth_.context(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
-    SNK_REQUIRE(snakehead::floordiv64(10, snakehead::len(v).value() - 2, floordiv64_1), 37);
-    snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::shadow::safe_point();
     return v + snakehead::to_str(snakehead::Int(floordiv64_1));
 }
 

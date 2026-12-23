@@ -4,3 +4,5 @@ __pycache__/
 # Rocq's arithmetic tactics write these where they run
 .lia.cache
 .nia.cache
+# an image snakehead vm writes beside its program
+tests/**/*.shbc

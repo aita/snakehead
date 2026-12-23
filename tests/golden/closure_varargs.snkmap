@@ -10,12 +10,12 @@ f 21 31 8 f
 36 5 def outer(base: int) -> None:
 41 6 scale = base * 2
 42 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
-55 11 print(f(1))
-66 12 print(f(1, 2, 3, k=5))
-76 13 print(f(1, m="y"))
-86 14 xs = [4, 5]
-89 15 print(f(0, *xs))
-f 37 103 5 outer
-106 18 def main() -> None:
-111 19 outer(10)
-f 107 114 18 main
+54 11 print(f(1))
+65 12 print(f(1, 2, 3, k=5))
+75 13 print(f(1, m="y"))
+85 14 xs = [4, 5]
+88 15 print(f(0, *xs))
+f 37 102 5 outer
+105 18 def main() -> None:
+110 19 outer(10)
+f 106 113 18 main

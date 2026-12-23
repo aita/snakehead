@@ -174,6 +174,10 @@ type r = {
   variables : var table;
   constants : const table;
   places : (int, loc) Hashtbl.t;  (** the statements' places by id (Hir.module_.stmt_locs), one for the program *)
+  mutable shown : ((unit -> string) * string * int * string) list;
+      (** the functions and methods a traceback names otherwise: module (once the classes are
+          read), name, line, that name *)
+  mutable passing : (string * A.loc) list;  (** the functions with exceptions_pass, by module *)
 }
 
 let entry (t : 'a table) (make : json -> 'a) i =
@@ -280,7 +284,7 @@ and cls r j = entry r.classes (fun j ->
     let host = Option.map fst host in
     match own_class r ~name ~builtin ~host with
     | Some c -> c
-    | None -> { (Semantic.Context.builtin_class name None) with cloc = get o "loc" loc; cbuiltin = builtin; chost = host }) (int j)
+    | None -> { (Semantic.Context.builtin_class name None) with cloc = get o "loc" loc; cbuiltin = builtin; chost = host; cself = get o "is_self" bool }) (int j)
 
 and field r j = entry r.fields (fun j ->
     let o = peek j in
@@ -312,14 +316,17 @@ and meth r j = entry r.methods (fun j ->
       mast = definition o mname; mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = get o "noalloc" (opt loc);
       mnoraise = get o "noraise" (opt loc); munsafe = None; mhost = get o "host" (opt host); mmono = [] }) (int j)
 
+(* (a traceback's name is kept by its module's file, which the modules give, read last) *)
 and func r j = entry r.functions (fun j ->
     let o = peek j in
     let name = get o "name" str and floc_ = get o "loc" loc in
-    Option.iter (Hashtbl.replace Syntax.Ctxmgr.source_names (name, floc_.line)) (get o "traceback_name" (opt str));
+    let fmod = get o "module" str in
+    if get o "exceptions_pass" bool then r.passing <- (fmod, floc_) :: r.passing;
+    Option.iter (fun shown -> r.shown <- ((fun () -> fmod), name, floc_.line, shown) :: r.shown) (get o "traceback_name" (opt str));
     { name; floc_; fsig = signature r o; body = []; fdoc = get o "doc" (opt str); fast = definition o name;
       generator = get o "yields" (opt (ty r)); raises = []; fails = false; extern = get o "host" (opt (fun j -> obj j extern));
       noalloc = get o "noalloc" (opt loc); noraise = get o "noraise" (opt loc); unsafe = None; captures = []; captures_self = None;
-      fmod = get o "module" str; fcname = get o "cpp_name" (opt str); mono = [] }) (int j)
+      fmod; fcname = get o "cpp_name" (opt str); mono = [] }) (int j)
 
 and var r j = entry r.variables (fun j ->
     let o = peek j in
@@ -516,6 +523,7 @@ and bkind r j =
       | "job_submit" -> JobSubmit
       | "job_op" -> JobOp (name ())
       | "executor_new" -> ExecutorNew
+      | "class_object" -> ClassObject (get o "class" (cls r))
       | "reflect" -> Reflect (name (), get o "of" (opt (ty r)))
       | k -> unknown "built-in" k)
 
@@ -591,7 +599,7 @@ let fill_enum r (e : enum_) o =
   e.erepr <- get o "repr" (opt (func r))
 
 let fill_class r (c : cls) o =
-  made_from o [ "name"; "loc"; "builtin"; "host" ];
+  made_from o [ "name"; "loc"; "builtin"; "host"; "is_self" ];
   let cls = cls r and field = field r and meth = meth r in
   c.cmod <- get o "module" str;
   c.ckind <- get o "kind" (fun j -> node j (fun k o -> match k with
@@ -635,7 +643,11 @@ let fill_class r (c : cls) o =
   c.two_phase <- get o "two_phase" bool;
   c.init_skipped <- get o "init_skipped" bool;
   c.skips_base_init <- get o "skips_base_init" bool;
-  c.maybe_unset <- get o "maybe_unset" (list str)
+  c.maybe_unset <- get o "maybe_unset" (list str);
+  c.selfty <- get o "self_type" (opt cls);
+  c.moved <- get o "class_values" (list (fun j -> obj j (fun o -> (get o "name" str, get o "variable" str))));
+  c.finals <- get o "final_names" (list str);
+  List.iter (fun n -> Hashtbl.replace instance_attributes (c.cmod, c.cname, n) ()) (get o "object_values" (list str))
 
 let fill_field r (f : field) o =
   made_from o [ "name"; "type"; "loc"; "factory_syntax"; "init"; "repr"; "compare"; "hash"; "keyword_only"; "init_var"; "tags_syntax";
@@ -647,6 +659,7 @@ let fill_field r (f : field) o =
 
 let fill_method r (m : meth) o =
   made_from o [ "name"; "class"; "loc"; "params"; "result"; "doc"; "async"; "type_params"; "decorators"; "noalloc"; "noraise" ];
+  Option.iter (fun shown -> r.shown <- ((fun () -> m.mcls.cmod), m.mname, m.mloc.line, shown) :: r.shown) (get o "traceback_name" (opt str));
   get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
@@ -661,7 +674,7 @@ let fill_method r (m : meth) o =
 
 let fill_function r (f : func) o =
   made_from o [ "name"; "module"; "cpp_name"; "loc"; "params"; "result"; "yields"; "doc"; "async"; "type_params"; "decorators";
-                "traceback_name"; "host"; "noalloc"; "noraise" ];
+                "traceback_name"; "exceptions_pass"; "host"; "noalloc"; "noraise" ];
   f.captures <- get o "captures" (list (var r));
   f.captures_self <- get o "captures_self" (opt (cls r));
   f.mono <- get o "instances" (list (fun j -> obj j (fun o -> (get o "type_args" (list (ty r)), get o "function" (func r)))));
@@ -704,10 +717,11 @@ let module_ r j : module_ =
 
 (* The tables of one program (as Front.load_program resets them) *)
 let reset () =
-  Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars;
+  Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
-  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names;
+  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
+  Semantic.Ffi.reset ();
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
   Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None
 
@@ -728,7 +742,7 @@ let of_string s : string * program =
         { tname; rows; made = Array.make (Array.length rows) None; busy = Array.make (Array.length rows) false } in
       let r = { types = table "types"; builtins = table "builtins"; classes = table "classes"; enums = table "enums";
                 fields = table "fields"; functions = table "functions"; methods = table "methods"; variables = table "variables";
-                constants = table "constants"; places = Hashtbl.create 256 } in
+                constants = table "constants"; places = Hashtbl.create 256; shown = []; passing = [] } in
       let fill t get_ f = Array.iteri (fun i row ->
           let x = get_ r (`Int i) in
           within (Printf.sprintf "%s[%d]" t.tname i) (fun () -> obj row (f r x))) t.rows in
@@ -748,11 +762,15 @@ let of_string s : string * program =
       all_classes := List.rev (get o "declared_classes" (list cls));
       get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))) j));
+      Semantic.Ffi.read_called_by_c := Option.map (List.map (fun (f : Hir.func) -> (f.fmod, f.name))) (get o "called_by_c" (opt (list (func r))));
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
       get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
       Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
+      List.iter (fun (m, name, line, shown) ->
+          Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files (m ())) name line shown) r.shown;
+      List.iter (fun (m, at) -> Hashtbl.replace Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files m) ~default:"", at) ()) r.passing;
       let root = get o "root" (fun j -> match List.nth_opt modules (int j) with
           | Some m -> m
           | None | exception Invalid_argument _ -> bad "there is no module %d" (int j)) in

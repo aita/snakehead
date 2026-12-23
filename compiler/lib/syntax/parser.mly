@@ -67,9 +67,10 @@ let build_arguments l (ps : param list) =
   let vararg = ref None and kwonly = ref [] and kw_defaults = ref [] and kwarg = ref None in
   let seen_star = ref false in
   List.iter
-    (function
+    (fun p ->
+      if !kwarg <> None then raise (Diag.Error (l, "arguments cannot follow var-keyword argument"));
+      match p with
       | P_plain (a, d) ->
-        if !kwarg <> None then bad ();
         if !seen_star then (kwonly := a :: !kwonly; kw_defaults := d :: !kw_defaults)
         else begin
           args := a :: !args;
@@ -83,7 +84,7 @@ let build_arguments l (ps : param list) =
         args := []
       | P_star -> if !seen_star then bad () else seen_star := true
       | P_vararg a -> if !seen_star then bad () else (seen_star := true; vararg := Some a)
-      | P_kwarg a -> if !kwarg <> None then bad () else kwarg := Some a)
+      | P_kwarg a -> kwarg := Some a)
     ps;
   (* a bare `*` needs a keyword-only parameter after it *)
   if !seen_star && !vararg = None && !kwonly = [] then
@@ -468,6 +469,7 @@ handler:
 
 type_param:
   | n = NAME b = preceded(COLON, test)? { { tname = n; tbound = b; tloc = loc $startpos $endpos } }
+  | DSTAR n = NAME { { tname = "**" ^ n; tbound = None; tloc = loc $startpos $endpos } }   /* a ParamSpec */
 
 with_item:
   | e = test v = preceded(AS, star_target)?

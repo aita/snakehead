@@ -51,7 +51,8 @@ void Mem::init_(std::variant<Reg, std::monostate> base, snakehead::Int disp)
 // (the __repr__ @dataclass generates)
 snakehead::str Mem::repr_() const
 {
-    return snakehead::format("Mem(base=", union_repr_(base), ", disp=", disp, ")");
+    return snakehead::format("Mem(base=", ::snk::value_optional_fields::union_repr_(base),
+                             ", disp=", disp, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -62,7 +63,7 @@ bool Mem::eq_(const Mem* snk_h_other) const
 }
 
 // L20: def with_base(self, base: Reg | None) -> "Mem":
-Mem* Mem::with_base(std::variant<Reg, std::monostate> base)
+SNK_SMALL Mem* Mem::with_base(std::variant<Reg, std::monostate> base)
 {
     static constexpr snakehead::Function fn_{"with_base", "value_optional_fields.py", 20};
     SNK_FRAME(Mem*);
@@ -94,7 +95,7 @@ void Slot::init_(std::variant<Reg, std::monostate> reg)
 // (the __repr__ @dataclass generates)
 snakehead::str Slot::repr_() const
 {
-    return snakehead::format("Slot(reg=", union_repr_(reg), ")");
+    return snakehead::format("Slot(reg=", ::snk::value_optional_fields::union_repr_(reg), ")");
 }
 
 // (object.__str__: its __repr__)
@@ -116,21 +117,19 @@ const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "_
                                              snakehead::object_offset_of<Slot>};
 
 // L29: def describe(m: Mem) -> str:
-snakehead::str describe(Mem* m)
+SNK_SMALL snakehead::str describe(Mem* m)
 {
     static constexpr snakehead::Function fn_{"describe", "value_optional_fields.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(m));
-    snakehead::shadow::root<0>(snk_roots_, m);
     if (m->base.index() == 1) {
         return "no base";
     }
-    snakehead::shadow::safe_point();
     // L32: return "base " + str(m.base.num)
     SNK_REQUIRE(snakehead::holds_member<0>(m->base, "field 'base' of 'Mem'", "Reg", "Reg|NoneType"),
                 32);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), decltype(m));
+    snakehead::shadow::root<0>(snk_roots_, m);
     return "base " + snakehead::to_str((*std::get_if<0>(&m->base)).num);
 }
 
@@ -196,14 +195,11 @@ void main()
     snakehead::shadow::safe_point();
     // L45: print(s, s.reg is None)
     bool snk_h_print_arg1_45_4 = s->reg.index() == 1;
-    snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_45_4 = s->str_();
     snakehead::print(snk_h_print_text0_45_4, snk_h_print_arg1_45_4);
     snakehead::shadow::safe_point();
     s->reg = snakehead::stored<std::variant<Reg, std::monostate>>(s, std::variant<Reg,
                                                                   std::monostate>{std::in_place_index<0>, Reg{7}});
-    snakehead::shadow::root<5>(snk_roots_, s);
-    snakehead::shadow::safe_point();
     snakehead::print(s->str_());
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();

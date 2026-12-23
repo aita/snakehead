@@ -28,7 +28,7 @@ struct A : snakehead::Object {
     virtual bool ne_(snakehead::Any other);
 
     // L5: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L8: def __eq__(self, other: object) -> bool:
     virtual bool eq_(A* other);
@@ -43,13 +43,13 @@ struct B : A {
     snakehead::Int m{};
 
     // L15: def __init__(self, n: int, m: int) -> None:
-    void init_(snakehead::Int n, snakehead::Int m);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::Int m);
 
     // L19: def __eq__(self, other: object) -> bool:
     bool eq_(A* other) override;
 
     // L24: def __ne__(self, other: object) -> bool:
-    bool ne_(snakehead::Any other) override;
+    SNK_SMALL bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,7 +60,7 @@ struct C : B {
     static const snakehead::Descriptor descriptor;
 
     // L29: def __eq__(self, other: object) -> bool:
-    bool eq_(A* other) override;
+    SNK_SMALL bool eq_(A* other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -83,7 +83,7 @@ struct B2 : A2 {
     static const snakehead::Descriptor descriptor;
 
     // L49: def __eq__(self, other: object) -> bool:
-    bool eq_(A2* other) override;
+    SNK_SMALL bool eq_(A2* other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

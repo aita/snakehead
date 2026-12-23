@@ -1,0 +1,10 @@
+[../../stdlib/functools.py]
+[functools_cache_depth.py]
+_decorated_deep: may raise KeyError; may allocate: line 11 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$cached_deep: may raise KeyError; may allocate: line 7 makes an int that has no range (`$hits_deep` is a module variable), which may be a big int, which allocates
+$value_deep: may raise KeyError; may allocate: line 7 calls $cached_deep, which makes an int that has no range (`$hits_deep` is a module variable), which may be a big int, which allocates (line 7)
+deep: may raise KeyError; may allocate: line 7 calls $cached_deep, which makes an int that has no range (`$hits_deep` is a module variable), which may be a big int, which allocates (line 7)
+$info_deep: noraise; may allocate: line 7 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_deep: noraise; noalloc
+$init: may raise KeyError; may allocate: line 7 allocates a dict
+$start: may raise KeyError; may allocate: line 1 calls $init, which allocates a dict (line 7)

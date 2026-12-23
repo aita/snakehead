@@ -90,7 +90,7 @@ struct lambda_closure_5 {
 void main();
 
 // L74: def larger(a: int, b: int) -> int:
-snakehead::Int larger(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int larger(snakehead::Int a, snakehead::Int b);
 
 // L78: def range_list(n: int) -> list[int]:
 snakehead::list<snakehead::Int> range_list(snakehead::Int n);

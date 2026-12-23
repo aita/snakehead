@@ -7,9 +7,11 @@
 // functools: reduce.
 //
 // Not yet (COMPILER.md, Not yet): partial (its type is the function's minus the arguments given:
-// ParamSpec), cache, lru_cache, total_ordering and wraps (function and class decorators), and
+// ParamSpec), total_ordering (a class decorator), and
 // cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
 // type than the elements needs generic overloads: here the function takes two elements.
+// cache and lru_cache (Syntax.Memo), and @wraps(f) on a nested function (Syntax.Decorate), are the
+// compiler's own; CacheInfo is what cache_info() gives (CPython's functools._CacheInfo).
 //
 // reduce() is adapted from CPython 3.14's Lib/functools.py (its docstring from
 // Modules/_functoolsmodule.c) (written by Nick Coghlan, Raymond

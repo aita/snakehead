@@ -28,10 +28,10 @@ struct Vec {
     double y;
 
     // L18: def __add__(self, other: "Vec") -> "Vec":
-    Vec operator+(const Vec& other) const;
+    SNK_SMALL Vec operator+(const Vec& other) const;
 
     // L21: def scaled(self, k: float) -> "Vec":
-    Vec scaled(double k) const;
+    SNK_SMALL Vec scaled(double k) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,7 +45,7 @@ struct Body : snakehead::Object {
     snakehead::Int steps{};
 
     // L26: def __init__(self, pos: Vec, vel: Vec) -> None:
-    void init_(const Vec& pos, const Vec& vel);
+    SNK_SMALL void init_(const Vec& pos, const Vec& vel);
 
     // L31: @noalloc
     // L32: @noraise
@@ -53,7 +53,7 @@ struct Body : snakehead::Object {
     void step(double dt);
 
     // L40: def speed(self) -> float:
-    double speed();
+    SNK_SMALL double speed();
 
     // L43: def label(self) -> str:
     virtual snakehead::str label();
@@ -68,7 +68,7 @@ struct Rock : Body {
     static const snakehead::Descriptor descriptor;
 
     // L50: def label(self) -> str:
-    snakehead::str label() override;
+    SNK_SMALL snakehead::str label() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -76,7 +76,7 @@ struct Rock : Body {
 // L54: @noraise
 // L55: @noalloc
 // L56: def clamp(v: float, lo: float, hi: float) -> float:
-double clamp(double v, double lo, double hi);
+SNK_SMALL double clamp(double v, double lo, double hi);
 
 // L64: @noalloc
 // L65: def peak(xs: list[int], n: int) -> int:

@@ -388,6 +388,8 @@ let sub_ty (t : ty) =
 (* The class of the slice a HIR class stands for: an instance of a generic class's (Box[int],
    Box[T] where T is read as a type, Box in its own methods) is its copy *)
 let norm_cls (c : cls) : cls =
+  (* a class's typing.Self is the class *)
+  let c = if c.cself && c.targs = [] then generic_of c else c in
   let tys = match c.origin with
     | Some _ -> List.map sub_ty c.targs
     | None -> List.map (fun (p : Syntax.Ast.type_param) -> sub_ty (TVar p.tname)) c.tparams in
@@ -636,6 +638,12 @@ and element (t : ty) = match[@warning "-4"] t with
   | _ -> None
 
 (* Whether the slice has the type itself, not an abstract one *)
+(* Whether a test at run time tells the members of a union apart: not one of a type the slice has
+   no rules for, which may be anything there *)
+and told_apart env (t : ty) = match[@warning "-4"] sub_ty t with
+  | TUnion ts -> List.for_all (has_ty env) ts
+  | _ -> true
+
 and has_ty env t = not (whole_union (sub_ty t)) && match ty_in env (sub_ty t) with _ -> true | exception Outside _ -> false
 
 and ty_in env (t : ty) : F.ty =
@@ -762,6 +770,7 @@ let builtin_name (b : bkind) =
   | JobSubmit
   | JobOp _
   | ExecutorNew
+  | ClassObject _
   | Reflect _ -> "another built-in"
   | Dyn _ | DynTo _ -> "an operation of dynamic code"
 
@@ -849,6 +858,10 @@ let local env (ls : locals) (v : var) =
     ignore (ty env v.vty);
     let i = fresh_local ls v.vty in
     Hashtbl.add ls.tbl v.vid i;
+    (* what the alternatives of a | pattern capture: declared with a value in the C++, and read only
+       where one matched, by the compiler's word (its flag) *)
+    if env.opq > 0 && env.opq < 3 && Semantic.Context.Hidden.is_capture v.vname then
+      ls.pro <- ls.pro @ [ F.Assign (i, F.X (F.XOpaque (ty env v.vty, [], [], []), [])) ];
     ls.names <- (i, v.vname) :: ls.names;
     i
 
@@ -1327,6 +1340,9 @@ and expr_slice env ls (x : expr) : F.expr =
     if not (in_order order) then outside "arguments evaluated out of parameter order";
     F.Call (F.Ctor (cls_index env c, site), List.map (expr env ls) args)
   | Self -> (match ls.self with Some i -> F.Local i | None -> outside "self before its fields are set")
+  (* a constant, as the compiler folds it (`2**32`) *)
+  | Arith _ when x.ty = TInt && env.opq > 0 && !Syntax.Int_mode.bigint && Semantic.Types.const_big x <> None ->
+    F.Int (Z.of_string (Syntax.Bigint.to_string (Option.get (Semantic.Types.const_big x))))
   | Arith (op, a, b) when x.ty = TInt -> F.Arith (binop op, expr env ls a, expr env ls b)
   | Neg a when x.ty = TInt -> F.Neg (expr env ls a)
   | Not a -> F.Not (expr env ls a)
@@ -1460,8 +1476,9 @@ and expr_slice env ls (x : expr) : F.expr =
     F.X (F.XOpaque (ty env x.ty, [ ty env a.ty ], [], [ false ]), [ expr env ls a ])
   | ToUnion (_, a) | WidenUnion a -> ignore (ty env x.ty); expr env ls a
   (* a member read: the checker takes it from what the tests showed *)
-  | UnionGet (({ e = Local _; _ } as a), _) when has_ty env a.ty -> expr env ls a
+  | UnionGet (({ e = Local _; _ } as a), _) when has_ty env a.ty && told_apart env a.ty -> expr env ls a
   | UnionGet _ -> outside "a member read of a union other than a local's"
+  | IsInstance (a, _) when env.opq > 0 && not (told_apart env a.ty) -> outside "a test of a union with a member of a type outside the slice"
   | IsInstance (a, i) -> (
     match a.ty with
     | TUnion ts -> (

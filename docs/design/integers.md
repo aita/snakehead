@@ -971,6 +971,11 @@ heap (`bigint::add_into`: the result is computed into a separate buffer first, s
 that is the same cell, `s = s + s`, is read whole); the result is then the operand's own word,
 which `drop` keeps. So `s = s + p * i` in a loop takes no cell at all once `s`'s cell is
 large enough: the product's cell is the only one taken and it is given back.
+A result under half of the cell's room is copied to a cell of its own size instead, there and
+where a sum was written in a new cell: a list of small differences of large ints would hold
+every operand-sized cell otherwise (20,000 of `(b + i) - c` at 3,170 digits: 261 MB, now 13 MB).
+The cost is where a local goes up and down by much more than what stays in it (`x + big`, then
+`x - big`, at 317 digits): 13% more instructions.
 
 Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
@@ -1246,6 +1251,84 @@ one, is nearer `ints`. No game script exists to measure, and this note does not 
 What can be said: after C9a and before C9b a script pays for every operation on a plain `int`
 field; after C9b it pays where fields are left plain, and a claimed function may not leave
 them plain at all (point 17).
+## 9. What a program pays by default
+
+Measured on five loads a C++ host drives frame by frame (`bench/host_frames`: draws of a linear
+congruential generator, entities with int and float fields, a tile map in lists, object churn, a
+pool), clang 18, release, module form. The core of most is
+`self.state = (self.state * 1103515245 + 12345) & 0x7FFFFFFF; return self.state % n`, whose product leaves the small
+range and is masked back at once. 0.2 as it stood ran 1.3 to 3.6 times 0.1's instructions a frame;
+the figures now are at the end of the section.
+
+- **Low bits** (`Lexpr.low_mask`, `llow`). `E & m` with a constant `m` from 0 to 2**64 - 1, and `E % 2**k`, which is
+  `E & (2**k - 1)` for a negative `E` too, need only the low 64 bits of `E`; so does a conversion to a
+  fixed width (`u32(E)`). They are computed as a `std::uint64_t` that wraps. *Why it is exact*: the map
+  from an integer to its residue modulo 2**64 (its low 64 bits in two's complement) keeps `+`, `-`,
+  `*`, negation, `~`, `&`, `|`, `^` and `<<` by a constant: the residue of the result is the operation on the
+  residues, as addition and multiplication are defined modulo 2**64 and each result bit of a bitwise
+  operation comes from the operands' bits of the same place. `m` has no bit from the 64th on, so `E & m` reads the
+  residue alone. Nothing is asked of the operands' size: a small one gives its own bits, a big one's are
+  read out of line (`Int::low_bits`). `>>`, `//` and `%` need the bits above and are not passed through:
+  such an operand is computed whole, then its low bits read. The result, in `[0, m]`, is a machine integer
+  where `m` is below 2**63. Under `--assert-ranges` nothing is computed so. What the claims and
+  `--effects` say does not change: section 2's rules are the language's, this is the code
+  generator's. (Before, `u8(x)` of an `x` past 64 bits raised OverflowError instead of wrapping.)
+- **Slow paths out of line, one call each.** Link-time optimisation had put `from_i64`, an allocation and
+  its digits into every loop that makes an int of a machine integer. Every function of the library behind an
+  `Int` is now cold and never inlined, and takes the words themselves, so that no value needs an address.
+  A comparison's slow path is one call, not two; an owned operand's (`snakehead::own`, section 7) is `detail::own_op`,
+  where the fast path used to test each intermediate again for one to give back.
+- **Values known to be small** go into an `Int` with no test (`snakehead::small`, `Lexpr.int_value`, by section 2's
+  ranges), comparisons with one compare words, `len()` is always one, and the write barrier tests a value for
+  smallness before it asks for a mark. A list takes a machine integer as an index as it is. `// 2**k` is a shift.
+- **Small functions are inlined** (`compiler/lib/semantic/small.ml`, `SNK_SMALL`): the C++ compiler's inliner counts the
+  slow paths, which nearly never run, and refused `below` (285 against a limit of 225) and a tile's `at` (510) for
+  them. A function of at most 48 expressions and statements, those of the small functions it calls counted in it,
+  with no loop, guard or recursion, is marked always inline in an optimised build with clang (not on
+  WebAssembly, whose tracebacks read the engine's stack of functions). The programs
+  came out smaller than before all the same.
+- **Tried and left out: clang's `preserve_most`** on the slow paths, which would keep the hot code's
+  registers. It was worth 2% of the instructions at most, and clang 18.1.3 miscompiles it (x86-64, from `-O1`): 9 of 10 random
+  programs gave wrong results (`tests/int_fuzz_test.py --release`). A function that saves no register but makes a
+  call pads the stack with a `push`, and undoes it with `pop %rcx`, the shortest way to drop 8 bytes, as if `rcx`
+  were free: under `preserve_most` it is the caller's. Here `floordiv`, which only calls `divmod`, lost `a` of
+  `(a * 12345) & (a // k)`. Reduced (right at `-O0`; from `-O1` it prints what the stack held, not 10):
+
+  ```cpp
+  __attribute__((preserve_most, noinline)) long f(long a, long b) { __asm__ volatile(""); return a + b; }
+  __attribute__((preserve_most, noinline)) long g(long a, long b) { long r = f(a, b); __asm__ volatile(""); return r; }
+  __attribute__((noinline)) long caller(long a, long b, long c, long d) { return g(a, b) + d; }   // d is in rcx
+  int main() { printf("%ld (10 expected)\n", caller(1, 2, 3, 7)); }
+  ```
+
+- **Judged and not built: ranges of fields, parameters and results** over the whole program (`self.state` is always 0
+  to 2**31 - 1). A field would stay a word, so what a range saves on a read is its tag test: 2 of the 51 instructions of a
+  draw, the slow path being out of line. It would ask that no host stores into a script object's fields, a rule
+  there is none of today.
+- **Judged and not built: one test for a whole expression**, its slow path computing it again. Each operation's tag test
+  and overflow test are two predicted branches; what cost was the code behind them.
+
+**Tested** by `tests/cases/int_low_bits.py` and by random programs against CPython (`tests/int_fuzz_test.py`: values around
+0, 2**31, 2**32, 2**61 to 2**64 and 2**90, in both profiles).
+
+Instructions a frame (valgrind; `bench/host_frames/speed.py`) and the best of 7 runs' median frame, both as ratios to 0.1
+(37f125d0), clang 18, a shared 4-CPU Linux machine whose times move by a tenth:
+
+| load | before (instructions, time) | now | now, no frames or safe points | before, `--no-bigint`, no frames |
+|---|---|---|---|---|
+| lcg | 3.57, 3.56 | 1.35, 1.19 | 1.27, 1.11 | 1.00, 1.00 |
+| entities | 2.80, 2.30 | 1.23, 1.00 | 1.60, 1.25 | 1.47, 1.04 |
+| tiles | 2.59, 1.99 | 1.10, 0.82 | 1.04, 0.93 | 1.00, 0.97 |
+| churn | 1.22, 1.15 | 1.11, 0.89 | 1.05, 1.13 | 0.99, 1.05 |
+| pool (a frame of 4 us) | 2.10, 1.43 | 1.62, 1.59 | 1.39, 1.45 | 1.00, 0.89 |
+
+The programs' text is 2 to 4% smaller than before, and they compile in the same time. What is left shows on `pool`, whose loop adds
+two floats and counts an int field down, 22 instructions in all: 14 more a step, of which 8 are the int's (its tag, tested again
+after the operation, and an overflow flag clang keeps in a register) and 6 the safe point's and the slot's. (`entities` without
+frames counts more than with them: the C++ compiler then leaves three methods out of line that it inlines
+otherwise, being at its limit either way, as in the last column.) Nothing else 0.2 added showed: with ints of 64 bits and no
+frames, the field stores, list reads and calls of these loads count what 0.1's do, but for that inlining.
+
 ## What each task takes
 
 Files as gives them. Against this proposes two small tasks in front (I0, I3), one that
@@ -1536,6 +1619,18 @@ products to a total no longer grows the heap inside a call; other dropped big in
 until the next collection (SPEC.md 8.1 item 2). The host boundary's message is one, the
 64-bit conversion's (point 9, section 6), and a host class's virtual method taking or giving
 `std::int64_t` is in its stub with `i64` (section 6).
+
+## After 0.2: one integer type in the compiler
+
+Decided for 0.3. The compiler holds an integer constant as an `Int64` or, past 64 bits, as a
+`Bigint` (two constructors of the HIR, `Int` and `BigInt`, and two folding functions,
+`const_value` and `const_big`), left from the time when `int` was 64 bits. One abstract type
+takes their place: a native OCaml `int` where the value fits (63 bits, exactly the small
+integers of the runtime's tagged word), limbs otherwise, one form per value, with Python's
+operations. Folding, ranges and the HIR then have one path, and the port of the compiler to
+Snakehead writes plain `int`. A width is applied only where a type has one: `i64`, `u64` and the
+others, and `--no-bigint`, wrap by a function that names the width; `Int64` stays inside the
+code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does not change.
 
 ## Not measured, not verified
 

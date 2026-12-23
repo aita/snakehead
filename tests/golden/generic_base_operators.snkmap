@@ -1,0 +1,63 @@
+snakehead-sourcemap 1
+file generic_base_operators.cppm generic_base_operators.py
+22 8 class Bag[T]:
+60 35 class Ints(Bag[int]):
+77 11 def __init__(self, xs: list[T]) -> None:
+82 12 self.xs = xs
+83 13 Bag.made += 1
+f 78 85 11 __init__
+88 15 def __len__(self) -> int:
+93 16 return len(self.xs)
+f 89 94 15 __len__
+97 18 def __iter__(self) -> Iterator[T]:
+102 19 return iter(self.xs)
+f 98 103 18 __iter__
+106 21 def __getitem__(self, i: int) -> T:
+111 22 return self.xs[i]
+f 107 112 21 __getitem__
+115 24 def __contains__(self, x: object) -> bool:
+120 25 return len(self.xs) > 2
+f 116 121 24 __contains__
+124 27 def __add__(self, o: "Bag[T]") -> "Bag[T]":
+134 28 return Bag(self.xs + o.xs)
+f 125 140 27 __add__
+143 30 def __iadd__(self, o: "Bag[T]") -> Self:
+151 31 self.xs = self.xs + o.xs
+154 32 return self
+f 144 155 30 __iadd__
+file generic_base_operators.impl.cpp generic_base_operators.py
+38 38 def total(self) -> int:
+44 39 more = self.default if self.default is not None else 0
+86 40 return sum([x for x in self]) + more
+l 99 108
+l 109 113
+f 39 117 38 total
+120 9 made = 0
+126 36 default: int | None = None
+129 43 a = Ints([1, 2])
+134 44 a += Ints([5])
+153 45 a.default = 10
+165 47 len(a),
+171 48 a[0],
+174 49 3 in a,
+177 50 [x for x in a],
+179 46 print(
+182 50 [x for x in a],
+l 187 196
+l 197 201
+204 51 a.total(),
+207 52 len(a + a),
+215 53 bool(Ints([])),
+226 46 print(
+227 47 len(a),
+228 48 a[0],
+229 49 3 in a,
+230 51 a.total(),
+231 52 len(a + a),
+232 53 bool(Ints([])),
+236 56 b = a
+238 57 b += a
+247 58 b.default = None
+250 59 print(b.total(), a.total(), b is a)
+f 121 261 1 <module>
+264 9 made = 0

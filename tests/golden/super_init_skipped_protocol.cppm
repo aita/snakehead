@@ -168,7 +168,7 @@ struct Base : snakehead::Object {
                                                 0}; }   // read through a Protocol (item 6)
 
     // L21: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -180,7 +180,7 @@ struct Lazy : Base {
     bool ready{};
 
     // L27: def __init__(self, ready: bool) -> None:
-    void init_(bool ready);
+    SNK_SMALL void init_(bool ready);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -193,7 +193,7 @@ struct Plain : snakehead::Object {
     snakehead::Int size{};
 
     // L34: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -205,7 +205,7 @@ struct Shown : snakehead::Object {
     snakehead::Int size{};
 
     // L40: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L44: def show(self) -> None:
     virtual void show();
@@ -223,10 +223,10 @@ struct Later : Shown {
                                                 0}; }   // read through a Protocol (item 6)
 
     // L49: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L53: def show(self) -> None:
-    void show() override;
+    SNK_SMALL void show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

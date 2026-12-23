@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::closure_defaults {
 
 // L7: def trace(label: str, n: int) -> int:
-snakehead::Int trace(snakehead::str label, snakehead::Int n);
+SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int n);
 
 // L15: def g(k: int, m: int = n * 10) -> int:
 struct g_closure_0 {

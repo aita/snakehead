@@ -24,14 +24,26 @@
 open Hir
 
 let definite_assignment (p : program) =
+  Hashtbl.reset Defassign.unbound_globals;
   List.iter (fun (m : module_) ->
+      List.iter (function
+          | IFunc f when f.name = Names.hidden "init" -> Defassign.note_unbound_globals f
+          | _ -> ()) m.items) p.modules;
+  Hashtbl.reset Defassign.maybe_free;
+  let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function
           | IFunc f -> Defassign.check_func f
           | IClass c -> List.iter Defassign.check_meth c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((c : func), _) -> Defassign.check_func c) m.closures;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules
+      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules in
+  (* again while a function shows one more local its closures may read unbound (dynamic code's) *)
+  let rec go known =
+    check ();
+    let n = Hashtbl.length Defassign.maybe_free in
+    if n > known then go n in
+  go 0
 
 (* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
    value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,
@@ -76,6 +88,7 @@ let check_hashed (p : program) =
             | TClass k when find_method k "__hash__" <> None -> true
             | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
             | TClass k when (generic_of k).dhash -> hashed (generic_of k); true
+            | (TTuple _ | TTupleOf _ | TUnion _ | TOptional _) as t when Types.hashable t -> parts t; true
             | _ -> false in
           if not ok then
             Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
@@ -83,7 +96,13 @@ let check_hashed (p : program) =
       Builtins.mark_compared (TClass cls);
       (* a missing key's KeyError shows its repr: generated where it can be *)
       (try Builtins.printable_check cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
-    end in
+    end
+  (* the dataclasses a tuple or a union holds, hashed with it *)
+  and parts = function
+    | TClass k when Types.hashed_by_fields k -> hashed (generic_of k)
+    | TTuple ts | TUnion ts -> List.iter parts ts
+    | TTupleOf t | TOptional t -> parts t
+    | _ -> () in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
 
 (* What generic code does with the classes its type parameters stand for (Type_args): the
@@ -127,7 +146,14 @@ let cpython_diffs (p : program) =
   let rec holds_float = function
     | TFloat -> true
     | TTuple ts -> List.exists holds_float ts
-    | TTupleOf t | TList t -> holds_float t
+    | TTupleOf t | TList t | TOptional t | TDict (_, t) -> holds_float t
+    | TUnion ts -> List.exists holds_float ts
+    | _ -> false in
+  (* a container of floats, itself or a union's member (a float alone compares by value in CPython
+     too) *)
+  let rec float_container = function
+    | (TTuple _ | TTupleOf _ | TList _) as t -> holds_float t
+    | TUnion ts -> List.exists (function TDict (_, t) -> holds_float t | t -> float_container t) ts
     | _ -> false in
   (* a tuple holding a float, which CPython compares with an identity test first (4.3 row 8),
      or a NamedTuple (a tuple) or a dataclass ordered as a tuple of its fields with one *)
@@ -171,8 +197,21 @@ let cpython_diffs (p : program) =
         | Syntax.Ast.With (_, b) -> W.contains_yield b || yield_in_cleanup b
         | Syntax.Ast.If (_, a, b) | Syntax.Ast.For (_, _, a, b) | Syntax.Ast.While (_, a, b) -> yield_in_cleanup a || yield_in_cleanup b
         | _ -> false) body in
+  (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
+  let rec str_set = function
+    | TSet t | TFrozenSet t -> has_str t || str_set t
+    | TList t | TTupleOf t | TOptional t | TDictView (_, _, t) -> str_set t
+    | TDict (k, v) -> str_set k || str_set v
+    | TTuple ts | TUnion ts -> List.exists str_set ts
+    | _ -> false in
+  let set_text (x : expr) (shown : expr list) =
+    if List.exists (fun (y : expr) -> str_set y.ty) shown then
+      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)"
+        "a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0" in
   let exprs (x : expr) =
     match x.e with
+    | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
+    | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
     | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
       (* 8.1 item 11: once per build *)
       may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
@@ -185,7 +224,7 @@ let cpython_diffs (p : program) =
       may ~once:("math-ulp:" ^ !Syntax.Diag.file) x.loc ~hint:"compare the results with math.isclose(), not =="
         "math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results"
     | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && frac_pow (Builtins.const_float a) b -> row5 x.loc
-    | Compare (_, a, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
+    | Compare (_, a, _) when float_container a.ty ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
     | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
@@ -231,12 +270,12 @@ let cpython_diffs (p : program) =
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in
   let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
-    if recursive && not (Hashtbl.mem recursion_warned loc) then begin
+    if recursive && not (Names.is_hidden name) && not (Hashtbl.mem recursion_warned loc) then begin
       Hashtbl.replace recursion_warned loc ();
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
         "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
-        (if name = "lambda" then "this lambda" else name)
+        (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
     if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
@@ -244,13 +283,14 @@ let cpython_diffs (p : program) =
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
         "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;
     body b in
+  let shown (me : meth) = Option.value (Syntax.Ctxmgr.source_name me.mname me.mloc.line) ~default:me.mname in
   (* the standard modules (stdlib/) are not the program's: their differences are SPEC.md 4.3's *)
   List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       (* the functions that implement a method, by the method's place: Class.method *)
       let method_names = Hashtbl.create 16 in
       List.iter (function
-          | IClass c -> List.iter (fun (me : meth) -> Hashtbl.replace method_names me.mloc (c.cname ^ "." ^ me.mname)) c.methods
+          | IClass c -> List.iter (fun (me : meth) -> Hashtbl.replace method_names me.mloc (c.cname ^ "." ^ shown me)) c.methods
           | IEnum en ->
             List.iter (fun (n, (fn : func)) -> Hashtbl.replace method_names fn.floc_ (en.ename ^ "." ^ n)) en.emethods;
             List.iter (fun (n, fn) -> Option.iter (fun (fn : func) -> Hashtbl.replace method_names fn.floc_ (en.ename ^ "." ^ n)) fn)
@@ -262,7 +302,7 @@ let cpython_diffs (p : program) =
       List.iter (function
           | IFunc fn -> f fn
           | IClass c -> List.iter (fun (me : meth) ->
-              func ~recursive:(Effects.is_script_recursive_meth me) ~loc:me.mloc ~name:(c.cname ^ "." ^ me.mname) me.mast ~generator:false me.mbody) c.methods
+              func ~recursive:(Effects.is_script_recursive_meth me) ~loc:me.mloc ~name:(c.cname ^ "." ^ shown me) me.mast ~generator:false me.mbody) c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((fn : func), _) -> f fn) m.closures;
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
@@ -278,6 +318,7 @@ let analyse (p : program) =
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Effects.claims_and_rules p;
+  Small.reset ();
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;

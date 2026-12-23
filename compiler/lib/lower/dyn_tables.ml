@@ -10,6 +10,8 @@
      runtime (an omitted one missing(): its default here), converted to their types, and its
      result boxed;
    - class attributes (class C: x = 1): the module variables _dyncls_C__x (Semantic.Dynamic);
+   - what @dataclass generates (__repr__, __eq__, __hash__): which it has, and the
+     fields each takes, for the runtime to run (its own of the same name are among the methods);
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
      the attributes set after __init__ (`p.y = 5`), as the VM's "<attrs>" field.
 
@@ -44,9 +46,10 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
     | None -> "nullptr" in
   Printf.sprintf "    {%s, %s, %s}," (c_string name) get set
 
-(* Whether a method is a plain instance method (no @staticmethod, @classmethod, @property): the
+(* Whether a method is called on the object with its arguments (a @staticmethod or @classmethod
+   too, whose class is the object's; not a @property): the
    others are listed, and calling them stops as not run yet *)
-let plain_method (me : meth) = me.mast.decorators = []
+let plain_method (me : meth) = me.mast.decorators = [] || is_class_level me
 
 (* A class's table; [default_of] a parameter's default as C++ (Decls.default_text's) *)
 let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string option) (mod_vars : var list) (c : cls) =
@@ -77,7 +80,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
     let attrs = props @ attrs in
-    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Hir.is_user_property me)) c.methods in
+    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in
     let param_tables = List.concat (List.mapi (fun i (me : meth) ->
@@ -148,13 +151,18 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
+    let data = if c.dataclass then dc_fields c else [] in
+    let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
+    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash) ] in
+    let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
+        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     let lines =
       [ Printf.sprintf "// the names of class %s for dynamic code (snakehead::dyn::ClassTable)" c.cname ]
-      @ fdecl @ param_tables @ mdecl @ adecl @ init_decl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s};"
+      @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %d, %s, %d};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make generated data_ref (List.length data);
           Printf.sprintf "inline const bool %s_registered_ = snakehead::dyn::register_class(&%s_);" pre pre ] in
     [ String.concat "\n" lines ]
   end

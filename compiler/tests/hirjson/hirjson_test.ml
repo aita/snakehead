@@ -159,7 +159,7 @@ let bkinds = all "bkind"
        Append; DictView "keys"; Contains true; DictLit; DictMerge; SetLit; DictSet; DelItem; Sorted; StrOf; ReprOf; Ord; Chr; ParseFloat;
        StrSlice; EnumName; EnumValue; EnumOf enum; EnumNamed enum; EnumAll enum; Runtime; AssertFail; GenOp "next"; Round;
        RoundDigits TFloat; DivMod TInt; PowMod; Hash TStr; IterOp "zip"; FrozenSetOf; RangeLast; Dyn "getattr:x"; DynTo TInt; AnyBox;
-       AnyIs TStr; AnyGet TBool; Narrow (TClass cls); JobSubmit; JobOp "done"; ExecutorNew; Reflect ("get", Some TInt); Reflect ("fields", None) ]
+       AnyIs TStr; AnyGet TBool; Narrow (TClass cls); JobSubmit; JobOp "done"; ExecutorNew; ClassObject cls; Reflect ("get", Some TInt); Reflect ("fields", None) ]
      @ List.concat_map (fun f -> [ StoreFixed f; WrapFixed f ]) fixed)
 
 let builtins =
@@ -228,7 +228,10 @@ let program =
   cls.origin <- Some generic; cls.deq <- false; cls.dorder <- true; cls.dhash <- true; cls.drepr <- false; cls.dfields <- [ field ];
   cls.classvars <- [ const "V" (int 1) ]; cls.subclasses <- [ generic ]; cls.dinit <- Some meth; cls.dnoinit <- true; cls.ordered <- true;
   cls.hashed <- true; cls.ckind <- CKNamedTuple; cls.dslots <- true; cls.dstr <- Some meth; cls.dstr_used <- true; cls.dfmt <- Some other;
-  cls.dfmt_used <- true;
+  cls.dfmt_used <- true; cls.moved <- [ ("NAMES", "$class_C_NAMES") ]; cls.finals <- [ "NAMES" ];
+  let self = { cls with cself = true; origin = Some cls; base = Some cls; fields = []; methods = [] } in
+  cls.selfty <- Some self;
+  Hashtbl.replace instance_attributes ("m", "C", field.fname) ();
   host_cls.methods <- [ getter ];
   (* the checker's tables *)
   Hashtbl.replace host_pymods "ns::H" "h";
@@ -242,7 +245,7 @@ let program =
   Hashtbl.replace Semantic.Types.dynamic_mods "m" ();
   Hashtbl.replace Semantic.Context.mod_inits "m" instance;
   Hashtbl.replace Semantic.Check.flags 1 (var "$set_c");
-  Hashtbl.replace Syntax.Ctxmgr.source_names ("f", func.floc_.line) "source";
+  Syntax.Ctxmgr.name_source ~file:"dir/m.py" "f" func.floc_.line "source";
   all_classes := [ host_cls; cls ];
   ne_defaults := [ (cls, meth) ];
   program_reflects := true;

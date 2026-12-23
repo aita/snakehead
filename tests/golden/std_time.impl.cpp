@@ -66,7 +66,6 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(t > 1.7e9, ns > std::int64_t{1700000000000000000},
                      snakehead::abs(snakehead::to_float(ns) / 1e9 - t) < 60.0);
-    snakehead::shadow::root<2>(snk_roots_, ns);
     snakehead::shadow::safe_point();
     snakehead::fn<double()> clock = ::snk::time::perf_counter;
     snakehead::shadow::root<3>(snk_roots_, clock);

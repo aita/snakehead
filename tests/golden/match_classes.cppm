@@ -39,7 +39,7 @@ struct Circle : Shape {
     double r{};
 
     // L14: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -64,7 +64,7 @@ struct Square : Rect {
     static const snakehead::Descriptor descriptor;
 
     // L26: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -88,7 +88,7 @@ inline bool key_equal(const Pair* a,
                       const Pair* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L35: def pair_text(p: Pair) -> str:
-snakehead::str pair_text(Pair* p);
+SNK_SMALL snakehead::str pair_text(Pair* p);
 
 // L45: def area(s: Shape) -> float:
 double area(Shape* s);

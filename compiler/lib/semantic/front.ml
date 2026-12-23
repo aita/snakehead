@@ -333,6 +333,8 @@ let no_name loc m x =
           "extract_stack"; "walk_stack"; "walk_tb"; "clear_frames"; "TracebackException"; "StackSummary" ] ) ] in
   match List.assoc_opt m not_yet with
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
+  | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
+    error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
   | _ -> error loc "module %s has no name %s" m x
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the
@@ -534,17 +536,20 @@ and load_unit ?(again = false) st (u : unit_) =
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* the program's own decorators (Syntax.Decorate) *)
+      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       let ast =
-        if Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced then begin
+        if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
           Dynamic.module_ ast
         end
-        else ast in
+        else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -1244,6 +1249,7 @@ let reach st (root : unit_) =
   and visit (u : unit_) n =
     if Hashtbl.mem u.defs n && not (Hashtbl.mem seen (u.pyname, n)) then begin
       Hashtbl.replace seen (u.pyname, n) ();
+      List.iter (visit u) (Syntax.Memo.parts n);
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)
@@ -1568,6 +1574,10 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
      a function of a module's top, a class *)
   let reads_of (e : expr) =
     match e.e with
+    | Local { vglobal = Some md; vname; _ } when Hashtbl.mem Class_consts.constant_of vname ->
+      [ (md, fst (Hashtbl.find Class_consts.constant_of vname)) ]   (* a class's attribute: the class *)
+    | Const { kcls = Some c; _ } | Call (Builtin { bk = ClassObject c; _ }, _, _) -> let g = generic_of c in [ (g.cmod, g.cname) ]
+    | Const k when Hashtbl.mem Class_consts.constant_of k.kname -> [ (k.kmod, fst (Hashtbl.find Class_consts.constant_of k.kname)) ]
     | Local { vglobal = Some md; vname; _ } when vname <> "" && vname.[0] <> '$' -> [ (md, vname) ]
     | Const k when k.kcls = None -> [ (k.kmod, k.kname) ]
     | EnumMember (en, _) | Call (Builtin { bk = EnumOf en | EnumNamed en | EnumAll en; _ }, _, _) -> [ (en.emod, en.ename) ]
@@ -2226,8 +2236,12 @@ let search_dirs ~(project : Project.t) source =
   let std = Stdmods.search_dirs () in
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
-let load_program ?(project : Project.t = Project.empty) source : program =
+let rec load_program ?(again = false) ?(project : Project.t = Project.empty) source : program =
+  try load_program_once ~again ~project source with Class_consts.Load_again -> load_program ~again:true ~project source
+
+and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
+  Class_consts.reset ~again;
   closing := [];
   cycle_rejected := None;
   Guards.reset ();
@@ -2260,6 +2274,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       Option.map (Option.map (fun path -> { Ffi.key; path; beside = Ffi.is_file path })) entry);
   all_classes := [];
   attr_checks := [];
+  Check.reflect_checks := [];
   program_reflects := false;
   ne_defaults := [];
   Type_args.reset (); Closed_world.reset ();
@@ -2270,6 +2285,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
+  if Class_consts.found_assigned () then load_program ~again:true ~project source else
   let cycles = cycles st.order in
   (* a package's name and its submodule's would be one C++ namespace *)
   List.iter (fun (u : unit_) ->
@@ -2312,9 +2329,10 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
+      Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars;   (* (keyed by variables' ids, which start again) *)
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; attr_checks := []; program_reflects := false; Type_args.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
+      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)

@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::step_without_alloc {
 
 // L9: def __enter__(self) -> None:
-void Quiet::enter_()
+SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "step_without_alloc.py", 9};
     SNK_FRAME(void);
@@ -24,7 +24,7 @@ void Quiet::enter_()
 }
 
 // L12: def __exit__(self, a: object, b: object, c: object) -> None:
-bool Quiet::exit_(snakehead::BaseException*)
+SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "step_without_alloc.py", 12};
     SNK_FRAME(bool);
@@ -48,7 +48,7 @@ snakehead::str Op::format_(snakehead::str)
 }
 
 // L27: def __init__(self, n: int) -> None:
-void Op::init_(snakehead::Int n)
+SNK_SMALL void Op::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 27};
     SNK_FRAME(void);
@@ -63,142 +63,179 @@ snakehead::Int Op::go()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L31: return step(self.n)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(n);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(31);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
 // L33: def __add__(self, x: int) -> int:
-snakehead::Int Op::operator+(snakehead::Int x)
+SNK_SMALL snakehead::Int Op::operator+(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__add__", "step_without_alloc.py", 33};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     // L34: return step(x)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(x);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(34);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
 // L36: def __neg__(self) -> int:
-snakehead::Int Op::snk_u_ZuZuneg_Zu()
+SNK_SMALL snakehead::Int Op::snk_u_ZuZuneg_Zu()
 {
     static constexpr snakehead::Function fn_{"__neg__", "step_without_alloc.py", 36};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L37: return step(1)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(1);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
 // L39: def __eq__(self, x: object) -> bool:
-bool Op::eq_(Op* x)
+SNK_SMALL bool Op::eq_(Op* x)
 {
     static constexpr snakehead::Function fn_{"__eq__", "step_without_alloc.py", 39};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     // L40: return step(2) == 2
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(2);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     return step_1 == 2;
 }
 
 // L42: def __hash__(self) -> int:
-snakehead::Int Op::hash_()
+SNK_SMALL snakehead::Int Op::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "step_without_alloc.py", 42};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     // L43: return step(3)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(3);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(43);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
 // L45: def __lt__(self, x: "Op") -> bool:
-bool Op::snk_u_ZuZult_Zu(Op* x)
+SNK_SMALL bool Op::snk_u_ZuZult_Zu(Op* x)
 {
     static constexpr snakehead::Function fn_{"__lt__", "step_without_alloc.py", 45};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     // L46: return step(4) == 4
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(4);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(46);
+    snakehead::shadow::safe_point();
     return step_1 == 4;
 }
 
 // L48: def __len__(self) -> int:
-snakehead::Int Op::snk_u_ZuZulen_Zu()
+SNK_SMALL snakehead::Int Op::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "step_without_alloc.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L49: return step(5)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(5);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(49);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
 // L51: def __contains__(self, x: int) -> bool:
-bool Op::snk_u_ZuZucontains_Zu(snakehead::Int x)
+SNK_SMALL bool Op::snk_u_ZuZucontains_Zu(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__contains__", "step_without_alloc.py", 51};
     SNK_FRAME(bool);
     SNK_ENTER();
     // L52: return step(6) == 6
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(6);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(52);
+    snakehead::shadow::safe_point();
     return step_1 == 6;
 }
 
 // L54: def __getitem__(self, x: int) -> int:
-snakehead::Int Op::snk_u_ZuZugetitem_Zu(snakehead::Int x)
+SNK_SMALL snakehead::Int Op::snk_u_ZuZugetitem_Zu(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "step_without_alloc.py", 54};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L55: return step(x)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(x);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(55);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
 // L57: def __setitem__(self, x: int, v: int) -> None:
-void Op::snk_u_ZuZusetitem_Zu(snakehead::Int x, snakehead::Int v)
+SNK_SMALL void Op::snk_u_ZuZusetitem_Zu(snakehead::Int x, snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "step_without_alloc.py", 57};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::step_without_alloc::step(v);
     SNK_CHECK(58);
+    snakehead::shadow::safe_point();
 }
 
 // L60: def __str__(self) -> str:
-snakehead::str Op::str_()
+SNK_SMALL snakehead::str Op::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "step_without_alloc.py", 60};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     ::snk::step_without_alloc::step(7);
     SNK_CHECK(61);
+    snakehead::shadow::safe_point();
     return "op";
 }
 
 // L65: def prop(self) -> int:
-snakehead::Int Op::prop()
+SNK_SMALL snakehead::Int Op::prop()
 {
     static constexpr snakehead::Function fn_{"prop", "step_without_alloc.py", 65};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L66: return step(8)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(8);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
@@ -215,14 +252,17 @@ const snakehead::Descriptor Op::descriptor{"Op", nullptr, &Op::gc_type, "__main_
                                            snakehead::object_offset_of<Op>};
 
 // L70: def go(self) -> int:
-snakehead::Int SubOp::go()
+SNK_SMALL snakehead::Int SubOp::go()
 {
     static constexpr snakehead::Function fn_{"go", "step_without_alloc.py", 70};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L71: return super().go()
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int go_1 = Op::go();
+    snakehead::shadow::root<0>(snk_roots_, go_1);
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     return go_1;
 }
 
@@ -240,25 +280,31 @@ const snakehead::Descriptor SubOp::descriptor{"SubOp", &Op::descriptor, &SubOp::
                                               snakehead::ancestors<Op>};
 
 // L75: def __enter__(self) -> int:
-snakehead::Int Enters::enter_()
+SNK_SMALL snakehead::Int Enters::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "step_without_alloc.py", 75};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     // L76: return step(9)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(9);
+    snakehead::shadow::root<0>(snk_roots_, step_1);
     SNK_CHECK(76);
+    snakehead::shadow::safe_point();
     return step_1;
 }
 
 // L78: def __exit__(self, a: object, b: object, c: object) -> None:
-bool Enters::exit_(snakehead::BaseException*)
+SNK_SMALL bool Enters::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "step_without_alloc.py", 78};
     SNK_FRAME(bool);
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     ::snk::step_without_alloc::step(10);
     SNK_CHECK(79);
+    snakehead::shadow::safe_point();
     return false;
 }
 
@@ -272,14 +318,18 @@ const snakehead::Descriptor Enters::descriptor{"Enters", nullptr, &Enters::gc_ty
                                                snakehead::object_offset_of<Enters>};
 
 // L95: def __init__(self) -> None:
-void Inner::init_()
+SNK_SMALL void Inner::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 95};
     SNK_FRAME(void);
     SNK_ENTER();
     // L96: self.k = step(11)
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int step_1 = ::snk::step_without_alloc::step(11);
+    snakehead::shadow::root<1>(snk_roots_, step_1);
     SNK_CHECK(96);
+    snakehead::shadow::safe_point();
     k = snakehead::stored<snakehead::Int>(this, step_1);
 }
 
@@ -321,13 +371,14 @@ void Post::init_(snakehead::Int k)
 }
 
 // L108: def __post_init__(self) -> None:
-void Post::post_init_()
+SNK_SMALL void Post::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "step_without_alloc.py", 108};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::step_without_alloc::step(12);
     SNK_CHECK(109);
+    snakehead::shadow::safe_point();
 }
 
 void Post::trace_fields(snakehead::Tracer& t) const
@@ -343,12 +394,17 @@ const snakehead::Descriptor Post::descriptor{"Post", nullptr, &Post::gc_type, "_
                                              snakehead::object_offset_of<Post>};
 
 // L113: def __init__(self, v: int) -> None:
-void Failed::init_(snakehead::Int v)
+SNK_SMALL void Failed::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 113};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     snakehead::set_exception_args(this, snakehead::box(v));
+    snakehead::shadow::root<1>(snk_roots_, v);
+    snakehead::shadow::safe_point();
     // L115: self.v = step(v)
     snakehead::Int step_1 = ::snk::step_without_alloc::step(v);
     SNK_CHECK(115);
@@ -371,7 +427,7 @@ const snakehead::Descriptor Failed::descriptor{"Failed", &snakehead::Exception::
                                                snakehead::Exception>};
 
 // L120: def __init__(self, k: int) -> None:
-void Base::init_(snakehead::Int k)
+SNK_SMALL void Base::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 120};
     SNK_FRAME(void);
@@ -380,6 +436,7 @@ void Base::init_(snakehead::Int k)
                          0) = snakehead::stored<snakehead::Int>(this, k);
     ::snk::step_without_alloc::step(13);
     SNK_CHECK(122);
+    snakehead::shadow::safe_point();
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -395,13 +452,14 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              snakehead::object_offset_of<Base>};
 
 // L126: def __init__(self, k: int) -> None:
-void Derived::init_(snakehead::Int k)
+SNK_SMALL void Derived::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 126};
     SNK_FRAME(void);
     SNK_ENTER();
     Base::init_(k);
     SNK_CHECK(127);
+    snakehead::shadow::safe_point();
 }
 
 void Derived::trace_fields(snakehead::Tracer& t) const
@@ -433,7 +491,7 @@ const snakehead::Descriptor Between::descriptor{"Between", &Base::descriptor, &B
                                                 snakehead::ancestors<Base>};
 
 // L135: def __init__(self, k: int) -> None:
-void Below::init_(snakehead::Int k)
+SNK_SMALL void Below::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 135};
     SNK_FRAME(void);
@@ -466,12 +524,13 @@ const snakehead::Descriptor Below::descriptor{"Below", &Between::descriptor, &Be
                                               snakehead::ancestors<Base, Between>};
 
 // L143: def __init__(self, k: int) -> None:
-void PostBelow::init_(snakehead::Int k)
+SNK_SMALL void PostBelow::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 143};
     SNK_FRAME(void);
     SNK_ENTER();
     Post::init_(k);
+    snakehead::shadow::safe_point();
 }
 
 void PostBelow::trace_fields(snakehead::Tracer& t) const
@@ -496,26 +555,39 @@ void Operators::init_(snakehead::Int k, Op* o, Op* p)
     SNK_FRAME(void);
     SNK_ENTER();
     this->k = snakehead::stored<snakehead::Int>(this, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k), decltype(o), decltype(p));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, o);
+    snakehead::shadow::root<3>(snk_roots_, p);
     o->operator+(1);
     SNK_CHECK(150);
+    snakehead::shadow::safe_point();
     o->snk_u_ZuZuneg_Zu();
     SNK_CHECK(151);
     // L152: o == p
     bool eq_1 = snakehead::reflected(o, p,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<2>(snk_roots_, o);
+    snakehead::shadow::root<3>(snk_roots_, p);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(152);
+    snakehead::shadow::safe_point();
     eq_1;
     o->snk_u_ZuZult_Zu(p);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(153);
     // L154: hash(o)
     snakehead::Int _hash_1 = o->hash_();
     SNK_CHECK(154);
     snakehead::hash_result(_hash_1);
+    snakehead::shadow::safe_point();
     // L155: len(o)
     snakehead::Int _len_1 = o->snk_u_ZuZulen_Zu();
     SNK_CHECK(155);
     snakehead::len_result(_len_1);
     SNK_CHECK(155);
+    snakehead::shadow::safe_point();
     o->snk_u_ZuZucontains_Zu(3);
     SNK_CHECK(156);
     o->snk_u_ZuZugetitem_Zu(4);
@@ -540,17 +612,17 @@ const snakehead::Descriptor Operators::descriptor{"Operators", nullptr, &Operato
                                                   snakehead::object_offset_of<Operators>};
 
 // L163: def __init__(self, k: int, o: Op) -> None:
-void Calls::init_(snakehead::Int k, Op* o)
+SNK_SMALL void Calls::init_(snakehead::Int k, Op* o)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 163};
     SNK_FRAME(void);
     SNK_ENTER();
+    this->k = snakehead::stored<snakehead::Int>(this, k);
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, o);
-    this->k = snakehead::stored<snakehead::Int>(this, k);
-    snakehead::shadow::safe_point();
     o->go();
     SNK_CHECK(165);
+    snakehead::shadow::safe_point();
     ::snk::step_without_alloc::by_type<Op*>(o);
     SNK_CHECK(166);
     ::snk::step_without_alloc::by_protocol<Op*>(o);
@@ -609,14 +681,13 @@ void Runtime::init_(snakehead::Int k, Op* o, snakehead::list<Op*> os,
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 180};
     SNK_FRAME(void);
     SNK_ENTER();
+    this->k = snakehead::stored<snakehead::Int>(this, k);
+    // L182: print(o in os, os.index(o), min(ns, key=step))
     SNK_ROOTS(depth_.context(), decltype(o), decltype(os), decltype(ns), snakehead::Int,
               snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::shadow::root<1>(snk_roots_, os);
     snakehead::shadow::root<2>(snk_roots_, ns);
-    this->k = snakehead::stored<snakehead::Int>(this, k);
-    snakehead::shadow::safe_point();
-    // L182: print(o in os, os.index(o), min(ns, key=step))
     bool snk_u = snakehead::py_contains(os, o);
     snakehead::shadow::root<1>(snk_roots_, os);
     snakehead::shadow::root<0>(snk_roots_, o);
@@ -673,19 +744,18 @@ void Makes::init_(snakehead::Int k)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::stack<Factory>, snakehead::stack<Post>,
-              Inner*);
+              Inner*, Failed*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::stack<Factory> factory_obj;
     snakehead::shadow::root<1>(snk_roots_, factory_obj);
     snakehead::stack<Post> post_obj;
     snakehead::shadow::root<2>(snk_roots_, post_obj);
     this->k = snakehead::stored<snakehead::Int>(this, k);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     // L189: Factory()
-    Inner* inner_1 = snakehead::init(snakehead::make<Inner>());
+    Inner* inner_1 = snakehead::init_rooted(snakehead::make<Inner>());
     snakehead::shadow::root<3>(snk_roots_, inner_1);
     SNK_CHECK(189);
+    snakehead::shadow::safe_point();
     snakehead::init_rooted(factory_obj.make(), inner_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -696,8 +766,10 @@ void Makes::init_(snakehead::Int k)
         [&] {
             SNK_FRAME(void);
             // L192: raise Failed(14)
-            Failed* failed_1 = snakehead::init(snakehead::make<Failed>(), 14);
+            Failed* failed_1 = snakehead::init_rooted(snakehead::make<Failed>(), 14);
+            snakehead::shadow::root<4>(snk_roots_, failed_1);
             SNK_CHECK(192);
+            snakehead::shadow::safe_point();
             SNK_RAISE(failed_1, 192);
         },
         snakehead::except<Failed>([&](Failed* e) {
@@ -724,12 +796,10 @@ void Control::init_(snakehead::Int k, Op* o)
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 198};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
+    this->k = snakehead::stored<snakehead::Int>(this, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(o), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, o);
-    this->k = snakehead::stored<snakehead::Int>(this, k);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             this->k += 1;
@@ -738,10 +808,14 @@ void Control::init_(snakehead::Int k, Op* o)
             SNK_FRAME(void);
             o->go();
             SNK_CHECK(203);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::Int snk_h_subject_204_8 = o->go();
+    snakehead::shadow::root<2>(snk_roots_, snk_h_subject_204_8);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(204);
+    snakehead::shadow::safe_point();
     if (snk_h_subject_204_8 == 1) {
         this->k += 1;
     }
@@ -768,7 +842,11 @@ snakehead::Int step(snakehead::Int k)
     snakehead::with_(snk_fn_, 20, ::snk::step_without_alloc::quiet, [&](void) {
     });
     SNK_PASS
+    SNK_ROOTS(depth_.context(), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::print_with(" ", "; ", "step", k);
+    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::safe_point();
     return k;
 }
 
@@ -815,7 +893,8 @@ void main()
         for (; snk_h_v_i_215_14 < snk_h_v_i_215_14_end_1; snk_h_v_i_215_14++) {
             snakehead::shadow::safe_point();
             // L215: [Derived(i) for i in range(100, 105)]
-            Derived* derived_1 = snakehead::init(snakehead::make<Derived>(), snk_h_v_i_215_14);
+            Derived* derived_1 = snakehead::init_rooted(snakehead::make<Derived>(),
+                                                        snakehead::small(snk_h_v_i_215_14));
             SNK_CHECK(215);
             snk_h_comp_215_14.append(derived_1);
         }
@@ -832,10 +911,8 @@ void main()
         SNK_SAFEPOINT(216);
         // L216: [x.k for x in derived])
         SNK_REQUIRE(snakehead::field_set_ok(snk_h_v_x_216_10, &Base::fields_set_, 0, "k"), 216);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_216_10);
         snk_h_comp_216_10.append(snakehead::get_field(snk_h_v_x_216_10, &Base::k,
                                                       &Base::fields_set_, 0, "k"));
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_216_10);
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::print(snk_h_comp_216_10);
@@ -852,7 +929,8 @@ void main()
         for (; snk_h_v_i_217_12 < snk_h_v_i_217_12_end_1; snk_h_v_i_217_12++) {
             snakehead::shadow::safe_point();
             // L217: [Below(i) for i in range(100, 105)]
-            Below* below_1 = snakehead::init_rooted(snakehead::make<Below>(), snk_h_v_i_217_12);
+            Below* below_1 = snakehead::init_rooted(snakehead::make<Below>(),
+                                                    snakehead::small(snk_h_v_i_217_12));
             SNK_CHECK(217);
             snk_h_comp_217_12.append(below_1);
         }
@@ -869,10 +947,8 @@ void main()
         SNK_SAFEPOINT(218);
         // L218: [x.k for x in below])
         SNK_REQUIRE(snakehead::field_set_ok(snk_h_v_x_218_10, &Base::fields_set_, 0, "k"), 218);
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_x_218_10);
         snk_h_comp_218_10.append(snakehead::get_field(snk_h_v_x_218_10, &Base::k,
                                                       &Base::fields_set_, 0, "k"));
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_x_218_10);
     }
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::print(snk_h_comp_218_10);
@@ -889,8 +965,8 @@ void main()
         for (; snk_h_v_i_219_12 < snk_h_v_i_219_12_end_1; snk_h_v_i_219_12++) {
             snakehead::shadow::safe_point();
             // L219: [PostBelow(i) for i in range(100, 105)]
-            PostBelow* postbelow_1 = snakehead::init(snakehead::make<PostBelow>(),
-                                                     snk_h_v_i_219_12);
+            PostBelow* postbelow_1 = snakehead::init_rooted(snakehead::make<PostBelow>(),
+                                                            snakehead::small(snk_h_v_i_219_12));
             SNK_CHECK(219);
             snk_h_comp_219_12.append(postbelow_1);
         }
@@ -922,8 +998,9 @@ void main()
         for (; snk_h_v_i_221_16 < snk_h_v_i_221_16_end_1; snk_h_v_i_221_16++) {
             snakehead::shadow::safe_point();
             // L221: [Operators(i, o, p) for i in range(100, 105)]
-            Operators* operators_1 = snakehead::init(snakehead::make<Operators>(), snk_h_v_i_221_16,
-                                                     o, p);
+            Operators* operators_1 = snakehead::init_rooted(snakehead::make<Operators>(),
+                                                            snakehead::small(snk_h_v_i_221_16), o,
+                                                            p);
             SNK_CHECK(221);
             snk_h_comp_221_16.append(operators_1);
         }
@@ -955,7 +1032,8 @@ void main()
         for (; snk_h_v_i_223_12 < snk_h_v_i_223_12_end_1; snk_h_v_i_223_12++) {
             snakehead::shadow::safe_point();
             // L223: [Calls(i, p) for i in range(100, 105)]
-            Calls* calls_1 = snakehead::init_rooted(snakehead::make<Calls>(), snk_h_v_i_223_12, p);
+            Calls* calls_1 = snakehead::init_rooted(snakehead::make<Calls>(),
+                                                    snakehead::small(snk_h_v_i_223_12), p);
             SNK_CHECK(223);
             snk_h_comp_223_12.append(calls_1);
         }
@@ -987,7 +1065,8 @@ void main()
         for (; snk_h_v_i_225_12 < snk_h_v_i_225_12_end_1; snk_h_v_i_225_12++) {
             snakehead::shadow::safe_point();
             // L225: [Withs(i, e) for i in range(100, 105)]
-            Withs* withs_1 = snakehead::init(snakehead::make<Withs>(), snk_h_v_i_225_12, e);
+            Withs* withs_1 = snakehead::init_rooted(snakehead::make<Withs>(),
+                                                    snakehead::small(snk_h_v_i_225_12), e);
             SNK_CHECK(225);
             snk_h_comp_225_12.append(withs_1);
         }
@@ -1021,7 +1100,7 @@ void main()
             snakehead::shadow::safe_point();
             // L227: [Runtime(i, o, [p, o], [3, 4]) for i in range(100, 105)]
             Runtime* runtime_1 = snakehead::init_rooted(snakehead::make<Runtime>(),
-                                                        snk_h_v_i_227_14, o,
+                                                        snakehead::small(snk_h_v_i_227_14), o,
                                                         snakehead::list<Op*>{p, o},
                                                         snakehead::list<snakehead::Int>{3, 4});
             SNK_CHECK(227);
@@ -1055,7 +1134,8 @@ void main()
         for (; snk_h_v_i_229_12 < snk_h_v_i_229_12_end_1; snk_h_v_i_229_12++) {
             snakehead::shadow::safe_point();
             // L229: [Makes(i) for i in range(100, 105)]
-            Makes* makes_1 = snakehead::init_rooted(snakehead::make<Makes>(), snk_h_v_i_229_12);
+            Makes* makes_1 = snakehead::init_rooted(snakehead::make<Makes>(),
+                                                    snakehead::small(snk_h_v_i_229_12));
             SNK_CHECK(229);
             snk_h_comp_229_12.append(makes_1);
         }
@@ -1088,7 +1168,7 @@ void main()
             snakehead::shadow::safe_point();
             // L231: [Control(i, o) for i in range(100, 105)]
             Control* control_1 = snakehead::init_rooted(snakehead::make<Control>(),
-                                                        snk_h_v_i_231_14, o);
+                                                        snakehead::small(snk_h_v_i_231_14), o);
             SNK_CHECK(231);
             snk_h_comp_231_14.append(control_1);
         }
@@ -1119,7 +1199,6 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::step_without_alloc::quiet = snakehead::stored_global<Quiet*>(snakehead::make<Quiet>());
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (step_without_alloc.py's top): it runs once, at the first import of the module (again after one that raised).

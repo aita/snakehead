@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file except_as_leaving.cppm except_as_leaving.py
+file except_as_leaving.impl.cpp except_as_leaving.py
+18 1 def g() -> int:
+23 2 e = 2
+24 3 for i in range(3):
+26 4 print(e)
+27 5 try:
+31 6 print(int("x" if i == 1 else "1"))
+l 28 34
+38 8 raise RuntimeError("r")
+l 35 40
+41 5 try:
+43 9 return 0
+f 19 44 1 g
+47 12 def h() -> int:
+52 13 e = 3
+53 14 for i in range(3):
+56 15 print(e)
+57 16 try:
+61 17 print(int("x" if i == 1 else "1"))
+l 58 64
+66 19 break
+l 65 67
+68 16 try:
+72 20 return 0
+f 48 73 12 h
+76 23 try:
+84 24 g()
+l 82 87
+89 26 print(x)
+l 88 91
+92 23 try:
+95 27 print(h())
+f 77 99 1 <module>
+102 23 try:

@@ -1,0 +1,47 @@
+snakehead-sourcemap 1
+file global_narrowed_others.cppm global_narrowed_others.py
+21 7 class E(Exception):
+38 11 def count() -> Iterator[int]:
+file global_narrowed_others.impl.cpp global_narrowed_others.py
+44 12 yield 1
+54 13 yield 2
+c 34 66 11 count
+104 23 def clear() -> None:
+109 25 it = None
+110 26 ex = None
+111 27 ty = None
+112 28 xs = None
+114 29 s = None
+f 105 116 23 clear
+119 32 def go(k: int) -> str:
+124 34 it = count()
+129 35 ex = E("m")
+131 36 ty = E
+132 37 xs = [1]
+134 38 s = "s"
+136 39 if (
+139 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
+181 47 clear()
+183 48 if k == 0:
+185 49 return str(next(it))
+194 50 if k == 2:
+198 51 return type(ty()).__name__
+218 52 if k == 3:
+220 53 return str(xs[0])
+225 54 return s.upper()
+229 55 return ""
+f 120 230 32 go
+233 16 it: Iterator[int] | None = None
+239 17 ex: Exception | None = None
+240 18 ty: type[E] | None = None
+241 19 xs: list[int] | None = None
+243 20 s: str | None = None
+246 58 for i in [0, 2, 3, 4]:
+255 59 try:
+259 60 print(go(i))
+l 256 262
+264 62 print(i, "raised")
+l 263 265
+266 59 try:
+f 234 269 1 <module>
+272 16 it: Iterator[int] | None = None

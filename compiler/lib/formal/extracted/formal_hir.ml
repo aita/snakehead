@@ -39155,6 +39155,12 @@ let join0 a b =
                 | None -> a)
   | None -> b
 
+(** val is_true : expr -> bool **)
+
+let is_true = function
+| Bool b -> b
+| _ -> false
+
 (** val handled : (exc list * stmt list) list -> exc -> bool **)
 
 let handled hs c =
@@ -39163,96 +39169,150 @@ let handled hs c =
 (** val rs :
     exc list list -> int list -> stmt -> int list option * exc list **)
 
-let rec rs t0 a s =
-  let go =
-    let rec go a0 = function
-    | [] -> ((Some a0), [])
-    | x :: l' ->
-      let (o, r) = rs t0 a0 x in
-      (match o with
-       | Some a' -> let (o', r') = go a' l' in (o', (app r r'))
-       | None -> (None, r))
-    in go
-  in
-  let goh =
-    let rec goh a0 = function
-    | [] -> (None, [])
-    | p0 :: hs' ->
-      let (_, b) = p0 in
-      let (o, r) = go a0 b in
-      let (o', r') = goh a0 hs' in ((join0 o o'), (app r r'))
-    in goh
-  in
-  (match s with
-   | Assign (x, e) -> ((Some (x :: a)), (er t0 a e))
-   | SetField (o, _, _, e) -> ((Some a), (app (er t0 a o) (er t0 a e)))
-   | ExprStmt e -> ((Some a), (er t0 a e))
-   | If (c, s1, s2) ->
-     let (o1, r1) = go a s1 in
-     let (o2, r2) = go a s2 in ((join0 o1 o2), (app (er t0 a c) (app r1 r2)))
-   | While (c, body) -> ((Some a), (app (er t0 a c) (snd (go a body))))
-   | ForRange (x, a0, b, step1, body) ->
-     ((Some a),
-       (app (er t0 a a0)
-         (app (er t0 a b)
-           (app
-             (if Z.eqb step1 Big_int_Z.zero_big_int
-              then (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ
-                     0)))))))))))))))))))))))))))))))))))))))))))))))))) :: []
-              else [])
-             (snd (go (x :: a) body))))))
-   | SetIndex (a0, b, e) ->
-     ((Some a),
-       (app (er t0 a e)
+let rs t0 =
+  let rec rs0 a s =
+    let go =
+      let rec go a0 = function
+      | [] -> ((Some a0), [])
+      | x :: l' ->
+        let (o, r) = rs0 a0 x in
+        (match o with
+         | Some a' -> let (o', r') = go a' l' in (o', (app r r'))
+         | None -> (None, r))
+      in go
+    in
+    let goh =
+      let rec goh a0 = function
+      | [] -> (None, [])
+      | p0 :: hs' ->
+        let (_, b) = p0 in
+        let (o, r) = go a0 b in
+        let (o', r') = goh a0 hs' in ((join0 o o'), (app r r'))
+      in goh
+    in
+    let bk =
+      let rec bk a0 = function
+      | [] -> None
+      | x :: l' ->
+        (match fst (rs0 a0 x) with
+         | Some a' -> join0 (brk a0 x) (bk a' l')
+         | None -> brk a0 x)
+      in bk
+    in
+    (match s with
+     | Assign (x, e) -> ((Some (x :: a)), (er t0 a e))
+     | SetField (o, _, _, e) -> ((Some a), (app (er t0 a o) (er t0 a e)))
+     | ExprStmt e -> ((Some a), (er t0 a e))
+     | If (c, s1, s2) ->
+       let (o1, r1) = go a s1 in
+       let (o2, r2) = go a s2 in
+       ((join0 o1 o2), (app (er t0 a c) (app r1 r2)))
+     | While (c, body) ->
+       ((if is_true c then bk a body else Some a),
+         (app (er t0 a c) (snd (go a body))))
+     | ForRange (x, a0, b, step1, body) ->
+       ((Some a),
          (app (er t0 a a0)
-           (app (er t0 a b) ((XB (Stdlib.Int.succ (Stdlib.Int.succ
-             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-             0)))))))))))))))))) :: [])))))
-   | ListLoop (x, tmp, k, body) ->
-     ((Some a), (app (loop_locals a tmp k) (snd (go (x :: (k :: a)) body))))
-   | SetGlobal (_, e) -> ((Some a), (er t0 a e))
-   | Print args -> ((Some a), (flat_map (er t0 a) args))
-   | Return e0 ->
-     (match e0 with
-      | Some e -> (None, (er t0 a e))
-      | None -> (None, []))
-   | Raise x -> (None, (x :: []))
-   | Try (body, hs, orelse, fin) ->
-     let (ob, rb) = go a body in
-     let (oh, rh) = goh a hs in
-     let (oo, ro) = match ob with
-                    | Some ab -> go ab orelse
-                    | None -> (None, [])
-     in
-     let rf = snd (go a fin) in
-     let o = match join0 oo oh with
-             | Some an -> fst (go an fin)
-             | None -> None
-     in
-     (o,
-     (app (filter (fun c -> negb (handled hs c)) rb) (app rh (app ro rf))))
-   | Pass -> ((Some a), [])
-   | _ -> (None, []))
+           (app (er t0 a b)
+             (app
+               (if Z.eqb step1 Big_int_Z.zero_big_int
+                then (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ
+                       0)))))))))))))))))))))))))))))))))))))))))))))))))) :: []
+                else [])
+               (snd (go (x :: a) body))))))
+     | SetIndex (a0, b, e) ->
+       ((Some a),
+         (app (er t0 a e)
+           (app (er t0 a a0)
+             (app (er t0 a b) ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               0)))))))))))))))))) :: [])))))
+     | ListLoop (x, tmp, k, body) ->
+       ((Some a), (app (loop_locals a tmp k) (snd (go (x :: (k :: a)) body))))
+     | SetGlobal (_, e) -> ((Some a), (er t0 a e))
+     | Print args -> ((Some a), (flat_map (er t0 a) args))
+     | Return e0 ->
+       (match e0 with
+        | Some e -> (None, (er t0 a e))
+        | None -> (None, []))
+     | Raise x -> (None, (x :: []))
+     | Try (body, hs, orelse, fin) ->
+       let (ob, rb) = go a body in
+       let (oh, rh) = goh a hs in
+       let (oo, ro) =
+         match ob with
+         | Some ab -> go ab orelse
+         | None -> (None, [])
+       in
+       let rf = snd (go a fin) in
+       let o =
+         match join0 oo oh with
+         | Some an -> fst (go an fin)
+         | None -> None
+       in
+       (o,
+       (app (filter (fun c -> negb (handled hs c)) rb) (app rh (app ro rf))))
+     | Pass -> ((Some a), [])
+     | _ -> (None, []))
+  and brk a s =
+    let go =
+      let rec go a0 = function
+      | [] -> ((Some a0), [])
+      | x :: l' ->
+        let (o, r) = rs0 a0 x in
+        (match o with
+         | Some a' -> let (o', r') = go a' l' in (o', (app r r'))
+         | None -> (None, r))
+      in go
+    in
+    let bk =
+      let rec bk a0 = function
+      | [] -> None
+      | x :: l' ->
+        (match fst (rs0 a0 x) with
+         | Some a' -> join0 (brk a0 x) (bk a' l')
+         | None -> brk a0 x)
+      in bk
+    in
+    let bkh =
+      let rec bkh a0 = function
+      | [] -> None
+      | p0 :: hs' -> let (_, b) = p0 in join0 (bk a0 b) (bkh a0 hs')
+      in bkh
+    in
+    (match s with
+     | If (_, s1, s2) -> join0 (bk a s1) (bk a s2)
+     | Try (body, hs, orelse, fin) ->
+       join0
+         (join0 (bk a body)
+           (join0 (bkh a hs)
+             (match fst (go a body) with
+              | Some ab -> bk ab orelse
+              | None -> None)))
+         (bk a fin)
+     | Break -> Some a
+     | _ -> None)
+  in rs0
 
 (** val rss :
     exc list list -> int list -> stmt list -> int list option * exc list **)

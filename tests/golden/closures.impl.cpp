@@ -40,7 +40,7 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
                                              snakehead::object_offset_of<Item>};
 
 // L60: def __init__(self, label: str, on_click: Callable[[], None]) -> None:
-void Button::init_(snakehead::str label, snakehead::fn<void()> on_click)
+SNK_SMALL void Button::init_(snakehead::str label, snakehead::fn<void()> on_click)
 {
     static constexpr snakehead::Function fn_{"__init__", "closures.py", 60};
     SNK_FRAME(void);
@@ -50,7 +50,7 @@ void Button::init_(snakehead::str label, snakehead::fn<void()> on_click)
 }
 
 // L64: def click(self) -> None:
-void Button::click()
+SNK_SMALL void Button::click()
 {
     static constexpr snakehead::Function fn_{"click", "closures.py", 64};
     SNK_FRAME(void);
@@ -99,7 +99,7 @@ void show_closure_14::trace_fields(snakehead::Tracer& t) const
 }
 
 // L70: def __init__(self, step: int) -> None:
-void Counter::init_(snakehead::Int step)
+SNK_SMALL void Counter::init_(snakehead::Int step)
 {
     static constexpr snakehead::Function fn_{"__init__", "closures.py", 70};
     SNK_FRAME(void);
@@ -207,7 +207,7 @@ snakehead::str show_closure_14::operator()(snakehead::str name)
 }
 
 // L16: def double(x: int) -> int:
-snakehead::Int double_(snakehead::Int x)
+SNK_SMALL snakehead::Int double_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"double", "closures.py", 16};
     SNK_FRAME(snakehead::Int);
@@ -344,7 +344,7 @@ snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)>
             n += 1;
         }
     }
-    return n;
+    return snakehead::small(n);
 }
 
 snakehead::str inner_closure_3::operator()(snakehead::Int j)
@@ -399,7 +399,7 @@ snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str p
 }
 
 // L93: def say_hello() -> None:
-void say_hello()
+SNK_SMALL void say_hello()
 {
     static constexpr snakehead::Function fn_{"say_hello", "closures.py", 93};
     SNK_FRAME(void);

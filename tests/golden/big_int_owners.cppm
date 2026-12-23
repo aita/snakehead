@@ -37,6 +37,6 @@ snakehead::fn<snakehead::Int()> shared(snakehead::Int n);
 void rotated(snakehead::Int n);
 
 // L45: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::big_int_owners

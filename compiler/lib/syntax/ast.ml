@@ -7,6 +7,14 @@ type loc = { line : int; col : int; end_line : int; end_col : int }
 
 let no_loc = { line = 0; col = 0; end_line = 0; end_col = 0 }
 
+(* A place in the [k]-th copy of code the compiler writes more than once (a decorator's wrapper, once
+   for each function it is on: Decorate): the same place, told apart, since much is known by its
+   place (a closure, a local whose type its first use gives, a hidden variable). [written]: the
+   place in the file, for a message or the text there. *)
+let copy_columns = 100_000
+let copied k l = if l = no_loc then l else { l with col = l.col + (k * copy_columns); end_col = l.end_col + (k * copy_columns) }
+let written l = { l with col = l.col mod copy_columns; end_col = l.end_col mod copy_columns }
+
 let span a b = { line = a.line; col = a.col; end_line = b.end_line; end_col = b.end_col }
 
 type constant =
@@ -149,3 +157,6 @@ and handler = { htype : expr option; hname : string option; hbody : stmt list; h
 type module_ = { body : stmt list }
 
 let mk desc loc = { desc; loc }
+
+(* An annotation that is None, or "None" *)
+let is_none_type (e : expr) = match e.desc with Constant (None_ | Str "None") -> true | _ -> false

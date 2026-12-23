@@ -1,0 +1,18 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[decorators_methods_overrides.py]
+Base.m: may raise NotImplementedError; noalloc
+Base._decorated_decorators_methods_overrides_4_Base_n: may raise NotImplementedError; noalloc
+Base.n: may raise NotImplementedError; may allocate: line 9 allocates a str
+Impl.m: noraise; may allocate: line 27 allocates a str
+Impl._decorated_decorators_methods_overrides_4_Impl_n: noraise; noalloc
+Impl.n: noraise; may allocate: line 9 allocates a str
+plus: noraise; may allocate: line 38 makes a function value, which allocates
+A._decorated_decorators_methods_overrides_1_A_m: noraise; noalloc
+A.m: noraise; may allocate: line 39 makes an int that has no range (`f(a, x)` is a call's result of plain int), which may be a big int, which allocates
+B.m: noraise; may allocate: line 52 calls A.m, which makes an int that has no range (`f(a, x)` is a call's result of plain int), which may be a big int, which allocates (line 39)
+C.m: noraise; may allocate: line 57 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+$init: noraise; may allocate: line 34 calls Impl.m, which allocates a str (line 27)
+$start: noraise; may allocate: line 3 calls $init, which allocates a A object (it escapes: stored in a literal at line 60) (line 60)
+lambda (line 45): noraise; noalloc
+w (line 38): noraise; may allocate: line 39 calls a function value, which may do anything

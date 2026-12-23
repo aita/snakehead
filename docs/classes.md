@@ -218,9 +218,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     without a default may not follow one with a default holds for the others, inherited
     fields included.
   - `InitVar[T]` fields are parameters of `__init__` passed to
-    `__post_init__(self, x: T) -> None` in order, and are not stored; `ClassVar[T] = constant`
-    (int, float, bool, Enum, fixed-width; in ordinary classes too) is a `static constexpr`
-    member, read as `C.X`, `self.X` or `obj.X`, never assigned.
+    `__post_init__(self, x: T) -> None` in order, and are not stored; `ClassVar[T] = v` is a
+    constant of the class ("Constants of a class" below), read as `C.X`, `self.X` or `obj.X`,
+    never assigned.
   - Inheritance: a dataclass deriving from a dataclass has its base's fields first; a field
     redefined (of the same type) keeps its place with its new default and options. Between
     them, or above them, may be ordinary classes without an `__init__` (the generated
@@ -236,13 +236,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     its own hashes the fields `__eq__` compares (or those with `hash=True`) as CPython's tuple
     of them would agree: it is a dict key and set element (`hash_key` beside the class calls
     `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, strs,
-    bools, Enums or objects hashable themselves; a float field is rejected yet (CPython finds
+    bools, Enums, objects hashable themselves, or unions and tuples of those; a float field is rejected yet (CPython finds
     a nan only as the same object). An explicit `__hash__` with `unsafe_hash=True` is
     CPython's TypeError.
   - `replace(obj, **changes)` checks the keywords against the fields in `__init__` (a field
     with `init=False` is CPython's ValueError, as is a missing InitVar without a default) and
-    makes a new object of the static type; the object must be a variable, of a class without
-    subclasses. `astuple(obj)` gives a typed tuple of the fields (a nested dataclass a nested
+    makes a new object of the static type, of a class without subclasses; an object that is no
+    variable (`replace(a.b, x=1)`, `replace(f(), x=1)`) is evaluated first, into a hidden local.
+    `astuple(obj)` gives a typed tuple of the fields (a nested dataclass a nested
     tuple); fields that `astuple` would copy deeply (lists, dicts, other objects) are
     rejected yet. `asdict(obj)` is supported only where every field has one type (int, float,
     bool, str, an Enum): its result is a `dict[str, T]`; a dataclass of fields of several
@@ -251,7 +252,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `__eq__` and `__hash__` of one's own: `def __eq__(self, other: object) -> bool` (mypy wants
   `object`; `==` only compares the class with itself, so `other` is of the class there,
   `isinstance(other, C)` is true and `NotImplemented` reads as False) and
-  `def __hash__(self) -> int`. With `__hash__` objects are dict keys and set elements
+  `def __hash__(self) -> int`. Without either in a class, its bases and its
+  subclasses, its objects are dict keys and set elements by their identity, as in CPython
+  (`Types.identity_root`; where only a subclass has one it is an error for now:
+  `tests/cases/identity_keys.py`). With `__hash__` objects are dict keys and set elements
   (`hash_key` and `key_equal` beside the class). Neither may raise.
 - **The special methods operations call** (`semantic/dunders.ml`; `Check.dunder` and the functions
   after it): where the class (or one above it, generic or not) defines the method, the operation
@@ -281,9 +285,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
     the use is and again once every module is checked (`semantic/closed_world.ml`), with the
     error at the use, naming the class below (`tests/modules/subclassed`,
-    `tests/rejects/modules/below_*.py`). Not yet: `str(e)` and `repr(e)` of an exception whose
-    class, with a `__str__` or `__repr__` of its own, is declared in a module checked later give
-    the text of its args.
+    `tests/rejects/modules/below_*.py`). `str(e)` and `repr(e)` of an exception
+    ask the object's class where one below the static one has a `__str__` or `__repr__` of its own
+    (`snakehead::exception_own_str`, `Effects.exception_texts`; `tests/modules/excshown`).
   - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
     reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
     `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
@@ -297,6 +301,104 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
+- **Constants of a class** (`tests/cases/class_constants.py`, `class_constants_values.py`, `tests/modules/classconsts`): a
+  name bound in the class body (`NAMES = ["a", "b"]`, `sides = 3`, `limit: int | None = None`),
+  a class-level `Final` and a `ClassVar` of any type, in ordinary classes, exception classes, generic
+  classes and dataclasses (where an annotated name without `ClassVar` is a field).
+  - A number or a bool written as one is a `static constexpr` member (`Shape::sides`), as a
+    `ClassVar` of an int, float, bool, Enum or fixed-width constant is, where C++ has the value as a
+    constant expression (not `1 / 3`, a float's `//` and `%`, or `True + 1`). Its C++ name is a hidden
+    one where a base's objects have a field of the name (`Cnames.const_member`): `B.x` is the constant, `b.x` the
+    field. Any other value is a
+    variable of the module under a hidden name (`$class_Shape_names`, or a module constant where it
+    folds), assigned by a statement after the class (`Class_consts`): evaluated once, where CPython
+    evaluates it, and one object that every reader shares. A function such a value calls may not name the
+    class anywhere in its body, a branch not taken included: its name is bound once the body ends. A name the class body bound before is
+    read there through the class; a comprehension's body does not see it, as in CPython.
+  - `C.X` reads the value of the nearest class that binds X. Read through an object, `cls` or
+    `type(x)`, it is the value of the object's class: where some class of the program gives the name
+    another value below a class (`Class_consts.maybe_overridden`, known once every module is
+    parsed), the read is a call of a hidden class method that each such class overrides
+    (`Check.const_getter`), so a base class reads what a subclass of another module binds. A `Final`,
+    and a name bound by one class, is read directly.
+  - A subclass's value has the type of the base's, or part of it (mypy's rule); a `Final` is not
+    given another.
+  - `C.X = v` and `C.X += v` (`tests/cases/class_attributes.py`, `tests/modules/classattrs`) assign an
+    attribute C's own body binds, from any module: it is a variable of C's module then, a number too
+    (no `static constexpr` member, so the module's interface says it), and a module variable to the
+    analyses. The program is loaded again once such an assignment is found
+    (`Class_consts.found_assigned`). Subclasses and objects read it as above.
+  - `self.x = v` and `o.x = v` over a class body's `x = 0` (`tests/cases/class_attribute_defaults.py`,
+    `class_attribute_narrowed.py`) give
+    the object one of its own: x is a field too, of the topmost class of the chain that binds it
+    (`Hir.instance_attributes`), with a set bit. A read tests the bit and reads the field, or
+    else the class's as above (`Check.instance_attribute`), so a subclass's value is the default of
+    its objects; it narrows as a field does. The program is loaded again when the checker finds such an
+    assignment (`Class_consts.Load_again`), so another module may be the one that assigns. The attribute
+    is annotated in the class unless its value is a number, a bool, a str or a bytes. Not for a
+    `ClassVar` or a `Final` (mypy's errors), nor yet in a dataclass, for a name assigned on the class
+    too (`C.x = v`), in a class pattern, through a Protocol, with a computed name or `vars()`, and
+    `self.xs += v` of a list, dict or set.
+  - Not yet, and rejected: `B.X = v` where only a base of B binds X (CPython gives B its own), `cls.X = v`
+    and `type(self).X = v`. Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
+    value, `x = None` without a type (write `x: T | None = None`), and one that is a method in the
+    base or the subclass.
+  - One that holds a function is read and called on the class (`C.key(3)`, `cls.key`); reading it
+    through an object is rejected, where CPython binds it to the object as a method (mypy's types do
+    not say so). `if self.limit is not None` narrows a constant that no subclass gives another
+    value; of another, read it into a local.
+  - Dynamic code reads them by the same hidden methods, which every class has in a program with a
+    dynamic module (in the VM; in C++ such a read stops as not run yet).
+  - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
+    the fatal error of row 18 for another value.
+- **Static and class methods, properties** (`tests/cases/class_level_methods.py`,
+  `class_level_final.py`, `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
+  - A `@staticmethod` or `@classmethod` is a method as any other (`Hir.is_class_level`), so
+    overriding, defaults, generators, generic methods, effects and the VM's calls are the
+    methods' own: `obj.m()` is a virtual call where a subclass overrides it. Called on the class
+    (`C.m()`, `Box[int].m()`, and `Box.of(1)` where the arguments give every type parameter), it
+    runs on the class's *class object* (`Hir.ClassObject`, `snakehead::class_object<C>()`): one
+    object of static storage with C's type that no `__init__` ran on, which the method reads for
+    its type alone; a value struct's is `C{}`, and the VM makes one for the call. A static method
+    outside any family of overrides is a C++ static member (`C::m(x)`).
+  - `cls` in a class method is the class of the object it runs on (`type(this)`): `cls.m()` and
+    `cls.X` go through that object, `cls.__name__` and `cls` as a value are its type's, and
+    `super().m()` calls the base's. `type(x).m()` runs on `x`.
+  - `cls(a, k=b)` makes the class the method was called on, a subclass's too. For each shape of
+    such a call (how many positional arguments, which keywords) the class gets a *maker*
+    (`Decl.add_makers`): a hidden class method `$new_...` that returns `C(...)`, its parameters
+    of the types C's own `__init__` takes, which every subclass overrides with a call of itself (in its
+    own module: the class above need not know it). So a subclass's own `__init__` and defaults
+    apply, and one that does not take the arguments raises CPython's TypeError. Where a
+    parameter has another type than the argument, the maker passes a value the parameter takes (a member
+    of a union, a subclass's object: tested) and raises TypeError for any other before the object is made
+    ("B.__init__() argument 1 must be str, not int"), where CPython runs the `__init__` (SPEC.md 8.1
+    item 31; `tests/cases/class_make_types.py`, `tests/expect/classes`). `B.make()`, whose every call of
+    `cls(...)` would raise so, is a compile error. A value struct and a `@final` class have none of
+    their own (a `@final` one overrides its bases'): there `cls(...)` is `C(...)`. No traceback shows a maker, as none shows a trampoline.
+  - `@x.setter` declares the setter under a hidden name (`Hir.property_setter`): `o.x = v` is a
+    call of it, the value evaluated before the object as CPython does, `o.x op= v` reads the property, then
+    evaluates `v`, then writes (an int, a float, a bool, a str or a fixed-width number). In
+    `__init__`, `self.x = v` runs a method on `self`, so every field is assigned before it. The setter takes
+    the type the getter gives; a subclass overriding the property gives a setter too.
+  - Not yet: `cls(*args)`, `cls(...)` in a generic class, a call on a class deriving from a host
+    class (on an object of it works), a static or class method overriding another kind, either in
+    a Protocol, a deleter, a setter in a dynamic module, and an object's method called on its class
+    (`C.m(obj)`).
+- **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
+  class's methods and fields, the class of the object. It is a type of its own to the checker
+  (`Types.self_class`: an instance of the class, below it), so a Self is a `Shape` and a `Shape` is no
+  Self, as mypy has it; `self`, `cls(...)` and `type(self)` are of that type in a method whose
+  signature names Self. In C++ and in the VM it is the class.
+  - A call on an object of static type `Circle` gives a `Circle` (`Types.member_ty`). Where the method is a
+    base's, the C++ method gives a `Shape*`, which the call reads as a `Circle` with a check
+    (`snakehead::narrow_object`): it is one, unless an object was passed or stored through the
+    base's type (`shape.parent = Shape()` where `shape` is a `Circle`, then `circle.up()`), which mypy does
+    not see either; there it is a TypeError where CPython goes on. An override gives its own class
+    (a covariant return).
+  - Not yet: a Self inside another type (`list[Self]`, `Iterator[Self]`, `Box[Self]`) of a base's method or
+    parameter used on a subclass's object, a field of type Self read on one, an override of a method with a Self
+    parameter, a method naming Self as a value of a subclass's object, and Self in a Protocol or an Enum.
 - **One virtual family** (option (a)): as in CPython, where `object.__str__`
   calls `__repr__` and `object.__format__` is `str(self)` for an empty spec, the three are
   virtual methods of the class that first defines one of them, whatever the declared type.
@@ -481,7 +583,16 @@ addresses tell them apart.
   (names, kinds, fields with types, offsets and tags), one constant table per class, its address in
   the descriptor; nothing fills or reads it before step 1b.
 
-**Not yet:** `isinstance` with a generic class; `isinstance` of a union with a subclass of a
+**A generic class** (`isinstance(x, Box)`, `x` of a class Box derives from, a `T | None` or a
+union): an object of any instance of it is one. The instances (`Box[int]`, `Box[str]`) are types
+of their own with the generic class's type id, which the test looks for in the object's type and
+its ancestors (`snakehead::is_of_generic`; on the VM their name and module, `type.generic`). A
+union narrows to its members that are instances of it; anything else is not narrowed, since the
+test says nothing of the type arguments (mypy reads `Box[Any]`: reading `x.v` is an error here).
+`tests/cases/isinstance_generic.py`.
+
+**Not yet:** `isinstance` of an `Any` with a generic class (no instance of one is stored as an
+`Any`); `isinstance` of a union with a subclass of a
 member; `type()` of a union, a function or a generator; `type[C]` in annotations (a type object
 as a parameter or a field); `__qualname__` of nested classes (none are supported); `getattr` and
 `setattr` of an attribute several unrelated subclasses have; `hasattr` and `getattr` on values
@@ -676,9 +787,11 @@ Under CPython the module is looked up in `sys.modules` (the standard library's a
 are not the program's: None).
 
 **Properties** (step 2): a script class's read-only `@property`, a getter of `self` alone (not a
-generator, a coroutine, generic, or in a Protocol; `@x.setter` and `@x.deleter` are rejected, and
+generator, a coroutine, generic, or in a Protocol; `@x.deleter` is rejected, and
 so is a property overriding a method or the reverse, or a field hiding one), is read as
-`o.name`, by `super()`, and by name. The reflection tables list it with the kind `Property` and a
+`o.name`, by `super().name`, and by name. With a setter (`@x.setter`, "Static and class methods, properties"
+below) `o.name = v` runs it; `setattr` with a computed name is rejected where the object may have
+such a property. The reflection tables list it with the kind `Property` and a
 `PropertyAccess` (`Cls` + `prop_<name>_`: a `get` that runs the getter and boxes its result, and
 whether the result is a type reflection boxes); the VM's member table gives it the kind 5 and
 runs the method found by name. Computed `getattr` and `hasattr` and dynamic code's `o.name` run

@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file dynamic_exception_in_args.cppm dynamic_exception_in_args.py
+18 2 class L(Exception):
+file dynamic_exception_in_args.impl.cpp dynamic_exception_in_args.py
+18 3 def __str__(self):
+24 4 return "loud"
+f 19 25 3 __str__
+28 6 def __repr__(self):
+34 7 return "L!"
+f 29 35 6 __repr__
+52 10 def f(x):
+60 11 try:
+64 12 raise ValueError(x)
+l 61 65
+69 14 print(str(e), repr(e), e, [e], f"{e}", {"a": e})
+l 66 107
+108 11 try:
+f 53 109 10 f
+112 17 f(L("a"))
+122 18 f([L("a"), 1])
+129 19 f((L("a"), 1))
+133 20 f(KeyError(L("b")))
+137 21 print(L("c"), [L("c")], repr(L("c")))
+f 113 159 1 <module>
+162 17 f(L("a"))

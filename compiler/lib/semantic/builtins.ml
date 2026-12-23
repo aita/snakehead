@@ -10,6 +10,16 @@ open Types
 
 let error = Syntax.Diag.error
 
+(* Whether the runtime hashes a set's element of type [t] as CPython does (snakehead::detail::
+   element_hash), so that the set's order is CPython's: not a plain Enum's member, an IntEnum's or
+   an object, whose sets are not printed yet. *)
+let rec hashed_as_cpython = function
+  | TInt | TFloat | TBool | TStr | TBytes | TFixed _ | TNone -> true
+  | TLiteral (b, _) -> hashed_as_cpython b
+  | TTuple ts | TUnion ts -> List.for_all hashed_as_cpython ts
+  | TFrozenSet t -> hashed_as_cpython t
+  | _ -> false
+
 let rec printable_check (loc : A.loc) (t : ty) =
   (* the classes below a dataclass print by their own generated __repr__: looked at again once
      every module is checked *)
@@ -48,7 +58,12 @@ and printable_now (loc : A.loc) (t : ty) =
       (* a fixed-width field is read as an int or a float in its repr *)
       List.for_all (fun (k : cls) ->
           (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
-          || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t)
+          || List.for_all (fun f -> match member_ty c f.fty with
+              | TFixed _ -> true
+              (* a type parameter of the class itself: printed as each instance's type (repr_text) *)
+              | TVar n when bound_of n = None -> ignore (Type_args.show ()); true
+              | t when mentions_any t -> true   (* Passes says which field, at the class *)
+              | t -> ok t)
                (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
     | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TTuple ts -> List.for_all ok ts
@@ -56,7 +71,7 @@ and printable_now (loc : A.loc) (t : ty) =
     | TOptional t -> ok t   (* None, or the object's repr *)
     | TList t | TTupleOf t -> ok t
     | TDict (k, v) | TDictView (_, k, v) -> ok k && ok v   (* a view: dict_keys([...]), in the dict's order *)
-    | TSet _ | TFrozenSet _ -> false   (* its order is CPython's hash order *)
+    | TSet t | TFrozenSet t -> hashed_as_cpython t   (* its order comes from its elements' hashes *)
     | TVar n -> (
       (* a constrained type parameter: printable as each of its types *)
       match bound_of n with
@@ -78,10 +93,12 @@ and printable_now (loc : A.loc) (t : ty) =
     | TOptional (TClass c) when find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
+  (* asked once: a class it has seen counts as printable the second time *)
+  let printable = t = TAny || ok_top t in
   if t = TAny then any_use loc "printing it"
-  else if not (ok_top t) && mentions_any t then
+  else if not printable && mentions_any t then
     error loc "printing a %s is not supported: its Any values must be narrowed before they are printed" (ty_name t)
-  else if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
+  else if not printable then error loc "printing a %s is not supported yet" (ty_name t)
 
 (* Each built-in's facts (info_of), and the calls of built-ins that carry them *)
 include Builtin_facts
@@ -252,7 +269,7 @@ let str_of loc (x : expr) =
   | TOptional (TClass c) when str_method c <> None ->
     (* None, or the __str__ of the one it is *)
     printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TBytes | TByteArray -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]   (* str() of bytes is its repr *)
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
@@ -264,7 +281,7 @@ let repr_of loc (x : expr) =
   | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ | TVar _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ | TVar _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 
@@ -277,38 +294,40 @@ let rec eq_below (c : cls) =
    element, an object by its __eq__ or else its identity). *)
 let eq_comparable t =
   (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
-     one met again on the way is taken as comparable *)
-  let rec ok seen = function
+     one met again is taken as comparable. Each class is looked at once, on whatever way it is
+     met: a union of dataclasses that hold it has as many ways as orders of its members *)
+  let seen = ref [] in
+  let once c fields_ok = List.memq c !seen || (seen := c :: !seen; fields_ok ()) in
+  let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ | TFixed _ -> true
-    | TLiteral (b, _) -> ok seen b
+    | TLiteral (b, _) -> ok b
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
-    | TClass c when c.dataclass && c.deq && c.origin <> None ->
+    | TClass c when c.dataclass && c.deq && is_instance_cls c ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
-      List.memq c seen
-      || List.for_all (fun f -> ok (c :: seen) (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c))
+      once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
     | TClass c when c.dataclass && c.deq ->
       (* the object may be of a dataclass below, whose eq_ overrides this one's; every eq_
          overriding the same one is generated with it *)
       dc_eq_dispatches c
-      && (List.memq c seen
-          || List.for_all (fun (d : cls) ->
-              (not (gen_eq d)) || List.for_all (fun f -> ok (c :: seen) f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
+      && once c (fun () ->
+          List.for_all (fun (d : cls) ->
+              (not (gen_eq d)) || List.for_all (fun f -> ok f.fty) (List.filter (fun f -> f.fopts.fcompare) (dc_fields d)))
             (subtree (eq_root c)))
     | TVar _ -> true   (* checked at each instance *)
     | TClass c -> not c.value && not (eq_below c)   (* identity *)
-    | TList t | TTupleOf t | TOptional t -> ok seen t
-    | TDict (_, v) -> ok seen v
+    | TList t | TTupleOf t | TOptional t -> ok t
+    | TDict (_, v) -> ok v
     | TSet _ | TFrozenSet _ -> true   (* by their keys, which compare as CPython's *)
-    | TTuple ts -> List.for_all (ok seen) ts
-    | TUnion ts -> union_eq_ok ts && List.for_all (ok seen) (List.filter (fun t -> t <> TNone) ts)
+    | TTuple ts -> List.for_all ok ts
+    | TUnion ts -> union_eq_ok ts && List.for_all ok (List.filter (fun t -> t <> TNone) ts)
     | _ -> false
   in
-  ok [] t
+  ok t
 
 (* The dataclasses a comparison reaches need their eq_ generated. *)
 let rec mark_compared (t : ty) =
   match t with
-  | TClass k when gen_eq k && k.origin <> None && not k.compared ->
+  | TClass k when gen_eq k && is_instance_cls k && not k.compared ->
     (* an instance of a generic dataclass: the template's eq_, and what its fields hold at
        the instance's type arguments *)
     Implicit.touch ();
@@ -344,6 +363,52 @@ let compared_by_identity (t : ty) (fail : unit -> unit) =
   | TClass c | TOptional (TClass c) when not (compared_by_eq t || c.cbuiltin) ->
     Closed_world.check ("identity:" ^ c.cmod ^ "." ^ c.cname) (fun () -> if eq_below c then fail ())
   | _ -> ()
+
+(* == and != with a union that holds objects or containers on a side (`a: TInt | TList`,
+   `T | None` of an object): the members of both sides, each once, where the runtime compares
+   them (snakehead::py_eq); None where another rule of Check.check_chain compares the two. *)
+let compared_as_union (a : ty) (b : ty) =
+  let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
+  let union = function TUnion ts -> not (plain_union ts) | TOptional (TClass c) -> not (is_protocol c || is_typeddict c) | _ -> false in
+  let has ts t = List.exists (fun m -> match (m, t) with
+      | TClass c, TClass d -> subclass d c
+      | TLiteral (x, _), y | y, TLiteral (x, _) -> equal_ty x y || equal_ty m t
+      | _ -> equal_ty m t) ts in
+  if union a || union b then begin
+    let x = members a and y = members b in
+    Some (x @ List.filter (fun t -> not (has x t)) y, List.exists (has x) y || List.exists (has y) x)
+  end else None
+
+(* The type both operands of such a comparison convert to; an error where the runtime does not
+   compare its members as CPython does. *)
+let union_operands loc (a : ty) (b : ty) =
+  let ts, overlap = Option.get (compared_as_union a b) in
+  if not (overlap || List.mem TNone ts) then
+    error loc "comparing %s and %s is not supported" (ty_name a) (ty_name b);
+  (* (a side that holds every member is the type itself; otherwise the union of both) *)
+  let whole = function TUnion us -> List.length us = List.length ts | TOptional _ -> List.length ts = 2 | _ -> false in
+  let u = if whole a then a else if whole b then b else union_ty loc (List.map (fun t -> (loc, t)) ts) in
+  (* an __eq__ written in a class may answer for an object of another member, which the runtime
+     never asks it *)
+  let verify () =
+  List.iter (function
+      | TClass c when find_method c "__eq__" <> None ->
+        error loc "== on %s is not supported yet: %s has an __eq__ of its own, which CPython calls with a value of another member" (ty_name u) c.cname
+      | TClass c when is_protocol c -> error loc "== on %s is not supported yet: %s is a Protocol" (ty_name u) c.cname
+      | TClass c when gen_eq c && not (dc_eq_dispatches c) ->
+        error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname
+      | TClass c when not (gen_eq c) && List.exists (fun d -> find_method d "__eq__" <> None) (subtree (generic_of c)) ->
+        error loc "== on %s is not supported yet: a class derived from %s has an __eq__ of its own" (ty_name u) c.cname
+      | TVar n -> error loc "comparing values of the type parameter %s is not supported in a union" n
+      | _ -> ()) ts;
+  if not (eq_comparable u) then
+    error loc "== on %s is not supported yet: a member's values cannot be compared as CPython does, or equal those of another" (ty_name u);
+  mark_compared u in
+  (* a class below a member's may come later *)
+  (match classes_in_ty [] u with
+   | [] -> verify ()
+   | cs -> Closed_world.check ("==union:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name u) verify);
+  u
 
 (* A type whose value is a C++ pointer: None is a null pointer in it too (Types.is_reference,
    without a function value, which is a C++ object of the runtime's fn<>). *)
@@ -391,6 +456,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
   | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
   | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)
+  | TDict _, "drop_first", 0 -> Some ([], TNone, true, false)   (* Syntax.Memo's alone (Check.call_attribute) *)
   | TDict _, "clear", 0 -> Some ([], TNone, true, false)
   | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
   | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)

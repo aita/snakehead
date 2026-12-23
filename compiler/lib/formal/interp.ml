@@ -1947,6 +1947,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
    | JobSubmit
    | JobOp _
    | ExecutorNew
+   | ClassObject _
    | Reflect _ | Dyn _ | DynTo _ -> ());
   (* a dict or set whose keys have a user __eq__: only what user_keyed models, and what does not
      compare its keys *)
@@ -1995,6 +1996,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
      | JobSubmit
      | JobOp _
      | ExecutorNew
+     | ClassObject _
      | Reflect _ | Dyn _ | DynTo _ -> false in
    if keyed && not ok then outside "%s on a dict or set whose keys have a user __eq__" (bk_name b));
   let raw_vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | (F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _) -> assert false) in
@@ -2033,6 +2035,8 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       push pre (F.Print [ text ]);
       F.None_
     end
+  (* the class itself as a receiver: an object that no __init__ ran on *)
+  | ClassObject c, _ -> F.Call (F.Ctor (cls_index env c, 0), List.init (slots c) (fun _ -> F.None_))
   | ExecutorNew, [] -> F.ListLit (F.TNone, [ F.Bool (jobs_inline ()); F.Bool false ])
   | ExecutorNew, [ _ ] ->
     let n = spill ctx pre (List.hd (vs ())) in
@@ -2330,7 +2334,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     F.Call (F.Func (fidx env (KFlagOf e)), [ v ])
   | (EnumOf e | EnumNamed e), [ _ ] ->
     let ci = enum_index env e in
-    let by_name = match b.bk with EnumNamed _ -> true | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | ThirdPartyNotices | Append | DictView _ | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | Sorted | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | EnumName | EnumValue | EnumOf _ | EnumAll _ | Runtime | AssertFail | StoreFixed _ | WrapFixed _ | GenOp _ | Round | RoundDigits _ | DivMod _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | RangeLast | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _ | Dyn _ | DynTo _) -> false in
+    let by_name = match b.bk with EnumNamed _ -> true | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | ThirdPartyNotices | Append | DictView _ | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | Sorted | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | EnumName | EnumValue | EnumOf _ | EnumAll _ | Runtime | AssertFail | StoreFixed _ | WrapFixed _ | GenOp _ | Round | RoundDigits _ | DivMod _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | RangeLast | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | ClassObject _ | Reflect _ | Dyn _ | DynTo _) -> false in
     let v = spill ctx pre (List.hd (vs ())) in
     let r = fresh ctx and it = fresh ctx and k = fresh ctx and l = fresh ctx in
     push pre (F.Assign (r, F.None_));
@@ -2820,7 +2824,7 @@ and bk_name (b : builtin) =
       | RangeLast -> "RangeLast" | FrozenSetOf -> "frozenset" | PowMod -> "pow(a, b, m)" | Hash _ -> "hash"
       | JobSubmit | JobOp _ | ExecutorNew -> "a job" | EnumName | EnumValue | EnumOf _ | EnumNamed _ | EnumAll _ -> "an enum's"
       | StoreFixed _ | WrapFixed _ -> "a fixed-width type's" | RandomRandom | RandomSeed -> "random"
-      | ThirdPartyNotices -> "notices" | DictView v -> "dict view " ^ v | Sorted -> "sorted" | AnyIs _ -> "AnyIs"
+      | ClassObject _ -> "a class as a receiver" | ThirdPartyNotices -> "notices" | DictView v -> "dict view " ^ v | Sorted -> "sorted" | AnyIs _ -> "AnyIs"
       | Dyn _ | DynTo _ -> "dynamic code" | Narrow _ -> "narrow" | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | Append | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | AssertFail | Round | RoundDigits _ | DivMod _ | AnyBox | AnyGet _) -> "(other)"
 
 (* Whether a function may add to a list (directly or through the functions it calls): a key that

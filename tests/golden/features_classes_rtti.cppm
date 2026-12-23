@@ -341,7 +341,7 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L14: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L17: def area(self) -> float:
     virtual double area();
@@ -350,7 +350,7 @@ struct Shape : snakehead::Object {
     virtual snakehead::str describe();
 
     // L23: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -380,13 +380,13 @@ struct Circle : Shape {
     double r{};
 
     // L28: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     // L32: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     // L35: def describe(self) -> str:
-    snakehead::str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -416,19 +416,19 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L40: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L43: def __eq__(self, other: object) -> bool:
-    bool eq_(Counter* other);
+    SNK_SMALL bool eq_(Counter* other);
 
     // L48: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L51: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L54: def __format__(self, spec: str) -> str:
-    snakehead::str format_(snakehead::str spec);
+    SNK_SMALL snakehead::str format_(snakehead::str spec);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -475,7 +475,7 @@ struct Point : snakehead::Object {
     bool eq_(const Point* snk_h_other) const;
 
     // L63: def __post_init__(self) -> None:
-    void post_init_();
+    SNK_SMALL void post_init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -643,7 +643,7 @@ struct WithInitVar : snakehead::Object {
     snakehead::str str_();
 
     // L92: def __post_init__(self, scale: int) -> None:
-    void post_init_(snakehead::Int scale);
+    SNK_SMALL void post_init_(snakehead::Int scale);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

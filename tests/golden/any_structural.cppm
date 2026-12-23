@@ -26,7 +26,7 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L10: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -38,7 +38,7 @@ struct Polygon : Shape {
     snakehead::Int sides{};
 
     // L15: def __init__(self, name: str, sides: int) -> None:
-    void init_(snakehead::str name, snakehead::Int sides);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int sides);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,7 +49,7 @@ struct Square : Polygon {
     static const snakehead::Descriptor descriptor;
 
     // L21: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -116,13 +116,13 @@ struct Oops : snakehead::Exception {
 snakehead::str classify(snakehead::Any v);
 
 // L70: def shape_name(v: Any) -> str:
-snakehead::str shape_name(snakehead::Any v);
+SNK_SMALL snakehead::str shape_name(snakehead::Any v);
 
 // L80: def parse(text: str, as_int: bool) -> Any:
-snakehead::Any parse(snakehead::str text, bool as_int);
+SNK_SMALL snakehead::Any parse(snakehead::str text, bool as_int);
 
 // L86: def mode_of(m: Mode) -> Any:
-snakehead::Any mode_of(snakehead::str m);
+SNK_SMALL snakehead::Any mode_of(snakehead::str m);
 
 // L90: def main() -> None:
 void main();

@@ -25,10 +25,10 @@ struct Quiet : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L9: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L12: def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -44,43 +44,43 @@ struct Op : snakehead::Object {
     snakehead::str format_(snakehead::str);
 
     // L27: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L30: def go(self) -> int:
     virtual snakehead::Int go();
 
     // L33: def __add__(self, x: int) -> int:
-    snakehead::Int operator+(snakehead::Int x);
+    SNK_SMALL snakehead::Int operator+(snakehead::Int x);
 
     // L36: def __neg__(self) -> int:
-    snakehead::Int snk_u_ZuZuneg_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZuneg_Zu();
 
     // L39: def __eq__(self, x: object) -> bool:
-    bool eq_(Op* x);
+    SNK_SMALL bool eq_(Op* x);
 
     // L42: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L45: def __lt__(self, x: "Op") -> bool:
-    bool snk_u_ZuZult_Zu(Op* x);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Op* x);
 
     // L48: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     // L51: def __contains__(self, x: int) -> bool:
-    bool snk_u_ZuZucontains_Zu(snakehead::Int x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Int x);
 
     // L54: def __getitem__(self, x: int) -> int:
-    snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int x);
+    SNK_SMALL snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int x);
 
     // L57: def __setitem__(self, x: int, v: int) -> None:
-    void snk_u_ZuZusetitem_Zu(snakehead::Int x, snakehead::Int v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Int x, snakehead::Int v);
 
     // L60: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     // L65: def prop(self) -> int:
-    snakehead::Int prop();
+    SNK_SMALL snakehead::Int prop();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -93,7 +93,7 @@ struct SubOp : Op {
     static const snakehead::Descriptor descriptor;
 
     // L70: def go(self) -> int:
-    snakehead::Int go() override;
+    SNK_SMALL snakehead::Int go() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -104,10 +104,10 @@ struct Enters : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L75: def __enter__(self) -> int:
-    snakehead::Int enter_();
+    SNK_SMALL snakehead::Int enter_();
 
     // L78: def __exit__(self, a: object, b: object, c: object) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -165,7 +165,7 @@ struct Inner : snakehead::Object {
     snakehead::Int k{};
 
     // L95: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -194,7 +194,7 @@ struct Post : snakehead::Object {
     void init_(snakehead::Int k);
 
     // L108: def __post_init__(self) -> None:
-    void post_init_();
+    SNK_SMALL void post_init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -206,7 +206,7 @@ struct Failed : snakehead::Exception {
     snakehead::Int v{};
 
     // L113: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -219,7 +219,7 @@ struct Base : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L120: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -230,7 +230,7 @@ struct Derived : Base {
     static const snakehead::Descriptor descriptor;
 
     // L126: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -249,7 +249,7 @@ struct Below : Between {
     static const snakehead::Descriptor descriptor;
 
     // L135: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -260,7 +260,7 @@ struct PostBelow : Post {
     static const snakehead::Descriptor descriptor;
 
     // L143: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -284,7 +284,7 @@ struct Calls : snakehead::Object {
     snakehead::Int k{};
 
     // L163: def __init__(self, k: int, o: Op) -> None:
-    void init_(snakehead::Int k, Op* o);
+    SNK_SMALL void init_(snakehead::Int k, Op* o);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -350,8 +350,13 @@ template <class T> snakehead::Int by_type(T o)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L87: return o.go()
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::Int go_1 = o->go();
+    snakehead::shadow::root<1>(snk_roots_, go_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(87);
+    snakehead::shadow::safe_point();
     return go_1;
 }
 
@@ -362,8 +367,13 @@ template <class T> snakehead::Int by_protocol(T o)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L91: return o.go()
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::Int go_1 = o->go();
+    snakehead::shadow::root<1>(snk_roots_, go_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(91);
+    snakehead::shadow::safe_point();
     return go_1;
 }
 

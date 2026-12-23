@@ -51,13 +51,41 @@ let generator_of used fname =
    their __exit__, so never dropped unfinished once entered (Passes' warning does not apply). *)
 let generated : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
+(* The @contextmanager functions, by file and place, through whose yield every exception passes
+   on: none of their handlers around it runs to its end, returns, breaks or continues. A with of
+   a call of one swallows nothing. *)
+let passes_on : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
+let rec always_raises (body : A.stmt list) =
+  let rec leaves (s : A.stmt) =
+    (match s.s with A.Return _ | A.Break | A.Continue -> true | _ -> false) || List.exists (List.exists leaves) (W.blocks s) in
+  (match List.rev body with { s = A.Raise _; _ } :: _ -> true | _ -> false) && not (List.exists leaves body)
+
+and raises_through (body : A.stmt list) =
+  List.for_all (fun (s : A.stmt) ->
+      match s.s with
+      | A.Try (b, hs, o, f) ->
+        (not (W.contains_yield b) || List.for_all (fun (h : A.handler) -> always_raises h.hbody) hs)
+        && f_plain f && List.for_all raises_through ((b :: List.map (fun (h : A.handler) -> h.hbody) hs) @ [ o ])
+      | A.With (_, b) -> not (W.contains_yield b)
+      | A.FunctionDef _ | A.ClassDef _ -> true
+      | _ -> List.for_all raises_through (W.blocks s)) body
+
+(* a finally that a jump does not leave (it would drop the exception) *)
+and f_plain (f : A.stmt list) =
+  List.for_all (fun (s : A.stmt) ->
+      match s.s with A.Return _ | A.Break | A.Continue -> false | _ -> List.for_all f_plain (W.blocks s)) f
+
 let is_generated (loc : A.loc) = Hashtbl.mem generated (!Diag.file, loc)
 
-(* The decorated function's own name, by its generator's name and line: the name a traceback
-   gives the generator's frame (CPython's frame is the decorated function's) *)
-let source_names : (string * int, string) Hashtbl.t = Hashtbl.create 8
+(* The decorated function's own name, by its module's file (as [generated]), its generator's name
+   and line: the name a traceback gives the generator's frame (CPython's frame is the decorated
+   function's) *)
+let source_names : (string * string * int, string) Hashtbl.t = Hashtbl.create 8
 
-let source_name gname line = Hashtbl.find_opt source_names (gname, line)
+let name_source ?(file = !Diag.file) gname line name = Hashtbl.replace source_names (file, gname, line) name
+
+let source_name ?(file = !Diag.file) gname line = Hashtbl.find_opt source_names (file, gname, line)
 
 (* -- a map over the expressions of a module ------------------------------------------- *)
 
@@ -250,34 +278,38 @@ let split ~in_class ~gname (s : A.stmt) (fd : A.funcdef) =
     | d :: _ -> { loc with A.line = d.loc.line; col = d.loc.col }
     | [] -> loc in
   Hashtbl.replace generated (!Diag.file, at) ();
-  Hashtbl.replace source_names (gname, at.line) fd.fname;
+  if raises_through fd.body then Hashtbl.replace passes_on (!Diag.file, loc) ();
+  name_source gname at.line fd.fname;
   [ { A.s = A.FunctionDef gen; sloc = at }; { s with s = A.FunctionDef wrapper } ]
 
 (* -- the module ----------------------------------------------------------------------- *)
+
+(* Every name module [m] spells, in any scope *)
+let names_of (m : A.module_) =
+  let t = Hashtbl.create 64 in
+  let add n = Hashtbl.replace t n () in
+  let note (e : A.expr) = (match e.desc with A.Name n | A.Attribute (_, n) -> add n | _ -> ()); e in
+  let rec walk (st : A.stmt) =
+    (match st.s with
+     | A.FunctionDef fd ->
+       add fd.fname;
+       List.iter (fun (x : A.arg) -> add x.name)
+         (fd.fargs.posonlyargs @ fd.fargs.args @ fd.fargs.kwonlyargs @ Option.to_list fd.fargs.vararg @ Option.to_list fd.fargs.kwarg);
+       List.iter walk fd.body
+     | A.ClassDef c -> add c.cname; List.iter walk c.cbody
+     | A.Import als | A.ImportFrom (_, als, _) -> List.iter (fun (a : A.alias) -> add (Option.value a.asname ~default:a.aname)) als
+     | A.Global ns | A.Nonlocal ns -> List.iter add ns
+     | _ -> ());
+    List.iter (List.iter walk) (W.blocks st) in
+  List.iter walk m.body;
+  ignore (List.map (map_stmt note) m.body);
+  t
 
 let module_ (m : A.module_) : A.module_ =
   let cm = bindings m.body "contextmanager" and nc = bindings m.body "nullcontext" in
   let used = ref false in
   (* every name the module spells, in any scope: a generator's name is none of them *)
-  let names = lazy (
-    let t = Hashtbl.create 64 in
-    let add n = Hashtbl.replace t n () in
-    let note (e : A.expr) = (match e.desc with A.Name n | A.Attribute (_, n) -> add n | _ -> ()); e in
-    let rec walk (st : A.stmt) =
-      (match st.s with
-       | A.FunctionDef fd ->
-         add fd.fname;
-         List.iter (fun (x : A.arg) -> add x.name)
-           (fd.fargs.posonlyargs @ fd.fargs.args @ fd.fargs.kwonlyargs @ Option.to_list fd.fargs.vararg @ Option.to_list fd.fargs.kwarg);
-         List.iter walk fd.body
-       | A.ClassDef c -> add c.cname; List.iter walk c.cbody
-       | A.Import als | A.ImportFrom (_, als, _) -> List.iter (fun (a : A.alias) -> add (Option.value a.asname ~default:a.aname)) als
-       | A.Global ns | A.Nonlocal ns -> List.iter add ns
-       | _ -> ());
-      List.iter (List.iter walk) (W.blocks st) in
-    List.iter walk m.body;
-    ignore (List.map (map_stmt note) m.body);
-    t) in
+  let names = lazy (names_of m) in
   let rec block ~in_class (b : A.stmt list) =
     List.concat_map (fun (s : A.stmt) ->
         match s.s with

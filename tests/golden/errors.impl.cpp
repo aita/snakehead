@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::errors {
 
 // L7: def __init__(self, code: int) -> None:
-void Oops::init_(snakehead::Int code)
+SNK_SMALL void Oops::init_(snakehead::Int code)
 {
     static constexpr snakehead::Function fn_{"__init__", "errors.py", 7};
     SNK_FRAME(void);
@@ -57,7 +57,7 @@ const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse
                                               snakehead::Exception, Oops>};
 
 // L17: def __init__(self, name: str) -> None:
-void Scope::init_(snakehead::str name)
+SNK_SMALL void Scope::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "errors.py", 17};
     SNK_FRAME(void);
@@ -67,22 +67,18 @@ void Scope::init_(snakehead::str name)
 }
 
 // L21: def __enter__(self) -> "Scope":
-Scope* Scope::enter_()
+SNK_SMALL Scope* Scope::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "errors.py", 21};
     SNK_FRAME(Scope*);
     SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::print("enter", name);
-    snakehead::shadow::safe_point();
     depth += 1;
     return this;
 }
 
 // L26: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-bool Scope::exit_(snakehead::BaseException* exc)
+SNK_SMALL bool Scope::exit_(snakehead::BaseException* exc)
 {
     static constexpr snakehead::Function fn_{"__exit__", "errors.py", 26};
     SNK_FRAME(bool);
@@ -146,34 +142,28 @@ snakehead::Int total(snakehead::Int limit)
     //              print("fine", i)
     //          finally:
     //              s += 1
-    SNK_ROOTS(depth_.context(), decltype(limit), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, limit);
-    snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = limit;
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
+    snakehead::shadow::root<2>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::root<3>(snk_roots_, i_range_1);
+        snakehead::shadow::root<1>(snk_roots_, i_from_1);
+        snakehead::shadow::root<2>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
+        snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root<4>(snk_roots_, i_big_1);
+            snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             bool breaking_1 = false;
             bool continuing_1 = false;
@@ -184,7 +174,7 @@ snakehead::Int total(snakehead::Int limit)
                     // L43: s += check(i)
                     snakehead::Int check_1 = ::snk::errors::check(i_big_1);
                     SNK_CHECK(43);
-                    snakehead::shadow::root<1>(snk_roots_, s += check_1);
+                    snakehead::shadow::root<0>(snk_roots_, s += check_1);
                 },
                 snakehead::except<Worse>([&](Worse* e) {
                     snakehead::print("worse", e->code);
@@ -199,10 +189,10 @@ snakehead::Int total(snakehead::Int limit)
                 }),
                 snakehead::otherwise([&] {
                     snakehead::print("fine", i_big_1);
-                    snakehead::shadow::root<5>(snk_roots_, i_big_1);
+                    snakehead::shadow::root<4>(snk_roots_, i_big_1);
                 }),
                 snakehead::finally([&] {
-                    snakehead::shadow::root<1>(snk_roots_, s += 1);
+                    snakehead::shadow::root<0>(snk_roots_, s += 1);
                 }));
             SNK_PASS
             if (breaking_1)
@@ -223,7 +213,7 @@ snakehead::Int total(snakehead::Int limit)
                     // L43: s += check(i)
                     snakehead::Int check_2 = ::snk::errors::check(i);
                     SNK_CHECK(43);
-                    snakehead::shadow::root<1>(snk_roots_, s += check_2);
+                    snakehead::shadow::root<0>(snk_roots_, s += check_2);
                 },
                 snakehead::except<Worse>([&](Worse* e) {
                     snakehead::print("worse", e->code);
@@ -240,7 +230,7 @@ snakehead::Int total(snakehead::Int limit)
                     snakehead::print("fine", i);
                 }),
                 snakehead::finally([&] {
-                    snakehead::shadow::root<1>(snk_roots_, s += 1);
+                    snakehead::shadow::root<0>(snk_roots_, s += 1);
                 }));
             SNK_PASS
             if (breaking)
@@ -266,12 +256,21 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
     //                  return x * sc.depth
     Scope* scope_1 = snakehead::init(snakehead::make<Scope>(), "search");
     SNK_CHECK(59);
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(bound), snakehead::Int, Scope*, Scope*,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, bound);
+    snakehead::shadow::root<2>(snk_roots_, result);
+    snakehead::shadow::root<3>(snk_roots_, scope_1);
     snakehead::with_(snk_fn_, 59, scope_1, [&](Scope* sc) {
         SNK_FRAME(void);
+        snakehead::shadow::root<4>(snk_roots_, sc);
         for (snakehead::Int x : xs) {
+            snakehead::shadow::root<5>(snk_roots_, x);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(60);
             if (x > bound) {
-                result = x * sc->depth;
+                snakehead::shadow::root<2>(snk_roots_, result = x * sc->depth);
                 returning = true;
                 return;
             }
@@ -290,29 +289,22 @@ snakehead::Int relay(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L68: return check(n) + check(n + 1)
             snakehead::Int check_1 = ::snk::errors::check(n);
-            snakehead::shadow::root<2>(snk_roots_, check_1);
             SNK_CHECK(68);
-            snakehead::shadow::safe_point();
             snakehead::Int check_2 = ::snk::errors::check(n + 1);
             SNK_CHECK(68);
-            snakehead::shadow::root<1>(snk_roots_, result = check_1 + check_2);
+            result = check_1 + check_2;
         },
         snakehead::except<Oops>([&](Oops* e) {
             SNK_FRAME(void);
             snakehead::print("relay caught", e->code);
-            snakehead::shadow::safe_point();
             // L71: raise
             snakehead::raise(e);
             SNK_PASS
-            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     return result;
@@ -325,24 +317,19 @@ snakehead::Int outer(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L76: return relay(n)
             snakehead::Int relay_1 = ::snk::errors::relay(n);
-            snakehead::shadow::root<2>(snk_roots_, relay_1);
             SNK_CHECK(76);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<1>(snk_roots_, result = relay_1);
+            result = relay_1;
         },
         snakehead::quiet(snakehead::except<Worse>([&](Worse*) {
-            snakehead::shadow::root<1>(snk_roots_, result = -2);
+            result = -2;
         })),
         snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
-            snakehead::shadow::root<1>(snk_roots_, result = -1);
+            result = -1;
         })));
     SNK_PASS
     return result;
@@ -355,7 +342,7 @@ snakehead::Int count_down(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int steps = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, steps);
     while (n > 0) {
@@ -366,12 +353,9 @@ snakehead::Int count_down(snakehead::Int n)
                 SNK_FRAME(void);
                 // L87: n = n - check(n) // 2 - 1
                 snakehead::Int check_1 = ::snk::errors::check(n);
-                snakehead::shadow::root<2>(snk_roots_, check_1);
                 SNK_CHECK(87);
                 snakehead::shadow::root<0>(snk_roots_,
                                            n = snakehead::own::sub<1>(snakehead::own::sub<2>(n, snakehead::floordiv(check_1, snakehead::Int(2))), snakehead::Int(1)));
-                snakehead::shadow::root<2>(snk_roots_, check_1);
-                snakehead::shadow::root<0>(snk_roots_, n);
             },
             snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
                 snakehead::shadow::root<0>(snk_roots_, n -= 1);
@@ -379,7 +363,6 @@ snakehead::Int count_down(snakehead::Int n)
         SNK_PASS
         snakehead::shadow::root<1>(snk_roots_,
                                    steps = snakehead::own::add<1>(steps, snakehead::Int(1)));
-        snakehead::shadow::root<1>(snk_roots_, steps);
     }
     return steps;
 }

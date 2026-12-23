@@ -43,8 +43,6 @@ let fixed_helper = ref false
 (* whether the module calls union_text_ and union_repr_ (printing a union) *)
 let union_helper = ref false
 
-let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
-
 (* The C++ name of a variable the compiler writes by hand into generated code (a parameter, a
    local of a generated method): hidden ("snk_h_other"), so a program's names never meet it.
    *)
@@ -99,15 +97,68 @@ let qualify md name =
    too (a method's member of the same name would hide the unqualified name). *)
 let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::" ^ name else qualify md name
 
+(* a call of the module's helper for a union's text, qualified: argument-dependent lookup would
+   also find the helper of the module that the union's classes come from *)
+let union_text name c = union_helper := true; C.Call (C.Id (module_var_cpp !cur_mod name), [ c ])
+
 (* The C++ names of the runtime's constants (Hir.runtime_const). *)
 let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q -> q
 
 (* A class's name as an identifier: its definition's, without type arguments *)
-let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
+let cls_name (c : cls) = qualify c.cmod (Semantic.Names.type_cpp c.cname)
+
+(* A module's constant as code names it: fully qualified where something else is named so too (a
+   method would read its class's field of that name). *)
+let const_cpp (k : const) =
+  let n = Semantic.Names.cpp k.kname in
+  if k.kmod <> "" && Hashtbl.mem Semantic.Names.hidden_types n then module_var_cpp k.kmod n else qualify k.kmod n
+
+(* Fills Names.hidden_types for the program [p]. Not a class the code of a [host] names. *)
+let note_hidden_types ~host (p : program) =
+  let module N = Semantic.Names in
+  Hashtbl.reset N.hidden_types;
+  let types = Hashtbl.create 64 in
+  let items f = List.iter (fun (m : module_) -> List.iter f m.items) p.modules in
+  items (function
+      | IClass c when c.chost = None && not (host && c.host_export) ->
+        Hashtbl.replace types (N.cpp c.cname) ();
+        (* a Protocol's wrapper class (Types.wrapper_of) *)
+        if is_protocol c then Hashtbl.replace types (N.cpp (c.cname ^ "_of")) ()
+      | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
+      | IConst k -> Hashtbl.replace types (N.cpp k.kname) ()
+      | _ -> ());
+  let taken n = if Hashtbl.mem types n then Hashtbl.replace N.hidden_types n () in
+  let body params (b : stmt list) =
+    List.iter (fun (q : param) -> taken q.pvar.cname_) params;
+    List.iter (iter_stmt (fun s ->
+        List.iter (fun (v : var) -> if v.vglobal = None then taken v.cname_)
+          (Semantic.Cpp_shape.own_handler_vars (Semantic.Cpp_shape.own_vars s) s))) b in
+  let func (f : func) =
+    List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) f.fast.type_params;
+    body f.fsig.params f.body in
+  items (function
+      | IFunc f -> func f
+      | IClass c ->
+        List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) c.tparams;
+        List.iter (fun (f : field) -> taken (N.cpp f.fname)) c.fields;
+        List.iter (fun (k : const) -> taken (N.cpp k.kname)) c.classvars;
+        List.iter (fun (me : meth) ->
+            taken (N.cpp me.mname);
+            List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) me.mast.type_params;
+            body me.msig.params me.mbody) c.methods
+      | _ -> ());
+  List.iter (fun (m : module_) ->
+      List.iter (fun (f, _) -> func f) m.closures;
+      List.iter (fun (f, _) -> func f) m.method_closures) p.modules
+
+(* The static member that holds the constant [n] of [c]: under a hidden name where an object has a
+   field of that name, a base's (`o.n` is the field's, `C.n` the constant), or the class has it *)
+let const_member (c : cls) n =
+  Semantic.Names.cpp (if n = c.cname || find_field c n <> None then Semantic.Names.hidden ("value_" ^ n) else n)
 (* an Enum of the runtime's (reflect.Kind) is in namespace snakehead::reflect *)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
-  else qualify en.emod (Semantic.Names.cpp en.ename)
+  else qualify en.emod (Semantic.Names.type_cpp en.ename)
 (* The name a function is declared and defined under: its own, unqualified (a declarator is not
    qualified inside its namespace). *)
 let func_decl_cpp (f : func) = Semantic.Context.func_cname f
@@ -125,6 +176,7 @@ let func_cpp (f : func) =
    its type arguments (Box<snakehead::Int>). *)
 let rec cls_cpp (c : cls) =
   match c.origin with
+  | Some g when c.targs = [] -> cls_name g   (* a class's Self *)
   | Some g -> cls_name g ^ "<" ^ String.concat ", " (List.map (fun t -> cty t) c.targs) ^ ">"
   | None -> cls_name c ^ template_args c.tparams
 
@@ -278,6 +330,27 @@ let c_string s =
   Buffer.add_char b '"';
   Buffer.contents b
 
+(* A str literal of one character as a char32_t ('(' is U'('), or none: what s[i] == "(" compares
+   the code point at i with (snakehead::str::code_at). *)
+let code_point_literal s =
+  let n = String.length s in
+  if n = 0 then None
+  else begin
+    let b k = Char.code s.[k] in
+    let size, c =
+      if b 0 < 0x80 then (1, b 0)
+      else if n >= 2 && b 0 < 0xE0 then (2, ((b 0 land 0x1F) lsl 6) lor (b 1 land 0x3F))
+      else if n >= 3 && b 0 < 0xF0 then (3, ((b 0 land 0x0F) lsl 12) lor ((b 1 land 0x3F) lsl 6) lor (b 2 land 0x3F))
+      else if n >= 4 then (4, ((b 0 land 0x07) lsl 18) lor ((b 1 land 0x3F) lsl 12) lor ((b 2 land 0x3F) lsl 6) lor (b 3 land 0x3F))
+      else (0, 0) in
+    if size <> n then None
+    else
+      Some (C.Id (match s with
+          | "'" -> "U'\\''" | "\\" -> "U'\\\\'" | "\n" -> "U'\\n'" | "\t" -> "U'\\t'" | "\r" -> "U'\\r'"
+          | _ when c < 0x20 || c = 0x7F || (c >= 0xD800 && c < 0xE000) -> Printf.sprintf "char32_t{0x%X}" c
+          | _ -> "U'" ^ s ^ "'"))
+  end
+
 (* A literal with a NUL inside, which a C string literal would end at: UTF-8 with its length. *)
 let text_with_nul s =
   need "string_view";
@@ -336,5 +409,6 @@ let shaded_store ty (c : C.expr) =
       s = "true" || s = "false"
       || (s <> "" && String.length s <= 19 && String.for_all (fun ch -> (ch >= '0' && ch <= '9') || ch = '-') s
           && String.length (if s.[0] = '-' then String.sub s 1 (String.length s - 1) else s) <= 18)
+    | C.Call (C.Id "snakehead::small", _) -> true   (* an int proven small (Lexpr.int_value) *)
     | _ -> false in
   if holds_references ty && not literal then C.Call (C.Id "snakehead::shaded", [ c ]) else c

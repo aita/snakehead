@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::for_tuple_items {
 
 // L6: def __init__(self, n: int) -> None:
-void R::init_(snakehead::Int n)
+SNK_SMALL void R::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "for_tuple_items.py", 6};
     SNK_FRAME(void);
@@ -74,8 +74,6 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
             snakehead::shadow::root<3>(snk_roots_, t = snakehead::own::add<1>(t, x));
-            snakehead::shadow::root<3>(snk_roots_, t);
-            snakehead::shadow::root<5>(snk_roots_, x);
         }
     }
     return t;
@@ -140,8 +138,7 @@ void main()
             snakehead::shadow::root<8>(snk_roots_, i);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
-            snakehead::print(union_text_(i));
-            snakehead::shadow::root<8>(snk_roots_, i);
+            snakehead::print(::snk::for_tuple_items::union_text_(i));
         }
     }
     // L30: for x in (r, S(5)):

@@ -22,7 +22,7 @@ keyed on the signatures inferred for it, which its callers decide: a call with a
 recompiles it and its importers (its interface changes), while an edit that infers
 the same signature recompiles it alone. The profile is part of every key: a release build
 (--release) builds in its own directory beside dev's, so switching profiles compiles nothing
-again, and an edit recompiles the same module in each. Other compiler flags (SNAKEHEAD_CLANG_FLAGS,
+again, and an edit recompiles the same module in each. So are the project's defines=. Other compiler flags (SNAKEHEAD_CLANG_FLAGS,
 as another profile or link-time optimisation) rebuild the runtime's objects as well as the
 program's. The times are printed for the record.
 
@@ -454,6 +454,25 @@ def main() -> int:
         rows.append("| --timings: facts read, a callee now raises | "
                     + ("its and its caller's record changed, not an unrelated method's" if not unrelated else "WRONG")
                     + " | | |")
+    # ... and what the shadow stack asks of a callee: whether a collection may run in it (steps), whether
+    # it allocates, whether it is small enough to be marked for inlining
+    text = (facts_src / "util.py").read_text(encoding="utf-8")
+    for what, body in (("a collection may run in a callee", "    return len([n] * n)"),
+                       ("a callee may make a big int", "    n = n * n\n    n = n * n\n    return n"),
+                       ("a callee is no longer small", "    n = max(n, 1)\n" * 14 + "    return n")):
+        (facts_src / "util.py").write_text(text[:text.index("def scale")] + "def scale(n: int) -> int:\n    return n\n", encoding="utf-8")
+        plain = facts_of(work / "facts_b4")
+        (facts_src / "util.py").write_text(text[:text.index("def scale")] + "def scale(n: int) -> int:\n" + body + "\n", encoding="utf-8")
+        other = facts_of(work / "facts_b4")
+        got = set(changed(plain, other)) if plain is not None and other is not None else set()
+        # (its size is a fact of its own lowering alone: the inlining is the C++ compiler's; that it
+        # allocates, of its callers': its own C++ follows its body, whose digest changed)
+        want = {("util", "f:util:scale") if "small" in what else ("farm", "f:farm:main")}
+        want |= {("util", "f:util:scale")} if "collection" in what else set()
+        rows.append(f"| --timings: facts read, {what} | {'the records of those that read it changed' if want <= got else 'WRONG'} | | |")
+        if not want <= got:
+            failed += 1
+            print(f"FAIL --timings, facts, {what}: changed {sorted(got)}, expected {sorted(want)} among them")
     # an import cycle (PR 4b): its modules share one unit (right.cycle_.cppm, after right,
     # the cycle's first module in the program's order), each keeps its implementation unit and a
     # forwarding module (or its source and a forwarding header). A body in one module of the
@@ -558,6 +577,19 @@ def main() -> int:
     if serial != parallel:
         failed += 1
         print(f"FAIL -j 3 printed {parallel}, -j 1 {serial}")
+    # the project's defines= are part of every key: another list compiles the program's files again
+    project = work / "defines.build"
+    with_project = [*form, "--project", str(project)]
+    for what, defines, again in (("a build with defines=", '"CACHE_TEST=1"', True), ("the same defines=", '"CACHE_TEST=1"', False),
+                                 ("another define", '"CACHE_TEST=2"', True), ("no define", "", True)):
+        project.write_text(f"build(defines=[{defines}])\n", encoding="utf-8")
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, chain_app, work / "build-defines", env, with_project)
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+        # the runtime aside: the header form precompiles its headers once per list of defines
+        expected = named(chain_all) if again else set()
+        if compiled - {"(runtime)"} != expected:
+            failed += 1
+            print(f"FAIL {what}: compiled {sorted(compiled)}, expected {sorted(expected or set())}")
     # a compile that fails: every unit fails (a header clang does not find), and the build prints
     # the first failure of the serial order alone, as a serial build stops at it
     if args.cc.split("=")[0] == "clang":

@@ -6,56 +6,56 @@ file future_annotations.cppm future_annotations.py
 64 25 def walk(self) -> Iterator[Node]:
 file future_annotations.impl.cpp future_annotations.py
 0 77 main()
-44 34 def __init__(self, root_value: int) -> None:
-49 35 self.count = 1
-53 36 self.root: Node = Node(root_value)
-57 37 self.root.tree = self
-f 45 58 34 __init__
-61 39 def grew(self) -> None:
-66 40 self.count += 1
-f 62 67 39 grew
-70 42 def deepest(self) -> Node:
-75 43 best: Node = self.root
-79 44 for n in self.root.walk():
-84 45 if n.value > best.value:
-85 46 best = n
-91 44 for n in self.root.walk():
-93 47 return best
-f 71 94 42 deepest
-125 26 todo: list[Node] = [self]
-126 27 while todo:
-133 28 n = todo.pop(0)
-140 29 todo = n.children + todo
-142 30 yield n
-c 113 156 25 Node_walk
+45 34 def __init__(self, root_value: int) -> None:
+50 35 self.count = 1
+54 36 self.root: Node = Node(root_value)
+58 37 self.root.tree = self
+f 46 59 34 __init__
+62 39 def grew(self) -> None:
+67 40 self.count += 1
+f 63 68 39 grew
+71 42 def deepest(self) -> Node:
+76 43 best: Node = self.root
+80 44 for n in self.root.walk():
+85 45 if n.value > best.value:
+86 46 best = n
+92 44 for n in self.root.walk():
+94 47 return best
+f 72 95 42 deepest
+126 26 todo: list[Node] = [self]
+127 27 while todo:
+134 28 n = todo.pop(0)
+141 29 todo = n.children + todo
+143 30 yield n
+c 114 156 25 Node_walk
 198 18 def add(self, value: int) -> Node:
 205 19 child = Node(value, self.tree)
 210 20 self.children.append(child)
-213 21 if self.tree is not None:
-215 22 self.tree.grew()
-221 23 return child
-f 199 222 18 add
-225 25 def walk(self) -> Iterator[Node]:
-f 226 231 25 walk
-234 50 def build(values: list[int]) -> Tree:
-241 51 tree = Tree(0)
-245 52 node: Node = tree.root
-247 53 for v in values:
-252 54 node = node.add(v) if v % 2 == 0 else tree.root.add(v)
-267 55 return tree
-f 235 268 50 build
-271 58 def total(tree: Tree) -> int:
-277 59 return sum(n.value for n in tree.root.walk())
-f 272 296 58 total
-299 62 def depth(node: "Node") -> int:
-304 63 d = 1
-309 64 for c in node.children:
-317 65 d = max(d, 1 + depth(c))
-325 66 return d
-f 300 326 62 depth
-329 69 def main() -> None:
-336 70 tree = build([4, 1, 6, 3, 8])
-341 71 print(tree.count, total(tree))
-349 72 print(tree.deepest().value, depth(tree.root))
-359 73 print([n.value for n in tree.root.walk()])
-f 330 379 69 main
+211 21 if self.tree is not None:
+213 22 self.tree.grew()
+217 23 return child
+f 199 218 18 add
+221 25 def walk(self) -> Iterator[Node]:
+f 222 227 25 walk
+230 50 def build(values: list[int]) -> Tree:
+237 51 tree = Tree(0)
+241 52 node: Node = tree.root
+243 53 for v in values:
+248 54 node = node.add(v) if v % 2 == 0 else tree.root.add(v)
+261 55 return tree
+f 231 262 50 build
+265 58 def total(tree: Tree) -> int:
+271 59 return sum(n.value for n in tree.root.walk())
+f 266 290 58 total
+293 62 def depth(node: "Node") -> int:
+298 63 d = 1
+303 64 for c in node.children:
+311 65 d = max(d, 1 + depth(c))
+317 66 return d
+f 294 318 62 depth
+321 69 def main() -> None:
+328 70 tree = build([4, 1, 6, 3, 8])
+333 71 print(tree.count, total(tree))
+341 72 print(tree.deepest().value, depth(tree.root))
+351 73 print([n.value for n in tree.root.walk()])
+f 322 371 69 main

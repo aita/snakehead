@@ -31,10 +31,10 @@ struct Circle : ::snk::geometry::shapes::Shape {
     double radius{};
 
     // L21: def __init__(self, at: Vec, radius: float) -> None:
-    void init_(const ::snk::geometry::vec::Vec& at, double radius);
+    SNK_SMALL void init_(const ::snk::geometry::vec::Vec& at, double radius);
 
     // L25: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -75,7 +75,7 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
 // L29: @noalloc
 // L30: def capped(n: int) -> int:
-snakehead::Int capped(snakehead::Int n);
+SNK_SMALL snakehead::Int capped(snakehead::Int n);
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
 snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakehead::Int n);

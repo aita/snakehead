@@ -57,7 +57,6 @@ bool doubles<snakehead::Int>::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L12: yield x + 1
         snakehead::shadow::root<1>(snk_roots_, out = x_1 + 1);
         state = 2;
@@ -69,7 +68,6 @@ bool doubles<snakehead::Int>::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -143,7 +141,6 @@ bool doubles<double>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L12: yield x + 1
         snakehead::shadow::root<1>(snk_roots_, out = x_2 + 1.0);
         state = 2;
@@ -155,7 +152,6 @@ bool doubles<double>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -415,7 +411,6 @@ bool chained<snakehead::Int>::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L23: yield x - 1
         snakehead::shadow::root<1>(snk_roots_, out = x_1 - 1);
         state = 2;
@@ -427,7 +422,6 @@ bool chained<snakehead::Int>::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -508,7 +502,6 @@ bool chained<double>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L23: yield x - 1
         snakehead::shadow::root<1>(snk_roots_, out = x_2 - 1.0);
         state = 2;
@@ -520,7 +513,6 @@ bool chained<double>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -599,7 +591,6 @@ bool sums<snakehead::Int, snakehead::Int>::snk_h_step(std::pair<snakehead::Int,
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
         snakehead::shadow::root<1>(snk_roots_, out = std::pair<snakehead::Int,
                                    snakehead::Int>{a_1 - 1, b_1 * 3});
@@ -612,7 +603,6 @@ bool sums<snakehead::Int, snakehead::Int>::snk_h_step(std::pair<snakehead::Int,
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -693,7 +683,6 @@ bool sums<snakehead::Int, double>::snk_h_step(std::pair<snakehead::Int, double>&
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
         snakehead::shadow::root<1>(snk_roots_, out = std::pair<snakehead::Int,
                                    double>{a_2 - 1, b_2 * 3.0});
@@ -706,7 +695,6 @@ bool sums<snakehead::Int, double>::snk_h_step(std::pair<snakehead::Int, double>&
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -785,7 +773,6 @@ bool sums<double, snakehead::Int>::snk_h_step(std::pair<double, snakehead::Int>&
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
         snakehead::shadow::root<1>(snk_roots_, out = std::pair<double,
                                    snakehead::Int>{a_3 - 1.0, b_3 * 3});
@@ -798,7 +785,6 @@ bool sums<double, snakehead::Int>::snk_h_step(std::pair<double, snakehead::Int>&
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -877,7 +863,6 @@ bool sums<double, double>::snk_h_step(std::pair<double, double>& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L28: yield (a - 1, b * 3)
         snakehead::shadow::root<1>(snk_roots_, out = std::pair<double,
                                    double>{a_4 - 1.0, b_4 * 3.0});
@@ -890,7 +875,6 @@ bool sums<double, double>::snk_h_step(std::pair<double, double>& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -965,7 +949,6 @@ bool Seq_items<snakehead::Int>::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L34: yield x * 3
         snakehead::shadow::root<1>(snk_roots_, out = x_1 * 3);
         state = 2;
@@ -977,7 +960,6 @@ bool Seq_items<snakehead::Int>::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1052,7 +1034,6 @@ bool Seq_items<double>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L34: yield x * 3
         snakehead::shadow::root<1>(snk_roots_, out = x_2 * 3.0);
         state = 2;
@@ -1064,7 +1045,6 @@ bool Seq_items<double>::snk_h_step(double& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;

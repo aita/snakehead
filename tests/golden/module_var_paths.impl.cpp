@@ -43,7 +43,7 @@ snakehead::Int parse(snakehead::str s)
 }
 
 // L32: def report() -> str:
-snakehead::str report()
+SNK_SMALL snakehead::str report()
 {
     static constexpr snakehead::Function fn_{"report", "module_var_paths.py", 32};
     SNK_FRAME(snakehead::str);
@@ -56,7 +56,7 @@ snakehead::str report()
 }
 
 // L36: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "module_var_paths.py", 36};
     SNK_FRAME(void);
@@ -79,20 +79,15 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "module_var_paths.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     if (snakehead::len(snakehead::sys::argv) < 100) {
         ::snk::module_var_paths::MODE = snakehead::stored_global<snakehead::str>("short");
-        snakehead::shadow::safe_point();
         ::snk::module_var_paths::snk_h_set_MODE = true;
     } else {
         ::snk::module_var_paths::OTHER = snakehead::stored_global<snakehead::str>("long");
-        snakehead::shadow::safe_point();
         ::snk::module_var_paths::snk_h_set_OTHER = true;
     }
-    snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2, 3};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::Int ITEM_item_1 : snk_held_1) {
             ::snk::module_var_paths::ITEM = ITEM_item_1;
             SNK_SAFEPOINT(21);
@@ -107,20 +102,17 @@ void snk_h_top()
             SNK_CHECK(24);
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(parse_1);
             SNK_CHECK(24);
-            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<Skip>([&](Skip*) {
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(-1);
-            snakehead::shadow::safe_point();
         })));
     SNK_PASS
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     ::snk::module_var_paths::WHOLE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
     if (snakehead::len(snakehead::sys::argv) >= 0) {
         ::snk::module_var_paths::WHOLE.append(1);
-        snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     ::snk::module_var_paths::CFG = 3;
     ::snk::module_var_paths::main();
     SNK_CHECK(42);

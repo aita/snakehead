@@ -66,10 +66,10 @@ struct Square : Shape {
     double side{};
 
     // L15: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     // L18: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,28 +81,28 @@ struct Circle : Shape {
     double r{};
 
     // L23: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L27: def pick(s: Square) -> Shape:
-Shape* pick(Square* s);
+SNK_SMALL Shape* pick(Square* s);
 
 // L31: def maybe(s: Square) -> Shape | None:
-Shape* maybe(Square* s);
+SNK_SMALL Shape* maybe(Square* s);
 
 // L35: def widen(n: int) -> int | str:
-std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n);
 
 // L39: def describe(v: int | str | None) -> str:
-snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
 
 // L43: def as_square(s: Shape) -> Square:
-Square* as_square(Shape* s);
+SNK_SMALL Square* as_square(Shape* s);
 
 // L47: def as_int(v: Any) -> int:
-snakehead::Int as_int(snakehead::Any v);
+SNK_SMALL snakehead::Int as_int(snakehead::Any v);
 
 // L51: def main() -> None:
 void main();

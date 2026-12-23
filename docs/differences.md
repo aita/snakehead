@@ -8,6 +8,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
 
+- `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
+  cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
+  (docs/design/integers.md section 9).
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
@@ -32,6 +36,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
+  `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
+  (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).
+- `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
+  `FileNotFoundError` of it, with `errno` and `strerror`, shown as `[Errno 2] nope`.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it. A `defaultdict` whose factory is
@@ -44,10 +53,31 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- `cls(...)` and `-> Self` are checked where mypy trusts the program (SPEC.md 8.1 item 31): an argument
+  a subclass's `__init__` has another type for is a TypeError before the object is made, and the
+  result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
+  CPython goes on in both, and fails where the value is used, if it does.
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
+- A set display of three constants or more in an imported module prints in the order CPython gives
+  when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
+  CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
+  And two equal ones written in different orders print each in its own order, where CPython shows
+  both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
+  int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
+- A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
+  and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
+  `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
+  taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
+  where CPython raises `TypeError` (the class has none).
+- A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
+  counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
+  nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own
+  `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
+  which mypy does not do.
 
 - **`print()` takes the text of every argument before it writes any**; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
@@ -108,7 +138,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `try`/`finally` or `with`. A method warns once, as `Class.method`: a generator method's
   function (`Class_method`) and an Enum method's take the method's name, and a function at the
   place of one already warned is not warned again. The modules of `stdlib/` are not checked
-  (SPEC.md 4.3 lists their differences). Then `hash()` of a str (once per build); `math.sin`/`math.cos` (once
+  (SPEC.md 4.3 lists their differences). Then `hash()` of a str and a set of strs printed (each once per build); `math.sin`/`math.cos` (once
   per module); `float ** float` whose base may be negative and exponent fractional; `hash()` of
   a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
   SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
@@ -118,6 +148,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
+- In dynamic code (`# snakehead: dynamic`), a class whose `__exit__` has a parameter
+  without an annotation, or returns a value without one, is refused by the C++ path (`does not
+  compile to C++ yet`); `snakehead vm` runs it.
+- An exception class's own `__format__`, and a generic exception class's own `__str__` or
+  `__repr__`, are refused.
 - Standard modules beyond the supported part (tier 1), each with what it waits on:
   `collections` beyond `deque`, `defaultdict`, `Counter` and `OrderedDict` (`ChainMap`,
   `UserDict`...; [stdlib.md](stdlib.md) lists what those four leave out). `key=` of
@@ -126,8 +161,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
   of other than two arguments and `zip_longest` of other than two iterables of one type (their
   types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
-  `functools.partial` (ParamSpec), `cache`, `lru_cache`, `total_ordering` and `wraps`
-  (function and class decorators), `cmp_to_key` (sort keys that are objects).
+  `functools.partial` (ParamSpec), `total_ordering`,
+  `wraps` other than as `@wraps(f)` on a nested function, `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
   in-place forms). `abc.ABCMeta`, `register()`, abstract properties and class methods.
@@ -149,8 +184,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a
   host's generic `Future[T]` is SPEC.md 9.5 S2).
 - dict and set beyond the supported part: dict views' `isdisjoint()` and `.mapping`, and the
-  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)` and
-  printing a set (CPython's set order is its hash order),
+  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)`,
+  printing a set of Enum members or objects (its order needs their CPython hashes),
   dataclasses hashed by their fields with float or fixed-width fields, or with subclasses, as
   keys.
 - str: `str.format()` and `%` of a template that is not a literal.
@@ -189,18 +224,28 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   dataclass, `return NotImplemented` in `__eq__` where it can be reached (it reads as False;
   CPython falls back to identity). A float field that is nan makes two dataclasses unequal
   even when CPython finds the same float object in both (its identity check); the same object
-  is equal to itself.
+  is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
+  generic class, a static or class method called on a class deriving from a host class, one
+  overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
+  property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property in a Protocol, and
+  `setattr()` with a computed name of a property with a setter. A class's
+  attributes are assigned only through the class that binds them (`C.count += 1`; not `B.count = v`
+  below it or `cls.count = v`), or on an object (`self.count = v`, a value of its own), not both ways, and are not bound
+  twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, a bare `x = None`, or a method in a base or
+  a subclass; one holding a function is not read through an object (CPython binds it), and a test
+  of one that a subclass gives another value (`if self.limit is not None`) does not narrow it. `typing.Self` inside another type (`list[Self]`, `Box[Self]`) or as a field's type is read on
+  objects of the class that names it only, not of a subclass; it is not supported in a Protocol, an
+  Enum or a parameter of an overridden method.
 - Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
   frozen dataclass, `asdict()` of fields of several types (a dict of mixed values) or of
-  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `replace()`,
-  `astuple()` and `asdict()` of an expression other than a variable or of a class with
+  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `astuple()` and
+  `asdict()` of an expression other than a variable, those and `replace()` of a class with
   subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
   with an `__init__` or from a host class, order comparisons of a class with subclasses or of
-  a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
-  of a type other than a constant's or in a generic class, a ClassVar read through an
-  expression other than a variable, `__eq__` written in a class below a dataclass compared
+  a generic dataclass, a generic dataclass or one with subclasses as a dict key, `Final`
+  without `ClassVar` (dataclasses takes it as a field), `__eq__` written in a class below a dataclass compared
   through the dataclass's type, and a generated `__repr__` or `__eq__` replacing one written
   in a base class.
 - Generics beyond the supported part: type parameter defaults (PEP 696), operators other than
@@ -208,18 +253,23 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   a value where the type expected has type parameters of the callee open once the call's
   other arguments are checked,
   a generic function that calls itself with a type made from its own type parameter,
-  and deriving from a generic class.
+  a dataclass deriving from a generic dataclass, a type parameter named as a generic base's that
+  stands for another type, `isinstance()` of a `Box[T]` with a class deriving from `Box[int]`, and
+  `vars()` or `getattr()` with a computed name of the fields such a class inherits.
 - Closures beyond the supported part: `nonlocal` of a variable assigned only after the nested
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
+- Decorators beyond the supported part (types.md, "Decorators"): on a method, one
+  that does more than wrap, and on static and class methods and `__init__`; a `ParamSpec` decorator
+  that does more than wrap, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
-  dataclasses and NamedTuples have one), value patterns of an `Any`, names bound inside `|` alternatives that take parts out, mapping patterns of
+  dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on unions with float, list, tuple or class members, narrowing an
+  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by
