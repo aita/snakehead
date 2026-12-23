@@ -10,36 +10,39 @@ class Cfg:
     """The graph of the blocks reached from the entry; `order` is a reverse postorder."""
 
     def __init__(self, fn: Function) -> None:
+        n = len(fn.blocks)
         self.index: dict[str, int] = {}
-        for i in range(len(fn.blocks)):
+        for i in range(n):
             self.index[fn.blocks[i].name] = i
+        self.targets: list[list[int]] = []  # of each branch, one written twice too
         self.succs: list[list[int]] = []
         for b in fn.blocks:
             out: list[int] = []
+            self.targets.append([self.index[t.block] for t in b.insts[-1].targets])
             for t in b.insts[-1].targets:
                 if self.index[t.block] not in out:
                     out.append(self.index[t.block])
             self.succs.append(out)
-        self.order = reach(self.succs, 0, [False] * len(self.succs))
+        self.order = reach(self.succs, 0, [False] * n)
         self.order.reverse()
-        # a block's place in the order; -1: not reached
-        self.rank = [-1] * len(fn.blocks)
+        self.rank = [-1] * n  # a block's place in the order; -1: not reached
+        self.preds: list[list[int]] = [[] for _ in range(n)]
+        self.idom = [-1] * n  # the immediate dominator; the entry's is itself
+        self.depth = [0] * n
+        self.children: list[list[int]] = [[] for _ in range(n)]  # in the dominator tree, by rank
         for i in range(len(self.order)):
             self.rank[self.order[i]] = i
-        self.preds: list[list[int]] = [[] for _ in fn.blocks]
         for i in self.order:
             for j in self.succs[i]:
                 self.preds[j].append(i)
-        self.idom = self.dominators()
-        self.depth = [0] * len(fn.blocks)
-        self.children: list[list[int]] = [[] for _ in fn.blocks]  # in the dominator tree, by rank
+        self.find_dominators()
         for i in self.order[1:]:
             self.depth[i] = self.depth[self.idom[i]] + 1
             self.children[self.idom[i]].append(i)
 
-    def dominators(self) -> list[int]:
-        """Each block's immediate dominator (Cooper, Harvey and Kennedy); the entry's is itself."""
-        idom = [-1] * len(self.succs)
+    def find_dominators(self) -> None:
+        """Cooper, Harvey and Kennedy's."""
+        idom = self.idom
         idom[0] = 0
         changed = True
         while changed:
@@ -61,7 +64,6 @@ class Cfg:
                 if idom[b] != new:
                     idom[b] = new
                     changed = True
-        return idom
 
     def dominates(self, a: int, b: int) -> bool:
         while self.depth[b] > self.depth[a]:
@@ -71,6 +73,14 @@ class Cfg:
     def back_edge(self, source: int, to: int) -> bool:
         """Whether the edge goes against the order."""
         return self.rank[to] <= self.rank[source]
+
+    def reached_often(self) -> list[bool]:
+        """The blocks that several forward edges go to."""
+        count = [0] * len(self.succs)
+        for i in self.order:
+            for j in self.targets[i]:
+                count[j] += 0 if self.back_edge(i, j) else 1
+        return [n > 1 for n in count]
 
     def loop_header(self, b: int) -> bool:
         return any(self.back_edge(p, b) for p in self.preds[b])

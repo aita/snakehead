@@ -3,6 +3,7 @@
 ; run $sat(-120, -10) = -128
 ; run $sat(5, -10) = -5
 ; run $sat64(0x7fffffffffffffff, 1) = 0x7fffffffffffffff
+; run $sat64(-0x8000000000000000, -1) = -0x8000000000000000
 ; run $barrier(7) = 7
 ; shade
 export fn $sat(i8 %a, i8 %b) -> i8 {

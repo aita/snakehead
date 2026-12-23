@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from snkbe import bits
-from snkbe.ir import Inst
-from snkbe.layout import Array, Layouts, MirError, Named, show_layout
+from snkbe.ir import Inst, type_of
+from snkbe.layout import Array, Layout, Layouts, MirError, Named, show_layout
 from snkbe.machine import Machine, Ptr, Scalar, Trap, Undefined
 from snkbe.ty import Type, is_float, is_int, is_ptr, is_scalar, show_type
 
@@ -65,9 +65,9 @@ class Effect(Enum):
     END = "end"  # ends a block
 
 
-type Meaning = Callable[[Machine, Inst, list[Scalar]], list[Scalar]]
-type Choose = Callable[[Inst, list[Scalar]], int]
-type Rule = Callable[[Layouts, Inst, list[Type]], str]
+Meaning = Callable[[Machine, Inst, list[Scalar]], list[Scalar]]
+Choose = Callable[[Inst, list[Scalar]], int]
+Rule = Callable[[Layouts, Inst, list[Type]], str]
 
 
 @dataclass
@@ -144,9 +144,15 @@ def ptr_of(v: Scalar) -> Ptr:
     return v
 
 
-def type_of(inst: Inst) -> Type:
+def t_of(inst: Inst) -> Type:
     assert inst.type is not None
     return inst.type
+
+
+def layout_of(inst: Inst) -> Layout:
+    lay = inst.layout
+    assert lay is not None
+    return lay
 
 
 def truth(b: bool) -> list[Scalar]:
@@ -155,12 +161,12 @@ def truth(b: bool) -> list[Scalar]:
 
 # ---- makers of entries, by shape
 
-type IntOp = Callable[[int, int, int], int]  # a, b, width
+IntOp = Callable[[int, int, int], int]  # a, b, width
 
 
 def int_binary(name: str, doc: str, op: IntOp) -> InstDef:
     def meaning(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-        n = type_of(inst).bits
+        n = t_of(inst).bits
         return [bits.wrap(op(int_of(a[0]), int_of(a[1]), n), n)]
 
     two = [Part.ARG, Part.ARG]
@@ -169,14 +175,14 @@ def int_binary(name: str, doc: str, op: IntOp) -> InstDef:
 
 def int_unary(name: str, doc: str, op: Callable[[int, int], int]) -> InstDef:
     def meaning(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-        return [op(int_of(a[0]), type_of(inst).bits)]
+        return [op(int_of(a[0]), t_of(inst).bits)]
 
     return InstDef(name, doc, [Part.ARG], [Arg.T], [Arg.T], Class.INT, Effect.PURE, meaning)
 
 
 def float_binary(name: str, doc: str, op: Callable[[float, float], float]) -> InstDef:
     def meaning(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-        return [bits.round_to(op(float_of(a[0]), float_of(a[1])), type_of(inst).bits)]
+        return [bits.round_to(op(float_of(a[0]), float_of(a[1])), t_of(inst).bits)]
 
     two = [Part.ARG, Part.ARG]
     return InstDef(name, doc, two, [Arg.T, Arg.T], [Arg.T], Class.FLOAT, Effect.PURE, meaning)
@@ -184,17 +190,17 @@ def float_binary(name: str, doc: str, op: Callable[[float, float], float]) -> In
 
 def float_unary(name: str, doc: str, op: Callable[[float], float]) -> InstDef:
     def meaning(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-        return [bits.round_to(op(float_of(a[0])), type_of(inst).bits)]
+        return [bits.round_to(op(float_of(a[0])), t_of(inst).bits)]
 
     return InstDef(name, doc, [Part.ARG], [Arg.T], [Arg.T], Class.FLOAT, Effect.PURE, meaning)
 
 
-type Overflow = Callable[[int, int, int, int], bool]  # a, b, the wrapped result, width
+Overflow = Callable[[int, int, int, int], bool]  # a, b, the wrapped result, width
 
 
 def with_overflow(name: str, doc: str, op: Callable[[int, int], int], over: Overflow) -> InstDef:
     def meaning(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-        x, y, n = int_of(a[0]), int_of(a[1]), type_of(inst).bits
+        x, y, n = int_of(a[0]), int_of(a[1]), t_of(inst).bits
         r = bits.wrap(op(x, y), n)
         return [r, 1 if over(x, y, r, n) else 0]
 
@@ -203,12 +209,12 @@ def with_overflow(name: str, doc: str, op: Callable[[int, int], int], over: Over
     return InstDef(name, doc, two, [Arg.T, Arg.T], results, Class.INT, Effect.PURE, meaning)
 
 
-type Convert = Callable[[Machine, Type, Type, Scalar], Scalar]  # from, to
+Convert = Callable[[Machine, Type, Type, Scalar], Scalar]  # from, to
 
 
 def conversion(name: str, doc: str, source: Class, to: Class, rule: Rule, op: Convert) -> InstDef:
     def meaning(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-        return [op(m, inst.args[0].type, type_of(inst), a[0])]
+        return [op(m, type_of(inst.args[0]), t_of(inst), a[0])]
 
     parts = [Part.TYPE, Part.ARG]
     d = InstDef(name, doc, parts, [Arg.SOURCE], [Arg.T], to, Effect.PURE, meaning)
@@ -225,15 +231,15 @@ def no_rule(lay: Layouts, inst: Inst, types: list[Type]) -> str:
 
 
 def widens(lay: Layouts, inst: Inst, types: list[Type]) -> str:
-    return "" if type_of(inst).bits > types[0].bits else "the result has to be wider"
+    return "" if t_of(inst).bits > types[0].bits else "the result has to be wider"
 
 
 def narrows(lay: Layouts, inst: Inst, types: list[Type]) -> str:
-    return "" if type_of(inst).bits < types[0].bits else "the result has to be narrower"
+    return "" if t_of(inst).bits < types[0].bits else "the result has to be narrower"
 
 
 def same_width(lay: Layouts, inst: Inst, types: list[Type]) -> str:
-    return "" if type_of(inst).bits == types[0].bits else "the widths differ"
+    return "" if t_of(inst).bits == types[0].bits else "the widths differ"
 
 
 def raw(lay: Layouts, inst: Inst, types: list[Type]) -> str:
@@ -243,14 +249,14 @@ def raw(lay: Layouts, inst: Inst, types: list[Type]) -> str:
 def pointer_width(lay: Layouts, inst: Inst, types: list[Type]) -> str:
     if lay.data.logical:
         return raw(lay, inst, types)
-    if lay.data.bits(types[0]) != lay.data.bits(type_of(inst)):
+    if lay.data.bits(types[0]) != lay.data.bits(t_of(inst)):
         return "the integer has to be as wide as the pointer"
     return ""
 
 
 def alignment(lay: Layouts, inst: Inst, types: list[Type]) -> str:
     a = inst.align
-    lay.data.size(type_of(inst))
+    lay.data.size(t_of(inst))
     if a < 0 or a & (a - 1):
         return "an alignment is a power of two"
     return raw(lay, inst, types) if a else ""
@@ -269,15 +275,13 @@ def fill_unit(lay: Layouts, inst: Inst, types: list[Type]) -> str:
 
 
 def placed(lay: Layouts, inst: Inst, types: list[Type]) -> str:
-    assert inst.layout is not None
-    lay.place(inst.layout)
+    lay.place(layout_of(inst))
     return ""
 
 
 def chain_layout(lay: Layouts, inst: Inst) -> None:
     """Walks an access chain, raising where a step does not fit what it steps into."""
-    assert inst.layout is not None
-    at = inst.layout
+    at = layout_of(inst)
     for step in inst.path:
         if step != "":
             at = lay.field(at, step).layout
@@ -319,7 +323,7 @@ def mean_icmp(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
         return truth(compare(inst.pred.removeprefix("u"), x.addr < there, x.addr == there))
     p, q = int_of(x), int_of(y)
     if inst.pred.startswith("u"):
-        return truth(compare(inst.pred[1:], bits.ult(p, q, type_of(inst).bits), p == q))
+        return truth(compare(inst.pred[1:], bits.ult(p, q, t_of(inst).bits), p == q))
     return truth(compare(inst.pred.removeprefix("s"), p < q, p == q))
 
 
@@ -366,11 +370,11 @@ def zero_extend(m: Machine, source: Type, to: Type, v: Scalar) -> Scalar:
 
 
 def mean_load(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    return [m.load(type_of(inst), ptr_of(a[0]), inst.align)]
+    return [m.load(t_of(inst), ptr_of(a[0]), inst.align)]
 
 
 def mean_store(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    m.store(type_of(inst), a[0], ptr_of(a[1]), inst.align)
+    m.store(t_of(inst), a[0], ptr_of(a[1]), inst.align)
     return []
 
 
@@ -380,23 +384,22 @@ def units(v: Scalar, width: int) -> int:
 
 
 def mean_memcpy(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    size = units(a[2], inst.args[2].type.bits)
+    size = units(a[2], type_of(inst.args[2]).bits)
     m.copy(ptr_of(a[0]), ptr_of(a[1]), size, inst.op == "memmove")
     return []
 
 
 def mean_memset(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    m.fill(ptr_of(a[0]), int_of(a[1]), units(a[2], inst.args[2].type.bits))
+    m.fill(ptr_of(a[0]), int_of(a[1]), units(a[2], type_of(inst.args[2]).bits))
     return []
 
 
 def mean_ptradd(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    return [m.move(ptr_of(a[0]), type_of(inst).name, int_of(a[1]))]
+    return [m.move(ptr_of(a[0]), t_of(inst).name, int_of(a[1]))]
 
 
 def mean_addr(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    assert inst.layout is not None
-    at = inst.layout
+    at = layout_of(inst)
     offset = 0
     k = 1
     for step in inst.path:
@@ -412,13 +415,12 @@ def mean_addr(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
             raise Undefined(f"index {i} into {show_layout(at)}")
         offset += i * m.layouts.place(at.element).size
         at = at.element
-    return [m.move(ptr_of(a[0]), type_of(inst).name, offset)]
+    return [m.move(ptr_of(a[0]), t_of(inst).name, offset)]
 
 
 def mean_slot(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    assert inst.layout is not None
-    p = m.layouts.place(inst.layout)
-    return [m.allocate(f"slot %{inst.results[0].name}", type_of(inst).name, p.size, p.align, True)]
+    p = m.layouts.place(layout_of(inst))
+    return [m.allocate(f"slot %{inst.results[0].name}", t_of(inst).name, p.size, p.align, True)]
 
 
 def mean_trap(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
@@ -445,7 +447,7 @@ def same(m: Machine, source: Type, to: Type, v: Scalar) -> Scalar:
 
 
 def mul_library(inst: Inst) -> LibFn | None:
-    t = show_type(type_of(inst))
+    t = show_type(t_of(inst))
     if inst.op == "mul.ovf":
         name = f"snkbe_mul_ovf_{t}"
         neg = f"""
@@ -453,7 +455,7 @@ def mul_library(inst: Inst) -> LibFn | None:
     %minus = icmp eq %a, -1
     brif %minus, @flip, @divide
 @flip:
-    %least = icmp eq %b, {bits.least(type_of(inst).bits)}
+    %least = icmp eq %b, {bits.least(t_of(inst).bits)}
     ret %r, %least"""
         first, div = "@some", "sdiv"
     else:
@@ -543,7 +545,7 @@ def arithmetic() -> list[InstDef]:
         float_binary("fmul", "", lambda a, b: a * b),
         float_binary("fdiv", "", bits.fdiv),
         float_unary("fneg", "flips the sign", lambda a: -a),
-        float_unary("fabs", "clears the sign", abs),
+        float_unary("fabs", "clears the sign", lambda a: abs(a)),
         float_unary("fsqrt", "", bits.fsqrt),
         float_unary("ffloor", "", bits.ffloor),
         float_unary("fceil", "", bits.fceil),
@@ -757,6 +759,6 @@ def core_table() -> Table:
 
 def natural(lay: Layouts, inst: Inst) -> int:
     """An access's alignment."""
-    return inst.align if inst.align else lay.data.size(type_of(inst))
+    return inst.align if inst.align else lay.data.size(t_of(inst))
 
 

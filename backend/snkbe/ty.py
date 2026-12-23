@@ -89,6 +89,10 @@ def type_named(word: str) -> Type | None:
     return None
 
 
+def is_type(known: Type | None, t: Type) -> bool:
+    return known is not None and known == t
+
+
 def is_int(t: Type) -> bool:
     return t.kind == Kind.INT and t.lanes == 1
 

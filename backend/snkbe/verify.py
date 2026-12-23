@@ -11,6 +11,7 @@ Requires nothing. Guarantees, of a module it finds nothing wrong with:
 
 from __future__ import annotations
 
+from snkbe.bits import is_signed
 from snkbe.cfg import Cfg
 from snkbe.ir import (
     ATTRIBUTES,
@@ -31,11 +32,12 @@ from snkbe.ir import (
     Text,
     Value,
     Zero,
+    type_of,
 )
-from snkbe.layout import Array, Layout, Leaf, MirError, Named, show_layout
+from snkbe.layout import Array, Layout, Layouts, Leaf, MirError, Named, show_layout
 from snkbe.printer import Printer, arg_kind
 from snkbe.table import Arg, Effect, Part, Table, in_class
-from snkbe.ty import CODE, FNPTR, I8, Type, is_int, is_ptr, ptr, show_type
+from snkbe.ty import CODE, FNPTR, I8, Type, is_int, is_ptr, is_type, ptr, show_type
 
 
 class Verifier:
@@ -44,6 +46,7 @@ class Verifier:
         self.table = table
         self.errors: list[str] = []
         self.where = ""
+        self.layouts = Layouts(module.data, [])  # the module's, once its structs are seen
         self.symbols: dict[str, Type] = {}
         self.sigs: dict[str, Sig] = {}
         self.printer = Printer(module, table)
@@ -108,7 +111,8 @@ class Verifier:
             case Group(items):
                 inner: list[Layout] = []
                 if isinstance(lay, Array):
-                    inner = [lay.element] * (lay.count or 0)
+                    count = lay.count if lay.count is not None else 0
+                    inner = [lay.element for _ in range(count)]
                 elif isinstance(lay, Named):
                     inner = [f.layout for f in self.layouts.structs[lay.name].fields]
                 if len(inner) != len(items):
@@ -226,7 +230,7 @@ class Verifier:
         match o:
             case IntConst(t, n):
                 if is_int(t):
-                    if not -(1 << (t.bits - 1)) <= n < 1 << (t.bits - 1):
+                    if not is_signed(n, t.bits):
                         self.wrong(f"{n} is no signed {show_type(t)}")
                 elif not is_ptr(t) or n != 0:
                     self.wrong(f"{n} is no {show_type(t)}")
@@ -253,7 +257,7 @@ class Verifier:
             self.wrong(f"no predicate '{inst.pred}'")
             return
         fixed = len(d.args)
-        types = [a.type for a in inst.args]
+        types = [type_of(a) for a in inst.args]
         variadic = Part.ARGS in d.syntax or Part.LIST in d.syntax
         chain = inst.path.count("")
         if len(types) != fixed + chain and not (variadic and len(types) >= fixed):
@@ -290,14 +294,15 @@ class Verifier:
             self.wrong(f"{len(inst.targets)} targets, not {targets}")
         for target in inst.targets:
             self.target(target, blocks)
-        if d.rule is not None:
-            said = d.rule(self.layouts, inst, types)
+        rule = d.rule
+        if rule is not None:
+            said = rule(self.layouts, inst, types)
             if said:
                 self.wrong(said)
 
     def target(self, target: Target, blocks: dict[str, Block]) -> None:
         params = [p.type for p in blocks[target.block].params]
-        self.match([a.type for a in target.args], params, f"argument of @{target.block}")
+        self.match([type_of(a) for a in target.args], params, f"argument of @{target.block}")
 
     def match(self, have: list[Type], want: list[Type], what: str) -> None:
         if len(have) != len(want):
@@ -310,7 +315,7 @@ class Verifier:
     def arg(self, have: Type, kind: Arg, t: Type | None, source: bool) -> None:
         match kind:
             case Arg.T:
-                fits = have == t
+                fits = is_type(t, have)
             case Arg.SOURCE:
                 fits = source
             case Arg.COND:

@@ -29,10 +29,10 @@ from snkbe.ir import (
 from snkbe.layout import Array, Layout, Leaf, MirError, Named
 from snkbe.machine import Machine, OutOfFuel, Ptr, Scalar, Trap, Undefined
 from snkbe.printer import Printer
-from snkbe.table import Table
+from snkbe.table import Table, ptr_of
 from snkbe.ty import Type, is_ptr
 
-type Host = Callable[[Machine, list[Scalar]], list[Scalar]]
+Host = Callable[[Machine, list[Scalar]], list[Scalar]]
 
 
 @dataclass
@@ -49,12 +49,13 @@ class Interpreter:
         self.module = module
         self.table = table
         self.hosts = hosts
-        self.machine = Machine(module.layouts(), self.enter)
+        self.machine = Machine(module.layouts())
         self.fuel = 10_000_000
         self.depth = 10_000
         self.stack: list[Frame] = []
         self.functions: dict[str, Function] = {}
         self.blocks: dict[str, dict[str, Block]] = {}
+        self.machine.call = self.enter
         for f in module.functions:
             self.functions[f.name] = f
             self.blocks[f.name] = {}
@@ -158,8 +159,9 @@ class Interpreter:
             values = [self.read(f, a) for a in inst.args]
             d = self.table.defs[inst.op]
             if inst.targets:
-                assert d.choose is not None
-                self.jump(f, inst, d.choose(inst, values))
+                choose = d.choose
+                assert choose is not None
+                self.jump(f, inst, choose(inst, values))
                 continue
             if inst.op == "ret":
                 for p in f.slots:
@@ -170,10 +172,10 @@ class Interpreter:
                 self.finish(self.stack[-1], values)
                 continue
             if inst.op == "call_indirect":
-                assert inst.sig is not None and isinstance(values[0], Ptr)
-                callee = self.machine.function_at(values[0])
+                callee = self.machine.function_at(ptr_of(values[0]))
                 have = self.functions[callee].sig()
-                if have != inst.sig:
+                sig = inst.sig
+                if sig is None or have.params != sig.params or have.results != sig.results:
                     raise Undefined(f"${callee} is called with another signature than its own")
                 values = values[1:]
             else:
@@ -184,11 +186,11 @@ class Interpreter:
             if callee != "":
                 self.finish(f, self.host(callee, values))
                 continue
-            assert d.meaning is not None
-            out = d.meaning(self.machine, inst, values)
+            meaning = d.meaning
+            assert meaning is not None
+            out = meaning(self.machine, inst, values)
             if inst.op == "slot":
-                assert isinstance(out[0], Ptr)
-                f.slots.append(out[0])
+                f.slots.append(ptr_of(out[0]))
             self.finish(f, out)
 
     def finish(self, f: Frame, out: list[Scalar]) -> None:

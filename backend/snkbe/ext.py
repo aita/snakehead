@@ -12,13 +12,13 @@ from __future__ import annotations
 from snkbe import bits
 from snkbe.ir import Inst
 from snkbe.machine import Machine, Scalar
-from snkbe.table import Arg, Class, Effect, InstDef, LibFn, Part, Table, core_table, int_of, type_of
+from snkbe.table import Arg, Class, Effect, InstDef, LibFn, Part, Table, core_table, int_of, t_of
 from snkbe.ty import show_type
 
 SHADE_HOST = "snk_gc_shade"
 
 
-def shade_library(inst: Inst) -> LibFn:
+def shade_library(inst: Inst) -> LibFn | None:
     return LibFn(SHADE_HOST, f"import fn ${SHADE_HOST}(ptr) c")
 
 
@@ -26,10 +26,10 @@ def mean_shade(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
     return m.call(SHADE_HOST, a)
 
 
-def saturate_library(inst: Inst) -> LibFn:
-    t = show_type(type_of(inst))
+def saturate_library(inst: Inst) -> LibFn | None:
+    t = show_type(t_of(inst))
     name = f"snkbe_sat_add_{t}"
-    n = type_of(inst).bits
+    n = t_of(inst).bits
     return LibFn(
         name,
         f"""
@@ -46,7 +46,7 @@ fn ${name}({t} %a, {t} %b) -> {t} fast {{
 
 
 def mean_saturate(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    x, y, n = int_of(a[0]), int_of(a[1]), type_of(inst).bits
+    x, y, n = int_of(a[0]), int_of(a[1]), t_of(inst).bits
     r = bits.wrap(x + y, n)
     if not bits.add_overflows(x, y, r):
         return [r]

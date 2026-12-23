@@ -40,7 +40,18 @@ class Sym:
     type: Type
 
 
-type Operand = Value | IntConst | FloatConst | Sym
+Operand = Value | IntConst | FloatConst | Sym
+
+
+def type_of(o: Operand) -> Type:
+    match o:
+        case Value(_, t) | IntConst(t, _) | FloatConst(t, _) | Sym(_, t):
+            return t
+
+
+def is_number(o: Operand) -> bool:
+    """A constant that does not say its type when written bare."""
+    return isinstance(o, (IntConst, FloatConst))
 
 
 @dataclass
@@ -110,7 +121,7 @@ class Group:
     items: list[Init]
 
 
-type Init = IntConst | FloatConst | Sym | Text | Zero | Group
+Init = IntConst | FloatConst | Sym | Text | Zero | Group
 
 
 @dataclass

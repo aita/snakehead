@@ -24,7 +24,7 @@ class Ptr:
 
 
 # an iN is its signed value; an f32 is the double of the same value
-type Scalar = int | float | Ptr
+Scalar = int | float | Ptr
 
 
 class Undefined(Exception):
@@ -51,14 +51,18 @@ class Alloc:
     ptrs: dict[int, int] = field(default_factory=dict)  # offset of a stored pointer: its alloc
 
 
-type CallFn = Callable[[str, list[Scalar]], list[Scalar]]
+CallFn = Callable[[str, list[Scalar]], list[Scalar]]
+
+
+def no_call(name: str, args: list[Scalar]) -> list[Scalar]:
+    raise Undefined(f"${name} is called, and nothing runs functions here")
 
 
 class Machine:
-    def __init__(self, layouts: Layouts, call: CallFn) -> None:
+    def __init__(self, layouts: Layouts) -> None:
         self.layouts = layouts
         self.data = layouts.data
-        self.call = call
+        self.call: CallFn = no_call  # how a meaning calls a function; the interpreter's
         self.allocs: list[Alloc] = [Alloc("null", DATA, 0, 0, False, False)]
         self.next: dict[str, int] = {}
         self.symbols: dict[str, Ptr] = {}
@@ -71,7 +75,7 @@ class Machine:
         at = self.next.get(space, 1024)
         base = (at + align - 1) // align * align
         self.next[space] = base + size + 16
-        if base + size + 16 >= 1 << self.data.ptrs[space]:
+        if (base + size + 16) >> self.data.ptrs[space] != 0:
             raise Undefined(f"address space '{space}' is full")
         self.allocs.append(Alloc(name, space, base, size, writable, True, [-1] * size))
         return Ptr(len(self.allocs) - 1, base)

@@ -4,15 +4,13 @@
 An integer of N bits is kept as its *signed* value, -2**(N-1) to 2**(N-1) - 1, whatever the
 instruction that made it, so an i64 always fits a 64-bit int: the module runs the same where `int`
 wraps modulo 2**64 (Snakehead today) and where it does not (CPython). Unsigned operations work
-from the signed value.
-
-`struct` (the bits of a float) is the one import here that Snakehead's subset lacks today.
+from the signed value. A float's bits are taken apart with `frexp` and put together with `ldexp`,
+which are exact.
 """
 
 from __future__ import annotations
 
 import math
-import struct
 
 
 def wrap(x: int, bits: int) -> int:
@@ -32,6 +30,26 @@ def low_mask(bits: int) -> int:
 def least(bits: int) -> int:
     """The least signed value."""
     return -low_mask(bits) - 1
+
+
+def is_signed(n: int, bits: int) -> bool:
+    """Whether n is a signed value of this width."""
+    return -1 <= n >> (bits - 1) <= 0
+
+
+def fits(n: int, bits: int) -> bool:
+    """Whether n is a signed or an unsigned one."""
+    return -1 <= n >> (bits - 1) <= 1
+
+
+def unsigned_text(n: int, bits: int) -> str:
+    """The unsigned value of n, in decimal."""
+    if n >= 0:
+        return str(n)
+    if bits < 64:
+        return str(n + (1 << bits))
+    tens = udiv(n, 10, 64)
+    return f"{tens}{wrap(n - tens * 10, 64)}"
 
 
 def ult(a: int, b: int, bits: int) -> bool:
@@ -97,6 +115,11 @@ def ctz(a: int, bits: int) -> int:
     return n
 
 
+def log2(n: int) -> int:
+    """Of a power of two."""
+    return ctz(n, 64)
+
+
 def popcnt(a: int, bits: int) -> int:
     n = 0
     for i in range(bits):
@@ -108,14 +131,14 @@ def popcnt(a: int, bits: int) -> int:
 
 
 def f32_round(x: float) -> float:
-    """The f32 nearest x; past the largest, an infinity."""
-    if math.isinf(x) or math.isnan(x):
+    """The f32 nearest x, ties to even; past the largest, an infinity."""
+    if x == 0.0 or math.isinf(x) or math.isnan(x):
         return x
-    try:
-        value: float = struct.unpack("<f", struct.pack("<f", x))[0]
-    except OverflowError:
-        return math.copysign(math.inf, x)
-    return value
+    exponent = max(math.frexp(x)[1] - 24, -149)  # of the f32's last bit
+    r = math.ldexp(float(round(math.ldexp(x, -exponent))), exponent)
+    if abs(r) >= 3.402823669209385e38:  # 2.0**128
+        r = math.inf
+    return math.copysign(r, x)
 
 
 def round_to(x: float, bits: int) -> float:
@@ -123,22 +146,38 @@ def round_to(x: float, bits: int) -> float:
 
 
 def float_bits(x: float, bits: int) -> int:
-    """The bits, as a signed integer. A NaN has the one pattern here: see MIR.md, "Floats"."""
+    """The bits, as a signed integer. A NaN has the one pattern here: MIR leaves it open."""
+    fraction, bias = (23, 127) if bits == 32 else (52, 1023)
+    top = 2 * bias + 1  # the exponent of the infinities and the NaNs
     if math.isnan(x):
-        return 0x7FC00000 if bits == 32 else 0x7FF8000000000000
-    if bits == 32:
-        low: int = struct.unpack("<i", struct.pack("<f", x))[0]
-        return low
-    full: int = struct.unpack("<q", struct.pack("<d", x))[0]
-    return full
+        return (2 * top + 1) << (fraction - 1)
+    size = abs(x)
+    if math.isinf(x):
+        n = top << fraction
+    elif size == 0.0:
+        n = 0
+    else:
+        exponent = math.frexp(size)[1] - 1 + bias
+        if exponent < 1:  # subnormal: no leading one, the least exponent
+            n = int(math.ldexp(size, bias - 1 + fraction))
+        else:
+            leading = int(math.ldexp(size, fraction + bias - exponent))
+            n = leading + ((exponent - 1) << fraction)
+    return n + least(bits) if math.copysign(1.0, x) < 0.0 else n
 
 
 def bits_float(n: int, bits: int) -> float:
-    if bits == 32:
-        single: float = struct.unpack("<f", struct.pack("<i", n))[0]
-        return single
-    double: float = struct.unpack("<d", struct.pack("<q", n))[0]
-    return double
+    fraction, bias = (23, 127) if bits == 32 else (52, 1023)
+    top = 2 * bias + 1
+    exponent = (n >> fraction) & top
+    rest = n & ((1 << fraction) - 1)
+    if exponent == top:
+        size = math.nan if rest else math.inf
+    elif exponent == 0:
+        size = math.ldexp(float(rest), 1 - bias - fraction)
+    else:
+        size = math.ldexp(float(rest + (1 << fraction)), exponent - bias - fraction)
+    return -size if n < 0 else size
 
 
 def fdiv(a: float, b: float) -> float:

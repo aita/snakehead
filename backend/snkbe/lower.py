@@ -14,7 +14,7 @@ from snkbe.ir import Inst, Module
 from snkbe.layout import MirError
 from snkbe.parser import parse
 from snkbe.passes import Pass
-from snkbe.table import Table
+from snkbe.table import LibFn, Table
 from snkbe.ty import show_type
 
 
@@ -34,7 +34,10 @@ def lowering(native: Callable[[Inst], bool]) -> Pass:
 
 def to_call(module: Module, table: Table, inst: Inst) -> Inst:
     d = table.get(inst.op)
-    lib = d.library(inst) if d.library is not None else None
+    library = d.library
+    lib: LibFn | None = None
+    if library is not None:
+        lib = library(inst)
     if lib is None:
         t = "" if inst.type is None else " of " + show_type(inst.type)
         raise MirError(f"the target has no '{inst.op}'{t}, which has no library function")
