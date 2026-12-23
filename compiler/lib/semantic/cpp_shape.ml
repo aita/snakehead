@@ -88,14 +88,18 @@ let rec seq_needs_pre (xs : expr list) =
 
 (* A method's receiver read through a check, before arguments that read through one too: a
    temporary, so its error comes first (the lowering's Lexpr.lcall_args). *)
+and receiver_late order = match order with i :: _ -> i <> 0 && List.mem 0 order | [] -> false
+
 and recv_ordered (r : expr) (rest : expr list) =
   (not (stable r)) && Effects.has_checked_read r && List.exists Effects.has_checked_read rest
 
 (* A call's arguments (the lowering's Lexpr.lcall_args): a method's receiver first, then the
-   others in source order. *)
+   others in source order; a receiver evaluated after an argument (o in `x in o` and
+   `o[k] = v`, which call a method of o) is an operand like the others. *)
 and args_need_pre callee (args : expr list) order =
   let arr = Array.of_list args in
   match callee with
+  | Method _ when receiver_late order -> seq_needs_pre (List.map (fun i -> arr.(i)) order)
   | Method _ | GenericMethod _ | Super _ ->
     let rest = List.map (fun i -> arr.(i)) (List.filter (( <> ) 0) order) in
     seq_needs_pre rest || needs_pre arr.(0) || recv_ordered arr.(0) rest

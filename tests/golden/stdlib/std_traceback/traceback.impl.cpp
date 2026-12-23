@@ -80,6 +80,7 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
     this->name = snakehead::stored<snakehead::str>(this, name);
     snakehead::shadow::root<2>(snk_roots_, name);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<2>(snk_roots_);
     std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     snakehead::shadow::root<4>(snk_roots_, text);
     if (line.index() != 1) {
@@ -90,10 +91,13 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
         SNK_CHECK(111);
         snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, tmp_1[0].strip()});
+        snakehead::shadow::unroot<5>(snk_roots_);
     } else if (lineno.index() != 1) {
         snakehead::shadow::root<4>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, ""});
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     this->line = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, text);
     snakehead::shadow::root<4>(snk_roots_, text);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -114,8 +118,8 @@ bool FrameSummary::eq_(FrameSummary* other)
 snakehead::str FrameSummary::repr_()
 {
     snakehead::Unrooted unrooted_;
-    return snakehead::format("<FrameSummary file ", filename, ", line ", union_text_(lineno),
-                             " in ", name, ">");
+    return snakehead::format("<FrameSummary file ", filename, ", line ",
+                             ::snk::traceback::union_text_(lineno), " in ", name, ">");
 }
 
 void FrameSummary::trace_fields(snakehead::Tracer& t) const
@@ -220,15 +224,16 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
         snakehead::shadow::root<0>(snk_roots_, tb);
         FrameSummary* framesummary_1 = snakehead::init_rooted(snakehead::make<FrameSummary>(),
                                                               filename, lineno, name, line);
-        snakehead::shadow::root<3>(snk_roots_, filename);
-        snakehead::shadow::root<4>(snk_roots_, lineno);
-        snakehead::shadow::root<5>(snk_roots_, name);
-        snakehead::shadow::root<6>(snk_roots_, line);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(145);
         frames.append(framesummary_1);
         snakehead::shadow::root<0>(snk_roots_, tb = snakehead::traceback_next(tb));
         snakehead::shadow::root<0>(snk_roots_, tb);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     if (limit.index() != 1) {
         snakehead::shadow::root<2>(snk_roots_,
                                    frames = *std::get_if<0>(&limit) >= 0 ? frames.slice(0, *std::get_if<0>(&limit)) : frames.slice(*std::get_if<0>(&limit), std::int64_t{9223372036854775807}));
@@ -251,10 +256,12 @@ snakehead::str _format_frame(FrameSummary* frame)
               std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, frame);
     snakehead::str row = snakehead::format("  File \"", frame->filename, "\", line ",
-                                           union_text_(frame->lineno), ", in ", frame->name, "\n");
+                                           ::snk::traceback::union_text_(frame->lineno), ", in ",
+                                           frame->name, "\n");
     snakehead::shadow::root<1>(snk_roots_, row);
     std::variant<snakehead::str, std::monostate> line = frame->line;
     snakehead::shadow::root<2>(snk_roots_, line);
+    snakehead::shadow::unroot<0>(snk_roots_);
     if (line.index() != 1 && (*std::get_if<0>(&line)).strip() != "") {
         snakehead::shadow::root<2>(snk_roots_, line);
         snakehead::shadow::root<1>(snk_roots_,
@@ -281,13 +288,13 @@ snakehead::str _repeated(snakehead::Int count)
 snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> frames)
 {
     snakehead::list<snakehead::str> result;
+    FrameSummary* last = nullptr;
+    std::int64_t count = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(frames), snakehead::list<snakehead::str>, FrameSummary*,
               FrameSummary*);
     snakehead::shadow::root<0>(snk_roots_, frames);
     snakehead::shadow::root<1>(snk_roots_, result);
-    FrameSummary* last = nullptr;
     snakehead::shadow::root<2>(snk_roots_, last);
-    std::int64_t count = 0;
     for (FrameSummary* frame : frames) {
         snakehead::shadow::root<3>(snk_roots_, frame);
         if (last == nullptr || last->filename != frame->filename || last->lineno != frame->lineno || last->name != frame->name) {
@@ -302,8 +309,9 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
             continue;
         }
         result.append(::snk::traceback::_format_frame(frame));
-        snakehead::shadow::root<3>(snk_roots_, frame);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
         result.append(::snk::traceback::_repeated(count));
     }
@@ -394,6 +402,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     snakehead::shadow::root<2>(snk_roots_, lines);
     snakehead::shadow::root<0>(snk_roots_, exc);
     snakehead::shadow::root<1>(snk_roots_, text);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::list<snakehead::str> notes;
     snakehead::shadow::root<3>(snk_roots_, notes);
     snakehead::try_(
@@ -408,6 +417,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             snakehead::shadow::root<3>(snk_roots_, notes = snakehead::list<snakehead::str>());
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     for (snakehead::str note : notes) {
         snakehead::shadow::root<4>(snk_roots_, note);
@@ -420,6 +430,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
             snakehead::shadow::root<6>(snk_roots_, part);
             lines.append(part + "\n");
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
     return lines;
 }
@@ -456,6 +467,9 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
         return snakehead::list<snakehead::str>{"NoneType: None\n"};
     }
     snakehead::list<snakehead::BaseException*> seen{exc};
+    snakehead::list<std::pair<snakehead::str, snakehead::BaseException*>> links{std::pair<snakehead::str,
+                                                                                snakehead::BaseException*>{"", exc}};
+    snakehead::BaseException* e = exc;
     SNK_ROOTS(snakehead::ctx(), decltype(exc), decltype(limit),
               snakehead::list<snakehead::BaseException*>, snakehead::list<std::pair<snakehead::str,
               snakehead::BaseException*>>, snakehead::BaseException*, snakehead::BaseException*,
@@ -464,10 +478,7 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
     snakehead::shadow::root<0>(snk_roots_, exc);
     snakehead::shadow::root<1>(snk_roots_, limit);
     snakehead::shadow::root<2>(snk_roots_, seen);
-    snakehead::list<std::pair<snakehead::str, snakehead::BaseException*>> links{std::pair<snakehead::str,
-                                                                                snakehead::BaseException*>{"", exc}};
     snakehead::shadow::root<3>(snk_roots_, links);
-    snakehead::BaseException* e = exc;
     snakehead::shadow::root<4>(snk_roots_, e);
     while (chain) {
         snakehead::BaseException* cause = snakehead::exception_cause(e);
@@ -477,29 +488,21 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
         snakehead::shadow::root<6>(snk_roots_, context);
         snakehead::shadow::root<4>(snk_roots_, e);
         if (cause != nullptr && !::snk::traceback::_seen_in(cause, seen)) {
-            snakehead::shadow::root<5>(snk_roots_, cause);
-            snakehead::shadow::root<2>(snk_roots_, seen);
             links.append(std::pair<snakehead::str,
                          snakehead::BaseException*>{::snk::traceback::CAUSE_, cause});
             snakehead::shadow::root<4>(snk_roots_, e = cause);
+        } else if (cause == nullptr && context != nullptr && !snakehead::exception_suppress_context(e) && !::snk::traceback::_seen_in(context,
+                                                                                                                                      seen)) {
+            snakehead::shadow::root<4>(snk_roots_, e);
+            links.append(std::pair<snakehead::str,
+                         snakehead::BaseException*>{::snk::traceback::CONTEXT_, context});
+            snakehead::shadow::root<4>(snk_roots_, e = context);
         } else {
-            snakehead::shadow::root<5>(snk_roots_, cause);
-            snakehead::shadow::root<2>(snk_roots_, seen);
-            if (cause == nullptr && context != nullptr && !snakehead::exception_suppress_context(e) && !::snk::traceback::_seen_in(context,
-                                                                                                                                   seen)) {
-                snakehead::shadow::root<6>(snk_roots_, context);
-                snakehead::shadow::root<4>(snk_roots_, e);
-                snakehead::shadow::root<2>(snk_roots_, seen);
-                links.append(std::pair<snakehead::str,
-                             snakehead::BaseException*>{::snk::traceback::CONTEXT_, context});
-                snakehead::shadow::root<4>(snk_roots_, e = context);
-            } else {
-                snakehead::shadow::root<6>(snk_roots_, context);
-                snakehead::shadow::root<4>(snk_roots_, e);
-                snakehead::shadow::root<2>(snk_roots_, seen);
-                break;
-            }
+            snakehead::shadow::root<4>(snk_roots_, e);
+            break;
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
         seen.append(e);
         snakehead::shadow::root<4>(snk_roots_, e);
     }
@@ -513,11 +516,9 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
                                                                                    limit);
         snakehead::shadow::root<9>(snk_roots_, extract_tb_1);
         snakehead::shadow::root<8>(snk_roots_, exc_k);
-        snakehead::shadow::root<1>(snk_roots_, limit);
         SNK_CHECK(292);
         snakehead::list<snakehead::str> frames = ::snk::traceback::_format_frames(extract_tb_1);
         snakehead::shadow::root<10>(snk_roots_, frames);
-        snakehead::shadow::root<9>(snk_roots_, extract_tb_1);
         if (snakehead::len(frames) != 0) {
             snakehead::shadow::root<10>(snk_roots_, frames);
             out_.append("Traceback (most recent call last):\n");
@@ -526,9 +527,11 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
         } else {
             snakehead::shadow::root<10>(snk_roots_, frames);
         }
+        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         // L296: out.extend(_exception_only(exc_k))
         snakehead::list<snakehead::str> _exception_only_1 = ::snk::traceback::_exception_only(exc_k);
-        snakehead::shadow::root<8>(snk_roots_, exc_k);
+        snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(296);
         out_.extend(_exception_only_1);
         if (k > 0) {
@@ -550,7 +553,7 @@ snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bo
                                                                                             limit,
                                                                                             chain);
     snakehead::shadow::root<1>(snk_roots_, format_exception_1);
-    snakehead::shadow::root<0>(snk_roots_, limit);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(304);
     return snakehead::str("").join(format_exception_1);
 }

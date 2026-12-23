@@ -7,7 +7,7 @@ Circle.area: noraise; noalloc
 largest: may raise IndexError; noalloc
 describe: noraise; may allocate: line 43 allocates a str
 total: noraise; may allocate: line 49 makes an int that has no range (`t` has no range), which may be a big int, which allocates
-twice: noraise; noalloc
+twice: noraise; may allocate: line 54 allocates a str where T is str
 biggest: noraise; noalloc
 pad: noraise; may allocate: line 62 allocates a list
 first: may raise IndexError; noalloc

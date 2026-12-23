@@ -154,6 +154,8 @@ snakehead::str pair_text(Pair* p)
             return "other " + r;
         }
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::unreachable();
     snakehead::shadow::safe_point();
 }
@@ -316,6 +318,7 @@ snakehead::str describe(snakehead::Any x)
                                             SNK_CHECK(82);
                                             snakehead::shadow::safe_point();
                                             double r = tmp_2->r;
+                                            snakehead::shadow::unroot<5>(snk_roots_);
                                             return snakehead::format("circle ", r);
                                         } else {
                                             snakehead::shadow::root<0>(snk_roots_, x);
@@ -329,29 +332,24 @@ snakehead::str describe(snakehead::Any x)
                                                 SNK_CHECK(84);
                                                 snakehead::shadow::safe_point();
                                                 snakehead::str nm = tmp_3->name;
+                                                snakehead::shadow::unroot<6>(snk_roots_);
                                                 return snakehead::format("shape ", nm);
                                             } else {
                                                 snakehead::shadow::root<0>(snk_roots_, x);
                                                 return "something else";
                                             }
-                                            snakehead::shadow::safe_point();
                                         }
-                                        snakehead::shadow::safe_point();
                                     }
-                                    snakehead::shadow::safe_point();
                                 }
-                                snakehead::shadow::safe_point();
                             }
-                            snakehead::shadow::safe_point();
                         }
-                        snakehead::shadow::safe_point();
                     }
-                    snakehead::shadow::safe_point();
                 }
             }
             snakehead::shadow::safe_point();
         }
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::unreachable();
     snakehead::shadow::safe_point();
@@ -365,25 +363,26 @@ void main()
     SNK_ENTER();
     // L91: shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
+    SNK_CHECK(91);
     SNK_ROOTS(depth_.context(), Circle*, Rect*, Square*, snakehead::list<Shape*>, Shape*,
               snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              Circle*, snakehead::Any, Square*, snakehead::Any, snakehead::list<snakehead::Any>,
-              snakehead::Any, snakehead::shadow::ErasedWide, Pair*);
+              snakehead::Any, snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any,
+              snakehead::shadow::ErasedWide, Pair*);
     snakehead::shadow::root<0>(snk_roots_, circle_1);
-    SNK_CHECK(91);
-    snakehead::shadow::safe_point();
     Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), "rect", 2.0, 3.0);
     snakehead::shadow::root<1>(snk_roots_, rect_1);
     snakehead::shadow::safe_point();
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
     snakehead::shadow::root<2>(snk_roots_, square_1);
     SNK_CHECK(91);
-    snakehead::shadow::safe_point();
     snakehead::list<Shape*> shapes{circle_1, rect_1, square_1,
                                    snakehead::init_rooted(snakehead::make<Rect>(), "wide", 200.0, 1.0),
                                    snakehead::init_rooted(snakehead::make<Shape>(), "blob")};
     snakehead::shadow::root<3>(snk_roots_, shapes);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     for (Shape* s : shapes) {
         snakehead::shadow::root<4>(snk_roots_, s);
@@ -393,11 +392,12 @@ void main()
         snakehead::str snk_u = s->name;
         snakehead::shadow::root<5>(snk_roots_, snk_u);
         double area_1 = ::snk::match_classes::area(s);
-        snakehead::shadow::root<4>(snk_roots_, s);
         SNK_CHECK(93);
         snakehead::print(snk_u, area_1);
         snakehead::shadow::root<5>(snk_roots_, snk_u);
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     // L94: values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
     snakehead::Any tmp_1 = snakehead::Any();
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
@@ -429,49 +429,53 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, tmp_9);
     snakehead::shadow::safe_point();
     Circle* circle_2 = snakehead::init(snakehead::make<Circle>(), 2.0);
-    snakehead::shadow::root<15>(snk_roots_, circle_2);
     SNK_CHECK(94);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_10 = snakehead::box(circle_2);
-    snakehead::shadow::root<16>(snk_roots_, tmp_10);
-    snakehead::shadow::root<15>(snk_roots_, circle_2);
+    snakehead::shadow::root<15>(snk_roots_, tmp_10);
     snakehead::shadow::safe_point();
     Square* square_2 = snakehead::init(snakehead::make<Square>(), 1.0);
-    snakehead::shadow::root<17>(snk_roots_, square_2);
     SNK_CHECK(94);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_11 = snakehead::box(square_2);
-    snakehead::shadow::root<18>(snk_roots_, tmp_11);
-    snakehead::shadow::root<17>(snk_roots_, square_2);
+    snakehead::shadow::root<16>(snk_roots_, tmp_11);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> values{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
                                            tmp_9, tmp_10, tmp_11,
                                            snakehead::box(snakehead::init_rooted(snakehead::make<Shape>(), "x"))};
-    snakehead::shadow::root<19>(snk_roots_, values);
+    snakehead::shadow::root<17>(snk_roots_, values);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     for (snakehead::Any v : values) {
-        snakehead::shadow::root<20>(snk_roots_, v);
+        snakehead::shadow::root<18>(snk_roots_, v);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(95);
         // L96: print(describe(v))
         snakehead::str describe_1 = ::snk::match_classes::describe(v);
-        snakehead::shadow::root<20>(snk_roots_, v);
         SNK_CHECK(96);
         snakehead::print(describe_1);
     }
+    snakehead::shadow::unroot<17>(snk_roots_);
     {
         auto&& snk_held_1 = snakehead::list<Pair*>{snakehead::init_rooted(snakehead::make<Pair>(), 0, "a"),
                                                    snakehead::init_rooted(snakehead::make<Pair>(), 9, "x"),
                                                    snakehead::init_rooted(snakehead::make<Pair>(), 2, "x")};
-        snakehead::shadow::root<21>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<19>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (Pair* p : snk_held_1) {
-            snakehead::shadow::root<22>(snk_roots_, p);
+            snakehead::shadow::root<20>(snk_roots_, p);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(97);
             // L98: print(pair_text(p))
             snakehead::str pair_text_1 = ::snk::match_classes::pair_text(p);
-            snakehead::shadow::root<22>(snk_roots_, p);
             SNK_CHECK(98);
             snakehead::print(pair_text_1);
         }

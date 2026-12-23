@@ -15,16 +15,16 @@ file generator_generic_close_raises.impl.cpp generator_generic_close_raises.py
 0 32 main()
 34 21 def main() -> None:
 40 22 for n in fragile(3):
-46 23 print(n)
-47 24 break
-l 42 50
-l 51 53
-54 22 for n in fragile(3):
-56 25 for s in fragile("a"):
-62 26 print(s)
-63 27 break
-l 58 66
-l 67 69
+53 23 print(n)
+55 24 break
+l 47 60
+l 61 65
+67 22 for n in fragile(3):
 70 25 for s in fragile("a"):
-71 28 print("went on")
-f 35 72 21 main
+79 26 print(s)
+81 27 break
+l 73 86
+l 87 91
+94 25 for s in fragile("a"):
+95 28 print("went on")
+f 35 97 21 main

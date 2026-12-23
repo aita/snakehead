@@ -3,53 +3,53 @@ file generic_class_more.cppm generic_class_more.py
 0 85 main()
 23 10 class Pair[A, B]:
 g 47
-74 16 class Point[T]:
-g 101
-g 108
-132 22 class Leaf:
-151 27 class Branch:
-172 37 def same() -> T:
-185 42 return lambda: [x, x]
-198 45 def bump() -> None:
-213 32 class Holder:
-222 36 def apply[T](self, x: T) -> T:
-227 37 def same() -> T:
-231 39 return same()
-f 223 236 36 apply
-239 41 def maker[T](self, x: T) -> Callable[[], list[T]]:
-244 42 return lambda: [x, x]
-f 240 245 41 maker
-248 44 def counted[T](self, xs: list[T]) -> int:
-253 45 def bump() -> None:
-256 47 bump()
-259 48 return self.n
-f 249 260 44 counted
-268 56 return lambda: self.item
-281 59 def both() -> tuple[T, U]:
-296 51 class Box[T]:
-309 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
-314 59 def both() -> tuple[T, U]:
-315 61 return both
-f 310 316 58 pair_with
-322 52 def __init__(self, item: T) -> None:
-327 53 self.item = item
-f 323 328 52 __init__
-331 55 def getter(self) -> Callable[[], T]:
-336 56 return lambda: self.item
-f 332 337 55 getter
-353 37 def same() -> T:
-358 38 return x
-f 354 359 37 same
-361 42 return lambda: [x, x]
-f 362 367 42 <lambda>
-369 45 def bump() -> None:
-374 46 self.n += len(xs)
-f 370 376 45 bump
-378 56 return lambda: self.item
-f 379 384 56 <lambda>
-386 59 def both() -> tuple[T, U]:
-391 60 return (self.item, other)
-f 387 392 59 both
+75 16 class Point[T]:
+g 102
+g 109
+133 22 class Leaf:
+152 27 class Branch:
+173 37 def same() -> T:
+186 42 return lambda: [x, x]
+199 45 def bump() -> None:
+214 32 class Holder:
+223 36 def apply[T](self, x: T) -> T:
+228 37 def same() -> T:
+232 39 return same()
+f 224 238 36 apply
+241 41 def maker[T](self, x: T) -> Callable[[], list[T]]:
+246 42 return lambda: [x, x]
+f 242 247 41 maker
+250 44 def counted[T](self, xs: list[T]) -> int:
+255 45 def bump() -> None:
+258 47 bump()
+262 48 return self.n
+f 251 263 44 counted
+271 56 return lambda: self.item
+284 59 def both() -> tuple[T, U]:
+299 51 class Box[T]:
+312 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
+317 59 def both() -> tuple[T, U]:
+318 61 return both
+f 313 319 58 pair_with
+325 52 def __init__(self, item: T) -> None:
+330 53 self.item = item
+f 326 331 52 __init__
+334 55 def getter(self) -> Callable[[], T]:
+339 56 return lambda: self.item
+f 335 340 55 getter
+356 37 def same() -> T:
+361 38 return x
+f 357 362 37 same
+364 42 return lambda: [x, x]
+f 365 370 42 <lambda>
+372 45 def bump() -> None:
+377 46 self.n += len(xs)
+f 373 379 45 bump
+381 56 return lambda: self.item
+f 382 387 56 <lambda>
+389 59 def both() -> tuple[T, U]:
+394 60 return (self.item, other)
+f 390 395 59 both
 file generic_class_more.impl.cpp generic_class_more.py
 0 85 main()
 g 28
@@ -61,20 +61,20 @@ g 65
 f 86 91 33 __init__
 106 64 def main() -> None:
 152 65 a = Pair(1, "a")
-155 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
-159 67 nested = Pair([1, 2], Pair("x", 2.5))
-164 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
-167 69 p = Point(1.5, 2.5)
-170 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
-173 71 q = Point("a", "b")
-176 72 print(q, q.y)
-179 73 br = Branch("top", [Leaf("l1")])
-183 74 br.leaves.append(Leaf("l2"))
-185 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
-189 76 h = Holder()
-194 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
-225 78 b = Box("x")
-229 79 g = b.getter()
-233 80 b.item = "y"
-237 81 print(g(), b.pair_with(3)())
-f 107 253 64 main
+156 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
+167 67 nested = Pair([1, 2], Pair("x", 2.5))
+173 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
+186 69 p = Point(1.5, 2.5)
+190 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
+197 71 q = Point("a", "b")
+200 72 print(q, q.y)
+204 73 br = Branch("top", [Leaf("l1")])
+208 74 br.leaves.append(Leaf("l2"))
+210 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
+215 76 h = Holder()
+219 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
+248 78 b = Box("x")
+251 79 g = b.getter()
+254 80 b.item = "y"
+258 81 print(g(), b.pair_with(3)())
+f 107 278 64 main

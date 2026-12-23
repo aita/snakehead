@@ -105,16 +105,16 @@ snakehead::list<snakehead::Int> back(snakehead::Int a, snakehead::Int z)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, out_);
     // L8: for i in reversed(range(a, z)):
     //         out.append(i)
     //         if len(out) == 4:
     //             break
     snakehead::Int i_from_1 = a;
-    snakehead::shadow::root<1>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = z;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, out_);
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
     snakehead::shadow::root<2>(snk_roots_, i_to_1);
     snakehead::Int i_by_1 = snakehead::Int(1);
     snakehead::shadow::root<3>(snk_roots_, i_by_1);
@@ -180,6 +180,9 @@ snakehead::list<snakehead::Int> by(snakehead::Int a, snakehead::Int z)
     SNK_ENTER();
     // L16: return [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
     snakehead::list<snakehead::Int> snk_h_comp_16_11;
+    // L16: [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
+    snakehead::Int snk_h_v_i_16_11_from_1 = a;
+    snakehead::Int snk_h_v_i_16_11_to_1 = z;
     SNK_ROOTS(depth_.context(), decltype(a), decltype(z), snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<false>,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
@@ -187,10 +190,7 @@ snakehead::list<snakehead::Int> by(snakehead::Int a, snakehead::Int z)
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, z);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_16_11);
-    // L16: [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
-    snakehead::Int snk_h_v_i_16_11_from_1 = a;
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_16_11_from_1);
-    snakehead::Int snk_h_v_i_16_11_to_1 = z;
     snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_16_11_to_1);
     snakehead::Int snk_h_v_i_16_11_by_1 = snakehead::Int(3);
     snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_16_11_by_1);
@@ -250,8 +250,10 @@ snakehead::list<snakehead::Int> by(snakehead::Int a, snakehead::Int z)
     // L16: [i for i in reversed(range(z, a, -3))]
     snakehead::Int snk_h_v_i_16_51_from_1 = z;
     snakehead::shadow::root<9>(snk_roots_, snk_h_v_i_16_51_from_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Int snk_h_v_i_16_51_to_1 = a;
     snakehead::shadow::root<10>(snk_roots_, snk_h_v_i_16_51_to_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int snk_h_v_i_16_51_by_1 = snakehead::Int(-3);
     snakehead::shadow::root<11>(snk_roots_, snk_h_v_i_16_51_by_1);
     snakehead::shadow::safe_point();
@@ -315,16 +317,16 @@ snakehead::Int total(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = 0;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, t);
     // L21: for i in reversed(range(n)):
     //          if i % 2 == 0:
     //              continue
     //          t += i * (n - i)
     //          if n - i > 9:
     //              return t
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::shadow::safe_point();
@@ -402,17 +404,18 @@ snakehead::list<snakehead::Int> reassigned(snakehead::Int a, snakehead::Int z)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
+    snakehead::Int i = 5;
     SNK_ROOTS(depth_.context(), decltype(a), snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<false>);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::Int i = 5;
     snakehead::shadow::root<2>(snk_roots_, i);
     snakehead::Int i_from_1 = snakehead::range_last(a, z, 1);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::safe_point();
     snakehead::Int i_to_1 = a - 1;
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::RangeLoop<false> i_range_1 = snakehead::RangeLoop<false>(i_from_1, i_to_1, -1);
     snakehead::shadow::root<4>(snk_roots_, i_range_1);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
@@ -470,16 +473,13 @@ void main()
             snakehead::list<snakehead::Int> back_1 = ::snk::range_reversed_big::back(base,
                                                                                      base + 5);
             snakehead::shadow::root<2>(snk_roots_, back_1);
-            snakehead::shadow::root<1>(snk_roots_, base);
             SNK_CHECK(47);
             snakehead::list<snakehead::Int> by_1 = ::snk::range_reversed_big::by(base, base + 8);
             snakehead::shadow::root<3>(snk_roots_, by_1);
-            snakehead::shadow::root<1>(snk_roots_, base);
             SNK_CHECK(47);
             snakehead::list<snakehead::Int> reassigned_1 = ::snk::range_reversed_big::reassigned(base,
                                                                                                  base + 3);
             snakehead::shadow::root<4>(snk_roots_, reassigned_1);
-            snakehead::shadow::root<1>(snk_roots_, base);
             SNK_CHECK(47);
             snakehead::list<snakehead::Int> snk_h_comp_47_89;
             snakehead::shadow::root<5>(snk_roots_, snk_h_comp_47_89);
@@ -506,16 +506,13 @@ void main()
             // L48: print(back(base, base), by(base, base - 1), reassigned(base, base - 5), [i for i in gen(base, base)])
             snakehead::list<snakehead::Int> back_2 = ::snk::range_reversed_big::back(base, base);
             snakehead::shadow::root<8>(snk_roots_, back_2);
-            snakehead::shadow::root<1>(snk_roots_, base);
             SNK_CHECK(48);
             snakehead::list<snakehead::Int> by_2 = ::snk::range_reversed_big::by(base, base - 1);
             snakehead::shadow::root<9>(snk_roots_, by_2);
-            snakehead::shadow::root<1>(snk_roots_, base);
             SNK_CHECK(48);
             snakehead::list<snakehead::Int> reassigned_2 = ::snk::range_reversed_big::reassigned(base,
                                                                                                  base - 5);
             snakehead::shadow::root<10>(snk_roots_, reassigned_2);
-            snakehead::shadow::root<1>(snk_roots_, base);
             SNK_CHECK(48);
             snakehead::list<snakehead::Int> snk_h_comp_48_80;
             snakehead::shadow::root<11>(snk_roots_, snk_h_comp_48_80);
@@ -545,11 +542,9 @@ void main()
     snakehead::Int total_1 = ::snk::range_reversed_big::total(6);
     snakehead::shadow::root<14>(snk_roots_, total_1);
     SNK_CHECK(49);
-    snakehead::shadow::safe_point();
     snakehead::Int total_2 = ::snk::range_reversed_big::total(std::int64_t{4611686018427387905});
     snakehead::shadow::root<15>(snk_roots_, total_2);
     SNK_CHECK(49);
-    snakehead::shadow::safe_point();
     snakehead::Int total_3 = ::snk::range_reversed_big::total(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                  3,
                                                                                                                                  3,

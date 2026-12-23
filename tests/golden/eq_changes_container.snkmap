@@ -20,54 +20,54 @@ f 67 72 15 __init__
 90 23 W.d.clear()
 92 24 elif W.how == 2:
 94 25 W.xs.extend([Item(50 + i) for i in range(100)])
-114 26 for i in range(100):
-121 27 W.d[100 + i] = Item(i)
-126 28 elif W.how == 3:
-128 29 W.xs[:] = [Item(9)]
-136 30 elif W.how == 4:
-138 31 raise ValueError("eq")
-141 32 junk = [Item(i) for i in range(200)]
-158 33 assert len(junk) == 200
-168 34 return isinstance(other, Item) and self.n == other.n
-f 76 169 18 __eq__
-172 36 def __hash__(self) -> int:
-178 37 return self.n
-f 173 179 36 __hash__
-182 39 def __repr__(self) -> str:
-189 40 return f"I{self.n}"
-f 183 190 39 __repr__
-193 43 def attempt(k: int) -> str:
-198 44 xs = W.xs
-205 45 ys = [Item(i) for i in range(5)]
-221 46 if k == 0:
-223 47 return str(Item(4) in xs)
-229 48 if k == 1:
-231 49 return str(xs.index(Item(4)))
+116 26 for i in range(100):
+123 27 W.d[100 + i] = Item(i)
+128 28 elif W.how == 3:
+130 29 W.xs[:] = [Item(9)]
+138 30 elif W.how == 4:
+140 31 raise ValueError("eq")
+143 32 junk = [Item(i) for i in range(200)]
+161 33 assert len(junk) == 200
+172 34 return isinstance(other, Item) and self.n == other.n
+f 76 173 18 __eq__
+176 36 def __hash__(self) -> int:
+182 37 return self.n
+f 177 183 36 __hash__
+186 39 def __repr__(self) -> str:
+193 40 return f"I{self.n}"
+f 187 194 39 __repr__
+197 43 def attempt(k: int) -> str:
+202 44 xs = W.xs
+203 45 ys = [Item(i) for i in range(5)]
+225 46 if k == 0:
+227 47 return str(Item(4) in xs)
+232 48 if k == 1:
+234 49 return str(xs.index(Item(4)))
 243 50 if k == 2:
 245 51 return str(xs.count(Item(4)))
-251 52 if k == 3:
-253 53 xs.remove(Item(4))
-262 54 return "removed"
-264 55 if k == 4:
-265 56 return str(xs == ys)
-267 57 if k == 5:
-268 58 return str(ys != xs)
-270 59 if k == 6:
-271 60 e = {i: Item(i) for i in range(5)}
-288 61 return str(W.d == e)
-290 62 if k == 7:
-291 63 return str([xs, xs] == [ys, ys])
-294 64 if k == 8:
-295 65 return str((1, xs) == (1, ys))
-300 66 if k == 9:
-302 67 return str(W.d == W.d) + str(xs == xs)
-312 68 return "?"
-f 194 313 43 attempt
-316 71 def main() -> None:
-323 72 for how in range(5):
-329 73 for k in range(10):
-335 74 W.xs = [Item(i) for i in range(5)]
-354 75 W.d = {i: Item(i) for i in range(5)}
+250 52 if k == 3:
+252 53 xs.remove(Item(4))
+258 54 return "removed"
+260 55 if k == 4:
+261 56 return str(xs == ys)
+263 57 if k == 5:
+264 58 return str(ys != xs)
+266 59 if k == 6:
+267 60 e = {i: Item(i) for i in range(5)}
+285 61 return str(W.d == e)
+287 62 if k == 7:
+288 63 return str([xs, xs] == [ys, ys])
+291 64 if k == 8:
+292 65 return str((1, xs) == (1, ys))
+298 66 if k == 9:
+300 67 return str(W.d == W.d) + str(xs == xs)
+310 68 return "?"
+f 198 311 43 attempt
+314 71 def main() -> None:
+321 72 for how in range(5):
+327 73 for k in range(10):
+333 74 W.xs = [Item(i) for i in range(5)]
+353 75 W.d = {i: Item(i) for i in range(5)}
 373 76 W.how = how
 375 77 W.calls = 0
 378 78 try:
@@ -77,8 +77,8 @@ l 379 385
 l 386 389
 390 78 try:
 392 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 317 406 71 main
-409 11 W = World()
-424 85 main()
-f 410 427 1 <module>
-430 11 W = World()
+f 315 408 71 main
+411 11 W = World()
+427 85 main()
+f 412 429 1 <module>
+432 11 W = World()

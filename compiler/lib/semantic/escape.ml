@@ -400,4 +400,4 @@ let report (modules : (string * string) list) =
   List.concat_map (fun (md, file) ->
       List.filter (fun (m, _, _, _) -> m = md) !reports
       |> List.sort (fun (_, (a : loc), _, _) (_, (b : loc), _, _) -> compare (a.line, a.col) (b.line, b.col))
-      |> List.map (fun (_, (l : loc), c, p) -> Printf.sprintf "%s:%d:%d %s: %s" file l.line (l.col + 1) c p)) modules
+      |> List.map (fun (_, (l : loc), c, p) -> Printf.sprintf "%s:%d:%d %s: %s" file l.line ((Syntax.Ast.written l).col + 1) c p)) modules

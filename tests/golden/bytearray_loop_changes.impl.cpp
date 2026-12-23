@@ -20,43 +20,49 @@ void main()
     static constexpr snakehead::Function fn_{"main", "bytearray_loop_changes.py", 3};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::bytearray a = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcdef",
-                                                                                             6)));
     SNK_ROOTS(depth_.context(), snakehead::bytearray, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::bytearray, snakehead::Int,
+              snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
+              snakehead::bytearray, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int);
+    snakehead::bytearray a = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abcdef",
+                                                                                             6)));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> seen;
     snakehead::shadow::root<1>(snk_roots_, seen);
     snakehead::Int x;
     snakehead::shadow::root<2>(snk_roots_, x);
-    for (snakehead::Int x_item_1 : a) {
-        snakehead::shadow::root<3>(snk_roots_, x_item_1);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, x = x_item_1);
-        SNK_SAFEPOINT(6);
-        seen.append(x);
-        snakehead::shadow::root<2>(snk_roots_, x);
-        if (x % 2 == 0 && snakehead::len(a) < 12) {
-            snakehead::shadow::root<0>(snk_roots_, a);
-            a.append(x + 1);
-            SNK_CHECK(9);
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, a);
-            if (x == 99) {
-                a.pop();
-                SNK_CHECK(11);
+    {
+        auto&& snk_held_1 = a;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        for (snakehead::Int x_item_1 : snk_held_1) {
+            snakehead::shadow::root<4>(snk_roots_, x_item_1);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, x = x_item_1);
+            SNK_SAFEPOINT(6);
+            seen.append(x);
+            snakehead::shadow::root<2>(snk_roots_, x);
+            if (x % 2 == 0 && snakehead::len(a) < 12) {
+                snakehead::shadow::root<0>(snk_roots_, a);
+                a.append(x + 1);
+                SNK_CHECK(9);
+            } else {
+                snakehead::shadow::root<0>(snk_roots_, a);
+                if (x == 99) {
+                    a.pop();
+                    SNK_CHECK(11);
+                }
             }
         }
     }
     snakehead::print(seen, a);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, seen);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     for (snakehead::Int x_item_2 : a) {
-        snakehead::shadow::root<4>(snk_roots_, x_item_2);
+        snakehead::shadow::root<5>(snk_roots_, x_item_2);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<2>(snk_roots_, x = x_item_2);
         SNK_SAFEPOINT(13);
@@ -66,42 +72,48 @@ void main()
     }
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("xyz",
                                                                                              3)));
-    snakehead::shadow::root<5>(snk_roots_, b);
+    snakehead::shadow::root<6>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    for (snakehead::Int x_item_3 : b) {
-        snakehead::shadow::root<6>(snk_roots_, x_item_3);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, x = x_item_3);
-        SNK_SAFEPOINT(17);
-        snakehead::shadow::root<5>(snk_roots_,
-                                   b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("other", 5))));
-        snakehead::print_with(" ", " ", x);
-        snakehead::shadow::root<2>(snk_roots_, x);
+    {
+        auto&& snk_held_2 = b;
+        snakehead::shadow::root<7>(snk_roots_, snk_held_2);
+        for (snakehead::Int x_item_3 : snk_held_2) {
+            snakehead::shadow::root<8>(snk_roots_, x_item_3);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, x = x_item_3);
+            SNK_SAFEPOINT(17);
+            snakehead::shadow::root<6>(snk_roots_,
+                                       b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("other", 5))));
+            snakehead::print_with(" ", " ", x);
+            snakehead::shadow::root<2>(snk_roots_, x);
+        }
     }
     // L20: print(b, [y + 1 for y in b], [y for y in b if y > 110])
     snakehead::list<snakehead::Int> snk_h_comp_20_13;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_20_13);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_20_13);
     for (snakehead::Int snk_h_v_y_20_13 : b) {
-        snakehead::shadow::root<8>(snk_roots_, snk_h_v_y_20_13);
+        snakehead::shadow::root<10>(snk_roots_, snk_h_v_y_20_13);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
         snk_h_comp_20_13.append(snk_h_v_y_20_13 + 1);
     }
     snakehead::list<snakehead::Int> snk_h_comp_20_33;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_20_33);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_20_33);
     for (snakehead::Int snk_h_v_y_20_33 : b) {
-        snakehead::shadow::root<10>(snk_roots_, snk_h_v_y_20_33);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_v_y_20_33);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
         if (snk_h_v_y_20_33 > 110) {
             snk_h_comp_20_33.append(snk_h_v_y_20_33);
-            snakehead::shadow::root<10>(snk_roots_, snk_h_v_y_20_33);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_v_y_20_33);
         }
     }
     snakehead::print(b, snk_h_comp_20_13, snk_h_comp_20_33);
-    snakehead::shadow::root<5>(snk_roots_, b);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_20_13);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_20_33);
+    snakehead::shadow::root<6>(snk_roots_, b);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_20_13);
+    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_20_33);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

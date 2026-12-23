@@ -58,6 +58,9 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
         prefixed_lines.append(line);
         snakehead::shadow::root<4>(snk_roots_, line);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(prefixed_lines);
 }
 

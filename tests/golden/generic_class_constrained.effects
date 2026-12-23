@@ -11,6 +11,6 @@ Grid.total: may raise OverflowError; may allocate: line 47 makes an int that has
 Show.__init__: noraise; may allocate: line 52 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 Show.doubled: noraise; may allocate: line 56 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Show.show: noraise; noalloc
-Pair.total: noraise; noalloc
-Pair.twice: noraise; may allocate: line 71 makes an int that has no range (`self.total()` is a call's result of plain int), which may be a big int, which allocates
+Pair.total: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
+Pair.twice: noraise; may allocate: line 71 calls Pair.total, which makes an int that has no range where T is int, which may be a big int, which allocates (line 68)
 main: may raise IndexError, OverflowError; may allocate: line 75 calls Box.__init__, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 12)

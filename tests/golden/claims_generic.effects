@@ -1,0 +1,5 @@
+smaller: noraise; noalloc
+squared: noraise; noalloc
+halved: may raise OverflowError; noalloc
+largest: may raise IndexError; noalloc
+main: may raise OverflowError, IndexError; may allocate: line 32 allocates a list

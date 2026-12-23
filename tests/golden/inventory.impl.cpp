@@ -49,8 +49,6 @@ snakehead::Int Stock::take(snakehead::Int n)
     static constexpr snakehead::Function fn_{"take", "inventory.py", 34};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     if (n > count) {
         // L36: raise StockError()
         SNK_RAISE(snakehead::make<StockError>(), 36);

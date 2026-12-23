@@ -14,8 +14,8 @@ f 31 38 13 apply
 58 18 return x + _OFFSET
 f 54 59 17 _shifted
 66 21 def compute(x: int) -> int:
-77 22 return _Helper(_shifted(x)).apply(x)
-f 67 93 21 compute
-96 25 def main() -> None:
-102 26 print(compute(2), compute(-1))
-f 97 115 25 main
+76 22 return _Helper(_shifted(x)).apply(x)
+f 67 88 21 compute
+91 25 def main() -> None:
+98 26 print(compute(2), compute(-1))
+f 92 107 25 main

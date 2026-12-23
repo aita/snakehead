@@ -273,6 +273,10 @@ bool is_space(char32_t c)
            c == 0x3000;
 }
 
+// The whitespace int() and float() take around a number: str.isspace()'s but for U+001C to U+001F,
+// which CPython's conversion leaves in the text (Py_ISSPACE is asked of what is ASCII).
+bool is_number_space(char32_t c) { return is_space(c) && !(c >= 0x1C && c <= 0x1F); }
+
 // Code points that repr() escapes (see str.hpp): those str.isprintable() rejects.
 bool escaped_in_repr(char32_t c) { return (unicode::record(c).flags & unicode::printable) == 0; }
 
@@ -571,6 +575,14 @@ str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
 
+bool text_has_code(std::string_view text, char32_t c)
+{
+    for (std::size_t at = 0; at < text.size();)
+        if (decode(text, at) == c)
+            return true;
+    return false;
+}
+
 std::string str::text() const { return std::string(view()); }
 
 std::string_view str::view() const
@@ -586,6 +598,13 @@ str str::unchecked(std::int64_t i) const
     while (end < t.size() && continuation(t[end]))
         ++end;
     return of_object(new_str(t.substr(start, end - start), 1));
+}
+
+char32_t str::code_past_ascii(std::int64_t i) const
+{
+    const std::string_view t = view();
+    std::size_t at = offset_of(*this, i);
+    return decode(t, at);
 }
 
 str str::slice(Int start, Int stop) const

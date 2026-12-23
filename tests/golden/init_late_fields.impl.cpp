@@ -52,6 +52,7 @@ void Base::init_(snakehead::list<Base*> seen, bool fail)
     snakehead::shadow::safe_point();
     seen.append(this);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     describe();
     SNK_CHECK(22);
@@ -135,6 +136,7 @@ void Child::grow(snakehead::Int k)
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
                          1) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{k});
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -250,7 +252,6 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, seen);
     Child* c = snakehead::init_rooted(snakehead::make<Child>(), seen, false);
     snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::shadow::root<0>(snk_roots_, seen);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     // L69: print(c.late, c.items, c.early)
@@ -282,12 +283,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
     snakehead::shadow::root<1>(snk_roots_, c);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::init_rooted(snakehead::make<Child>(), seen, true);
-            snakehead::shadow::root<0>(snk_roots_, seen);
             SNK_CHECK(73);
             snakehead::shadow::safe_point();
         },
@@ -318,6 +319,7 @@ void main()
                          snakehead::get_field(value_1, &Child::late, &Child::fields_set_, 0, "late"));
         snakehead::shadow::root<4>(snk_roots_, snk_u_1);
         snakehead::shadow::root<5>(snk_roots_, value_1);
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::safe_point();
         static_cast<Child*>(p)->grow(7);
         snakehead::shadow::root<3>(snk_roots_, p);
@@ -335,6 +337,7 @@ void main()
                                                       "late");
         snakehead::shadow::root<7>(snk_roots_, snk_u_2);
         snakehead::shadow::root<6>(snk_roots_, value_2);
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::safe_point();
         Child* value_3 = static_cast<Child*>(p);
         snakehead::shadow::root<8>(snk_roots_, value_3);
@@ -347,6 +350,7 @@ void main()
                          snakehead::get_field(value_3, &Child::items, &Child::fields_set_, 1, "items"));
         snakehead::shadow::root<7>(snk_roots_, snk_u_2);
         snakehead::shadow::root<8>(snk_roots_, value_3);
+        snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::safe_point();
         // L82: p.late += 1
         SNK_REQUIRE(snakehead::field_set_ok(static_cast<Child*>(p), &Child::fields_set_, 0, "late"),
@@ -368,16 +372,17 @@ void main()
         snakehead::print(snakehead::get_field(value_4, &Child::late, &Child::fields_set_, 0,
                                               "late"));
         snakehead::shadow::root<9>(snk_roots_, value_4);
+        snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<3>(snk_roots_, p);
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::init_rooted(snakehead::make<Child>(), seen, true);
-            snakehead::shadow::root<0>(snk_roots_, seen);
             SNK_CHECK(85);
             snakehead::shadow::safe_point();
         },
@@ -405,14 +410,15 @@ void main()
         snakehead::print(snakehead::get_field(value_5, &Child::items, &Child::fields_set_, 1,
                                               "items"));
         snakehead::shadow::root<11>(snk_roots_, value_5);
+        snakehead::shadow::unroot<11>(snk_roots_);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<10>(snk_roots_, q);
     }
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     Shortened* o = snakehead::init_rooted(snakehead::make<Shortened>(), seen, false);
     snakehead::shadow::root<12>(snk_roots_, o);
-    snakehead::shadow::root<0>(snk_roots_, seen);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
     // L93: print(o.extra)
@@ -422,10 +428,10 @@ void main()
     snakehead::print(snakehead::get_field(o, &Shortened::extra, &Shortened::fields_set_, 0,
                                           "extra"));
     snakehead::shadow::root<12>(snk_roots_, o);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     Shortened* s = snakehead::init_rooted(snakehead::make<Shortened>(), seen, true);
     snakehead::shadow::root<13>(snk_roots_, s);
-    snakehead::shadow::root<0>(snk_roots_, seen);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
     snakehead::set_field(s, &Shortened::extra, &Shortened::fields_set_, 0) = 9;
@@ -438,10 +444,10 @@ void main()
     snakehead::print(snakehead::get_field(s, &Shortened::extra, &Shortened::fields_set_, 0,
                                           "extra"));
     snakehead::shadow::root<13>(snk_roots_, s);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     Grand* g = snakehead::init_rooted(snakehead::make<Grand>(), seen);
     snakehead::shadow::root<14>(snk_roots_, g);
-    snakehead::shadow::root<0>(snk_roots_, seen);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
     // L98: print(g.early, g.late, g.depth, len(seen))
@@ -464,6 +470,8 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, seen);
     snakehead::shadow::root<15>(snk_roots_, snk_u_3);
     snakehead::shadow::root<16>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

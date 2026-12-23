@@ -236,13 +236,12 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str s;
-    SNK_ROOTS(depth_.context(), snakehead::str, ::snk::generator_local_rename_collision::steps*);
-    snakehead::shadow::root<0>(snk_roots_, s);
     ::snk::generator_local_rename_collision::steps* steps_1 = snakehead::make<::snk::generator_local_rename_collision::steps>(snakehead::list<snakehead::str>{"1",
                                                                                                                                                               "a",
                                                                                                                                                               "b"});
+    SNK_ROOTS(depth_.context(), snakehead::str, ::snk::generator_local_rename_collision::steps*);
+    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, steps_1);
-    snakehead::shadow::safe_point();
     while (steps_1->snk_h_next(s)) {
         snakehead::shadow::root<0>(snk_roots_, s);
         snakehead::shadow::safe_point();
@@ -251,6 +250,8 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, s);
     }
     snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }

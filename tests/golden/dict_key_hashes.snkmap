@@ -28,41 +28,41 @@ f 80 93 23 __hash__
 f 97 104 30 counts
 107 36 def main() -> None:
 112 37 d: dict[Key, int] = {}
-120 38 keys = [Key(i) for i in range(20)]
-138 39 for i in range(20):
-140 40 d[keys[i]] = i
-142 41 counts("inserted")
-146 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
-162 43 counts("looked up")
-166 44 d[keys[2]] += 1
-169 45 counts("aug")
-172 46 del d[keys[5]]
-175 47 counts("del")
-179 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
-194 49 counts("pop, setdefault")
-197 50 c = d.copy()
-200 51 counts("copy")
-203 52 print(len(c))
-206 53 s = set(keys)
-211 54 counts("set")
-215 55 t = s | {Key(50)}
-221 56 counts("union")
-225 57 print(len(t), len(s & t), len(t - s))
-240 58 counts("ops")
-243 60 LOG.hashes = 0
-244 61 LOG.fail_at = 7
-245 62 f: dict[Key, int] = {}
-247 63 for i in range(12):
-253 64 try:
-257 65 f[Key(i)] = i
-l 254 260
-262 67 print(i, err)
-l 261 263
-264 64 try:
-267 68 LOG.fail_at = -1
-271 69 print(len(f), [q.n for q in f])
-f 108 287 36 main
-290 12 LOG = Log()
-305 72 main()
-f 291 308 1 <module>
-311 12 LOG = Log()
+113 38 keys = [Key(i) for i in range(20)]
+139 39 for i in range(20):
+141 40 d[keys[i]] = i
+143 41 counts("inserted")
+147 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
+160 43 counts("looked up")
+163 44 d[keys[2]] += 1
+166 45 counts("aug")
+168 46 del d[keys[5]]
+171 47 counts("del")
+174 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
+189 49 counts("pop, setdefault")
+191 50 c = d.copy()
+195 51 counts("copy")
+197 52 print(len(c))
+201 53 s = set(keys)
+207 54 counts("set")
+210 55 t = s | {Key(50)}
+214 56 counts("union")
+217 57 print(len(t), len(s & t), len(t - s))
+234 58 counts("ops")
+236 60 LOG.hashes = 0
+237 61 LOG.fail_at = 7
+238 62 f: dict[Key, int] = {}
+240 63 for i in range(12):
+246 64 try:
+250 65 f[Key(i)] = i
+l 247 253
+255 67 print(i, err)
+l 254 256
+257 64 try:
+260 68 LOG.fail_at = -1
+264 69 print(len(f), [q.n for q in f])
+f 108 282 36 main
+285 12 LOG = Log()
+296 72 main()
+f 286 298 1 <module>
+301 12 LOG = Log()

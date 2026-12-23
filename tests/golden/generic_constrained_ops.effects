@@ -1,6 +1,6 @@
 ratio: may raise OverflowError, ZeroDivisionError; noalloc
-split: may raise ZeroDivisionError; noalloc
-negated: noraise; noalloc
-mean: may raise IndexError, ZeroDivisionError, OverflowError; may allocate: line 21 calls sum_ratio, which allocates a list (line 26)
-sum_ratio: may raise ZeroDivisionError, IndexError, OverflowError; may allocate: line 26 allocates a list
-main: may raise OverflowError, ZeroDivisionError, IndexError; may allocate: line 35 allocates a list
+split: may raise ZeroDivisionError; may allocate: line 10 makes an int that has no range where N is int, which may be a big int, which allocates
+negated: noraise; may allocate: line 14 makes an int that has no range where N is int, which may be a big int, which allocates
+mean: may raise IndexError, ZeroDivisionError, OverflowError; may allocate: line 18 makes an int that has no range where N is int, which may be a big int, which allocates
+sum_ratio: may raise ZeroDivisionError, IndexError, OverflowError; may allocate: line 25 makes an int that has no range where N is int, which may be a big int, which allocates
+main: may raise OverflowError, ZeroDivisionError, IndexError; may allocate: line 33 calls split, which makes an int that has no range where N is int, which may be a big int, which allocates (line 10)

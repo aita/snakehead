@@ -31,22 +31,22 @@ f 105 113 32 maybe
 127 39 x: float = 2
 128 40 x += 0.5
 130 41 print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
-144 42 m = Mover(1)
-148 43 m.step(1.0)
-151 44 m.step(0.5)
-154 45 print(m.x + 0.0, m.y * 1.0, m.vx * 1.0)
-156 46 xs: list[float] = [1, 2.5, 3]
-158 47 xs.append(4)
-160 48 xs[0] = 7
-163 49 print(sum(xs, 0.0), [v * 1.0 for v in xs])
-176 50 d: dict[str, float] = {"a": 1}
-178 51 d["b"] = 2
-180 52 print(d["a"] + d["b"] + 0.0)
-182 53 b = Body(5)
-186 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
+141 42 m = Mover(1)
+145 43 m.step(1.0)
+147 44 m.step(0.5)
+149 45 print(m.x + 0.0, m.y * 1.0, m.vx * 1.0)
+152 46 xs: list[float] = [1, 2.5, 3]
+154 47 xs.append(4)
+156 48 xs[0] = 7
+159 49 print(sum(xs, 0.0), [v * 1.0 for v in xs])
+174 50 d: dict[str, float] = {"a": 1}
+176 51 d["b"] = 2
+178 52 print(d["a"] + d["b"] + 0.0)
+181 53 b = Body(5)
+185 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
 191 55 print(maybe(-1), maybe(4) is None)
-202 56 t: tuple[float, float] = (1, 2)
-204 57 print(t[0] + t[1] + 0.0)
+201 56 t: tuple[float, float] = (1, 2)
+203 57 print(t[0] + t[1] + 0.0)
 207 58 n = 7
 208 59 y: float = n
 210 60 print(y * 1.0)

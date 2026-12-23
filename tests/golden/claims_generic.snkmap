@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file claims_generic.cppm claims_generic.py
+0 36 main()
+21 7 def smaller[T: (int, str)](a: T, b: T) -> bool:
+26 8 return a < b or a == b
+f 22 27 7 smaller
+31 12 def squared[T: float](a: T) -> float:
+36 13 return a * a
+f 32 37 12 squared
+41 17 def halved[T: (int, float)](a: T) -> float:
+47 18 return a / 2
+f 42 50 17 halved
+52 17 def halved[T: (int, float)](a: T) -> float:
+57 18 return a / 2
+f 53 58 17 halved
+62 22 def largest[T: (int, float, str)](xs: list[T]) -> T:
+67 23 best = xs[0]
+68 24 for x in xs:
+70 25 if best < x:
+71 26 best = x
+74 27 return best
+f 63 75 22 largest
+file claims_generic.impl.cpp claims_generic.py
+0 36 main()
+20 30 def main() -> None:
+27 31 print(smaller("a", "b"), smaller(2, 1), squared(1.5), halved(3), halved(2.5))
+41 32 print(largest([1, 3, 2]), largest(["b", "a"]), largest([0.5, 0.25]))
+f 21 57 30 main

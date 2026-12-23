@@ -45,6 +45,9 @@ void attempt(snakehead::Int k, snakehead::Int a)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{a, 3, -a, a + 1, 3};
+    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{a, 3, a + 1};
+    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{a, a},
+                                                                                                        {3, a + 1}};
     SNK_ROOTS(depth_.context(), decltype(k), decltype(a), snakehead::list<snakehead::Int>,
               snakehead::set<snakehead::Int>, snakehead::dict<snakehead::Int, snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
@@ -62,10 +65,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::root<2>(snk_roots_, xs);
-    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{a, 3, a + 1};
     snakehead::shadow::root<3>(snk_roots_, s);
-    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{a, a},
-                                                                                                        {3, a + 1}};
     snakehead::shadow::root<4>(snk_roots_, d);
     if (k == 0) {
         snakehead::print(snakehead::list_sum(xs));
@@ -91,6 +91,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::shadow::root<5>(snk_roots_, snk_u);
         snakehead::shadow::root<6>(snk_roots_, tmp_1);
         snakehead::shadow::root<7>(snk_roots_, tmp_2);
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 2) {
         // L9: print(xs.index(a), xs.count(a), xs.count(3), a in xs)
@@ -109,7 +110,8 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::shadow::root<3>(snk_roots_, s);
         snakehead::shadow::safe_point();
     } else if (k == 4) {
-        snakehead::print(d[a], union_text_(d.get_or_none(a + 1)), union_text_(d.get_or_none(3)), d);
+        snakehead::print(d[a], ::snk::int_big_containers::union_text_(d.get_or_none(a + 1)),
+                         ::snk::int_big_containers::union_text_(d.get_or_none(3)), d);
         snakehead::shadow::root<4>(snk_roots_, d);
         snakehead::shadow::safe_point();
     } else if (k == 5) {
@@ -133,6 +135,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::print(tmp_4, tmp_5);
         snakehead::shadow::root<9>(snk_roots_, tmp_4);
         snakehead::shadow::root<10>(snk_roots_, tmp_5);
+        snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 7) {
         xs.remove(a);
@@ -153,6 +156,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::print(xs, snk_u_1, snk_u_2, tmp_6);
         snakehead::shadow::root<11>(snk_roots_, tmp_6);
         snakehead::shadow::root<2>(snk_roots_, xs);
+        snakehead::shadow::unroot<11>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 8) {
         // L20: print(len(set(xs)), sorted({x * 2 for x in xs}))
@@ -164,6 +168,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::Int snk_u_3 = snakehead::len(tmp_7);
         snakehead::shadow::root<13>(snk_roots_, snk_u_3);
         snakehead::shadow::root<12>(snk_roots_, tmp_7);
+        snakehead::shadow::unroot<12>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::set<snakehead::Int> snk_h_comp_20_44;
         snakehead::shadow::root<14>(snk_roots_, snk_h_comp_20_44);
@@ -175,10 +180,12 @@ void attempt(snakehead::Int k, snakehead::Int a)
         }
         snakehead::list<snakehead::Int> snk_u_4 = snk_h_comp_20_44.sorted();
         snakehead::shadow::root<16>(snk_roots_, snk_u_4);
+        snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::print(snk_u_3, snk_u_4);
         snakehead::shadow::root<13>(snk_roots_, snk_u_3);
         snakehead::shadow::root<16>(snk_roots_, snk_u_4);
+        snakehead::shadow::unroot<16>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 9) {
         // L21: print([x // 2 for x in xs], sum([a, a], a))
@@ -195,6 +202,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
                          snakehead::list_sum(snakehead::list<snakehead::Int>{a, a}, a));
         snakehead::shadow::root<1>(snk_roots_, a);
         snakehead::shadow::root<17>(snk_roots_, snk_h_comp_21_23);
+        snakehead::shadow::unroot<17>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 10) {
         d.erase(a);
@@ -221,6 +229,8 @@ void attempt(snakehead::Int k, snakehead::Int a)
                          snakehead::hash_tuple(t) == snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{a, 1}),
                          t);
         snakehead::shadow::root<19>(snk_roots_, t);
+        snakehead::shadow::unroot<19>(snk_roots_);
+        snakehead::shadow::unroot<20>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 12) {
         s.discard(a);
@@ -269,13 +279,19 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::shadow::root<22>(snk_roots_, snk_u_6);
         snakehead::shadow::root<23>(snk_roots_, snk_u_7);
         snakehead::shadow::root<24>(snk_roots_, snk_u_8);
+        snakehead::shadow::unroot<21>(snk_roots_);
+        snakehead::shadow::unroot<22>(snk_roots_);
+        snakehead::shadow::unroot<23>(snk_roots_);
+        snakehead::shadow::unroot<24>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 15) {
         std::variant<snakehead::Int, std::monostate> x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                       a};
         snakehead::shadow::root<26>(snk_roots_, x);
-        snakehead::print(x.index() != 1 && *std::get_if<0>(&x) > 5, union_text_(x));
+        snakehead::print(x.index() != 1 && *std::get_if<0>(&x) > 5,
+                         ::snk::int_big_containers::union_text_(x));
         snakehead::shadow::root<26>(snk_roots_, x);
+        snakehead::shadow::unroot<26>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 16) {
         // L40: print(bool(a), not a, a != 0 and a > 0, float(a), a / 3, a // 3.0, a % 3.0)
@@ -337,6 +353,8 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::print(snk_h_comp_41_24, snk_h_comp_41_54);
         snakehead::shadow::root<27>(snk_roots_, snk_h_comp_41_24);
         snakehead::shadow::root<30>(snk_roots_, snk_h_comp_41_54);
+        snakehead::shadow::unroot<27>(snk_roots_);
+        snakehead::shadow::unroot<30>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 18) {
         // L42: print(divmod(a, 7), pow(a, 3, 1000), pow(3, abs(a), a) if a > 0 else 0, a**2, a << 3, a >> 60)
@@ -370,6 +388,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
         snakehead::shadow::root<34>(snk_roots_, tmp_10);
         snakehead::shadow::root<33>(snk_roots_, tmp_9);
         snakehead::shadow::root<35>(snk_roots_, value_1);
+        snakehead::shadow::unroot<33>(snk_roots_);
         snakehead::shadow::safe_point();
     } else if (k == 19) {
         snakehead::Int snk_h_count44_20 = a;
@@ -416,7 +435,6 @@ void main()
                         [&] {
                             SNK_FRAME(void);
                             ::snk::int_big_containers::attempt(k, a);
-                            snakehead::shadow::root<1>(snk_roots_, a);
                             SNK_CHECK(52);
                         },
                         snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::ValueError, snakehead::MemoryError, snakehead::KeyError>([&](snakehead::Exception* e) {

@@ -21,9 +21,9 @@ f 60 65 27 <lambda>
 f 70 75 29 <lambda>
 80 3 def main() -> None:
 85 4 i: list[int] = []
-90 5 f: list[float] = []
-92 6 s: list[str] = []
-94 7 t: list[tuple[int, str]] = []
+86 5 f: list[float] = []
+87 6 s: list[str] = []
+88 7 t: list[tuple[int, str]] = []
 96 8 for k in range(10):
 98 9 try:
 101 10 if k == 0:
@@ -45,10 +45,10 @@ f 70 75 29 <lambda>
 150 26 elif k == 8:
 152 27 print(min(t, key=lambda x: x[0]))
 159 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
-l 99 172
-174 31 print(k, e)
-l 173 175
-176 9 try:
-f 81 178 3 main
-181 34 main()
-f 182 189 1 <module>
+l 99 173
+175 31 print(k, e)
+l 174 176
+177 9 try:
+f 81 179 3 main
+182 34 main()
+f 183 190 1 <module>

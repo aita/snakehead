@@ -83,15 +83,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> i;
+    snakehead::list<double> f;
+    snakehead::list<snakehead::str> s;
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> t;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<double>,
               snakehead::list<snakehead::str>, snakehead::list<std::pair<snakehead::Int,
               snakehead::str>>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, i);
-    snakehead::list<double> f;
     snakehead::shadow::root<1>(snk_roots_, f);
-    snakehead::list<snakehead::str> s;
     snakehead::shadow::root<2>(snk_roots_, s);
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> t;
     snakehead::shadow::root<3>(snk_roots_, t);
     for (std::int64_t k = 0; k < 10; k++) {
         snakehead::shadow::safe_point();
@@ -168,6 +168,7 @@ void main()
                     snakehead::print(snk_u, snk_u_1, tmp_10);
                     snakehead::shadow::root<4>(snk_roots_, snk_u);
                     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+                    snakehead::shadow::unroot<5>(snk_roots_);
                 }
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {

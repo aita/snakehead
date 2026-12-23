@@ -50,57 +50,57 @@ l 442 444
 454 57 yield v
 c 411 467 51 counting
 508 20 def helper(it: Iterator[int]) -> int:
-514 21 return next(it)
+515 21 return next(it)
 f 509 520 20 helper
 523 60 def main() -> None:
 540 61 try:
 543 62 for x in through_a_call():
-550 63 print(x)
+549 63 print(x)
 554 62 for x in through_a_call():
 l 541 556
 560 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
-l 557 577
-578 61 try:
-579 68 try:
-582 69 for x in explicit():
-589 70 print(x)
-593 69 for x in explicit():
-l 580 595
-598 72 print("RuntimeError:", e, "| cause", repr(e.__cause__))
-l 596 609
-610 68 try:
-611 74 t = thrown()
-615 75 print(next(t))
-623 76 try:
-626 77 t.throw(StopIteration("in"))
-l 624 631
-634 79 print("RuntimeError:", e, "| cause", repr(e.__cause__))
-l 632 645
-646 76 try:
-647 80 try:
-650 81 next(t)
-l 648 654
-656 83 print("thrown is finished")
-l 655 658
-659 80 try:
-660 85 for x in kept():
-667 86 print(x)
-671 85 for x in kept():
-673 88 c = Counter(2)
-678 89 print(c.step(), c.step())
-690 90 try:
-693 91 c.step()
-l 691 696
+l 557 579
+580 61 try:
+581 68 try:
+584 69 for x in explicit():
+590 70 print(x)
+595 69 for x in explicit():
+l 582 597
+600 72 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+l 598 613
+614 68 try:
+615 74 t = thrown()
+618 75 print(next(t))
+626 76 try:
+629 77 t.throw(StopIteration("in"))
+l 627 634
+637 79 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+l 635 650
+651 76 try:
+652 80 try:
+655 81 next(t)
+l 653 659
+661 83 print("thrown is finished")
+l 660 663
+665 80 try:
+666 85 for x in kept():
+672 86 print(x)
+677 85 for x in kept():
+678 88 c = Counter(2)
+683 89 print(c.step(), c.step())
+691 90 try:
+694 91 c.step()
+l 692 696
 698 93 print("the counter is done")
 l 697 700
-701 90 try:
-703 94 print(list(counting(Counter(3))))
-729 96 it = iter([1])
-732 97 next(it)
-736 98 try:
-739 99 next(it)
-l 737 743
-745 101 print("StopIteration", repr(s))
-l 744 747
-748 98 try:
-f 524 749 60 main
+702 90 try:
+704 94 print(list(counting(Counter(3))))
+727 96 it = iter([1])
+730 97 next(it)
+734 98 try:
+737 99 next(it)
+l 735 741
+743 101 print("StopIteration", repr(s))
+l 742 745
+746 98 try:
+f 524 747 60 main

@@ -1,0 +1,8 @@
+f: noraise; may allocate: line 25 makes an int that has no range (`r.line` is a field of plain int), which may be a big int, which allocates
+Plain.__init__: noraise; may allocate: line 37 allocates a list
+Plain.twice: noraise; may allocate: line 40 makes an int that has no range (`self.line` is a field of plain int), which may be a big int, which allocates
+many: may raise IndexError; may allocate: line 49 allocates a list
+pick: noraise; may allocate: line 59 allocates a A object (it escapes: returned at line 59)
+deep: noraise; may allocate: line 63 allocates a str
+$init: may raise IndexError; may allocate: line 66 calls f, which makes an int that has no range (`r.line` is a field of plain int), which may be a big int, which allocates (line 25)
+$start: may raise IndexError; may allocate: line 66 calls $init, which calls f, which makes an int that has no range (`r.line` is a field of plain int), which may be a big int, which allocates (line 25)

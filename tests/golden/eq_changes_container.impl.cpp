@@ -110,6 +110,8 @@ bool Item::eq_(Item* other)
             }
             snk_u.extend(snk_h_comp_25_28);
             snakehead::shadow::root<2>(snk_roots_, snk_h_comp_25_28);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::safe_point();
             for (std::int64_t i = 0; i < 100; ) {
                 snakehead::shadow::safe_point();
@@ -128,9 +130,9 @@ bool Item::eq_(Item* other)
             Item* item_3 = snakehead::init(snakehead::make<Item>(), 9);
             snakehead::shadow::root<3>(snk_roots_, item_3);
             SNK_CHECK(29);
-            snakehead::shadow::safe_point();
             ::snk::eq_changes_container::W->xs.set_slice(nullptr, nullptr,
                                                          snakehead::list<Item*>{item_3});
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(29);
             snakehead::shadow::safe_point();
         } else if (::snk::eq_changes_container::W->how == 4) {
@@ -155,6 +157,7 @@ bool Item::eq_(Item* other)
         }
         snakehead::list<Item*> junk = snk_h_comp_32_19;
         snakehead::shadow::root<5>(snk_roots_, junk);
+        snakehead::shadow::unroot<4>(snk_roots_);
         if (!(snakehead::len(junk) == 200)) {
             snakehead::shadow::root<5>(snk_roots_, junk);
             snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
@@ -163,6 +166,7 @@ bool Item::eq_(Item* other)
         } else {
             snakehead::shadow::root<5>(snk_roots_, junk);
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::safe_point();
     }
     return true && n == other->n;
@@ -196,13 +200,12 @@ snakehead::str attempt(snakehead::Int k)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::list<Item*> xs = ::snk::eq_changes_container::W->xs;
+    snakehead::list<Item*> snk_h_comp_45_9;
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::list<Item*>, snakehead::list<Item*>,
-              snakehead::list<Item*>, Item*, Item*, snakehead::Int, Item*, Item*,
-              snakehead::dict<snakehead::Int, Item*>, snakehead::dict<snakehead::Int, Item*>,
-              snakehead::str, snakehead::str);
+              snakehead::list<Item*>, Item*, snakehead::Int, Item*, snakehead::dict<snakehead::Int,
+              Item*>, snakehead::dict<snakehead::Int, Item*>, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::list<Item*> snk_h_comp_45_9;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_45_9);
     for (std::int64_t snk_h_v_i_45_9 = 0; snk_h_v_i_45_9 < 5; ) {
         snakehead::shadow::safe_point();
@@ -218,24 +221,21 @@ snakehead::str attempt(snakehead::Int k)
     }
     snakehead::list<Item*> ys = snk_h_comp_45_9;
     snakehead::shadow::root<3>(snk_roots_, ys);
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (k == 0) {
         // L47: return str(Item(4) in xs)
         Item* item_2 = snakehead::init(snakehead::make<Item>(), 4);
         snakehead::shadow::root<4>(snk_roots_, item_2);
         SNK_CHECK(47);
-        snakehead::shadow::safe_point();
         return snakehead::to_str(snakehead::py_contains(xs, item_2));
     }
     if (k == 1) {
         // L49: return str(xs.index(Item(4)))
         Item* item_3 = snakehead::init(snakehead::make<Item>(), 4);
-        snakehead::shadow::root<5>(snk_roots_, item_3);
         SNK_CHECK(49);
-        snakehead::shadow::safe_point();
         snakehead::Int tmp_1 = snakehead::py_index(xs, item_3);
-        snakehead::shadow::root<6>(snk_roots_, tmp_1);
+        snakehead::shadow::root<5>(snk_roots_, tmp_1);
         snakehead::shadow::root<1>(snk_roots_, xs);
-        snakehead::shadow::root<5>(snk_roots_, item_3);
         SNK_CHECK(49);
         snakehead::shadow::safe_point();
         return snakehead::to_str(tmp_1);
@@ -243,19 +243,15 @@ snakehead::str attempt(snakehead::Int k)
     if (k == 2) {
         // L51: return str(xs.count(Item(4)))
         Item* item_4 = snakehead::init(snakehead::make<Item>(), 4);
-        snakehead::shadow::root<7>(snk_roots_, item_4);
+        snakehead::shadow::root<6>(snk_roots_, item_4);
         SNK_CHECK(51);
-        snakehead::shadow::safe_point();
         return snakehead::to_str(snakehead::py_count(xs, item_4));
     }
     if (k == 3) {
         // L53: xs.remove(Item(4))
         Item* item_5 = snakehead::init(snakehead::make<Item>(), 4);
-        snakehead::shadow::root<8>(snk_roots_, item_5);
         SNK_CHECK(53);
-        snakehead::shadow::safe_point();
         snakehead::py_remove(xs, item_5);
-        snakehead::shadow::root<8>(snk_roots_, item_5);
         snakehead::shadow::root<1>(snk_roots_, xs);
         SNK_CHECK(53);
         snakehead::shadow::safe_point();
@@ -269,7 +265,7 @@ snakehead::str attempt(snakehead::Int k)
     }
     if (k == 6) {
         snakehead::dict<snakehead::Int, Item*> snk_h_comp_60_12;
-        snakehead::shadow::root<9>(snk_roots_, snk_h_comp_60_12);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_60_12);
         for (std::int64_t snk_h_v_i_60_12 = 0; snk_h_v_i_60_12 < 5; ) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(60);
@@ -284,7 +280,8 @@ snakehead::str attempt(snakehead::Int k)
             }
         }
         snakehead::dict<snakehead::Int, Item*> e = snk_h_comp_60_12;
-        snakehead::shadow::root<10>(snk_roots_, e);
+        snakehead::shadow::root<8>(snk_roots_, e);
+        snakehead::shadow::unroot<7>(snk_roots_);
         return snakehead::to_str(snakehead::py_eq(::snk::eq_changes_container::W->d, e));
     }
     if (k == 7) {
@@ -297,14 +294,15 @@ snakehead::str attempt(snakehead::Int k)
                                                   std::pair<snakehead::Int,
                                                   snakehead::list<Item*>>{1, ys}));
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     if (k == 9) {
         // L67: return str(W.d == W.d) + str(xs == xs)
         snakehead::str tmp_2 = snakehead::to_str(snakehead::py_eq(::snk::eq_changes_container::W->d,
                                                                   ::snk::eq_changes_container::W->d));
-        snakehead::shadow::root<11>(snk_roots_, tmp_2);
+        snakehead::shadow::root<9>(snk_roots_, tmp_2);
         snakehead::shadow::safe_point();
         snakehead::str tmp_3 = snakehead::to_str(snakehead::py_eq(xs, xs));
-        snakehead::shadow::root<12>(snk_roots_, tmp_3);
+        snakehead::shadow::root<10>(snk_roots_, tmp_3);
         snakehead::shadow::root<1>(snk_roots_, xs);
         snakehead::shadow::safe_point();
         return tmp_2 + tmp_3;
@@ -351,6 +349,7 @@ void main()
                     ::snk::eq_changes_container::W->xs = snakehead::stored<snakehead::list<Item*>>(::snk::eq_changes_container::W,
                                                                                                    snk_h_comp_74_19);
                     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_74_19);
+                    snakehead::shadow::unroot<0>(snk_roots_);
                     snakehead::dict<snakehead::Int, Item*> snk_h_comp_75_18;
                     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_75_18);
                     for (std::int64_t snk_h_v_i_75_18 = 0; snk_h_v_i_75_18 < 5; ) {
@@ -370,6 +369,7 @@ void main()
                     ::snk::eq_changes_container::W->d = snakehead::stored<snakehead::dict<snakehead::Int, Item*>>(::snk::eq_changes_container::W,
                                                                                                                   snk_h_comp_75_18);
                     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_75_18);
+                    snakehead::shadow::unroot<1>(snk_roots_);
                     ::snk::eq_changes_container::W->how = snakehead::stored<snakehead::Int>(::snk::eq_changes_container::W,
                                                                                             how);
                     ::snk::eq_changes_container::W->calls = 0;
@@ -399,6 +399,8 @@ void main()
                     snakehead::shadow::root<2>(snk_roots_, r);
                     snakehead::shadow::root<3>(snk_roots_, snk_u);
                     snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+                    snakehead::shadow::unroot<2>(snk_roots_);
+                    snakehead::shadow::unroot<4>(snk_roots_);
                 }
             }
         }
@@ -412,18 +414,18 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L11: W = World()
-    World* world_1 = snakehead::init_rooted(snakehead::make<World>());
     SNK_ROOTS(depth_.context(), World*);
+    World* world_1 = snakehead::init_rooted(snakehead::make<World>());
     snakehead::shadow::root<0>(snk_roots_, world_1);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     ::snk::eq_changes_container::W = snakehead::stored_global<World*>(world_1);
     snakehead::shadow::root<0>(snk_roots_, world_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     ::snk::eq_changes_container::main();
     SNK_CHECK(85);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (eq_changes_container.py's top): it runs once, at the first import of the module (again after one that raised).

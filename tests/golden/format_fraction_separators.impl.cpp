@@ -25,6 +25,7 @@ snakehead::str show(double x, snakehead::str spec)
     snakehead::str tmp_1 = snakehead::format_float(x, snakehead::format(spec));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, spec);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(4);
     snakehead::shadow::safe_point();
     return snakehead::format(tmp_1);
@@ -37,6 +38,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     double x = 1234567.891234567;
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::print(snakehead::format(snakehead::format_float(x, ",.6_f"), " ",
                                        snakehead::format_float(x, ".4,e"), " ",
                                        snakehead::format_float(x, "._f"), " ",
@@ -50,8 +53,6 @@ void main()
                                        snakehead::format_int(5, ".>6"), " ",
                                        snakehead::format_str("ab", ".<5")));
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::str);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{",.6_f", ".4,e", "._f", "030_.7,f",
                                                             ".1_f", ".0,f", "#.0_f", "+.,"};
@@ -63,21 +64,20 @@ void main()
             // L12: print(spec, show(x, spec), show(-0.000123456789, spec), show(float("inf"), spec))
             snakehead::str show_1 = ::snk::format_fraction_separators::show(x, spec);
             snakehead::shadow::root<2>(snk_roots_, show_1);
-            snakehead::shadow::root<1>(snk_roots_, spec);
             SNK_CHECK(12);
             snakehead::str show_2 = ::snk::format_fraction_separators::show(-0.000123456789, spec);
             snakehead::shadow::root<3>(snk_roots_, show_2);
-            snakehead::shadow::root<1>(snk_roots_, spec);
             SNK_CHECK(12);
             double tmp_1 = snakehead::parse_float("inf");
             SNK_CHECK(12);
             snakehead::str show_3 = ::snk::format_fraction_separators::show(tmp_1, spec);
-            snakehead::shadow::root<1>(snk_roots_, spec);
             SNK_CHECK(12);
             snakehead::print(spec, show_1, show_2, show_3);
             snakehead::shadow::root<2>(snk_roots_, show_1);
             snakehead::shadow::root<3>(snk_roots_, show_2);
             snakehead::shadow::root<1>(snk_roots_, spec);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
 }

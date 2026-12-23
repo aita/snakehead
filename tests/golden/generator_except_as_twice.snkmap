@@ -19,7 +19,7 @@ l 69 72
 73 13 try:
 c 23 78 7 g
 118 19 def main() -> None:
-126 20 for v in g():
-133 21 print(v)
+124 20 for v in g():
+132 21 print(v)
 137 20 for v in g():
 f 119 139 19 main

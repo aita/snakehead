@@ -21,6 +21,7 @@ void main()
     SNK_ENTER();
     // L5: for x in [float("inf"), float("-inf"), float("nan"), 1e307, -1e307, 0.5]:
     //         print(f"{x:#%} {x:%} {x:#.0%} {x:#012%} {x:#f} {x:#g} {x:#e}")
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     double tmp_1 = snakehead::parse_float("inf");
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
@@ -30,7 +31,6 @@ void main()
     double tmp_3 = snakehead::parse_float("nan");
     SNK_CHECK(5);
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     {
         auto&& snk_held_1 = snakehead::list<double>{tmp_1, tmp_2, tmp_3, 1e307, -1e307, 0.5};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);

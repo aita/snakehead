@@ -8,58 +8,58 @@ file features_text_bytes.impl.cpp features_text_bytes.py
 49 11 print(s.find("o"), s.rfind("o"), s.find("z"), s.index("World"), s.rindex("l"), s.count("l"))
 73 12 print(s.startswith("Hell"), s.endswith("ld"), s.startswith(("x", "He")), s.endswith(("xx", "ld")))
 78 13 print(s.replace("l", "L"), s.replace("l", "L", 2), s.partition(", "), s.rpartition("o"))
-99 14 print("a,b,,c".split(","), "a,b,c".rsplit(",", 1), " a  b ".split(), "a b c".split(maxsplit=1))
-112 15 print("one\ntwo\r\nthree".splitlines(), "a\nb".splitlines(True))
-116 16 print("-".join(["a", "b", "c"]), "abc".zfill(5), "ab".center(6, "*"), "ab".ljust(4, "."), "ab".rjust(4, "."))
-142 17 print("a\tb".expandtabs(4), "pre-body".removeprefix("pre-"), "file.py".removesuffix(".py"))
-146 18 print("abc".isalpha(), "123".isdigit(), "a1".isalnum(), " \t".isspace(), "abc".isascii(), "Abc".istitle())
-151 19 print(len("héllo"), "héllo"[1], "héllo"[::-1], "héllo".upper())
-166 20 table = str.maketrans("abc", "xyz")
-171 21 print("cab".translate(table), str.maketrans({"a": "1", "b": "2"}))
-185 22 print("{} {} {x}".format(1, "a", x=2.5), "{:>5}|{:.2f}|{!r}".format("r", 3.14159, "q"))
-189 23 print("{a}-{b}".format_map({"a": "1", "b": "z"}), "%s=%d" % ("n", 7))
-200 24 n = 42
-201 25 print(f"{n:05d} {n:x} {n:#b} {n:>8} {3.14159:.3f} {'s':^5} {True!r}")
-f 27 208 7 str_ops
-211 28 def bytes_ops() -> None:
-216 29 b = b"Hello"
-227 30 print(b, len(b), b[0], b[-1], b[1:3], b[::-1], b + b"!", b"ab" * 2)
-253 31 print(b == b"Hello", b < b"World", 72 in b, b"ell" in b, b"z" not in b)
-265 32 print(b.upper(), b.lower(), b.find(b"l"), b.count(b"l"), b.index(b"e"))
-289 33 print(b.startswith(b"He"), b.endswith(b"lo"), b.replace(b"l", b"L"), b.split(b"l"), b",".join([b"a", b"b"]))
-307 34 print(b"  x  ".strip(), b"xxaxx".strip(b"x"), b.hex(), b.decode())
-328 35 print(bytes([72, 105]), bytes(3), bytes("hé", "utf-8"), bytes.fromhex("48 69"))
-351 36 print("héllo".encode("utf-8"), "héllo".encode("utf-8").decode("utf-8"))
-368 37 print(b"\xff".decode("latin-1"), "abc".encode("ascii"), b"abc".decode("ascii"))
-f 212 384 28 bytes_ops
-387 40 def bytearray_ops() -> None:
-392 41 ba = bytearray(b"abc")
-399 42 ba.append(100)
-402 43 ba.extend(b"ef")
-404 44 ba.insert(0, 65)
-407 45 print(ba, len(ba), ba[0], ba[-1])
-410 46 ba[0] = 90
-412 47 ba[1:3] = b"XY"
-415 48 print(ba)
-419 49 print(ba.pop(), ba.pop(0), ba)
-432 50 ba.remove(101)
-435 51 print(ba)
-438 52 ba.reverse()
-441 53 print(ba, ba.hex(), bytes(ba), ba.decode())
-458 54 ba += b"!"
-460 55 ba *= 2
-461 56 print(ba)
-464 57 del ba[1:3]
-467 58 print(ba)
-470 59 cp = ba.copy()
-473 60 cp.clear()
-475 61 print(ba, cp)
-480 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
-f 388 497 40 bytearray_ops
-500 65 def main() -> None:
-505 66 str_ops()
-508 67 bytes_ops()
-511 68 bytearray_ops()
-f 501 514 65 main
-517 71 main()
-f 518 525 1 <module>
+103 14 print("a,b,,c".split(","), "a,b,c".rsplit(",", 1), " a  b ".split(), "a b c".split(maxsplit=1))
+118 15 print("one\ntwo\r\nthree".splitlines(), "a\nb".splitlines(True))
+122 16 print("-".join(["a", "b", "c"]), "abc".zfill(5), "ab".center(6, "*"), "ab".ljust(4, "."), "ab".rjust(4, "."))
+153 17 print("a\tb".expandtabs(4), "pre-body".removeprefix("pre-"), "file.py".removesuffix(".py"))
+157 18 print("abc".isalpha(), "123".isdigit(), "a1".isalnum(), " \t".isspace(), "abc".isascii(), "Abc".istitle())
+162 19 print(len("héllo"), "héllo"[1], "héllo"[::-1], "héllo".upper())
+179 20 table = str.maketrans("abc", "xyz")
+184 21 print("cab".translate(table), str.maketrans({"a": "1", "b": "2"}))
+201 22 print("{} {} {x}".format(1, "a", x=2.5), "{:>5}|{:.2f}|{!r}".format("r", 3.14159, "q"))
+205 23 print("{a}-{b}".format_map({"a": "1", "b": "z"}), "%s=%d" % ("n", 7))
+218 24 n = 42
+219 25 print(f"{n:05d} {n:x} {n:#b} {n:>8} {3.14159:.3f} {'s':^5} {True!r}")
+f 27 227 7 str_ops
+230 28 def bytes_ops() -> None:
+242 29 b = b"Hello"
+246 30 print(b, len(b), b[0], b[-1], b[1:3], b[::-1], b + b"!", b"ab" * 2)
+274 31 print(b == b"Hello", b < b"World", 72 in b, b"ell" in b, b"z" not in b)
+286 32 print(b.upper(), b.lower(), b.find(b"l"), b.count(b"l"), b.index(b"e"))
+312 33 print(b.startswith(b"He"), b.endswith(b"lo"), b.replace(b"l", b"L"), b.split(b"l"), b",".join([b"a", b"b"]))
+332 34 print(b"  x  ".strip(), b"xxaxx".strip(b"x"), b.hex(), b.decode())
+358 35 print(bytes([72, 105]), bytes(3), bytes("hé", "utf-8"), bytes.fromhex("48 69"))
+385 36 print("héllo".encode("utf-8"), "héllo".encode("utf-8").decode("utf-8"))
+405 37 print(b"\xff".decode("latin-1"), "abc".encode("ascii"), b"abc".decode("ascii"))
+f 231 424 28 bytes_ops
+427 40 def bytearray_ops() -> None:
+435 41 ba = bytearray(b"abc")
+439 42 ba.append(100)
+442 43 ba.extend(b"ef")
+444 44 ba.insert(0, 65)
+447 45 print(ba, len(ba), ba[0], ba[-1])
+450 46 ba[0] = 90
+452 47 ba[1:3] = b"XY"
+455 48 print(ba)
+459 49 print(ba.pop(), ba.pop(0), ba)
+472 50 ba.remove(101)
+475 51 print(ba)
+478 52 ba.reverse()
+481 53 print(ba, ba.hex(), bytes(ba), ba.decode())
+501 54 ba += b"!"
+503 55 ba *= 2
+504 56 print(ba)
+507 57 del ba[1:3]
+510 58 print(ba)
+513 59 cp = ba.copy()
+516 60 cp.clear()
+518 61 print(ba, cp)
+525 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
+f 428 545 40 bytearray_ops
+548 65 def main() -> None:
+553 66 str_ops()
+556 67 bytes_ops()
+558 68 bytearray_ops()
+f 549 560 65 main
+563 71 main()
+f 564 571 1 <module>

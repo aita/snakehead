@@ -31,6 +31,8 @@ snakehead::Int f(snakehead::Int a, snakehead::Int b)
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return x;
 }

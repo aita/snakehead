@@ -1,0 +1,80 @@
+snakehead-sourcemap 1
+file union_classes.cppm union_classes.py
+0 117 main()
+125 14 class Num:
+143 19 class Name:
+167 25 class Bin:
+194 32 class Call:
+222 42 class Cell:
+238 47 class Row:
+253 51 class Token:
+file union_classes.impl.cpp union_classes.py
+0 117 main()
+g 26
+g 32
+g 53
+g 59
+g 87
+g 100
+g 134
+g 146
+g 174
+g 198
+217 52 def __init__(self, n: int) -> None:
+222 53 self.n = n
+f 218 223 52 __init__
+238 56 def eq(a: Expr, b: Expr | None) -> bool:
+244 57 return a == b
+f 240 246 56 eq
+249 60 def ne(a: Expr | None, b: Expr | None) -> bool:
+255 61 return a != b
+f 251 256 60 ne
+259 64 def main() -> None:
+286 65 x = Name("x", 1)
+289 66 e: Expr = Bin(Op.ADD, x, Num(2))
+293 67 c: Expr = Call(x, (Num(1), e), None)
+297 68 c2: Expr = Call(Name("x", 1), (Num(1), Bin(Op.ADD, Name("x", 1), Num(2))), None)
+301 69 c3: Expr = Call(Name("x", 1), (Num(1),), Num(3))
+306 70 print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2), ne(None, c))
+348 72 nn: Num | Name = Num(2)
+350 73 print(e == nn, nn == Num(2), Num(3) == nn, c == Call(x, (), None))
+358 75 seen: dict[Expr, str] = {c: "call", e: "bin", Num(2): "two"}
+362 76 print(seen[c2], seen.get(c3), seen.get(c3, "none"), nn in seen, c3 in seen, len(seen))
+370 77 seen[c3] = "star"
+373 78 del seen[c]
+378 79 print([k for k in seen])
+390 80 pairs: dict[tuple[str, Expr], int] = {("a", c): 1}
+397 81 pairs[("a", c2)] = 2
+399 82 pairs[("b", c2)] = 3
+401 83 print(pairs, ("a", c3) in pairs)
+405 84 opt: dict[Expr | None, int] = {None: 0, x: 1}
+408 85 print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
+412 86 many: dict[tuple[Expr, ...], int] = {(x, e): 1, (): 0}
+416 87 print(many[(Name("x", 1), e)], many[()], (x,) in many)
+420 88 s: set[Expr] = {c, c2, e, x}
+428 89 s.add(Num(2))
+430 90 s.discard(c2)
+433 91 print(len(s), c in s, e in s, s == {e, x, nn})
+449 92 fs = frozenset([c, c2])
+458 93 print(len(fs))
+462 94 try:
+464 95 print(seen[Num(9)])
+l 463 467
+469 97 print("missing", len(err.args))
+l 468 471
+473 94 try:
+474 99 r: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+478 100 q: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+483 101 print(r == q, r != q, r == Row([]), [r].index(q))
+497 102 rows: list[Cell | Row] = [Cell(1), q]
+504 103 print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
+522 105 t = Token(1)
+526 106 m: Token | str | list[int] = t
+530 107 n: Token | str | list[int] = Token(1)
+538 108 print(m == n, m == t, n != t)
+545 109 n = [1, 2]
+548 110 m = [1, 2]
+551 111 print(m == n)
+557 112 o: float | None = 1.5
+560 113 print(o == 1.5, o == None, None != o)  # noqa: E711
+f 260 566 64 main

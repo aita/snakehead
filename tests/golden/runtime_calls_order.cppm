@@ -84,7 +84,7 @@ struct F : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(F* o) { return snakehead::hash_fields(o->k); }
+inline std::uint64_t hash_key(F* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->k); }
 inline bool key_equal(F* a, F* b) { return snakehead::py_eq(a, b); }
 
 inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);

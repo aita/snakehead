@@ -45,6 +45,7 @@ void Box::init_()
     fs = snakehead::stored<snakehead::frozenset<snakehead::Int>>(this, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     ba = snakehead::stored<snakehead::bytearray>(this,
                                                  snakehead::bytearray::of_view(snakehead::bytes(std::string_view("q", 1))));
@@ -97,15 +98,13 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
+    snakehead::Cell<snakehead::bytearray>* data = snakehead::make<snakehead::Cell<snakehead::bytearray>>();
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::str>*,
               snakehead::Cell<snakehead::bytearray>*, snakehead::stack<Box>, Box*,
               snakehead::shadow::ErasedWide, snakehead::frozenset<snakehead::Int>,
               snakehead::bytearray, snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, text);
-    snakehead::shadow::safe_point();
-    snakehead::Cell<snakehead::bytearray>* data = snakehead::make<snakehead::Cell<snakehead::bytearray>>();
     snakehead::shadow::root<1>(snk_roots_, data);
-    snakehead::shadow::safe_point();
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<2>(snk_roots_, box_obj);
     Box* box = snakehead::init_rooted(box_obj.make());
@@ -134,11 +133,13 @@ void main()
     snakehead::shadow::safe_point();
     box->fs = snakehead::stored<snakehead::frozenset<snakehead::Int>>(box, box->fs | tmp_1);
     snakehead::shadow::root<3>(snk_roots_, box);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     box->ba += snakehead::bytes(std::string_view("r", 1));
     snakehead::shadow::safe_point();
     box->l += snakehead::list<snakehead::Int>{2};
     snakehead::print(box->s, box->b, box->t, box->fs.sorted());
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(ba, l);
     snakehead::shadow::safe_point();
@@ -164,10 +165,14 @@ void main()
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     grow();
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::print(text->value, data->value, alias);
     snakehead::shadow::root<6>(snk_roots_, alias);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -183,7 +188,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::field_aug_stores::main();
     SNK_CHECK(49);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (field_aug_stores.py's top): it runs once, at the first import of the module (again after one that raised).

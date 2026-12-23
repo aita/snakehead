@@ -1238,6 +1238,17 @@ bool with_(const Function* fn, std::int32_t line, Manager* manager, Body&& body)
 {
     return detail::with_at(fn, line, manager, body);
 }
+// `with self.gate:`: a field, whose object is taken once, before the body can store another.
+template <class Manager, class Body>
+bool with_(const snakehead::gc::Ref<Manager>& manager, Body&& body)
+{
+    return detail::with_at(nullptr, 0, manager.get(), body);
+}
+template <class Manager, class Body>
+bool with_(const Function* fn, std::int32_t line, const snakehead::gc::Ref<Manager>& manager, Body&& body)
+{
+    return detail::with_at(fn, line, manager.get(), body);
+}
 
 // -- host entries (COMPILER.md "Exceptions", question 5) ------------------------------------
 
