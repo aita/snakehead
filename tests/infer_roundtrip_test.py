@@ -709,6 +709,17 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/field_aug_stores.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/shadow_roots.py::Resource.__enter__": PLACEHOLDER_USE,
     "tests/cases/shadow_roots.py::Resource.__exit__": WITH_UNHINTED,
+    "tests/cases/int_big_conversions.py::pop_none:xs": PARTIAL_TYPES,
+    "tests/cases/isinstance_evaluated.py::made": "a conditional expression of a class and its subclass: inference does not write their common base",
+    "tests/cases/key_error_text.py::deeper": RECURSION,
+    "tests/cases/none_yielded.py::beats": GENERATOR_KINDS,
+    "tests/cases/none_yielded.py::nodes:last": PARTIAL_TYPES,
+    "tests/cases/none_yielded.py::outer": GENERATOR_KINDS,
+    "tests/cases/none_yielded.py::returned": GENERATOR_KINDS,
+    "tests/cases/none_yielded.py::sent": GENERATOR_KINDS,
+    "tests/cases/with_swallow_narrowing.py::Guard.__exit__": WITH_UNHINTED,
+    "tests/cases/with_swallow_narrowing.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/with_swallow_narrowing.py::raised": NARROWED_UNIONS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

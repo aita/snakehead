@@ -44,6 +44,8 @@ class Ran:
             return f"exit {self.code}"
         # (not the library's own: which of them a traceback shows is SPEC.md 8.1 item 3)
         frames = re.findall(r'^  File "[^"]*\bp\.py", line (\d+), in (\S+)', self.err, re.M)
+        # (known: a generator expression any() or all() takes is a loop here, with no frame of its own)
+        frames = [f for f in frames if f[1] != "<genexpr>"]
         lines = [x for x in self.err.splitlines() if x.strip()]
         return f"exit 1: {lines[-1] if lines else ''} at {' '.join(f'{f}:{n}' for n, f in frames)}"
 

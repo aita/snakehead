@@ -71,7 +71,7 @@ void Unit::init_(snakehead::Int hp)
     static constexpr snakehead::Function fn_{"__init__", "fixed_width.py", 30};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->hp = static_cast<std::int32_t>(static_cast<std::uint32_t>(hp.value()));
+    this->hp = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(hp.low_bits())));
     speed = static_cast<float>(0.1);
     mass = 2.5;
 }
@@ -83,7 +83,7 @@ void Unit::hit(snakehead::Int damage)
     SNK_FRAME(void);
     SNK_ENTER();
     std::int32_t left = snakehead::fixed_sub<std::int32_t>(hp,
-                                                           static_cast<std::int32_t>(static_cast<std::uint32_t>(damage.value())));
+                                                           static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(damage.low_bits()))));
     hp = static_cast<std::int64_t>(left) > 0 ? left : static_cast<std::int32_t>(0);
 }
 
@@ -113,7 +113,7 @@ std::uint8_t channel(std::uint8_t v, snakehead::Int by)
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    return static_cast<std::uint8_t>((s < 255 ? s : snakehead::Int(255)).value());
+    return static_cast<std::uint8_t>(static_cast<std::int64_t>((s < 255 ? s : snakehead::Int(255)).low_bits()));
 }
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
@@ -179,7 +179,7 @@ std::int64_t big(snakehead::Int n)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
-    return (n * 1000000).value();
+    return static_cast<std::int64_t>((n * 1000000).low_bits());
 }
 
 // L64: def main() -> None:
@@ -231,7 +231,7 @@ void main()
                                      static_cast<std::int32_t>(30000)};
     snakehead::shadow::root<5>(snk_roots_, xs);
     snakehead::shadow::safe_point();
-    xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snakehead::len(xs).value())));
+    xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(snakehead::len(xs).low_bits()))));
     snakehead::shadow::root<5>(snk_roots_, xs);
     snakehead::shadow::safe_point();
     xs.set(0, snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100)));

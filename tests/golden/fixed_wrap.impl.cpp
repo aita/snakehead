@@ -167,7 +167,7 @@ snakehead::Int lsb(std::uint64_t bb)
     while (snakehead::cmp_gt(low, 1)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
-        low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).value());
+        low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).clamped());
         snakehead::shadow::root<0>(snk_roots_, i = snakehead::own::add<1>(i, snakehead::Int(1)));
         snakehead::shadow::root<0>(snk_roots_, i);
     }
@@ -206,7 +206,7 @@ std::uint64_t king_moves(snakehead::Int sq)
     SNK_ENTER();
     // L74: k = u64(1) << sq
     std::uint64_t fixed_lshift_1{};
-    SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), sq.value(), fixed_lshift_1),
+    SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), sq.clamped(), fixed_lshift_1),
                 74);
     std::uint64_t k = fixed_lshift_1;
     // L75: ring = east(k) | west(k)

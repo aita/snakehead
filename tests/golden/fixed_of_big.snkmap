@@ -1,0 +1,29 @@
+snakehead-sourcemap 1
+file fixed_of_big.cppm fixed_of_big.py
+file fixed_of_big.impl.cpp fixed_of_big.py
+21 6 def big(n: int) -> int:
+28 7 return 2**70 + n
+f 22 31 6 big
+34 10 def low(n: int) -> int:
+41 11 return -(2**70) - n
+f 35 44 10 low
+47 14 print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5)))
+102 15 print(i64(5) * big(5), i64(5) + big(5), u64(5) - big(5), i32(5) ^ big(1), i64(big(5)) ^ i64(200))
+141 16 print(i64(5) == big(5), i64(5) < big(5), u64(2**64 - 1) == 2**64 - 1, str(u64(2**64 - 1)))
+156 17 print(i32(5) >> big(0), i32(-5) >> big(0), i32(5) << big(0), i64(5) // big(5), big(5) % i64(3))
+204 18 z = i64(5)
+207 19 z *= big(5)
+213 20 xs = [i32(5), i32(6)]
+217 21 xs[0] <<= big(0)
+228 22 xs[1] += big(1)
+234 23 y = u8(5)
+237 24 y >>= big(0)
+246 25 print(z, xs, y)
+249 26 try:
+253 27 print(i32(5) << low(0))
+l 250 264
+266 29 print(e)
+l 265 268
+269 26 try:
+f 48 270 1 <module>
+273 14 print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5)))
