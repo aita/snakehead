@@ -298,20 +298,20 @@ f 563 675 85 direct
 691 111 try:
 695 112 print(k, mid(k, BIG)[:60])
 l 692 701
-703 114 print(k, type(e).__name__, str(e)[:90])
+703 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
 l 702 705
 706 111 try:
-709 115 for k in range(12):
-715 116 for n in (4, BIG):
-723 117 try:
-727 118 print(k, direct(k, n, 0))
+709 116 for k in range(12):
+715 117 for n in (4, BIG):
+723 118 try:
+727 119 print(k, direct(k, n, 0))
 l 724 730
-732 120 print(k, e)
+732 121 print(k, e)
 l 731 733
-734 117 try:
+734 118 try:
 f 679 739 109 main
 742 4 import math
 750 6 BIG = 10**400
-755 123 main()
+755 124 main()
 f 743 757 1 <module>
 760 4 import math

@@ -111,7 +111,8 @@ def main() -> None:
         try:
             print(k, mid(k, BIG)[:60])
         except (OverflowError, ValueError, ZeroDivisionError, IndexError, TypeError, MemoryError) as e:
-            print(k, type(e).__name__, str(e)[:90])
+            # (10.0 ** 999: the system's own number and text of ERANGE)
+            print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
     for k in range(12):
         for n in (4, BIG):
             try:

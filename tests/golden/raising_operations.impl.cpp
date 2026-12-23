@@ -701,14 +701,14 @@ void main()
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::ValueError, snakehead::ZeroDivisionError, snakehead::IndexError, snakehead::TypeError, snakehead::MemoryError>([&](snakehead::Exception* e) {
                     snakehead::print(k, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e).slice(0, 90));
+                                     k == 19 ? "" : snakehead::exception_str(e).slice(0, 90));
                 }));
             SNK_PASS
         }
     }
     for (std::int64_t k = 0; k < 12; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(115);
+        SNK_SAFEPOINT(116);
         const std::int64_t k_end_2 = snakehead::range_block_end(k, 12, 1);
         for (; k < k_end_2; k++) {
             snakehead::shadow::safe_point();
@@ -719,13 +719,13 @@ void main()
                 for (snakehead::Int n : snk_held_2) {
                     snakehead::shadow::root<2>(snk_roots_, n);
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(116);
+                    SNK_SAFEPOINT(117);
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
-                            // L118: print(k, direct(k, n, 0))
+                            // L119: print(k, direct(k, n, 0))
                             double direct_1 = ::snk::raising_operations::direct(k, n, 0);
-                            SNK_CHECK(118);
+                            SNK_CHECK(119);
                             snakehead::print(k, direct_1);
                         },
                         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
@@ -753,7 +753,7 @@ void snk_h_top()
                                                                                                                                                   {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::safe_point();
     ::snk::raising_operations::main();
-    SNK_CHECK(123);
+    SNK_CHECK(124);
 }
 
 // The module's initialisation (raising_operations.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -105,7 +105,8 @@ def step(r: Rng, regs: list[float]) -> str:
         return f"sort {sorted([b, a, regs[0], 0.5, regs[1], -0.0, 0.0, regs[2]])} {min(a, b)!r} {max(a, b)!r}"
     else:
         x, e = math.frexp(a)
-        return f"parts {x!r} {e} {math.copysign(1.0, a)!r} {math.isnan(a)} {math.isfinite(a)} {math.ulp(a)!r}"
+        # (the sign of a nan that arithmetic gives is the machine's choice)
+        return f"parts {x!r} {e} {0.0 if math.isnan(a) else math.copysign(1.0, a)!r} {math.isnan(a)} {math.isfinite(a)} {math.ulp(a)!r}"
     return f"{op} {regs[i]!r}"
 
 
