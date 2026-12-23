@@ -3,10 +3,12 @@
 `object` is asked about objects of its class only, and answers False for the rest, as
 `isinstance(o, K) and ...` does in CPython."""
 
+from typing import Any
+
 from keys import K, Other, Sub
 
 
-def f(a, b):
+def f(a: Any, b: Any) -> None:
     print(a == b, b == a, a != b, b != a, a in [b], [a] == [b], [a].count(b))
 
 
