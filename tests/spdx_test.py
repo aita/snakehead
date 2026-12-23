@@ -43,6 +43,7 @@ COMMENT = {
 OTHER = {
     "runtime/src/unicode_data.cpp": "MIT AND Unicode-3.0",
     "runtime/src/unicode_data.hpp": "MIT AND Unicode-3.0",
+    "compiler/lib/term/width_data.ml": "MIT AND Unicode-3.0",
     "bench/bintrees_gc/bintrees.py": "MIT AND BSD-3-Clause",
 }
 
