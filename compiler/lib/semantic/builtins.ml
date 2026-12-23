@@ -20,18 +20,21 @@ let rec hashed_as_cpython = function
   | TFrozenSet t -> hashed_as_cpython t
   | _ -> false
 
-let rec printable_check (loc : A.loc) (t : ty) =
+(* [try_]: whether it prints is only tried, and an error is not reported: it leaves no class marked. *)
+let rec printable_check ?(try_ = false) (loc : A.loc) (t : ty) =
   (* the classes below a dataclass print by their own generated __repr__: looked at again once
      every module is checked *)
   match List.filter (fun (c : cls) -> c.dataclass) (classes_in_ty [] t) with
-  | [] -> printable_now loc t
+  | [] -> printable_now ~try_ loc t
   | cs ->
     Closed_world.check ("print:" ^ String.concat "," (List.map (fun (c : cls) -> c.cmod ^ "." ^ c.cname) cs) ^ ":" ^ ty_name t)
-      (fun () -> printable_now loc t)
+      (fun () -> printable_now ~try_ loc t)
 
-and printable_now (loc : A.loc) (t : ty) =
+and printable_now ~try_ (loc : A.loc) (t : ty) =
   (* a dataclass met again on the way (one holding a list of itself) is printable if the rest is *)
   let seen = ref [] in
+  (* the dataclasses whose repr_ the text needs *)
+  let shown = ref [] in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TEnum _ -> true
     | TLiteral (b, _) -> ok b
@@ -47,18 +50,16 @@ and printable_now (loc : A.loc) (t : ty) =
     | TClass c when c.dataclass && c.drepr ->
       seen := generic_of c :: !seen;
       (* the object may be of a subclass, whose repr_ (a dataclass's) overrides this one's *)
-      let rec mark (k : cls) =
-        if not k.printed then Implicit.touch ();
-        k.printed <- true;
-        List.iter mark k.subclasses in
-      mark (generic_of c);
+      shown := generic_of c :: !shown;
       let below = ref [] in
       let rec collect (k : cls) = below := k :: !below; List.iter collect k.subclasses in
       collect (generic_of c);
       (* a fixed-width field is read as an int or a float in its repr *)
+      (* (a field of Any: Restrictions reports it, at the field; one of a type parameter's type is
+         known where the class's or the function's arguments are) *)
       List.for_all (fun (k : cls) ->
           (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
-          || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t)
+          || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> mentions_any t || has_type_var t || ok t)
                (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
     | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TTuple ts -> List.for_all ok ts
@@ -88,10 +89,17 @@ and printable_now (loc : A.loc) (t : ty) =
     | TOptional (TClass c) when find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
+  let rec mark (k : cls) =
+    if not k.printed then Implicit.touch ();
+    k.printed <- true;
+    List.iter mark k.subclasses in
+  let fine = t = TAny || ok_top t in
+  if fine || not try_ then List.iter mark !shown;
   if t = TAny then any_use loc "printing it"
-  else if not (ok_top t) && mentions_any t then
+  else if fine then ()
+  else if mentions_any t then
     error loc "printing a %s is not supported: its Any values must be narrowed before they are printed" (ty_name t)
-  else if not (ok_top t) then error loc "printing a %s is not supported yet" (ty_name t)
+  else error loc "printing a %s is not supported yet" (ty_name t)
 
 (* Each built-in's facts (info_of), and the calls of built-ins that carry them *)
 include Builtin_facts
