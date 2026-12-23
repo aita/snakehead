@@ -567,7 +567,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
-          Dynamic.module_ ~known:(if forced then !Dynamic.known else []) ast
+          Dynamic.module_ ~known:(if forced then !Dynamic.known else []) (Class_consts.unpacked ast)
         end
         else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of

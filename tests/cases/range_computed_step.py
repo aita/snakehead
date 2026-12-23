@@ -40,8 +40,22 @@ def order() -> None:
 
 for i in range(0, 20, SIZE * 2):
     print(i)
-for a, b, k in [(0, 10, 3), (0, 9, 3), (10, 0, -3), (9, 0, -3), (0, 0, 1), (5, 0, 2), (0, 5, -1), (0, 1, 7)]:
-    print(up(a, b, k), down(a, b, k), [i * i for i in range(a, b, k)], sum(i for i in range(a, b, k)))
+for a, b, k in [
+    (0, 10, 3),
+    (0, 9, 3),
+    (10, 0, -3),
+    (9, 0, -3),
+    (0, 0, 1),
+    (5, 0, 2),
+    (0, 5, -1),
+    (0, 1, 7),
+]:
+    print(
+        up(a, b, k),
+        down(a, b, k),
+        [i * i for i in range(a, b, k)],
+        sum(i for i in range(a, b, k)),
+    )
 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
 order()
 big = 2**70
