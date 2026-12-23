@@ -1,6 +1,6 @@
 # Relations between values
 
-For Snakehead 0.3; built. The range rules (integers.md, section 2; SPEC.md 3.3) keep one numeric
+For Snakehead 0.3; built on its branch. The range rules (integers.md, section 2; SPEC.md 3.3) keep one numeric
 range per value, so after
 
 ```python
@@ -82,10 +82,40 @@ a new atom inside the type's bounds. With `--no-bigint` an `int` follows the sam
 - **`yield`, `await`**, a `with`'s entry and exit are such calls of anything. A suspended
   generator's locals keep theirs: nothing else reaches them.
 - **Threads.** With 0.3's threads another thread may change a shared object at any moment
-  (SPEC.md 5.3, T7), not only at a call. In a program that starts threads
-  (`Relations.shared_heap`) a length, a field or an element of an object is a value only where the
-  object was made in the function and never let out of it, or cannot change (`str`, `bytes`,
-  `tuple`); each other read is a new atom. The locals, the counters and what is known of them stay.
+  (SPEC.md 5.3, T7), not only at a call. In a program with threads a length, a field or an element
+  of an object is a value only where the object was made in the function and never let out of it, or
+  cannot change (`str`, `bytes`, `tuple`); a module variable has none; each other read is a new
+  atom. The locals, the counters and what is known of them stay.
+
+**What may run between** a test and the index it is to prove, `if i < len(self.xs): ...; self.xs[i]`. The
+check goes only if nothing between can have ended the field's binding or the list's length; a field's
+list has no weaker rule than a local's.
+
+| Between | The field and the length |
+|---|---|
+| a call of a function or method of the program, an operator or a property that is one | stand unless `Touches` says it, an override of it, or anything it calls may store a field of that name in any object, or change the length of any list |
+| a call of a function value, of a host function (whatever its stub says of `reenters`), an operation that prints, compares or hashes objects with methods of their own | end |
+| `await`, `yield`, `yield from` | end |
+| a step of a generator (`for x in g()`), a `with`'s entry and exit | as a call of the generator's body, of `__enter__`, of `__exit__` |
+| `other.xs = ...`, `ys.pop()` | end, unless `other` is known to be another object, `ys` another list; `ys.append()` leaves the length at least what it was |
+| a safe point: a loop's back edge, a recursive function's entry | stand. A collection there runs no code of the program (a stand-alone program closes dropped generators at its end, a host between two entries: SPEC.md 5.2, A8), and a host's poll callback must run none (SPEC.md 4.6). A `KeyboardInterrupt` raised there leaves the code; its handler starts from what the whole `try` may end |
+| another thread | end at once, in a program with threads (above) |
+
+A list the function made and never let out of it stands across all of these but its own statements.
+`tests/relations/between.py` has a function for each row a program can show.
+
+**A program is taken to have threads unless it is seen that it has none.** `Relations.alone` is false until
+`Relations.program` has looked, and it is set only for a program in which
+
+1. no module is `threading` or `_thread`, whoever imports it, a standard module too: the front end loads
+   what is imported, so the program's modules say it and nothing else has to; and
+2. the host has not declared that threads of its own run the program's code: `build(host_threads=True)`
+   in the project file, or `--host-threads`. The program's HIR as JSON carries the declaration.
+
+`--threads=racy` (SPEC.md 5.3, T2) changes nothing here: a program that races would else read outside a
+list. A job has a heap of its own, which no other thread changes. A host that lets a second thread in without
+the declaration breaks SPEC.md 9.3 rule 1, today as before; the declaration covers what is proven, and does
+not make the runtime fit for it, which is the threads' work.
 
 ## 4. The prover
 
@@ -102,14 +132,29 @@ what makes it more than the rational procedure. A constant below 0 ends it: prov
 case split), and integer puzzles that one rounding per step does not reach.
 
 **Its limits are numbers in the source, not times**, so a program has the same answer on every
-machine: the hypotheses are those connected to the goal through shared atoms, nearest first, at most
-8 and, where those do not do, 24 (a fact is taken only for an atom it has with the sign that
-cancels; of one atom's, those with fewer atoms first); at most 100 additions and 60 inequalities
-alive; factors below `2**30`, constants up to `2**62 - 2` (an inequality
-beyond is dropped, never rounded). Atoms are eliminated in a fixed order (the fewest pairs, then the
-oldest atom), and the search ends when no inequality is left that the negated goal is part of. Past
-a limit the answer is "not proven". The limits are measured: hypotheses and candidates doubled and
-additions six times as many proved 0.2% more, in 2.6 times the time.
+machine. Past a limit the answer is "not proven".
+
+| Limit | Value | Name | Past it |
+|---|---|---|---|
+| hypotheses for a goal, first try | 8 | `Relations.few_hyps` | the second try |
+| hypotheses for a goal, second try | 24 | `max_hyps` | the farther ones are left out |
+| additions for a goal | 100 | `Linear.max_additions` | not proven |
+| inequalities alive at once | 60 | `max_live` | not proven |
+| a factor | below `2**30` | `max_factor` | the inequality is dropped, never rounded |
+| a constant | up to `2**62 - 2` | `max_const` | the same |
+| candidates of a join or a loop | 32 | `Relations.max_candidates` | the later ones are left out |
+| changed ints compared with each other at a join or a loop | 6 | (`join_with`, `loop`) | no such pairs |
+| facts of one side tried at a join | 8 | (`join_with`) | the later ones are left out |
+| rounds of a loop | 6 | `max_rounds` | the loop has no candidates |
+| statements walked, a function | 4000 | `max_walked` | each loop is walked once, with no candidates |
+| additions, a function | 400,000 | `max_spent` | nothing more is proven by additions |
+| the length of a container | `2**60` | `len_max` | (no list is longer) |
+
+The hypotheses are those connected to the goal through shared atoms, nearest first (a fact is taken
+only for an atom it has with the sign that cancels; of one atom's, those with fewer atoms first).
+Atoms are eliminated in a fixed order (the fewest pairs, then the oldest atom), and the search ends
+when no inequality is left that the negated goal is part of. The values are measured: hypotheses and
+candidates doubled and additions six times as many proved 0.2% more, in 2.6 times the time.
 
 SPEC.md 3.3 makes the range rules part of the language, because `@noalloc` accepts or rejects by them.
 The same holds of these: sections 1 to 5 and the limits are the rule, and a change of a limit is a
@@ -172,9 +217,8 @@ count, a comparison of two values that are no constants, a `range()`'s bounds, a
 that changes in a loop or a branch gets a new value there with no candidates, and a function
 without such a question is not walked.
 
-**Limits**: 32 candidates for a join or a loop, 6 rounds (past them no candidate is kept), and for a
-function 4000 statements walked and 400,000 additions: past those a loop is walked once, with no
-candidates, every binding it may end being ended by what is written in it.
+**Limits**: section 4's table. A loop past its rounds, or in a function past its statements or additions,
+is walked once with no candidates, every binding it may end being ended by what is written in it.
 
 **`try`**: a handler and the `finally` start from the state before the `try`, less every binding the
 statement may end.
@@ -185,7 +229,7 @@ statement may end.
   `0 <= i < len(xs)` proven compiles to `xs.unchecked(i)`. `-len(xs) <= i < len(xs)` proven keeps the
   checked form, which cannot fail. This replaces the proofs of the lowering, which knew `range()`
   counters and `n = len(xs)`. They kept the check of a list in a field, for the threads to come;
-  here a field is as good as a local until a program starts threads (section 3).
+  here a field is as good as a local, in a program without threads (section 3).
 - **The raise sets**, and with them `@noraise`: a proven index raises no `IndexError`, a `//`,
   `/` or `%` by a value proven not to be 0 no `ZeroDivisionError`, a shift by a count proven not
   negative no `ValueError`, `xs.pop()` of a list proven not empty no `IndexError`. The walk therefore
@@ -237,6 +281,64 @@ goals are kept (`Relations.proofs`, on request); those of the joins, the loops a
 dropped once checked, and keeping them is a list more in `join_with`, `loop` and `bounds_at`.
 
 What it does not cover: that the lowering writes `unchecked` only where the goal was proven.
+
+### The certificate's format
+
+One format for each use: an index, a divisor, a kept fact, an edge not reached. It is `Linear.cert`, whose
+fields a checker in Rocq has as
+
+```
+Record term := { k : Z; cs : list (nat * Z) }.       (* k + sum of c * atom *)
+Record step := { parts : list (nat * Z); div : Z }.
+Record cert := { hyps : list term; steps : list step }.
+```
+
+- **A term**: `cs` in increasing order of the atoms, each atom once, no factor 0. An atom is a number, which
+  means something only within one function; a hypothesis `t` says `0 <= t`.
+- **The lines** are the hypotheses, numbered from 0, then the steps in order. A step's `parts` are pairs of
+  the number of an earlier line and a factor above 0. Its value is the sum of those lines times their
+  factors, then every atom's factor divided by `div`, exactly, and `k` divided and rounded down
+  (`Z.div`). `div` is above 0; 1 where nothing is divided.
+- **Accepted** if there is a step, every step keeps these rules, and the last line has no atom and `k < 0`.
+  Anything else is refused, never repaired.
+- **What the hypotheses are** is the other half, and the checker's own to see: each is one of the facts that
+  hold at the place of the goal (or an atom's own bound, `a - lo` or `hi - a`), or the negated goal, which for
+  the goal `g >= 0` is `-g - 1`. Hypotheses no step needs are left out, the negated goal too where the facts
+  alone cannot hold (that place is not reached); so the checker compares terms and does not count on
+  positions. For an edge that is not reached all are facts.
+- **A constant bound** (`lo <= t <= hi`, for a range) is two goals, `t - lo` and `hi - t`, each with a
+  certificate of this format.
+- **No limit is part of it.** The numbers fit in 63 bits as the compiler writes them; a checker over `Z`
+  needs no bound of its own and accepts all that `Linear.check` does.
+
+As text, where a certificate leaves the process, it is JSON in the style of hir-json.md, constants and factors as
+decimal strings (as that format's numbers a program computes with), the rest as numbers. This is
+`mid < len(xs)` of section 5's search, with the atoms 0 `lo`, 1 `hi`, 2 `len(xs)`, 3 `(lo + hi) // 2`:
+
+```json
+{"hyps": [{"k": "0",  "cs": [[1, "-1"], [2, "1"]]},
+          {"k": "0",  "cs": [[0, "1"], [1, "1"], [3, "-2"]]},
+          {"k": "-1", "cs": [[0, "-1"], [1, "1"]]},
+          {"k": "0",  "cs": [[2, "-1"], [3, "1"]]}],
+ "steps": [{"parts": [[3, "2"], [1, "1"]], "div": "1"},
+           {"parts": [[4, "1"], [2, "1"]], "div": "2"},
+           {"parts": [[0, "1"], [5, "1"]], "div": "1"}]}
+```
+
+The lines are `hi <= len(xs)`, `2*mid <= lo + hi`, `lo < hi`, the negated goal `len(xs) <= mid`; then
+`2*len(xs) <= lo + hi`, `len(xs) + 1 <= hi` (rounded: half of `2*hi - 2*len(xs) - 1`), and `0 <= -1`.
+
+What has to be proved of the checker, with `eval v t` the value of a term for the integers `v` of its atoms:
+
+```
+derive c = Some t -> (forall h, In h (hyps c) -> 0 <= eval v h) -> 0 <= eval v t
+check c = true    -> ~ (forall h, In h (hyps c) -> 0 <= eval v h)
+```
+
+The second follows from the first; and with the hypotheses facts that hold and `-g - 1`, it gives `0 <= g`.
+**Not built yet**: writing the JSON, and handing over the certificates of joins, loops and bounds. The search and
+`Linear.check` already use exactly these values, so an executable that links the compiler's libraries can take
+them as they are.
 
 ## 9. Measurements
 
@@ -299,9 +401,9 @@ changes no answer it can show (candidates about atoms that change with a pass), 
 
 ## 10. Points for the owner
 
-1. **Lists in fields** lose their check today, where they kept it for the threads to come. The threads'
-   work has to set `Relations.shared_heap` for a program that starts one (`--as-threaded` shows what is
-   then proven: `tests/relations/threads.threads.txt`).
+1. **Lists in fields** lose their check where the program has no threads (section 3, which also says how that is
+   known). `build(host_threads=True)` is a new word of the project file: its name and that it exists at all
+   are to be confirmed with the threads' work.
 2. **The limits are part of the language** by SPEC.md 3.3's rule, since `@noalloc` and `@noraise` accept
    by them. Until 0.3 is out they are free to move.
 3. **An ordinary function that is accepted under `@noraise` may stop being so** when a call in it starts to

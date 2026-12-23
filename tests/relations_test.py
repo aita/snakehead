@@ -6,7 +6,8 @@
 
 1. tests/relations/*.py against their *.txt: the indexes that keep their check, with why, then every
    proof with its certificate (`snakehead check --checks --relations`); threads.py also as a program
-   that starts threads (`--as-threaded`).
+   with threads (`--host-threads`). What
+   makes a program one with threads is tested on its own (`with_threads`).
 2. Every answer against CPython. Random programs (`--fuzz N`, 400 without it; --seed) are checked
    by the compiler, then run by this Python with each operation the compiler has an answer for
    replaced by one that tests it: an index proven to be inside its container, a divisor proven
@@ -29,6 +30,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -721,6 +723,48 @@ def one(job: tuple[int, str, str, bool]) -> tuple[int, str, int, int]:
     return seed, wrong, made, sum(len(g) for g in answers.goals.values())
 
 
+def with_threads(snakehead: Path) -> int:
+    """What makes a program one with threads, whose lists in fields keep their checks: a module threading among
+    its modules, build(host_threads=True), --host-threads, and the HIR of such a program read back. threading is
+    refused by the front end so far, so its name is written into the HIR of a program with a module as long."""
+    failed = 0
+    source = "import {}\n\n\nclass Box:\n    def __init__(self, xs: list[int]) -> None:\n        self.xs = xs\n\n\ndef total(b: Box) -> int:\n    t = 0\n    for i in range(len(b.xs)):\n        t += b.xs[i]\n    return t\n\n\nprint(total(Box([1, 2])), {}.one())\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "stand_ins.py").write_text("def one() -> int:\n    return 1\n", encoding="utf-8")
+        (t / "p.py").write_text(source.format("stand_ins", "stand_ins"), encoding="utf-8")
+
+        def snk(*argv: str) -> str:
+            r = subprocess.run([str(snakehead), *argv], capture_output=True, text=True, encoding="utf-8", cwd=t, stdin=subprocess.DEVNULL)
+            if r.returncode != 0:
+                raise SystemExit(f"snakehead {' '.join(argv)}: {r.stderr}")
+            return r.stdout
+
+        def unchecked(json_text: str) -> bool:
+            (t / "p.json").write_text(json_text, encoding="utf-8")
+            snk("cpp", "--from-hir", "p.json", "-o", "out")
+            return any(".unchecked(" in f.read_text(encoding="utf-8") for f in (t / "out").rglob("*.cpp"))
+
+        plain = snk("hir", "p.py")
+        declared = snk("hir", "p.py", "--host-threads")
+        kept = "1 of 1 list indexes keep their bounds check"
+        found = {
+            "no threads: proven": kept not in snk("check", "--checks", "p.py"),
+            "--host-threads": kept in snk("check", "--checks", "--host-threads", "p.py"),
+            "no threads, from its HIR: proven": unchecked(plain),
+            "--host-threads, from its HIR": not unchecked(declared),
+            "a module threading": not unchecked(plain.replace("stand_ins", "threading")),
+        }
+        (t / "snakehead.build").write_text("build(host_threads=True)\n", encoding="utf-8")
+        found["build(host_threads=True)"] = kept in snk("check", "--checks", "p.py")
+    for what, ok in found.items():
+        if not ok:
+            print(f"FAIL what makes a program one with threads: {what}")
+            failed += 1
+    print(f"{len(found) - failed} of {len(found)} ways to say a program has threads")
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -733,16 +777,18 @@ def main() -> int:
     args = ap.parse_args()
     failed = 0
     files = sorted((ROOT / "tests" / "relations").glob("*.py"))
-    reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--as-threaded"]) for f in files if f.stem == "threads"]
+    reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--host-threads"]) for f in files if f.stem == "threads"]
     for f, expected, options in reports:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", "--relations", *options, str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
-        if args.update:
+        if args.update and r.returncode == 0:
             expected.write_text(got, encoding="utf-8", newline="\n")
         elif r.returncode != 0 or got != expected.read_text(encoding="utf-8"):
             print(f"FAIL {expected.name}\n{r.stderr}{got}")
             failed += 1
     print(f"{len(reports) - failed} of {len(reports)} reports of relations equal")
+
+    failed += with_threads(args.snakehead.resolve())
 
     # their answers, and those of tests/ranges, against this Python
     for f in [*files, *sorted((ROOT / "tests" / "ranges").glob("*.py"))]:

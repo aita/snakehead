@@ -76,7 +76,7 @@ note and the sections above disagree about what is built, the sections above are
 |---|---|
 | Exceptions (planned) | [docs/design/exceptions.md](docs/design/exceptions.md) |
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
-| Relations between values: the prover behind index checks, ranges and claims (built) | [docs/design/relations.md](docs/design/relations.md) |
+| Relations between values: the prover behind index checks, ranges and claims (built on its branch) | [docs/design/relations.md](docs/design/relations.md) |
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |

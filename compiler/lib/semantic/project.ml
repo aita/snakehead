@@ -182,6 +182,9 @@ type t = {
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   bigint : bool;  (** Python's int of any size, or with build(bigint=False) (--no-bigint) 64 bits that wrap *)
+  host_threads : bool;
+      (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
+          so what is proven of an object holds only of one no other thread can reach (Relations) *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -200,7 +203,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; host_threads = false; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -222,6 +225,7 @@ let read path : t =
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
+            | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
             | "vm_profile" ->
               let prof = str loc "vm_profile" v in
               if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then

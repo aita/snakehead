@@ -578,6 +578,7 @@ let to_string ~source ({ name = pname; root; modules } : program) =
   key false "name" (str pname);
   key false "source" (str source);
   key false "int" (string (if !Syntax.Int_mode.bigint then "big" else "wrap64"));
+  key false "host_threads" (bool !Semantic.Relations.host_threads);
   key false "root" (int (index_of (( == ) root) 0 modules));
   key false "modules" (rows (module_ w) modules);
   (* the facts on the whole program the checker keeps beside the HIR *)

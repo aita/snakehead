@@ -86,8 +86,10 @@ options:
   --relations        check: print each proof about an index, a divisor, a shift's count or a pop():
                      the goal, the inequalities it takes and how they add up to it
                      (docs/design/relations.md)
-  --as-threaded      check: prove as in a program that starts threads, where another thread may
-                     change a shared object at any moment (for tests, until threads are built)
+  --host-threads     check, cpp, build, run: threads of the host's run the program's code, so
+                     nothing is proven of an object another thread may change (a program that
+                     imports threading is compiled so by itself); the project file's
+                     build(host_threads=True) is the same
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -179,7 +181,7 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
-    | "--as-threaded" :: rest -> Semantic.Relations.shared_heap := true; go rest
+    | "--host-threads" :: rest -> Semantic.Relations.host_threads := true; go rest
     | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
@@ -373,7 +375,10 @@ let () =
         if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p;
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
-    if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+    if program = None then begin
+      Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+      if project.host_threads then Semantic.Relations.host_threads := true
+    end;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does

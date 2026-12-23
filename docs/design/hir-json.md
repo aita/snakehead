@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 1**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -56,10 +56,11 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `1` |
+| `version` | `2` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
+| `host_threads` | whether threads of the host's run the program's code (`build(host_threads=True)`; relations.md, section 3). Version 2 added it |
 | `root` | the index in `modules` of the first module, which runs as `__main__` |
 | `modules` | the modules, each after the ones it imports (but in an import cycle), the first module last |
 | `reflects` | whether the program reflects at all (then classes keep member tables) |

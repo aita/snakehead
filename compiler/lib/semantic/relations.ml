@@ -23,10 +23,20 @@ module EMap = Map.Make (struct
   end)
 module TSet = Set.Make (struct type t = L.term let compare = L.compare end)
 
-(* Whether another thread may change an object this program shares (SPEC.md 5.3 T7): set for a
-   program that starts threads. A length, a field or an element is then a value only of an
-   object no other code has, or that cannot change. *)
-let shared_heap = ref false
+(* Whether no other thread may change an object of the program (SPEC.md 5.3 T7). Without it a
+   length, a field or an element is a value only of an object no other code has, or that cannot
+   change. False until [program] has seen every module of the program, so that whatever is asked
+   before, or of a program nobody looked at, is answered for one with threads. Lifetime: one
+   program. *)
+let alone = ref false
+
+(* The host said that threads of its own run the program's code: build(host_threads=True), the
+   option --host-threads, or the program's HIR read back. Lifetime: the process. *)
+let host_threads = ref false
+
+(* A program that has a module threads are started with. The driver need not say so: importing
+   it is enough, whichever module does, a standard one too. *)
+let starts_threads (p : program) = List.exists (fun (m : module_) -> List.mem m.mod_name [ "threading"; "_thread" ]) p.modules
 
 (* the limits of section 5: candidates of a join or a loop, rounds of a loop; and of a
    function, statements walked and additions made: past those a loop is walked once with no
@@ -359,7 +369,7 @@ let made fn (t : ty) name (len : L.term option) =
   | v -> v
 
 (* an object's length is a value while nothing else can change it *)
-let steady fn o = let i = obj fn o in i.owned || not (!shared_heap && Touches.resizable i.oty)
+let steady fn o = let i = obj fn o in i.owned || !alone || not (Touches.resizable i.oty)
 
 let len_of fn o : L.term =
   if not (steady fn o) then len_atom ~since:"another thread may change it" fn (obj fn o).oname
@@ -786,7 +796,7 @@ let rec ev fn (x : expr) : value =
     bound fn key any
   | Field (o, c, f) -> (
     match ev fn o with
-    | Obj r when (not (Touches.foreign c f)) && not !shared_heap ->
+    | Obj r when (not (Touches.foreign c f)) && !alone ->
       bound fn (r, f.fname) (fun () -> any_value fn x.ty (fn.text x.loc))
     | _ -> any ())
   | Arith (op, a, b) when is_num x.ty && is_num a.ty && is_num b.ty && x.ty <> TBool -> (
@@ -952,7 +962,7 @@ and elem fn key make =
     v
 
 and read fn (x : expr) (v : var) any =
-  if v.boxed || (v.vglobal <> None && !shared_heap) then any ()
+  if v.boxed || (v.vglobal <> None && not !alone) then any ()
   else
     match IMap.find_opt v.vid fn.cur.vars with
     | Some (Num _ as n) when is_num x.ty -> n
@@ -1234,7 +1244,7 @@ and store_field fn (o : value) (c : cls) (f : field) (x : value) (l : loc) =
     let other (r, n) = n <> f.fname || match mine with Some m -> distinct fn m r | None -> false in
     let fields = FMap.filter (fun k _ -> other k) fn.cur.fields in
     let fields = match (mine, x) with
-      | Some r, (Num _ | Obj _) when not !shared_heap -> FMap.add (r, f.fname) x fields
+      | Some r, (Num _ | Obj _) when !alone -> FMap.add (r, f.fname) x fields
       | _ -> fields in
     fn.cur <- { fn.cur with fields }
   end
@@ -1550,7 +1560,7 @@ and named fn (s : stmt) : slot list =
   let rec e (x : expr) =
     List.iter e (children x);
     match x.e with
-    | Field (o, c, f) when (not (Touches.foreign c f)) && not !shared_heap -> (
+    | Field (o, c, f) when (not (Touches.foreign c f)) && !alone -> (
       match peek_value fn o with
       | Some (Obj r) -> ignore (bound fn (r, f.fname) (fun () -> any_value fn x.ty (fn.text x.loc)))
       | _ -> ())
@@ -1987,6 +1997,7 @@ let program ~(text : string -> loc -> string) (p : program) =
   Phys.reset expr_bounds;
   Hashtbl.reset aug_bounds;
   proofs := [];
+  alone := not (!host_threads || starts_threads p);
   Touches.compute p;
   let vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params in
   List.iter (fun (m : module_) ->
