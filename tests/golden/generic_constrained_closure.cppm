@@ -146,8 +146,15 @@ template <> inline snakehead::Int Calc::scaled<snakehead::Int>(snakehead::Int x)
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_4{};
     // L26: return x * 2 + f(1)
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::Int result_1 = f(snakehead::Int(1));
+    snakehead::shadow::root<2>(snk_roots_, result_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     return snakehead::own::add<1>(x * 2, result_1);
 }
 // L22: def scaled[T: (int, float)](self, x: T) -> T:
@@ -158,8 +165,13 @@ template <> inline double Calc::scaled<double>(double x)
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_5{};
     // L26: return x * 2 + f(1)
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::Int result_1 = f(snakehead::Int(1));
+    snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     return x * 2.0 + snakehead::to_float(result_1);
 }
 // L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
@@ -170,10 +182,18 @@ template <> inline snakehead::list<snakehead::Int> Calc::tripled<snakehead::Int>
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> g = lambda_closure_6{};
     snakehead::list<snakehead::Int> snk_h_comp_30_15;
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::list<snakehead::Int>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, g);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_30_15);
     for (snakehead::Int snk_h_v_x_30_15 : xs) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_30_15);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
         // L30: [g(x) for x in xs]
         snakehead::Int result_1 = g(snk_h_v_x_30_15);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_30_15);
         SNK_CHECK(30);
         snk_h_comp_30_15.append(result_1);
     }
@@ -187,7 +207,13 @@ template <> inline snakehead::list<double> Calc::tripled<double>(snakehead::list
     SNK_ENTER();
     snakehead::fn<double(double)> g = lambda_closure_7{};
     snakehead::list<double> snk_h_comp_30_15;
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::fn<double(double)>,
+              snakehead::list<double>);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, g);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_30_15);
     for (double snk_h_v_x_30_15 : xs) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
         // L30: [g(x) for x in xs]
         double result_1 = g(snk_h_v_x_30_15);

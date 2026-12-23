@@ -28,10 +28,10 @@ struct Cat : ::snk::creatures::Animal {
     snakehead::Int lives{};
 
     // L14: def __init__(self, name: str, lives: int) -> None:
-    void init_(snakehead::str name, snakehead::Int lives);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int lives);
 
     // L18: def sound(self) -> str:
-    snakehead::str sound() override;
+    SNK_SMALL snakehead::str sound() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -43,7 +43,7 @@ struct Lion : Cat {
     bool mane{};
 
     // L23: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -68,7 +68,7 @@ struct Medal : ::snk::creatures::Badge {
 };
 
 // L28: def describe(a: Animal) -> str:
-snakehead::str describe(::snk::creatures::Animal* a);
+SNK_SMALL snakehead::str describe(::snk::creatures::Animal* a);
 
 // L40: def attributes(a: Animal) -> None:
 void attributes(::snk::creatures::Animal* a);

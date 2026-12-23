@@ -41,7 +41,7 @@ struct Base : snakehead::Object {
     snakehead::Int first{};
 
     // L13: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L17: def hook(self) -> None:
     virtual void hook();
@@ -75,7 +75,7 @@ struct Child : Base {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L22: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L27: def hook(self) -> None:
     void hook() override;
@@ -112,7 +112,7 @@ struct Point : snakehead::Object {
     snakehead::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
 
     // L36: def __init__(self, x: int) -> None:
-    void init_(snakehead::Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -143,7 +143,7 @@ struct Lazy : Point {
     bool ready{};
 
     // L43: def __init__(self, ready: bool) -> None:
-    void init_(bool ready);
+    SNK_SMALL void init_(bool ready);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -174,7 +174,7 @@ struct Twice : Point {
     snakehead::Int k{};
 
     // L50: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -205,7 +205,7 @@ struct Early : Point {
     bool mine{};
 
     // L61: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -238,7 +238,7 @@ struct Root : snakehead::Object {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L68: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -272,7 +272,7 @@ struct Mid : Root {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L73: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -305,7 +305,7 @@ struct Leaf : Mid {
     snakehead::Int leaf{};
 
     // L79: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -333,7 +333,7 @@ inline constexpr snakehead::TypeTable Leaf_table_{reflect_pool_, Leaf_members_, 
 snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o);
 
 // L99: def show(name: str, o: Base | Point | Root) -> None:
-void show(snakehead::str name, std::variant<Base*, Point*, Root*> o);
+SNK_SMALL void show(snakehead::str name, std::variant<Base*, Point*, Root*> o);
 
 // L103: def main() -> None:
 void main();

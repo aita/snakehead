@@ -51,7 +51,7 @@ struct BigLam : Lam {
     static const snakehead::Descriptor descriptor;
 
     // L22: def step(self) -> int:
-    snakehead::Int step() override;
+    SNK_SMALL snakehead::Int step() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -71,7 +71,7 @@ struct Shown : snakehead::Object {
     snakehead::str format_(snakehead::str);
 
     // L27: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L35: def __repr__(self) -> str:
     virtual snakehead::str repr_();
@@ -85,7 +85,7 @@ struct Shown2 : Shown {
     static const snakehead::Descriptor descriptor;
 
     // L40: def __repr__(self) -> str:
-    snakehead::str repr_() override;
+    SNK_SMALL snakehead::str repr_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -152,7 +152,7 @@ struct Labelled : snakehead::Object {
     snakehead::str label{};
 
     // L55: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L59: def show(self) -> str:
     virtual snakehead::str show();
@@ -182,11 +182,7 @@ template <class T> void GBox<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, item);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item, item});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     Labelled::init_();
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
@@ -226,7 +222,7 @@ struct Root : snakehead::Object {
     snakehead::str tag{};
 
     // L73: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L77: def kind(self) -> str:
     virtual snakehead::str kind();
@@ -240,7 +236,7 @@ struct Mid : Root {
     static const snakehead::Descriptor descriptor;
 
     // L82: def kind(self) -> str:
-    snakehead::str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -252,7 +248,7 @@ struct Tip : Mid {
     snakehead::str k{};
 
     // L87: def __init__(self, k: str) -> None:
-    void init_(snakehead::str k);
+    SNK_SMALL void init_(snakehead::str k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -265,7 +261,7 @@ struct EqA : snakehead::Object {
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L93: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L97: def __eq__(self, other: object) -> bool:
     virtual bool eq_(EqA* other);
@@ -279,7 +275,7 @@ struct EqB : EqA {
     static const snakehead::Descriptor descriptor;
 
     // L102: def __eq__(self, other: object) -> bool:
-    bool eq_(EqA* other) override;
+    SNK_SMALL bool eq_(EqA* other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

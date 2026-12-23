@@ -106,22 +106,17 @@ bool _contextmanager_logged::snk_h_step(snakehead::str& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -244,7 +239,6 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
         return x.index() == 1 ? "?" : snakehead::to_str(*std::get_if<0>(&x) + 1);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     return *std::get_if<1>(&x);
 }
 
@@ -288,14 +282,11 @@ snakehead::Int b(std::variant<snakehead::Int, std::monostate> x, snakehead::Int 
         SNK_PASS
         return *std::get_if<0>(&x) + 1;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return 0;
 }
 
 // L33: def logged(name: str) -> Iterator[str]:
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(snakehead::str name)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"logged", "with_reraising_manager.py", 33};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
@@ -368,7 +359,6 @@ snakehead::Int d(snakehead::Int n)
         SNK_CHECK(52);
         snakehead::shadow::root<2>(snk_roots_, k = boom_1);
     });
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     return k + snakehead::len(s);
 }

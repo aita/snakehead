@@ -137,7 +137,7 @@ snakehead::str V::repr_() const
 }
 
 // L29: def __repr__(self) -> str:
-snakehead::str V::repr_()
+SNK_SMALL snakehead::str V::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_repr_inherited.py", 29};
     SNK_FRAME(snakehead::str);

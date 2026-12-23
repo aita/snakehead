@@ -89,7 +89,7 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L12: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L15: def area(self) -> float:
     virtual double area();
@@ -104,10 +104,10 @@ struct Circle : Shape {
     double r{};
 
     // L20: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     // L24: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -119,10 +119,10 @@ struct Square : Shape {
     double side{};
 
     // L29: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     // L33: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -134,7 +134,7 @@ struct Cube : Square {
     snakehead::Int depth{};
 
     // L38: def __init__(self, side: float, depth: int) -> None:
-    void init_(double side, snakehead::Int depth);
+    SNK_SMALL void init_(double side, snakehead::Int depth);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -146,7 +146,7 @@ struct Holder : snakehead::Object {
     snakehead::member<Shape> item{};
 
     // L44: def __init__(self, item: Shape | None) -> None:
-    void init_(Shape* item);
+    SNK_SMALL void init_(Shape* item);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -220,16 +220,16 @@ struct Tank : Unit {
 void structural();
 
 // L85: def describe(s: Shape) -> str:
-snakehead::str describe(Shape* s);
+SNK_SMALL snakehead::str describe(Shape* s);
 
 // L96: def exact(s: Shape) -> str:
-snakehead::str exact(Shape* s);
+SNK_SMALL snakehead::str exact(Shape* s);
 
 // L107: def either(s: Shape | None) -> str:
-snakehead::str either(Shape* s);
+SNK_SMALL snakehead::str either(Shape* s);
 
 // L118: def held(h: Holder) -> float:
-double held(Holder* h);
+SNK_SMALL double held(Holder* h);
 
 // L127: def attributes(s: Shape) -> None:
 void attributes(Shape* s);

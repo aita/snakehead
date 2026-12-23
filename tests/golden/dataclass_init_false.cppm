@@ -34,10 +34,10 @@ struct Temp : snakehead::Object {
     bool eq_(const Temp* snk_h_other) const;
 
     // L11: def __init__(self, celsius: float) -> None:
-    void init_(double celsius);
+    SNK_SMALL void init_(double celsius);
 
     // L14: def fahrenheit(self) -> float:
-    double fahrenheit();
+    SNK_SMALL double fahrenheit();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -63,7 +63,7 @@ struct Range : snakehead::Object {
     void init_(snakehead::Int high);
 
     // L29: def size(self) -> int:
-    snakehead::Int size();
+    SNK_SMALL snakehead::Int size();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -240,6 +240,21 @@ let forget_met (es : A.expr list) =
 (* the names whose first `:=` is being typed (bound_in_unit) *)
 let typing : string list ref = ref []
 
+(* Whether an instance of [fkey] for [tys], about to be checked, is one of a chain with no end:
+   the function is being checked ten times already, each inside the one before for a deeper type
+   (def f(x): f([x])). *)
+let endless fkey (tys : ty list) =
+  let rec depth (t : ty) =
+    let d = ref 0 in
+    ignore (Types.map_ty (fun u -> d := max !d (1 + depth u); u) t);
+    !d in
+  let deepest tys = List.fold_left (fun d t -> max d (depth t)) 0 tys in
+  let rec chain n d = function
+    | [] -> false
+    | i :: rest when i.Implicit.fkey <> fkey -> chain n d rest
+    | i :: rest -> let e = deepest (List.map snd i.Implicit.args) in e < d && (n = 1 || chain (n - 1) e rest) in
+  chain 10 (deepest tys) !Implicit.stack
+
 let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
@@ -2787,7 +2802,8 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name n when global_of fs n = Some (GTyping n) && (fixed_of_name n <> None || wrap_of_name n <> None) -> (
     match (args, kws) with
     | [ { desc = A.Constant (A.Int s); _ } ], [] when (fixed_of_name n = Some U64 || wrap_of_name n = Some U64)
-                                                    && Int64.of_string_opt s = None ->
+                                                    && Int64.of_string_opt s = None
+                                                    && (Int64.of_string_opt ("0u" ^ s) <> None || not !Syntax.Int_mode.bigint) ->
       (* u64(0xFFFF_FFFF_FFFF_FFFF): a literal above 2**63 - 1, up to 2**64 - 1, held in its bits *)
       (match Int64.of_string_opt ("0u" ^ s) with
        | Some v -> mk (Int v) (TFixed U64) loc
@@ -7012,8 +7028,12 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
       record_instance key fr ~mark ~order0 r;
       r)
 
+and no_end : 'a. A.loc -> string -> 'a = fun loc name ->
+  error loc "this call, on a cycle of calls, passes %s an ever larger type: each type is a function of its own when compiled, and there is no end of them" name
+
 (* The instance's body checked (template_instance). *)
 and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen (tys : ty list) : ty =
+    if endless fkey tys then no_end loc name;
     let i = { Implicit.key; fkey; args = List.map2 (fun p t -> (p.pname, t)) params tys; call_line = loc.A.line; binding = None;
               ret = None; done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2 } in
     Hashtbl.replace Implicit.instances key i;
@@ -7213,6 +7233,7 @@ and closure_instance loc key (tys : ty list) (names : string list) (check : Impl
   | Some { ret = Some r; _ } -> r
   | Some _ -> raise (Implicit.Pending ikey)
   | None ->
+    if endless key tys then no_end loc (match Hashtbl.find_opt Implicit.fvalues key with Some v -> v.fv_name | None -> Implicit.short key);
     let names = List.filteri (fun k _ -> k < List.length tys) names in
     let i = { Implicit.key = ikey; fkey = key; args = List.combine names (List.filteri (fun k _ -> k < List.length names) tys);
               call_line = loc.A.line; binding = None; ret = None;
@@ -10891,10 +10912,10 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let rec body who (b : stmt list) =
         List.iter (iter_stmt (stmt_ops who)) b;
         List.iter (expr ~direct:false who) (block_exprs b)
-      (* a function's or a method's body: its own imports run the modules they import *)
+      (* a function's or a method's body: its own imports run the modules they import, for what it calls too *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in
-        local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) [] b;
+        local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) saved b;
         body who b;
         local_inited := saved
       and stmt_ops who (st : stmt) =

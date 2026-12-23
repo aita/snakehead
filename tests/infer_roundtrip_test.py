@@ -75,7 +75,7 @@ MODULE_SPELLING = "a class imported both by name and through its module: inferen
 NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
-NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make): it is not inferred (D7)"
+NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make, or it is a template left uninstantiated): it is not inferred (D7)"
 FORWARD_DEF = "a closure reading a def (or the list of closures) of its enclosing function that comes after it: the def's type must be written, as the later assignment gives the variable its type, so without its hints the read is labelled not supported"
 NESTED_FUNCTIONS ="a nested function (a default from the enclosing scope, or a function value) inference does not fill"
 MATCH_PATTERNS = "match class patterns on a parameter whose type is not yet known"
@@ -152,6 +152,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/any_features.py::main.note": NARROWED_UNIONS,
     "tests/cases/any_features.py::main:m": PARTIAL_TYPES,
     "tests/cases/any_features.py::main:again": BY_DESIGN_ANY,
+    "tests/cases/exception_args_outlive.py::K.__init__": FIELD_READ_BY_ROOT,
+    "tests/cases/exception_args_outlive.py::g": RECURSION,
+    "tests/cases/exception_args_outlive.py::show": NARROWED_UNIONS,
+    "tests/cases/generic_constrained_collected.py::Node.__init__": PARTIAL_TYPES,
+    "tests/cases/generic_constrained_collected.py::Joiner.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_collected.py::Joiner.parts": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_collected.py::Joiner.length": GENERIC_CLASSES,
     "tests/cases/any_structural.py::classify": NARROWED_UNIONS,
     "tests/cases/any_structural.py::shape_name": NARROWED_UNIONS,
     "tests/cases/any_structural.py::mode_of": NARROWED_UNIONS,
@@ -371,6 +378,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_union_none_param.py::later": NARROWED_UNIONS,
     "tests/cases/generic_union_none_param.py::is_or_s": UNION_RESULTS,
     "tests/cases/generic_union_none_param.py::is_s_or_none": UNION_RESULTS,
+    "tests/cases/generic_recursion.py::larger": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_recursion.py::never": NEVER_CALLED,
+    "tests/cases/generic_recursion.py::apply": GENERIC_CLASSES,
+    "tests/cases/generic_recursion.py::Node.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_recursion.py::Node.wrap": GENERIC_CLASSES,
+    "tests/cases/generic_recursion.py::Node.of": GENERIC_CLASSES,
     "tests/cases/generics.py::map_list": GENERIC_CLASSES,
     "tests/cases/generics.py::keep": GENERIC_CLASSES,
     "tests/cases/generics.py::swap": LINKED_POSITIONS,
@@ -537,6 +550,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/attr_narrowing.py::through_union": NARROWED_UNIONS,
     "tests/cases/attr_narrowing.py::land_name": BY_DESIGN_LITERAL,
     "tests/cases/attr_narrowing.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/shadow_quiet.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/protocol_prototype.py::distance": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_prototype.py::both": BY_DESIGN_PROTOCOL,
+    "tests/cases/protocol_prototype.py::Trip.__init__": BY_DESIGN_PROTOCOL,
+    "tests/cases/shadow_super_init.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/shadow_super_init.py::Point.__post_init__": POST_INIT,
+    "tests/cases/shadow_super_init.py::main:points": PARTIAL_TYPES,
     "tests/cases/union_operations.py::Node.__init__": PLACEHOLDER_USE,
     "tests/cases/union_operations.py::Counter.__init__:self.count": PARTIAL_TYPES,
     "tests/cases/union_operations.py::Counter.__init__:self.head": PARTIAL_TYPES,
@@ -628,6 +648,15 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
     "tests/cases/super_init_branches.py::Base.__init__": SKIPPED_INIT_ORDER,
     "tests/cases/super_init_branches.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/step_without_alloc.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/step_without_alloc.py::step": FUNCTION_VALUES,
+    "tests/cases/step_without_alloc.py::Op.go": PROTOCOL_CONFORMANCE,
+    "tests/cases/step_without_alloc.py::Enters.__exit__": WITH_UNHINTED,
+    "tests/cases/step_without_alloc.py::by_type": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/step_without_alloc.py::by_protocol": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/step_without_alloc.py::Post.__post_init__": POST_INIT,
+    "tests/cases/step_without_alloc.py::Operators.__init__": BASE_CLASS_PARAMETER,
+    "tests/cases/step_without_alloc.py::Calls.__init__": BASE_CLASS_PARAMETER,
     "tests/cases/super_init_branches.py::Holder.__init__": GENERIC_CLASSES,
     "tests/cases/super_init_branches.py::C.__init__": SKIPPED_INIT_ORDER,
     "tests/cases/super_init_skipped_pattern.py::of_any": BY_DESIGN_ANY,
@@ -924,6 +953,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/functools_cache.py::zero": DECORATORS,
     "tests/cases/functools_cache_calls.py::again": DECORATORS,
     "tests/cases/functools_cache_calls.py::deep": DECORATORS,
+    "tests/cases/functools_cache_depth.py::deep": DECORATORS,
     "tests/cases/functools_cache_calls.py::fail": DECORATORS,
     "tests/cases/functools_cache_calls.py::maybe": DECORATORS,
     "tests/cases/functools_cache_calls.py::now": DECORATORS,

@@ -144,10 +144,10 @@ struct Sub : Base {
     static const snakehead::Descriptor descriptor;
 
     // L29: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     // L32: def only(self) -> int:
-    snakehead::Int only();
+    SNK_SMALL snakehead::Int only();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -211,7 +211,7 @@ template <class T> snakehead::Int Box<T>::total()
     // L48: return n + (n := 5) + n
     std::int64_t snk_h_held48_15_2 = n;
     n = 5;
-    return snakehead::own::add<1>(snakehead::Int(snk_h_held48_15_2) + n, snakehead::Int(n));
+    return snakehead::own::add<1>(snakehead::Int(snk_h_held48_15_2) + n, snakehead::small(n));
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
@@ -268,10 +268,10 @@ template <class T> snakehead::list<T> ident(T a, T b)
 }
 
 // L56: def make(k: int) -> Base | None:
-Base* make(snakehead::Int k);
+SNK_SMALL Base* make(snakehead::Int k);
 
 // L60: def lit(k: int) -> Literal["a", "b"]:
-snakehead::str lit(snakehead::Int k);
+SNK_SMALL snakehead::str lit(snakehead::Int k);
 
 // L71: def matcher(v: int) -> str:
 snakehead::str matcher(snakehead::Int v);

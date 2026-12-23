@@ -49,7 +49,7 @@ struct Rect : snakehead::Object {
     snakehead::Int bad();
 
     // L29: def nums(self) -> list[int]:
-    snakehead::list<snakehead::Int> nums();
+    SNK_SMALL snakehead::list<snakehead::Int> nums();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -90,10 +90,10 @@ struct Square : Rect {
     static const snakehead::Descriptor descriptor;
 
     // L34: def __init__(self, s: float) -> None:
-    void init_(double s);
+    SNK_SMALL void init_(double s);
 
     // L38: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::class_constant_names {
 
 // L8: def __init__(self) -> None:
-void A::init_()
+SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "class_constant_names.py", 8};
     SNK_FRAME(void);
@@ -39,7 +39,7 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::object_offset_of<A>};
 
 // L15: def get(self) -> int:
-snakehead::Int B::get()
+SNK_SMALL snakehead::Int B::get()
 {
     static constexpr snakehead::Function fn_{"get", "class_constant_names.py", 15};
     SNK_FRAME(snakehead::Int);
@@ -60,7 +60,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L27: def get(self) -> int:
-snakehead::Int IB::get()
+SNK_SMALL snakehead::Int IB::get()
 {
     static constexpr snakehead::Function fn_{"get", "class_constant_names.py", 27};
     SNK_FRAME(snakehead::Int);
@@ -145,16 +145,9 @@ void Tag::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     // L56: self.id = type(self).next_id()
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int next_id_1 = next_id();
-    snakehead::shadow::root<1>(snk_roots_, next_id_1);
     SNK_CHECK(56);
-    snakehead::shadow::safe_point();
     id = snakehead::stored<snakehead::Int>(this, next_id_1);
-    snakehead::shadow::root<1>(snk_roots_, next_id_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 // L59: def next_id(cls) -> int:
@@ -165,7 +158,6 @@ snakehead::Int Tag::next_id()
     SNK_ENTER();
     ::snk::class_constant_names::snk_h_class_Tag_made += 1;
     ::snk::class_constant_names::snk_h_class_Tag_made = snakehead::stored_global<snakehead::Int>(::snk::class_constant_names::snk_h_class_Tag_made);
-    snakehead::shadow::safe_point();
     return ::snk::class_constant_names::snk_h_class_Tag_made;
 }
 
@@ -193,7 +185,6 @@ void snk_h_top()
     SNK_CHECK(31);
     ::snk::class_constant_names::b = snakehead::stored_global<B*>(b_1);
     SNK_CHECK(31);
-    snakehead::shadow::safe_point();
     // L33: print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
     snakehead::Int snk_u = ::snk::class_constant_names::b->x;
     snakehead::shadow::root<5>(snk_roots_, snk_u);
@@ -226,14 +217,14 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::class_constant_names::snk_h_class_Tag_made = 0;
     // L64: print(Tag().id, Tag().id)
-    Tag* tag_1 = snakehead::init_rooted(tag_obj.make());
+    Tag* tag_1 = snakehead::init(tag_obj.make());
     snakehead::shadow::root<10>(snk_roots_, tag_1);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_2 = tag_1->id;
     snakehead::shadow::root<11>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<10>(snk_roots_);
-    Tag* tag_2 = snakehead::init_rooted(tag_obj_1.make());
+    Tag* tag_2 = snakehead::init(tag_obj_1.make());
     snakehead::shadow::root<12>(snk_roots_, tag_2);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();

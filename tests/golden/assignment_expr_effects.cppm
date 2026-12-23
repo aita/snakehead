@@ -23,7 +23,7 @@ struct Later : snakehead::Object {
     snakehead::Int n{};
 
     // L21: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L24: def run(self) -> int:
     snakehead::Int run();

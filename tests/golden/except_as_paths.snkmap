@@ -29,23 +29,23 @@ l 119 121
 123 31 try:
 f 96 125 27 assigned_each_pass
 128 37 def quiet(n: Node | None) -> int:
-134 38 with Quiet():
-136 39 assert n is not None
-l 134 140
-141 38 with Quiet():
-142 40 return n.v
-f 129 143 37 quiet
-146 43 def swallowed(n: Node | None) -> int:
-152 44 if n is None:
-153 45 return -1
-155 46 with Swallow():
-158 47 raise ValueError("lost")
-l 155 160
-161 46 with Swallow():
-162 48 return n.v
-f 147 163 43 swallowed
-166 51 assigned_each_pass(["1", "x"])
-181 52 print(quiet(Node(4)))
-191 53 print(swallowed(Node(5)), swallowed(None))
-f 167 204 1 <module>
-207 51 assigned_each_pass(["1", "x"])
+138 38 with Quiet():
+144 39 assert n is not None
+l 142 149
+151 38 with Quiet():
+152 40 return n.v
+f 129 153 37 quiet
+156 43 def swallowed(n: Node | None) -> int:
+166 44 if n is None:
+167 45 return -1
+169 46 with Swallow():
+176 47 raise ValueError("lost")
+l 173 178
+180 46 with Swallow():
+181 48 return n.v
+f 157 182 43 swallowed
+185 51 assigned_each_pass(["1", "x"])
+200 52 print(quiet(Node(4)))
+210 53 print(swallowed(Node(5)), swallowed(None))
+f 186 223 1 <module>
+226 51 assigned_each_pass(["1", "x"])

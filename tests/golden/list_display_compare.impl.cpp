@@ -38,7 +38,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L11: def f(xs: list[A], b: B) -> bool:
-bool f(snakehead::list<A*> xs, B* b)
+SNK_SMALL bool f(snakehead::list<A*> xs, B* b)
 {
     static constexpr snakehead::Function fn_{"f", "list_display_compare.py", 11};
     SNK_FRAME(bool);
@@ -49,7 +49,7 @@ bool f(snakehead::list<A*> xs, B* b)
 }
 
 // L15: def g(xs: list[A], b: B) -> bool:
-bool g(snakehead::list<A*> xs, B* b)
+SNK_SMALL bool g(snakehead::list<A*> xs, B* b)
 {
     static constexpr snakehead::Function fn_{"g", "list_display_compare.py", 15};
     SNK_FRAME(bool);
@@ -66,11 +66,11 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::list_display_compare::b = snakehead::stored_global<B*>(snakehead::make<B>());
-    snakehead::shadow::safe_point();
     // L20: print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
     bool f_1 = ::snk::list_display_compare::f(snakehead::list<A*>{::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     bool f_2 = ::snk::list_display_compare::f(snakehead::list<A*>{snakehead::make<A>()},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);

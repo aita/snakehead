@@ -51,7 +51,7 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 };
 
 // L10: def g(a: int, r: int, q: int) -> str:
-snakehead::str g(snakehead::Int a, snakehead::Int r, snakehead::Int q);
+SNK_SMALL snakehead::str g(snakehead::Int a, snakehead::Int r, snakehead::Int q);
 
 // L14: def local() -> None:
 void local();

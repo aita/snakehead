@@ -39,7 +39,7 @@ struct P : snakehead::Object {
 inline P* origin{};
 
 // L16: def move() -> int:
-snakehead::Int move();
+SNK_SMALL snakehead::Int move();
 
 // L25: def change() -> int:
 struct change_closure_0 {

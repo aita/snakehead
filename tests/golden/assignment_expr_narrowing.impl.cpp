@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::assignment_expr_narrowing {
 
 // L8: def __init__(self, v: int, nxt: Node | None = None) -> None:
-void Node::init_(snakehead::Int v, Node* nxt)
+SNK_SMALL void Node::init_(snakehead::Int v, Node* nxt)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_narrowing.py", 8};
     SNK_FRAME(void);
@@ -43,7 +43,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::object_offset_of<Node>};
 
 // L14: def __init__(self, n: int) -> None:
-void Bag::init_(snakehead::Int n)
+SNK_SMALL void Bag::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_narrowing.py", 14};
     SNK_FRAME(void);
@@ -52,7 +52,7 @@ void Bag::init_(snakehead::Int n)
 }
 
 // L17: def __bool__(self) -> bool:
-bool Bag::snk_u_ZuZubool_Zu()
+SNK_SMALL bool Bag::snk_u_ZuZubool_Zu()
 {
     static constexpr snakehead::Function fn_{"__bool__", "assignment_expr_narrowing.py", 17};
     SNK_FRAME(bool);
@@ -74,7 +74,7 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
                                             snakehead::object_offset_of<Bag>};
 
 // L22: def find(k: int) -> Node | None:
-Node* find(snakehead::Int k)
+SNK_SMALL Node* find(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"find", "assignment_expr_narrowing.py", 22};
     SNK_FRAME(Node*);
@@ -99,7 +99,7 @@ Node* find(snakehead::Int k)
 }
 
 // L27: def bag(k: int) -> Bag | None:
-Bag* bag(snakehead::Int k)
+SNK_SMALL Bag* bag(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"bag", "assignment_expr_narrowing.py", 27};
     SNK_FRAME(Bag*);
@@ -122,7 +122,7 @@ Bag* bag(snakehead::Int k)
 }
 
 // L32: def val(k: int) -> int | str | None:
-std::variant<snakehead::Int, snakehead::str, std::monostate> val(snakehead::Int k)
+SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> val(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"val", "assignment_expr_narrowing.py", 32};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
@@ -156,7 +156,6 @@ snakehead::Int walk(Node* node)
             break;
         SNK_SAFEPOINT(41);
         snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, node->v));
-        snakehead::shadow::root<1>(snk_roots_, total);
     }
     return total;
 }
@@ -373,7 +372,6 @@ void main()
     // L83: if (c := len("abc")) in (1, 3):
     //          print("in", c)
     c = snakehead::len("abc").value();
-    snakehead::shadow::safe_point();
     if (c == 1 || c == 3) {
         snakehead::print("in", c);
         snakehead::shadow::safe_point();
@@ -394,8 +392,6 @@ void main()
         snakehead::print(w.index() == 1, w.index() == 1);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::assignment_expr_narrowing

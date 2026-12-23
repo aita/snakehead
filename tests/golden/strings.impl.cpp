@@ -75,7 +75,6 @@ void main()
     snakehead::print(snakehead::len(s), s[0], s[1], s[-1], s.slice(0, 5),
                      s.slice(7, snakehead::len(s)), s.slice(0, -6),
                      s.slice(100, snakehead::len(s)));
-    snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::safe_point();
     snakehead::print(s == "héllo, world", s < "z", "a" + snakehead::str("b") * 3,
                      2 * snakehead::str("xy"), s.contains("world"), !s.contains("x"));
@@ -112,7 +111,6 @@ void main()
     snakehead::Int tmp_2 = snakehead::ord("A");
     snakehead::shadow::root<6>(snk_roots_, tmp_2);
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     snakehead::str tmp_3 = snakehead::chr(66);
     snakehead::shadow::root<7>(snk_roots_, tmp_3);
     SNK_CHECK(20);
@@ -136,14 +134,10 @@ void main()
     snakehead::str t = "";
     snakehead::shadow::root<8>(snk_roots_, t);
     if (snakehead::len(t) == 0) {
-        snakehead::shadow::root<8>(snk_roots_, t);
         snakehead::print("empty");
         snakehead::shadow::safe_point();
-    } else {
-        snakehead::shadow::root<8>(snk_roots_, t);
     }
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::safe_point();
     acc_room = 0;
     snakehead::str acc = "";
     snakehead::shadow::root<9>(snk_roots_, acc);
@@ -168,7 +162,6 @@ void main()
     tags.update("k", snakehead::aug_add{}, "y");
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::own::share(acc, acc_room), tags);
-    snakehead::shadow::root<9>(snk_roots_, acc);
     snakehead::shadow::root<12>(snk_roots_, tags);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);

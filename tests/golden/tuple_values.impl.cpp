@@ -61,7 +61,6 @@ void main()
     snakehead::shadow::safe_point();
     xs.append(9);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::print(t, snakehead::len(t));
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::shadow::unroot<1>(snk_roots_);

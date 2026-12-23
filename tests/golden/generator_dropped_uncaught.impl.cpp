@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::generator_dropped_uncaught {
 
 // L9: def __init__(self, value: int) -> None:
-void Box::init_(snakehead::Int value)
+SNK_SMALL void Box::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_dropped_uncaught.py", 9};
     SNK_FRAME(void);
@@ -94,28 +94,22 @@ bool keeper::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         box = box_1;
         // L15: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -340,7 +334,6 @@ void snk_h_top()
     ::snk::generator_dropped_uncaught::saved = snakehead::stored_global<snakehead::list<Box*>>(snakehead::list<Box*>());
     snakehead::shadow::safe_point();
     ::snk::generator_dropped_uncaught::later = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::generator_dropped_uncaught::reader>(::snk::generator_dropped_uncaught::saved));
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (generator_dropped_uncaught.py's top): it runs once, at the first import of the module (again after one that raised).

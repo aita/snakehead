@@ -146,6 +146,9 @@ jobs:
       - name: gdb
         if: contains(matrix.tools, 'gdb')
         run: command -v gdb || { sudo apt-get update; sudo apt-get install -y gdb; }
+      - name: valgrind
+        if: contains(matrix.tools, 'valgrind')
+        run: command -v valgrind || { sudo apt-get update; sudo apt-get install -y --no-install-recommends valgrind; }
 
       # the SDK and the system libraries it builds on first use, both fixed by its version
       - name: Emscripten's cache

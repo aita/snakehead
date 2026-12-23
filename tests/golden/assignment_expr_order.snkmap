@@ -8,94 +8,94 @@ file assignment_expr_order.impl.cpp assignment_expr_order.py
 0 107 main()
 37 86 x = 1
 39 87 yield x + (x := 2) + x
-53 88 x += (x := 5)
-59 89 yield x
-72 90 for v in [x, (x := 2), x]:
-86 91 yield v
-99 92 yield (x := 2) * 10 + (x := 3)
-115 93 while (x := x + 1) < n:
-125 94 yield x
-c 25 138 85 gen
-185 10 def g(a: int, r: int, q: int) -> str:
-190 11 return f"{a} {r} {q}"
-f 186 191 10 g
-194 14 def local() -> None:
-200 15 x = 1
-202 16 print(x + (x := 2) + x)
-214 17 x = 1
-215 18 x += (x := 5)
-220 19 print(x)
-223 20 x = 1
-225 21 print([x, (x := 2), x])
-232 22 print((x := 2) * 10 + (x := 3))
-238 23 xs = [0, 0, 0]
-240 24 i = 0
-242 25 xs[i] = (i := 2)
-245 26 print(xs, i)
-248 27 i = 0
-250 28 xs[i] += (i := 2)
-257 29 print(xs, i)
-261 30 x = 1
-263 31 print(g(x, r=(x := 2), q=x))
-269 32 x = 1
-271 33 print(g(q=x, r=(x := 2), a=x))
-277 34 x = 1
-279 35 print(x, (x := 7), x, f"{x}{(x := 9)}{x}")
-298 36 x = 1
-300 37 print(x < (x := 5) < x + 1, x)
-313 38 d = {x: (x := 6), x + 1: (x := 8)}
-322 39 print(d, x)
-327 40 print((x, (x := 1), x), x)
-334 41 x = 3
-337 42 print((x + 1) * (x := 2), -x + (x := 10))
-345 43 xs2 = [1, 2, 3]
-347 44 print(xs2[x - 9] + (x := 0) + xs2[x])
-357 45 s = "a"
-359 46 s += (s := "b")
-373 47 print(s + (s := s + "c") + s)
-380 48 s = s + "d" + (s := "e")
-384 49 s += "f"
-385 50 print(s)
-f 195 389 14 local
-392 53 def global_() -> None:
-397 55 gx = 1
-399 56 print(gx + (gx := 2) + gx)
-410 57 gx = 1
-411 58 gx += (gx := 5)
-418 59 print(gx)
-421 60 print([gx, (gx := 2), gx])
-431 61 print((gx := 2) * 10 + (gx := 3))
-441 62 print(g(gx, r=(gx := 2), q=gx))
-451 63 print(gx, (gx := 7), gx, f"{gx}{(gx := 9)}{gx}")
-f 393 473 53 global_
-475 69 def inner() -> int:
-481 71 print(x + (x := 2) + x)
-490 72 x += (x := 5)
-498 73 print([x, (x := 2), x])
-508 74 return (x := 2) * 10 + (x := 3)
-f 476 514 69 inner
-522 66 def cell() -> None:
-528 67 x = 1
-529 69 def inner() -> int:
-536 76 print(inner(), x)
-543 77 x = 1
-545 78 print(x + (x := 2) + x)
-553 79 x += (x := 5)
-562 80 print([x, (x := 2), x])
-572 81 print((x := 2) * 10 + (x := 3))
-582 82 print(g(x, r=(x := 2), q=x), inner())
-f 523 600 66 cell
-602 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
-f 603 611 102 <lambda>
-616 97 def main() -> None:
-624 98 local()
-627 99 global_()
-629 100 cell()
-632 101 print(list(gen(8)))
-652 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
-655 103 print(f(3))
-f 617 663 97 main
-666 7 gx: int = 1
-f 667 672 1 <module>
-694 97 def main() -> None:
-699 107 main()
+52 88 x += (x := 5)
+58 89 yield x
+70 90 for v in [x, (x := 2), x]:
+84 91 yield v
+97 92 yield (x := 2) * 10 + (x := 3)
+112 93 while (x := x + 1) < n:
+122 94 yield x
+c 25 135 85 gen
+182 10 def g(a: int, r: int, q: int) -> str:
+187 11 return f"{a} {r} {q}"
+f 183 188 10 g
+191 14 def local() -> None:
+197 15 x = 1
+199 16 print(x + (x := 2) + x)
+210 17 x = 1
+211 18 x += (x := 5)
+216 19 print(x)
+219 20 x = 1
+221 21 print([x, (x := 2), x])
+228 22 print((x := 2) * 10 + (x := 3))
+234 23 xs = [0, 0, 0]
+236 24 i = 0
+238 25 xs[i] = (i := 2)
+240 26 print(xs, i)
+243 27 i = 0
+245 28 xs[i] += (i := 2)
+250 29 print(xs, i)
+254 30 x = 1
+256 31 print(g(x, r=(x := 2), q=x))
+262 32 x = 1
+264 33 print(g(q=x, r=(x := 2), a=x))
+270 34 x = 1
+272 35 print(x, (x := 7), x, f"{x}{(x := 9)}{x}")
+291 36 x = 1
+293 37 print(x < (x := 5) < x + 1, x)
+306 38 d = {x: (x := 6), x + 1: (x := 8)}
+315 39 print(d, x)
+320 40 print((x, (x := 1), x), x)
+327 41 x = 3
+330 42 print((x + 1) * (x := 2), -x + (x := 10))
+338 43 xs2 = [1, 2, 3]
+340 44 print(xs2[x - 9] + (x := 0) + xs2[x])
+348 45 s = "a"
+350 46 s += (s := "b")
+364 47 print(s + (s := s + "c") + s)
+372 48 s = s + "d" + (s := "e")
+380 49 s += "f"
+381 50 print(s)
+f 192 385 14 local
+388 53 def global_() -> None:
+393 55 gx = 1
+395 56 print(gx + (gx := 2) + gx)
+405 57 gx = 1
+406 58 gx += (gx := 5)
+412 59 print(gx)
+415 60 print([gx, (gx := 2), gx])
+425 61 print((gx := 2) * 10 + (gx := 3))
+435 62 print(g(gx, r=(gx := 2), q=gx))
+445 63 print(gx, (gx := 7), gx, f"{gx}{(gx := 9)}{gx}")
+f 389 467 53 global_
+469 69 def inner() -> int:
+475 71 print(x + (x := 2) + x)
+483 72 x += (x := 5)
+490 73 print([x, (x := 2), x])
+500 74 return (x := 2) * 10 + (x := 3)
+f 470 506 69 inner
+514 66 def cell() -> None:
+520 67 x = 1
+521 69 def inner() -> int:
+528 76 print(inner(), x)
+535 77 x = 1
+537 78 print(x + (x := 2) + x)
+544 79 x += (x := 5)
+551 80 print([x, (x := 2), x])
+561 81 print((x := 2) * 10 + (x := 3))
+571 82 print(g(x, r=(x := 2), q=x), inner())
+f 515 589 66 cell
+591 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
+f 592 600 102 <lambda>
+605 97 def main() -> None:
+613 98 local()
+616 99 global_()
+618 100 cell()
+621 101 print(list(gen(8)))
+640 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
+643 103 print(f(3))
+f 606 651 97 main
+654 7 gx: int = 1
+f 655 660 1 <module>
+682 97 def main() -> None:
+687 107 main()

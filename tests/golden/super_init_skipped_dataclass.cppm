@@ -82,7 +82,7 @@ struct Maybe : Pair {
     bool ready{};
 
     // L20: def __init__(self, ready: bool) -> None:
-    void init_(bool ready);
+    SNK_SMALL void init_(bool ready);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

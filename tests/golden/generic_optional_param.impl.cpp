@@ -102,9 +102,7 @@ void main()
     double value_1;
     if (h->b != nullptr) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(h->b, "v"), 42);
-        snakehead::shadow::safe_point();
         value_1 = snakehead::not_none(h->b)->v;
-        snakehead::shadow::safe_point();
     } else {
         value_1 = 0.0;
     }

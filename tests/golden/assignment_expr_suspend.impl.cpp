@@ -47,7 +47,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_1, sent, "int")) {
             snakehead::tb_here(&fn_, 10);
             snakehead::shadow::safe_point();
@@ -69,7 +68,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_2, sent, "int")) {
             snakehead::tb_here(&fn_, 12);
             snakehead::shadow::safe_point();
@@ -96,7 +94,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_3, sent, "int")) {
             snakehead::tb_here(&fn_, 13);
             snakehead::shadow::safe_point();
@@ -117,7 +114,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_4, sent, "int")) {
             snakehead::tb_here(&fn_, 14);
             snakehead::shadow::safe_point();
@@ -178,7 +174,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_6, sent, "int")) {
             snakehead::tb_here(&fn_, 19);
             snakehead::shadow::safe_point();
@@ -202,7 +197,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_7, sent, "int")) {
             snakehead::tb_here(&fn_, 19);
             snakehead::shadow::safe_point();
@@ -228,7 +222,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_8, sent, "int")) {
             snakehead::tb_here(&fn_, 20);
             snakehead::shadow::safe_point();
@@ -253,7 +246,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_9, sent, "int")) {
             snakehead::tb_here(&fn_, 23);
             snakehead::shadow::safe_point();
@@ -265,7 +257,6 @@ bool g::snk_h_step(snakehead::Int& out)
         i = sent_9;
         current_2 += i;
         xs.set(operand_10, current_2);
-        snakehead::shadow::safe_point();
         snakehead::print(xs, i, x);
         snakehead::shadow::safe_point();
         // L25: yield i))
@@ -279,7 +270,6 @@ bool g::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         if (!snakehead::take_sent<false>(sent_10, sent, "int")) {
             snakehead::tb_here(&fn_, 25);
             snakehead::shadow::safe_point();
@@ -290,7 +280,6 @@ bool g::snk_h_step(snakehead::Int& out)
         // L25: xs[i] = (i := (yield i))
         i = sent_10;
         xs.set(i, i);
-        snakehead::shadow::safe_point();
         snakehead::print(xs, i);
         snakehead::shadow::safe_point();
     }
@@ -368,10 +357,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "assignment_expr_suspend.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
     ::snk::assignment_expr_suspend::it = snakehead::stored_global<snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>*>(snakehead::make<::snk::assignment_expr_suspend::g>());
-    snakehead::shadow::safe_point();
     // L30: print(next(it))
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::Int tmp_1 = snakehead::next_or_stop(::snk::assignment_expr_suspend::it);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(30);

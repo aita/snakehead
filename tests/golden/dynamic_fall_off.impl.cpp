@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_fall_off {
 
 // L26: def __init__(self, v):
-void Box::init_(snakehead::Any v)
+SNK_SMALL void Box::init_(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_fall_off.py", 26};
     SNK_FRAME(void);
@@ -24,7 +24,7 @@ void Box::init_(snakehead::Any v)
 }
 
 // L29: def get(self, want):
-snakehead::Any Box::get(snakehead::Any want)
+SNK_SMALL snakehead::Any Box::get(snakehead::Any want)
 {
     static constexpr snakehead::Function fn_{"get", "dynamic_fall_off.py", 29};
     SNK_FRAME(snakehead::Any);
@@ -58,7 +58,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
                                             snakehead::object_offset_of<Box>};
 
 // L5: def sign(x):
-snakehead::Any sign(snakehead::Any x)
+SNK_SMALL snakehead::Any sign(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"sign", "dynamic_fall_off.py", 5};
     SNK_FRAME(snakehead::Any);
@@ -110,7 +110,6 @@ snakehead::Any find(snakehead::Any xs, snakehead::Any y)
     //              return i
     snakehead::Int _dyn_i_13_4_from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, _dyn_i_13_4_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28), "",
                                                                        {xs}));
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
@@ -125,7 +124,6 @@ snakehead::Any find(snakehead::Any xs, snakehead::Any y)
                             _dyn_i_13_4_b_1, nullptr, &_dyn_i_13_4_cut_1);
     snakehead::shadow::root<3>(snk_roots_, _dyn_i_13_4_from_1);
     snakehead::shadow::root<5>(snk_roots_, _dyn_i_13_4_to_1);
-    snakehead::shadow::safe_point();
     if (_dyn_i_13_4_cut_1) {
         snakehead::RangeLoop<true> _dyn_i_13_4_range_1 = snakehead::RangeLoop<true>(_dyn_i_13_4_from_1,
                                                                                     _dyn_i_13_4_to_1,

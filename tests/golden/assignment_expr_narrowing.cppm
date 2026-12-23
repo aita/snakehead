@@ -54,7 +54,7 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L8: def __init__(self, v: int, nxt: Node | None = None) -> None:
-    void init_(snakehead::Int v, Node* nxt = nullptr);
+    SNK_SMALL void init_(snakehead::Int v, Node* nxt = nullptr);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -66,22 +66,22 @@ struct Bag : snakehead::Object {
     snakehead::Int n{};
 
     // L14: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L17: def __bool__(self) -> bool:
-    bool snk_u_ZuZubool_Zu();
+    SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L22: def find(k: int) -> Node | None:
-Node* find(snakehead::Int k);
+SNK_SMALL Node* find(snakehead::Int k);
 
 // L27: def bag(k: int) -> Bag | None:
-Bag* bag(snakehead::Int k);
+SNK_SMALL Bag* bag(snakehead::Int k);
 
 // L32: def val(k: int) -> int | str | None:
-std::variant<snakehead::Int, snakehead::str, std::monostate> val(snakehead::Int k);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> val(snakehead::Int k);
 
 // L36: def walk(node: Node | None) -> int:
 snakehead::Int walk(Node* node);

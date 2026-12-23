@@ -25,7 +25,7 @@ struct BadSize : snakehead::Exception {
     snakehead::Int size{};
 
     // L9: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -42,7 +42,7 @@ struct Grid : snakehead::Object {
     void init_(snakehead::Int w, snakehead::Int h);
 
     // L22: def area(self) -> int:
-    snakehead::Int area();
+    SNK_SMALL snakehead::Int area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -55,7 +55,7 @@ struct LabelledGrid : Grid {
     snakehead::str title{};
 
     // L27: def __init__(self, label: str, side: int) -> None:
-    void init_(snakehead::str label, snakehead::Int side);
+    SNK_SMALL void init_(snakehead::str label, snakehead::Int side);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -68,7 +68,7 @@ struct Shape : snakehead::Object {
     snakehead::Int sides{};
 
     // L34: def __init__(self, name: str, sides: int) -> None:
-    void init_(snakehead::str name, snakehead::Int sides);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int sides);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -80,7 +80,7 @@ struct Square : Shape {
     double size{};
 
     // L40: def __init__(self, size: float) -> None:
-    void init_(double size);
+    SNK_SMALL void init_(double size);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -92,7 +92,7 @@ struct Polygon : Shape {
     snakehead::Int extra{};
 
     // L46: def __init__(self, sides: int) -> None:
-    void init_(snakehead::Int sides);
+    SNK_SMALL void init_(snakehead::Int sides);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -121,7 +121,7 @@ struct Range : snakehead::Object {
 };
 
 // L61: def make_grid(n: int) -> int:
-snakehead::Int make_grid(snakehead::Int n);
+SNK_SMALL snakehead::Int make_grid(snakehead::Int n);
 
 // L66: def main() -> None:
 void main();

@@ -51,7 +51,7 @@ struct U : Q {
 };
 
 // L18: def same(a: P, b: P) -> None:
-void same(P* a, P* b);
+SNK_SMALL void same(P* a, P* b);
 
 // dataclass_eq_inherited.py's top, which the initialisation runs.
 void snk_h_top();

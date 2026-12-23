@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file counts.cppm counts.py
 file counts.impl.cpp counts.py
 17 1 COUNTS: list[int] = [0]
-24 2 print("counts", len(COUNTS))
-f 18 26 1 <module>
-29 1 COUNTS: list[int] = [0]
+23 2 print("counts", len(COUNTS))
+f 18 25 1 <module>
+28 1 COUNTS: list[int] = [0]
 file guarded.cppm guarded.py
 17 4 class Oops(Exception):
 29 10 class Box:
@@ -24,32 +24,32 @@ f 52 58 14 __enter__
 66 20 print("exit", self.tag)
 f 62 68 18 __exit__
 83 23 with Box("b") as OPENED:
-99 24 print("inside", OPENED.tag)
-101 25 TAG = OPENED.tag
-l 95 103
-104 23 with Box("b") as OPENED:
-105 26 try:
-109 27 raise Oops("bad")
-l 106 112
-114 29 print("caught", err.why)
-l 113 116
-117 26 try:
-118 30 LAST = OPENED.tag + "!"
-f 84 120 1 <module>
-123 23 with Box("b") as OPENED:
+98 24 print("inside", OPENED.tag)
+100 25 TAG = OPENED.tag
+l 95 101
+102 23 with Box("b") as OPENED:
+103 26 try:
+107 27 raise Oops("bad")
+l 104 110
+112 29 print("caught", err.why)
+l 111 114
+115 26 try:
+116 30 LAST = OPENED.tag + "!"
+f 84 118 1 <module>
+121 23 with Box("b") as OPENED:
 file stage.cppm stage/__init__.py
 file stage.impl.cpp stage/__init__.py
 19 2 print("stage")
 26 3 OPENED_AT: list[str] = ["stage"]
-f 20 28 1 <module>
-31 2 print("stage")
+f 20 27 1 <module>
+30 2 print("stage")
 file stage.lights.cppm stage/lights.py
 file stage.lights.impl.cpp stage/lights.py
 18 1 import stage
 26 3 stage.OPENED_AT.append("lights")
-28 4 BRIGHT = len(stage.OPENED_AT)
-f 19 30 1 <module>
-33 1 import stage
+27 4 BRIGHT = len(stage.OPENED_AT)
+f 19 28 1 <module>
+31 1 import stage
 file toplevel.cppm toplevel.py
 file toplevel.impl.cpp toplevel.py
 27 36 def main() -> None:
@@ -59,35 +59,35 @@ file toplevel.impl.cpp toplevel.py
 40 40 print(stage.OPENED_AT, stage.lights.BRIGHT)
 f 28 41 36 main
 44 4 import counts
-55 5 import guarded
-57 6 import stage.lights
-61 9 print("top starts")
-63 10 TOTAL = 0
-64 11 for i in range(4):
-68 12 TOTAL += i
-71 13 NAMES: list[str] = []
-73 14 for w in ["a", "bb", "ccc"]:
-82 15 NAMES.append(w)
-86 16 A, B = 1, "two"
-94 17 C = D = [0]
-103 18 WORDS = "x"
-105 19 WORDS += "yz"
-108 20 k = 0
-109 21 while k < 3:
-112 22 k += 1
-115 23 if TOTAL > 3:
-116 24 MODE = "big"
-119 26 MODE = "small"
-122 27 try:
-126 28 VAL = int("12")
-l 123 134
-136 30 print("finally")
-l 135 138
-139 27 try:
-140 31 COUNTS.append(TOTAL)
-142 32 C.append(1)
-144 33 assert TOTAL == 6
-149 44 print("guard")
-151 45 main()
-f 45 153 1 <module>
-156 4 import counts
+53 5 import guarded
+55 6 import stage.lights
+59 9 print("top starts")
+61 10 TOTAL = 0
+62 11 for i in range(4):
+66 12 TOTAL += i
+69 13 NAMES: list[str] = []
+71 14 for w in ["a", "bb", "ccc"]:
+80 15 NAMES.append(w)
+84 16 A, B = 1, "two"
+88 17 C = D = [0]
+91 18 WORDS = "x"
+92 19 WORDS += "yz"
+94 20 k = 0
+95 21 while k < 3:
+98 22 k += 1
+101 23 if TOTAL > 3:
+102 24 MODE = "big"
+104 26 MODE = "small"
+106 27 try:
+110 28 VAL = int("12")
+l 107 116
+118 30 print("finally")
+l 117 120
+121 27 try:
+122 31 COUNTS.append(TOTAL)
+123 32 C.append(1)
+124 33 assert TOTAL == 6
+129 44 print("guard")
+131 45 main()
+f 45 133 1 <module>
+136 4 import counts

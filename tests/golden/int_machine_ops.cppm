@@ -36,7 +36,7 @@ snakehead::Int shifts();
 snakehead::Int powers();
 
 // L56: def divide(a: int, b: int) -> int:
-snakehead::Int divide(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int divide(snakehead::Int a, snakehead::Int b);
 
 // L61: def zero(n: int) -> str:
 snakehead::str zero(snakehead::Int n);

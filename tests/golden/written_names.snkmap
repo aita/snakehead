@@ -32,4 +32,4 @@ c 261 294 41 counter
 391 56 print(a == b, a == Derived(1, 2))
 396 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
 399 58 print(list(counter(3)))
-f 335 419 48 main
+f 335 418 48 main

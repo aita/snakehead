@@ -102,17 +102,13 @@ bool steps::snk_h_step(snakehead::str& out)
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                        [] {})) {
-                snakehead::shadow::root<0>(snk_roots_, this);
                 state = 1;
                 return true;
-            } else {
-                snakehead::shadow::root<0>(snk_roots_, this);
             }
             if (snakehead::raised_is<snakehead::ValueError>()) {
                 // L12: except ValueError as e:
                 e = snakehead::take_raised<snakehead::ValueError>();
                 snakehead::generator_handle(this, e, hprev_1);
-                snakehead::shadow::root<0>(snk_roots_, this);
                 // L13: yield "value " + str(e)
                 snakehead::shadow::root<1>(snk_roots_,
                                            out = "value " + snakehead::exception_str(e));
@@ -125,7 +121,6 @@ bool steps::snk_h_step(snakehead::str& out)
                     return snakehead::raised_out(this);
                 }
                 snakehead::generator_unhandle(this, hprev_1);
-                snakehead::shadow::root<0>(snk_roots_, this);
             } else if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -134,17 +129,13 @@ bool steps::snk_h_step(snakehead::str& out)
         case 3:;
             if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                        [] {})) {
-                snakehead::shadow::root<0>(snk_roots_, this);
                 state = 3;
                 return true;
-            } else {
-                snakehead::shadow::root<0>(snk_roots_, this);
             }
             if (snakehead::raised_is<snakehead::KeyError>()) {
                 // L16: except KeyError as e:
                 e_2 = snakehead::take_raised<snakehead::KeyError>();
                 snakehead::generator_handle(this, e_2, hprev_2);
-                snakehead::shadow::root<0>(snk_roots_, this);
                 e_1 = snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("mine")));
                 // L18: yield "key " + str(e) + " " + str(e_1)
                 snakehead::shadow::root<1>(snk_roots_,
@@ -158,7 +149,6 @@ bool steps::snk_h_step(snakehead::str& out)
                     return snakehead::raised_out(this);
                 }
                 snakehead::generator_unhandle(this, hprev_2);
-                snakehead::shadow::root<0>(snk_roots_, this);
             } else if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);

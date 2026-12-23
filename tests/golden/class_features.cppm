@@ -41,7 +41,7 @@ struct Item : snakehead::Object {
     bool eq_(const Item* snk_h_other) const;
 
     // L14: def __post_init__(self) -> None:
-    void post_init_();
+    SNK_SMALL void post_init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -73,13 +73,13 @@ struct Key : snakehead::Object {
     snakehead::str b{};
 
     // L28: def __init__(self, a: int, b: str) -> None:
-    void init_(snakehead::Int a, snakehead::str b);
+    SNK_SMALL void init_(snakehead::Int a, snakehead::str b);
 
     // L32: def __eq__(self, other: object) -> bool:
-    bool eq_(Key* other);
+    SNK_SMALL bool eq_(Key* other);
 
     // L37: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -98,10 +98,10 @@ struct Point : snakehead::Object {
     void init_(snakehead::Int x, snakehead::Int y);
 
     // L46: def __eq__(self, other: object) -> bool:
-    bool eq_(Point* other);
+    SNK_SMALL bool eq_(Point* other);
 
     // L51: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -115,10 +115,10 @@ struct Money {
     snakehead::Int cents;
 
     // L59: def __str__(self) -> str:
-    snakehead::str str_() const;
+    SNK_SMALL snakehead::str str_() const;
 
     // L62: def __repr__(self) -> str:
-    snakehead::str repr_() const;
+    SNK_SMALL snakehead::str repr_() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

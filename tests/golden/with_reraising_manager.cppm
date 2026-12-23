@@ -80,7 +80,7 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
 snakehead::Int b(std::variant<snakehead::Int, std::monostate> x, snakehead::Int n);
 
 // L33: def logged(name: str) -> Iterator[str]:
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(snakehead::str name);
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(snakehead::str name);
 
 // L45: def c(n: int) -> int:
 snakehead::Int c(snakehead::Int n);

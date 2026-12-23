@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::Up_ {
 
 // L1: def thrice(x: int) -> int:
-snakehead::Int thrice(snakehead::Int x)
+SNK_SMALL snakehead::Int thrice(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"thrice", "_Up.py", 1};
     SNK_FRAME(snakehead::Int);

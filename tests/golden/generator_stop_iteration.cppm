@@ -28,7 +28,7 @@ struct Counter : snakehead::Object {
     snakehead::Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L13: def step(self) -> int:
     snakehead::Int step();

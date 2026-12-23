@@ -31,29 +31,20 @@ void Lam::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n),
-              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
     this->n = snakehead::stored<snakehead::Int>(this, n);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     out_ = 0;
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{this};
-    snakehead::shadow::root<2>(snk_roots_, f);
     // L15: self.out = f(n)
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, f);
     snakehead::Int result_1 = f(n);
-    snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, result_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     out_ = snakehead::stored<snakehead::Int>(this, result_1);
-    snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 // L17: def step(self) -> int:
@@ -79,7 +70,7 @@ const snakehead::Descriptor Lam::descriptor{"Lam", nullptr, &Lam::gc_type, "__ma
                                             snakehead::object_offset_of<Lam>};
 
 // L22: def step(self) -> int:
-snakehead::Int BigLam::step()
+SNK_SMALL snakehead::Int BigLam::step()
 {
     static constexpr snakehead::Function fn_{"step", "init_dispatch_more.py", 22};
     SNK_FRAME(snakehead::Int);
@@ -113,51 +104,35 @@ snakehead::str Shown::format_(snakehead::str)
 }
 
 // L27: def __init__(self) -> None:
-void Shown::init_()
+SNK_SMALL void Shown::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
     r = snakehead::stored<snakehead::str>(this, "");
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     f = snakehead::stored<snakehead::str>(this, "");
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     s = snakehead::stored<snakehead::str>(this, "");
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     r = snakehead::stored<snakehead::str>(this, snakehead::str(repr_text(this)));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     // L32: self.f = f"{self!r}|{self}"
     snakehead::str tmp_1 = snakehead::str(repr_text(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
     snakehead::str _format_1 = format_("");
     snakehead::shadow::root<2>(snk_roots_, _format_1);
     SNK_CHECK(32);
-    snakehead::shadow::safe_point();
     f = snakehead::stored<snakehead::str>(this, snakehead::format(tmp_1, "|", _format_1));
     snakehead::shadow::root<2>(snk_roots_, _format_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     // L33: self.s = str(self)
     snakehead::str _str_1 = str_();
-    snakehead::shadow::root<3>(snk_roots_, _str_1);
     SNK_CHECK(33);
-    snakehead::shadow::safe_point();
     s = snakehead::stored<snakehead::str>(this, _str_1);
-    snakehead::shadow::root<3>(snk_roots_, _str_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L35: def __repr__(self) -> str:
@@ -185,7 +160,7 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
                                               snakehead::object_offset_of<Shown>};
 
 // L40: def __repr__(self) -> str:
-snakehead::str Shown2::repr_()
+SNK_SMALL snakehead::str Shown2::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "init_dispatch_more.py", 40};
     SNK_FRAME(snakehead::str);
@@ -208,26 +183,20 @@ const snakehead::Descriptor Shown2::descriptor{"Shown2", &Shown::descriptor, &Sh
                                                snakehead::ancestors<Shown>};
 
 // L55: def __init__(self) -> None:
-void Labelled::init_()
+SNK_SMALL void Labelled::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 55};
     SNK_FRAME(void);
     SNK_ENTER();
+    label = snakehead::stored<snakehead::str>(this, "");
+    // L57: self.label = self.show()
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    label = snakehead::stored<snakehead::str>(this, "");
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
-    // L57: self.label = self.show()
     snakehead::str show_1 = show();
     snakehead::shadow::root<1>(snk_roots_, show_1);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
     label = snakehead::stored<snakehead::str>(this, show_1);
-    snakehead::shadow::root<1>(snk_roots_, show_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L59: def show(self) -> str:
@@ -253,7 +222,7 @@ const snakehead::Descriptor Labelled::descriptor{"Labelled", nullptr, &Labelled:
                                                  snakehead::object_offset_of<Labelled>};
 
 // L73: def __init__(self) -> None:
-void Root::init_()
+SNK_SMALL void Root::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 73};
     SNK_FRAME(void);
@@ -287,7 +256,7 @@ const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "_
                                              snakehead::object_offset_of<Root>};
 
 // L82: def kind(self) -> str:
-snakehead::str Mid::kind()
+SNK_SMALL snakehead::str Mid::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch_more.py", 82};
     SNK_FRAME(snakehead::str);
@@ -309,7 +278,7 @@ const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_t
                                             snakehead::ancestors<Root>};
 
 // L87: def __init__(self, k: str) -> None:
-void Tip::init_(snakehead::str k)
+SNK_SMALL void Tip::init_(snakehead::str k)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 87};
     SNK_FRAME(void);
@@ -334,7 +303,7 @@ const snakehead::Descriptor Tip::descriptor{"Tip", &Mid::descriptor, &Tip::gc_ty
                                             snakehead::ancestors<Root, Mid>};
 
 // L93: def __init__(self) -> None:
-void EqA::init_()
+SNK_SMALL void EqA::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 93};
     SNK_FRAME(void);
@@ -370,7 +339,7 @@ const snakehead::Descriptor EqA::descriptor{"EqA", nullptr, &EqA::gc_type, "__ma
                                             snakehead::object_offset_of<EqA>};
 
 // L102: def __eq__(self, other: object) -> bool:
-bool EqB::eq_(EqA* other)
+SNK_SMALL bool EqB::eq_(EqA* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "init_dispatch_more.py", 102};
     SNK_FRAME(bool);
@@ -399,12 +368,8 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int k)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L14: self.step() * k
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::Int step_1 = self_->step();
-    snakehead::shadow::root<1>(snk_roots_, step_1);
     SNK_CHECK(14);
-    snakehead::shadow::safe_point();
     return step_1 * k;
 }
 

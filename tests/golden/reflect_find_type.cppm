@@ -24,7 +24,7 @@ struct Plugin : snakehead::Object {
     snakehead::Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L11: def run(self) -> str:
     virtual snakehead::str run();
@@ -38,7 +38,7 @@ struct Echo : Plugin {
     static const snakehead::Descriptor descriptor;
 
     // L16: def run(self) -> str:
-    snakehead::str run() override;
+    SNK_SMALL snakehead::str run() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -54,7 +54,7 @@ struct Other : snakehead::Object {
 inline snakehead::Int LIMIT{};
 
 // L27: def helper() -> int:
-snakehead::Int helper();
+SNK_SMALL snakehead::Int helper();
 
 // L31: def load(name: str) -> None:
 void load(snakehead::str name);

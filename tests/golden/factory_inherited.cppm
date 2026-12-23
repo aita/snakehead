@@ -50,7 +50,7 @@ struct T : S {
     static const snakehead::Descriptor descriptor;
 
     // L18: def total(self) -> int:
-    snakehead::Int total();
+    SNK_SMALL snakehead::Int total();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

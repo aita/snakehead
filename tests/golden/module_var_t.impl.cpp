@@ -24,7 +24,6 @@ void snk_h_top()
     ::snk::module_var_t::t = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                        2,
                                                                                                                        3});
-    snakehead::shadow::safe_point();
     snakehead::print(::snk::module_var_t::t);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::module_var_t::t[0] + ::snk::module_var_t::t[2]);

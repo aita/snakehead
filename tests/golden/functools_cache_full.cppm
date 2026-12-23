@@ -30,7 +30,7 @@ inline bool snk_h_set_i{};
 namespace snk::functools_cache_full {
 
 // L6: @lru_cache(maxsize=10000) def f(x: int) -> int:
-snakehead::Int _decorated_f(snakehead::Int x);
+SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x);
 
 }  // namespace snk::functools_cache_full
 
@@ -43,7 +43,7 @@ snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int x);
 snakehead::Int snk_h_value_f(snakehead::Int x);
 
 // L6: che(maxsize=10000) def f(x: int) -> int:
-snakehead::Int f(snakehead::Int x);
+SNK_SMALL snakehead::Int f(snakehead::Int x);
 
 // L6: he(maxsize=10000) def f(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_f();

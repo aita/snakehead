@@ -25,7 +25,7 @@ struct P : snakehead::Object {
     snakehead::member<P> nxt{};
 
     // L6: def __init__(self, v: int, nxt: "P | None" = None) -> None:
-    void init_(snakehead::Int v, P* nxt = nullptr);
+    SNK_SMALL void init_(snakehead::Int v, P* nxt = nullptr);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -39,10 +39,10 @@ struct Lexer : snakehead::Object {
     snakehead::member<P> cur{};
 
     // L36: def __init__(self, s: str) -> None:
-    void init_(snakehead::str s);
+    SNK_SMALL void init_(snakehead::str s);
 
     // L41: def next(self) -> str:
-    snakehead::str next();
+    SNK_SMALL snakehead::str next();
 
     // L47: def all(self) -> list[str]:
     snakehead::list<snakehead::str> all();
@@ -54,7 +54,7 @@ struct Lexer : snakehead::Object {
 };
 
 // L11: def mk(k: int) -> P | None:
-P* mk(snakehead::Int k);
+SNK_SMALL P* mk(snakehead::Int k);
 
 // L15: def early(k: int) -> int:
 snakehead::Int early(snakehead::Int k);

@@ -16,7 +16,7 @@ import snakehead;
 export namespace snk::dict_comp_order {
 
 // L5: def f(s: str, x: int) -> int:
-snakehead::Int f(snakehead::str s, snakehead::Int x);
+SNK_SMALL snakehead::Int f(snakehead::str s, snakehead::Int x);
 
 // L10: def main() -> None:
 void main();

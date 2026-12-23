@@ -28,7 +28,7 @@ struct Group : snakehead::Object {
     snakehead::str name{};
     snakehead::list<Item*> items{};
 
-    void init_(snakehead::str name, snakehead::list<Item*> items);
+    SNK_SMALL void init_(snakehead::str name, snakehead::list<Item*> items);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -41,7 +41,7 @@ struct Item : snakehead::Object {
     snakehead::list<Group*> groups{};
 
     // L25: def __init__(self, name: str, groups: list[Group]) -> None:
-    void init_(snakehead::str name, snakehead::list<Group*> groups);
+    SNK_SMALL void init_(snakehead::str name, snakehead::list<Group*> groups);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

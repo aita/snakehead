@@ -18,7 +18,7 @@ import geometry.vec;
 namespace snk::geometry::shapes {
 
 // L6: def __init__(self, name: str, at: Vec) -> None:
-void Shape::init_(snakehead::str name, const ::snk::geometry::vec::Vec& at)
+SNK_SMALL void Shape::init_(snakehead::str name, const ::snk::geometry::vec::Vec& at)
 {
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 6};
     SNK_FRAME(void);
@@ -37,7 +37,7 @@ double Shape::area()
 }
 
 // L13: def describe(self) -> str:
-snakehead::str Shape::describe()
+SNK_SMALL snakehead::str Shape::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "geometry/shapes.py", 13};
     SNK_FRAME(snakehead::str);
@@ -46,12 +46,11 @@ snakehead::str Shape::describe()
     snakehead::str tmp_1 = name;
     double tmp_2 = at.x;
     double tmp_3 = at.y;
+    double area_1 = area();
+    SNK_CHECK(14);
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    double area_1 = area();
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
     return snakehead::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ",
                              snakehead::fixed(area_1, 2));
 }
@@ -71,7 +70,7 @@ const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, 
                                               snakehead::object_offset_of<Shape>};
 
 // L18: def __init__(self, at: Vec, side: float) -> None:
-void Square::init_(const ::snk::geometry::vec::Vec& at, double side)
+SNK_SMALL void Square::init_(const ::snk::geometry::vec::Vec& at, double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 18};
     SNK_FRAME(void);
@@ -82,7 +81,7 @@ void Square::init_(const ::snk::geometry::vec::Vec& at, double side)
 }
 
 // L22: def area(self) -> float:
-double Square::area()
+SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "geometry/shapes.py", 22};
     SNK_FRAME(double);

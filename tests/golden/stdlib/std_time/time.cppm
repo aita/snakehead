@@ -31,44 +31,44 @@ export namespace snk::time {
 // perf_counter() -> float
 //
 // Performance counter for benchmarking.
-double perf_counter();
+SNK_SMALL double perf_counter();
 
 // L32: def perf_counter_ns() -> int:
 // perf_counter_ns() -> int
 //
 // Performance counter for benchmarking as nanoseconds.
-snakehead::Int perf_counter_ns();
+SNK_SMALL snakehead::Int perf_counter_ns();
 
 // L41: def monotonic() -> float:
 // monotonic() -> float
 //
 // Monotonic clock, cannot go backward.
-double monotonic();
+SNK_SMALL double monotonic();
 
 // L50: def monotonic_ns() -> int:
 // monotonic_ns() -> int
 //
 // Monotonic clock, cannot go backward, as nanoseconds.
-snakehead::Int monotonic_ns();
+SNK_SMALL snakehead::Int monotonic_ns();
 
 // L59: def time() -> float:
 // time() -> floating-point number
 //
 // Return the current time in seconds since the Epoch.
 // Fractions of a second may be present if the system clock provides them.
-double time();
+SNK_SMALL double time();
 
 // L69: def time_ns() -> int:
 // time_ns() -> int
 //
 // Return the current time in nanoseconds since the Epoch.
-snakehead::Int time_ns();
+SNK_SMALL snakehead::Int time_ns();
 
 // L78: def sleep(secs: int | float, /) -> None:
 // sleep(seconds)
 //
 // Delay execution for a given number of seconds.  The argument may be
 // a floating-point number for subsecond precision.
-void sleep(std::variant<double, snakehead::Int> secs);
+SNK_SMALL void sleep(std::variant<double, snakehead::Int> secs);
 
 }  // namespace snk::time

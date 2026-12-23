@@ -45,11 +45,11 @@ inline double nan{};
 // Fused multiply-add operation.
 //
 // Compute (x * y) + z with a single round.
-double fma(double x, double y, double z);
+SNK_SMALL double fma(double x, double y, double z);
 
 // L517: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-bool isnan(double x);
+SNK_SMALL bool isnan(double x);
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

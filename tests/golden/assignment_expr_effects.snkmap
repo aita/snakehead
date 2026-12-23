@@ -30,8 +30,8 @@ l 133 136
 137 32 try:
 138 36 value: int = 3
 141 37 print((value := 4), show())
-f 109 156 28 late
-159 40 print(low(6), low(3), sm(1.5), Later().run())
-188 41 late()
-f 160 190 1 <module>
-193 40 print(low(6), low(3), sm(1.5), Later().run())
+f 109 154 28 late
+157 40 print(low(6), low(3), sm(1.5), Later().run())
+186 41 late()
+f 158 188 1 <module>
+191 40 print(low(6), low(3), sm(1.5), Later().run())

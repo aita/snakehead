@@ -289,7 +289,7 @@ public:
     frozenset() : o_(make<SetObject<T>>()) {}
     explicit frozenset(SetObject<T>* o) : o_(o) {}
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
         check_key(item);

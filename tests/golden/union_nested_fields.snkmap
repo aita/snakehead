@@ -20,24 +20,24 @@ f 114 119 33 __init__
 f 123 128 37 twice
 192 55 def line(p: P) -> int:
 199 56 return p.node.r.line
-f 193 204 55 line
-207 59 def among(p: P) -> bool:
-214 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
-f 208 243 59 among
-246 63 def make(n: int) -> X | Y:
-253 64 print("make", n)
-256 65 return X(A(n)) if n > 0 else Y(B(n))
-f 247 258 63 make
-261 68 def twice(r: Half | Twice) -> int:
-267 69 return r.twice
-f 262 286 68 twice
-289 72 def shown(r: Sub | Text) -> str:
-295 73 return f"{r.twice}"
-f 290 317 72 shown
-320 76 def main() -> None:
-343 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
-361 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
-417 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
-435 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-462 81 print(shown(Sub(1)), shown(Text("c")))
-f 321 482 76 main
+f 193 217 55 line
+220 59 def among(p: P) -> bool:
+227 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
+f 221 294 59 among
+297 63 def make(n: int) -> X | Y:
+304 64 print("make", n)
+307 65 return X(A(n)) if n > 0 else Y(B(n))
+f 298 309 63 make
+312 68 def twice(r: Half | Twice) -> int:
+318 69 return r.twice
+f 313 327 68 twice
+330 72 def shown(r: Sub | Text) -> str:
+336 73 return f"{r.twice}"
+f 331 357 72 shown
+360 76 def main() -> None:
+383 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
+401 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
+456 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
+474 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
+501 81 print(shown(Sub(1)), shown(Text("c")))
+f 361 521 76 main

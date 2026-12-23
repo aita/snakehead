@@ -20,7 +20,7 @@ export namespace snk::assignment_expr_comprehensions {
 inline snakehead::Int y{};
 
 // L6: def f(x: int) -> int:
-snakehead::Int f(snakehead::Int x);
+SNK_SMALL snakehead::Int f(snakehead::Int x);
 
 // L23: lambda q:
 struct lambda_closure_0 {

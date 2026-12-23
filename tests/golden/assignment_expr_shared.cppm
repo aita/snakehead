@@ -25,10 +25,10 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L10: def __init__(self, v: int, nxt: Node | None = None) -> None:
-    void init_(snakehead::Int v, Node* nxt = nullptr);
+    SNK_SMALL void init_(snakehead::Int v, Node* nxt = nullptr);
 
     // L15: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -72,7 +72,7 @@ struct chain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 
 // L23: def make(k: int) -> Node | None:
-Node* make(snakehead::Int k);
+SNK_SMALL Node* make(snakehead::Int k);
 
 // L29: def use_global(k: int) -> int:
 snakehead::Int use_global(snakehead::Int k);

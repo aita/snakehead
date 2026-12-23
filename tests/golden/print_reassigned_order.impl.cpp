@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::print_reassigned_order {
 
 // L8: def __init__(self, n: int) -> None:
-void P::init_(snakehead::Int n)
+SNK_SMALL void P::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "print_reassigned_order.py", 8};
     SNK_FRAME(void);
@@ -28,7 +28,7 @@ void P::init_(snakehead::Int n)
 }
 
 // L11: def __str__(self) -> str:
-snakehead::str P::str_()
+SNK_SMALL snakehead::str P::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "print_reassigned_order.py", 11};
     SNK_FRAME(snakehead::str);
@@ -51,7 +51,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L19: def bump() -> P:
-P* bump()
+SNK_SMALL P* bump()
 {
     static constexpr snakehead::Function fn_{"bump", "print_reassigned_order.py", 19};
     SNK_FRAME(P*);
@@ -61,9 +61,7 @@ P* bump()
     SNK_CHECK(21);
     ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(p_1);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     ::snk::print_reassigned_order::n = snakehead::stored_global<snakehead::Int>(::snk::print_reassigned_order::n + 1);
-    snakehead::shadow::safe_point();
     return ::snk::print_reassigned_order::p;
 }
 
@@ -76,7 +74,7 @@ void main()
     // L27: print(p, bump())
     P* snk_h_print_arg0_27_4 = ::snk::print_reassigned_order::p;
     SNK_ROOTS(depth_.context(), P*, P*, snakehead::str, P*, P*, snakehead::str, snakehead::Int, P*,
-              snakehead::Int, P*, P*, snakehead::str);
+              snakehead::Int, P*, P*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_27_4);
     P* snk_h_print_arg1_27_4 = ::snk::print_reassigned_order::bump();
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_27_4);
@@ -132,17 +130,20 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, bump_2);
     SNK_CHECK(30);
     snakehead::str _str_2 = bump_2->str_();
+    snakehead::shadow::root<11>(snk_roots_, _str_2);
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(30);
     snakehead::str snk_h_print_end_30_4 = _str_2 + "\n";
-    snakehead::shadow::root<11>(snk_roots_, snk_h_print_end_30_4);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_print_end_30_4);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text1_30_4 = snk_h_print_arg1_30_4->str_();
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(30);
     snakehead::print_with(" ", snk_h_print_end_30_4, snk_h_print_arg0_30_4, snk_h_print_text1_30_4);
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg0_30_4);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_print_end_30_4);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_print_end_30_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -157,7 +158,6 @@ void snk_h_top()
     SNK_CHECK(15);
     ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(p_1);
     SNK_CHECK(15);
-    snakehead::shadow::safe_point();
     ::snk::print_reassigned_order::n = 1;
 }
 

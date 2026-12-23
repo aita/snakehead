@@ -89,7 +89,7 @@ struct snk_h_type_B : snakehead::Object {
     snakehead::Int v{};
 
     // L15: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -116,16 +116,16 @@ struct snk_h_type_A : snakehead::Object {
     snakehead::Int std_{};
 
     // L27: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L37: def go(self) -> int:
     snakehead::Int go();
 
     // L46: def make(self) -> "A":
-    snk_h_type_A* make();
+    SNK_SMALL snk_h_type_A* make();
 
     // L49: def B_(self) -> list[B]:
-    snakehead::list<snk_h_type_B*> snk_u_B_();
+    SNK_SMALL snakehead::list<snk_h_type_B*> snk_u_B_();
 
     // L52: def cb(self) -> Callable[[], B]:
     snakehead::fn<snk_h_type_B*()> cb();
@@ -154,13 +154,13 @@ struct snk_h_type_Fib : snakehead::Object {
     snakehead::Int n{};
 
     // L89: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L92: def Fib(self) -> int:
-    snakehead::Int Fib();
+    SNK_SMALL snakehead::Int Fib();
 
     // L95: def int(self) -> str:
-    snakehead::str int_();
+    SNK_SMALL snakehead::str int_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -172,10 +172,10 @@ struct snk_h_type_S : snakehead::Object {
     snakehead::Int S{};
 
     // L103: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L106: def again(self) -> int:
-    snakehead::Int again();
+    SNK_SMALL snakehead::Int again();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -184,16 +184,16 @@ inline snk_h_type_A* a{};
 inline D* d{};
 
 // L19: def helper(n: int) -> int:
-snakehead::Int helper(snakehead::Int n);
+SNK_SMALL snakehead::Int helper(snakehead::Int n);
 
 // L69: def make() -> B:
-snk_h_type_B* make();
+SNK_SMALL snk_h_type_B* make();
 
 // L73: def f(B: int) -> int:
-snakehead::Int f(snakehead::Int B);
+SNK_SMALL snakehead::Int f(snakehead::Int B);
 
 // L78: def g() -> int:
-snakehead::Int g();
+SNK_SMALL snakehead::Int g();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

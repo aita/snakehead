@@ -23,19 +23,19 @@ struct Level : snakehead::Object {
     snakehead::Int _n{};
 
     // L6: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L11: def n(self) -> int:
-    snakehead::Int n();
+    SNK_SMALL snakehead::Int n();
 
     // L15: def n(self, value: int) -> None:
     void snk_h_set_n(snakehead::Int value);
 
     // L21: def text(value: int) -> str:
-    static snakehead::str text(snakehead::Int value);
+    SNK_SMALL static snakehead::str text(snakehead::Int value);
 
     // L25: def parse(cls, s: str) -> "Level":
-    Level* parse(snakehead::str s);
+    SNK_SMALL Level* parse(snakehead::str s);
 
     // L25: def parse(cls, s: str) -> "Level":
     virtual Level* snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0);
@@ -49,7 +49,7 @@ struct Deep : Level {
     static const snakehead::Descriptor descriptor;
 
     // L29: class Deep(Level):
-    Level* snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0) override;
+    SNK_SMALL Level* snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

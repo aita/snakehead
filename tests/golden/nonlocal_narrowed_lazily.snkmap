@@ -10,54 +10,54 @@ file nonlocal_narrowed_lazily.impl.cpp nonlocal_narrowed_lazily.py
 28 9 return 1
 f 21 29 6 f
 37 5 def outer(x: int | None) -> int:
-48 6 def f() -> int:
-50 11 if x is None:
-51 12 x = 10
-59 13 y = x + f()
-71 14 return y
-f 38 72 5 outer
-74 21 def f() -> int:
-79 23 x = None
-82 24 return 1
-f 75 83 21 f
-91 20 def two(x: int | None) -> int:
-102 21 def f() -> int:
-104 26 if x is None:
-105 27 return 0
-109 28 return x + f()
-f 92 121 20 two
-123 37 def clear() -> None:
-128 39 x = None
-f 124 131 37 clear
-139 34 def f() -> int:
-148 35 x: int | None = None
-153 37 def clear() -> None:
-155 41 if x is None:
-156 42 x = 3
-163 43 clear()
-168 44 x += 1
-176 45 return x
-f 140 179 34 f
-181 51 def clear() -> None:
-186 53 x = None
-f 182 189 51 clear
-197 48 def g() -> int:
-206 49 x: int | None = None
-211 51 def clear() -> None:
-213 55 if x is None:
-214 56 x = 3
-222 57 x += 1
-229 58 clear()
-234 59 return x + 1
-f 198 237 48 g
-240 17 print(outer(None), outer(3))
-260 31 print(two(3))
-265 62 for h in [f, g]:
-275 63 try:
-279 64 print(h())
-l 276 282
-284 66 print("TypeError")
-l 283 285
-286 63 try:
-f 241 289 1 <module>
-292 17 print(outer(None), outer(3))
+44 6 def f() -> int:
+45 11 if x is None:
+46 12 x = 10
+51 13 y = x + f()
+66 14 return y
+f 38 67 5 outer
+69 21 def f() -> int:
+74 23 x = None
+77 24 return 1
+f 70 78 21 f
+86 20 def two(x: int | None) -> int:
+93 21 def f() -> int:
+94 26 if x is None:
+95 27 return 0
+98 28 return x + f()
+f 87 113 20 two
+115 37 def clear() -> None:
+120 39 x = None
+f 116 123 37 clear
+131 34 def f() -> int:
+137 35 x: int | None = None
+140 37 def clear() -> None:
+141 41 if x is None:
+142 42 x = 3
+150 43 clear()
+155 44 x += 1
+161 45 return x
+f 132 163 34 f
+165 51 def clear() -> None:
+170 53 x = None
+f 166 173 51 clear
+181 48 def g() -> int:
+187 49 x: int | None = None
+190 51 def clear() -> None:
+191 55 if x is None:
+192 56 x = 3
+197 57 x += 1
+206 58 clear()
+211 59 return x + 1
+f 182 213 48 g
+216 17 print(outer(None), outer(3))
+236 31 print(two(3))
+241 62 for h in [f, g]:
+251 63 try:
+255 64 print(h())
+l 252 258
+260 66 print("TypeError")
+l 259 261
+262 63 try:
+f 217 265 1 <module>
+268 17 print(outer(None), outer(3))

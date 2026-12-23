@@ -25,12 +25,12 @@ struct Box {
     double side;
 
     // L17: def volume(self) -> float:
-    double volume() const;
+    SNK_SMALL double volume() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L9: def area(w: float, h: float) -> float:
-double area(double w, double h);
+SNK_SMALL double area(double w, double h);
 
 }  // namespace snk::measures

@@ -23,7 +23,7 @@ struct C : snakehead::Object {
     snakehead::Int v{};
 
     // L6: def __init__(self, v: int) -> None:
-    void init_(snakehead::Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -33,13 +33,13 @@ inline C* gv{};
 inline snakehead::list<snakehead::Int> gl = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L13: def bump() -> int:
-snakehead::Int bump();
+SNK_SMALL snakehead::Int bump();
 
 // L25: def rebind() -> int:
-snakehead::Int rebind();
+SNK_SMALL snakehead::Int rebind();
 
 // L37: def rebind_list() -> int:
-snakehead::Int rebind_list();
+SNK_SMALL snakehead::Int rebind_list();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -94,7 +94,7 @@ struct V : P {
     snakehead::str repr_() const override;
 
     // L29: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

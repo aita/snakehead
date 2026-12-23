@@ -3,45 +3,45 @@ file global_narrowed_references.cppm global_narrowed_references.py
 22 12 class A:
 file global_narrowed_references.impl.cpp global_narrowed_references.py
 20 15 def __init__(self) -> None:
-27 16 self.g: Callable[[], int] | None = one
-f 21 31 15 __init__
-46 8 def one() -> int:
-51 9 return 1
-f 47 52 8 one
-55 22 def clear(a: A) -> None:
-60 24 A.f = None
-61 25 a.g = None
-62 26 h = None
-f 56 63 22 clear
-66 29 def t1(a: A) -> int:
-73 30 if A.f is not None:
-74 31 clear(a)
-78 32 return A.f()
-87 33 return 0
-f 67 88 29 t1
-91 36 def t2(a: A) -> int:
-96 37 k = 0
-101 38 if a.g is not None:
-102 39 clear(a)
-106 40 g = a.g
-112 41 k = g()
-119 42 return k
-f 92 120 36 t2
-123 45 def t3(a: A) -> int:
-130 47 h = one
-132 48 if h is not None:
-133 49 clear(a)
-136 50 return h()
-145 51 return 0
-f 124 146 45 t3
-149 13 f: ClassVar[Callable[[], int] | None] = one
-157 19 h: Callable[[], int] | None = one
-159 54 for t in [t1, t2, t3]:
-170 55 try:
-174 56 print(t(A()))
-l 171 179
-181 58 print("TypeError")
-l 180 182
-183 55 try:
-f 150 186 1 <module>
-189 13 f: ClassVar[Callable[[], int] | None] = one
+25 16 self.g: Callable[[], int] | None = one
+f 21 27 15 __init__
+42 8 def one() -> int:
+47 9 return 1
+f 43 48 8 one
+51 22 def clear(a: A) -> None:
+56 24 A.f = None
+57 25 a.g = None
+58 26 h = None
+f 52 59 22 clear
+62 29 def t1(a: A) -> int:
+69 30 if A.f is not None:
+70 31 clear(a)
+73 32 return A.f()
+82 33 return 0
+f 63 83 29 t1
+86 36 def t2(a: A) -> int:
+91 37 k = 0
+96 38 if a.g is not None:
+97 39 clear(a)
+100 40 g = a.g
+105 41 k = g()
+112 42 return k
+f 87 113 36 t2
+116 45 def t3(a: A) -> int:
+121 47 h = one
+124 48 if h is not None:
+125 49 clear(a)
+128 50 return h()
+137 51 return 0
+f 117 138 45 t3
+141 13 f: ClassVar[Callable[[], int] | None] = one
+147 19 h: Callable[[], int] | None = one
+149 54 for t in [t1, t2, t3]:
+160 55 try:
+164 56 print(t(A()))
+l 161 169
+171 58 print("TypeError")
+l 170 172
+173 55 try:
+f 142 176 1 <module>
+179 13 f: ClassVar[Callable[[], int] | None] = one

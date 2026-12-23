@@ -268,6 +268,12 @@ let rec has_tvar (t : ty) =
   | TClass c -> (match c.origin with Some _ -> List.exists has_tvar c.targs | None -> c.tparams <> [])
   | t -> let found = ref false in ignore (Semantic.Types.map_ty (fun u -> if has_tvar u then found := true; u) t); !found
 
+(* how deep the types in t nest (list[list[int]]: 2), a class's type arguments too *)
+let rec type_depth (t : ty) =
+  match t with
+  | TClass c -> List.fold_left (fun d u -> max d (1 + type_depth u)) 0 c.targs
+  | t -> let d = ref 0 in ignore (Semantic.Types.map_ty (fun u -> d := max !d (1 + type_depth u); u) t); !d
+
 (* t with the type parameters in it replaced, a generic class's instance by its instance for
    the arguments *)
 let rec resolve (t : ty) =
@@ -288,6 +294,10 @@ and inst (c : cls) : cls =
       | None -> List.map (fun (p : A.type_param) -> resolve (TVar p.tname)) g.tparams in
     if List.exists has_tvar args then
       raise (Unsupported (c.cloc, Printf.sprintf "not supported by the VM yet: objects of the generic class %s outside its instances" g.cname));
+    (* every method of an instance is compiled, called or not: one that names a larger instance
+       (def wrap(self) -> Box[list[T]]) asks for them with no end *)
+    if List.exists (fun t -> type_depth t > 10) args then
+      raise (Unsupported (c.cloc, Printf.sprintf "the generic class %s, a method of which names an instance of a larger type" g.cname));
     let i = Semantic.Types.instantiate g args in
     !request_class i;
     i

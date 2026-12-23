@@ -65,7 +65,7 @@ struct Rect : snakehead::Object {
     snakehead::str str_();
 
     // L12: def area(self) -> float:
-    double area();
+    SNK_SMALL double area();
 
     // L16: def label(self) -> str:
     virtual snakehead::str label();
@@ -79,10 +79,10 @@ struct Square : Rect {
     static const snakehead::Descriptor descriptor;
 
     // L21: def __init__(self, s: float) -> None:
-    void init_(double s);
+    SNK_SMALL void init_(double s);
 
     // L25: def label(self) -> str:
-    snakehead::str label() override;
+    SNK_SMALL snakehead::str label() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -94,16 +94,16 @@ struct Counter : snakehead::Object {
     snakehead::list<snakehead::Int> items{};
 
     // L30: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L34: def total(self) -> int:
-    snakehead::Int total();
+    SNK_SMALL snakehead::Int total();
 
     // L38: def first(self) -> int | None:
-    std::variant<snakehead::Int, std::monostate> first();
+    SNK_SMALL std::variant<snakehead::Int, std::monostate> first();
 
     // L42: def last(self) -> int:
-    snakehead::Int last();
+    SNK_SMALL snakehead::Int last();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

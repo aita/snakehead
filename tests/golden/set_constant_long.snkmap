@@ -6,10 +6,10 @@ file set_constant_long.impl.cpp set_constant_long.py
 57 36 s30 = {
 88 68 print(s30)
 90 69 s31 = {
-122 102 print(s31)
-124 103 s32 = {
-157 137 print(s32)
-159 138 s100 = {
-260 240 print(s100)
-f 21 262 1 <module>
-265 4 s29 = {
+121 102 print(s31)
+123 103 s32 = {
+155 137 print(s32)
+157 138 s100 = {
+257 240 print(s100)
+f 21 259 1 <module>
+262 4 s29 = {

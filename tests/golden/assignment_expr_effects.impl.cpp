@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::assignment_expr_effects {
 
 // L21: def __init__(self) -> None:
-void Later::init_()
+SNK_SMALL void Later::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_effects.py", 21};
     SNK_FRAME(void);
@@ -62,16 +62,16 @@ snakehead::Int low(snakehead::Int x)
     std::int64_t z;
     // L10: if (y := x & 7) > 3 and (z := y & 3) != 0:
     //          return y + z
-    y = (x & 7).value();
+    y = static_cast<std::int64_t>(x.low_bits() & 7ULL);
     bool and_1 = y > 3;
     if (and_1) {
         z = y & 3;
         and_1 = z != 0;
     }
     if (and_1) {
-        return y + z;
+        return snakehead::small(y + z);
     }
-    return y;
+    return snakehead::small(y);
 }
 
 // L15: @noalloc
@@ -142,9 +142,7 @@ void late()
     snk_h_bound_value->value = true;
     snakehead::shadow::unroot<1>(snk_roots_);
     value->value = snakehead::stored<snakehead::Int>(value, snk_h_walrus37_11);
-    snakehead::shadow::root<0>(snk_roots_, value);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::Int result_2 = show();
     snakehead::shadow::root<4>(snk_roots_, result_2);
     snakehead::shadow::unroot<2>(snk_roots_);
